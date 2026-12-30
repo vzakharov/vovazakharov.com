@@ -4,23 +4,25 @@ import { it } from 'node:test';
 import {
   decodeAddress,
   encodeAddress,
+  maze,
   planted,
   restroomsFrom,
   roomKey,
+  settingOf,
+  traits,
 } from '@/cube/entities/world';
 import { isInStall, pinSpotIn } from '@/cube/features/decor';
+import { plantedWalls } from '@/cube/features/player';
 
 import { standAtPin } from './stand-at-pin';
 
-import { plantedSetting, rolledMaze } from '@/cube/scripts/lib/planted-rooms';
-
 it('an address puts one before the drawing of any restroom, looking at it', async () => {
   const rooms = [7, 20, 33, 58].flatMap((n) =>
-    restroomsFrom(rolledMaze, { n, x: 0n, y: 0n }, 12),
+    restroomsFrom(maze(planted), { n, x: 0n, y: 0n }, 12),
   );
   await Promise.all(
     rooms.map(async ({ room }) => {
-      const setting = plantedSetting(room);
+      const setting = settingOf(plantedWalls, traits(planted.seed), room, null);
       const pin = pinSpotIn(setting);
       const fragment = await encodeAddress(planted, {
         hatch: null,

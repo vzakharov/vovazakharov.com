@@ -38,12 +38,12 @@ run lands on `creatures`, and never merges anything into `main`.
 7. **Publish `creatures`** to the preview slot `.claude/skills/preview/SKILL.md`
    picks. That hangs there a copy of every drawing its creatures climb out of,
    whichever world it is from.
-8. **`pnpm artifact:wake <slot> <name of a creature> …`** builds “When the
-   drawings wake” for this run's creatures, to publish as an artifact, and
-   prints a link to each one's restroom on that slot.
+8. **Open `/cube/creatures` on that slot**: every creature that is there has a
+   card, `#<its name>`, with its drawing, how long until it is out and the way
+   to its restroom. One with no card has no drawing hanging in that world.
 9. **Put into the pull request into `main`** what it takes to read and play
-   them: the slot, the artifact, and for each its drawing, frames of its night
-   and the link to its restroom.
+   them: the slot, and for each creature the link to its card, its drawing and
+   frames of its night.
 
 ## A creature
 

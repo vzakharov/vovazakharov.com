@@ -1,8 +1,7 @@
 import { JOTTED_ON } from '@/cube/shared/backend-protocol';
 import { cssRgb, hsl } from '@/cube/shared/lib/colour';
 import { SHEET_TACK } from '@/cube/entities/world';
-
-import { drawInk, drawSheet, type WithDrawing } from '../../paper';
+import { drawInk, drawSheet, type WithDrawing } from '@/cube/features/paper';
 
 /**
  * The texture's width in pixels: about what the sheet takes up of a large

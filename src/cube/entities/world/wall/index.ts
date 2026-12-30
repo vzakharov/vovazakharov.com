@@ -78,6 +78,7 @@ export {
   type RestroomPace,
   restroomPace,
   restroomTime,
+  STIRS_BEFORE,
   whenItSays,
 } from './model/restroom-time';
 export {

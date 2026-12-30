@@ -1,10 +1,10 @@
 import type { Pose, Quad } from '@/cube/entities/world';
 import type { Badge } from '@/cube/features/happenings';
+import type { DrawingOf, WithHung } from '@/cube/features/paper';
 
 import type { Lamplit } from '../../lens';
 import { floorsIn, type Scenery } from '../../mesh';
 import type { Stage } from '../../painter';
-import type { DrawingOf, WithHung } from '../../paper';
 import { openSheets } from '../../pinned';
 import type { Mesh, Meshed } from './cube-mesh';
 import { type Bearing, goingOn, type Heard, type Moment } from './going-on';
