@@ -194,10 +194,10 @@
   "threadPosts": {},
   "branchLines": {
     ".json": 4,
-    ".md": 271,
-    ".yml": 189,
+    ".md": 311,
+    ".yml": 191,
     ".gitignore": 3,
-    ".ts": 1926,
+    ".ts": 1932,
     ".jsonc": 11,
     ".sh": 63
   }

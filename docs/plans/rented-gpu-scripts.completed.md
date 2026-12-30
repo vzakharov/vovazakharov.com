@@ -182,4 +182,5 @@ One session, one PR: none of these parts is useful alone.
 - A commit that has no `rented-browser.ts` is refused before a card is ordered,
   since it would draw in software beside a card being paid for.
 - The check for a request that has gone stale while queued was not built: a run
-  waits only behind another run of the same workflow, half an hour at most.
+  waits only behind another run of the same workflow, which ends within 75
+  minutes.

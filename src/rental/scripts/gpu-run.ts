@@ -64,10 +64,7 @@ const asked = () => scriptSchema.parse(process.env['SCRIPT']);
 
 function report() {
   const reason = process.env['REASON'] ?? '';
-  const drawn = drawnReport(variable('RENDERER_REPORT')) ?? {
-    renderer: 'unknown: no browser reported one',
-    isRented: false,
-  };
+  const drawn = drawnReport(variable('RENDERER_REPORT'));
   const written = nodePath.join(variable('CHECKOUT'), 'tmp');
   mkdirSync(written, { recursive: true });
   writeFileSync(
@@ -75,7 +72,9 @@ function report() {
     JSON.stringify({ ...drawn, ...(reason !== '' && { reason }) }, null, 2),
   );
   const lines = [
-    `**${drawn.isRented ? 'Drawn on a rented card' : 'Drawn in software, not on a card'}**: ${drawn.renderer}`,
+    drawn === undefined
+      ? '**What drew this is unknown**: no browser reported it'
+      : `**${drawn.isRented ? 'Drawn on a rented card' : 'Drawn in software, not on a card'}**: ${drawn.renderer}`,
     ...(reason === '' ? [] : [`Why not a card: ${reason}`]),
   ];
   runtime.log(lines.join('\n'));
