@@ -17,7 +17,8 @@ import {
   restroomIn,
   restroomsFrom,
 } from './restroom';
-import { opens, parent } from './rooms';
+import { parent } from './rooms';
+import { opens } from './walls';
 
 const SEEDS = [planted.seed, '1', '8675309', '42'];
 
@@ -87,12 +88,7 @@ for (const seed of SEEDS) {
       const [restroom] = shallow;
       assert.ok(restroom);
       const { room } = restroom;
-      const mount = {
-        at: { u: 0, v: 0.5 },
-        facing: { u: 1, v: 0 },
-        onPost: false,
-      };
-      const sold: Sold = new Map([[roomKey(room), { mount, owner: 'a' }]]);
+      const sold: Sold = new Map([[roomKey(room), { seq: 1, owner: 'a' }]]);
       const sign = lotSign(walls, { sold, viewer: 'a' }, room, () => false);
       assert.equal(sign?.kind, 'yours');
     });

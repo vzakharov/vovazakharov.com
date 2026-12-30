@@ -23,14 +23,14 @@ const lightableTo =
       if (standing === null) return null;
       return (account) => {
         const { beat, chance } = standing;
-        const [u, , v] = mannequinFeet(chance);
+        const [u, , v] = mannequinFeet(setting, chance);
         const feet = {
           room: roomKey(room),
           u,
           v,
           eyeAbove: EYE_HEIGHT,
           scale: 1,
-          yaw: mannequinYaw(room, chance, portal),
+          yaw: mannequinYaw(setting, chance, portal),
         };
         ignite({ room, beat, feet, by: account }, epochMs);
       };

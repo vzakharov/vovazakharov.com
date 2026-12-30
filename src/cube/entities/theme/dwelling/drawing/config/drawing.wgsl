@@ -1,4 +1,4 @@
-import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, DOORWAY_AT, Surf, alongWall, Material, matte, spaced, Lens, litOf};
+import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, DOORWAY_AT, Surf, alongWall, Material, matte, spaced, Lens, litAt, fitsWall};
 import package::gpu::shared::shader::hash::{mix32, hashOf, unitOf, valueNoise, fbm};
 import package::cube::entities::theme::kit::lib::finish::band;
 import package::cube::entities::theme::kit::lib::stuff::stuff;
@@ -49,7 +49,8 @@ fn houseWall(s: Surf) -> Material {
   let slot = floor(at.x / PICTURE_PITCH);
   let x = at.x - (slot + 0.5) * PICTURE_PITCH;
   let roll = hashOf(wallWord(s), u32(slot) + 0x142u);
-  let what = select(1.0, unitOf(roll), slot < PICTURES);
+  let fits = slot < PICTURES && fitsWall(s, at.x - x, 0.37);
+  let what = select(1.0, unitOf(roll), fits);
   let lean = 0.6 + 0.5 * unitOf(mix32(s.seed));
   var crayon = wax(s.uv, vec3f(0.6, 0.42, 0.06), lean, 0x143u);
   var ink = 0.0;
@@ -118,7 +119,7 @@ fn sky(s: Surf) -> Material {
   let off = fromLamp(s, 1);
   let r = length(off);
   let ray = abs(fract(atan2(off.y, off.x) * 1.9098593) - 0.5);
-  let up = litOf(s);
+  let up = litAt(s, vec2i(0));
   let disc = within(r - 0.3, 0.006);
   let rays = within(ray * r - 0.025, 0.01) * step(0.38, r) * step(r, 0.75) * up;
   let sun = mix(vec3f(0.5, 0.5, 0.56), vec3f(0.75, 0.55, 0.04), up);

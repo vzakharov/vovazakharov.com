@@ -1,4 +1,5 @@
 import { MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
+import { turnsIn } from '@/cube/entities/world';
 
 import type { WithDb } from '@/cube-backend/shared/sql';
 import type { Rooms } from '@/cube-backend/entities/presence';
@@ -38,6 +39,7 @@ export function reachIn(
       players.get(account)?.mover?.id ?? figures.idOf(account),
     isOwn: (account, room) =>
       floor().altered().sold.get(room)?.owner === account,
+    turnOf: (room) => turnsIn(floor().altered())(room),
     burnsUntil: (account) => {
       const struck = floor().struck.get(account)?.epochMs;
       return struck === undefined ? 0 : struck + 1000 * MATCH_BURNS_FOR;

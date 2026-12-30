@@ -24,7 +24,8 @@ const BARS =
 /// The bars as a wall carries them: seven colours, under them the same in
 /// reverse with black between, and at the foot the blacks a set is tuned by.
 fn bars(s: Surf) -> vec3f {
-  let across = clamp(alongWall(s) / ROOM.x, 0.0, 0.9999);
+  let span = wallSpan(s);
+  let across = clamp((alongWall(s) - span.x) / (span.y - span.x), 0.0, 0.9999);
   let bar = u32(across * 7.0);
   if (s.p.y > 0.78) {
     return BARS[bar];

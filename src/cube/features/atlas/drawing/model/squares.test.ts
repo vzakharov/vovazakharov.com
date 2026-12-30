@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { outlineOf } from './lit-shape';
+import type { Trod } from './shown';
 import {
   type Mapped,
   right,
@@ -8,6 +10,8 @@ import {
   shutIn,
   SIDE,
   type Side,
+  SIZE,
+  slanting,
   type Standing,
 } from './shown.test-kit';
 import { dimmedIn, seamsIn, squaresIn } from './squares';
@@ -36,10 +40,47 @@ const rounds = (mapped: Mapped, standing: Standing = shutIn(mapped)) =>
 describe('rooms lit whole', () => {
   it('take all of their squares, by how well they are known', () => {
     const rooms = shown({ walked: [[0, 0]], seen: [[1, 0]], sides: BUT_SOUTH });
-    const square = { left: CORNER, top: CORNER, width: SIDE, height: SIDE };
+    const square = {
+      left: CORNER,
+      top: CORNER,
+      width: SIDE,
+      height: SIDE,
+      within: [],
+    };
     assert.deepEqual(squaresIn(rooms, 'walked'), [square]);
     const beside = { ...square, left: CORNER + SIDE };
     assert.deepEqual(squaresIn(rooms, 'seen'), [beside]);
+  });
+
+  it('end at a slanted wall, and go on behind one across a corner of the room beside', () => {
+    const joined: readonly Side[] = [
+      [0, 0, 'east'],
+      [1, 0, 'south'],
+    ];
+    const rooms = shown(
+      {
+        walked: [
+          [0, 1],
+          [0, 0],
+          [1, 1],
+        ],
+        sides: [...joined, [0, 0, 'south'], [0, 1, 'east']],
+      },
+      joined.map((side) => [side, 'wall']),
+      SIZE,
+      slanting({ at: [1, 0], corner: 1, isSealed: false }),
+    );
+    const corners = (trod: Trod) =>
+      squaresIn(rooms, trod).map((shape) => outlineOf(shape).length);
+    assert.deepEqual(corners('walked'), [4, 4, 4, 3]);
+    const long = [...seamsIn(rooms)].map(({ width, height }) =>
+      Math.max(width, height),
+    );
+    assert.deepEqual(
+      long.toSorted((one, other) => one - other),
+      [SIDE / 2, SIDE / 2, SIDE, SIDE],
+      'half as long where a wall has lost half',
+    );
   });
 
   it('have one line between two open to each other, and none along a wall or a door', () => {

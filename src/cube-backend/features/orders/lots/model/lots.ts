@@ -1,9 +1,8 @@
-import { pick } from '@/kernel/shared/lib/collections';
-
 import {
   arrivedHome,
   endsOf,
   holesOf,
+  lotMount,
   lotSign,
   parent,
   planted,
@@ -41,9 +40,7 @@ export async function buying(room: Room, floor: Floor): Promise<Ready> {
     if (sign === null) return 'nothing-there';
     const receipt = bought(floor, orderer, ['room', room.n]);
     if (typeof receipt === 'string') return receipt;
-    // The world's own mount, whatever the page's was worked out from.
-    const mount = pick(sign, 'at', 'facing', 'onPost');
-    write({ about: 'room', room: key, owner: account, mount, receipt });
+    write({ about: 'room', room: key, owner: account, receipt });
     return null;
   };
 }
@@ -52,11 +49,14 @@ export const going =
   (room: Room, floor: Floor): Ready =>
   ({ account }) => {
     const key = roomKey(room);
-    const lot = floor.altered().sold.get(key);
-    if (lot?.owner !== account) return 'not-yours';
+    const lots = floor.altered();
+    if (lots.sold.get(key)?.owner !== account) return 'not-yours';
     const denied = charged(floor, account, { on: 'teleportation' });
     if (denied !== null) return denied;
-    const { u, v, yaw, eyeAbove, scale } = arrivedHome(room, lot.mount);
+    const { u, v, yaw, eyeAbove, scale } = arrivedHome(
+      room,
+      lotMount(doored, lots, room),
+    );
     floor.carry(account, { room: key, u, v, yaw, eyeAbove, scale });
     return null;
   };

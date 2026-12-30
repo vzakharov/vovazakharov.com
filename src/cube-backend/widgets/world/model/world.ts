@@ -355,14 +355,12 @@ export class World {
       player.at = at;
       player.mover = guest;
       const now = this.#parts.clock();
+      const begun =
+        begunIn === undefined ? null : { key: begunIn, stood: pose };
       this.#commit(() => {
-        if (begunIn !== undefined)
-          arrived(this.#floor, account, was, begunIn, now);
+        if (begun !== null) arrived(this.#floor, account, was, begun, now);
         // An arrival is judged but once, so wherever it leads is known from now on.
-        if (
-          begunIn !== undefined ||
-          isKept(was?.pose, pose, now - player.keptAt)
-        ) {
+        if (begun !== null || isKept(was?.pose, pose, now - player.keptAt)) {
           player.keptAt = now;
           this.#ledger.keepPlace(account, at);
         }

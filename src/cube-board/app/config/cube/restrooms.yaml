@@ -38,7 +38,6 @@ items:
   - id: restroom-img-plate
     type: image
     updated: [2026-12-29T10:00:00.000Z, agent:cube]
-    fresh: true
     box: [12446, 16430, 626]
     src: images/restroom-plate.webp
     text: 'A restroom’s door, from a step away: the toilet on it is the one the map has. From across the room there’s a pale strip on it, like on any other door'
@@ -117,35 +116,30 @@ items:
   - id: restroom-ahead
     type: sticky
     updated: [2026-12-29T10:15:00.000Z, agent:cube]
-    fresh: true
     box: [12200, 17470, 380, green]
     icon: 🚪
     text: 'A crowded drawing takes up to 1.3 seconds to paint, longer than a door takes to open. “Can we start painting before we see it?” said Vova, so it starts a room earlier, while you’re still on your way'
   - id: restroom-lamps
     type: sticky
     updated: [2026-12-29T11:30:00.000Z, agent:cube]
-    fresh: true
     box: [12610, 17470, 380, blue]
     icon: 💡
     text: 'Faulty lamps used to flash up to six times a second, and neon signs faster still, which can give some people a seizure. “Let’s make all not faster than 3,” said Vova. So now each keeps to three flashes a second at most, still in a rhythm of its own'
   - id: restroom-monsters
     type: sticky
     updated: [2026-12-29T13:00:00.000Z, agent:cube]
-    fresh: true
     box: [13020, 17470, 380, orange]
     icon: 🩸
     text: 'Whom may a creature kill? Only whoever made a monster of it: its maker, if the drawing asks for that in so many words, or a player who did it harm, the way people set mannequins alight. “That wrongdoer becomes a valid target,” said Vova. Everybody else it can only frighten'
   - id: restroom-next
     type: sticky
     updated: [2026-12-29T13:20:01.000Z, agent:cube]
-    fresh: true
     box: [11790, 17720, 380, yellow]
     icon: 📖
     text: 'Next: the creatures themselves. There’s a runbook for making them now, and it gives no example of one, or every creature would come out like it. A new Claude session tries it out on what Vova and his sons drew on the preview, and he plays each one before it goes on the site'
   - id: restroom-img-note
     type: image
     updated: [2026-12-29T13:21:00.000Z, agent:cube]
-    fresh: true
     box: [12200, 17720, 626]
     src: images/restroom-note.webp
     text: 'When a creature breaks something, its drawing is taken down until that’s mended, and this hangs there instead. “How about ‘gon out. backson’?” said Vova: it’s the note Christopher Robin leaves on his door in the Winnie-the-Pooh books'

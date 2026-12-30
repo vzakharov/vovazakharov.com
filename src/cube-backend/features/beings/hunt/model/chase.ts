@@ -125,7 +125,7 @@ function closing(
   }
   if (far > LUNGE.from * (lunges ? 1.5 : 1)) return null;
   const gait = { ...gaitOf(life), sidesPerSecond: PACE.lunging };
-  const close = closeBy(senses.rolled, at, quarry, gait, now);
+  const close = closeBy(senses, at, quarry, gait, now);
   if (close === null) return null;
   const { course, isSeen, isInRoom } = close;
   if (now < rests || isHeld) {

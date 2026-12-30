@@ -13,6 +13,7 @@ import {
   distance,
   endOf,
   firstOf,
+  grounded,
   headingTo,
   isCrossed,
   isHunting,
@@ -40,13 +41,19 @@ const PACED = 64;
 const KEEPS = 0.5;
 
 /** How far `life` has to its quarry, on their floor, for the one that shows itself; `Infinity` for one on another. */
-function farOff({ rolled }: Senses, life: Life, now: number): number {
-  const { plan, quarry, hides } = life;
-  if (!isHunting(life) || quarry === null) return Infinity;
-  const at = sampled(plan.course, now);
+function farOff(senses: Senses, life: Life, now: number): number {
+  const { plan, hides } = life;
+  if (!isHunting(life) || life.quarry === null) return Infinity;
+  const quarry = grounded(senses, life.quarry);
+  const at = grounded(senses, sampled(plan.course, now));
   const crow = distance(at, quarry);
   if (crow === Infinity) return Infinity;
-  const rooms = roomsTo(rolled, roomAt(at.room), roomAt(quarry.room), PACED);
+  const rooms = roomsTo(
+    senses.rolled,
+    roomAt(at.room),
+    roomAt(quarry.room),
+    PACED,
+  );
   const walk = Math.max(crow, Math.min(PACED, rooms <= 1 ? 0 : rooms));
   return walk + (hides ? KEEPS : 0);
 }
@@ -142,8 +149,9 @@ export function isToMove(
   { senses, others, mayCross }: Amid,
   now: number,
 ): boolean {
-  const { quarry, hides, plan, id } = life;
+  const { hides, plan, id } = life;
   const { starts } = plan.course;
+  const quarry = life.quarry && grounded(senses, life.quarry);
   if (!hides || quarry === null || now < starts + 1000 * SETTLES) return false;
   const pack = packOf(life, others);
   const isOutdated =

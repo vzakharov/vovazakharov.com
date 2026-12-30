@@ -1,7 +1,7 @@
 import { pathHash } from '@/dice/shared/roll';
 
 import worldJson from '../config/world.json';
-import { parseWorld } from './hole';
+import { parseWorld } from './world';
 
 /** The committed world, `scripts/plant.ts`'s output. */
 export const planted = parseWorld(worldJson);

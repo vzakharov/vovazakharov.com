@@ -1,8 +1,19 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+<<<<<<< HEAD
 import { type Asked, FIRST_GIFT } from '@/cube/shared/backend-protocol';
 import { BOX_IN_MATCHES, priceOf, taxOf } from '@/cube/entities/world';
+=======
+import type { Asked } from '@/cube/shared/backend-protocol';
+import {
+  BOX_IN_MATCHES,
+  priceOf,
+  type Room,
+  roomKey,
+  taxOf,
+} from '@/cube/entities/world';
+>>>>>>> origin/main
 
 import {
   BOX_OF_TWO,
@@ -23,12 +34,15 @@ const ANNA = idOf(1);
 const BORIS = idOf(2);
 
 const PRICE = priceOf('room', LOT.n);
-const MOUNT = {
-  at: { u: 0, v: 0 },
-  facing: { u: 1, v: 0 },
-  onPost: false,
-};
-const buy = { do: 'buy', room: '2/1/1', mount: MOUNT } as const;
+const buy = { do: 'buy', room: '2/1/1' } as const;
+
+/** Two dead ends of the planted world, both for sale, that share a corner's floor. */
+const CORNERED: readonly [Room, Room] = [
+  { n: 12, x: 121n, y: 83n },
+  { n: 12, x: 122n, y: 84n },
+];
+/** The room both open onto, which has one way on. */
+const BETWEEN: Room = { n: 12, x: 122n, y: 83n };
 
 const death = deathIn(DEEP);
 const TAX = taxOf({ on: 'resurrection' });
@@ -199,8 +213,7 @@ describe('buying a room', () => {
     const [sale] = heard?.entries ?? [];
     assert.ok(sale?.about === 'room');
     assert.equal(sale.owner, answers[0] === null ? ANNA : BORIS);
-    // The wall the world hangs it on, not the one the page named.
-    assert.deepEqual(sale.mount.at, { u: 1, v: 0.5 });
+    assert.equal(sale.room, buy.room);
     assert.equal(nobody.news('entries').length, 1);
   });
 
@@ -219,6 +232,24 @@ describe('buying a room', () => {
     await anna.ask(free(1));
     assert.equal(await anna.ask(buy), null);
     assert.equal(anna.balance(), 0);
+  });
+
+  it('leaves the rooms beside it to the same player, across a corner and through an opening', async () => {
+    const { signedIn } = standing();
+    const [anna, boris] = [await signedIn(ANNA), await signedIn(BORIS)];
+    const [first, second] = CORNERED;
+    await each([anna, boris], async (player) => {
+      await player.ask(free(3 * priceOf('room', first.n)));
+    });
+    const sells = async (to: typeof anna, room: Room) => {
+      await to.stand(room);
+      return to.ask({ ...buy, room: roomKey(room) });
+    };
+    assert.equal(await sells(anna, first), null);
+    assert.equal(await sells(boris, second), 'nothing-there');
+    assert.equal(await sells(anna, second), null);
+    assert.equal(await sells(boris, BETWEEN), 'nothing-there');
+    assert.equal(await sells(anna, BETWEEN), null);
   });
 
   it('outlasts the object', async () => {

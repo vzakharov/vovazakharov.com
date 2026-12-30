@@ -21,6 +21,11 @@ concurrency:
   group: 'pages'
   cancel-in-progress: false
 
+# For the cube's Worker and its page alike, which have to agree: the repo
+# variable CUBE_SLANTS set to `off` makes every wall straight at the next deploy.
+env:
+  NEXT_PUBLIC_CUBE_SLANTS: ${{ vars.CUBE_SLANTS }}
+
 jobs:
   # Which subject publishes which site is CLAUDE.md § Deployment. No checkout
   # step: this job reads the push event and never the tree.

@@ -16,8 +16,10 @@ export {
   type RestroomScheme,
   restroomScheme,
   roomFlags,
-  type RoomState,
   schemeNumber,
   STUFF,
   type Vignetted,
+  type WallsAround,
+  type WallWords,
+  wallWords,
 } from './kit';

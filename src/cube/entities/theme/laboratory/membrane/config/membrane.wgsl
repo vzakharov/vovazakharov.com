@@ -5,7 +5,7 @@ import package::cube::entities::theme::laboratory::small_world::lib::small_world
 import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, ROOM, Surf, Material, polished, embossed, repeated};
 import package::cube::entities::theme::kit::lib::stuff::stuff;
 import package::cube::entities::theme::kit::lib::honeycomb::honeycomb;
-import package::cube::entities::theme::kit::lib::light::lampGlow;
+import package::cube::entities::theme::kit::lib::light::{hangs, lampGlow};
 
 /// Lipid heads `pitch` metres apart: x a head's height at the point, y the
 /// head's own number. Each bobs to its own beat.
@@ -78,8 +78,9 @@ fn channels(s: Surf) -> Material {
   let pitch = ROOM.xz / 2.0;
   let off = repeated(s.p.xz, pitch);
   let r = length(off);
-  let pore = 1.0 - smoothstep(0.42, 0.5, r);
-  let collar = (1.0 - smoothstep(0.7, 0.78, r)) * (1.0 - pore);
+  let hung = f32(hangs(s, s.square, s.p.xz, 2, lamps().size));
+  let pore = hung * (1.0 - smoothstep(0.42, 0.5, r));
+  let collar = hung * (1.0 - smoothstep(0.7, 0.78, r)) * (1.0 - pore);
   let albedo = mix(pale, proteinViolet(fbm(s.uv * 7.0, 416u, 3)), collar);
   let m = Material(albedo, lampGlow(s, lamps()) * pore, 0.5, vec3f(0.0));
   return embossed(s, m, tail * (1.0 - collar) + 4.0 * collar, 0.012);

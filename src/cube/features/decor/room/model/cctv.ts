@@ -2,6 +2,7 @@ import { clamp } from '@/scene/shared/lib/ease';
 
 import { CEILING_HEIGHT, METRE } from '@/cube/shared/lib/room-shape';
 import {
+  CORNER_AT,
   type Doored,
   type Gazing,
   type Lots,
@@ -14,6 +15,7 @@ import {
   type Stationed,
   stepped,
   STEPS,
+  STRAIGHT,
   type Suite,
   suiteOf,
   type Vec3,
@@ -34,6 +36,8 @@ export type Cctv = Stationed & Gazing;
  * that two in one corner, each over a room of its own, hang apart.
  */
 const OFF = { across: 0.24, beside: 0.32 };
+/** The same where a slanted wall runs across the corner, which it then hangs before the middle of. */
+const OFF_SLANT = { across: 0.4, beside: 0.32 };
 /** How far under the ceiling it turns, in metres. */
 const UNDER = 0.25;
 const HUNG_AT = CEILING_HEIGHT - UNDER * METRE;
@@ -59,14 +63,23 @@ const LIT = 0xff_2a_18;
  */
 function hungBefore(walls: Doored, { room, step }: WayOut): Cctv | null {
   if (!opens(walls, room, step)) return null;
+  const { slants = STRAIGHT } = walls;
   const front = stepped(room, step);
   const side = STEPS.indexOf(step);
   const [right, left] = [STEPS[(side + 1) % 4], STEPS[(side + 3) % 4]];
   if (right === undefined || left === undefined) return null;
   const isLeft = opens(walls, front, right) && !opens(walls, front, left);
   const beside = isLeft ? left : right;
+  const isCut = slants.cutsOf(front).some(({ corner }) => {
+    const { u, v } = CORNER_AT[corner];
+    return (
+      u - 0.5 === (step[0] + beside[0]) / 2 &&
+      v - 0.5 === (step[1] + beside[1]) / 2
+    );
+  });
+  const off = isCut ? OFF_SLANT : OFF;
   const hung = (axis: 0 | 1): number =>
-    0.5 + step[axis] * (0.5 - OFF.across) + beside[axis] * (0.5 - OFF.beside);
+    0.5 + step[axis] * (0.5 - off.across) + beside[axis] * (0.5 - off.beside);
   const at: Vec3 = [hung(0), HUNG_AT, hung(1)];
   // To the middle of the floor of the room it watches.
   const [east, south] = [0.5 - step[0] - at[0], 0.5 - step[1] - at[2]];
@@ -95,7 +108,7 @@ export const cctvsIn = (
       if (owner === undefined) return [];
       const way = wayOut(
         walls,
-        suiteOf(room, (key) => sold.get(key)?.owner === owner),
+        suiteOf(walls, room, (key) => sold.get(key)?.owner === owner),
       );
       const isThis =
         roomKey(way.room) === roomKey(room) &&

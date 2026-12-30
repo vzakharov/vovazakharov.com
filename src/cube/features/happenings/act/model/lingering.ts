@@ -16,6 +16,7 @@ import {
   block,
   heading,
   type Made,
+  offSlants,
   turned,
   yawTo,
 } from '../../solid';
@@ -27,6 +28,8 @@ const BALLOON_PAINTS = [
 
 const BALLOON: Vec3 = [0.042, 0.052, 0.042];
 const STRING = 0.12;
+/** How far from a slanted wall it keeps, its corners and its string's sway in it. */
+const CLEAR = 0.055;
 const THREAD: Made = { stuff: 'fabric', tint: 0xe0_dc_d0 };
 /** How long before the act's end the balloon bursts and its string falls. */
 const BURST = 0.6;
@@ -43,11 +46,15 @@ export const balloon: Act = (staging) => {
     stuff: 'rubber',
     tint: pick(BALLOON_PAINTS, chance('paint')),
   };
-  const at: Vec3 = [
-    0.25 + 0.5 * chance('u') + 0.03 * Math.sin(age * 0.11),
-    CEILING_HEIGHT - 0.042 - 0.003 * (1 + Math.sin(age * 0.9)),
-    0.25 + 0.5 * chance('v') + 0.03 * Math.cos(age * 0.07),
-  ];
+  const at = offSlants(
+    setting,
+    [
+      0.25 + 0.5 * chance('u') + 0.03 * Math.sin(age * 0.11),
+      CEILING_HEIGHT - 0.042 - 0.003 * (1 + Math.sin(age * 0.9)),
+      0.25 + 0.5 * chance('v') + 0.03 * Math.cos(age * 0.07),
+    ],
+    CLEAR,
+  );
   const knot = plus(at, [0, -0.03, 0]);
   const burst = age - (lastsFor - BURST);
   if (burst >= 0) {
@@ -57,7 +64,7 @@ export const balloon: Act = (staging) => {
         room,
         [
           [knot[0], fallen, knot[2]],
-          [knot[0] + STRING, fallen, knot[2]],
+          offSlants(setting, [knot[0] + STRING, fallen, knot[2]], CLEAR),
         ],
         [0.002, 0.002],
         UP,
