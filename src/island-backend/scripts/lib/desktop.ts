@@ -1,9 +1,12 @@
 import { writeFileSync } from 'node:fs';
 import nodePath from 'node:path';
-import { z } from 'zod';
 
 import { reaching } from '@/rental/scripts/lib/reach';
-import { PublicError, type Runtime } from '@/rental/scripts/lib/runtime';
+import {
+  PublicError,
+  type Runtime,
+  whileAt,
+} from '@/rental/scripts/lib/runtime';
 import type { Host, Vast } from '@/rental/scripts/lib/vast';
 
 /** Where `gpu.sh` is, which `container.sh` sources. */
@@ -85,12 +88,8 @@ export function desktop(
       if (result === 'Video ready: libx264')
         io.log('Software H.264 video check passed');
     } catch (error) {
-      const failure = z.object({ status: z.number() }).safeParse(error);
-      const stage = failure.success
-        ? stages.get(failure.data.status)
-        : undefined;
       throw new PublicError(
-        `Renderer startup failed${stage === undefined ? '' : ` while ${stage}`}. No second rental requested.`,
+        `Renderer startup failed${whileAt(error, stages)}. No second rental requested.`,
         { cause: error instanceof Error ? error : new Error(String(error)) },
       );
     }

@@ -34,7 +34,7 @@ import type { Browser } from '@/scene/scripts/lib/chromium-process';
 import { inTurn, timesInTurn } from '@/scene/scripts/lib/in-turn';
 import { median } from '@/scene/scripts/lib/median';
 import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
-import { isSoftware } from '@/scene/scripts/lib/renderer';
+import { ADAPTER_NAME, isSoftware } from '@/scene/scripts/lib/renderer';
 
 // test-reads: none -- a browser and a worktree, only when run
 
@@ -139,8 +139,7 @@ async function adapterOf(browser: Browser, origin: string): Promise<string> {
   });
   await tab.send('Page.navigate', { url: `${origin}/robots.txt` });
   return tab.evaluate(
-    `navigator.gpu.requestAdapter().then(({ info }) =>
-      [info.vendor, info.architecture, info.device, info.description].filter(Boolean).join(' '))`,
+    `navigator.gpu.requestAdapter().then(({ info }) => ${ADAPTER_NAME})`,
     z.string(),
     { awaitPromise: true },
   );

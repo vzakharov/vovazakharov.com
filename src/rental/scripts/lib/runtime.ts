@@ -1,13 +1,14 @@
 import { execFileSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
-import type { z } from 'zod';
+import { z } from 'zod';
 
 import { fetchParsed } from '@/kernel/shared/http';
 import type { WithUrl } from '@/kernel/shared/typings';
 
 /**
- * The one error whose message a rental's scripts print, in a public workflow log. So
- * the message is fixed text: never a URL, an answer or another error's words.
+ * The one error whose message a rental's scripts print, in a public workflow
+ * log. So the message is fixed text: never a URL, an answer or another error's
+ * words.
  */
 export class PublicError extends Error {
   constructor(message: string, options?: ErrorOptions) {
@@ -54,6 +55,16 @@ export async function api<T>(
       cause: error,
     });
   }
+}
+
+/**
+ * What `stages` says the program that ended in `error` was doing, by its exit
+ * status, to end a sentence with: ` while starting Chrome`, or nothing.
+ */
+export function whileAt(error: unknown, stages: ReadonlyMap<number, string>) {
+  const failure = z.object({ status: z.number() }).safeParse(error);
+  const stage = failure.success ? stages.get(failure.data.status) : undefined;
+  return stage === undefined ? '' : ` while ${stage}`;
 }
 
 /** The clock, the log and the programs a launch runs, which a test replaces. */

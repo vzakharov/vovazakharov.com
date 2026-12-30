@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
 
@@ -131,6 +132,10 @@ const accountSchema = z
   .object({ credit: z.number().optional(), balance: z.number().optional() })
   .transform(({ credit, balance }) => credit ?? balance)
   .pipe(z.number());
+
+/** A new label, of the shape `isLabel` holds one to. */
+export const newLabel = (renter: Renter, run: string) =>
+  `${renter}-${run}-${randomBytes(12).toString('hex')}`;
 
 /** `key` is the Vast API key. */
 type Renting = WithKey & {

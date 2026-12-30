@@ -1,9 +1,8 @@
-import fs from 'node:fs';
 import { z } from 'zod';
 
 import type { Browser } from './chromium-process';
 
-// test-reads: none -- a report outside the repository
+import { reportDrawn } from '@/kernel/scripts/lib/drawn-report';
 
 const infoSchema = z.object({
   gpu: z.object({
@@ -15,10 +14,13 @@ const infoSchema = z.object({
 export const isSoftware = (renderer: string): boolean =>
   /swiftshader|llvmpipe|softpipe|basic render/i.test(renderer);
 
+/** Page source naming a WebGPU adapter out of its `info`, for `isSoftware` to judge. */
+export const ADAPTER_NAME =
+  "[info.vendor, info.architecture, info.device, info.description].filter(Boolean).join(' ')";
+
 /**
- * Says on stderr what draws in `browser`, by the name it gives itself, so that
- * a software timing is never read as a card's. Where `RENDERER_REPORT` names a
- * file, it is told there too.
+ * Says on stderr, and in the run's report, what draws in `browser`, by the name
+ * it gives itself, so that a software timing is never read as a card's.
  */
 export async function drawnBy(
   browser: Browser,
@@ -32,7 +34,5 @@ export async function drawnBy(
   const where = isRented ? 'rented card' : 'this machine';
   const what = isSoftware(renderer) ? 'software' : 'a real card';
   process.stderr.write(`renderer: ${renderer} (${what}, ${where})\n`);
-  const report = process.env['RENDERER_REPORT'] ?? '';
-  if (report !== '')
-    fs.writeFileSync(report, JSON.stringify({ renderer, isRented }));
+  reportDrawn({ renderer, isRented });
 }

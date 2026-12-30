@@ -13,7 +13,7 @@ import { z } from 'zod';
 
 import { launch, openTab, probe, type Tab, visit } from './lib/cdp';
 import { timesInTurn } from './lib/in-turn';
-import { isSoftware } from './lib/renderer';
+import { ADAPTER_NAME, isSoftware } from './lib/renderer';
 import { serveBlank } from './lib/webgpu-verdict';
 
 const CLOCKS_MS = 100;
@@ -47,7 +47,7 @@ try {
   await visit(tab, page.origin);
   const adapter = await tab.evaluate(
     `navigator.gpu.requestAdapter().then(({ info }) => ({
-      name: [info.vendor, info.architecture, info.device, info.description].filter(Boolean).join(' '),
+      name: ${ADAPTER_NAME},
       isFallback: info.isFallbackAdapter ?? false,
     }))`,
     adapterSchema,

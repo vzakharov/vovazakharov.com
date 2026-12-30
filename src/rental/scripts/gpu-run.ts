@@ -15,19 +15,15 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import {
-  appendFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  writeFileSync,
-} from 'node:fs';
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import nodePath from 'node:path';
 import { z } from 'zod';
 
 import { cleanUp, decide, rent } from './lib/renting.ts';
 import { PublicError, runtime } from './lib/runtime.ts';
 import { argsSchema, buildOf, commandOf, scriptSchema } from './lib/scripts.ts';
+
+import { drawnReport } from '@/kernel/scripts/lib/drawn-report';
 
 const variable = (name: string) => z.string().min(1).parse(process.env[name]);
 
@@ -63,14 +59,12 @@ function inCheckout(args: string[]) {
 
 const asked = () => scriptSchema.parse(process.env['SCRIPT']);
 
-const drawnSchema = z.object({ renderer: z.string(), isRented: z.boolean() });
-
 function report() {
-  const seen = variable('RENDERER_REPORT');
   const reason = process.env['REASON'] ?? '';
-  const drawn = existsSync(seen)
-    ? drawnSchema.parse(JSON.parse(readFileSync(seen, 'utf8')))
-    : { renderer: 'unknown: no browser reported one', isRented: false };
+  const drawn = drawnReport(variable('RENDERER_REPORT')) ?? {
+    renderer: 'unknown: no browser reported one',
+    isRented: false,
+  };
   const written = nodePath.join(variable('CHECKOUT'), 'tmp');
   mkdirSync(written, { recursive: true });
   writeFileSync(

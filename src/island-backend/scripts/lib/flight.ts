@@ -27,7 +27,12 @@ import {
   requiredSchema,
   stepSchema,
 } from '@/rental/scripts/lib/settings';
-import { type Offer, type Vast, vast } from '@/rental/scripts/lib/vast';
+import {
+  newLabel,
+  type Offer,
+  type Vast,
+  vast,
+} from '@/rental/scripts/lib/vast';
 
 const baseSchema = stepSchema.extend({ FLIGHT_MODE: z.literal('cleanup') });
 const mailboxSchema = z.string().regex(/^[\w+.-]+@[\w.-]+\.[A-Za-z]+$/);
@@ -161,7 +166,7 @@ async function prepare(io: Runtime, env: NodeJS.ProcessEnv, directory: string) {
     );
   await provider.instances(cleanupKey);
 
-  const label = `island-${run}-${randomBytes(12).toString('hex')}`;
+  const label = newLabel('island', run);
   const hostKey = randomBytes(32).toString('hex');
   const token = randomBytes(32).toString('hex');
   io.log('Publishing the dedicated guest Worker');

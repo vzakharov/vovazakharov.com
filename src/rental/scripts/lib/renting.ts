@@ -6,9 +6,9 @@ import { leaseSchema, RENTAL_MS } from '@/rental/shared/lease';
 
 import { armedUntil, leaseWorker } from './lease-worker.ts';
 import { reaching } from './reach.ts';
-import { PublicError, type Runtime } from './runtime.ts';
+import { PublicError, type Runtime, whileAt } from './runtime.ts';
 import { publishingSchema, readSettings, stepSchema } from './settings.ts';
-import { limit, type Offer, vast } from './vast.ts';
+import { limit, newLabel, type Offer, vast } from './vast.ts';
 
 import { writeRentedBrowser } from '@/kernel/scripts/lib/rented-browser';
 
@@ -101,7 +101,7 @@ export async function rent(io: Runtime, env: NodeJS.ProcessEnv) {
     ['-q', '-t', 'ed25519', '-N', '', '-f', identity],
     10_000,
   );
-  const label = `gpu-run-${run}-${randomBytes(12).toString('hex')}`;
+  const label = newLabel('gpu-run', run);
   const token = randomBytes(32).toString('hex');
   const { lease, ready } = await leaseWorker(
     io,
@@ -146,10 +146,8 @@ export async function rent(io: Runtime, env: NodeJS.ProcessEnv) {
     const card = io.exec('ssh', [...ssh, install], INSTALL_MS, scripts);
     io.log(`The card: ${card.toString().trim()}`);
   } catch (error) {
-    const status = error instanceof Error && 'status' in error && error.status;
-    const stage = typeof status === 'number' ? stages.get(status) : undefined;
     throw new PublicError(
-      `The rented machine failed${stage === undefined ? '' : ` while ${stage}`}`,
+      `The rented machine failed${whileAt(error, stages)}`,
       { cause: error instanceof Error ? error : new Error(String(error)) },
     );
   }
