@@ -15,7 +15,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import nodePath from 'node:path';
 import { z } from 'zod';
 
@@ -57,6 +57,9 @@ function inCheckout(args: string[]) {
   process.exitCode = status ?? 1;
 }
 
+/** The module by which a checkout's scripts find a rented browser. */
+const RENTED_BROWSER = 'src/kernel/scripts/lib/rented-browser.ts';
+
 const asked = () => scriptSchema.parse(process.env['SCRIPT']);
 
 function report() {
@@ -87,6 +90,9 @@ const steps: Record<string, () => Promise<void> | void> = {
     }),
   rent: async () =>
     orFallBack(async () => {
+      // An older commit would draw in software beside a card being paid for.
+      if (!existsSync(nodePath.join(variable('CHECKOUT'), RENTED_BROWSER)))
+        throw new PublicError('This commit is from before rented browsers');
       output('browser', await rent(runtime, process.env));
     }),
   'clean-up': async () => {

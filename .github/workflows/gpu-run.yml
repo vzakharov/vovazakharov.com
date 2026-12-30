@@ -115,6 +115,8 @@ jobs:
         working-directory: main
         env:
           RENTED_BROWSER: ${{ steps.rent.outputs.browser }}
+          # The report is the script's alone to write, by what it drew with.
+          RENDERER_REPORT: ''
         run: |
           if timeout 180 node --import tsx src/scene/scripts/prove-card.ts; then
             echo "isProven=true" >> "$GITHUB_OUTPUT"
