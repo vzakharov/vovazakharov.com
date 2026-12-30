@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
 import type { WithOnClose } from '@/kernel/shared/typings';
@@ -12,17 +12,19 @@ type PinConsentProps = WithOnClose &
   WithJotterCopy & {
     /** What the pinning costs, as the button that agrees to it says. */
     price: ReactNode;
-    onAgree: () => void;
+    /** Hears whether they are to be asked the next time. */
+    onAgree: (isForGood: boolean) => void;
   };
 
 /**
  * What a player gives up by pinning their drawing, asked over the sheet and
- * before anything is paid. The order to the server says they agreed, so this is
- * the one way to it.
+ * before anything is paid. The order to the server says they agreed, so there is
+ * no way to it but this, or having answered this for good.
  */
 export function PinConsent({ price, copy, onAgree, onClose }: PinConsentProps) {
   const screenRef = useRef<HTMLDialogElement>(null);
   const declineRef = useRef<HTMLButtonElement>(null);
+  const [isForGood, setIsForGood] = useState(false);
   const { consent } = copy;
 
   useEffect(() => {
@@ -64,11 +66,29 @@ export function PinConsent({ price, copy, onAgree, onClose }: PinConsentProps) {
         })}
       </p>
       <p>{consent.own}</p>
+      <label className={classes['remember']} htmlFor="pin-consent-remember">
+        <input
+          id="pin-consent-remember"
+          aria-label={consent.remember}
+          type="checkbox"
+          checked={isForGood}
+          onChange={({ target }) => {
+            setIsForGood(target.checked);
+          }}
+        />
+        <span>{consent.remember}</span>
+      </label>
       <div className={classes['answers']}>
         <button ref={declineRef} type="button" onClick={onClose}>
           {consent.decline}
         </button>
-        <button type="button" className={classes['agree']} onClick={onAgree}>
+        <button
+          type="button"
+          className={classes['agree']}
+          onClick={() => {
+            onAgree(isForGood);
+          }}
+        >
           {fillSlots(consent.agree, { price })}
         </button>
       </div>

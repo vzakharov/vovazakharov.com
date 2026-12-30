@@ -17,6 +17,7 @@ import {
   useJotted,
 } from '../../sheets';
 import { pilesOf } from '../../sheets/index.node-safe';
+import { agreement } from './agreed';
 import { Jotter } from './jotter';
 import { PinConsent } from './pin-consent';
 import classes from './sheet-in-hand.module.scss';
@@ -65,6 +66,10 @@ export function SheetInHand({
 
   if (out === null || purse === null || name === null || isGone) return null;
   const { sheet, pinIn, isLeaving } = out;
+  const pin = (): void => {
+    onPin();
+    onClose();
+  };
   const drawing = jottedOn(name);
   const price = pinIn === null ? null : priceOf('drawing', pinIn.n);
   const isShort = price !== null && purse.balance < price;
@@ -104,7 +109,8 @@ export function SheetInHand({
             className={classes['pin']}
             disabled={isShort || drawing.length === 0}
             onClick={() => {
-              setAsked(out);
+              if (agreement.holds()) pin();
+              else setAsked(out);
             }}
           >
             {fillSlots(copy.pin, { price: shown })}
@@ -115,10 +121,10 @@ export function SheetInHand({
         <PinConsent
           {...{ copy }}
           price={shown}
-          onAgree={() => {
+          onAgree={(isForGood) => {
+            if (isForGood) agreement.agree();
             setAsked(null);
-            onPin();
-            onClose();
+            pin();
           }}
           onClose={() => {
             setAsked(null);

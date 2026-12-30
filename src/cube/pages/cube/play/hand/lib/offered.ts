@@ -123,7 +123,7 @@ export function askedBy(player: Player, drawn: () => Put): Asked | null {
   if (does === null) return null;
   if (does === 'take' && found !== null) return takingOf(found.find);
   if (does === 'pin') {
-    // Agreed to before it goes to the wall: `PinConsent` is the one way there.
+    // Agreed to before it goes to the wall: `PinConsent` asks, once or for every one.
     const licence = PIN_LICENCE;
     return { do: 'pin', room: roomKey(pose), licence, ...drawn() };
   }
