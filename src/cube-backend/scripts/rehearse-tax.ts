@@ -26,7 +26,7 @@ import {
   taxOf,
 } from '@/cube/entities/world';
 
-import { framesIn, FROM, isSo, once } from './lib/rehearsal-cues';
+import { framesIn, FROM, isSo, once, steppedTo } from './lib/rehearsal-cues';
 import { newsOf } from './lib/rehearsal-heard';
 import type { PlayerPage } from './lib/rehearsal-page';
 import {
@@ -36,7 +36,6 @@ import {
   settingsOf,
 } from './lib/rehearsal-places';
 import { rehearsed } from './lib/rehearsal-rig';
-import { SLOWLY } from './lib/rehearsal-stage';
 
 import { phoned } from '@/cube/scripts/lib/cube-page';
 import { say } from '@/kernel/scripts/lib/say';
@@ -194,22 +193,21 @@ async function tappedBack(page: PlayerPage): Promise<void> {
   });
 }
 
-await rehearsed(async ({ hurry, player, worldNow }) => {
+await rehearsed(async (rig) => {
+  const { hurry, player, worldNow } = rig;
   await hurry(FROM, 1);
   const page = await player();
   const shoot = async (what: string): Promise<void> =>
     page.shoot(path.join(FRAMES, `${what}.jpg`));
-  /** Shoots the tag of a tax owed and the price under it, the clock stopped at them. */
+  /** Shoots the tag of a tax owed and the price under it, on a stopped clock. */
   const shootOwed = async (what: string): Promise<void> => {
     await once(
       async () => isSo(page, priced(true)),
       'No price was shown with the tax in it',
     );
-    await hurry(worldNow(), 0);
     await page.drawn(3);
     assert.ok(await isSo(page, `${OWED} && ${priced(true)}`));
     await shoot(what);
-    await hurry(worldNow(), SLOWLY);
   };
   /** Shoots the tag of a tax taken, held as it comes up, and the price under it. */
   const shootTaken = async (what: string): Promise<void> => {
@@ -236,8 +234,8 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await settled();
   assert.deepEqual(await taxes(page), [], 'the first place ever is free');
 
-  // Slowly, so that the tax does not come and go while the page is still loading.
-  await hurry(worldNow(), SLOWLY);
+  // Stopped, so that the tax does not come and go while the page is still loading.
+  await hurry(worldNow(), 0);
   await page.standAt(FAR);
   await noting(page, 'tagged', TAGGED);
   await hurry(worldNow(), 1);
@@ -277,8 +275,8 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
       `[...document.querySelectorAll('p[aria-live]')].some(({ textContent }) => textContent.includes('${String(n)}'))`,
     );
 
-  // Slowly, so that no slow machine takes all the time there is to go back.
-  await hurry(worldNow(), SLOWLY);
+  // Stopped, so that no slow machine takes all the time there is to go back.
+  await hurry(worldNow(), 0);
   await goHome();
   await owedOn(page, 1);
   await shootOwed('owed');
@@ -297,8 +295,9 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await taxedFor(page, HOME, 1, 1);
   await shootTaken('tag');
 
-  // A matchbox and the tax by one press, then the row of what there is to strike.
-  await hurry(worldNow(), SLOWLY);
+  // A matchbox and the tax by one press, then the row of what there is to
+  // strike, the clock stopped for the tax to be taken by presses alone.
+  await hurry(worldNow(), 0);
   await turnedUp(SHOP);
   await once(async () => isSo(page, priced(true)), 'No price in the shop');
   await page.press('KeyE');
@@ -313,7 +312,9 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   // A match struck pays the tax too, so it has a tag of its own till then.
   await turnedUp({ ...HOME, yaw: HOME.yaw + Math.PI });
   await page.press('Digit1');
-  await once(
+  await steppedTo(
+    rig,
+    page,
     async () => isSo(page, `${saying('p', 'Lighting a match')} !== undefined`),
     'No tax was shown on a match',
   );
@@ -355,7 +356,6 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await taxedFor(page, HOME, 1, 4);
 
   await phoned(page.send);
-  await hurry(worldNow(), SLOWLY);
   await turnedUp(FAR);
   await shootOwed('owed-on-a-phone');
   await tappedBack(page);
