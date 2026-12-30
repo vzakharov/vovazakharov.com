@@ -52,6 +52,9 @@ export const LOCATION = z.object({
 
 export type Location = z.infer<typeof LOCATION>;
 
+/** The most rooms a page sees into at once, watched or filmed, and the most it listens to. */
+export const MOST_ROOMS = { seen: 1024, heard: 256 } as const;
+
 /**
  * One socket owns one body. Omit both lists to keep the same subscriptions on a
  * floor. One with a number is answered once everybody in the rooms it watches
@@ -60,9 +63,9 @@ export type Location = z.infer<typeof LOCATION>;
 export const MOVEMENT = NUMBERED.partial().extend({
   pose: LOCATION,
   step: z.number().min(0).max(1).optional(),
-  watch: z.array(ROOM_KEY).max(1024).optional(),
+  watch: z.array(ROOM_KEY).max(MOST_ROOMS.seen).optional(),
   /** Rooms on adjacent floors sending only footsteps. Replaced with `watch`. */
-  listen: z.array(ROOM_KEY).max(256).optional(),
+  listen: z.array(ROOM_KEY).max(MOST_ROOMS.heard).optional(),
   /**
    * The body is out of the cube, on the island, and `pose` is the doorway it
    * would come back in by.
@@ -81,7 +84,9 @@ export type Movement = z.infer<typeof MOVEMENT>;
  * The rooms the page's pictures show, in place of those they showed: it is told
  * of every being there, and of no player.
  */
-export const FILMING = z.object({ film: z.array(ROOM_KEY).max(1024) });
+export const FILMING = z.object({
+  film: z.array(ROOM_KEY).max(MOST_ROOMS.seen),
+});
 
 export type Filming = z.infer<typeof FILMING>;
 

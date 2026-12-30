@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import type { z } from 'zod';
 
 import { JOTTED_ON, MOST_JOTTED } from './drawing';
-import { FILMING, MOVEMENT, SOCKET_LIMITS } from './presence';
+import { FILMING, MOST_ROOMS, MOVEMENT, SOCKET_LIMITS } from './presence';
 import { LONGEST_PLAY, MOST_AT_ONCE, SEATING } from './seat';
 import { COMMAND } from './world';
 
@@ -11,6 +11,9 @@ import { COMMAND } from './world';
 const ROOM = `66/${String(2n ** 65n - 1n)}/${String(2n ** 65n - 1n)}`;
 
 const rooms = (length: number) => Array.from({ length }, () => ROOM);
+
+/** A fraction with as many digits as JSON writes of one. */
+const FRACTION = 0.123_456_789_012_345_6;
 
 const { strokes, points } = MOST_JOTTED;
 
@@ -22,20 +25,20 @@ const LONGEST: Record<string, [z.ZodType, object]> = {
       ask: Number.MAX_SAFE_INTEGER,
       pose: {
         room: ROOM,
-        u: 0.123_456_789_012_345_6,
-        v: 0.123_456_789_012_345_6,
-        eyeAbove: 0.123_456_789_012_345_6,
-        scale: 0.512_345_678_901_234_5,
+        u: FRACTION,
+        v: FRACTION,
+        eyeAbove: FRACTION,
+        scale: 0.5 + FRACTION,
         yaw: -3.141_592_653_589_793,
       },
-      step: 0.123_456_789_012_345_6,
-      watch: rooms(1024),
-      listen: rooms(256),
+      step: FRACTION,
+      watch: rooms(MOST_ROOMS.seen),
+      listen: rooms(MOST_ROOMS.heard),
       ashore: false,
       arrived: ROOM,
     },
   ],
-  filming: [FILMING, { film: rooms(1024) }],
+  filming: [FILMING, { film: rooms(MOST_ROOMS.seen) }],
   press: [
     SEATING,
     {

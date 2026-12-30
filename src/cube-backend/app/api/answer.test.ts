@@ -5,7 +5,9 @@ import { z } from 'zod';
 import {
   DRAWING_PATH,
   drawingPathOf,
+  LEDGER_PATH,
   REFUSAL,
+  RESET_PATH,
   SESSION_PATH,
 } from '@/cube/shared/backend-protocol';
 
@@ -114,10 +116,10 @@ describe('answer', () => {
 
   it('tells the ledger to anybody who asks', async () => {
     const { call } = worker();
-    const response = await call('/ledger', null, { method: 'GET' });
+    const response = await call(LEDGER_PATH, null, { method: 'GET' });
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), []);
-    assert.equal((await call('/ledger', {})).status, 404);
+    assert.equal((await call(LEDGER_PATH, {})).status, 404);
   });
 
   it('shows anybody what is drawn in a restroom, and 400s what is no room', async () => {
@@ -132,13 +134,13 @@ describe('answer', () => {
 
   it('empties a preview’s world for anybody who asks, and no other', async () => {
     const live = worker();
-    assert.equal((await live.call('/reset', {})).status, 404);
+    assert.equal((await live.call(RESET_PATH, {})).status, 404);
     assert.equal(live.resets.times, 0);
     const preview = worker({ isPreview: true });
-    const read = await preview.call('/reset', null, { method: 'GET' });
+    const read = await preview.call(RESET_PATH, null, { method: 'GET' });
     assert.equal(read.status, 404);
     assert.equal(preview.resets.times, 0);
-    assert.equal((await preview.call('/reset', {})).status, 204);
+    assert.equal((await preview.call(RESET_PATH, {})).status, 204);
     assert.equal(preview.resets.times, 1);
   });
 
