@@ -163,7 +163,6 @@ async function taxed(
   isWaived: boolean,
   act: () => Promise<unknown>,
 ): Promise<void> {
-  await hurry(worldNow(), SLOWLY);
   await act();
   await once(
     async () => {
@@ -235,7 +234,7 @@ async function passed(rig: Rig): Promise<void> {
   assert.equal(await addressOf(giver), roomKey(stall));
   await reads(giver, 'Go back');
   await shoot('followed', giver);
-  await hurry(worldNow(), 1);
+  await hurry(worldNow(), SLOWLY);
   await giver.leave();
   await has(taker, 1, 0);
   await isOut(taker);
@@ -292,7 +291,7 @@ async function redeemed(rig: Rig): Promise<void> {
   // As it is stamped, in capitals.
   await reads(page, 'WAIVED');
   await shoot('waived', page);
-  await hurry(worldNow(), 1);
+  await hurry(worldNow(), SLOWLY);
   await page.press('KeyJ');
   await sheetIsUp(page);
   await shoot('its-sheet', page);
@@ -320,7 +319,10 @@ const scene = z
   .parse(flag('scene'));
 
 await rehearsed(async (rig) => {
-  await rig.hurry(FROM, 1);
+  // A page gives a silent connection up by this clock. Were a frame to outlast
+  // that, no connection would live to hear where the player stands, and whatever
+  // they pinned would be too far from them.
+  await rig.hurry(FROM, SLOWLY);
   await inTurn(
     scene === undefined ? Object.values(SCENES) : [SCENES[scene]],
     async (play) => play(rig),
