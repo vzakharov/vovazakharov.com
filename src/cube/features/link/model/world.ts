@@ -17,6 +17,9 @@ import {
   type Seated,
   seatedSchema,
   type Seating,
+  type Talked,
+  talkedSchema,
+  type Talking,
 } from '@/cube/shared/backend-protocol';
 import type { Identity } from '@/cube/entities/player';
 
@@ -25,7 +28,12 @@ import type { WorldLink } from './world-link';
 import { worldSocket } from './world-socket';
 
 /** What the server says over the socket. */
-const heardSchema = z.union([newsSchema, seatedSchema, presenceSchema]);
+const heardSchema = z.union([
+  newsSchema,
+  seatedSchema,
+  talkedSchema,
+  presenceSchema,
+]);
 
 /** Whoever is signed in on this page, and what becomes of their session. */
 type Account = {
@@ -52,6 +60,14 @@ export type Seats = {
   epoch: () => number;
 };
 
+/** What a page says and hears of players' talk. */
+export type Talks = {
+  /** Whether word went out of what the player says. */
+  talk: (said: Talking) => boolean;
+  /** Calls `heard` with all that others say; answers with the way to stop. */
+  onTalked: (heard: (talked: Talked) => void) => () => void;
+};
+
 export type WithTold = {
   /** All the world has told, the same object until it tells more. */
   told: () => Told;
@@ -60,7 +76,8 @@ export type WithTold = {
 /** The page's one world: its link, and what carries bodies over it. */
 export type World = WorldLink &
   WithTold &
-  Seats & {
+  Seats &
+  Talks & {
     /** Keeps the connection up; called every frame of a walk. */
     tend: () => void;
     /**
@@ -111,6 +128,7 @@ export function openWorld(account: Account, baked: Ledger): World {
   const listeners = new Set<() => void>();
   const watchers = new Set<(presence: Presence) => void>();
   const seats = new Set<(seated: Seated) => void>();
+  const listening = new Set<(talked: Talked) => void>();
 
   const socket = worldSocket({
     opened: () => {
@@ -121,6 +139,7 @@ export function openWorld(account: Account, baked: Ledger): World {
       const said = heardSchema.parse(JSON.parse(text));
       if ('news' in said) learn(said);
       else if ('seat' in said) for (const seen of seats) seen(said);
+      else if ('talk' in said) for (const each of listening) each(said);
       else for (const seen of watchers) seen(said);
     },
     closed: () => {
@@ -244,6 +263,8 @@ export function openWorld(account: Account, baked: Ledger): World {
     onPresence: (seen) => heardBy(watchers, seen),
     sit: (said) => socket.send(said),
     onSeated: (seen) => heardBy(seats, seen),
+    talk: (said) => socket.send(said),
+    onTalked: (heard) => heardBy(listening, heard),
     rise: () => {
       if (told.death === null) return;
       watched = told.death.at;

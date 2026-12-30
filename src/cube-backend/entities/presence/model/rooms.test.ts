@@ -20,7 +20,7 @@ function join(rooms: Rooms, id: string) {
   return {
     events,
     ...rooms.join(id, (event) => {
-      if (!('seat' in event)) events.push(event);
+      if ('pose' in event) events.push(event);
     }),
   };
 }

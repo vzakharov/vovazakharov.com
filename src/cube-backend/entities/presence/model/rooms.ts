@@ -12,9 +12,13 @@ import {
   type Presence,
   SCREAM_CARRIES,
   type Seated,
+  type Talked,
+  type Talking,
 } from '@/cube/shared/backend-protocol';
 
-export type Send = (event: Presence | Seated) => void;
+import { talkOf } from './talking';
+
+export type Send = (event: Presence | Seated | Talked) => void;
 
 /** The protocol has validated the decimal floor/x/y key. */
 export const floorOf = (key: string) => Number.parseInt(key, 10);
@@ -192,7 +196,7 @@ export class Rooms {
   }
 
   /** Tells all who watch the room `key`, on a floor where players meet, of what the player `id` does there. */
-  tell(key: string, id: string, event: Seated): void {
+  tell(key: string, id: string, event: Seated | Talked): void {
     for (const viewer of this.#rooms.get(key)?.watching ?? []) {
       if (viewer.shares && viewer.id !== id) viewer.send(event);
     }
@@ -266,8 +270,13 @@ export class Rooms {
       }
     };
 
+    const talk = talkOf(id, (event) => {
+      this.tell(this.#stands.get(id) ?? '', id, event);
+    });
+    /** The body goes out of everybody's sight, and what it said with it. */
     const leave = () => {
       this.#leave(id);
+      talk.drop();
     };
 
     return {
@@ -324,9 +333,15 @@ export class Rooms {
       wear: (badge: string | null) => {
         if ((worn.badge ?? null) === badge) return;
         worn = badge === null ? {} : { badge };
+        if (badge === null) talk.stop();
         const room = this.#rooms.get(this.#stands.get(id) ?? '');
         const pose = room?.occupants.get(id)?.pose ?? null;
         if (pose !== null) this.#appear({ id, pose, ...worn }, pose);
+      },
+      /** Has those who see the body told what it says at `now`; whoever wears no badge, or stands where players do not meet, says nothing. */
+      talk: (said: Talking, now: number) => {
+        if (worn.badge !== undefined && this.#stands.has(id))
+          talk.say(said, now);
       },
       /** Takes the body out of its room, its eye staying on what it watches. */
       leave,

@@ -5,6 +5,7 @@ import {
   filmingSchema,
   movementSchema,
   seatingSchema,
+  talkingSchema,
 } from '@/cube/shared/backend-protocol';
 import type { PinnedThere } from '@/cube/entities/ledger';
 
@@ -20,6 +21,7 @@ export const saidSchema = z.union([
   movementSchema,
   filmingSchema,
   seatingSchema,
+  talkingSchema,
 ]);
 
 /** What a world is stood up with. */

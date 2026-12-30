@@ -5,6 +5,7 @@ import type {
   News,
   Presence,
   Seated,
+  Talked,
 } from '@/cube/shared/backend-protocol';
 
 import type { WithAfter } from '@/cube-backend/shared/sql';
@@ -16,7 +17,7 @@ import type { Floor, WithClock } from '@/cube-backend/features/orders';
 /** One socket and whoever is on it: `account` null while nobody is signed in. */
 export type Guest = WithPlace &
   WithId & {
-    send: (event: News | Presence | Seated) => void;
+    send: (event: News | Presence | Seated | Talked) => void;
     /** Closes its socket, once the world is done with it. */
     leave: () => void;
     /** Its body, told of by its `id`, and what that does at an arcade machine. */

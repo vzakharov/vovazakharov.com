@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { base64url, type Entry } from '@/cube/shared/backend-protocol';
+import {
+  base64url,
+  type Entry,
+  type Talked,
+} from '@/cube/shared/backend-protocol';
 
 import { settled, stoodUp } from './fake-world';
 
@@ -51,6 +55,25 @@ async function welcomed() {
 }
 
 describe('the page’s end of the world', () => {
+  it('passes on what is said here, and all that others say', async () => {
+    const { world, server } = await welcomed();
+    const heard: Talked[] = [];
+    const stop = world.onTalked((talked) => {
+      heard.push(talked);
+    });
+    const signs = [{ sign: 3, at: 0, high: 0, loud: 2 }];
+    assert.ok(world.talk({ talk: 'signs', signs }));
+    assert.deepEqual(server.said.at(-1), { talk: 'signs', signs });
+    server.tell({ id: 'you', talk: 'signs', signs });
+    server.tell({ id: 'you', talk: 'hush', at: 40 });
+    stop();
+    server.tell({ id: 'you', talk: 'hush', at: 41 });
+    assert.deepEqual(heard, [
+      { id: 'you', talk: 'signs', signs },
+      { id: 'you', talk: 'hush', at: 40 },
+    ]);
+  });
+
   it('says hello by its session, keeps the renewed one and reads its purse', async () => {
     const { world, hello, identity } = await welcomed();
     assert.deepEqual(hello, {

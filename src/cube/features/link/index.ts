@@ -10,6 +10,7 @@ export { type Owing, type Owned, type Told, toldFrom } from './lib/told';
 export {
   openWorld,
   type Seats,
+  type Talks,
   type WithTold,
   type World,
 } from './model/world';
