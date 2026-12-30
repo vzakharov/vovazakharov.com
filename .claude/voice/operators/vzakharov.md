@@ -37,6 +37,10 @@ Stop-words, in anything written for me to read — chat, plans, boards, PRs —
 because each marks slop, text produced rather than meant: "load-bearing" (say
 what the thing holds up), "quietly" (say what happened and who did not notice).
 
+A table that lists PRs or work in progress names the session behind each row and
+links it, beside the PR's link: "I need names & links to sessions on them, not
+just pr links".
+
 When I suggest copy for a game or a site, say whether it can be better, and how,
 in the reply that reports it built: "going forward, tell me if the copy I
 suggest in the game has to be improved, i'm not a native English speaker".
