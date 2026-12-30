@@ -15,7 +15,7 @@ import { z } from 'zod';
 import { CLIP_TMP } from './lib/song-file';
 
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
-import { drawInPage, pngOf } from '@/scene/scripts/lib/drawn-page';
+import { dataUrlBytes, drawInPage } from '@/scene/scripts/lib/drawn-page';
 
 const SIDE = 3000;
 /** The site's covers are 600px squares, the size every other cover is cut to. */
@@ -60,7 +60,7 @@ function jpeg(source: string, target: string, side: number): void {
 }
 
 const cover = await drawInPage(ENTRY, PAGE_DIR, z.string());
-fs.writeFileSync(MASTER, pngOf(cover));
+fs.writeFileSync(MASTER, dataUrlBytes(cover));
 jpeg(MASTER, SITE_COVER, SITE_SIDE);
 for (const file of [MASTER, SITE_COVER]) {
   process.stdout.write(`${path.relative(REPO_ROOT, file)}\n`);

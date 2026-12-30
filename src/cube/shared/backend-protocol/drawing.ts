@@ -69,11 +69,11 @@ export const STROKES = z
 export type Drawing = z.infer<typeof STROKES>;
 
 /**
- * What may be done to a drawing that hangs, short of taking it down: `retired`,
- * it hangs still and nothing ever comes out of it; `hidden`, nobody is shown it
- * either, and its restroom stays taken.
+ * What may be done to a drawing that hangs, short of undoing its purchase:
+ * `hidden`, a note that it has gone out hangs in its place, till it is shown
+ * again.
  */
-export const FATES = ['retired', 'hidden'] as const;
+export const FATES = ['hidden'] as const;
 
 /** What has been done to a pinned drawing since, if anything: its `fate`, and when its strokes were last changed, in milliseconds since the epoch. */
 export const TENDED = z.object({

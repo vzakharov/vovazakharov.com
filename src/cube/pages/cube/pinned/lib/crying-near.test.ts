@@ -63,12 +63,11 @@ await test('it is told of alike in every room it is heard in, and in none farthe
   assert.deepEqual(criesOf(off(6), { pinnedAt: 1 }), []);
 });
 
-await test('one given a creature, or taken off the wall, is silent', () => {
-  assert.deepEqual(criesOf(ROOM, { pinnedAt: 1, fate: 'retired' }), []);
+await test('one taken off the wall is silent', () => {
   assert.deepEqual(criesOf(ROOM, { pinnedAt: 1, fate: 'hidden' }), []);
 });
 
-await test('one pinned, or silenced, while the ear stays put is heard, or not, at once', () => {
+await test('one pinned, or hidden, while the ear stays put is heard, or not, at once', () => {
   const crying = cryingNear(settingAt);
   const nights = Array.from({ length: 24 }, (_, nth) => NIGHT + nth * 5000);
   const heard = (drawings: ReadonlyMap<string, Pinned>): number =>
@@ -76,7 +75,7 @@ await test('one pinned, or silenced, while the ear stays put is heard, or not, a
   assert.equal(heard(new Map()), 0);
   assert.ok(heard(new Map([[roomKey(ROOM), { pinnedAt: 1 }]])) > 0);
   assert.equal(
-    heard(new Map([[roomKey(ROOM), { pinnedAt: 1, fate: 'retired' }]])),
+    heard(new Map([[roomKey(ROOM), { pinnedAt: 1, fate: 'hidden' }]])),
     0,
   );
 });

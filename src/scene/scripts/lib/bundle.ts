@@ -3,8 +3,11 @@ import path from 'node:path';
 
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 
-/** What a page's own packing adds: stand-ins for modules, plugins, values known at the build. */
-type Packing = Pick<BuildOptions, 'alias' | 'define' | 'plugins'>;
+/** What a page's own packing adds: stand-ins for modules, plugins, values known at the build, warnings that do not concern it. */
+export type Packing = Pick<
+  BuildOptions,
+  'alias' | 'define' | 'plugins' | 'logOverride'
+>;
 
 async function bundled(entry: string, options?: BuildOptions) {
   const result = await esbuild({

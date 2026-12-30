@@ -2,7 +2,7 @@ import { cx } from '@/kernel/shared/lib/class-names';
 
 import type { COPY } from '../../../copy';
 import classes from './cube.module.scss';
-import { isOff, type Veiling } from './use-veil';
+import { isLoading, isOff, type Veiling } from './use-veil';
 
 type VeilProps = Veiling & { copy: (typeof COPY)['veil'] };
 
@@ -11,7 +11,7 @@ export function Veil({ veiled, copy }: VeilProps) {
   if (veiled === null || veiled === 'seen') return null;
   return (
     <div className={cx(classes['veil'], isOff(veiled) && classes[veiled])}>
-      {veiled === 'loading' && (
+      {isLoading(veiled) && (
         <output className={classes['loading']}>{copy.loading}</output>
       )}
     </div>
