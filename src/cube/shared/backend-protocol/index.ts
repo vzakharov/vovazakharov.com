@@ -74,7 +74,10 @@ export {
   type Pushed,
   roomKeySchema,
   SCREAM_CARRIES,
+<<<<<<< HEAD
   SOCKET_LIMITS,
+=======
+>>>>>>> origin/main
   wayThroughSchema,
 } from './presence';
 export {
@@ -96,7 +99,10 @@ export {
 export { shownId } from './shown-id';
 export {
   bytes32Schema,
+<<<<<<< HEAD
   FORGET_PATH,
+=======
+>>>>>>> origin/main
   forgetRequestSchema,
   GOOGLE_CLIENT_ID,
   GOOGLE_PATH,
@@ -105,7 +111,10 @@ export {
   type Refusal,
   REFUSALS,
   refusalSchema,
+<<<<<<< HEAD
   SESSION_PATH,
+=======
+>>>>>>> origin/main
   sessionRequestSchema,
   sessionSchema,
   SIGNED_IN_PATH,
@@ -114,14 +123,20 @@ export {
   type Asked,
   type Command,
   commandSchema,
+<<<<<<< HEAD
   DAILY_GIFT,
+=======
+>>>>>>> origin/main
   type Death,
   deathSchema,
   type Denial,
   FIRST_GIFT,
   type Gift,
+<<<<<<< HEAD
   GIFT_DAYS,
   GIFTED_TO,
+=======
+>>>>>>> origin/main
   type LastPlace,
   lastPlaceSchema,
   type Leaving,

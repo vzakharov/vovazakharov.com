@@ -51,9 +51,12 @@ export const locationSchema = z.object({
 });
 
 export type Location = z.infer<typeof locationSchema>;
+<<<<<<< HEAD
 
 /** The most rooms a page sees into at once, watched or filmed, and the most it listens to. */
 export const MOST_ROOMS = { seen: 1024, heard: 256 } as const;
+=======
+>>>>>>> origin/main
 
 /**
  * One socket owns one body. Omit both lists to keep the same subscriptions on a
@@ -63,9 +66,15 @@ export const MOST_ROOMS = { seen: 1024, heard: 256 } as const;
 export const movementSchema = numberedSchema.partial().extend({
   pose: locationSchema,
   step: z.number().min(0).max(1).optional(),
+<<<<<<< HEAD
   watch: z.array(roomKeySchema).max(MOST_ROOMS.seen).optional(),
   /** Rooms on adjacent floors sending only footsteps. Replaced with `watch`. */
   listen: z.array(roomKeySchema).max(MOST_ROOMS.heard).optional(),
+=======
+  watch: z.array(roomKeySchema).max(1024).optional(),
+  /** Rooms on adjacent floors sending only footsteps. Replaced with `watch`. */
+  listen: z.array(roomKeySchema).max(256).optional(),
+>>>>>>> origin/main
   /**
    * The body is out of the cube, on the island, and `pose` is the doorway it
    * would come back in by.
@@ -85,7 +94,11 @@ export type Movement = z.infer<typeof movementSchema>;
  * of every being there, and of no player.
  */
 export const filmingSchema = z.object({
+<<<<<<< HEAD
   film: z.array(roomKeySchema).max(MOST_ROOMS.seen),
+=======
+  film: z.array(roomKeySchema).max(1024),
+>>>>>>> origin/main
 });
 
 export type Filming = z.infer<typeof filmingSchema>;

@@ -9,7 +9,10 @@ import {
   digest,
   DRAWING_PATH,
   drawingRoomOf,
+<<<<<<< HEAD
   FORGET_PATH,
+=======
+>>>>>>> origin/main
   forgetRequestSchema,
   GOOGLE_PATH,
   googleRequestSchema,
@@ -17,9 +20,13 @@ import {
   type Refusal,
   type refusalSchema,
   RESET_PATH,
+<<<<<<< HEAD
   SESSION_PATH,
   sessionRequestSchema,
   type sessionSchema,
+=======
+  sessionRequestSchema,
+>>>>>>> origin/main
   SIGNED_IN_PATH,
 } from '@/cube/shared/backend-protocol';
 
@@ -48,9 +55,9 @@ export type Answering = Serving & {
   ask: AskAccount;
   /** The cube's client secret at Google; null where the deploy put none. */
   googleSecret: string | null;
-  /** The whole ledger, as the JSON of `ENTRIES`. */
+  /** The whole ledger, as the JSON `entriesSchema` reads. */
   ledger: () => Promise<string>;
-  /** What is drawn in the restroom of a room key, as the JSON of `STROKES`, `null` where there is nothing to show. */
+  /** What is drawn in the restroom of a room key, as the JSON of a `Drawing`, `null` where there is nothing to show. */
   drawn: (room: string) => Promise<string>;
   /** Has the world do something to a drawing; false where it is not as it was then. */
   tend: (tending: Tending) => Promise<boolean>;

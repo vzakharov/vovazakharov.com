@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+<<<<<<< HEAD
 import {
   FORGET_PATH,
   refusalSchema,
   SESSION_PATH,
 } from '@/cube/shared/backend-protocol';
+=======
+import { refusalSchema } from '@/cube/shared/backend-protocol';
+>>>>>>> origin/main
 
 import {
   fakeGoogle,
@@ -25,8 +29,13 @@ describe('POST /forget', () => {
   it('refuses the old key from then on, a new one giving a new public ID', async () => {
     const { call, signIn } = worker();
     const { publicId, session } = await signIn(keyOf(1));
+<<<<<<< HEAD
     assert.equal((await call(FORGET_PATH, { token, session })).status, 204);
     const old = await call(SESSION_PATH, { token, key: keyOf(1) });
+=======
+    assert.equal((await call('/forget', { token, session })).status, 204);
+    const old = await call('/session', { token, key: keyOf(1) });
+>>>>>>> origin/main
     assert.deepEqual(refusalSchema.parse(await old.json()), {
       reason: 'retired',
     });

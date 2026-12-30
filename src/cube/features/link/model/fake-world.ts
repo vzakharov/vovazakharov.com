@@ -4,7 +4,10 @@ import {
   type Entry,
   newsSchema,
   overlaid,
+<<<<<<< HEAD
   PRESENCE_SOCKET,
+=======
+>>>>>>> origin/main
 } from '@/cube/shared/backend-protocol';
 import type { Identity } from '@/cube/entities/player';
 
@@ -19,8 +22,11 @@ class FakeSocket extends EventTarget {
   static opened = 0;
   readyState = 0;
   readonly said: Array<z.infer<typeof saidSchema>> = [];
+<<<<<<< HEAD
   /** Every message in full, pings among them. */
   readonly sent: string[] = [];
+=======
+>>>>>>> origin/main
 
   constructor() {
     super();
@@ -29,6 +35,7 @@ class FakeSocket extends EventTarget {
   }
 
   send(text: string): void {
+<<<<<<< HEAD
     this.sent.push(text);
     if (text === PRESENCE_SOCKET.ping) this.#hear(PRESENCE_SOCKET.pong);
     else this.said.push(saidSchema.parse(JSON.parse(text)));
@@ -37,6 +44,11 @@ class FakeSocket extends EventTarget {
   /** Has the page hear `data`. */
   #hear(data: string): void {
     this.dispatchEvent(new MessageEvent('message', { data }));
+=======
+    if (text !== 'ping') {
+      this.said.push(saidSchema.parse(JSON.parse(text)));
+    }
+>>>>>>> origin/main
   }
 
   close(): void {

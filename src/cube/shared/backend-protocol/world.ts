@@ -140,6 +140,7 @@ const giftSchema = z.object({
 
 /** Cubles given for showing up, `isFirst` where it was the first time ever. */
 export type Gift = z.infer<typeof giftSchema>;
+<<<<<<< HEAD
 
 /** What a player is given on the first day ever, and on a later one. */
 export const FIRST_GIFT = 400;
@@ -148,6 +149,8 @@ export const DAILY_GIFT = 100;
 export const GIFTED_TO = 400;
 /** The most gifts a player may have is counted over any this many days in a row. */
 export const GIFT_DAYS = 30;
+=======
+>>>>>>> origin/main
 
 /** How many a player set alight that have yet to kill them: a sin each, which a death by it atones for. */
 const sinsSchema = z.object({ sins: z.number().int().nonnegative() });
@@ -170,7 +173,7 @@ const leavingSchema = z.object({
 export type Leaving = z.infer<typeof leavingSchema>;
 
 /**
- * What the world tells a page, a body's `PRESENCE` aside. `welcome` says who
+ * What the world tells a page, a body's `Presence` aside. `welcome` says who
  * the session was good for. `entries` are everyone's but for players', which
  * go to that player alone, as do their `sins` whenever those change, any tax
  * they have paid, and the one they are `owed` for, null once it is not to be.

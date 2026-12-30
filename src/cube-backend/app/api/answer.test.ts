@@ -5,10 +5,14 @@ import { z } from 'zod';
 import {
   DRAWING_PATH,
   drawingPathOf,
+<<<<<<< HEAD
   LEDGER_PATH,
   refusalSchema,
   RESET_PATH,
   SESSION_PATH,
+=======
+  refusalSchema,
+>>>>>>> origin/main
 } from '@/cube/shared/backend-protocol';
 
 import {
