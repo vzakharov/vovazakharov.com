@@ -184,20 +184,44 @@ The figures still carry their points as numbers of their own. Each takes them
 from its drawing in its own bite, with the climb, since there a drawn line is
 what peels off the paper and turns into the part.
 
-## Rest of the elephant
+## This bite
 
-**2. The cat, and the stroll itself**: the timetable's worker, the doors, the
-drawing by whereabouts and the sound that follows a body through walls. The cat
-proves them at its slow walk.
+**2. The cat, and the stroll itself.** The cat proves the shared half at its
+slow walk; the other two stay as they are, in their old restrooms.
 
-- Out: the head comes up over the edge of the sheet and looks round, and its
-  lines go with it; then the paws, then the mug, hauled after.
-- Away: it looks into rooms, naps and offers its water. It fills up at any
-  restroom it passes, not only its own.
-- Sounds: water rising in the mug, the pitch climbing as it fills; and in the
-  evening a mew from inside something ceramic, with knocks on the rim.
+- **A night is a list of stays**, with no gap between them: home until it sets
+  out, the rooms of the timetable, home again until dawn. Each stay says by
+  which wall it is come into and left. The times at home are fixed, so that the
+  rest of the night is the stroll's, whatever the restroom looks like.
+- **What a creature does in which stay is rolled before any room is laid out**,
+  so that how full the mug is in one room never waits on the furniture of
+  another. Only the way it walks there is worked out from the room, and its pace
+  is fitted to the stay.
+- **The way across a room** goes over a grid of its floor, clear of all that
+  stands there and of the walls, for whatever girth is asked.
+- **The timetable is laid in a worker**, once a night for a creature in reach. A
+  creature whose night is not laid yet is not drawn.
+- **The creature opens doors itself**, by its own timetable, and the frame draws
+  whichever door is open the widest.
+- **The climb**: a line leaves the sheet at the second the code gives its part,
+  and the figure shows the part from that same second. The head swells out of the
+  paper and looks round, the paws take hold of the sheet's edge, and the mug is
+  hauled out after them.
+- **The cat away**: it offers its water, drinks what nobody wanted, naps, tries
+  to get out of the mug, looks round corners, and fills up at any restroom it
+  has an errand in.
+- **Sounds**: water rising in the mug, the pitch climbing as it fills; and in
+  the evening a mew from inside something ceramic, with knocks on the rim. Both
+  follow their source through walls, as the cries do today.
 - A creature's code loads once its home is in reach, so that the page does not
   grow with every drawing.
+- `keepsTo` goes from the cat.
+
+Tests: the cat's nights in 40 rolled restrooms and the rooms of their strolls,
+clear of furniture and with no jump, over walls too; no part ever on paper and
+off it at once; the grid's ways; a door open whenever a body is in it.
+
+## Rest of the elephant
 
 **3. The dancing one.**
 
