@@ -37,9 +37,10 @@ Stop-words, in anything written for me to read — chat, plans, boards, PRs —
 because each marks slop, text produced rather than meant: "load-bearing" (say
 what the thing holds up), "quietly" (say what happened and who did not notice).
 
-A table that lists PRs or work in progress names the session behind each row and
-links it, beside the PR's link: "I need names & links to sessions on them, not
-just pr links".
+Work in progress goes by its session's name, linked, everywhere it is mentioned
+— a table's row, a sentence, a question — with the PR's number and link after
+it, never alone: "I need names & links to sessions on them, not just pr links",
+"give session names not just pr numbers".
 
 When I suggest copy for a game or a site, say whether it can be better, and how,
 in the reply that reports it built: "going forward, tell me if the copy I
