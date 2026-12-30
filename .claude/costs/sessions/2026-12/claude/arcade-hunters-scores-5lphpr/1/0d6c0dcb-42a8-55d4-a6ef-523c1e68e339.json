@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 483,
+    "inputTokens": 491,
     "cacheWrite5mTokens": 516262,
-    "cacheWrite1hTokens": 1394879,
-    "cacheReadTokens": 56575142,
-    "outputTokens": 283415,
-    "thinkingTokens": 90314,
-    "responses": 252,
-    "costUsd": 30.32143866999999
+    "cacheWrite1hTokens": 1495394,
+    "cacheReadTokens": 57618266,
+    "outputTokens": 288241,
+    "thinkingTokens": 91095,
+    "responses": 257,
+    "costUsd": 31.430735469999988
   },
   "estimate": {
     "at": "2026-12-30T06:07:33.801Z",
@@ -73,18 +73,18 @@
   "url": "https://claude.ai/code/session_01WLCYzw6ndPKv5izxmtQbrX",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T04:16:30.563Z",
-  "lastResponseAt": "2026-12-30T06:21:45.625Z",
+  "lastResponseAt": "2026-12-30T06:22:30.776Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 12.882634599999994,
   "ownTurns": {
-    "inputTokens": 389,
+    "inputTokens": 397,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1394879,
-    "cacheReadTokens": 49764987,
-    "outputTokens": 236828,
-    "thinkingTokens": 71537,
-    "responses": 203,
-    "costUsd": 25.850145399999988
+    "cacheWrite1hTokens": 1495394,
+    "cacheReadTokens": 50808111,
+    "outputTokens": 241654,
+    "thinkingTokens": 72318,
+    "responses": 208,
+    "costUsd": 26.959442199999987
   },
   "subagents": {
     "inputTokens": 94,
@@ -98,14 +98,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 477,
+      "inputTokens": 485,
       "cacheWrite5mTokens": 455880,
-      "cacheWrite1hTokens": 1394879,
-      "cacheReadTokens": 56525710,
-      "outputTokens": 278267,
-      "thinkingTokens": 88592,
-      "responses": 249,
-      "costUsd": 30.310821999999987
+      "cacheWrite1hTokens": 1495394,
+      "cacheReadTokens": 57568834,
+      "outputTokens": 283093,
+      "thinkingTokens": 89373,
+      "responses": 254,
+      "costUsd": 31.420118799999987
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 6,
@@ -222,14 +222,43 @@
         "endedAt": null,
         "contextTokens": null,
         "spend": {
-          "inputTokens": 85,
+          "inputTokens": 88,
           "cacheWrite5mTokens": 0,
-          "cacheWrite1hTokens": 270440,
-          "cacheReadTokens": 10368224,
-          "outputTokens": 52084,
-          "thinkingTokens": 15492,
-          "responses": 44,
-          "costUsd": 5.2791848
+          "cacheWrite1hTokens": 281854,
+          "cacheReadTokens": 11050275,
+          "outputTokens": 53723,
+          "thinkingTokens": 16018,
+          "responses": 46,
+          "costUsd": 5.539699
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-30T06:22:04.084Z",
+      "trigger": "auto",
+      "compactedFrom": 350195,
+      "summaryChars": 18953,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "docs/remove-before-merging/arcade-hunters-scores-5lphpr/squash-message.md",
+        "endedAt": "2026-12-30T06:22:11.887Z",
+        "contextTokens": 149737,
+        "spend": {
+          "inputTokens": 2,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 79442,
+          "cacheReadTokens": 65948,
+          "outputTokens": 513,
+          "thinkingTokens": 68,
+          "responses": 1,
+          "costUsd": 0.6589936000000001
         }
       },
       "rereads": {
@@ -255,11 +284,10 @@
   },
   "threadPosts": {},
   "branchLines": {
-    ".md": 147,
+    ".md": 159,
     ".tsx": 102,
-    ".html": 19,
     ".json": 0,
-    ".ts": 874,
+    ".ts": 1142,
     ".scss": 5,
     ".yaml": 0
   }

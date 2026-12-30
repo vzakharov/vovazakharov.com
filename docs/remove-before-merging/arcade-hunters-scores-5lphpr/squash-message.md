@@ -2,22 +2,25 @@ Proposed squash body:
 
 ```
 Every hunter in an arcade game aimed at the player's exact cell, so they
-ended up on one spot and looked like one sprite. As the ghosts of
-Pac-Man do, each now comes from a place of its own: at the player, ahead
-of them, across from the first hunter, or from the side. They go round
-walls by the open ways, and two of a kind no longer settle in one spot,
-whomever they chase.
+ended up on one spot and looked like one sprite. Now each comes from a
+side of its own, as the ghosts of Pac-Man do. The sides are rolled for
+each game rather than fixed: at the player, ahead, behind, from the
+flank, across from the first hunter or from a corner, with how far off
+they are, how near a hunter pounces, and whether the pack comes in
+waves, which the game's card then says. Hunters go round walls by the
+open ways, and two of a kind no longer settle in one spot, whomever they
+chase.
 
 Old sentences play otherwise for it, so the language is at version 2.0
 and score tables start afresh. The one table there was, of two scores,
 stays in the ledger and in its player's own list.
 
-The arcade is at /cube/arcade, and /arcade forwards there with the game
-a shared link names. Score tables are signed with the first consonant of
-each syllable of a player's name, Som Nahmen being SNM, on the page and
-in the cube alike. The page's drawer of tickets also lists the games a
-signed-in player holds a score in, wherever in the cube it was set, out
-of the ledger the page is told already.
+The arcade moves to /cube/arcade, with nothing left at /arcade. Score
+tables are signed with the first consonant of each syllable of a
+player's name, Som Nahmen being SNM, on the page and in the cube alike.
+The page's drawer of tickets also lists the games a signed-in player
+holds a score in, wherever in the cube it was set, out of the ledger the
+page is told already.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
