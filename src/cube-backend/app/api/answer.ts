@@ -9,13 +9,17 @@ import {
   digest,
   DRAWING_PATH,
   drawingRoomOf,
-  FORGET_REQUEST,
+  FORGET_PATH,
+  forgetRequestSchema,
   GOOGLE_PATH,
-  GOOGLE_REQUEST,
+  googleRequestSchema,
   LEDGER_PATH,
   type Refusal,
+  type refusalSchema,
   RESET_PATH,
-  SESSION_REQUEST,
+  SESSION_PATH,
+  sessionRequestSchema,
+  type sessionSchema,
   SIGNED_IN_PATH,
 } from '@/cube/shared/backend-protocol';
 
@@ -44,9 +48,9 @@ export type Answering = Serving & {
   ask: AskAccount;
   /** The cube's client secret at Google; null where the deploy put none. */
   googleSecret: string | null;
-  /** The whole ledger, as the JSON of `ENTRIES`. */
+  /** The whole ledger, as the JSON `entriesSchema` reads. */
   ledger: () => Promise<string>;
-  /** What is drawn in the restroom of a room key, as the JSON of `STROKES`, `null` where there is nothing to show. */
+  /** What is drawn in the restroom of a room key, as the JSON of a `Drawing`, `null` where there is nothing to show. */
   drawn: (room: string) => Promise<string>;
   /** Has the world do something to a drawing; false where it is not as it was then. */
   tend: (tending: Tending) => Promise<boolean>;
@@ -57,7 +61,7 @@ export type Answering = Serving & {
   now: Date;
 };
 
-const TEND_REQUEST = z.object({ token: z.string() });
+const tendRequestSchema = z.object({ token: z.string() });
 
 /** The pages that may call the Worker from a browser. */
 export const ORIGINS = new Set([
@@ -92,7 +96,7 @@ async function session(
   request: Request,
   context: Answering,
 ): Promise<Response> {
-  const { token, key } = SESSION_REQUEST.parse(await request.json());
+  const { token, key } = sessionRequestSchema.parse(await request.json());
   const googleId = await verifiedGoogleId(token);
   const bytes = base64urlBytes(key);
   const hash = await digest(bytes);
@@ -105,20 +109,22 @@ async function session(
   );
   if (refusal !== null) return refused(refusal, context);
   const publicId = await keyed(context.secret, 'id', googleId, bytes);
-  return Response.json({
+  const opening: z.input<typeof sessionSchema> = {
     publicId,
     session: await sealed(
       context.secret,
       { publicId, mark: await markOf(context.secret, hash) },
       context.now,
     ),
-  });
+  };
+  return Response.json(opening);
 }
 
 /** Turns a key or a session away for `reason`, and logs it. */
 function refused(reason: Refusal, { log }: Answering): Response {
   log.info('refused', { reason });
-  return Response.json({ reason }, { status: 403 });
+  const refusal: z.input<typeof refusalSchema> = { reason };
+  return Response.json(refusal, { status: 403 });
 }
 
 /**
@@ -130,7 +136,7 @@ function refused(reason: Refusal, { log }: Answering): Response {
  * authorises it, and nobody can say what in the world was theirs.
  */
 async function forget(request: Request, context: Answering): Promise<Response> {
-  const body = FORGET_REQUEST.parse(await request.json());
+  const body = forgetRequestSchema.parse(await request.json());
   const { secret, now } = context;
   const googleId = await verifiedGoogleId(body.token);
   const bearer =
@@ -169,7 +175,7 @@ async function google(request: Request, context: Answering): Promise<Response> {
       { status: 503 },
     );
   }
-  const asked = GOOGLE_REQUEST.parse(await request.json());
+  const asked = googleRequestSchema.parse(await request.json());
   return Response.json(
     await granted(asked, googleSecret, `${origin}${SIGNED_IN_PATH}`),
     { headers: { 'Cache-Control': 'no-store' } },
@@ -206,7 +212,7 @@ function toldOf(tending: Tending) {
  * 409 where it was changed since that was signed, or has been done already.
  */
 async function tend(request: Request, context: Answering): Promise<Response> {
-  const { token } = TEND_REQUEST.parse(await request.json());
+  const { token } = tendRequestSchema.parse(await request.json());
   const tending = await tendingIn(context.secret, token, context.now);
   if (tending === null) throw new UnverifiedError('Not signed, or too late');
   const isDone = await context.tend(tending);
@@ -235,8 +241,8 @@ const ROUTES: Record<
   string,
   (request: Request, context: Answering) => Promise<Response>
 > = {
-  'POST /session': session,
-  'POST /forget': forget,
+  [`POST ${SESSION_PATH}`]: session,
+  [`POST ${FORGET_PATH}`]: forget,
   [`POST ${GOOGLE_PATH}`]: google,
   [`GET ${LEDGER_PATH}`]: ledger,
   [`GET ${DRAWING_PATH}`]: drawing,

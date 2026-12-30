@@ -3,10 +3,10 @@ import { z } from 'zod';
 import { LISTED, type WithScore } from '@/arcade/shared/scores';
 
 import { base64url } from './base64url';
-import { TENDED, WITH_INK } from './drawing';
-import { ROOM_KEY } from './presence';
-import { MACHINE, SEED, SENTENCE } from './seat';
-import { BYTES_32, type Unnumbered } from './wire';
+import { tendedSchema, withInkSchema } from './drawing';
+import { roomKeySchema } from './presence';
+import { machineSchema, seedSchema, sentenceSchema } from './seat';
+import { bytes32Schema, type Unnumbered } from './wire';
 
 /** The most matches a matchbox is found with or filled to: one row of them, side by side in its drawer. */
 export const MATCHBOX_HOLDS = 8;
@@ -16,69 +16,69 @@ export const MATCHBOX_HOLDS = 8;
  * matches are in it: with no upper bound, as a ledger may hold a box of more
  * than `MATCHBOX_HOLDS`, and an entry that does not parse is an error.
  */
-const CARRIED_BOX = z.object({
-  room: ROOM_KEY,
+const carriedBoxSchema = z.object({
+  room: roomKeySchema,
   matches: z.number().int().min(0),
 });
 
-export type Matchbox = z.infer<typeof CARRIED_BOX>;
+export type Matchbox = z.infer<typeof carriedBoxSchema>;
 
 /** Whole, and never below nothing. */
-export const CUBLES = z.number().int().nonnegative();
+export const cublesSchema = z.number().int().nonnegative();
 
 /** A score a player has put on a machine, and the seed of the play it was made in. */
-const RECORDED = z.object({
-  player: BYTES_32,
+const recordedSchema = z.object({
+  player: bytes32Schema,
   score: z.number().int().positive(),
-  seed: SEED,
+  seed: seedSchema,
 }) satisfies z.ZodType<WithScore>;
 
-export type Recorded = z.infer<typeof RECORDED>;
+export type Recorded = z.infer<typeof recordedSchema>;
 
 /** What putting a score on an arcade machine costs, in whole cubles, the same on every floor. */
 export const SCORE_PRICE = 9;
 
-const COUNTED = z.number().int().nonnegative();
+const countedSchema = z.number().int().nonnegative();
 
 /** A game: what `text` says in that `version` of the language. */
-const TOLD_GAME = z.object({
-  text: SENTENCE,
-  version: z.object({ major: COUNTED, minor: COUNTED }),
+const toldGameSchema = z.object({
+  text: sentenceSchema,
+  version: z.object({ major: countedSchema, minor: countedSchema }),
 });
 
-export type ToldGame = z.infer<typeof TOLD_GAME>;
+export type ToldGame = z.infer<typeof toldGameSchema>;
 
 /** What a table of scores is of: a machine, and the game it held when they were recorded. */
-const SCORED = TOLD_GAME.extend({ machine: MACHINE });
+const scoredSchema = toldGameSchema.extend({ machine: machineSchema });
 
-export type ScoredAt = z.infer<typeof SCORED>;
+export type ScoredAt = z.infer<typeof scoredSchema>;
 
 /** Grows with every entry written, so that the later of two can be told. */
-const WRITTEN = z.object({ seq: z.number().int().positive() });
-const OF_ROOM = WRITTEN.extend({ room: ROOM_KEY });
+const writtenSchema = z.object({ seq: z.number().int().positive() });
+const ofRoomSchema = writtenSchema.extend({ room: roomKeySchema });
 
 /** What a room's sale leaves of it: whose it is, by public ID, and its turn among the rooms sold. */
-const LOT = WRITTEN.extend({ owner: BYTES_32 });
+const lotSchema = writtenSchema.extend({ owner: bytes32Schema });
 
 /** The rooms anybody has bought, by `roomKey`. */
-export type Sold = ReadonlyMap<string, z.infer<typeof LOT>>;
+export type Sold = ReadonlyMap<string, z.infer<typeof lotSchema>>;
 
 export type WithSold = { sold: Sold };
 
 /** One of the beats a room's happenings keep. */
-const BEAT = z.number().int();
+const beatSchema = z.number().int();
 
 /**
  * Whose cubles made a thing what it is, how many, and when, in milliseconds
  * since the epoch: enough to undo it by.
  */
-const RECEIPT = z.object({
-  by: BYTES_32,
-  paid: CUBLES,
+const receiptSchema = z.object({
+  by: bytes32Schema,
+  paid: cublesSchema,
   at: z.number().int().positive(),
 });
 
-export type Receipt = z.infer<typeof RECEIPT>;
+export type Receipt = z.infer<typeof receiptSchema>;
 
 /** Whom a receipt names where nobody may be named: the public ID of no player. */
 export const NOBODYS_ID = base64url(new Uint8Array(32));
@@ -87,17 +87,17 @@ export const NOBODYS_ID = base64url(new Uint8Array(32));
  * What a purchase made of a room. An entry written before receipts were has
  * none, nor has a mannequin whose lighter deleted their data while it was out.
  */
-const BOUGHT = OF_ROOM.extend({ receipt: RECEIPT.optional() });
+const boughtSchema = ofRoomSchema.extend({ receipt: receiptSchema.optional() });
 
 /** A haunted sheet of paper, by the room it was blown through and the beat it was in. */
-export const SHEET = z.object({ room: ROOM_KEY, beat: BEAT });
+export const sheetSchema = z.object({ room: roomKeySchema, beat: beatSchema });
 
-export type Sheet = z.infer<typeof SHEET>;
+export type Sheet = z.infer<typeof sheetSchema>;
 
 /** A pen a player carries, known by the room it was found in. */
-const CARRIED_PEN = WITH_INK.extend({ room: ROOM_KEY });
+const carriedPenSchema = withInkSchema.extend({ room: roomKeySchema });
 
-export type CarriedPen = z.infer<typeof CARRIED_PEN>;
+export type CarriedPen = z.infer<typeof carriedPenSchema>;
 
 /**
  * A drawing pinned in a restroom, what has been done to it since, and how many
@@ -106,15 +106,15 @@ export type CarriedPen = z.infer<typeof CARRIED_PEN>;
  * as nobody's. In a preview it may be a copy of one that hangs in another
  * world, `from` that world's name: nobody's too, with nothing paid for it.
  */
-export const HUNG_DRAWING = OF_ROOM.extend({
-  ...TENDED.shape,
+export const hungDrawingSchema = ofRoomSchema.extend({
+  ...tendedSchema.shape,
   about: z.literal('drawing'),
-  receipt: RECEIPT,
-  reserved: CUBLES,
+  receipt: receiptSchema,
+  reserved: cublesSchema,
   from: z.string().min(1).optional(),
 });
 
-export type Hung = z.infer<typeof HUNG_DRAWING>;
+export type Hung = z.infer<typeof hungDrawingSchema>;
 
 /**
  * How one lasting thing stands: a room's `find`, once taken, and how many
@@ -122,7 +122,7 @@ export type Hung = z.infer<typeof HUNG_DRAWING>;
  * room's `mannequin`, once lit — out, or back for good, posed as in the
  * lingering act of that `beat`; the last `haunted-sheet` picked up in a room,
  * and the beat it lay there in; a room's `pen`, once taken; a `drawing`, as
- * `HUNG_DRAWING` has it; a `player`'s balance, their matchboxes, in the order
+ * `Hung` has it; a `player`'s balance, their matchboxes, in the order
  * they found or refilled them, their pens and their haunted sheets, in the order
  * they found them; the best `scores` recorded at an arcade machine in one game,
  * for another the machine comes to hold has its own, each under the public ID of
@@ -133,40 +133,43 @@ export type Hung = z.infer<typeof HUNG_DRAWING>;
  * players change and none for what leaves the world as it was: a trip, a
  * rising, a gift.
  */
-export const ENTRY = z.discriminatedUnion('about', [
-  BOUGHT.extend({
+export const entrySchema = z.discriminatedUnion('about', [
+  boughtSchema.extend({
     about: z.literal('find'),
     matches: z.number().int().positive().optional(),
   }),
-  BOUGHT.extend({ ...LOT.shape, about: z.literal('room') }),
-  BOUGHT.extend({
+  boughtSchema.extend({ ...lotSchema.shape, about: z.literal('room') }),
+  boughtSchema.extend({
     about: z.literal('mannequin'),
-    beat: BEAT.nullable(),
+    beat: beatSchema.nullable(),
   }),
-  OF_ROOM.extend({
+  ofRoomSchema.extend({
     about: z.literal('haunted-sheet'),
-    beat: BEAT,
-    receipt: RECEIPT,
+    beat: beatSchema,
+    receipt: receiptSchema,
   }),
-  OF_ROOM.extend({ about: z.literal('pen'), receipt: RECEIPT }),
-  HUNG_DRAWING,
-  WRITTEN.extend({
+  ofRoomSchema.extend({ about: z.literal('pen'), receipt: receiptSchema }),
+  hungDrawingSchema,
+  writtenSchema.extend({
     about: z.literal('player'),
-    player: BYTES_32,
-    balance: CUBLES,
-    matchboxes: z.array(CARRIED_BOX),
-    pens: z.array(CARRIED_PEN).optional(),
-    hauntedSheets: z.array(SHEET).optional(),
+    player: bytes32Schema,
+    balance: cublesSchema,
+    matchboxes: z.array(carriedBoxSchema),
+    pens: z.array(carriedPenSchema).optional(),
+    hauntedSheets: z.array(sheetSchema).optional(),
   }),
-  WRITTEN.extend({
-    ...SCORED.shape,
+  writtenSchema.extend({
+    ...scoredSchema.shape,
     about: z.literal('scores'),
-    best: z.array(RECORDED).max(LISTED),
+    best: z.array(recordedSchema).max(LISTED),
   }),
-  WRITTEN.extend({ about: z.literal('undone'), thing: z.string().min(1) }),
+  writtenSchema.extend({
+    about: z.literal('undone'),
+    thing: z.string().min(1),
+  }),
 ]);
 
-export type Entry = z.infer<typeof ENTRY>;
+export type Entry = z.infer<typeof entrySchema>;
 
 type AboutReceipted<Each extends Entry> = Each extends unknown
   ? 'receipt' extends keyof Each
@@ -184,7 +187,7 @@ export type Writing = Unnumbered<Entry, 'seq'>;
 export const LEDGER_PATH = '/ledger';
 
 /** `GET /ledger`, and the file the nightly run leaves in the repository. */
-export const ENTRIES = z.array(ENTRY);
+export const entriesSchema = z.array(entrySchema);
 
 /** Each thing's entry, by `thingOf`. */
 export type Ledger = ReadonlyMap<string, Entry>;

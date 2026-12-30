@@ -1,35 +1,17 @@
-import * as parser from '@typescript-eslint/parser';
-import { Linter } from 'eslint';
 import assert from 'node:assert/strict';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
+import { reporter } from './rule-reports.test-kit';
 import rule from './sub-slice-entry';
 
 const root = path.join(tmpdir(), 'sub-slice-entry');
 
-const linter = new Linter({ configType: 'flat', cwd: root });
+const lint = reporter('sub-slice-entry', rule, { cwd: root });
 
-function reports(file: string, code: string): string[] {
-  return linter
-    .verify(
-      code,
-      [
-        {
-          files: ['**/*.{ts,tsx}'],
-          languageOptions: { parser },
-          plugins: { vova: { rules: { 'sub-slice-entry': rule } } },
-          rules: { 'vova/sub-slice-entry': 'error' },
-        },
-      ],
-      path.join(root, file),
-    )
-    .map(({ message, ruleId }) => {
-      assert.equal(ruleId, 'vova/sub-slice-entry', message);
-      return message;
-    });
-}
+const reports = (file: string, code: string) =>
+  lint(code, path.join(root, file));
 
 const DOCUMENT = 'src/blog/entities/document';
 

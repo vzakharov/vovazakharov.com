@@ -35,8 +35,8 @@ import { gestures } from './gestures';
 import { Glyph } from './glyph';
 
 /** What a player types after `cube.map` to have the map shown, hidden, or as the floor has it. */
-const SHOWING = z.enum(['on', 'off', 'default']);
-const SHOWS: Record<z.infer<typeof SHOWING>, boolean | null> = {
+const showingSchema = z.enum(['on', 'off', 'default']);
+const SHOWS: Record<z.infer<typeof showingSchema>, boolean | null> = {
   on: true,
   off: false,
   default: null,
@@ -157,7 +157,7 @@ export function Atlas({
     const installed = installConsole({
       ...pick(store, 'export', 'import'),
       map: (to: unknown = mapEnabled(floor, choice()) ? 'off' : 'on') => {
-        const word = SHOWING.parse(to);
+        const word = showingSchema.parse(to);
         keeping.set('map', SHOWS[word]);
         return word;
       },

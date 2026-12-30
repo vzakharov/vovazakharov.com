@@ -3,8 +3,6 @@
  * failed through `expect` and the measures logged through `note`.
  */
 
-import type { z } from 'zod';
-
 import {
   bendAt,
   CLUMP_DISTANCE,
@@ -53,14 +51,12 @@ const BLINK_FRAMES = 8;
 /** How far from the brow, in the clump's size, a blink counts as the brow's. */
 const NEAR_BROW = 2;
 
-type Spot = z.infer<typeof Point>;
-
 /** The most zoom a flier clear of a perch's fade may show at screen `x`: the nearest mushroom's there, with `ZOOM_SLACK`. */
 function zoomBound(lens: Pinhole, x: number): number {
   return (CLUMP_DISTANCE / V_NEAR) * bendAt(lens, x) * ZOOM_SLACK;
 }
 
-export type OnScreen = (point: Spot) => boolean;
+export type OnScreen = (point: Point) => boolean;
 export type Note = (line: string) => void;
 
 const fixed = (value: number, digits = 2) => value.toFixed(digits);

@@ -10,18 +10,22 @@
 
 import { z } from 'zod';
 
-import { type Controls, Flower, Point } from './mushroom-probe-answers.ts';
+import {
+  type Controls,
+  flowerSchema,
+  pointSchema,
+} from './mushroom-probe-answers.ts';
 import { type Expect, type Page, walkAndTurn } from './mushroom-probe-drive.ts';
-import { NEWEST, Newest, plantNearest } from './play-tufts.ts';
+import { NEWEST, newestSchema, plantNearest } from './play-tufts.ts';
 
 /** The flower picker as the page holds it, and what stands of the flower `id`. */
-const Held = z.object({
+const heldSchema = z.object({
   open: z.boolean(),
   /** The flower it is open on; `null` on a tuft or closed. */
   flower: z.string().nullable(),
   ringed: z.boolean(),
   colours: z.number(),
-  cross: Point.nullable(),
+  cross: pointSchema.nullable(),
   /** Whether the flower `id` is still drawn and is among the pulled. */
   shown: z.boolean(),
   pulled: z.boolean(),
@@ -54,11 +58,11 @@ const SIDEWAYS = 120;
 
 export async function playHold(
   page: Page,
-  _controls: z.infer<typeof Controls>,
+  _controls: Controls,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
-  const flower = await page.evaluate('__probe.flower()', Flower);
+  const flower = await page.evaluate('__probe.flower()', flowerSchema);
   if (!flower) {
     expect(false, 'no flower on screen to hold');
     return;
@@ -68,7 +72,7 @@ export async function playHold(
   await page.tap(head);
   await page.step(30);
   expect(
-    !(await page.evaluate(held(id), Held)).open,
+    !(await page.evaluate(held(id), heldSchema)).open,
     'a tap on a flower opened the picker',
   );
 
@@ -90,13 +94,13 @@ export async function playHold(
   }
 
   // A press that moves the eye is no long press.
-  const other = await page.evaluate('__probe.flower()', Flower);
+  const other = await page.evaluate('__probe.flower()', flowerSchema);
   if (other) {
     const { id: otherId, ...from } = other;
     await page.drag(from, { ...from, x: from.x + SIDEWAYS }, HOLD_FRAMES);
     await page.step(30);
     expect(
-      !(await page.evaluate(held(otherId), Held)).open,
+      !(await page.evaluate(held(otherId), heldSchema)).open,
       'a press that moved the eye opened the picker',
     );
   } else {
@@ -106,7 +110,7 @@ export async function playHold(
   // Turned and walked in, a press held on the nearest flower's head drawn
   // opens the picker on it.
   note(`hold: ${await walkAndTurn(page)}`);
-  const slid = await page.evaluate('__probe.flower()', Flower);
+  const slid = await page.evaluate('__probe.flower()', flowerSchema);
   if (!slid) {
     expect(false, 'no flower on screen to hold after turning and walking');
     return;
@@ -114,7 +118,7 @@ export async function playHold(
   const { id: slidId, ...slidHead } = slid;
   await page.drag(slidHead, slidHead, HOLD_FRAMES);
   await page.step(30);
-  const walked = await page.evaluate(held(slidId), Held);
+  const walked = await page.evaluate(held(slidId), heldSchema);
   expect(
     walked.open && walked.flower === slidId,
     `after turning and walking, a held press on flower ${slidId}'s head at (${slidHead.x.toFixed(0)}, ${slidHead.y.toFixed(0)}) did not open the picker on it`,
@@ -131,10 +135,10 @@ export async function playHold(
 async function holdAndPull(
   page: Page,
   expect: Expect,
-  { id, ...head }: NonNullable<z.infer<typeof Flower>>,
+  { id, ...head }: NonNullable<z.infer<typeof flowerSchema>>,
   name: string,
 ): Promise<number> {
-  const read = async () => page.evaluate(held(id), Held);
+  const read = async () => page.evaluate(held(id), heldSchema);
   // Held in place: the finger moves nowhere, frame after frame.
   await page.drag(head, head, HOLD_FRAMES);
   await page.step(30);
@@ -171,9 +175,9 @@ async function holdAndPull(
 /** A flower planted on the nearest tuft that takes one (`plantNearest`), with its head on screen. */
 async function plantOne(
   page: Page,
-): Promise<NonNullable<z.infer<typeof Flower>> | undefined> {
+): Promise<NonNullable<z.infer<typeof flowerSchema>> | undefined> {
   if (!(await plantNearest(page))) return undefined;
-  const newest = await page.evaluate(NEWEST, Newest);
+  const newest = await page.evaluate(NEWEST, newestSchema);
   const id = await page.evaluate(
     '__probe.scene.meadow.planted.at(-1)?.id ?? null',
     z.string().nullable(),

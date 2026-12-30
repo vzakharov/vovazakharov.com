@@ -20,13 +20,14 @@ import { INSECT_LIMITS } from '@/mushrooms/features/insects-fly/index.node-safe'
 
 import { againstBudget, budgetReport } from './frame-budget.ts';
 import {
-  Camera,
+  cameraSchema,
   type Controls,
-  Eye,
-  Hitches,
-  Point,
-  State,
-  TendFrames,
+  eyeSchema,
+  hitchesSchema,
+  type Point,
+  pointSchema,
+  stateSchema,
+  tendFramesSchema,
 } from './mushroom-probe-answers.ts';
 import {
   type Arrow,
@@ -34,7 +35,7 @@ import {
   FPS,
   type Page,
 } from './mushroom-probe-drive.ts';
-import { paintedCap, Painting, painting } from './painted-cap.ts';
+import { paintedCap, painting, paintingSchema } from './painted-cap.ts';
 
 import { timesInTurn } from '@/scene/scripts/lib/in-turn';
 import { median } from '@/scene/scripts/lib/median';
@@ -76,15 +77,15 @@ const STANDS = `[...__probe.scene.bed.shown]
     ahead: stands.ahead,
     ...__probe.toScreen(graphics),
   }))`;
-const Stands = z.array(
-  Point.extend({
+const standsSchema = z.array(
+  pointSchema.extend({
     id: z.string(),
     zoom: z.number(),
     haze: z.number(),
     ahead: z.number(),
   }),
 );
-type Stand = z.infer<typeof Stands>[number];
+type Stand = z.infer<typeof standsSchema>[number];
 
 /**
  * Points `OUTSIDE` px out from `id`'s outline, cap, gills and stem, on
@@ -109,22 +110,25 @@ const outsides = (id: string) => `(() => {
 
 export async function playApproach(
   page: Page,
-  controls: z.infer<typeof Controls>,
+  controls: Controls,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
-  const state = async () => page.evaluate('__probe.state()', State);
-  const stands = async () => page.evaluate(STANDS, Stands);
+  const state = async () => page.evaluate('__probe.state()', stateSchema);
+  const stands = async () => page.evaluate(STANDS, standsSchema);
   const standOf = async (id: string) =>
     (await stands()).find((stand) => stand.id === id);
-  const screen = await page.evaluate('__probe.scene.layout.camera', Camera);
+  const screen = await page.evaluate(
+    '__probe.scene.layout.camera',
+    cameraSchema,
+  );
   const { arc } = pinholeOf(screen);
   // A frame at a time, since `page.step(n)` draws and times only its last,
   // each with the re-tends and re-sights it ran.
   const carried: Carried[] = [];
   const stepOne = async () => {
     await page.step(1);
-    const hitches = await page.evaluate('__probe.hitches()', Hitches);
+    const hitches = await page.evaluate('__probe.hitches()', hitchesSchema);
     carried.push({ ...hitches, ms: page.rendered.at(-1) ?? 0 });
   };
   const stepEach = async (frames: number) => timesInTurn(frames, stepOne);
@@ -144,7 +148,7 @@ export async function playApproach(
   };
   // The bees out first, so their plantings land while the forest grows and
   // the walk goes up, each a re-tend on the frame it lands on.
-  await page.evaluate('__probe.tendFrames()', TendFrames);
+  await page.evaluate('__probe.tendFrames()', tendFramesSchema);
   await timesInTurn(INSECT_LIMITS.bee, async () => {
     await page.tap(controls.releases.bee);
     await page.step(20);
@@ -164,7 +168,7 @@ export async function playApproach(
 
   // Its haziest mushroom on the screen, away from the controls and not the
   // one selected, is the back row the walk goes up to.
-  const onScreen = ({ x, y }: z.infer<typeof Point>) =>
+  const onScreen = ({ x, y }: Point) =>
     x > 0.15 * screen.width && x < 0.85 * screen.width && y < screen.height;
   const [target] = (await stands())
     .filter((stand) => onScreen(stand) && stand.id !== grown.selected)
@@ -212,12 +216,12 @@ export async function playApproach(
     if (!now || now.zoom >= closeAt || frames >= MOST_WALK) return now;
     return walkUp(frames + 1);
   };
-  await page.evaluate('__probe.hitches()', Hitches);
+  await page.evaluate('__probe.hitches()', hitchesSchema);
   const reached = await walkUp(0);
   await page.key('ArrowUp', 'keyUp');
   await stepEach(SETTLE);
   const close = await standOf(target.id);
-  const eye = await page.evaluate('__probe.eye()', Eye);
+  const eye = await page.evaluate('__probe.eye()', eyeSchema);
   expect(
     close !== undefined && close.zoom >= closeAt,
     `↑ walked up to ${target.id} until it was drawn ${String(reached?.zoom.toFixed(2))} times its opening size, short of ${closeAt.toFixed(2)} (the eye at ${eye.x.toFixed(2)}, ${eye.y.toFixed(2)})`,
@@ -234,9 +238,9 @@ export async function playApproach(
 
   // A tap just outside its outline does not take it; one on its cap does.
   const outside = (
-    await page.evaluate(outsides(target.id), z.array(Point))
+    await page.evaluate(outsides(target.id), z.array(pointSchema))
   ).find((point) => reachable(point, controls, screen));
-  const reachedThere = async (point: z.infer<typeof Point>) =>
+  const reachedThere = async (point: Point) =>
     page.evaluate(
       `__probe.topAt(${JSON.stringify(point)})`,
       z.string().nullable(),
@@ -258,7 +262,7 @@ export async function playApproach(
       `a tap ${String(OUTSIDE)} px outside ${target.id}'s outline at (${outside.x.toFixed(0)}, ${outside.y.toFixed(0)}) selected it`,
     );
   }
-  const painted = await page.evaluate(painting(target.id), Painting);
+  const painted = await page.evaluate(painting(target.id), paintingSchema);
   const { at: cap, turn } = paintedCap(painted, screen);
   expect(
     Math.abs(turn - painted.turn) < 1e-9,
@@ -282,7 +286,10 @@ export async function playApproach(
   await page.key('ArrowRight', 'keyUp');
   await stepEach(FPS);
   noteHitches(carried, note);
-  const tendFrames = await page.evaluate('__probe.tendFrames()', TendFrames);
+  const tendFrames = await page.evaluate(
+    '__probe.tendFrames()',
+    tendFramesSchema,
+  );
   const planted = await page.evaluate('__probe.beePlanted()', z.number());
   const shares = tendFrames.map(({ tend }) => tend);
   note(
@@ -304,7 +311,7 @@ export async function playApproach(
 }
 
 /** A frame drawn on the walk or the turn: its JS time, and the re-tends and re-sights it ran, in ms. */
-type Carried = z.infer<typeof Hitches> & { ms: number };
+type Carried = z.infer<typeof hitchesSchema> & { ms: number };
 
 /** How many of `values` there are, their median and their slowest, in ms. */
 function timings(values: readonly number[]): string {
@@ -335,11 +342,7 @@ function noteHitches(
 }
 
 /** Whether a finger at `point` reaches the meadow: on the screen and off every control's tap reach. */
-function reachable(
-  point: z.infer<typeof Point>,
-  controls: z.infer<typeof Controls>,
-  screen: Sized,
-): boolean {
+function reachable(point: Point, controls: Controls, screen: Sized): boolean {
   const buttons = [
     controls.plus,
     controls.minus,

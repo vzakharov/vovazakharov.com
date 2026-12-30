@@ -11,6 +11,7 @@ import {
   base64url,
   type Death,
   type Denial,
+  FIRST_GIFT,
   type Inked,
   type News,
   type Presence,
@@ -189,9 +190,6 @@ export async function burns(page: Page): Promise<void> {
   await page.ask(strike);
   assert.equal(await page.ask(light), null);
 }
-
-/** The cubles a player who has never been here before is given. */
-export const FIRST_GIFT = 400;
 
 export const BOX_OF_TWO: Left = { as: 'matchbox', matches: 2 };
 
