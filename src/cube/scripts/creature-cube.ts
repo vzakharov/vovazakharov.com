@@ -4,9 +4,10 @@
  * frames, read left to right and top to bottom, or each a picture of its own.
  *
  * An instant is a number of seconds after its night falls, or before it ends
- * where it is negative, or a share of that night, as `50%`. An eye is a place of
- * the restroom, `u,v,up` in room sides, or one of `door`, just inside the
- * doorway, `pin`, before the sheet, and `corner`, under the ceiling.
+ * where it is negative, or a share of that night, as `50%`. An eye is in the room
+ * the creature is in just then: `u,v,up` in room sides, or one of `follow`, a
+ * few steps off it, `corner`, under the ceiling, and in the restroom `door`, just
+ * inside the doorway, and `pin`, before the sheet. Elsewhere those two follow it.
  *
  *   pnpm creature:cube <name>                         # 12 frames of it all, from the door
  *   pnpm creature:cube <name> --at 4,8,12,50%,-10     # those instants
@@ -21,27 +22,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 
-import { UNALTERED } from '@/cube/entities/ledger';
-import {
-  maze,
-  mazeDoored,
-  NIGHT,
-  planted,
-  type Pose,
-  restroomsFrom,
-  roomKey,
-  settingOf,
-  traits,
-  whenItSays,
-} from '@/cube/entities/world';
-import { asDrawing, CREATURES, homeOf } from '@/cube/features/creatures';
-import { furnish, pinSpotIn, restroomClockIn } from '@/cube/features/decor';
-import {
-  creaturesOut,
-  PLAY_INSTANT,
-  worldWith,
-} from '@/cube/pages/cube/index.node-safe';
+import { type Pose, roomKey, type Vec3 } from '@/cube/entities/world';
+import { CREATURES } from '@/cube/features/creatures';
+import { furnish, pinSpotIn } from '@/cube/features/decor';
 
+import { type Caught, firstNight } from './lib/creature-night';
 import { VIEWPORT, withCubePage } from './lib/cube-page';
 import { before, entranceOf, looking } from './lib/restroom-eyes';
 import { sketched } from './lib/sketch';
@@ -64,93 +49,87 @@ const INSTANTS = (
   flag('at') ?? '6,12,18,30,60,20%,35%,50%,65%,80%,-18,-6'
 ).split(',');
 
-const rolled = maze(planted);
-const home = homeOf(rolled, creature, () => false);
-const [restroom] = restroomsFrom(rolled, home, 1);
-if (restroom === undefined || roomKey(restroom.room) !== roomKey(home))
-  throw new Error(`${roomKey(home)} is no restroom`);
-const setting = settingOf(mazeDoored(rolled), traits(planted.seed), home, null);
-const [pin, clock] = [pinSpotIn(setting), restroomClockIn(setting)];
-if (pin === null || clock === null) throw new Error('Nowhere to pin one');
-const haunt = { setting, clock, spot: pin };
-
-const { pace } = clock;
-/** When its first night from the page's own instant on falls, and how many seconds that lasts. */
-const fallsAt = whenItSays(
-  pace,
-  pace.isBackwards ? 24 - NIGHT.falls : NIGHT.falls,
-  { epochMs: PLAY_INSTANT },
+const isHidden = process.argv.includes('--hidden');
+const { restroom, pinned, lasts, instantAt, caughtAt } = await firstNight(
+  creature,
+  isHidden,
 );
-const LASTS = (NIGHT.hours * 3600) / pace.speedup;
 
 /** The instant `told` stands for, in ms since the epoch. */
 function instantOf(told: string): number {
   const value = Number(told.replace('%', ''));
   if (Number.isNaN(value)) throw new Error(`${told} is no instant`);
-  const seconds = told.endsWith('%') ? (value / 100) * LASTS : value;
-  return fallsAt + 1000 * (seconds < 0 ? LASTS + seconds : seconds);
+  return instantAt(told.endsWith('%') ? (value / 100) * lasts : value);
 }
 
 type Place = readonly [u: number, v: number, up: number];
 
-/** Where `told`, one of `named` or three numbers, is. */
-function placeOf(told: string, named: Readonly<Record<string, Place>>): Place {
+/** A place told in numbers, null for one that is not. */
+function numbered(told: string): Place | null {
   const [u, v, up] = told.split(',').map(Number);
-  const place =
-    named[told] ??
-    (u === undefined || v === undefined || up === undefined
-      ? undefined
-      : ([u, v, up] as const));
-  if (place === undefined) throw new Error(`${told} is nowhere`);
-  return place;
+  return u === undefined || v === undefined || up === undefined
+    ? null
+    : [u, v, up];
 }
 
-const entrance = entranceOf(restroom);
-const inside = before(entrance, 0.06);
-const atPin = before(pin, 0.24);
-const PLACES = {
-  door: [inside.u, inside.v, 0.34],
-  pin: [atPin.u, atPin.v, 0.34],
-  corner: [
-    Math.min(0.95, Math.max(0.05, 1 - entrance.at.u)),
-    Math.min(0.95, Math.max(0.05, 1 - entrance.at.v)),
-    0.42,
-  ],
-  middle: [0.5, 0.5, 0.2],
-  sheet: [pin.at.u, pin.at.v, pin.hungAt],
-} as const satisfies Record<string, Place>;
+const inside = (part: number): number => Math.min(0.95, Math.max(0.05, part));
+
+/** Where `away` from the creature somebody follows it, on the side there is more of its room. */
+function following([u, , v]: Vec3, away: number): Place {
+  const [east, south] = [0.5 - u, 0.5 - v];
+  const off = Math.hypot(east, south);
+  const [along, across] = off < 0.02 ? [1, 0] : [east / off, south / off];
+  return [inside(u + away * along), inside(v + away * across), 0.24];
+}
+
+/** The place `told` of the room the creature is `caught` in; those before its sheet and by the door are its restroom's. */
+function placeIn({ setting, middle }: Caught, told: string): Place {
+  const [u, up, v] = middle;
+  const place = numbered(told);
+  if (place !== null) return place;
+  const pin = pinSpotIn(setting);
+  const isHome = roomKey(setting.room) === roomKey(restroom.room);
+  if (told === 'self') return [u, v, up];
+  if (told === 'middle') return [0.5, 0.5, 0.2];
+  if (told === 'corner')
+    return [u < 0.5 ? 0.95 : 0.05, v < 0.5 ? 0.95 : 0.05, 0.42];
+  if (told === 'follow' || pin === null || !isHome)
+    return following(middle, 0.42);
+  if (told === 'sheet') return [pin.at.u, pin.at.v, pin.hungAt];
+  if (told === 'pin') {
+    const at = before(pin, 0.24);
+    return [at.u, at.v, 0.34];
+  }
+  if (told === 'door') {
+    const at = before(entranceOf(restroom), 0.06);
+    return [at.u, at.v, 0.34];
+  }
+  throw new Error(`${told} is nowhere`);
+}
 
 const from = flag('from') ?? 'door';
-const [u, v, up] = placeOf(from, PLACES);
-const [toU, toV, toUp] = placeOf(
-  flag('to') ?? (from === 'pin' ? 'sheet' : 'middle'),
-  PLACES,
-);
-const eye: Pose = looking(home, { u, v }, { u: toU, v: toV }, toUp, up);
+const to =
+  flag('to') ??
+  (from === 'pin' ? 'sheet' : from === 'door' ? 'middle' : 'self');
 
-const { pinnedAt, lines } = creature;
-const isHidden = process.argv.includes('--hidden');
-const staged = {
-  pinned: {
-    restroom: roomKey(home),
-    pinnedAt,
-    creature: name,
-    drawing: asDrawing(lines),
-    ...(isHidden ? { fate: 'hidden' as const } : {}),
-  },
-};
+function eyeOn(caught: Caught): Pose {
+  const [u, v, up] = placeIn(caught, from);
+  const [toU, toV, toUp] = placeIn(caught, to);
+  const { room } = caught.setting;
+  return looking(room, { u, v }, { u: toU, v: toV }, toUp, up);
+}
+
+const staged = { pinned };
 
 const view = `${from.replaceAll(',', '_')}${isHidden ? '-hidden' : ''}`;
 
 /** Sketches the instants side by side. */
 async function sketch(): Promise<void> {
   const size = { wide: WIDE / 2, tall: (WIDE * 5) / 16 };
-  const still = furnish(setting, []);
-  const world = worldWith(UNALTERED, staged.pinned);
   const svgs = INSTANTS.map((told) => {
-    const at = { world, epochMs: instantOf(told) };
-    const { quads } = creaturesOut(haunt, at);
-    return sketched(eye, { still, moving: quads }, size);
+    const caught = caughtAt(instantOf(told));
+    const still = furnish(caught.setting, []);
+    return sketched(eyeOn(caught), { still, moving: caught.quads }, size);
   });
   const browser = await launch([]);
   try {
@@ -183,16 +162,18 @@ const film = async (): Promise<void> =>
     async ({ shoot, sheet, setClock }) => {
       if (process.argv.includes('--each')) {
         await inTurn(INSTANTS, async (told) => {
-          await setClock(instantOf(told));
+          const epochMs = instantOf(told);
+          await setClock(epochMs);
+          const eye = eyeOn(caughtAt(epochMs));
           await shoot(path.join(OUT, `${view}-${told}.png`), eye, staged);
         });
         return;
       }
-      const frames = INSTANTS.map((told) => ({
-        staged: [eye, staged] as const,
-        prompt: null,
-        epochMs: instantOf(told),
-      }));
+      const frames = INSTANTS.map((told) => {
+        const epochMs = instantOf(told);
+        const eye = eyeOn(caughtAt(epochMs));
+        return { staged: [eye, staged] as const, prompt: null, epochMs };
+      });
       await sheet(path.join(OUT, `${view}.webp`), frames, 4);
     },
     { width: WIDE, height: (WIDE * VIEWPORT.height) / VIEWPORT.width },

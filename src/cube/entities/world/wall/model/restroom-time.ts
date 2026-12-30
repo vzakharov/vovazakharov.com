@@ -68,6 +68,10 @@ export function restroomPace({ n }: Room, grain: number): RestroomPace {
   };
 }
 
+/** How many seconds a night takes by a clock that runs at `pace`. */
+export const nightLasting = ({ speedup }: RestroomPace): number =>
+  (NIGHT.hours * HOUR_MS) / 1000 / speedup;
+
 /** `hours` as an hour of the day, from 0 up to `DAY_HOURS`. */
 const ofDay = (hours: number): number =>
   ((hours % DAY_HOURS) + DAY_HOURS) % DAY_HOURS;

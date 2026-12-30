@@ -1,15 +1,13 @@
 import type { Tended } from '@/cube/shared/backend-protocol';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
-  NIGHT,
+  nightLasting,
   type OfNight,
   type RestroomPace,
   restroomTime,
 } from '@/cube/entities/world';
 
 import { type Creature, CREATURES, type OfCreature } from './made';
-
-const HOUR = 3600;
 
 /**
  * How far a creature is out of its paper: how many seconds of its climb out it
@@ -50,7 +48,7 @@ export function outingOf(
   if (creature === null) return null;
   const { night, throughNight } = restroomTime(pace, at);
   if (throughNight === null) return null;
-  const lasts = (NIGHT.hours * HOUR) / pace.speedup;
+  const lasts = nightLasting(pace);
   const sinceDusk = throughNight * lasts;
   const untilDawn = lasts - sinceDusk;
   const climbedFor = Math.min(sinceDusk, untilDawn, creature.climbTakes);

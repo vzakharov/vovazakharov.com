@@ -15,7 +15,7 @@ export {
   type RoomsInView,
   type Selling,
 } from './ui/cube-mesh';
-export { type Heard, turningIn } from './ui/going-on';
+export { turningIn } from './ui/going-on';
 export {
   floorsFor,
   type Performed,

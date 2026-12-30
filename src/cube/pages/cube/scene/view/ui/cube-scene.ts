@@ -19,6 +19,7 @@ import {
 import { POINTS_WITHIN } from '@/cube/features/happenings';
 import { worldDrawings } from '@/cube/features/paper';
 
+import { strollsFound } from '../../../creatures';
 import { shaderOf } from '../../../floor';
 import {
   acrossOf,
@@ -38,7 +39,6 @@ import {
 } from '../../../lens';
 import { furnishRound, layAhead, openPortalsNear } from '../../../maze';
 import { airAt } from '../../../mesh';
-import { widerOf } from '../../../others';
 import { createRenderer, type Renderer } from '../../../painter';
 import {
   drawingsMade,
@@ -59,6 +59,7 @@ import type { InsideSet, SheetInHands } from '../../../start';
 import type { CubeOptions, CubeScene, OutsideEye } from '../../contract';
 import { keyedQuality } from '../../quality';
 import { createBuilds } from '../lib/builds';
+import { doorSeen } from '../lib/door-seen';
 import { heldOn } from './held-board';
 import { createPortalView } from './portal-view';
 
@@ -88,7 +89,7 @@ export function mountCube(
   let pose = start;
   let taken: InRoomOf | null = null;
   let moving: readonly Quad[] = [];
-  /** The door the body holds open, and the one the eye sees open: that, or one a being has thrown. */
+  /** The door the body holds open, and the one the eye sees open: that, or somebody else's. */
   let ownDoor: Ajar | null = null;
   let door: Ajar | null = null;
   /** The flame and the sheet of paper in the hands. */
@@ -141,6 +142,7 @@ export function mountCube(
     stagedEye !== null || hooked !== null || inEyeRoom(pose).n === 1;
 
   const emptiedNow = (): Emptied => stagedEmptied ?? altered();
+  const worldNow = () => worldWith(altered(), staged.pinned);
 
   const portals = createPortalView({
     copy,
@@ -211,7 +213,7 @@ export function mountCube(
     const { heard, lamps } = perform(built, {
       ...known,
       clock,
-      world: worldWith(altered(), staged.pinned),
+      world: worldNow(),
       offHook: offHook(),
       among: [...moving, ...told, ...leaf, ...(staged.moving ?? [])],
       walkers: walkers?.quads ?? [],
@@ -290,7 +292,10 @@ export function mountCube(
     });
     ({ pose, taken, moving } = next);
     ownDoor = next.door ?? staged.door ?? null;
-    door = widerOf(ownDoor, next.pushed ?? null);
+    door = doorSeen([ownDoor, next.pushed], pose, built?.mesh, {
+      world: worldNow(),
+      epochMs: now(),
+    });
     handLight = next.handLight ?? staged.handLight ?? null;
     sheet = next.sheet ?? staged.sheet ?? null;
     taken ??= staged.taken ?? null;
@@ -331,7 +336,7 @@ export function mountCube(
     resize();
     render();
     // Both are asked for by the frame that first shows what they are of.
-    await Promise.all([portals.settled(), sheetsPainted()]);
+    await Promise.all([portals.settled(), sheetsPainted(), strollsFound()]);
     render();
     await renderer?.drawn();
   };

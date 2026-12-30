@@ -22,7 +22,7 @@ import {
 import { CREATURES } from '@/cube/features/creatures';
 import { furnish, pinSpotIn } from '@/cube/features/decor';
 
-import type { NightScene } from '../../scene';
+import type { HomeScene } from '../../scene';
 import { stanceOn } from './ground';
 import { nightOf } from './night';
 import { afootIn, beatOf, sidelong } from './sidelong';
@@ -46,7 +46,7 @@ const LASTS = 1836;
 const NIGHTS = [0, 1, 325_617] as const;
 
 const FALLS = 1_798_200_000;
-const at = (since: number, night = 0): NightScene => ({
+const at = (since: number, night = 0): HomeScene => ({
   creature,
   night,
   sinceDusk: since,

@@ -16,7 +16,7 @@ import {
   type Before,
   outAndUp,
 } from '../config/sinks';
-import { panAlong } from '../config/stalls';
+import { PAN_SEAT, panAlong } from '../config/stalls';
 import { restroomPlan } from './plan';
 import { DRAINED } from './restroom';
 import { midwayOf, type OnWall } from './runs';
@@ -39,8 +39,8 @@ export type Fitted = {
   stalls: ReadonlyArray<WallMounted & Angled>;
   /** How far the front of the stalls is from the wall a drawing hangs on. */
   stallsDeep: number;
-  /** The middle of the back of the pan in a drawing's stall, which is not always right under it. */
-  pan: WallMounted;
+  /** Where one stands on the pan in a drawing's stall, which is not always right under it. */
+  pan: WallMounted & Before;
 };
 
 /** The spot `along` the wall `on` and `out` of it, both in metres. */
@@ -83,6 +83,9 @@ export function fittedIn(setting: Setting): Fitted | null {
         ...spotOn(bank, door.midway, bank.deep),
       })),
     stallsDeep: bank.deep * METRE,
-    pan: spotOn(bank, panAlong(forDrawing)),
+    pan: {
+      ...spotOn(bank, panAlong(forDrawing)),
+      ...outAndUp(PAN_SEAT.out, PAN_SEAT.up),
+    },
   };
 }

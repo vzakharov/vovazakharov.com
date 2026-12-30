@@ -6,7 +6,7 @@ import { pathHash, roll, type Rolled, rollWith } from '@/dice/shared/roll';
 
 import { nearestTurn } from '@/cube/shared/lib/turn';
 
-import type { NightScene } from '../../scene';
+import type { HomeScene } from '../../scene';
 import { crownFirst, type Stance, type Track, track } from './ground';
 
 /** What it goes about, besides going from one to the next. */
@@ -250,7 +250,7 @@ function nextErrand(
  * back up from there at `to`, one stretch after another without a gap.
  */
 export function nightOf(
-  { night, setting: { grain } }: NightScene,
+  { night, setting: { grain } }: HomeScene,
   from: number,
   to: number,
 ): Beat[] {

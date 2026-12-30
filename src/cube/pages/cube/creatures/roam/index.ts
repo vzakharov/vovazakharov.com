@@ -4,7 +4,7 @@
  * Where to and what for is each creature's own.
  */
 
-export { type Floor, floorOf } from './lib/floor';
+export { type Floor } from './lib/floor';
 export {
   type End,
   type Goer,
@@ -12,8 +12,9 @@ export {
   goingOver,
   type Stepped,
 } from './lib/goings';
+export { groundIn } from './lib/ground';
 export { freePlace } from './lib/reach';
-export { facingYaw,type Spot, spotBy, type Standing } from './lib/spots';
+export { facingYaw, type Spot, spotBy, type Standing } from './lib/spots';
 export {
   isSwinging,
   swung,

@@ -35,11 +35,11 @@ import {
   voiceOf,
 } from '@/cube/features/voice';
 
+import type { Heard } from '../../../creatures';
 import { FIRST_ROOM } from '../../../lens';
 import { rolledTraits } from '../../../maze';
 import { beingsHeard, type Body, showersNear } from '../../../others';
 import { criesHeard, cryingNear } from '../../../pinned';
-import type { Heard } from '../../../room';
 import { type Telephone, telephone } from './telephone';
 
 /** What the ear hears: the body's own cues, and the rooms' sounds. */

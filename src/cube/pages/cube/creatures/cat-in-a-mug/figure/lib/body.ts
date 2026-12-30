@@ -12,7 +12,7 @@ import {
 import { about, panel, turned } from '@/cube/features/happenings';
 
 import type { Filled } from '../../night';
-import { bigEarTip, headOf } from './head';
+import { bigEarTip, headOf, neckOf } from './head';
 import {
   inked,
   type Joint,
@@ -44,8 +44,8 @@ const HIP: Vec3 = [0, FOOT.up, 0];
 /** How far the hip comes down as it sits. */
 const SITS = 150;
 
-/** The parts of it that leave the paper each in their own time. */
-export type Part = 'head' | 'paw' | 'mug' | 'handle' | 'legs';
+/** The parts of it that leave the paper each in their own time, the neck being what there is of the cat between its head and the mug. */
+export type Part = 'head' | 'neck' | 'paw' | 'mug' | 'handle' | 'legs';
 
 /** How far each foot is from where it stands, in pixels: forward, up and to its right. */
 export type Stepping = Record<'left' | 'right', Vec3>;
@@ -133,7 +133,7 @@ function handleOf(pose: Stance): Skin {
 }
 
 /** Where the cat's arm comes out, through the mug's own side. */
-const PAW_ROOT: Vec3 = [30, 640, 262];
+export const PAW_ROOT: Vec3 = [30, 640, 262];
 
 /** The cat's arm, thicker the farther it goes, and the three fingers it ends in. */
 function pawOf({ bend, paw }: Stance): Skin[] {
@@ -299,33 +299,44 @@ function waterOf(
 }
 
 /**
- * The whole of it as it stands, `placeOf` telling where each part's points are
- * in the room: heels at the origin, its mug hung over them.
+ * As much of it as is off the paper, `placeOf` telling where each part's points
+ * are in the room, null for one still on it: heels at the origin, its mug hung
+ * over them.
  */
 export function bodyOf(
   room: Room,
   stood: Stood,
-  placeOf: (part: Part) => Placing,
+  placeOf: (part: Part) => Placing | null,
 ): Quad[] {
   const { pose } = stood;
   const hang = hung(pose);
-  const onMug =
-    (part: Part): Placing =>
-    (point) =>
-      placeOf(part)(hang(point));
-  const [mug, legs] = [onMug('mug'), placeOf('legs')];
+  /** What `drawn` makes of a part, placed by the mug it hangs with. */
+  const hanging = (part: Part, drawn: (place: Placing) => Quad[]): Quad[] => {
+    const place = placeOf(part);
+    return place === null ? [] : drawn((point) => place(hang(point)));
+  };
+  const legs = placeOf('legs');
   return [
-    ...inked(room, MUG_SKIN, MUG_PENS, mug),
-    ...waterOf(room, stood, mug),
-    ...inked(room, handleOf(pose), MUG_PENS, onMug('handle')),
-    ...pawOf(pose).flatMap((skin) => inked(room, skin, CAT_PENS, onMug('paw'))),
-    ...legsOf(stood, hang).flatMap((skin) => inked(room, skin, MUG_PENS, legs)),
-    ...headOf(
-      room,
-      pose,
-      { head: onMug('head'), neck: mug },
-      CAT_PENS,
-      MUG_PENS.ink,
+    ...hanging('mug', (place) => [
+      ...inked(room, MUG_SKIN, MUG_PENS, place),
+      ...waterOf(room, stood, place),
+    ]),
+    ...hanging('handle', (place) =>
+      inked(room, handleOf(pose), MUG_PENS, place),
     ),
+    ...hanging('paw', (place) =>
+      pawOf(pose).flatMap((skin) => inked(room, skin, CAT_PENS, place)),
+    ),
+    ...(legs === null
+      ? []
+      : legsOf(stood, hang).flatMap((skin) =>
+          inked(room, skin, MUG_PENS, legs),
+        )),
+    ...hanging('head', (head) => [
+      ...headOf(room, pose, head, CAT_PENS, MUG_PENS.ink),
+      ...hanging('neck', (neck) =>
+        neckOf(room, pose, { head, neck }, CAT_PENS),
+      ),
+    ]),
   ];
 }

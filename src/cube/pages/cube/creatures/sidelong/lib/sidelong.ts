@@ -17,7 +17,7 @@ import {
   shown,
 } from '@/cube/features/happenings';
 
-import type { CreatureAct, NightScene } from '../../scene';
+import type { HomeAct, HomeScene } from '../../scene';
 import {
   drawnOut,
   type Footed,
@@ -53,7 +53,7 @@ type Standing = Footed & { ground: Frame; holding: Manner };
 const REST: Reach = { target: [0, 0, 0], by: 0 };
 
 /** Straight out of the tiles at the middle of the sheet, its crown up. */
-const onTiles = ({ spot }: NightScene): Frame => {
+const onTiles = ({ spot }: HomeScene): Frame => {
   const { at, facing, hungAt } = spot;
   const up: Vec3 = [facing.u, 0, facing.v];
   return {
@@ -65,11 +65,11 @@ const onTiles = ({ spot }: NightScene): Frame => {
 };
 
 /** How far off the paper it is, of 1. */
-const offPaperIn = ({ creature, climbedFor }: NightScene): number =>
+const offPaperIn = ({ creature, climbedFor }: HomeScene): number =>
   climbedFor / creature.climbTakes;
 
 /** Coming off the paper, or back onto it: from flat in the sheet's middle, as it is drawn, to standing out of the wall, whole. */
-function comingOff(scene: NightScene): Standing {
+function comingOff(scene: HomeScene): Standing {
   const { sinceDusk: since } = scene;
   const out = offPaperIn(scene);
   const tiles = onTiles(scene);
@@ -124,7 +124,7 @@ function comingOff(scene: NightScene): Standing {
 }
 
 /** In the air between the tiles, at 0, and its stall's floor, at 1. */
-function springing(scene: NightScene, share: number): Standing {
+function springing(scene: HomeScene, share: number): Standing {
   const [tiles, floor] = [onTiles(scene), standingAt(LANDING)];
   const at = midway(
     tiles.at,
@@ -216,17 +216,17 @@ function onItsFeet(beat: Beat, t: number): Standing {
 }
 
 /** The night's length, whatever the instant it is asked at rounds it to. */
-const lengthOf = ({ sinceDusk: since, untilDawn: left }: NightScene): number =>
+const lengthOf = ({ sinceDusk: since, untilDawn: left }: HomeScene): number =>
   Math.round((since + left) * 100) / 100;
 
 /** What of the night is spent on its feet: from landing in its stall to springing out of it. */
-export const afootIn = (scene: NightScene) => ({
+export const afootIn = (scene: HomeScene) => ({
   from: scene.creature.climbTakes + GETS_DOWN,
   to: lengthOf(scene) - scene.creature.climbTakes - GETS_BACK,
 });
 
 /** The stretch of its night it is in, null while it is on or by the wall its sheet hangs on. */
-export function beatOf(scene: NightScene): Beat | null {
+export function beatOf(scene: HomeScene): Beat | null {
   const { from, to } = afootIn(scene);
   const { sinceDusk: since } = scene;
   if (since < from || since >= to) return null;
@@ -235,7 +235,7 @@ export function beatOf(scene: NightScene): Beat | null {
   );
 }
 
-function standingOf(scene: NightScene, beat: Beat | null): Standing {
+function standingOf(scene: HomeScene, beat: Beat | null): Standing {
   const { sinceDusk: since, climbedFor, creature } = scene;
   const { climbTakes } = creature;
   if (beat !== null) return onItsFeet(beat, since - beat.beginsAt);
@@ -274,7 +274,7 @@ const HEARD_FOR = 1.6;
 
 /** What is heard of it at an instant. */
 function soundsOf(
-  scene: NightScene,
+  scene: HomeScene,
   beat: Beat | null,
   source: Vec3,
 ): RoomSound[] {
@@ -316,7 +316,7 @@ const STAYS_OPEN = 0.3;
  * by feel, crown first; where that meets the wall it walks up it, and there the
  * world is upright.
  */
-export const sidelong: CreatureAct = (scene) => {
+export const sidelong: HomeAct = (scene) => {
   const { climbedFor, sinceDusk: since, setting } = scene;
   if (climbedFor <= 0) return NOTHING;
   const beat = beatOf(scene);

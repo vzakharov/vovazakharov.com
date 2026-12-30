@@ -78,6 +78,9 @@ function postsOf({ from, to, stalls }: Bank): Array<[number, number]> {
   return starts.map((start, i) => [start, ends[i] ?? to]);
 }
 
+/** How far out of its wall and how high one stands on a pan's seat, in metres. */
+export const PAN_SEAT = { out: 0.475, up: 0.442 } as const;
+
 /** A pan with its cistern, `isLow` or high up the wall, its back on the wall and its middle at x 0. */
 function toilet(
   { vessel, block, disc, panel }: Tools,

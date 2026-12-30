@@ -3,4 +3,13 @@
  * answers with.
  */
 
-export type { CreatureAct, NightScene, SheetThere } from './model/scene';
+export {
+  atHome,
+  type CreatureAct,
+  type HomeAct,
+  type HomeScene,
+  type NightScene,
+  type Settings,
+  type SheetThere,
+  stayingHome,
+} from './model/scene';

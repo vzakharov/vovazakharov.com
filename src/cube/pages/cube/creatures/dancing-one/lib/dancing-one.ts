@@ -8,7 +8,7 @@ import type { Vec3 } from '@/cube/entities/world';
 import type { PinSpot } from '@/cube/features/decor';
 import { NOTHING, shown } from '@/cube/features/happenings';
 
-import type { CreatureAct } from '../../scene';
+import type { HomeAct } from '../../scene';
 import { bodyQuads, FULL_SIZE, SHEET_FOOT } from './body';
 import { FEET_PIXEL, feetQuads } from './feet';
 import {
@@ -257,7 +257,7 @@ function blinking(since: number): number {
  * The Dancing One: one who cannot, its feet having been drawn over its head for
  * want of paper under it, and the feet, who can.
  */
-export const dancingOne: CreatureAct = ({
+export const dancingOne: HomeAct = ({
   creature: { climbTakes },
   climbedFor,
   setting: { room },

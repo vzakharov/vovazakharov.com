@@ -12,7 +12,13 @@ import {
   settingOf,
   traits,
 } from '@/cube/entities/world';
-import { CREATURES, homeOf, staysOf, strollIn, strollOf } from '@/cube/features/creatures';
+import {
+  CREATURES,
+  homeOf,
+  staysOf,
+  strollIn,
+  strollOf,
+} from '@/cube/features/creatures';
 import { equipped } from '@/cube/features/decor';
 
 import { floorOf } from './floor';

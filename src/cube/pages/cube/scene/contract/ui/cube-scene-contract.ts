@@ -14,9 +14,10 @@ import type { Charting } from '@/cube/features/atlas';
 import type { WithHung } from '@/cube/features/paper';
 
 import type { Arcade } from '../../../arcade';
+import type { Heard } from '../../../creatures';
 import type { OutsideLens } from '../../../lens';
 import type { Drawing } from '../../../painter';
-import type { Building, Heard, Known } from '../../../room';
+import type { Building, Known } from '../../../room';
 import type { AtHand, ScenePlay } from '../../../start';
 import type { Hinting } from '../../quality';
 import type { WithVisitors } from './visitors';

@@ -8,9 +8,11 @@ export {
   MUG_PENS,
   MUG_WATER,
   type Part,
+  PAW_ROOT,
   type Stepping,
 } from './lib/body';
-export { type Placing } from './lib/ink';
+export { NECK } from './lib/head';
+export { PER_PIXEL, type Placing } from './lib/ink';
 export {
   amid,
   AS_DRAWN,

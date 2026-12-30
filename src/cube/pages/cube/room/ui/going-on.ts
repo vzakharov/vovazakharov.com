@@ -2,24 +2,12 @@ import type { Clock } from '@/nature/shared/lib/seen';
 
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import type { InWorld } from '@/cube/entities/ledger';
-import {
-  type InRoomOf,
-  type Quad,
-  type Room,
-  roomKey,
-} from '@/cube/entities/world';
+import { type Quad, type Room, roomKey } from '@/cube/entities/world';
 import { cctvQuads, clockHandQuads } from '@/cube/features/decor';
-import {
-  happening,
-  type NearPortals,
-  type RoomSound,
-} from '@/cube/features/happenings';
+import { happening, type NearPortals } from '@/cube/features/happenings';
 
-import { creaturesOut } from '../../creatures';
+import { creaturesOut, type Heard, strolled } from '../../creatures';
 import type { Mesh } from './cube-mesh';
-
-/** A sound a room in view is making, and the room, in whose frame it is. */
-export type Heard = RoomSound & InRoomOf;
 
 /**
  * What bears on the rooms' goings-on besides the instant: the portals
@@ -41,8 +29,8 @@ export const turningIn = (
 ];
 
 /**
- * What goes on by itself in `mesh`'s rooms at a moment, the creatures out in its
- * restrooms included: the quads of that moment, each in its room's frame, and the sounds.
+ * What goes on by itself in `mesh`'s rooms at a moment, the creatures abroad in
+ * them included: the quads of that moment, each in its room's frame, and the sounds.
  */
 export function goingOn(
   mesh: Mesh,
@@ -65,17 +53,8 @@ export function goingOn(
     quads.push(...now.quads);
     for (const sound of now.sounds) heard.push({ ...sound, room });
   }
-  for (const telling of mesh.clocks) {
-    const { room } = telling;
-    const [inside, spot] = [mesh.settingOf(room), mesh.pinIn(room)];
-    if (inside === null || spot === null) continue;
-    const out = creaturesOut(
-      { setting: inside, clock: telling, spot },
-      { world, epochMs },
-    );
-    quads.push(...out.quads);
-    for (const sound of out.sounds) heard.push({ ...sound, room });
-  }
-  quads.push(...turningIn(mesh, { epochMs }));
+  const abroad = creaturesOut(mesh, { world, epochMs, strolled });
+  quads.push(...abroad.quads, ...turningIn(mesh, { epochMs }));
+  heard.push(...abroad.heard);
   return { quads, heard };
 }

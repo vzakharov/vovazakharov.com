@@ -231,6 +231,7 @@ export {
   maintenanceOf,
   mazeDoored,
   NIGHT,
+  nightLasting,
   type OfNight,
   opens,
   parent,

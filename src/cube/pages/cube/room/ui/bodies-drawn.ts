@@ -13,7 +13,8 @@ import {
 } from '@/cube/features/happenings';
 
 import { bodyOn, type Track, type Whoever } from '../../others';
-import type { Settings, Viewed } from './cube-mesh';
+import type { Settings } from '../../creatures';
+import type { Viewed } from './cube-mesh';
 
 /** The rooms bodies are drawn in, and what is known of them. */
 export type InView = Viewed & Settings;

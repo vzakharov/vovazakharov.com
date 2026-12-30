@@ -30,7 +30,7 @@ const SOLES = 1545;
 const MIDDLE = 480;
 
 /** What the head turns about: low in it, where it sits on what is in the mug. */
-const NECK: Vec3 = [0, 850, -46];
+export const NECK: Vec3 = [0, 850, -46];
 /** Where the cat stands in the mug, and how thick it is there. */
 const INSIDE_MUG = { up: 215, foot: 170, neck: 96 };
 
@@ -245,9 +245,6 @@ function earOf(ear: Ear, pricked: number, pulled: number, thick: number): Skin {
   return skinOf([ring(0), middle, ring(0.97)]);
 }
 
-/** Where the head's parts are placed: `head` by the hands of the mug it is in, `neck` its lower end, inside it. */
-type Placings = Record<'head' | 'neck', Placing>;
-
 /** The head turned and moved as `pose` has it. */
 function headed({ head, nod, puff }: Stance): Placing {
   const [bowed, turnedBy, rocked] = nod;
@@ -303,24 +300,17 @@ const ringAt = (up: number, radius: number): Vec3[] =>
     return [radius * Math.cos(angle), up, radius * Math.sin(angle)];
   });
 
-/** The cat's head, its ears and its face, and as much of the rest of it as there is, down in the mug. */
+/** The cat's head, its ears and its face, `placed` by the hands of the mug it is in. */
 export function headOf(
   room: Room,
   pose: Stance,
-  { head, neck }: Placings,
+  placed: Placing,
   pens: Pens,
   green: number,
 ): Quad[] {
   const own = headed(pose);
-  const place: Placing = (point) => head(own(point));
+  const place: Placing = (point) => placed(own(point));
   const [small, big, pulled] = pose.ears;
-  const collar = 860;
-  const trunk = skinOf([
-    ringAt(INSIDE_MUG.up, INSIDE_MUG.foot),
-    ringAt(INSIDE_MUG.up + 230, INSIDE_MUG.foot),
-    ringAt(collar, INSIDE_MUG.neck),
-  ]);
-  const lowered = pose.head[1];
   return [
     ...inked(room, HEAD, pens, place),
     ...inked(room, earOf(SMALL_EAR, small, 0, 20), pens, place),
@@ -329,17 +319,31 @@ export function headOf(
       penned(room, laidOn(points), pens.ink, place),
     ),
     ...faceOf(room, pose, green, place),
-    ...inked(room, trunk, pens, (point) => {
-      if (point[1] > 600) {
-        const at = plus(minus(point, [0, collar, 0]), plus(NECK, [0, 30, 0]));
-        return head(own(at));
-      }
-      const squat = lowered < 0 ? 1 + lowered / 500 : 1;
-      return neck([
-        point[0],
-        INSIDE_MUG.up + (point[1] - INSIDE_MUG.up) * squat,
-        point[2],
-      ]);
-    }),
   ];
+}
+
+/** Where the cat's neck begins, under its chin. */
+const COLLAR = 860;
+const TRUNK = skinOf([
+  ringAt(INSIDE_MUG.up, INSIDE_MUG.foot),
+  ringAt(INSIDE_MUG.up + 230, INSIDE_MUG.foot),
+  ringAt(COLLAR, INSIDE_MUG.neck),
+]);
+
+/** As much of the rest of the cat as there is, down in the mug: its upper end goes with the head, its lower one where `neck` has it. */
+export function neckOf(
+  room: Room,
+  pose: Stance,
+  { head, neck }: Record<'head' | 'neck', Placing>,
+  pens: Pens,
+): Quad[] {
+  const own = headed(pose);
+  const lowered = pose.head[1];
+  const squat = lowered < 0 ? 1 + lowered / 500 : 1;
+  return inked(room, TRUNK, pens, (point) => {
+    const [x, y, z] = point;
+    return y > 600
+      ? head(own(plus([x, y - COLLAR, z], plus(NECK, [0, 30, 0]))))
+      : neck([x, INSIDE_MUG.up + (y - INSIDE_MUG.up) * squat, z]);
+  });
 }

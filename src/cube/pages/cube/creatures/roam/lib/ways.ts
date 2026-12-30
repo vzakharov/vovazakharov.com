@@ -5,7 +5,7 @@ import type { Heading, InRoom } from '@/cube/entities/world';
 import { cellMiddle, cellOf, CELLS, type Floor } from './floor';
 
 /** How much dearer a step is hard against a thing, and right through one: dear enough to go round the whole room for, and no more, so that there is always a way. */
-const SQUEEZING = 7;
+const SQUEEZING = 12;
 const CLIMBING_OVER = 90;
 
 /** How many cells of a way in a row may be out of sight of its last corner before a corner is made. */
@@ -35,7 +35,7 @@ const costsOf = ({ clear }: Floor, girth: number): Float64Array =>
   Float64Array.from(clear, (away) => {
     if (away >= girth) return 1;
     const tight = 1 - away / girth;
-    return 1 + SQUEEZING * tight * tight + (away <= 0 ? CLIMBING_OVER : 0);
+    return 1 + SQUEEZING * tight + (away <= 0 ? CLIMBING_OVER : 0);
   });
 
 /**

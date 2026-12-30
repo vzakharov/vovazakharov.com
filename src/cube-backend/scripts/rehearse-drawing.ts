@@ -273,16 +273,20 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await sized(false);
 
   // In the stall, by the place for it, a press brings out the sheet with the
-  // price under it. The tax for turning up there from the lab waits on a slow
-  // clock, and beside such a price it is neither shown nor taken.
+  // price under it. The tax for turning up there from the lab is neither shown
+  // nor taken beside such a price: it waits on a clock that goes only while the
+  // sheet comes up, since reading what is agreed to outlasts even a slow one.
   await page.standAt(eyeBy(pen.room, pen.found.at, AT_HAND));
   await hurry(worldNow(), SLOWLY);
   await page.standAt(eyeAtSpot(0.2));
   await reads('to pin');
+  await hurry(worldNow(), 0);
   await page.drawn(2);
   await shoot('the-place');
+  await hurry(worldNow(), SLOWLY);
   await page.press('KeyE');
   await sheetIsUp();
+  await hurry(worldNow(), 0);
   const pinning = `[...document.querySelectorAll('dialog[open] button')].find(({ textContent }) => textContent.includes('for good'))`;
   await once(
     async () =>

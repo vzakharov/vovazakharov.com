@@ -9,7 +9,7 @@ import { AS_DRAWN, type Gesture, type Stance } from '../../figure';
 const { PI, sin, abs, floor } = Math;
 
 /** A sound of its own: what, how many seconds into what it does, and how loud. */
-type Cry = readonly [cue: RoomCue, after: number, loudness: number];
+export type Cry = readonly [cue: RoomCue, after: number, loudness: number];
 
 /** A thing it does, `t` seconds into the `lasts` it takes: how it holds itself, from how it would `idle`, and what is heard. */
 export type Act = {
@@ -76,10 +76,6 @@ export const shaken = (t: number): Gesture => ({
   eyes: [0, 0, 0],
 });
 
-/** The seconds at which each thing in an act happens, for those who show the water. */
-export const FILLING = { opens: 7, brims: 28, over: 34, shuts: 60, still: 64 };
-export const POURS = { from: 12, to: 25 };
-export const LAPPED_UP = { first: 8, every: 5.2, count: 9 };
 /** When the cat, wet, shakes itself, and for how long: once the tap is shut, and once the mug is poured out. */
 export const SHAKES = { lasts: 2.4, fill: 68, pour: 33 } as const;
 /** How long the dryer blows. */
