@@ -1,0 +1,116 @@
+#!/usr/bin/env tsx
+
+/**
+ * One step of `.github/workflows/gpu-run.yml`, whose log is public:
+ *
+ *   decide    whether a card may be rented now; rents nothing
+ *   rent      rents one and readies its browser
+ *   clean-up  destroys what `rent` rented, and confirms it
+ *   build     builds what the script plays, where it plays an export
+ *   play      runs the script, in the checkout `CHECKOUT`
+ *   report    says what drew the run, and why it was not a card
+ *
+ * `decide` and `rent` end well either way, setting the output `reason` where the
+ * run is to fall back to software; `rent` otherwise sets `browser`.
+ */
+
+import { spawnSync } from 'node:child_process';
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
+import nodePath from 'node:path';
+import { z } from 'zod';
+
+import { cleanUp, decide, rent } from './lib/renting.ts';
+import { PublicError, runtime } from './lib/runtime.ts';
+import { argsSchema, buildOf, commandOf, scriptSchema } from './lib/scripts.ts';
+
+const variable = (name: string) => z.string().min(1).parse(process.env[name]);
+
+const output = (name: string, value: string) => {
+  appendFileSync(variable('GITHUB_OUTPUT'), `${name}=${value}\n`);
+};
+
+/** What went wrong, in words fit for a public log. */
+const told = (error: unknown) =>
+  error instanceof PublicError
+    ? error.message
+    : 'Something unexpected went wrong while renting';
+
+/** Runs `step`, or falls back for whatever it fails with. */
+async function orFallBack(step: () => Promise<void>) {
+  try {
+    await step();
+  } catch (error) {
+    const reason = told(error);
+    runtime.log(`::warning title=No rented card::${reason}`);
+    output('reason', reason);
+  }
+}
+
+/** Runs `pnpm` in the checkout, and leaves this step to end as it does. */
+function inCheckout(args: string[]) {
+  const { status } = spawnSync('pnpm', args, {
+    cwd: variable('CHECKOUT'),
+    stdio: 'inherit',
+  });
+  process.exitCode = status ?? 1;
+}
+
+const asked = () => scriptSchema.parse(process.env['SCRIPT']);
+
+const drawnSchema = z.object({ renderer: z.string(), isRented: z.boolean() });
+
+function report() {
+  const seen = variable('RENDERER_REPORT');
+  const reason = process.env['REASON'] ?? '';
+  const drawn = existsSync(seen)
+    ? drawnSchema.parse(JSON.parse(readFileSync(seen, 'utf8')))
+    : { renderer: 'unknown: no browser reported one', isRented: false };
+  const written = nodePath.join(variable('CHECKOUT'), 'tmp');
+  mkdirSync(written, { recursive: true });
+  writeFileSync(
+    nodePath.join(written, 'renderer.json'),
+    JSON.stringify({ ...drawn, ...(reason !== '' && { reason }) }, null, 2),
+  );
+  const lines = [
+    `**${drawn.isRented ? 'Drawn on a rented card' : 'Drawn in software, not on a card'}**: ${drawn.renderer}`,
+    ...(reason === '' ? [] : [`Why not a card: ${reason}`]),
+  ];
+  runtime.log(lines.join('\n'));
+  appendFileSync(variable('GITHUB_STEP_SUMMARY'), `${lines.join('\n\n')}\n`);
+}
+
+const steps: Record<string, () => Promise<void> | void> = {
+  decide: async () =>
+    orFallBack(async () => {
+      const { gpu_name, dph_total } = await decide(runtime, process.env);
+      runtime.log(`On offer: ${gpu_name} at $${dph_total.toFixed(3)}/h`);
+    }),
+  rent: async () =>
+    orFallBack(async () => {
+      output('browser', await rent(runtime, process.env));
+    }),
+  'clean-up': async () => {
+    const failure = await cleanUp(runtime, process.env).then(() => null, told);
+    if (failure === null) return;
+    runtime.log(`::error title=Rental::${failure}`);
+    process.exit(1);
+  },
+  build: () => {
+    const site = buildOf(asked());
+    if (site !== undefined) inCheckout(['build', site]);
+  },
+  play: () => {
+    inCheckout(commandOf(asked(), argsSchema.parse(process.env['ARGS'])));
+  },
+  report,
+};
+
+const step = steps[process.argv[2] ?? ''];
+if (!step) throw new Error(`Name a step: ${Object.keys(steps).join(', ')}`);
+await step();

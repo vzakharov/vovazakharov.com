@@ -10,6 +10,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { z } from 'zod';
 
+import type { WithUrl } from '@/kernel/shared/typings';
+
+import { freePort } from '@/kernel/scripts/lib/page-server';
+
 // test-reads: none -- a browser, only when run
 
 /** A reply to a command when it carries an `id`, an event when a `method`. */
@@ -63,11 +67,15 @@ async function endpoint(chrome: ChildProcess): Promise<string> {
 /** The ANGLE backend `start` picks when its `flags` name none. */
 const SOFTWARE_ANGLE = '--use-angle=swiftshader';
 
-/** Starts `binary`, and resolves once it can be sent commands. */
-export async function start(
+/** A running Chromium: where its DevTools are reached from here, and how to end it. */
+type Running = WithUrl & {
+  stop: () => Promise<void>;
+};
+
+async function startLocal(
   binary: string,
   flags: readonly string[],
-): Promise<Browser> {
+): Promise<Running> {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cdp-'));
   const angle = flags.some((flag) => flag.startsWith('--use-angle='))
     ? []
@@ -87,7 +95,80 @@ export async function start(
     ],
     { stdio: ['ignore', 'ignore', 'pipe'] },
   );
-  const socket = new WebSocket(await endpoint(chrome));
+  return {
+    url: await endpoint(chrome),
+    stop: async () => {
+      const exited = once(chrome, 'exit');
+      chrome.kill();
+      await exited;
+      fs.rmSync(profile, { recursive: true, force: true });
+    },
+  };
+}
+
+/**
+ * Starts Chromium on the rented machine `ssh` reaches. Its DevTools port comes
+ * here, and everything it loads goes by a proxy back to here, so `localhost` in
+ * a page is this machine's. It runs for as long as the connection's stdin stays
+ * open.
+ */
+async function startRented(
+  ssh: readonly string[],
+  flags: readonly string[],
+): Promise<Running> {
+  // Free here, which on a machine that runs nothing else is free there too.
+  const [here, there, proxy] = await Promise.all([
+    freePort(),
+    freePort(),
+    freePort(),
+  ]);
+  const back = `127.0.0.1:${String(proxy)}`;
+  const chrome = spawn(
+    'ssh',
+    [
+      '-L',
+      `127.0.0.1:${String(here)}:127.0.0.1:${String(there)}`,
+      '-R',
+      back,
+      ...ssh,
+    ],
+    { stdio: ['pipe', 'ignore', 'pipe'] },
+  );
+  const all = [
+    `--remote-debugging-port=${String(there)}`,
+    `--proxy-server=socks5://${back}`,
+    // Localhost included, which Chromium otherwise never sends to a proxy.
+    '--proxy-bypass-list=<-loopback>',
+    ...flags,
+  ];
+  chrome.stdin.write(`${all.join('\n')}\n\n`);
+  const url = new URL(await endpoint(chrome));
+  url.port = String(here);
+  return {
+    url: url.href,
+    stop: async () => {
+      if (chrome.exitCode !== null) return;
+      const exited = once(chrome, 'exit');
+      chrome.stdin.end();
+      await exited;
+    },
+  };
+}
+
+/** Starts `binary`, and resolves once it can be sent commands. */
+export const start = async (
+  binary: string,
+  flags: readonly string[],
+): Promise<Browser> => driven(await startLocal(binary, flags));
+
+/** `start`, for the browser of the rented machine `ssh` reaches. */
+export const startThere = async (
+  ssh: readonly string[],
+  flags: readonly string[],
+): Promise<Browser> => driven(await startRented(ssh, flags));
+
+async function driven({ url, stop }: Running): Promise<Browser> {
+  const socket = new WebSocket(url);
   await new Promise((resolve, reject) => {
     socket.addEventListener('open', resolve, { once: true });
     socket.addEventListener('error', reject, { once: true });
@@ -110,9 +191,24 @@ export async function start(
     }
   });
 
+  // A browser that goes of itself answers nothing more, so whoever waits on it
+  // is told rather than left to wait.
+  let isClosing = false;
+  let gone: Error | undefined;
+  socket.addEventListener('close', () => {
+    if (isClosing) return;
+    gone = new Error('The browser went away');
+    for (const { reject } of pending.values()) reject(gone);
+    pending.clear();
+  });
+
   return {
     send: async (method, params, sessionId) =>
       new Promise((resolve, reject) => {
+        if (gone) {
+          reject(gone);
+          return;
+        }
         const id = nextId++;
         pending.set(id, { resolve, reject });
         socket.send(
@@ -123,11 +219,9 @@ export async function start(
       listeners.set(event, [...(listeners.get(event) ?? []), listener]);
     },
     close: async () => {
+      isClosing = true;
       socket.close();
-      const exited = once(chrome, 'exit');
-      chrome.kill();
-      await exited;
-      fs.rmSync(profile, { recursive: true, force: true });
+      await stop();
     },
   };
 }

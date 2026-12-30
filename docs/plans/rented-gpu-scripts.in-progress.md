@@ -146,9 +146,9 @@ One session, one PR: none of these parts is useful alone.
   the files `scenes:cube` writes with and without the tunnel.
 - **Free, after the merge**: `check` mode, which shows whether the key can read
   the credit. GitHub offers a new workflow only once it is on `main`.
-- **Paid**: `time:cube`, then `rehearse:tax` against its 31
-  minutes. The clocks of the two machines are compared first, since a rehearsal
-  sets the page's clock from the runner's; more than 100 ms apart fails the run.
+- **Paid**: `time:cube`, then `rehearse:tax` against its 31 minutes. The clocks
+  of the two machines are compared first, since a rehearsal sets the page's
+  clock from the runner's; more than 100 ms apart fails the run.
 
 ## Vova's answers
 

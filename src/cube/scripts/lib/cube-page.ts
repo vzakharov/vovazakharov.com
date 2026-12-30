@@ -78,6 +78,17 @@ async function until(tab: Tab, expression: string) {
   });
 }
 
+/** Waits for the page's hook and its first frame, and answers the adapter that draws it. */
+export async function readied(tab: Tab): Promise<string> {
+  await until(tab, `typeof ${hook}?.ready === 'function'`);
+  await tab.evaluate(call('ready'), z.unknown(), { awaitPromise: true });
+  return tab.evaluate(call('adapter'), z.string());
+}
+
+/** The hook call that stages a frame, as page source. */
+export const stage = (...[pose, among = {}]: Staged): string =>
+  call('setPose', source(pose), source(among));
+
 /** What a frame shows, as its file is named, and its instant. */
 export type Timed = { what: string; instant: number };
 
@@ -159,9 +170,8 @@ const tiled = (images: readonly string[], columns: number): string => `
   })()`;
 
 /**
- * Runs `script` against `/cube?play` on the dev server, in a Chromium that
- * draws WebGPU on SwiftShader — so its frames say what the scene draws, not
- * how fast. Prints the adapter, and fails on any error the page reported. A
+ * Runs `script` against `/cube?play` on the dev server, in the Chromium that
+ * `launch` starts for WebGPU, on SwiftShader unless a card is rented. Prints the adapter, and fails on any error the page reported. A
  * `viewport` smaller than the usual one draws the faster for it.
  */
 export async function withCubePage(
@@ -177,10 +187,7 @@ export async function withCubePage(
     failed.reject(new Error(`The page reported an error:\n${message}`));
   };
   const drive = async (tab: Tab): Promise<void> => {
-    await until(tab, `typeof ${hook}?.ready === 'function'`);
-    await tab.evaluate(call('ready'), z.unknown(), { awaitPromise: true });
-    const adapter = await tab.evaluate(call('adapter'), z.string());
-    process.stdout.write(`adapter: ${adapter}\n`);
+    process.stdout.write(`adapter: ${await readied(tab)}\n`);
     /** Runs `set`, a hook call as page source, to its end. */
     const run = async (set: string): Promise<void> => {
       await tab.evaluate(set, z.unknown(), { awaitPromise: true });
@@ -188,9 +195,6 @@ export async function withCubePage(
     const setClock = async (ms: number): Promise<void> => {
       await tab.evaluate(call('setClock', String(ms)), z.unknown());
     };
-    /** The hook call that stages a frame, as page source. */
-    const stage = (...[pose, among = {}]: Staged): string =>
-      call('setPose', source(pose), source(among));
     const save = (file: string, image: Buffer): void => {
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, image);

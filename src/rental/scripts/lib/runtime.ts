@@ -6,23 +6,30 @@ import { fetchParsed } from '@/kernel/shared/http';
 import type { WithUrl } from '@/kernel/shared/typings';
 
 /**
- * The one error whose message `launch.ts` prints, in a public workflow log. So
+ * The one error whose message a rental's scripts print, in a public workflow log. So
  * the message is fixed text: never a URL, an answer or another error's words.
  */
-export class FlightError extends Error {
+export class PublicError extends Error {
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);
-    this.name = 'FlightError';
+    this.name = 'PublicError';
   }
 }
 
-type Call = WithUrl & {
-  /** What is being asked, in words for the public log. */
-  subject: string;
-  token: string;
-  method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
-  body?: unknown;
-};
+/** What names the caller to an API, as a bearer token. */
+export type Bearing = { token: string };
+
+type Call = WithUrl &
+  Bearing & {
+    /** What is being asked, in words for the public log. */
+    subject: string;
+    method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
+    body?: unknown;
+  };
+
+/** Whether `error` is an API turning the caller away, before doing anything it asked. */
+export const isRefusal = (error: unknown) =>
+  error instanceof PublicError && error.message.endsWith(' answered 403');
 
 /** Asks an API, and answers with what `schema` makes of its JSON. */
 export async function api<T>(
@@ -30,7 +37,7 @@ export async function api<T>(
   schema: z.ZodType<T>,
 ): Promise<T> {
   try {
-    return await fetchParsed(url, schema, FlightError, {
+    return await fetchParsed(url, schema, PublicError, {
       method,
       redirect: 'error',
       signal: AbortSignal.timeout(15_000),
@@ -41,9 +48,9 @@ export async function api<T>(
       body: JSON.stringify(body),
     });
   } catch (error) {
-    if (!(error instanceof FlightError)) throw error;
+    if (!(error instanceof PublicError)) throw error;
     // The URL can name an account or a rental.
-    throw new FlightError(error.message.replace(url, subject), {
+    throw new PublicError(error.message.replace(url, subject), {
       cause: error,
     });
   }

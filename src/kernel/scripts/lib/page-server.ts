@@ -30,7 +30,8 @@ import { REPO_ROOT } from './repo-root.ts';
 
 /** Which of the three shapes a run loads its pages from. */
 export type PageServer =
-  | { serve: 'dev'; site: string }
+  /** `root` is another checkout to serve, installed like this one. */
+  | { serve: 'dev'; site: string; root?: string }
   | { serve: 'url'; origin: string }
   | { serve: 'export'; dir: string; blockScripts?: boolean };
 
@@ -70,7 +71,8 @@ const CONTENT_TYPES: Record<string, string> = {
   '.xml': 'application/xml; charset=utf-8',
 };
 
-async function freePort(): Promise<number> {
+/** A port nothing on this machine listens on yet. */
+export async function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
     const server = net.createServer();
 
@@ -149,13 +151,17 @@ function stop(server: ReturnType<typeof spawn>): void {
  * every later run — which is the collision `--origin` exists to sidestep when
  * the operator already has one up.
  */
-async function devServer(site: string): Promise<Running> {
+async function devServer(site: string, root?: string): Promise<Running> {
   const port = await freePort();
   const origin = `http://localhost:${port}`;
   const server = spawn(
-    path.join(REPO_ROOT, 'node_modules', '.bin', 'next'),
+    path.join(root ?? REPO_ROOT, 'node_modules', '.bin', 'next'),
     ['dev', '--port', String(port)],
-    { stdio: 'ignore', detached: true },
+    {
+      stdio: 'ignore',
+      detached: true,
+      ...(root !== undefined && { cwd: path.join(root, 'sites', site) }),
+    },
   );
 
   console.log(`  waiting for the dev server on ${origin} …`);
@@ -270,7 +276,7 @@ async function exportServer(
 async function start(choice: PageServer): Promise<Running> {
   switch (choice.serve) {
     case 'dev': {
-      return devServer(choice.site);
+      return devServer(choice.site, choice.root);
     }
     case 'url': {
       return existingServer(choice.origin);
