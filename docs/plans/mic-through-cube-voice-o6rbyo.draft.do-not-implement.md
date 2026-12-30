@@ -77,24 +77,26 @@ Settled with the operator:
    outwards and bend with it, so they are upside down along the bottom. The line
    leaves over the bubble's top, clear of the talker's face, and comes apart
    into tiny dots only once it is outside.
-9. **Silence is on the line too, as a flat trace.** It is as long as the silence
-   was, at the same speed. A "p", "t" or "k" is a moment of it ended by an
-   upright stroke. After the last word it goes on unrolling and carries the
-   words out. Once nothing but silence is left, about two seconds later, the
-   bubble pops into scraps of cardboard.
+9. **Silence is on the line too, as a flat trace, fainter than the signs.** It
+   is as long as the silence was, at the same speed. A "p", "t" or "k" is a
+   moment of it ended by an upright stroke, as dark as any sign.
 10. **The bubble starts small and grows as the line fills it**, held by the tip
-    of its tail. Whoever speaks again after a pop starts a new one.
+    of its tail. It comes up with the first sound, so a key held in silence
+    shows nothing.
+11. **It pops when the talker lets the key go, never by itself.** Through a
+    pause it stays, though nothing but the trace may be left on it. The board
+    flies apart in scraps of cardboard, and what was written on it hangs in the
+    air for a fifth of a second and then comes apart into dots where it is.
 
 The bubble is full after about two seconds of talk and holds the last two
-seconds of it, some seventeen signs. A lone "hello" fills it with silence and
-pops like any other. It is there to show that somebody talks and how, not to be
-read back.
+seconds of it, some seventeen signs. It is there to show that somebody talks and
+how, not to be read back.
 
 Two recommendations of mine, taken until you say otherwise:
 
-11. **The choice to hear somebody lasts until it is undone**, over visits and on
+12. **The choice to hear somebody lasts until it is undone**, over visits and on
     every device.
-12. **Whoever talks sees whether anyone hears them.** The same loudspeaker
+13. **Whoever talks sees whether anyone hears them.** The same loudspeaker
     stands by their own line of signs, crossed out until somebody near has it
     on. Nobody is told who.
 
@@ -120,9 +122,11 @@ And from the cube's own rules:
 3. **Write**, in the same worker: the numbers become signs.
 4. **Send the signs**, each as soon as it is told from the last, about 50 ms
    after it begins, and about 20 bytes a second in all. A sign lasts until the
-   next one begins, so its length is never sent. The world gives them to
-   everyone watching the speaker's room through `Rooms.tell`, as it does a step
-   or a move. Whoever sees it runs the line a fixed third of a second behind the
+   next one begins, so its length is never sent. Letting the key go is a message
+   of its own, and the world says the same for whoever leaves or drops off with
+   the key down, so no bubble is left hanging. The world gives them to everyone
+   watching the speaker's room through `Rooms.tell`, as it does a step or a
+   move. Whoever sees it runs the line a fixed third of a second behind the
    mouth, in step with the voice, so that a late message does not stop it.
 5. **Send the numbers** every 100 ms, only while the world says that somebody
    hears: ten frames at a byte a number, as base64url, about 1.5 KB a second.
@@ -159,14 +163,14 @@ starts from the next message, so the first word is lost.
   behind walls like any body.
 - **The line on it**: one pure function gives, from the signs and the moment,
   where each sign begins and ends on the spiral, how far the trace runs, how big
-  the bubble is and when it pops. `moving.js` in the working files draws the
-  film from such a function, and tests hold it: the speed never changes, a sign
-  is as long as its sound, nothing comes apart inside, the pop comes when the
-  last sign is out. The line is one ribbon laid along the spiral once. The
-  shader draws each sign on it from where it begins and ends, so speech uploads
-  a few numbers a sign and no textures. Dots and scraps are instances too, a
-  fixed number per bubble. The outline keeps its thickness while the bubble
-  grows.
+  the bubble is and how far gone what is let go of. `moving.js` in the working
+  files draws the film from such a function, and tests hold it: the speed never
+  changes, a sign is as long as its sound, nothing comes apart inside while the
+  key is held, and silence alone never pops it. The line is one ribbon laid
+  along the spiral once. The shader draws each sign on it from where it begins
+  and ends, so speech uploads a few numbers a sign and no textures. Dots and
+  scraps are instances too, a fixed number per bubble. The outline keeps its
+  thickness while the bubble grows.
 - **Your own line of signs** along the bottom of the screen while you hold the
   key.
 - **The key, the touch button and the hint** that names it, and what the page

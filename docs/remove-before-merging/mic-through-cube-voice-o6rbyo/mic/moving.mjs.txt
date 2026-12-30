@@ -1,7 +1,8 @@
 /**
  * The bubble moving while a line is said in the cube's voice:
- * `node tmp/mic/moving.mjs <rooms dir> <16 kHz .f32> <out.mp4 | out dir> <from> <to> [stills: t,t,…]`.
- * With `stills` it writes those moments as pictures instead of a film.
+ * `node tmp/mic/moving.mjs <rooms dir> <16 kHz .f32> <out.mp4 | out dir> <from> <to> <presses: from-to,…> [pause: at,seconds] [stills: t,t,…]`.
+ * The key is held for each of `presses`; `pause` puts that much silence into the line there; with `stills` it
+ * writes those moments as pictures instead of a film. All moments are the line's own, its pause included.
  */
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -10,13 +11,18 @@ import path from 'node:path';
 import vm from 'node:vm';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
-const [rooms, heard, out, from, to, stills = ''] = process.argv.slice(2);
+const [rooms, heard, out, from, to, held, pause = '', stills = ''] = process.argv.slice(2);
+const PRESSES = held.split(',').map((press) => { const [begins, ends] = press.split('-').map(Number); return { from: begins, to: ends }; });
 const [FROM, TO, FPS, ROOM] = [Number(from), Number(to), 60, 'near'];
 const here = import.meta.dirname;
 for (const file of ['cube.js', 'sound.js', 'listen.js', 'signs.js', 'write.js', 'voice.js'])
   vm.runInThisContext(readFileSync(path.join(here, 'site', file), 'utf8'));
 const run = vm.runInThisContext('(job) => jobs[job.do](job)');
-const samples = new Float32Array(readFileSync(heard).buffer.slice(0));
+const line = new Float32Array(readFileSync(heard).buffer.slice(0));
+const [at = 0, quiet = 0] = pause.split(',').map(Number);
+const samples = new Float32Array(line.length + Math.round(quiet * 16_000));
+samples.set(line.subarray(0, Math.round(at * 16_000)));
+samples.set(line.subarray(Math.round(at * 16_000)), Math.round((at + quiet) * 16_000));
 const { signs, hertz } = run({ do: 'hear', key: 'one', samples, raw: true });
 const { yours } = run({ do: 'cast', floors: [] }).voices;
 
@@ -29,13 +35,13 @@ async function staged() {
   page.on('pageerror', (e) => console.log('ERROR', e.message));
   await page.addInitScript(`globalThis.SAID=${JSON.stringify(signs)};globalThis.ROOMS=${JSON.stringify({ [ROOM]: { png, seen } })};`);
   await page.goto(`file://${path.join(here, 'moving.html')}`);
-  const facts = await page.evaluate(`stage('${ROOM}', [960, 820], 4)`);
-  return { facts, moment: async (t) => Buffer.from(await page.evaluate(`moment(${t})`), 'base64') };
+  await page.evaluate(`stage('${ROOM}', [960, 820], 4, ${JSON.stringify(PRESSES)})`);
+  return { moment: async (t) => Buffer.from(await page.evaluate(`moment(${t})`), 'base64') };
 }
 if (stills) {
   mkdirSync(out, { recursive: true });
-  const { facts, moment } = await staged();
-  console.log(facts);
+  const { moment } = await staged();
+  console.log(signs.map((s) => `${s.at / 100}:${s.sign}x${s.long}`).join(' '));
   for (const t of stills.split(',')) writeFileSync(path.join(out, `at-${t}.jpg`), await moment(Number(t)));
 } else {
   const { samples: said, rate } = run({ do: 'say', key: 'one', floor: 0, pull: 0, accent: 0, voice: { ...yours, hertz: hertz ?? yours.hertz }, mix: { [yours.source]: 1 } });

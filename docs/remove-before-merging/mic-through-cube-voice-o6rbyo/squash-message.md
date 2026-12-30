@@ -8,10 +8,11 @@ drawn as the lips that make it, a hum as a smooth wave, a hiss as a
 jagged one. Nothing recognizes words, so it writes any language, and
 everyone near sees it. The signs unroll from the bubble's middle in a
 spiral at one steady speed, each as long as its sound, with silence as a
-flat trace between them, and come apart into dots outside. The bubble
-grows as they fill it and pops once only silence is left. It is a piece of cardboard that faces where its talker
-does: printed in front, a corrugated edge from the side, and plain brown
-box held together with tape behind.
+faint flat trace between them, and come apart into dots outside. The
+bubble grows as they fill it and pops when the key is let go, leaving
+the last signs to crumble in the air. It is a piece of cardboard that
+faces where its talker does: printed in front, a corrugated edge from
+the side, and plain brown box held together with tape behind.
 
 Hearing is a choice made one person at a time. Every voice starts off,
 with a crossed-out speaker on the bubble; turned on, it has the cube's
