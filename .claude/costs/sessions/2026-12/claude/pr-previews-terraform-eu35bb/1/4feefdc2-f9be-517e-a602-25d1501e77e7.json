@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 114,
+    "inputTokens": 120,
     "cacheWrite5mTokens": 242401,
-    "cacheWrite1hTokens": 257558,
-    "cacheReadTokens": 9494079,
-    "outputTokens": 62474,
-    "thinkingTokens": 23456,
-    "responses": 52,
-    "costUsd": 6.421220800000002
+    "cacheWrite1hTokens": 263288,
+    "cacheReadTokens": 10457566,
+    "outputTokens": 64587,
+    "thinkingTokens": 23982,
+    "responses": 55,
+    "costUsd": 6.702042200000003
   },
   "estimate": {
     "at": "2026-12-30T22:55:04.253Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01WLCYzzDbVVowyLXVvm6gjk",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T21:13:53.067Z",
-  "lastResponseAt": "2026-12-30T22:58:22.823Z",
+  "lastResponseAt": "2026-12-30T23:54:41.272Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 2.8450040000000008,
   "ownTurns": {
-    "inputTokens": 71,
+    "inputTokens": 77,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 257558,
-    "cacheReadTokens": 7106684,
-    "outputTokens": 36986,
-    "thinkingTokens": 12886,
-    "responses": 31,
-    "costUsd": 4.2218048
+    "cacheWrite1hTokens": 263288,
+    "cacheReadTokens": 8070171,
+    "outputTokens": 39099,
+    "thinkingTokens": 13412,
+    "responses": 34,
+    "costUsd": 4.5026262
   },
   "subagents": {
     "inputTokens": 43,
@@ -79,14 +79,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 114,
+      "inputTokens": 120,
       "cacheWrite5mTokens": 242401,
-      "cacheWrite1hTokens": 257558,
-      "cacheReadTokens": 9494079,
-      "outputTokens": 62474,
-      "thinkingTokens": 23456,
-      "responses": 52,
-      "costUsd": 6.421220800000002
+      "cacheWrite1hTokens": 263288,
+      "cacheReadTokens": 10457566,
+      "outputTokens": 64587,
+      "thinkingTokens": 23982,
+      "responses": 55,
+      "costUsd": 6.702042200000003
     }
   },
   "warnings": [],
@@ -100,6 +100,6 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 249
+    ".md": 276
   }
 }
