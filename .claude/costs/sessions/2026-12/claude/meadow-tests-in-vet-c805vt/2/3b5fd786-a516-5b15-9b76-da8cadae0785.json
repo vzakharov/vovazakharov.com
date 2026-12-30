@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 76,
+    "inputTokens": 91,
     "cacheWrite5mTokens": 127676,
-    "cacheWrite1hTokens": 175648,
-    "cacheReadTokens": 6673217,
-    "outputTokens": 43785,
-    "thinkingTokens": 18082,
-    "responses": 40,
-    "costUsd": 4.2542114
+    "cacheWrite1hTokens": 184576,
+    "cacheReadTokens": 8599135,
+    "outputTokens": 49995,
+    "thinkingTokens": 19927,
+    "responses": 48,
+    "costUsd": 4.835079
   },
   "estimate": {
     "at": "2026-12-30T04:27:52.648Z",
@@ -48,18 +48,18 @@
   "url": "https://claude.ai/code/session_01WLCZ111fRF4sNVwZxWZ7Xx",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T04:27:07.205Z",
-  "lastResponseAt": "2026-12-30T04:45:28.163Z",
+  "lastResponseAt": "2026-12-30T04:49:07.542Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 49,
+    "inputTokens": 64,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 175648,
-    "cacheReadTokens": 4750761,
-    "outputTokens": 27116,
-    "thinkingTokens": 9923,
-    "responses": 26,
-    "costUsd": 2.8978522000000004
+    "cacheWrite1hTokens": 184576,
+    "cacheReadTokens": 6676679,
+    "outputTokens": 33326,
+    "thinkingTokens": 11768,
+    "responses": 34,
+    "costUsd": 3.478719800000001
   },
   "subagents": {
     "inputTokens": 27,
@@ -73,14 +73,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 76,
+      "inputTokens": 91,
       "cacheWrite5mTokens": 127676,
-      "cacheWrite1hTokens": 175648,
-      "cacheReadTokens": 6673217,
-      "outputTokens": 43785,
-      "thinkingTokens": 18082,
-      "responses": 40,
-      "costUsd": 4.2542114
+      "cacheWrite1hTokens": 184576,
+      "cacheReadTokens": 8599135,
+      "outputTokens": 49995,
+      "thinkingTokens": 19927,
+      "responses": 48,
+      "costUsd": 4.835079
     }
   },
   "warnings": [],
@@ -94,7 +94,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 132,
+    ".md": -11,
     ".yml": -15,
     ".json": 16,
     ".ts": 357,
