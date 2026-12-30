@@ -13,6 +13,8 @@ import {
   AccountDialog,
   type AccountWorded,
   GoogleButton,
+  PRIVACY_PATH,
+  PublicLine,
 } from '@/cube/widgets/account-window';
 import { useHeld, useTold } from '@/cube/widgets/session';
 
@@ -21,8 +23,6 @@ import { onEscape, Sins } from '../../../play';
 import { backToMenu, useHasLeft } from '../../../start';
 import { useOwnsRooms, type WithTrips, YourRooms } from '../../rooms';
 import classes from './start-menu.module.scss';
-
-const PRIVACY_PATH = '/legal/privacy';
 
 /** The span of years the credit claims, `2026` or `2026–2028`. */
 export type WithCopyrightYears = { copyrightYears: string };
@@ -96,6 +96,9 @@ export function StartMenu({
       {identity === null && (
         <section className={classes['signIn']}>
           <p>{account.why}</p>
+          <p>
+            <PublicLine copy={account} />
+          </p>
           <GoogleButton label={account.google} onClick={signIn} />
         </section>
       )}

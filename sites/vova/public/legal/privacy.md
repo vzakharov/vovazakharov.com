@@ -1,6 +1,6 @@
 ---
 description: What vovazakharov.com and the cube keep about you, why, and how to have it deleted.
-date: 2026-12-29
+date: 2026-12-30
 author: vova
 ---
 
@@ -12,13 +12,13 @@ This is my personal site. Reading it needs no account, and the only thing I reco
 
 When you sign in, you get a player ID, a long code that stands for you. Everything you have in the cube, everything you buy, take or pin up there and every score you record is on one public list under that ID, most of it with the time and the place. The cube’s server shows the list to anyone who asks, and once a night a copy goes into [this site’s repository](https://github.com/vzakharov/vovazakharov.com), which is public and keeps the earlier copies.
 
-Nothing public leads from that ID to your Google account, your name or your email address. **But any one thing you tell people about yourself in the cube can lead them to the ID.** Say how many cubles you have, or post a screenshot of your room, and somebody can look that up on the list, and then they know everything else on it is yours too. So don’t share anything about yourself in the cube, your cube name included, unless you’re fine with all of it being public.
+Nothing public leads from that ID to your Google account, your name or your email address, and the ID itself is cryptographically scrambled, so it can’t be worked back to any of them. **That said, any one thing you tell people about yourself in the cube can lead them to the ID.** Say how many cubles you have, or post a screenshot of your room, and somebody can look that up on the list, and then they know everything else on it is yours too. So don’t share anything about yourself in the cube, your cube name included, unless you’re fine with all of it being public.
 
 That name is made from your ID, and your body wears it on a badge, also after you leave, since the body stays where you left it. To walk about with no name on you, stay signed out.
 
 ## Your drawings
 
-A drawing you pin up in the cube is there for everybody, so don’t put on it what you wouldn’t want seen. Claude, an AI model made by [Anthropic](https://www.anthropic.com/legal/privacy), looks at it and makes a creature for the cube after it, and the creature and a picture of the drawing go into the repository. Claude is given nothing about you that isn’t public. A copy of the drawing may also hang on a test version of this site.
+You can make drawings and put them up across the cube. They’re there for everybody, so don’t draw what you wouldn’t want seen. A creature for the cube may be made after a drawing, and then the creature and a picture of the drawing go into the repository. A copy of the drawing may also hang on a test version of this site.
 
 If a drawing is obscene, or gives away how to reach a real person, I may change or hide it. The server then keeps the original and shows it to nobody.
 
@@ -61,7 +61,7 @@ What stays after that:
 - The code and the fingerprints the server knows your Google account by, so that an old key can’t be used again and a ban holds.
 - What another browser you had signed in from keeps, until you clear the site’s data there.
 
-Use that button rather than deleting the cube’s data in Google Drive’s own settings. Once your key is gone and you are signed in nowhere, neither you nor the server can tell which player ID was yours, and everything under it stays in the cube for good.
+Use that button rather than deleting the cube’s data in Google Drive’s own settings. Once your key is gone and you are signed in nowhere, the server can’t tell any more which player ID was yours, so it can’t delete what is under it, and all of that stays in the cube for good.
 
 You can cut the site off from your Google account at any time, under [third-party connections](https://myaccount.google.com/connections). For a question about your data, or a request none of this covers, write to me at [vzakharov@gmail.com](mailto:vzakharov@gmail.com).
 
