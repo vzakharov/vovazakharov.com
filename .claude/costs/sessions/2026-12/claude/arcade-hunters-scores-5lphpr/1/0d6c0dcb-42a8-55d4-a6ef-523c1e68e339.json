@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 262,
+    "inputTokens": 264,
     "cacheWrite5mTokens": 516262,
-    "cacheWrite1hTokens": 787273,
-    "cacheReadTokens": 27411452,
-    "outputTokens": 141247,
-    "thinkingTokens": 51168,
-    "responses": 138,
-    "costUsd": 16.78360866999999
+    "cacheWrite1hTokens": 788350,
+    "cacheReadTokens": 27706491,
+    "outputTokens": 142382,
+    "thinkingTokens": 51304,
+    "responses": 139,
+    "costUsd": 16.87394046999999
   },
   "estimate": {
     "at": "2026-12-30T05:27:00.600Z",
@@ -67,18 +67,18 @@
   "url": "https://claude.ai/code/session_01WLCYzw6ndPKv5izxmtQbrX",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T04:16:30.563Z",
-  "lastResponseAt": "2026-12-30T05:27:08.157Z",
+  "lastResponseAt": "2026-12-30T05:27:19.228Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 12.882634599999994,
   "ownTurns": {
-    "inputTokens": 168,
+    "inputTokens": 170,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 787273,
-    "cacheReadTokens": 20601297,
-    "outputTokens": 94660,
-    "thinkingTokens": 32391,
-    "responses": 89,
-    "costUsd": 12.312315399999992
+    "cacheWrite1hTokens": 788350,
+    "cacheReadTokens": 20896336,
+    "outputTokens": 95795,
+    "thinkingTokens": 32527,
+    "responses": 90,
+    "costUsd": 12.402647199999992
   },
   "subagents": {
     "inputTokens": 94,
@@ -92,14 +92,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 256,
+      "inputTokens": 258,
       "cacheWrite5mTokens": 455880,
-      "cacheWrite1hTokens": 787273,
-      "cacheReadTokens": 27362020,
-      "outputTokens": 136099,
-      "thinkingTokens": 49446,
-      "responses": 135,
-      "costUsd": 16.77299199999999
+      "cacheWrite1hTokens": 788350,
+      "cacheReadTokens": 27657059,
+      "outputTokens": 137234,
+      "thinkingTokens": 49582,
+      "responses": 136,
+      "costUsd": 16.86332379999999
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 6,
@@ -189,6 +189,6 @@
   },
   "threadPosts": {},
   "branchLines": {
-    ".md": 126
+    ".md": 153
   }
 }
