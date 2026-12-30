@@ -1,7 +1,7 @@
 /**
  * All that lasts of the world, as its object keeps it in SQL, and the changes
- * to it that nobody ordered. What the entries come to is `cube`'s own `ledger`;
- * what players order, and what that costs them, is `orders`'.
+ * to it that need the ledger alone. What the entries come to is `cube`'s own
+ * `ledger`; what players order, and what that costs them, is `orders`'.
  */
 
 export { credited } from './model/crediting';
