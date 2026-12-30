@@ -5,7 +5,7 @@ import { rollsOf } from '@/arcade/shared/rolls';
 import { finished } from '@/arcade/shared/steps';
 
 import { chipOf } from '../../board';
-import type { Note, Passage } from './note';
+import type { Note, Passage } from '../../tune';
 import { type Score, scoreOf } from './score';
 
 type Scored = Parameters<typeof scoreOf>[0];

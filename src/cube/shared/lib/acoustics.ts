@@ -41,6 +41,7 @@ export const ROOM_CUES = [
   'pop',
   'mew',
   'scrape',
+  'patter',
 ] as const;
 export type RoomCue = (typeof ROOM_CUES)[number];
 

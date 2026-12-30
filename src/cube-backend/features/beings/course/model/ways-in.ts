@@ -3,14 +3,15 @@ import {
   isPortal,
   isRoom,
   opens,
+  type Passing,
   type Room,
+  roomBefore,
   roomBeyond,
   roomKey,
   STEPS,
   wallsAround,
 } from '@/cube/entities/world';
 
-import { type Passing, roomBefore } from './route';
 import type { Senses } from './senses';
 
 /** `passing` gone through the other way. */

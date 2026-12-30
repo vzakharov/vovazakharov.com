@@ -3,23 +3,28 @@ import { clamp01, lerp, ramp } from '@/scene/shared/lib/ease';
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import {
-  forward,
+  type InRoom,
   plus,
   type Quad,
   type Room,
-  times,
   UP,
   type Vec3,
+  type WallMounted,
 } from '@/cube/entities/world';
+import type { Basin, Fitted } from '@/cube/features/decor';
 import { bar, block, heading, panel } from '@/cube/features/happenings';
 
-import { BLOWS, FILLING, POURS, SHAKES } from '../../acts';
+import { offSheet } from '../../../scene';
+import { BLOWS, SHAKES } from '../../acts';
 import { MUG_WATER } from '../../figure';
-import { MUG_PLACES, type Standing, type Stretch, strolled } from '../../night';
+import { FILLING, POURS, type Round, stoodAt, type Stretch } from '../../night';
 
 const WET = { stuff: 'plastic', tint: MUG_WATER } as const;
 /** What falls speeds up by, in room sides a second a second. */
 const FALLS = 1.96;
+
+/** How high the mug's rim is, in room sides, where water comes into it. */
+const RIM_UP = 0.137;
 
 const shapes = rollWith(
   roll.over(
@@ -35,13 +40,27 @@ const shapes = rollWith(
   (path) => pathHash('0')(`cube/creatures/cat-in-a-mug/drop/${path}`),
 );
 
-/** A flat eight-sided film of water about `at`, `[east, south]` its halves. */
-function film(room: Room, at: Vec3, halves: readonly [number, number]): Quad[] {
-  const [east, south] = halves;
-  if (Math.min(east, south) < 1e-5) return [];
+/** A place before what is mounted on a wall: so far along that, so high, and so far out of it. */
+type Before = (along: number, up: number, out: number) => Vec3;
+
+const beforeOf =
+  (mounted: WallMounted): Before =>
+  (along, up, out) =>
+    offSheet(mounted, [out, up, -along]);
+
+/** The way along the wall something is mounted on. */
+const asideOf = ({ facing }: WallMounted): Vec3 => [facing.v, 0, -facing.u];
+
+/** A flat eight-sided film of water, `placeAt` telling where a point of it so far across and so far down is, `halves` of that being as far as it goes. */
+function film(
+  room: Room,
+  placeAt: (across: number, down: number) => Vec3,
+  [across, down]: readonly [number, number],
+): Quad[] {
+  if (Math.min(across, down) < 1e-5) return [];
   const corner = (nth: number): Vec3 => {
     const angle = ((nth + 0.5) / 8) * 2 * Math.PI;
-    return plus(at, [east * Math.cos(angle), 0, south * Math.sin(angle)]);
+    return placeAt(across * Math.cos(angle), down * Math.sin(angle));
   };
   return [0, 1, 2].map((strip) =>
     panel(
@@ -68,29 +87,35 @@ const running = (
   });
 
 /** The tap held down, the basin filling and running over its lip into the mug before it, `t` seconds into it. */
-function filling(room: Room, u: number, t: number): Quad[] {
+function filling(room: Room, basin: Basin, t: number): Quad[] {
   const { opens, brims, over, shuts, still } = FILLING;
-  const { spout, pool, lip } = MUG_PLACES;
+  const { spout, pool, lip } = basin;
+  const [before, side] = [beforeOf(basin), asideOf(basin)];
   const high = ramp(t, opens + 0.6, brims) * (1 - 0.94 * ramp(t, shuts, 84));
-  const level = lerp(0.146, pool.up, high);
+  const level = lerp(pool.starts, pool.highUp, high);
   const spread = Math.sqrt(high);
   const runs = t > opens && t < shuts;
   const spills = ramp(t, over - 1, over) * (1 - ramp(t, shuts, still));
   const arc = Array.from({ length: 6 }, (_, step): Vec3 => {
-    const down = (step / 5) * 0.034;
-    return [u, lip.up - down, lip.v + 0.13 * Math.sqrt((2 * down) / FALLS)];
+    const down = (step / 5) * Math.max(0, lip.highUp - RIM_UP);
+    const out = 0.13 * Math.sqrt((2 * down) / FALLS);
+    return before(0, lip.highUp - down, lip.offWall + out);
   });
   return [
-    ...film(room, [u, level, pool.v], [0.037 * spread, 0.025 * spread]),
+    ...film(
+      room,
+      (across, down) => before(across, level, pool.offWall + down),
+      [pool.wide * spread, pool.deep * spread],
+    ),
     ...(runs
       ? bar(
           room,
           [
-            [u, spout.up, spout.v],
-            [u, level, spout.v],
+            before(0, spout.highUp, spout.offWall),
+            before(0, level, spout.offWall),
           ],
           [0.0045, 0.0045],
-          [1, 0, 0],
+          side,
           WET,
         )
       : []),
@@ -99,39 +124,39 @@ function filling(room: Room, u: number, t: number): Quad[] {
           ...bar(
             room,
             [
-              [u, pool.up + 0.0012, pool.v + 0.02],
-              [u, lip.up, lip.v],
+              before(0, pool.highUp + 0.0012, pool.offWall + 0.02),
+              before(0, lip.highUp, lip.offWall),
             ],
             [0.03 * spills, 0.0015],
-            [1, 0, 0],
+            side,
             WET,
           ),
-          ...running(room, arc, 0.03 * spills, [1, 0, 0]),
+          ...running(room, arc, 0.03 * spills, side),
         ]
       : []),
   ];
 }
 
-/** The mug poured out from its lowest edge, `rim`, looking along `yaw`, and what is on the floor finding the drain. */
-function pouring(room: Room, rim: Vec3, yaw: number, t: number): Quad[] {
+/** The mug poured out from its lowest edge, `rim`, towards the wall the `drain` is before, and what is on the floor finding that. */
+function pouring(room: Room, rim: Vec3, drain: WallMounted, t: number): Quad[] {
   const { from, to } = POURS;
   const flow = ramp(t, from - 0.6, from + 2) * (1 - ramp(t, to - 5, to + 0.6));
   const takes = Math.sqrt((2 * Math.max(rim[1], 0.001)) / FALLS);
-  const way = forward(yaw);
+  const { u, v } = drain.facing;
   const points = Array.from({ length: 6 }, (_, step): Vec3 => {
     const s = (step / 5) * takes;
-    return plus(plus(rim, times(way, 0.16 * s)), [0, -(FALLS / 2) * s * s, 0]);
+    const out = -0.16 * s;
+    return plus(rim, [out * u, -(FALLS / 2) * s * s, out * v]);
   });
   const lies = ramp(t, from, from + 7) * (1 - ramp(t, to - 1, to + 18));
-  const { drain } = MUG_PLACES;
+  const before = beforeOf(drain);
+  const spread = Math.sqrt(lies);
   return [
-    ...(flow > 0.03
-      ? running(room, points, 0.034 * flow, heading(yaw)([0, 0, 1]))
-      : []),
+    ...(flow > 0.03 ? running(room, points, 0.034 * flow, asideOf(drain)) : []),
     ...film(
       room,
-      [drain.u, 0.0016, drain.v + 0.012 * lies],
-      [0.062 * Math.sqrt(lies), 0.048 * Math.sqrt(lies)],
+      (across, down) => before(across, 0.0016, 0.012 * lies + down),
+      [0.062 * spread, 0.048 * spread],
     ),
   ];
 }
@@ -155,47 +180,51 @@ function shaking(room: Room, at: Vec3, t: number): Quad[] {
 }
 
 /** Seconds a drop spilt on the floor takes to dry. */
-const DRIES = 75;
+export const DRIES = 75;
 const DRIPS_EVERY = 0.9;
 
 /** The drops it has let fall on a walk with the mug full, drying in the order they fell. */
-function trail(
-  room: Room,
-  walk: Stretch & { does: 'walk' },
-  t: number,
-): Quad[] {
+function trail(room: Room, walk: Stretch, t: number): Quad[] {
   const count = Math.floor((walk.to - walk.from) / DRIPS_EVERY);
   return Array.from({ length: count }, (_, drip) => {
     const fell = walk.from + (drip + 0.5) * DRIPS_EVERY;
-    const { way, size, after } = shapes.at({
-      drop: 1000 * walk.inOrder + drip,
-    });
+    if (t <= fell || t > fell + DRIES) return [];
+    const drop = 1000 * Math.round(walk.from) + drip;
+    const { way, size, after } = shapes.at({ drop });
     const dries = clamp01((t - fell) / (DRIES * (0.6 + 0.4 * after)));
-    if (t <= fell || dries >= 1) return [];
-    const { u, v } = strolled(walk, fell);
+    if (dries >= 1) return [];
+    const { u, v }: InRoom = stoodAt(walk, fell);
     const half = 0.0052 * size * Math.sqrt(1 - dries);
-    return film(
-      room,
-      [u + 0.05 * Math.cos(way), 0.0013, v + 0.05 * Math.sin(way)],
-      [half, half * 0.8],
-    );
+    const at: Vec3 = [
+      u + 0.05 * Math.cos(way),
+      0.0013,
+      v + 0.05 * Math.sin(way),
+    ];
+    return film(room, (across, down) => plus(at, [across, 0, down]), [
+      half,
+      half * 0.8,
+    ]);
   }).flat();
 }
 
 /** The dryer's warm air, drawn as air is: three lines that waver. */
-function blowing(room: Room, t: number): Quad[] {
-  const { dryer } = MUG_PLACES;
+function blowing(
+  room: Room,
+  dryer: NonNullable<Fitted['dryer']>,
+  t: number,
+): Quad[] {
   const blows = ramp(t, BLOWS.from, BLOWS.from + 0.8);
   if (blows === 0 || t > BLOWS.to) return [];
+  const before = beforeOf(dryer);
   return [-1, 0, 1].flatMap((line) => {
     const points = Array.from({ length: 6 }, (_, step): Vec3 => {
       const forth = (step / 5) * 0.064 * blows;
       const waver = 0.0035 * Math.sin(8 * t - 1.6 * step + 2 * line);
-      return [
-        dryer.u + line * (0.007 + 0.2 * forth) + waver,
-        dryer.up - 0.003 - 0.35 * forth,
-        dryer.v - forth,
-      ];
+      return before(
+        line * (0.007 + 0.2 * forth) + waver,
+        dryer.highUp - 0.003 - 0.35 * forth,
+        dryer.offWall + forth,
+      );
     });
     return points.slice(1).flatMap((to, leg) => {
       const from = points[leg];
@@ -210,33 +239,36 @@ function blowing(room: Room, t: number): Quad[] {
 }
 
 /** Where water comes from at an instant: the mug's lowest edge, and the head of whoever is wet. */
-export type Wetting = { rim: Vec3; crown: Vec3 };
+type Wetting = { rim: Vec3; crown: Vec3 };
 
-/** All the water that is out of the mug, and the air of the dryer, `t` seconds into the night. */
-export const splashed = (
+/** What it is letting out of the mug at `t` of the night, or shaking off, and the air of the dryer it stands under. */
+export function splashed(
   room: Room,
-  night: readonly Stretch[],
+  stretch: Stretch,
   { rim, crown }: Wetting,
   t: number,
-): Quad[] =>
-  night.flatMap((stretch) => {
-    const { from, to, does, brimful } = stretch;
-    if (t < from || t > to + DRIES) return [];
-    if (does === 'walk') return brimful[0] > 0.5 ? trail(room, stretch, t) : [];
-    if (t > to) return [];
-    const into = t - from;
-    const at: Standing = stretch.at;
-    if (does === 'fill') {
-      return [
-        ...filling(room, at.u, into),
-        ...shaking(room, crown, into - SHAKES.fill),
-      ];
-    }
-    if (does === 'pour') {
-      return [
-        ...pouring(room, rim, at.yaw, into),
-        ...shaking(room, crown, into - SHAKES.pour),
-      ];
-    }
-    return does === 'dry' ? blowing(room, into) : [];
-  });
+): Quad[] {
+  const into = t - stretch.from;
+  if (stretch.does === 'fill') {
+    return [
+      ...filling(room, stretch.basin, into),
+      ...shaking(room, crown, into - SHAKES.fill),
+    ];
+  }
+  if (stretch.does === 'pour') {
+    return [
+      ...pouring(room, rim, stretch.drain, into),
+      ...shaking(room, crown, into - SHAKES.pour),
+    ];
+  }
+  return stretch.does === 'dry' ? blowing(room, stretch.dryer, into) : [];
+}
+
+/** What it has dripped on the floor of a room by `t` of the night, and that has not dried yet. */
+export const dripped = (room: Room, { stretches }: Round, t: number): Quad[] =>
+  stretches
+    .filter(
+      ({ does, from, to, brimful }) =>
+        does === 'walk' && brimful > 0.5 && t > from && t < to + DRIES,
+    )
+    .flatMap((walk) => trail(room, walk, t));

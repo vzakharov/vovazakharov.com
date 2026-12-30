@@ -52,6 +52,7 @@ export {
   type InSetting,
   type Setting,
   settingOf,
+  type Settings,
 } from './model/setting';
 export { pillOn, type Shelf, shelfOf } from './model/shelf';
 export { HOLE_SIDE } from './model/slab';

@@ -40,6 +40,7 @@ import {
   type WallMounted,
   whenItSays,
 } from '@/cube/entities/world';
+import { CREATURES } from '@/cube/features/creatures';
 import {
   clockHandQuads,
   pinSpotIn,
@@ -48,9 +49,9 @@ import {
 } from '@/cube/features/decor';
 import {
   cryAt,
-  firstOf,
   PLAY_INSTANT,
   sheetId,
+  stillOn,
 } from '@/cube/pages/cube/index.node-safe';
 
 import { type SheetFrame, VIEWPORT, withCubePage } from './lib/cube-page';
@@ -178,8 +179,8 @@ function viewsOf(
     evening: cryFrom(upClose, 19.6),
     cry: cryFrom(upClose, 23),
     aside: cryFrom(aside, 23),
-    leaving: [1, 0.8, 0.6, 0.4, 0.2, 0, 0.5, 1].map((left, nth) => ({
-      staged: [upClose, hung(firstOf(SCRIBBLE, left), nth)],
+    leaving: CREATURES.map((creature, nth) => ({
+      staged: [upClose, hung(stillOn(creature, 1), nth)],
       prompt: null,
       epochMs: whenSays(clock, 12),
     })),

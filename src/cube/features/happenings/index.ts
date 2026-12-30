@@ -36,6 +36,7 @@ export {
 export {
   type FromRoom,
   type Happening,
+  type Lasting,
   lightableIn,
   mannequinFeet,
   mannequinIn,
@@ -47,11 +48,12 @@ export {
   POINTS_WITHIN,
   type PortalsNear,
   POSE_HELD,
+  type Resounding,
   type Ringing,
   type RoomSound,
   SHOWER_FLOOR,
   showerIn,
   shown,
-  type Sounded,
+  type SoundedFor,
   standingOf,
 } from './staging';

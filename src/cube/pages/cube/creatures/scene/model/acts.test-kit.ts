@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict';
+
+import { type Quad, roomKey } from '@/cube/entities/world';
+import { stayAt } from '@/cube/features/creatures';
+
+import { type RolledNight, touching } from './nights.test-kit';
+import type { CreatureAct } from './scene';
+
+/** Seconds from `from` to `to`, `every` so many. */
+export const seconds = (from: number, to: number, every: number): number[] =>
+  Array.from(
+    { length: Math.max(0, Math.ceil((to - from) / every)) },
+    (_, nth) => from + nth * every,
+  );
+
+/** An act on one night of its creature, by what of its faces are its body rather than what it leaves behind. */
+export type Acted = {
+  act: CreatureAct;
+  night: RolledNight;
+  isBody: (quad: Quad) => boolean;
+};
+
+/** The body of a creature as it is `since` seconds after dusk. */
+export const bodyAt = ({ act, night, isBody }: Acted, since: number): Quad[] =>
+  act(night.sceneAt(since)).quads.filter((quad) => isBody(quad));
+
+/** What a creature's body goes through at each of `instants` in the room it is in, those with nothing left out. */
+export const runsInto = (
+  acted: Acted,
+  instants: readonly number[],
+): Array<{ since: number; hits: Quad[] }> =>
+  instants
+    .map((since) => {
+      const { room } = stayAt(acted.night.stays, since);
+      const here = roomKey(room);
+      const own = bodyAt(acted, since).filter(
+        (quad) => roomKey(quad.room) === here,
+      );
+      return { since, hits: touching(own, acted.night.solidsIn(room)) };
+    })
+    .filter(({ hits }) => hits.length > 0);
+
+/** The farthest any corner of a body goes in `step` seconds, a room's threshold being no distance; null where it is of other faces by then. */
+export function jumped(
+  acted: Acted,
+  since: number,
+  step: number,
+): number | null {
+  const [before, after] = [bodyAt(acted, since), bodyAt(acted, since + step)];
+  if (before.length !== after.length) return null;
+  let farthest = 0;
+  for (const [nth, { room, corners }] of before.entries()) {
+    const then = after[nth];
+    if (then === undefined) return null;
+    const [over, down] = [then.room.x - room.x, then.room.y - room.y].map(
+      Number,
+    );
+    for (const [at, from] of corners.entries()) {
+      const to = then.corners[at];
+      if (to === undefined) return null;
+      const far = Math.hypot(
+        to[0] + (over ?? 0) - from[0],
+        to[1] - from[1],
+        to[2] + (down ?? 0) - from[2],
+      );
+      farthest = Math.max(farthest, far);
+    }
+  }
+  return farthest;
+}
+
+/** Holds a creature to having nothing of itself out before a line of its drawing has left the paper, and more of it with each that does. */
+export function climbsLineByLine(acted: Acted): void {
+  const { leaves } = acted.night.creature;
+  const lines = [...new Set(Object.values(leaves))].toSorted((a, b) => a - b);
+  const [first] = lines;
+  if (first === undefined) throw new Error('It climbs out of no line');
+  for (const since of seconds(0, first, 0.25)) {
+    assert.equal(bodyAt(acted, since).length, 0, `out by ${String(since)}`);
+  }
+  let faces = 0;
+  for (const at of lines) {
+    const now = bodyAt(acted, at + 0.01).length;
+    assert.ok(now > faces, `nothing more is out at ${String(at)}`);
+    faces = now;
+  }
+}
+
+/** Holds a creature to naming the same second on every frame a sound is heard in, and answers with how many it makes. */
+export function soundsOnce(
+  { act, night }: Acted,
+  instants: readonly number[],
+): number {
+  const heard = new Map<string, Set<number>>();
+  for (const since of instants) {
+    for (const { cue, sinceEpoch } of act(night.sceneAt(since)).sounds) {
+      const key = `${cue} ${String(Math.round(sinceEpoch * 10))}`;
+      heard.set(key, (heard.get(key) ?? new Set()).add(sinceEpoch));
+    }
+  }
+  for (const [key, told] of heard) assert.equal(told.size, 1, key);
+  return heard.size;
+}

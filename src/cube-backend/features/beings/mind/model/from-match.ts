@@ -1,5 +1,5 @@
 import type { Location } from '@/cube/shared/backend-protocol';
-import { type InRoom, roomAt } from '@/cube/entities/world';
+import { type InRoom, roomAt, roomsTo } from '@/cube/entities/world';
 
 import {
   brokenOff,
@@ -10,7 +10,6 @@ import {
   type Life,
   PACE,
   type Plan,
-  roomsTo,
   sampled,
   standing,
   stepsFrom,

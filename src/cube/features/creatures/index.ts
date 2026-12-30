@@ -1,14 +1,28 @@
 /**
- * The creatures made of players' drawings: which there are, and when each is
- * out of its paper. What one looks like and does is the page's `creatures`,
- * and what stirs in a room by itself is `happenings`.
+ * The creatures made of players' drawings: the drawing and the home of each,
+ * and when it is out of its paper and in which rooms. What one looks like and
+ * does there is the page's `creatures`; what else stirs is `happenings`.
  */
 
-export { type Creature, CREATURES, type OfCreature } from './model/made';
+export { asDrawing } from './model/drawn';
+export type { Climber, Trailing } from './model/habits';
+export { homeOf } from './model/home';
+export { type Creature, CREATURES } from './model/made';
 export {
-  CLIMBS,
+  type Climbing,
+  type IntoNight,
   madeOf,
-  type OffPaper,
   type Outing,
   outingOf,
 } from './model/outing';
+export {
+  begunBy,
+  type NightOut,
+  type Stay,
+  stayAt,
+  staysAsTold,
+  staysOf,
+  type Strolled,
+  strollOf,
+} from './model/stays';
+export { type StrollAsked, strollIn, type Visit } from './model/stroll';

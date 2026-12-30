@@ -21,7 +21,7 @@ import {
 import { Rooms, Seats } from '@/cube-backend/entities/presence';
 import type { Beings } from '@/cube-backend/features/beings';
 
-import { comesAlive } from './alive';
+import { comesAlive, drawnThere } from './alive';
 import { arrived, isKept, owedBy, readiedWhere, settledBy } from './arriving';
 import { chronicleIn } from './chronicle';
 import { type Commits, commitsIn } from './commits';
@@ -151,7 +151,7 @@ export class World {
 
   /** What is drawn in the restroom of key `room` for anybody to see; null where nothing is. */
   drawnIn(room: string): Drawing | null {
-    return this.#ledger.drawnIn(room);
+    return drawnThere(this.#floor, room);
   }
 
   /** `tends` one of the drawings, and answers whether it did. */

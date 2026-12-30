@@ -39,6 +39,7 @@ import {
   type Room,
   roomKey,
   type Setting,
+  type Settings,
   type Sight,
   sight,
   type Sign,
@@ -95,9 +96,6 @@ type LookOf = (room: Room) => RoomLook;
  * scene has not resolved it yet.
  */
 type SignOf = (room: Room) => Sign | null;
-
-/** The setting of each room drawn, null where the scene has not resolved it yet. */
-export type Settings = { settingOf: (room: Room) => Setting | null };
 
 /**
  * What the rooms drawn hold for the hand, each null where a room has none or

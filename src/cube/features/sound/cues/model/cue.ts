@@ -24,7 +24,7 @@ import { blowOut, matchbox, matchFound, strike } from './match';
 import { cap } from './pen';
 import { gift } from './reward';
 import { splash } from './splash';
-import { creak, mew, pop, rustle, scrape, sheet } from './stirs';
+import { creak, mew, patter, pop, rustle, scrape, sheet } from './stirs';
 
 /** How far to an ear's right a sound is. */
 type Sided = {
@@ -197,6 +197,9 @@ export function samplesOf(
     }
     case 'scrape': {
       return scrape(seed, rate);
+    }
+    case 'patter': {
+      return patter(seed, rate);
     }
     default: {
       throw new TypeError(`Not a cue: ${String(cue satisfies never)}`);

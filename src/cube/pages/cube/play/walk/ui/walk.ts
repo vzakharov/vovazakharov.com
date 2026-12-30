@@ -40,6 +40,7 @@ import {
   writeCheat,
 } from '../../../start';
 import { worldHand } from '../../hand';
+import { hear } from '../../hearing';
 import {
   type Hooks,
   pillPromptOf,
@@ -48,12 +49,11 @@ import {
   walkDeath,
 } from '../../reach';
 import { walkSheet } from '../../sheets/index.node-safe';
+import { NO_PHONE } from '../../telephone';
 import { NOBODYS_LOTS } from '../lib/nobodys-lots';
-import { hear } from './hearing';
 import { runTold } from './run-told';
 import { scripted } from './scripted';
 import { sleeper } from './sleeper';
-import { NO_PHONE } from './telephone';
 import { walkOutside } from './walk-outside';
 
 /**
@@ -204,7 +204,6 @@ export function walk(
       ladderGone: abroad.ladderGone(),
       taken: takenOf(inside),
       door: swingingOf(door),
-      pushed: others?.ajar(now()) ?? null,
       handLight: glowOf(inside),
     };
     return pose.n === 1 ? { ...shown, lens } : shown;
@@ -305,7 +304,7 @@ export function walk(
                 ...sheet.heard(was, known),
               },
               seconds,
-              ways,
+              { ...ways, ...pick(known, 'pushed') },
               here,
               around,
             );
@@ -348,9 +347,8 @@ export function walk(
       hearing?.outside(abroad.eye() ?? at, nowMs);
       const near = others?.bodies() ?? [];
       hearing?.gift(world.told().gift !== null);
-      const { drawings } = link.altered();
       if (!abroad.isOut()) {
-        hearing?.rooms(heard, near, drawings, player.pose, nowMs);
+        hearing?.rooms(heard, near, link.altered(), player.pose, nowMs);
       }
     },
     now,

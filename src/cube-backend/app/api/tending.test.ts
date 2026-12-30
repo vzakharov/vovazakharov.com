@@ -44,18 +44,6 @@ describe('POST /drawing', () => {
     assert.deepEqual(tended, []);
   });
 
-  it('hands on a copy to hang, and logs where it is from and none of its strokes', async () => {
-    const { call, tended, lines } = worker();
-    const strokes = [{ kind: 'marker' as const, ink: 0, points: [7, 0] }];
-    const adopted = { from: 'live', pinnedAt: 5000, strokes };
-    const adopt: Tending = { room: '20/3/3', seq: null, adopted };
-    const token = await signedTending(SECRET, adopt, NOW);
-    assert.equal((await call(DRAWING_PATH, { token })).status, 204);
-    assert.deepEqual(tended, [adopt]);
-    assert.partialDeepStrictEqual(lines, [{ event: 'tended', from: 'live' }]);
-    assert.ok(!JSON.stringify(lines).includes('points'));
-  });
-
   it('answers 409 to one the world has moved on from, as to one sent twice', async () => {
     const { call } = worker();
     const token = await signedTending(SECRET, HIDE, NOW);

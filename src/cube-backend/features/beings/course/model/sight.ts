@@ -1,9 +1,8 @@
 import type { Location } from '@/cube/shared/backend-protocol';
-import { type RolledMaze, roomAt } from '@/cube/entities/world';
+import { firstOf, type RolledMaze, roomAt, route } from '@/cube/entities/world';
 
 import { type Course, runsFor } from './course';
 import { LUNGE } from './pace';
-import { firstOf, route } from './route';
 import { distance, type Gait, threaded } from './thread';
 
 /** A way through one wall's opening at most, or round one corner, and whether the one at its end is in sight along it. */

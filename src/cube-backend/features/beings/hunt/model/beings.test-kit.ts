@@ -1,13 +1,17 @@
 import type { Being, Death, Location } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT, WALK_SPEED } from '@/cube/shared/lib/body';
-import { type Room, roomBeyond, roomKey } from '@/cube/entities/world';
+import {
+  firstOf,
+  type Passing,
+  type Room,
+  roomBeyond,
+  roomKey,
+  route,
+} from '@/cube/entities/world';
 
 import {
   type Course,
-  firstOf,
   type Life,
-  type Passing,
-  route,
   sampled,
   sensed,
   type ShowerIn,

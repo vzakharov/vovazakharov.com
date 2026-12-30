@@ -64,33 +64,45 @@ const wayOf = ({ room, isEast, toward }: Pushed): Facing => ({
 const awayFrom = ({ x, y, u, v }: Pose, room: Room): number =>
   Math.hypot(Number(room.x - x) + 0.5 - u, Number(room.y - y) + 0.5 - v);
 
-/**
- * The one of `doors` an eye at `pose` sees swing at `now`: the nearest in its
- * `seen` rooms on its own floor. It is there from when it is told of, shut
- * yet, so that what is behind it is built by the time it opens.
- */
-export function pushedOpen(
-  doors: Iterable<Pushed>,
+/** The one of `doors` an eye at `pose` sees swing: the nearest in its `seen` rooms on its own floor. */
+export function nearestAjar(
+  doors: Iterable<Ajar>,
   pose: Pose,
   seen: Rooms,
-  now: number,
 ): Ajar | null {
   let nearest: Ajar | null = null;
   let least = Infinity;
   for (const door of doors) {
-    const way = wayOf(door);
-    if (isOver(door, now) || way.n !== pose.n) continue;
+    if (door.n !== pose.n) continue;
     // The room on the eye's side, which it sees the door from.
-    const near = roomBeyond(fromOtherSide(wayThrough(way, pose)));
+    const near = roomBeyond(fromOtherSide(wayThrough(door, pose)));
     if (!seen.has(roomKey(near))) continue;
     const away = awayFrom(pose, near);
     if (away < least) {
       least = away;
-      nearest = { ...way, angle: flungTo(door.opens, now) };
+      nearest = door;
     }
   }
   return nearest;
 }
+
+/**
+ * `nearestAjar` of the `doors` of beings at `now`. One is there from when it is
+ * told of, shut yet, so that what is behind it is built by the time it opens.
+ */
+export const pushedOpen = (
+  doors: readonly Pushed[],
+  pose: Pose,
+  seen: Rooms,
+  now: number,
+): Ajar | null =>
+  nearestAjar(
+    doors
+      .filter((door) => !isOver(door, now))
+      .map((door) => ({ ...wayOf(door), angle: flungTo(door.opens, now) })),
+    pose,
+    seen,
+  );
 
 /** The door a frame draws open: the body's `own`, unless a being has thrown the same one wider or it holds none. */
 export function widerOf(own: Ajar | null, pushed: Ajar | null): Ajar | null {

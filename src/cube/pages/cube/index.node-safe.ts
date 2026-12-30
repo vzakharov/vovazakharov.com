@@ -4,7 +4,7 @@
  * drawn at a set pose and instant.
  */
 
-export { creaturesOut } from './creatures';
+export { creaturesOut, cryTaken } from './cast';
 export { shaderOf } from './floor';
 export {
   absorbedAfter,
@@ -18,7 +18,7 @@ export {
 } from './lens';
 export { centreOf, seatAt, takenFrom } from './machines';
 export { dyingAt, eyeOf, stagedDeath } from './others';
-export { cryAt, firstOf, sheetId, worldWith } from './pinned';
+export { cryAt, sheetId, stillOn, worldWith } from './pinned';
 export {
   type CubePlayHook,
   type InsideSet,

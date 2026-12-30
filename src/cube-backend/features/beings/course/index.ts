@@ -41,14 +41,6 @@ export {
   TOUCH,
 } from './model/pace';
 export {
-  firstOf,
-  likelyRooms,
-  type Passing,
-  roomBefore,
-  roomsTo,
-  route,
-} from './model/route';
-export {
   sensed,
   type Senses,
   type ShowerIn,

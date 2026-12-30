@@ -17,7 +17,6 @@ import {
   type Seated,
   type Seating,
 } from '@/cube/shared/backend-protocol';
-import type { PinnedThere } from '@/cube/entities/ledger';
 import {
   type Gifted,
   type Left,
@@ -26,6 +25,7 @@ import {
   roomKey,
   type SignMount,
 } from '@/cube/entities/world';
+import type { Creature } from '@/cube/features/creatures';
 import {
   mannequinIn,
   SHOWER_FLOOR,
@@ -222,7 +222,7 @@ type Standing = {
 };
 
 /** A world's `creatures`, which a test gives it before it wakes again. */
-type Made = { creatures: readonly PinnedThere[] };
+type Made = { creatures: readonly Creature[] };
 
 /**
  * A world over SQL in memory, its clock at noon until moved, a find in
@@ -347,7 +347,7 @@ export async function burning(id: string, parts?: Standing) {
 
 /** The planted world's one room for sale on floor 2, and the board it is sold by. */
 export const LOT: Room = { n: 2, x: 1n, y: 1n };
-const MOUNT: SignMount = {
+export const MOUNT: SignMount = {
   at: { u: 1, v: 0.5 },
   facing: { u: -1, v: 0 },
   onPost: false,

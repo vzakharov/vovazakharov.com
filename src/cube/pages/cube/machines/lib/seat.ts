@@ -1,8 +1,10 @@
 import { lerp, smoothstep } from '@/scene/shared/lib/ease';
+import { mixing } from '@/scene/shared/lib/mixing';
 
 import { scaled, unit3 } from '@/gpu/shared/view';
 
 import { FOV_Y } from '@/cube/shared/lib/body';
+import { shortTurn, yawBetween } from '@/cube/shared/lib/turn';
 import {
   blended,
   type Facet,
@@ -45,12 +47,9 @@ export const centreOf = ({ corners: [a, , c] }: Facet): Vec3 =>
 /** Whether a glass lies flat, to be looked down into. */
 export const liesFlat = ({ normal }: Facet): boolean => normal[1] > 0.7;
 
-const turnBetween = (from: number, to: number): number =>
-  Math.atan2(Math.sin(to - from), Math.cos(to - from));
-
 /** How far off the gaze of `pose` a spot of its room is, in radians. */
 const askewTo = ({ u, v, yaw }: Pose, x: number, z: number): number =>
-  Math.abs(turnBetween(yaw, Math.atan2(z - v, x - u)));
+  Math.abs(shortTurn(Math.atan2(z - v, x - u) - yaw));
 
 /** Whether a body at `pose` looks nearer to `cabinet`'s glass than to `spot`. */
 export function looksRather(
@@ -127,15 +126,10 @@ export function seatAt(
   };
 }
 
-/** The eye `share` of the way from `from` to `to`, two poses of one room, easing out of one and into the other. */
+const glided = mixing(['u', 'v', 'eyeAbove', 'elevation'], lerp);
+
+/** The eye `share` of the way from `from` to `to`, two poses of one room and one scale, easing out of one and into the other. */
 export function glidedTo(from: Pose, to: Pose, share: number): Pose {
   const t = smoothstep(0, 1, share);
-  return {
-    ...from,
-    u: lerp(from.u, to.u, t),
-    v: lerp(from.v, to.v, t),
-    eyeAbove: lerp(from.eyeAbove, to.eyeAbove, t),
-    yaw: from.yaw + turnBetween(from.yaw, to.yaw) * t,
-    elevation: lerp(from.elevation, to.elevation, t),
-  };
+  return { ...glided(from, to, t), yaw: yawBetween(from.yaw, to.yaw, t) };
 }

@@ -1,9 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { maze, planted, type Room, roomBeyond } from '@/cube/entities/world';
+import {
+  maze,
+  planted,
+  type Room,
+  roomBeyond,
+  roomsTo,
+} from '@/cube/entities/world';
 
-import { REVENANTS_DOOR, roomsTo } from '../../course';
+import { REVENANTS_DOOR } from '../../course';
 import { jumpsAhead } from './hopes';
 import { doorNear } from './jumps';
 

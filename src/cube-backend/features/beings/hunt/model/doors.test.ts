@@ -3,9 +3,16 @@ import { describe, it } from 'node:test';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { roomAt, roomBeyond, roomKey } from '@/cube/entities/world';
+import {
+  firstOf,
+  roomAt,
+  roomBefore,
+  roomBeyond,
+  roomKey,
+  route,
+} from '@/cube/entities/world';
 
-import { distance, doorsAt, firstOf, roomBefore, route } from '../../course';
+import { distance, doorsAt } from '../../course';
 import {
   fidgeted,
   NOW,
