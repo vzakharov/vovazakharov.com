@@ -108,6 +108,11 @@ State checked at 21:18 UTC on 2026-12-30.
    when Boris uses it (Anna does)"
    - Agent: passed it to the cubons' session as settled (only the latest giver is
      told), and asked Vova when: at the taking, or once the taker redeems it.
+16. **Vova**: "I followed the link to the sidelong on preview3 (from
+   cube/creatures) and didn't find it here", then "found it (but not where the
+   link in the /creatures page said)"
+   - Agent: the link leads to its next stop, 12 minutes ahead then. Offered to
+     have it lead just ahead of it on its way when the stop is over a minute off.
 
 ## 3. Intent
 
@@ -184,7 +189,10 @@ Worker is deployed and its Suite is green; its site went live at
 - **#366** the lighting fix for #349's slowdown, together with one place for a
   lit mannequin's start — Lamp fix: draw the cube's light faster,
   `session_01WLCYzy3JLJdiZbTb4W5uUr`, started 21:18 and took #366 over. The old
-  attestation (`6cb640f48`) goes stale with its first push. Becomes
+  attestation (`6cb640f48`) goes stale with its first push. **#371** is the same
+  fix as a draft of its own, opened before it heard of the plan: it joins #366 and
+  closes once `refuge`'s blank camera is shown not to be the fix's doing; if it
+  is, #366 goes without it. Becomes
   `perf(vova):`, publishes, overlaps nothing in #363. **Needs Vova's word.** On a rented RTX
   3080, ms per frame: 1.3 before #349, 2.1 now, 1.6 with the draft, the picture
   byte for byte the same. Vova sees 50–55 fps live. The draft is
