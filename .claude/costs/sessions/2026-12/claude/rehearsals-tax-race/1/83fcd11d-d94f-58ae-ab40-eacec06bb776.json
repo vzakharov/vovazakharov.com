@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 87,
+    "inputTokens": 95,
     "cacheWrite5mTokens": 295954,
-    "cacheWrite1hTokens": 199846,
-    "cacheReadTokens": 7370641,
-    "outputTokens": 42244,
-    "thinkingTokens": 11958,
-    "responses": 44,
-    "costUsd": 5.3978942
+    "cacheWrite1hTokens": 210514,
+    "cacheReadTokens": 8417260,
+    "outputTokens": 44367,
+    "thinkingTokens": 12262,
+    "responses": 48,
+    "costUsd": 5.735053999999999
   },
   "estimate": {
     "at": "2026-12-30T09:18:03.240Z",
@@ -46,7 +46,7 @@
   },
   "sessionId": "83fcd11d-d94f-58ae-ab40-eacec06bb776",
   "branch": "claude/rehearsals-tax-race",
-  "cwd": "/home/user/vovazakharov.com",
+  "cwd": "/home/user/vovazakharov.com/tmp/ci-drawing",
   "openingPrompt": "Take this as a task, per the repository's `task` skill (`.claude/skills/task/SKILL.md`): three follow-ups to https://github.com/vzakharov/vovazakharov.com/pull/…",
   "prs": [
     364
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01WLCYzxKfonDWahpCEk1tg5",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T09:16:22.125Z",
-  "lastResponseAt": "2026-12-30T09:32:23.868Z",
+  "lastResponseAt": "2026-12-30T09:41:26.032Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 45,
+    "inputTokens": 53,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 199846,
-    "cacheReadTokens": 4573133,
-    "outputTokens": 24513,
-    "thinkingTokens": 7084,
-    "responses": 22,
-    "costUsd": 3.003834599999999
+    "cacheWrite1hTokens": 210514,
+    "cacheReadTokens": 5619752,
+    "outputTokens": 26636,
+    "thinkingTokens": 7388,
+    "responses": 26,
+    "costUsd": 3.3409943999999987
   },
   "subagents": {
     "inputTokens": 42,
@@ -79,14 +79,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 87,
+      "inputTokens": 95,
       "cacheWrite5mTokens": 295954,
-      "cacheWrite1hTokens": 199846,
-      "cacheReadTokens": 7370641,
-      "outputTokens": 42244,
-      "thinkingTokens": 11958,
-      "responses": 44,
-      "costUsd": 5.3978942
+      "cacheWrite1hTokens": 210514,
+      "cacheReadTokens": 8417260,
+      "outputTokens": 44367,
+      "thinkingTokens": 12262,
+      "responses": 48,
+      "costUsd": 5.735053999999999
     }
   },
   "warnings": [],
@@ -101,6 +101,6 @@
   "threadPosts": {},
   "branchLines": {
     ".md": 22,
-    ".ts": 18
+    ".ts": 64
   }
 }

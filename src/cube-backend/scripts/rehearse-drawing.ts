@@ -291,7 +291,9 @@ await rehearsed(async (rig) => {
   await page.drawn(2);
   await shoot('to-be-pinned');
   await page.evaluate(`${pinning}.click()`, z.unknown());
-  await once(
+  await steppedTo(
+    rig,
+    page,
     async () => (await newsOf(page, 'taxed')).length === 1,
     'Pinning never took the tax',
   );
