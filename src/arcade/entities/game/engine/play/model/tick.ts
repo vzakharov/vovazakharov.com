@@ -1,7 +1,7 @@
 import { headingOf } from '@/arcade/shared/headings';
 
 import { type KindId, NOTHING, TICKS, YOU } from '../../../design';
-import { driveOn, isHeldBy, marshal } from '../../drives';
+import { driveOn, isHeldBy, marshal } from '../../drive';
 import {
   carry,
   clearRows,

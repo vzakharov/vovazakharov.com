@@ -1,14 +1,13 @@
 /**
- * How those who are after somebody go about it together: each hunts the player
- * from a place of its own, by the ways that are open, and no two of a kind
- * settle in one spot. How a body is moved there is `drives`'.
+ * How those who are after somebody get to them: by the ways that are open, and
+ * no two of a kind in one spot. Where each makes for is `posts`', and how a
+ * body is moved there `drives`'.
  */
 import { downOf, eastOf, HEADINGS, lengthOf } from '@/arcade/shared/headings';
 
 import { type Drive, YOU } from '../../../design';
 import { gapTo, type Going, goingTo } from '../../law';
 import {
-  apart,
   AT,
   cellAt,
   cellBeside,
@@ -16,7 +15,6 @@ import {
   chance,
   type Game,
   HEADING,
-  HOST,
   isShut,
   kindOf,
   LEFT,
@@ -26,7 +24,6 @@ import {
   NOBODY,
   OFF,
   placeOf,
-  PLAYER,
   real,
   stepsTo,
   tileAt,
@@ -34,6 +31,7 @@ import {
   whole,
   type World,
 } from '../../world';
+import { fellowsOf, postOf } from './posts';
 
 /** Whom a body goes to or from, if anyone. */
 export type Bent = { whom: number; isAway: boolean };
@@ -52,86 +50,6 @@ export function huntOf(
   const scared = drive.whom === YOU && whole(world, AT.scared) > 0;
   return { whom: nearest(game, world, body, drive.whom), isAway: scared };
 }
-
-/** Every other of `body`'s kind that gets about by itself. */
-function* fellowsOf(world: World, body: number): Generator<number> {
-  const kind = kindOf(world, body);
-  for (let other = 1; other < whole(world, AT.bodies); other += 1) {
-    if (other === body || kindOf(world, other) !== kind) continue;
-    if (mark(world, other, HOST) === 0) yield other;
-  }
-}
-
-/** How many cells from the player the places they are hunted from lie. */
-const POST = 6;
-
-/** How near one who hunts goes straight for them, wherever its place is. */
-const CLOSE = 3;
-
-/** The ways to the player's place that hunters come by, in turn. */
-const SIDES = 4;
-
-/**
- * Which way from the player `body` hunts them from, by how many of its kind
- * come before it: the first has no such way, and goes for them; then one is
- * ahead of them, one across from the first, and one to the side it is on.
- */
-function sideOf(
-  game: Game,
-  world: World,
-  body: number,
-): readonly [number, number] | null {
-  let [nth, first] = [0, NOBODY];
-  for (const other of fellowsOf(world, body)) {
-    if (other > body) break;
-    if (nth === 0) first = other;
-    nth += 1;
-  }
-  const facing = mark(world, PLAYER, HEADING);
-  const [ex, ey] = [eastOf(facing), downOf(facing)];
-  switch (nth % SIDES) {
-    case 0: {
-      return null;
-    }
-    case 1: {
-      return [ex, ey];
-    }
-    case 2: {
-      const [dx, dy] = towards(game, world, first, PLAYER);
-      const far = lengthOf(dx, dy);
-      return far === 0 ? [-ex, -ey] : [dx / far, dy / far];
-    }
-    default: {
-      const [dx, dy] = towards(game, world, PLAYER, body);
-      const side = dy * ex - dx * ey < 0 ? -1 : 1;
-      return [-ey * side, ex * side];
-    }
-  }
-}
-
-/**
- * The cell `body` hunts the player from: as far its way as nothing is in
- * between, since one behind a wall can be a long walk off; or their own, once
- * it is close.
- */
-function postOf(game: Game, world: World, body: number): number {
-  const isClose = apart(game, world, body, PLAYER) < CLOSE * CLOSE;
-  const side = isClose ? null : sideOf(game, world, body);
-  const own = cellOf(game, world, PLAYER);
-  if (side === null) return own;
-  const [x, y] = placeOf(world, PLAYER);
-  let post = own;
-  for (let far = 1; far <= POST; far += 1) {
-    const cell = cellAt(game, x + side[0] * far, y + side[1] * far);
-    if (cell === OFF || isShut(game, tileAt(world, cell))) break;
-    post = cell;
-  }
-  return post;
-}
-
-/** The cell `body` makes for by `bent`. */
-const goalOf = (game: Game, world: World, body: number, { whom }: Bent) =>
-  whom === PLAYER ? postOf(game, world, body) : cellOf(game, world, whom);
 
 /** Whether `body` goes as the crow flies: walls are nothing to it, or it cannot climb the way round them. */
 const goesStraight = (game: Game, world: World, body: number): boolean => {
@@ -190,7 +108,7 @@ export function wayAfter(
 ): number | null {
   const { whom, isAway } = bent;
   const here = cellOf(game, world, body);
-  const goal = isAway ? OFF : goalOf(game, world, body, bent);
+  const goal = isAway ? OFF : postOf(game, world, body, whom);
   const steps =
     goal === OFF || goesStraight(game, world, body)
       ? null
@@ -289,7 +207,7 @@ export function huntFreely(
     const along = Math.max(lengthOf(dx, dy), 0.01) * (isAway ? -1 : 1);
     return [dx / along + push[0], dy / along + push[1]] as const;
   };
-  const goal = isAway ? OFF : goalOf(game, world, body, bent);
+  const goal = isAway ? OFF : postOf(game, world, body, whom);
   const isThere = goal === OFF || goal === cellOf(game, world, whom);
   const way = isThere ? straight : gapTo(game, world, body, goal);
   const isFree =

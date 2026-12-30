@@ -7,7 +7,9 @@ import {
   type BoardGait,
   bodyOf,
   type Design,
+  type Pack,
   type Plan,
+  SIDES,
   stockOf,
   TICKS,
   tileOf,
@@ -43,8 +45,32 @@ const HUNTER = 3;
 const GAITS = ['cells', 'free'] as const;
 const PLANS = ['open', 'maze', 'rooms', 'pillars', 'blocks'] as const;
 
+/** One of every side but a corner, which they keep to. */
+const STEADY: Pack = {
+  sides: ['at', 'ahead', 'across', 'flank'],
+  standoff: 6,
+  pounce: 3,
+  waves: null,
+};
+
+const WAVES = { gather: 3 * TICKS, rush: 3 * TICKS };
+
+/** A pack for each side its first may come from; none but the first goes for whoever keeps still all the time. */
+const PACKS = SIDES.map(
+  (side): Pack => ({
+    ...STEADY,
+    sides: [side, ...SIDES.filter((other) => other !== side)],
+    waves: side === 'at' ? null : WAVES,
+  }),
+);
+
 /** A place where `count` hunters do nobody any harm, so that it goes on for good. */
-const huntingGround = (gait: BoardGait, plan: Plan, count: number): Design => ({
+const huntingGround = (
+  gait: BoardGait,
+  plan: Plan,
+  count: number,
+  pack = STEADY,
+): Design => ({
   ...LAMPS,
   board: { wide: 25, tall: 19, plan, wall: 1 },
   kinds: [
@@ -62,6 +88,7 @@ const huntingGround = (gait: BoardGait, plan: Plan, count: number): Design => ({
       drive: { do: 'chase', whom: 0 },
       speed: 4,
       stock: stockOf(count, { place: 'far' }),
+      pack,
     }),
   ],
   rules: [],
@@ -96,6 +123,9 @@ function shareInOneSpot(game: Game, world: World, ticks: number): number {
 const nearestOf = (game: Game, world: World): number =>
   apart(game, world, nearest(game, world, PLAYER, HUNTER), PLAYER);
 
+const farthestOf = (game: Game, world: World): number =>
+  Math.max(...huntersOf(world).map((body) => apart(game, world, body, PLAYER)));
+
 /** Puts every hunter down in one spot, on its way nowhere. */
 function gatherAt(world: World, x: number, y: number): void {
   for (const body of huntersOf(world)) {
@@ -122,6 +152,16 @@ describe('those who hunt the player', () => {
       const share = shareInOneSpot(game, begin(game, 1), 40 * TICKS);
       assert.ok(share < 0.08, `${gait} ${plan}: ${String(share)}`);
     }
+    for (const pack of PACKS) {
+      for (const gait of GAITS) {
+        const game = gameOf(huntingGround(gait, 'open', 6, pack));
+        const share = shareInOneSpot(game, begin(game, 1), 20 * TICKS);
+        assert.ok(
+          share < 0.08,
+          `${gait} ${pack.sides.join(' ')}: ${String(share)}`,
+        );
+      }
+    }
   });
 
   it('part when they begin in the very same spot', () => {
@@ -134,6 +174,41 @@ describe('those who hunt the player', () => {
         const far = Math.sqrt(apart(game, world, one, other));
         assert.ok(far > 0.5, `${gait}: ${String(far)}`);
       }
+    }
+  });
+
+  it('get to one who keeps still, whichever side they come from', () => {
+    for (const pack of PACKS) {
+      for (const gait of GAITS) {
+        const game = gameOf(huntingGround(gait, 'open', 1, pack));
+        const world = begin(game, 1);
+        for (let n = 0; n < 40 * TICKS && nearestOf(game, world) >= 1; n += 1) {
+          tick(game, world, 0, TELL_NOBODY);
+        }
+        assert.ok(
+          nearestOf(game, world) < 1,
+          `${gait} ${pack.sides.join(' ')}`,
+        );
+      }
+    }
+  });
+
+  it('keep off between their waves, and then all come', () => {
+    const waves = { gather: 8 * TICKS, rush: 8 * TICKS };
+    const pack: Pack = { ...STEADY, sides: ['corner'], waves };
+    for (const gait of GAITS) {
+      const game = gameOf(huntingGround(gait, 'open', 2, pack));
+      const world = begin(game, 1);
+      // Whoever has the player on its way to its side goes for them.
+      gatherAt(world, 2.5, 2.5);
+      for (let n = 0; n < waves.gather - 1; n += 1) {
+        tick(game, world, 0, TELL_NOBODY);
+      }
+      assert.ok(nearestOf(game, world) > STEADY.pounce ** 2, gait);
+      for (let n = 0; n < waves.rush; n += 1) {
+        tick(game, world, 0, TELL_NOBODY);
+      }
+      assert.ok(farthestOf(game, world) < STEADY.pounce ** 2, gait);
     }
   });
 

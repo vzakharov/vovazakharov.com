@@ -1,6 +1,11 @@
 /** How a thing goes about, where the player has to know it. */
 export const GOES = {
   chase: ['{K:RUN} AFTER {W}.', '{K:CHASE} {W}.', '{K:WANT} {W}. BADLY.'],
+  /** After somebody only by turns, and off to one side of them in between. */
+  waves: [
+    '{K:KEEP} {K.their} DISTANCE. THEN {K.they:DO} NOT.',
+    '{K:BIDE} {K.their} TIME. THEN {K.they:COME} FOR {W}.',
+  ],
   flee: ['{K:RUN} FROM {W}.', '{K:BE} AFRAID OF {W}.'],
   follow: ['{K:FOLLOW} {W}.', 'WHERE {W:GO}, {K:FOLLOW}.'],
   mimic: ['{K:DO} AS YOU DO.', '{K:GO} WHICHEVER WAY YOU GO.'],

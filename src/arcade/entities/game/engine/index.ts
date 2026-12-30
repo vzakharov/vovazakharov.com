@@ -4,7 +4,7 @@
  * well it goes. A whole game, act after act and through its doors, is `act`'s.
  */
 
-export { BEAT } from './drives';
+export { BEAT } from './drive';
 export { holdsOf } from './law';
 export { tick } from './play';
 export {

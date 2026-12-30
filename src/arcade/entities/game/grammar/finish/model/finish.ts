@@ -36,6 +36,7 @@ import {
   WALL,
   when,
 } from '../../draft';
+import { isPacked, packBy } from '../../pack';
 import {
   CONTROL_WEIGHTS,
   PLAN_WEIGHTS,
@@ -345,6 +346,12 @@ export function finish(
     if (body === null) continue;
     const by = rolls.under(`gait/${String(kind)}`);
     amendBody(draft, kind, gaitOf(draft, body, by));
+  }
+  for (const [kind, being] of draft.kinds.entries()) {
+    if (!isPacked(being)) continue;
+    amendBody(draft, kind, {
+      pack: packBy(rolls.under(`pack/${String(kind)}`)),
+    });
   }
   raise(draft);
   if (control === 'drop') {

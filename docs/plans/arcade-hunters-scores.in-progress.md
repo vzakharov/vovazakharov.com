@@ -11,6 +11,13 @@ The ask, in the operator's words:
 4. "let's have /arcade list the games you have highscores on in the cube (the
    backend is the same right?)"
 
+And while it was being built:
+
+5. "for the chasing rules, we might want to generalize and/or roll them too, I
+   guess"
+6. On the old address forwarding to the new one: "don't bother; no one shared
+   them yet"
+
 Taken whole, in one PR: 1 changes what a recorded score was won against, 3 and 4
 both read the score tables, and 2 moves the page 4 is on.
 
@@ -27,14 +34,23 @@ cell, one four cells ahead of them, one the far side of the player from the
 first ghost, one the player only while far away. Nothing keeps two ghosts out of
 one cell; the different targets do it.
 
-**What is built**, in a module of its own beside `drives.ts`
-(`engine/drives/model/hunting.ts`), for everything that goes for the player
-(`chase` of the player, `stalk`, `statue`):
+**What is built.** Pac-Man's four ghosts are one way for a pack to go about it,
+so the way is rolled for each game rather than written once (`grammar/pack/`),
+and a design says it of a kind of body, for whatever is after the player and for
+every foe that is after something else:
 
-- **A post for each**, by its number among its kind: at the player; ahead of
-  them; across from the first hunter; to the side. A post is some four cells
-  from the player. Whoever is that near already goes straight for them, so that
-  a player who stands still is caught.
+- **The side each comes from**, by its number among its kind: at its prey, ahead
+  of it, behind it, from the side it is on, across from the first of the pack,
+  or from a corner of the board.
+- **How far off those sides are**, and **how near** one forgets its own and goes
+  straight in.
+- **Waves**, for some: they take their sides for some seconds, and then all go
+  straight in for some more. A pack whose first does not go straight for its
+  prey always has them, so that whoever keeps still is caught.
+
+The card tells of a pack in waves, since a player can use them. The engine
+(`engine/drive/`) sends each to its side:
+
 - **By the ways that are open.** Where walls are between, the way is by
   `stepsTo`'s counts rather than as the crow flies, for cells and for those who
   go freely; those who pass through walls, or fall, go straight as now.
@@ -58,10 +74,7 @@ carry tables over; the list of 4 shows older scores too, and says so.
 
 - The route moves to `sites/vova/app/(game)/cube/arcade/page.tsx`, beside
   `cube/hide-and-seek`.
-- `sites/vova/public/arcade/index.html` forwards from the old address, as
-  `public/tsim/` does for the race. A shared link names its game after the `#`,
-  which a bare refresh would drop, so a line of script carries it over and the
-  refresh is for whoever has no script.
+- Nothing is left at the old address.
 - The places that say `/arcade` follow: the privacy page, the rehearsal script,
   the board card, `src/cube/CLAUDE.md`.
 
@@ -105,16 +118,15 @@ Yes, the backend is the same: the page is told every table of the cube.
   styles through one small component, since only their lines differ.
 - **The title of a sentence** — taken from whatever `machine`'s holding makes it
   by, not made a second way.
-- **The forwarding page** — kept apart from `public/tsim/`'s: two static files
-  of ten lines, one with a script the other has no use for. A generator for two
-  would be more than both.
+- **Taking sides** — one function finds the cell for every side, and the two
+  gaits both ask it; only how a body is moved there differs.
 
 ## Checks
 
 - Tests: hunters part, surround, catch one who stands still, never stop for
-  good, and go round a wall; the same play twice to the byte; initials;
-  `heldBy`; the keeper's `own`.
+  good, and go round a wall, whatever pack is rolled; the same play twice to the
+  byte; initials; `heldBy`; the keeper's `own`.
 - The harness in `tmp/` again, on the same games: share of time in one spot, how
   often they are won, time per tick.
 - The page itself: the drawer with and without scores, on a wide screen and a
-  phone; the old address with a game in it.
+  phone.
