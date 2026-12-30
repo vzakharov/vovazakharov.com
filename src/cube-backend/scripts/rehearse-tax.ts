@@ -212,9 +212,22 @@ await rehearsed(async (rig) => {
     assert.ok(await isSo(page, `${OWED} && ${priced(true)}`));
     await shoot(what);
   };
-  /** Shoots the tag of a tax taken, held as it comes up, and the price under it. */
-  const shootTaken = async (what: string): Promise<void> => {
-    await held(page, TAGGED);
+  /**
+   * Has the clock, stopped till now, go on, and shoots the tag of the tax then
+   * taken for coming to `pose`, after `paid` others, and the price under it.
+   */
+  const shootTaken = async (
+    what: string,
+    pose: Pose,
+    paid: number,
+  ): Promise<void> => {
+    const taken = async (): Promise<void> => {
+      await hurry(worldNow(), 1);
+      await taxedFor(page, pose, 1, paid);
+      await once(async () => isSo(page, TAGGED), 'The tag was never shown');
+    };
+    // Looked for before it can come up: it goes by the machine's own clock.
+    await Promise.all([held(page, TAGGED), taken()]);
     // The hand words its tag anew on the next frame.
     await once(
       async () => isSo(page, `${TAGGED} && ${priced(false)}`),
@@ -293,10 +306,8 @@ await rehearsed(async (rig) => {
   await forgiven('the browser');
   assert.deepEqual(await taxes(page), [], 'going back is free');
 
-  await hurry(worldNow(), 1);
   await goHome();
-  await taxedFor(page, HOME, 1, 1);
-  await shootTaken('tag');
+  await shootTaken('tag', HOME, 1);
 
   // A matchbox and the tax by one press, then the row of what there is to
   // strike, the clock stopped for the tax to be taken by presses alone.
@@ -363,7 +374,5 @@ await rehearsed(async (rig) => {
   await forgiven('a tap');
 
   await turnedUp(FAR);
-  await hurry(worldNow(), 1);
-  await taxedFor(page, FAR, 1, 5);
-  await shootTaken('tag-on-a-phone');
+  await shootTaken('tag-on-a-phone', FAR, 5);
 });
