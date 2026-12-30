@@ -1,0 +1,100 @@
+{
+  "total": {
+    "inputTokens": 16,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 116948,
+    "cacheReadTokens": 1012285,
+    "outputTokens": 7802,
+    "thinkingTokens": 3590,
+    "responses": 8,
+    "costUsd": 1.294145
+  },
+  "estimate": {
+    "at": "2026-12-30T14:03:38.845Z",
+    "subjectLine": "docs: weigh curves against sounds for speaking through the cube",
+    "parts": [
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "audio-engineer",
+        "comment": "Answering needs someone who can read a formant synthesizer and a phone recogniser, and say what each keeps of a speaker and costs to send and to run."
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-30T14:03:10.223Z",
+    "contextTokens": 152641,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 65138,
+      "cacheReadTokens": 400495,
+      "outputTokens": 3683,
+      "thinkingTokens": 1702,
+      "responses": 4,
+      "costUsd": 0.674903
+    }
+  },
+  "sessionId": "9bb76d1e-db94-571c-9ea2-cf6820e271aa",
+  "branch": "claude/mic-through-cube-voice-o6rbyo",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/relay take claude/mic-through-cube-voice-o6rbyo — both ways of putting a voice through the cube's synthesizer were tried on recorded speech; no verdict by ear …",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzvskZYqNxgn4UEZTSv",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-30T14:02:34.173Z",
+  "lastResponseAt": "2026-12-30T14:03:47.970Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 16,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 116948,
+    "cacheReadTokens": 1012285,
+    "outputTokens": 7802,
+    "thinkingTokens": 3590,
+    "responses": 8,
+    "costUsd": 1.294145
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 16,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 116948,
+      "cacheReadTokens": 1012285,
+      "outputTokens": 7802,
+      "thinkingTokens": 3590,
+      "responses": 8,
+      "costUsd": 1.294145
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 126,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".py": 741,
+    ".txt": 49,
+    ".sh": 16,
+    ".md": 112
+  }
+}
