@@ -89,7 +89,7 @@
       "early": "The microphone is ready. Hold {R} while you talk",
       "refused": "Your browser keeps the microphone from this page. Allow it to talk",
       "missing": "No microphone is heard",
-      "high": "Players meet from floor {floor} down. Up here nobody sees you talk",
+      "high": "Players meet from floor 7 down. Up here nobody sees you talk",
       "away": "The world is out of reach. Try again in a moment"
     },
     "button": "Hold to talk",

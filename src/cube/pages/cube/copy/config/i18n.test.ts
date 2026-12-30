@@ -4,6 +4,7 @@ import { it } from 'node:test';
 import {
   DAILY_GIFT,
   FIRST_GIFT,
+  FIRST_SHARED_FLOOR,
   GIFTED_TO,
 } from '@/cube/shared/backend-protocol';
 
@@ -20,4 +21,17 @@ it('names the gifts the server gives, and leaves no slot for one', () => {
   assert.ok(about.includes(first));
   assert.ok(about.includes(more));
   assert.doesNotMatch([offer.short, offer.nobody, about].join('\n'), /[{}]/);
+});
+
+it('names the floor players meet from, and of talking leaves a slot for its key alone', () => {
+  const { talk, tapped } = COPY;
+  assert.ok(
+    talk.notes.high.includes(`floor ${String(FIRST_SHARED_FLOOR)} down`),
+  );
+  for (const note of Object.values(talk.notes)) {
+    assert.doesNotMatch(note.replaceAll('{R}', ''), /[{}]/);
+  }
+  for (const note of Object.values(tapped.talk)) {
+    assert.doesNotMatch(note, /[{}]/);
+  }
 });

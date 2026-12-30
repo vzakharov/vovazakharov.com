@@ -139,7 +139,7 @@ export function Talk({
               setNote(null);
             }}
           >
-            {keyed(copy.notes[note], { floor: FIRST_SHARED_FLOOR })}
+            {keyed(copy.notes[note])}
           </output>
         )}
       </div>
