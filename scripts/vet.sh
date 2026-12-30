@@ -58,19 +58,11 @@ logged() {
 
 # The bare run: dispatches `.github/workflows/vet.yml` on the current branch,
 # runs the `local` phase while it runs, and waits for it, printing a failed
-<<<<<<< HEAD
-# run's job logs, and any run's warnings, which fail nothing. The run vets the
-# branch as GitHub has it, so a tree that differs from the pushed head is
-# refused rather than vetted by proxy.
-dispatched() {
-  local branch head pushed before run repo url status=0
-=======
 # run's job logs and any run's warnings. The run vets the branch as GitHub has
 # it, so a tree that differs from the pushed head is refused rather than vetted
 # by proxy.
 dispatched() {
   local branch head pushed before run repo url job status=0
->>>>>>> origin/main
   branch=$(git branch --show-current)
   head=$(git rev-parse HEAD)
   pushed=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
@@ -108,16 +100,15 @@ dispatched() {
     printf 'vet: run failed — %s\n' "$url" >&2
     status=1
   fi
-  scripts/run-warnings.sh "$repo" "$run" ||
-    printf 'vet: the warnings of the run could not be read, so look for them on %s\n' "$url" >&2
 
-  # What a check warned of without failing, which no failed job's log shows.
-  # Ours carry a title; GitHub's own, on every job alike, do not.
+  # What a check warned of without failing, which no failed job's log shows, said
+  # once when several jobs say it alike. Ours carry a title; GitHub's own, on
+  # every job alike, do not.
   for job in $(gh api "repos/$repo/actions/runs/$run/jobs?per_page=100" --jq '.jobs[].id'); do
     gh api "repos/$repo/check-runs/$job/annotations" \
       --jq '.[] | select(.annotation_level == "warning" and .title != "") | "vet: warning — \(.title): \(.message)"' ||
       printf 'vet: could not read the warnings of job %s\n' "$job" >&2
-  done
+  done | sort -u
 
   verdict "$status"
 }

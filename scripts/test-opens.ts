@@ -59,10 +59,10 @@ process.stderr.write(
 
 const unseen = tests.filter((test) => !opened.has(fullPath(test)));
 if (unseen.length > 0) {
-  // On GitHub's runners, where scripts/run-warnings.sh finds it.
+  // On GitHub's runners, with a title, by which scripts/vet.sh finds it.
   const prefix =
     process.env['GITHUB_ACTIONS'] === 'true'
-      ? '::warning title=vet::'
+      ? '::warning title=Test reads unchecked::'
       : 'test-opens: ';
   process.stderr.write(
     `${prefix}strace's log shows nothing of ${unseen.length} of ${tests.length} test files, so what they open went unchecked: ${unseen.join(' ')}\n`,
