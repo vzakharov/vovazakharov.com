@@ -56,7 +56,7 @@ export function useCubons({ hold, goOn, isFree, signIn, signedIn }: Around) {
   const [shown, setShown] = useState<string | null>(null);
   const [due, setDue] = useState<string | null>(null);
   const out = cubons.find(({ id }) => id === shown) ?? null;
-  const { isOffered, why, toldWhy } = useClaim((cubon) => {
+  const { isOffered, why, told } = useClaim((cubon) => {
     signedIn();
     setDue(cubon);
   });
@@ -110,7 +110,7 @@ export function useCubons({ hold, goOn, isFree, signIn, signedIn }: Around) {
     if (news.sent.length > 0) return { says: 'sent', count: news.sent.length };
     return news.isTaken ? { says: 'taken' } : null;
   })();
-  const onShown = why === null ? tellAll : toldWhy;
+  const onShown = why === null && !isOffered ? tellAll : told;
   const line: CubonTelling | null = said && { said, onClick: press, onShown };
   const held: CubonHeld | null = out && {
     cubon: out,
@@ -118,5 +118,5 @@ export function useCubons({ hold, goOn, isFree, signIn, signedIn }: Around) {
     onClose: close,
   };
 
-  return { held, line, open, close };
+  return { held, line, isOffered, open, close };
 }

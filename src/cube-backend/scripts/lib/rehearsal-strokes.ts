@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { z } from 'zod';
 
+import { isSo, once } from './rehearsal-cues';
 import type { PlayerPage } from './rehearsal-page';
 
 import { inTurn } from '@/scene/scripts/lib/in-turn';
@@ -92,6 +93,28 @@ const RECT = z.object({
   width: z.number(),
   height: z.number(),
 });
+
+/** Resolves once a sheet is up in the hands of the player of `page`, to be drawn on: on its way it takes no ink. */
+export async function sheetIsUp(page: PlayerPage): Promise<void> {
+  await once(
+    async () =>
+      isSo(
+        page,
+        `(() => {
+          const ink = document.querySelector('dialog[open] canvas');
+          return ink !== null && getComputedStyle(ink).visibility === 'visible';
+        })()`,
+      ),
+    'The sheet never came up',
+  );
+  assert.ok(
+    await isSo(
+      page,
+      `document.querySelector('dialog[class*="flat"]') === null`,
+    ),
+    'the sheet lies on a desk, with hands there to hold it',
+  );
+}
 
 /** Draws `strokes` on the sheet before the player of `page`, with the mouse. */
 export async function drawnOn(

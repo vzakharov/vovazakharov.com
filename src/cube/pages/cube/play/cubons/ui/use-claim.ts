@@ -26,9 +26,10 @@ const claimNow = (): string | null =>
 /** Why a link got nobody a cubon: by the world's word, or for being no whole link. */
 export type Unclaimed = Denial | 'away' | 'dead';
 
-/** A claim on a cubon, and what came of it: `offered` is to somebody not signed in, who only has to. */
+/** A claim on a cubon, and what came of it. */
 type Claiming = {
   claim: string | null;
+  /** Whether somebody not signed in is being told that they only have to be. */
   isOffered: boolean;
   why: Unclaimed | null;
 };
@@ -36,7 +37,8 @@ type Claiming = {
 /**
  * The claim on a cubon that the link opened here carries. Whoever is signed in
  * has it made at once, `onClaimed` hearing the cubon's ID, and whoever is not
- * once they are, unless it is no good by then.
+ * once they are, unless it is no good by then; `told` hears that what there was
+ * to say of it has been said.
  */
 export function useClaim(onClaimed: (cubon: string) => void) {
   const { player, isCaughtUp } = useTold();
@@ -95,9 +97,8 @@ export function useClaim(onClaimed: (cubon: string) => void) {
   return {
     isOffered: isOffered && player === null,
     why,
-    /** The page has said why. */
-    toldWhy: (): void => {
-      setClaiming((was) => ({ ...was, why: null }));
+    told: (): void => {
+      setClaiming((was) => ({ ...was, isOffered: false, why: null }));
     },
   };
 }

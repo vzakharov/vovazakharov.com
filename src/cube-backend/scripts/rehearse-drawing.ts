@@ -42,13 +42,13 @@ import {
 } from '@/cube/features/decor';
 import { sheetIn } from '@/cube/features/happenings';
 
-import { framesIn, FROM, isSo, once } from './lib/rehearsal-cues';
+import { framesIn, FROM, isSo, once, reads } from './lib/rehearsal-cues';
 import { entered, entriesOf, newsOf } from './lib/rehearsal-heard';
 import { SECRET } from './lib/rehearsal-page';
 import { eyeBy, eyeOn, nthIn, settingsOf } from './lib/rehearsal-places';
 import { rehearsed } from './lib/rehearsal-rig';
 import { SLOWLY } from './lib/rehearsal-stage';
-import { BODY, drawnOn, FACE } from './lib/rehearsal-strokes';
+import { BODY, drawnOn, FACE, sheetIsUp } from './lib/rehearsal-strokes';
 import { tended } from './lib/tend-drawing';
 
 import { flag } from '@/kernel/scripts/lib/argv';
@@ -129,37 +129,11 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
         }),
       missing,
     );
-  /** Resolves once the sheet is up in the player's hands, to be drawn on. */
-  const sheetIsUp = async (): Promise<void> => {
-    await once(
-      async () =>
-        isSo(
-          page,
-          `(() => {
-            const ink = document.querySelector('dialog[open] canvas');
-            return ink !== null && getComputedStyle(ink).visibility === 'visible';
-          })()`,
-        ),
-      'The sheet never came up',
-    );
-    assert.ok(
-      await isSo(
-        page,
-        `document.querySelector('dialog[class*="flat"]') === null`,
-      ),
-      'the sheet lies on a desk, with hands there to hold it',
-    );
-  };
   const sheetIsAway = async (): Promise<void> =>
     once(
       async () =>
         isSo(page, `document.querySelector('dialog[open] canvas') === null`),
       'The sheet never went away',
-    );
-  const reads = async (line: string): Promise<void> =>
-    once(
-      async () => isSo(page, `document.body.innerText.includes('${line}')`),
-      `Nothing says “${line}”`,
     );
 
   // The gift, seen on its desk from the middle of the room, then taken.
@@ -194,7 +168,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await page.press('KeyE');
   await carrying(({ sheets }) => sheets === 1, 'The paper was never taken');
   // Off the floor, so that the line is of what is next.
-  await reads('to draw');
+  await reads(page, 'to draw');
   say(`more paper: ${roomKey(another.room)}`);
   await page.standAt(eyeBy(another.room, another.found.at, AT_HAND));
   await page.drawn(2);
@@ -209,7 +183,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await page.press('KeyJ');
   await page.drawn(7);
   await shoot('the-sheet-coming');
-  await sheetIsUp();
+  await sheetIsUp(page);
   /** Takes the `nth` of what the dialog's row `of` holds. */
   const choose = async (of: string, nth: number): Promise<void> => {
     await page.evaluate(
@@ -224,12 +198,12 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await choose('Your sheets', 1);
   await page.drawn(4);
   await shoot('one-for-another');
-  await sheetIsUp();
+  await sheetIsUp(page);
   await page.drawn(2);
   await shoot('the-blank-one');
   await choose('Your sheets', 0);
   await page.drawn(2);
-  await sheetIsUp();
+  await sheetIsUp(page);
   await shoot('drawn-where-it-was-found');
   assert.ok(
     await isSo(page, `!document.body.innerText.includes('for good')`),
@@ -267,7 +241,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     `document.querySelector('button[aria-label^="Draw on"]').click()`,
     z.unknown(),
   );
-  await sheetIsUp();
+  await sheetIsUp(page);
   await page.drawn(2);
   await shoot('phone-sheet');
   await sized(false);
@@ -278,11 +252,11 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await page.standAt(eyeBy(pen.room, pen.found.at, AT_HAND));
   await hurry(worldNow(), SLOWLY);
   await page.standAt(eyeAtSpot(0.2));
-  await reads('to pin');
+  await reads(page, 'to pin');
   await page.drawn(2);
   await shoot('the-place');
   await page.press('KeyE');
-  await sheetIsUp();
+  await sheetIsUp(page);
   const pinning = `[...document.querySelectorAll('dialog[open] button')].find(({ textContent }) => textContent.includes('for good'))`;
   await once(
     async () =>
@@ -294,7 +268,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   // Declined, the sheet stays in the hands; agreed to, it goes up.
   const answer = async (says: string): Promise<void> => {
     await page.evaluate(`${pinning}.click()`, z.unknown());
-    await reads('Before it goes up');
+    await reads(page, 'Before it goes up');
     await shoot(`consent-${says.split(' ', 1).join('').toLowerCase()}`);
     await page.evaluate(
       `[...document.querySelectorAll('dialog[aria-labelledby="pin-consent"] button')].find(({ textContent }) => textContent.startsWith('${says}')).click()`,
@@ -333,7 +307,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await page.drawn(12);
   await shoot('pinned');
   await page.press('KeyI');
-  await reads('Held back');
+  await reads(page, 'Held back');
   await shoot('held-back');
 
   // Out of the pocket for a look.

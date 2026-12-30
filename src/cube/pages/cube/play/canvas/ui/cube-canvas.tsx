@@ -231,7 +231,8 @@ export function CubeCanvas({
   const hints = hintsWorded(touch, hintsCopy);
   /** Whether what was paid is told over the walk: seen, indoors and with no menu on it. */
   const isRead = floor !== null && !paused;
-  const prompt = isUncovered ? matches : null;
+  // Whoever is offered a drawing for nothing is told no price of one.
+  const prompt = isUncovered && !cubons.isOffered ? matches : null;
   const drawn = (
     <canvas
       ref={canvasRef}

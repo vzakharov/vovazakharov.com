@@ -77,23 +77,28 @@ export function CubonInHand({
           />
         )
       }
-      tools={
-        <PaperButton disabled={sharing.at === 'asking'} onClick={share}>
-          {copy.share}
-        </PaperButton>
-      }
+      tools={null}
       more={
-        <PaperButton
-          isMain
-          disabled={asking}
-          onClick={() => {
-            ask({ do: 'redeem', cubon: id }, () => {
-              onRedeemed(cubon);
-            });
-          }}
-        >
-          {copy.redeem}
-        </PaperButton>
+        <div className={classes['choices']}>
+          <PaperButton
+            isMain
+            disabled={asking}
+            onClick={() => {
+              ask({ do: 'redeem', cubon: id }, () => {
+                onRedeemed(cubon);
+              });
+            }}
+          >
+            {copy.redeem}
+          </PaperButton>
+          <PaperButton
+            isMain
+            disabled={sharing.at === 'asking'}
+            onClick={share}
+          >
+            {copy.share}
+          </PaperButton>
+        </div>
       }
       way={<PaperButton onClick={onClose}>{copy.away}</PaperButton>}
     >

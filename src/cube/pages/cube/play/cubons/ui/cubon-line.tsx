@@ -22,9 +22,9 @@ export type CubonWorded = WithDenials & { copy: (typeof COPY)['cubon'] };
 export type CubonTelling = Clickable & WithOnShown & { said: CubonSaid };
 
 /**
- * A line about cubons over the walk, on a voucher of its own. One that leads
- * somewhere is pressed, or its key is; an offer stays till it is answered, and
- * anything else goes by itself.
+ * A line about cubons over the walk, on a voucher of its own, which goes by
+ * itself. One that leads somewhere is pressed, or its key is, and an offer, which
+ * only whoever signs in can take, is up for long enough to think about.
  */
 export function CubonLine({
   said,
@@ -35,7 +35,7 @@ export function CubonLine({
 }: CubonWorded & CubonTelling) {
   const line = cx(
     classes['line'],
-    said.says !== 'offered' && classes['passing'],
+    classes[said.says === 'offered' ? 'staying' : 'passing'],
   );
   const passing = ((): string | null => {
     if (said.says === 'taken') return copy.taken;

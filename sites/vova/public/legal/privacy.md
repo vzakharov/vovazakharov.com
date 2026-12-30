@@ -32,6 +32,8 @@ To recognize you when you sign in again, the server keeps an account record, fil
 
 The cube is one world for everybody, so what lasts in it is public under your player ID: how many cubles you have, what you carry, the rooms you bought, the scores you recorded, and whatever you took, set alight or pinned to a wall. For everything but the scores it also says what you paid and when, and so where in the cube you were at that moment. The server shows this list to anyone who asks, and once a night a copy goes into [this site’s repository](https://github.com/vzakharov/vovazakharov.com), which is public and keeps its earlier versions.
 
+A cubon is on the list with whoever holds it, so when one is passed on, anybody can see from which player ID to which. The link you share it by carries your player ID too.
+
 Your body in the cube is public too, while you are there and after you leave, when it stays standing where you left it. If you are signed in, it wears a badge with your cube name, which is made up from your player ID and is also on the rooms you bought and beside your scores. Anybody who knows that name can find your player ID on the list, with everything under it. It stops there: nothing public leads from the ID to your real name, your email address or your Google account. To walk about with no name on you, stay signed out.
 
 A drawing you pin is there for everybody, so don’t put on it what you wouldn’t want seen. Before it goes up you are asked to give it away, under [CC0](https://creativecommons.org/publicdomain/zero/1.0/): anybody may use it for anything, without asking you and without naming you. The list says you agreed to that.
@@ -52,7 +54,7 @@ The cube’s server runs on [Cloudflare Workers](https://www.cloudflare.com/priv
 
 ## In your browser
 
-The site keeps your choice of light or dark theme in your browser. The cube and the arcade keep your map and settings there, the drawings you haven’t pinned, the place where you last stood, the games you played and your best scores. While you are signed in, they also keep your player ID, a session that lasts up to 30 days after your last visit, a fingerprint of your key, and the Google token that opens the cube’s folder in your Drive. Your map and settings, with whatever you walked in that browser before you signed in, are copied to that folder, and never to the cube’s server.
+The site keeps your choice of light or dark theme in your browser. The cube and the arcade keep your map and settings there, the drawings you haven’t pinned, which cubons you were told of and shared, the place where you last stood, the games you played and your best scores. While you are signed in, they also keep your player ID, a session that lasts up to 30 days after your last visit, a fingerprint of your key, and the Google token that opens the cube’s folder in your Drive. Your map and settings, with whatever you walked in that browser before you signed in, are copied to that folder, and never to the cube’s server.
 
 Signing out removes the session, the fingerprint, the token and the place where you last stood, and your map and settings once your Drive has them. The rest stays until you clear the site’s data in your browser.
 
@@ -62,7 +64,7 @@ Only the services named above, which the site needs to run. Nothing about you is
 
 ## Deleting it
 
-“Delete my data” in the cube’s account window takes you out of the world: your cubles, your rooms, your scores, your body, and every drawing of yours that no creature has come out of. It also deletes what the server kept about you without publishing it and the cube’s files in your Drive, cuts the cube off from your Google account, clears your map, your settings, your drawings and the place where you last stood from the browser you do it in, and signs you out everywhere. There is no getting any of it back, and your next sign-in starts you over with a new ID.
+“Delete my data” in the cube’s account window takes you out of the world: your cubles, your cubons, your rooms, your scores, your body, and every drawing of yours that no creature has come out of. It also deletes what the server kept about you without publishing it and the cube’s files in your Drive, cuts the cube off from your Google account, clears your map, your settings, your drawings, what it kept of your cubons and the place where you last stood from the browser you do it in, and signs you out everywhere. There is no getting any of it back, and your next sign-in starts you over with a new ID.
 
 What stays after that:
 
