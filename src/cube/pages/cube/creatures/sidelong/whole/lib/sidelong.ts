@@ -4,7 +4,6 @@ import { smoothstep } from '@/scene/shared/lib/ease';
 
 import { dot, plus, type Setting, times, UP } from '@/cube/entities/world';
 import { stayAt } from '@/cube/features/creatures';
-import { fittedIn } from '@/cube/features/decor';
 import { NOTHING, shown } from '@/cube/features/happenings';
 
 import {
@@ -40,9 +39,8 @@ function climbingIn(scene: NightScene): Seen | null {
   const { climbedFor, creature } = scene;
   if (climbedFor >= creature.climbTakes) return null;
   const home = atHome(scene);
-  const fitted = home && fittedIn(home.setting);
-  if (home === null || fitted === null) return null;
-  const { spot } = home;
+  if (home === null) return null;
+  const { spot, fitted } = home;
   const climb = { ...scene, spot, landsOff: landsOffIn(fitted) };
   return [climbing(climb), peelingBy(climb)];
 }

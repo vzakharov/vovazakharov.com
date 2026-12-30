@@ -111,10 +111,14 @@ function limbsOf(
   }
 }
 
+/** The foot that steps on a beat of a walk, the other one standing. */
+export const stepsOn = (beat: number): Stepped['foot'] =>
+  beat % 2 === 0 ? 'left' : 'right';
+
 /** One foot after the other, a beat to each: how they get anywhere. */
 export const walking = (beat: number): Stepped => ({
   does: 'tap',
-  foot: beat % 2 === 0 ? 'left' : 'right',
+  foot: stepsOn(beat),
 });
 
 /** What `steps` has the limbs do at `t`, as big as `size`. */

@@ -36,7 +36,7 @@ import type { Track } from './track';
 
 type Feet = Footed['feet'];
 
-const eachFoot = (of: (leg: WalkingLeg) => Foot): Feet => ({
+export const eachFoot = (of: (leg: WalkingLeg) => Foot): Feet => ({
   'left-side': of('left-side'),
   'left-under': of('left-under'),
   'right-side': of('right-side'),

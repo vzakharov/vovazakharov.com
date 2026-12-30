@@ -2,7 +2,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 import type { Ranged } from '@/kernel/shared/typings';
 
 import type { Setting } from '@/cube/entities/world';
-import type { Climber } from '@/cube/features/creatures';
+import { begunBy, type Climber } from '@/cube/features/creatures';
 import { type Fitted, fittedIn, pinSpotIn } from '@/cube/features/decor';
 
 import type { Wanting } from '../../../roam';
@@ -191,18 +191,13 @@ function roundIn(setting: Setting, params: StayParams): Round {
 }
 
 /** One night of it, each room of that as it is gone about. */
-export const sidelongsNight = eachNight(({ climbTakes }, night, stays) => [
+export const sidelongsNight = eachNight(({ climbTakes }, night) => [
   {},
-  (setting, nthStay): Round => {
-    const during = stays[nthStay];
-    if (during === undefined) throw new Error('A stay of another night');
-    return roundIn(setting, { during, climbTakes, night, nthStay });
-  },
+  (setting, during, nthStay): Round =>
+    roundIn(setting, { during, climbTakes, night, nthStay }),
 ]);
 
 /** The stretch of a round that `t` falls in. */
 export function stretchAt(round: Round, t: number): Stretch {
-  const found = round.findLast(({ from }) => t >= from) ?? round[0];
-  if (found === undefined) throw new Error('A room with nothing done in it');
-  return found;
+  return begunBy(round, t);
 }

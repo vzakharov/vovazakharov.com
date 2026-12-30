@@ -7,7 +7,13 @@ import type { Climber, Stay } from '@/cube/features/creatures';
 import { type Floor, freePlace } from '@/cube/features/decor';
 import type { WithBeats } from '@/cube/widgets/jukebox';
 
-import { type End, type Going, routed, thresholdOf } from '../../../roam';
+import {
+  type End,
+  gapBetween,
+  type Going,
+  routed,
+  thresholdOf,
+} from '../../../roam';
 import { bodyOn, feetOn, type Mark, type Pair } from '../../figure';
 import {
   diceOf,
@@ -276,10 +282,8 @@ export function roundIn(asked: Asked, { speed, lags }: Pace): Round {
     return { ...freePlace(floors[which], stands, free, rolled), yaw };
   };
   const body = places('body', 0);
-  const isApart = ({ u, v }: Mark) =>
-    Math.hypot(u - body.u, v - body.v) > APART;
   const tried = Array.from({ length: 12 }, (_, nth) => places('feet', nth + 1));
-  const feet = tried.find((at) => isApart(at)) ?? body;
+  const feet = tried.find((at) => gapBetween(body, at) > APART) ?? body;
   const there = { body, feet };
   const way = wayTo(starts, there);
   const by = asBoth(() => thereBy(way, opens));

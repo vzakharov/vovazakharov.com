@@ -12,7 +12,14 @@ import {
   type FeetPart,
   moved,
 } from '../../figure';
-import { dancing, diceOf, leapt, type Stepped, TAP_EVERY } from '../../numbers';
+import {
+  dancing,
+  diceOf,
+  leapt,
+  type Stepped,
+  stepsOn,
+  TAP_EVERY,
+} from '../../numbers';
 import {
   BODY_BY,
   type Climb,
@@ -27,6 +34,7 @@ import {
   type Out,
   OUT_AT,
   PEELED,
+  perchOn,
   sizeAt,
   whenIn,
 } from './way-out';
@@ -48,7 +56,7 @@ export function feetStep(
   beat: number,
 ): Stepped | null {
   const t = whenIn(climb, climb.beats.of(beat + 0.5));
-  const foot = beat % 2 === 0 ? 'left' : 'right';
+  const foot = stepsOn(beat);
   if (t < OUT_AT['right-shoe'] + 0.3) return null;
   if (t < OUT_AT['left-shoe'] + 0.3) return { does: 'heel', foot: 'right' };
   if (t < OUT_AT.legs) return { does: 'heel', foot };
@@ -70,8 +78,7 @@ export function feetOut(climb: Climb, hits: Hits): Out<Feet, FeetPart> {
   const swells = smoothstep(OUT_AT['right-shoe'], hits.feetOnPan - LEAP, t);
   const lies = onSheet(climb, DRAWN_FEET.at, PEELED);
   const paper: Vec3 = [lerp(PEELED, 0.035, swells), lies[1], lies[2]];
-  const [, panRight] = fromSheet(spot, pan.at);
-  const perch: Vec3 = [pan.offWall, pan.highUp, panRight];
+  const perch = perchOn(climb);
   const lands: Vec3 = [LANDS, 0, 0];
   const clear: Vec3 = [0.43, 0, 0];
   const [thereOut, thereRight] = fromSheet(spot, home.feet);

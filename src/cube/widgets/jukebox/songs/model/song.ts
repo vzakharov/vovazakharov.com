@@ -77,7 +77,7 @@ export const metreOf = ({ groove }: Grooving): Metre =>
 const DRIVE = 1.5;
 
 /** Seconds a song takes, about, before the next one is due. */
-const LASTS = 125;
+export const SONG_LASTS = 125;
 
 const between = (rolls: Rolls, name: string, { from, to }: Ranged): number =>
   from + rolls.share(name) * (to - from);
@@ -228,7 +228,7 @@ export function songsOf(slots: readonly Ranged[], number: string): Song[] {
   const heard: Heard = { grooves: [], harmonies: [] };
   const songs: Song[] = [];
   for (const { from, to } of slots) {
-    const count = Math.max(1, Math.round((to - from) / LASTS));
+    const count = Math.max(1, Math.round((to - from) / SONG_LASTS));
     for (let n = 0; n < count; n += 1) {
       const nth = String(songs.length).padStart(3, '0');
       const own = {

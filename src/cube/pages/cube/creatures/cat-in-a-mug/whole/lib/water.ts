@@ -14,6 +14,7 @@ import {
 import type { Basin, Fitted } from '@/cube/features/decor';
 import { bar, block, heading, panel } from '@/cube/features/happenings';
 
+import { offSheet } from '../../../scene';
 import { BLOWS, SHAKES } from '../../acts';
 import { MUG_WATER } from '../../figure';
 import { FILLING, POURS, type Round, stoodAt, type Stretch } from '../../night';
@@ -43,12 +44,9 @@ const shapes = rollWith(
 type Before = (along: number, up: number, out: number) => Vec3;
 
 const beforeOf =
-  ({ at, facing }: WallMounted): Before =>
-  (along, up, out) => [
-    at.u + along * facing.v + out * facing.u,
-    up,
-    at.v - along * facing.u + out * facing.v,
-  ];
+  (mounted: WallMounted): Before =>
+  (along, up, out) =>
+    offSheet(mounted, [out, up, -along]);
 
 /** The way along the wall something is mounted on. */
 const asideOf = ({ facing }: WallMounted): Vec3 => [facing.v, 0, -facing.u];

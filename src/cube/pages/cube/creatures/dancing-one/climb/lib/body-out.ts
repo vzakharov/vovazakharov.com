@@ -13,7 +13,7 @@ import {
   SHEET_FOOT,
   STANCE_MIDDLE,
 } from '../../figure';
-import { dancing, during, TAP_EVERY } from '../../numbers';
+import { dancing, during, TAP_EVERY, walking } from '../../numbers';
 import {
   BODY_BY,
   type Climb,
@@ -27,6 +27,7 @@ import {
   type Out,
   OUT_AT,
   PEELED,
+  perchOn,
   sizeAt,
   whenIn,
 } from './way-out';
@@ -75,8 +76,7 @@ export function bodyOut(climb: Climb, hits: Hits): Out<Body, BodyPart> {
     lies[1] - letDown,
     lies[2],
   ];
-  const [, panRight] = fromSheet(spot, pan.at);
-  const perch: Vec3 = [pan.offWall, pan.highUp, panRight];
+  const perch = perchOn(climb);
   const lands: Vec3 = [LANDS, 0, 0];
   const [thereOut, thereRight] = fromSheet(spot, home.body);
 
@@ -158,14 +158,7 @@ export function bodyOut(climb: Climb, hits: Hits): Out<Body, BodyPart> {
     },
   );
   return {
-    held: moved(
-      stood,
-      dancing(
-        (nth) => ({ does: 'tap', foot: nth % 2 === 0 ? 'left' : 'right' }),
-        beat * TAP_EVERY,
-        2.2 * walks,
-      ),
-    ),
+    held: moved(stood, dancing(walking, beat * TAP_EVERY, 2.2 * walks)),
     grown: {
       pixel: PIXEL * size,
       thickOf: (part) =>

@@ -13,6 +13,7 @@ import {
   type Setting,
   STEPS,
   wallAcross,
+  type WallMounted,
 } from '@/cube/entities/world';
 import type { Trailing } from '@/cube/features/creatures';
 
@@ -45,7 +46,7 @@ const PAST_LINE = 0.15;
 /** The middle of the way through `passing`, along its wall. */
 const crossedAt = ({ n, x, y, isEast, hasLeaf }: Passing): number =>
   hasLeaf
-    ? (DOORWAY_CUT.from + DOORWAY_CUT.to) / 2
+    ? DOORWAY_CUT.middle
     : gaps.at({ n, x, y }).at(isEast ? 'east' : 'south');
 
 /** The threshold of `passing` in the room it leads into, or in the one it leads out of, whichever `isInto` says. */
@@ -86,6 +87,12 @@ export const waysOut = ({
     };
     return [{ ...thresholdOf(passing, false), hasLeaf }];
   });
+
+/** A way out as what one stands before. */
+export const mountedAs = ({ on, inwards }: Threshold): WallMounted => ({
+  at: on,
+  facing: inwards,
+});
 
 /** Where one who goes through a door is as that starts to swing, stands open, starts to fall to and is shut, in room sides past its line. */
 const SWINGS = { opens: -0.21, open: -0.08, falls: 0.375, shut: 0.45 };

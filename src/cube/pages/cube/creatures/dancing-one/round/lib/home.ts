@@ -1,7 +1,9 @@
+import { clamp01 } from '@/scene/shared/lib/ease';
+
 import type { InRoom, Setting } from '@/cube/entities/world';
 import type { Floor, PinSpot } from '@/cube/features/decor';
 
-import { facingYaw } from '../../../roam';
+import { facingYaw, gapBetween, outFromWall } from '../../../roam';
 import type { Mark } from '../../figure';
 import { type Both, groundsIn, SIZES } from './sizes';
 
@@ -13,9 +15,6 @@ const IN_THE_WAY = 0.17;
 
 /** Places looked at along either wall of a room. */
 const LOOKED_AT = 48;
-
-const offFrom = (a: InRoom, b: InRoom): number =>
-  Math.hypot(a.u - b.u, a.v - b.v);
 
 /** The place of `floor` nearest to `wanted` with `room` about it that `isFit`; `wanted` itself where there is none. */
 function nearest(
@@ -33,7 +32,7 @@ function nearest(
       v: (Math.floor(nth / LOOKED_AT) + 0.5) / LOOKED_AT,
     };
     const isNearer =
-      best === null || offFrom(at, wanted) < offFrom(best, wanted);
+      best === null || gapBetween(at, wanted) < gapBetween(best, wanted);
     if (isNearer && isGood(at)) best = at;
   }
   return best ?? wanted;
@@ -45,11 +44,7 @@ export function homeIn(setting: Setting, spot: PinSpot): Both<Mark> {
   const floors = groundsIn(setting);
   const yaw = facingYaw(spot);
   const [wants, makesDo] = SIZES.body.dances;
-  const outBy = (out: number, aside = 0): InRoom => ({
-    u: at.u + facing.u * out - facing.v * aside,
-    v: at.v + facing.v * out + facing.u * aside,
-  });
-  const straight = outBy(OUT);
+  const straight = outFromWall(spot, OUT);
   const best = Math.max(floors.body.clearAt(straight), makesDo);
   const body = nearest(floors.body, straight, Math.min(wants, best));
   /** How far `on` is from the way out of the stall to there. */
@@ -58,14 +53,11 @@ export function homeIn(setting: Setting, spot: PinSpot): Both<Mark> {
     const share =
       ((on.u - at.u) * east + (on.v - at.v) * south) /
       (east * east + south * south);
-    const held = Math.min(1, Math.max(0, share));
-    return offFrom(on, { u: at.u + east * held, v: at.v + south * held });
+    const held = clamp01(share);
+    return gapBetween(on, { u: at.u + east * held, v: at.v + south * held });
   };
-  const [one, other] = [1, -1].map((side) => {
-    const wanted = {
-      u: body.u - facing.v * ASIDE * side,
-      v: body.v + facing.u * ASIDE * side,
-    };
+  const [one, other] = [ASIDE, -ASIDE].map((aside) => {
+    const wanted = outFromWall({ at: body, facing }, 0, aside);
     const [room] = SIZES.feet.dances;
     const found = nearest(
       floors.feet,
@@ -73,7 +65,7 @@ export function homeIn(setting: Setting, spot: PinSpot): Both<Mark> {
       room,
       (on) => offWay(on) > IN_THE_WAY,
     );
-    return { found, off: offFrom(found, wanted) };
+    return { found, off: gapBetween(found, wanted) };
   });
   if (one === undefined || other === undefined) throw new Error('No sides');
   const { found: feet } = other.off < one.off ? other : one;

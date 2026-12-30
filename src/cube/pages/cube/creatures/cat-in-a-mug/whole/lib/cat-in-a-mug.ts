@@ -2,7 +2,6 @@ import { clamp } from '@/scene/shared/lib/ease';
 
 import type { Quad, Setting } from '@/cube/entities/world';
 import { stayAt } from '@/cube/features/creatures';
-import { fittedIn } from '@/cube/features/decor';
 import { NOTHING, shown } from '@/cube/features/happenings';
 
 import {
@@ -35,9 +34,9 @@ function climbingIn(scene: NightScene): Being | null {
   if (climbedFor >= creature.climbTakes) return null;
   const home = atHome(scene);
   if (home === null) return null;
-  const { setting, spot } = home;
-  const [ends, fitted] = [stallSpotIn(setting), fittedIn(setting)];
-  if (ends === null || fitted === null) return null;
+  const { setting, spot, fitted } = home;
+  const ends = stallSpotIn(setting);
+  if (ends === null) return null;
   const { pan } = fitted;
   return climbing(climbedFor, since, scene, { spot, pan, ends });
 }

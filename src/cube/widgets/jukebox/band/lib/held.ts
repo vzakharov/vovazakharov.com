@@ -1,3 +1,5 @@
+import { clamp01 } from '@/scene/shared/lib/ease';
+
 import { filterOf, noise } from '@/sound/shared/signal';
 
 import { bodyAt } from './bodies';
@@ -53,7 +55,7 @@ export function heldNote(
     for (let i = 0; i < samples.length; i += 1) {
       const t = i / rate;
       const spoken = 1 - Math.exp((-3 * t) / speaking);
-      const sets = after === 0 ? 1 : Math.min(1, Math.max(0, t / after - 0.4));
+      const sets = after === 0 ? 1 : clamp01(t / after - 0.4);
       const sways = sets * deep * Math.sin(2 * Math.PI * trembles * t + turned);
       // A note comes up to its pitch from a little under it.
       const under = 0.012 * Math.exp((-5 * t) / speaking);

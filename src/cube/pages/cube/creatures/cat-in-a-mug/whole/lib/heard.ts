@@ -1,7 +1,12 @@
 import { plantedWord } from '@/cube/entities/world';
 import { type Running, tapLasts, tapRunning } from '@/cube/features/sound';
 
-import { type Cried, type LastingAct, secondOf } from '../../../scene';
+import {
+  type Cried,
+  type LastingAct,
+  offSheet,
+  secondOf,
+} from '../../../scene';
 import { soundsOf } from '../../acts';
 import { catsNight, FILLING, type Round, stretchAt } from '../../night';
 import { CLIMB_SOUNDS } from './climb';
@@ -53,18 +58,15 @@ export const tapHeard: LastingAct = (scene) => {
       if (setting === null) return [];
       const stretch = stretchAt(roundOf(stay, setting), from + 1);
       if (stretch.does !== 'fill') throw new Error('A mug filled nowhere');
-      const { at, facing, spout } = stretch.basin;
+      const { basin } = stretch;
+      const { spout } = basin;
       const id = `cat-in-a-mug/tap/${String(night)}/${String(inOrder)}`;
       return [
         {
           id,
           cue: 'water',
           room,
-          source: [
-            at.u + facing.u * spout.offWall,
-            spout.highUp,
-            at.v + facing.v * spout.offWall,
-          ],
+          source: offSheet(basin, [spout.offWall, spout.highUp, 0]),
           loudness: RUNS_AT,
           sinceEpoch: secondOf(scene, opens),
           seconds: RUNS_FOR,

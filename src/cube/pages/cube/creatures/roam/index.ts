@@ -9,16 +9,26 @@ export {
   type Going,
   goingOver,
   routed,
+  standingStill,
   type Stepped,
   type Wanting,
 } from './lib/goings';
-export { facingYaw, type Spot, spotBy, type Standing } from './lib/spots';
+export {
+  facingYaw,
+  gapBetween,
+  movedBy,
+  outFromWall,
+  type Spot,
+  spotBy,
+  type Standing,
+} from './lib/spots';
 export {
   type Crossed,
+  mountedAs,
   swingsOf,
   swung,
   type Threshold,
   thresholdOf,
   waysOut,
 } from './lib/thresholds';
-export { costOf, straightened, walkable } from './lib/ways';
+export { CELLS_ABOUT, costOf, straightened, walkable } from './lib/ways';

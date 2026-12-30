@@ -4,7 +4,6 @@ import { describe, it } from 'node:test';
 import { shortTurn } from '@/cube/shared/lib/turn';
 import {
   type Heading,
-  type InRoom,
   maze,
   mazeDoored,
   planted,
@@ -21,6 +20,7 @@ import {
 import { freePlace, groundIn } from '@/cube/features/decor';
 
 import { type Goer, goingOver } from './goings';
+import { gapBetween } from './spots';
 import { type Threshold, thresholdOf } from './thresholds';
 
 const rolled = maze(planted);
@@ -57,9 +57,6 @@ const rooms = staysOf(
   ];
 });
 
-const apart = (a: InRoom, b: InRoom): number =>
-  Math.hypot(b.u - a.u, b.v - a.v);
-
 const alongside = ({ yaw }: Heading, { inwards }: Threshold): number =>
   Math.cos(yaw) * inwards.u + Math.sin(yaw) * inwards.v;
 
@@ -72,8 +69,8 @@ describe('going through a room', () => {
     for (const { floor, from, to } of rooms) {
       const { at } = goingOver(floor, [from, to], gait, 24);
       const [first, last] = [at(0), at(24)];
-      assert.ok(apart(first, from.on) < 1e-6);
-      assert.ok(apart(last, to.on) < 1e-6);
+      assert.ok(gapBetween(first, from.on) < 1e-6);
+      assert.ok(gapBetween(last, to.on) < 1e-6);
       assert.ok(alongside(first, from) > 0.95);
       assert.ok(alongside(last, to) < -0.95);
     }
@@ -85,7 +82,7 @@ describe('going through a room', () => {
       for (let t = 0; t <= 24; t += 0.25) {
         const place = at(t);
         const isInside =
-          Math.min(apart(place, from.on), apart(place, to.on)) > 0.1;
+          Math.min(gapBetween(place, from.on), gapBetween(place, to.on)) > 0.1;
         if (isInside) assert.ok(floor.clearAt(place) > 0.05);
       }
     }
@@ -98,7 +95,7 @@ describe('going through a room', () => {
         let last = at(0);
         for (let t = 0.05; t <= lasts; t += 0.05) {
           const next = at(t);
-          assert.ok(apart(last, next) < 0.05 * 5 * gait.speed);
+          assert.ok(gapBetween(last, next) < 0.05 * 5 * gait.speed);
           assert.ok(Math.abs(shortTurn(next.yaw - last.yaw)) < 0.25);
           last = next;
         }
@@ -120,7 +117,7 @@ describe('going to a place in a room', () => {
       const spot = { at: { ...place, yaw: nth }, via: place };
       const { at } = goingOver(floor, [from, spot], gait, 60);
       const last = at(60);
-      assert.ok(apart(last, place) < 1e-6);
+      assert.ok(gapBetween(last, place) < 1e-6);
       assert.ok(Math.abs(shortTurn(last.yaw - nth)) < 1e-6);
     }
   });

@@ -1,7 +1,12 @@
 import type { Sampled } from '@/sound/shared/signal';
 
 import type { ShutIn } from '@/cube/features/voice';
-import { songsOf, type Stereo, tapeOf } from '@/cube/widgets/jukebox';
+import {
+  SONG_LASTS,
+  songsOf,
+  type Stereo,
+  tapeOf,
+} from '@/cube/widgets/jukebox';
 
 import { stumbling } from './stumbling';
 
@@ -10,9 +15,6 @@ const RATE = 24_000;
 
 /** Seconds of a song that are ever got to: no heave of a cry is longer. */
 const TUNE_LASTS = 7;
-
-/** Seconds an evening's song is reckoned to last, whose opening alone is heard. */
-const SONG_LASTS = 125;
 
 /** What of which song the two of them would be dancing to as `night` falls. */
 export function openingOf(night: number) {

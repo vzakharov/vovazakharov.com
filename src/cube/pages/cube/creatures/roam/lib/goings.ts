@@ -6,7 +6,7 @@ import { nearestTurn, shortTurn } from '@/cube/shared/lib/turn';
 import type { InRoom } from '@/cube/entities/world';
 import type { Elbowed, Floor } from '@/cube/features/decor';
 
-import type { Spot, Standing } from './spots';
+import { gapBetween, type Spot, type Standing } from './spots';
 import type { Threshold } from './thresholds';
 import { walkable, type Way, wayOver } from './ways';
 
@@ -53,10 +53,10 @@ const A_MOMENT = 4;
 
 const isThreshold = (end: End): end is Threshold => 'on' in end;
 
-const isSame = (a: InRoom, b: InRoom): boolean =>
-  Math.hypot(b.u - a.u, b.v - a.v) < 1e-6;
+const isSame = (a: InRoom, b: InRoom): boolean => gapBetween(a, b) < 1e-6;
 
-const still = (at: Standing): Stepped => ({
+/** One who goes nowhere, but stands at `at`. */
+export const standingStill = (at: Standing): Stepped => ({
   ...at,
   covered: 0,
   swivelled: 0,
@@ -67,7 +67,7 @@ const still = (at: Standing): Stepped => ({
 /** Standing still at `at` for so many `seconds`. */
 const resting = (at: Standing, seconds: number): Leg => ({
   seconds,
-  at: () => still(at),
+  at: () => standingStill(at),
 });
 
 /** Turning where it stands, from `at` to `yaw`, the way of the lesser turn. */
@@ -79,7 +79,7 @@ function turning(at: Standing, yaw: number): Leg {
     at: (share) => {
       const eased = smooth(share);
       return {
-        ...still(at),
+        ...standingStill(at),
         yaw: at.yaw + angle * eased,
         swivelled: eased * size,
         briskness: 4 * share * (1 - share),
@@ -97,7 +97,7 @@ function sidling(at: Standing, to: InRoom, speed: number): Leg {
     at: (share) => {
       const eased = smooth(share);
       return {
-        ...still(at),
+        ...standingStill(at),
         u: lerp(at.u, to.u, eased),
         v: lerp(at.v, to.v, eased),
         covered: eased * off,
@@ -125,7 +125,7 @@ function walking(path: Way, from: number, to: number, speed: number): Leg {
       const done = slow / (1 - gathers);
       const gone = far * (share < 0.5 ? done : 1 - done);
       return {
-        ...still(path.at(from + gone)),
+        ...standingStill(path.at(from + gone)),
         covered: gone,
         briskness: Math.min(1, near / gathers),
       };
@@ -204,9 +204,7 @@ export function routed(
     isThreshold(to) ? [to.on] : [],
   ];
   const isBeside =
-    !isThreshold(from) &&
-    !isThreshold(to) &&
-    Math.hypot(comes.u - sets.u, comes.v - sets.v) < SIDLED;
+    !isThreshold(from) && !isThreshold(to) && gapBetween(sets, comes) < SIDLED;
   const legs: Planned[] = [];
   let at: Standing;
   if (isThreshold(from)) {

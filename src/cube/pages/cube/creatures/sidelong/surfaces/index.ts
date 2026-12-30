@@ -6,6 +6,6 @@
 export { type Bared, baredIn } from './lib/bared';
 export { type Dash, dashOver, type Ended, wantsFor } from './lib/dash';
 export { type Face, placeUnder, PLANES, WALLS } from './lib/faces';
-export { feetOffGround, perchedAt } from './lib/gait';
+export { eachFoot, feetOffGround, perchedAt } from './lib/gait';
 export type { Perch } from './lib/strip';
 export { type End, type Sill, type Track, trackOver } from './lib/track';

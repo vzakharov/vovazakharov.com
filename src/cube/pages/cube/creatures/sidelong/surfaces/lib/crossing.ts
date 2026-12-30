@@ -4,7 +4,7 @@ import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
 import { type InRoom, minus, type Vec3 } from '@/cube/entities/world';
 import { cellMiddle, cellOf, CELLS } from '@/cube/features/decor';
 
-import { costOf } from '../../../roam';
+import { CELLS_ABOUT, costOf } from '../../../roam';
 import { type Bared, rowsOf } from './bared';
 import {
   type Face,
@@ -109,17 +109,16 @@ function pricing(bared: Bared, girth: number): (cell: number) => number {
 /** The cells about one on its own face, and how far each is. */
 const aboutIt = (cell: number): Array<readonly [cell: number, far: number]> => {
   const [column, start] = [cell % CELLS, cell - (cell % TO_A_FACE)];
-  return [-1, 0, 1].flatMap((down) =>
-    [-1, 0, 1].flatMap((over): Array<readonly [number, number]> => {
+  return CELLS_ABOUT.flatMap(
+    ({ over, down, far }): Array<readonly [number, number]> => {
       const other = cell + over + down * CELLS;
       const isThere =
-        (over !== 0 || down !== 0) &&
         column + over >= 0 &&
         column + over < CELLS &&
         other >= start &&
         other < start + TO_A_FACE;
-      return isThere ? [[other, Math.hypot(over, down)]] : [];
-    }),
+      return isThere ? [[other, far]] : [];
+    },
   );
 };
 

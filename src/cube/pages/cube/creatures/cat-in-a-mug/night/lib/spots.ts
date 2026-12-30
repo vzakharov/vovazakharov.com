@@ -15,6 +15,9 @@ import {
 
 import {
   facingYaw,
+  gapBetween,
+  mountedAs,
+  movedBy,
   type Spot,
   spotBy,
   type Threshold,
@@ -73,12 +76,6 @@ function oneOf<S extends Spot>(
   return all[Math.floor(share * all.length)] ?? null;
 }
 
-/** `from` moved `off` towards the yaw `way`. */
-const movedBy = ({ u, v }: InRoom, off: number, way: number): InRoom => ({
-  u: u + off * Math.cos(way),
-  v: v + off * Math.sin(way),
-});
-
 /** The first of `places` with enough room about it, or the roomiest. */
 function easiest<P extends InRoom>(
   { clearAt }: Floor,
@@ -113,12 +110,6 @@ function movedOver(floor: Floor, { at, via }: Spot): Spot {
   const { by, ...moved } = easiest(floor, [{ ...at, by: 0 }, ...over]);
   return { at: moved, via: movedBy(via, by, along) };
 }
-
-/** A way out as what one stands before. */
-const mountedAs = ({ on, inwards }: Threshold): WallMounted => ({
-  at: on,
-  facing: inwards,
-});
 
 /** At what in a restroom it does each thing there is something for, and how far off. */
 const HAUNTS = {
@@ -205,9 +196,7 @@ export function errandIn(
     // To whoever comes in.
     const spot = about();
     const nearest = waysOut(setting).toSorted(
-      (a, b) =>
-        Math.hypot(a.on.u - spot.at.u, a.on.v - spot.at.v) -
-        Math.hypot(b.on.u - spot.at.u, b.on.v - spot.at.v),
+      (a, b) => gapBetween(spot.at, a.on) - gapBetween(spot.at, b.on),
     )[0];
     if (nearest === undefined) return { does: 'offer', spot };
     const { u, v } = nearest.on;

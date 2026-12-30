@@ -24,7 +24,9 @@ export {
   diceOf,
   during,
   type Stepped,
+  stepsOn,
   type Struck,
   TAP_EVERY,
   type Thrown,
+  walking,
 } from './lib/steps';

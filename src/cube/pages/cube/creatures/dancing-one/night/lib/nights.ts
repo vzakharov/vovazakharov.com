@@ -1,4 +1,4 @@
-import type { Creature, Stay } from '@/cube/features/creatures';
+import { begunBy, type Creature, type Stay } from '@/cube/features/creatures';
 import { pinSpotIn } from '@/cube/features/decor';
 import {
   beatsOf,
@@ -41,9 +41,8 @@ export const dancersNight = eachNight(
     const lasts = stays.at(-1)?.to ?? 1;
     return [
       { ...pace, songs, beats },
-      (setting, nth): Round => {
-        const [visit, spot] = [stays[nth], pinSpotIn(setting)];
-        if (visit === undefined) throw new Error('A stay of another night');
+      (setting, visit, nth): Round => {
+        const spot = pinSpotIn(setting);
         return roundIn(
           {
             visit,
@@ -64,8 +63,4 @@ export const dancersNight = eachNight(
 );
 
 /** The part of a round that `t` falls in. */
-export function partAt({ bill }: Round, t: number): Part {
-  const found = bill.findLast(({ from }) => t >= from) ?? bill[0];
-  if (found === undefined) throw new Error('A room with nothing done in it');
-  return found;
-}
+export const partAt = ({ bill }: Round, t: number): Part => begunBy(bill, t);

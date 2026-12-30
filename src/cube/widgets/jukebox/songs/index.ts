@@ -20,6 +20,7 @@ export {
   type Paced,
   type Section,
   type Song,
+  SONG_LASTS,
   songsOf,
   type WithSongs,
 } from './model/song';

@@ -16,10 +16,13 @@ export {
   outingOf,
 } from './model/outing';
 export {
+  begunBy,
   type NightOut,
   type Stay,
   stayAt,
+  staysAsTold,
   staysOf,
+  type Strolled,
   strollOf,
 } from './model/stays';
 export { type StrollAsked, strollIn, type Visit } from './model/stroll';

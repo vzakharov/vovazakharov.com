@@ -1,10 +1,23 @@
 import { clamp01, lerp, smoothstep } from '@/scene/shared/lib/ease';
 
-import { noise, type Rendering, share } from '@/sound/shared/signal';
+import { type Rendering, share } from '@/sound/shared/signal';
 
 import { type Dice, rollsUnder, span } from '../../speaking';
-import { cavity, evened, folds, steered, wander } from '../../straining';
-import { type Heave, heavesOf, rollsOf, strainOf } from '../../undecided';
+import {
+  cavity,
+  evened,
+  folds,
+  noiseOf,
+  steered,
+  wander,
+} from '../../straining';
+import {
+  type Heave,
+  heaveOn,
+  heavesOf,
+  rollsOf,
+  strainOf,
+} from '../../undecided';
 import { type Knock, type Rung, struck } from './struck';
 
 const LOUDEST = 0.6;
@@ -93,7 +106,7 @@ export function sidelong(
 ): Rendering {
   const dice = rollsOf(seed);
   const own = rollsUnder(dice, 'sidelong');
-  const random = noise(Math.floor(dice('noise') * 2 ** 32));
+  const random = noiseOf(dice);
   const heaves = heavesOf(dice, seconds);
   const low = span(88, 132, own('low'));
   const each = heaves.map(
@@ -117,7 +130,6 @@ export function sidelong(
   const drift = wander(3, random);
   const quick = share(30, rate);
   const strain = { beating: low, wild: 0, halved: 0, gusts: 0 };
-  let nth = 0;
   let aimed = 0;
   let loud = 0;
   let muffles = 0;
@@ -127,10 +139,7 @@ export function sidelong(
   const steer = (t: number, tick: number): void => {
     feet.steer(t);
     box.steer(t);
-    if (t >= (heaves[nth]?.to ?? Infinity)) {
-      nth = Math.min(nth + 1, heaves.length - 1);
-    }
-    const heave = heaves[nth];
+    const heave = heaves[heaveOn(heaves, t)];
     if (heave === undefined) return;
     const { from, to, climbsBy, fallsBy, trembles } = heave;
     const x = (t - from) / (to - from);

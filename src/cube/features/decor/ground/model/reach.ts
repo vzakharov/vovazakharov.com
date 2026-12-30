@@ -1,10 +1,10 @@
 import type { InRoom } from '@/cube/entities/world';
 
-import { cellMiddle, cellOf, CELLS, type Floor } from './floor';
+import { cellMiddle, CELLS, cellUnder, type Floor } from './floor';
 
 /** The cells one with `room` on every side gets to from `from`, a crowded place to start from being let pass. */
 function reachedFrom({ clear }: Floor, from: InRoom, room: number): number[] {
-  const start = cellOf(from.v) * CELLS + cellOf(from.u);
+  const start = cellUnder(from);
   const isSeen = new Uint8Array(clear.length);
   isSeen[start] = 1;
   const reached = [start];
@@ -39,7 +39,7 @@ export function reaching(
   { elbows }: Elbowed,
 ): (at: InRoom) => boolean {
   const reached = new Set(reachedFrom(floor, from, elbows));
-  return ({ u, v }) => reached.has(cellOf(v) * CELLS + cellOf(u));
+  return (at) => reached.has(cellUnder(at));
 }
 
 /** A place to be free: how `roomy` it is to be on every side. */

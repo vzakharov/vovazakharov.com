@@ -3,14 +3,16 @@ import type { Ranged } from '@/kernel/shared/typings';
 import { smoothstep } from '@/scene/shared/lib/ease';
 
 import type { InRoom, Setting } from '@/cube/entities/world';
-import type { Creature } from '@/cube/features/creatures';
+import { begunBy, type Creature } from '@/cube/features/creatures';
 import { fittedIn, groundIn, pinSpotIn } from '@/cube/features/decor';
 
 import {
   type End,
+  gapBetween,
   type Going,
   goingOver,
   type Spot,
+  standingStill,
   type Stepped,
   thresholdOf,
 } from '../../../roam';
@@ -97,10 +99,8 @@ function roundIn(
   );
   return {
     stretches,
-    foldedAt: ({ u, v }) => {
-      const offs = basins.map((spot) =>
-        Math.hypot(u - spot.at.u, v - spot.at.v),
-      );
+    foldedAt: (place) => {
+      const offs = basins.map((spot) => gapBetween(spot.at, place));
       return 1 - smoothstep(FOLDS.whole, FOLDS.from, Math.min(...offs, 1));
     },
   };
@@ -113,7 +113,7 @@ export const catsNight = eachNight((creature, night, stays) => {
   const planned = timetableOf(night, stays, creature);
   return [
     { planned },
-    (setting, nth): Round => {
+    (setting, _, nth): Round => {
       const plan = planned[nth];
       if (plan === undefined) throw new Error('A stay with no plan');
       return roundIn(setting, plan, creature, night);
@@ -123,19 +123,11 @@ export const catsNight = eachNight((creature, night, stays) => {
 
 /** The stretch of a round that `t` falls in. */
 export function stretchAt({ stretches }: Round, t: number): Stretch {
-  const found = stretches.findLast(({ from }) => t >= from) ?? stretches[0];
-  if (found === undefined) throw new Error('A room with nothing done in it');
-  return found;
+  return begunBy(stretches, t);
 }
 
 /** Where it stands at `t` of a stretch. */
-export function stoodAt(stretch: Stretch, t: number): Stepped {
-  if (stretch.does === 'walk') return stretch.going.at(t - stretch.from);
-  return {
-    ...stretch.spot.at,
-    covered: 0,
-    swivelled: 0,
-    bears: 0,
-    briskness: 0,
-  };
-}
+export const stoodAt = (stretch: Stretch, t: number): Stepped =>
+  stretch.does === 'walk'
+    ? stretch.going.at(t - stretch.from)
+    : standingStill(stretch.spot.at);

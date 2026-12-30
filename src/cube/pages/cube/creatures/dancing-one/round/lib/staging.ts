@@ -1,7 +1,7 @@
 import type { InRoom, Setting, WallMounted } from '@/cube/entities/world';
 import { fittedIn, type Floor, reaching } from '@/cube/features/decor';
 
-import { facingYaw } from '../../../roam';
+import { facingYaw, outFromWall } from '../../../roam';
 import type { Mark, Pair } from '../../figure';
 import {
   type Chanced,
@@ -84,12 +84,7 @@ const placesAt = (
   off: number,
 ): Frame[] =>
   mounted.flatMap((one) => {
-    const { at, facing } = one;
-    const to = {
-      u: at.u + facing.u * off,
-      v: at.v + facing.v * off,
-      yaw: facingYaw(one),
-    };
+    const to = { ...outFromWall(one, off), yaw: facingYaw(one) };
     return [false, true].map((isMirrored) => ({ about, to, isMirrored }));
   });
 

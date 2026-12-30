@@ -6,6 +6,7 @@ import type { InRoom } from '@/cube/entities/world';
 
 import {
   type Crossed,
+  gapBetween,
   type Standing,
   straightened,
   walkable,
@@ -76,7 +77,7 @@ function clearOn(bared: Bared, faces: readonly Face[], strip: Strip) {
 
 /** `far` on from `b`, straight on from `a`. */
 function onFrom(a: InRoom, b: InRoom, far: number): InRoom {
-  const long = Math.hypot(b.u - a.u, b.v - a.v);
+  const long = gapBetween(a, b);
   return {
     u: b.u + ((b.u - a.u) * far) / long,
     v: b.v + ((b.v - a.v) * far) / long,
@@ -95,7 +96,7 @@ function turningIn(on: InRoom, path: readonly InRoom[]): InRoom[] {
   const goes = ((next.u - on.u) * east + (next.v - on.v) * south) / deep;
   const share = Math.min(1, Math.max(STRAIGHT_IN, goes) / deep);
   const turnsAt = { u: on.u + east * share, v: on.v + south * share };
-  const isThere = Math.hypot(next.u - turnsAt.u, next.v - turnsAt.v) < 1e-3;
+  const isThere = gapBetween(turnsAt, next) < 1e-3;
   return isThere ? [next, ...others] : [turnsAt, next, ...others];
 }
 

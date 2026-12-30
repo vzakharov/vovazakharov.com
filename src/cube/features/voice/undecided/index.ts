@@ -6,6 +6,7 @@
 
 export {
   type Heave,
+  heaveOn,
   heavesOf,
   type Heaving,
   heavingAt,

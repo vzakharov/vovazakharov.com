@@ -52,6 +52,10 @@ type Cleared = WithTall & {
 export const cellOf = (along: number): number =>
   clamp(Math.floor(along * CELLS), 0, CELLS - 1);
 
+/** The cell of a floor a place is in, as `clear` counts them. */
+export const cellUnder = ({ u, v }: InRoom): number =>
+  cellOf(v) * CELLS + cellOf(u);
+
 /** The middle of a cell, along one side. */
 export const cellMiddle = (cell: number): number => (cell + 0.5) / CELLS;
 

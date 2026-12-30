@@ -18,12 +18,15 @@ type ByNight<T> = (
 
 /**
  * Tells the night whose `stays` those are: whatever `plans` tells of the whole
- * of it, and how the `nth` room of it is gone about. Each is found once, for as
- * long as it is asked about by the same array.
+ * of it, and how the room of the `nth` of them is gone about. Each is found
+ * once, for as long as it is asked about by the same array.
  */
 export function eachNight<Told extends object, Round>(
   plans: ByNight<
-    readonly [told: Told, roundIn: (setting: Setting, nth: number) => Round]
+    readonly [
+      told: Told,
+      roundIn: (setting: Setting, stay: Stay, nth: number) => Round,
+    ]
   >,
 ): ByNight<Told & WithRounds<Round>> {
   const nights = new WeakMap<readonly Stay[], Told & WithRounds<Round>>();
@@ -39,7 +42,7 @@ export function eachNight<Told extends object, Round>(
         if (found !== undefined) return found;
         const nth = stays.indexOf(stay);
         if (nth === -1) throw new Error('A stay of another night');
-        const round = roundIn(setting, nth);
+        const round = roundIn(setting, stay, nth);
         rounds.set(stay, round);
         return round;
       },

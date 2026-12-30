@@ -1,3 +1,5 @@
+import { clamp01 } from '@/scene/shared/lib/ease';
+
 import { noise, share } from '@/sound/shared/signal';
 
 /** Seconds a note is in the room for once it has stopped. */
@@ -14,7 +16,7 @@ export function hall(seed: number, rate: number): Float32Array<ArrayBuffer> {
     const t = i / rate;
     const gone = t / RINGS;
     // The first of it comes back from the walls, not at once.
-    const came = Math.min(1, Math.max(0, (t - 0.008) / 0.02));
+    const came = clamp01((t - 0.008) / 0.02);
     bright += dulled * (random() - bright);
     dull += duller * (random() - dull);
     const sample =

@@ -21,10 +21,8 @@ import {
   outingOf,
   type Stay,
   stayAt,
-  staysOf,
-  type StrollAsked,
-  strollOf,
-  type Visit,
+  staysAsTold,
+  type Strolled,
 } from '@/cube/features/creatures';
 import type { RoomSound } from '@/cube/features/happenings';
 import { LAWS } from '@/cube/features/sound';
@@ -80,9 +78,6 @@ function partOf({ name }: Creature): Part {
 /** A sound a room is making, and the room, in whose frame it is. */
 export type Heard = RoomSound & InRoomOf;
 
-/** Tells the rooms of a stroll, null while they are not known; one stroll's are the same array each time. */
-type Strolled = (asked: StrollAsked) => readonly Visit[] | null;
-
 /** An instant of a world, and where creatures go in it. */
 type Now = WorldAt & { strolled: Strolled };
 
@@ -113,11 +108,8 @@ function staysIn(
   const { night } = out;
   const known = nights.get(key);
   if (known?.night === night) return known.stays;
-  const asked = strollOf(creature, out);
-  const visits = asked === null ? [] : strolled(asked);
-  if (visits === null) return null;
-  const stays = staysOf(creature, out, visits);
-  nights.set(key, { night, stays });
+  const stays = staysAsTold(creature, out, strolled);
+  if (stays !== null) nights.set(key, { night, stays });
   return stays;
 }
 

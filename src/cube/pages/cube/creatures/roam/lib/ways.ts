@@ -3,11 +3,13 @@ import { clamp, lerp } from '@/scene/shared/lib/ease';
 import type { Heading, InRoom } from '@/cube/entities/world';
 import {
   cellMiddle,
-  cellOf,
   CELLS,
+  cellUnder,
   type Floor,
   type Measured,
 } from '@/cube/features/decor';
+
+import { gapBetween } from './spots';
 
 /** How much dearer a step is hard against a thing, and right through one: dear enough to go round the whole room for, and no more, so that there is always a way. */
 const SQUEEZING = 12;
@@ -22,13 +24,11 @@ const ROUNDED = 0.07;
 const SEES_AHEAD = 0.03;
 
 /** The eight cells about one, by how far they are from it. */
-const ABOUT = [-1, 0, 1].flatMap((down) =>
+export const CELLS_ABOUT = [-1, 0, 1].flatMap((down) =>
   [-1, 0, 1]
     .filter((over) => over !== 0 || down !== 0)
     .map((over) => ({ over, down, far: Math.hypot(over, down) })),
 );
-
-const cellUnder = ({ u, v }: InRoom): number => cellOf(v) * CELLS + cellOf(u);
 
 const midCell = (cell: number): InRoom => ({
   u: cellMiddle(cell % CELLS),
@@ -59,7 +59,7 @@ function onwards(costs: Float64Array, to: number): Int32Array {
       isWaiting[cell] = 0;
       const [so, own] = [whole[cell] ?? 0, costs[cell] ?? 1];
       const column = cell % CELLS;
-      for (const { over, down, far } of ABOUT) {
+      for (const { over, down, far } of CELLS_ABOUT) {
         const other = cell + over + down * CELLS;
         const beside = column + over;
         if (beside < 0 || beside >= CELLS) continue;
@@ -80,7 +80,7 @@ function onwards(costs: Float64Array, to: number): Int32Array {
 
 /** The least room there is on the straight way from `a` to `b`. */
 function tightest({ clearAt }: Measured, a: InRoom, b: InRoom): number {
-  const steps = Math.ceil(Math.hypot(b.u - a.u, b.v - a.v) * CELLS * 1.5) + 1;
+  const steps = Math.ceil(gapBetween(a, b) * CELLS * 1.5) + 1;
   let least = Infinity;
   for (let step = 0; step <= steps; step += 1) {
     const share = step / steps;
@@ -150,15 +150,15 @@ const between = (a: InRoom, b: InRoom, share: number): InRoom => ({
   v: lerp(a.v, b.v, share),
 });
 
-const apart = (a: InRoom, b: InRoom): number =>
-  Math.hypot(b.u - a.u, b.v - a.v);
-
 /** `corners` with each of them but the ends cut off by a bow. */
 const bowed = (corners: readonly InRoom[]): InRoom[] =>
   corners.flatMap((corner, nth) => {
     const [last, next] = [corners[nth - 1], corners[nth + 1]];
     if (last === undefined || next === undefined) return [corner];
-    const [before, after] = [apart(corner, last), apart(corner, next)];
+    const [before, after] = [
+      gapBetween(corner, last),
+      gapBetween(corner, next),
+    ];
     if (before < 1e-6 || after < 1e-6) return [];
     const cut = Math.min(ROUNDED, before / 2, after / 2);
     const from = between(corner, last, cut / before);
@@ -182,7 +182,7 @@ export function walkable(corners: readonly InRoom[]): Way {
   for (const [nth, point] of points.entries()) {
     const last = points[nth - 1];
     if (last !== undefined)
-      gones.push((gones.at(-1) ?? 0) + apart(last, point));
+      gones.push((gones.at(-1) ?? 0) + gapBetween(last, point));
   }
   const measures = gones.at(-1) ?? 0;
   const placeAt = (gone: number): InRoom => {

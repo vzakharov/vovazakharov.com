@@ -84,6 +84,12 @@ export function heavesOf(dice: Dice, seconds: number): Heave[] {
   });
 }
 
+/** Which of `heaves` is on `t` seconds into them, from 0: each from the gasp for it, and the last to the end. */
+export function heaveOn(heaves: readonly Heave[], t: number): number {
+  const nth = heaves.findIndex(({ to }) => t < to);
+  return nth === -1 ? heaves.length - 1 : nth;
+}
+
 /** A cry at an instant: which of its heaves is on, from 0, and how hard that strains, 0 to 1. */
 export type Heaving = Trembled & { heave: number; strained: number };
 

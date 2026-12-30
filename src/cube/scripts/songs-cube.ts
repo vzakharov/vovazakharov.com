@@ -11,7 +11,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { type Song, songsOf, tapeOf } from '@/cube/widgets/jukebox';
+import { type Song, SONG_LASTS, songsOf, tapeOf } from '@/cube/widgets/jukebox';
 
 import { spectrogramPicture } from './lib/picture';
 import { levelOf, spectrogramOf } from './lib/spectrum';
@@ -22,8 +22,6 @@ import { say } from '@/kernel/scripts/lib/say';
 import { wavOf } from '@/kernel/scripts/lib/wav';
 
 const RATE = 44_100;
-/** Seconds a song lasts, about, where nobody dances to it. */
-const LASTS = 125;
 /** Seconds after a song's end that its last notes are still heard. */
 const TAIL = 3;
 
@@ -42,7 +40,7 @@ const count = Number(flag('songs') ?? '6');
 const out = flag('out') ?? 'tmp/cube/songs';
 mkdirSync(out, { recursive: true });
 const report: string[] = [];
-const slots = [{ from: 0, to: LASTS * count }];
+const slots = [{ from: 0, to: SONG_LASTS * count }];
 for (const [nth, song] of songsOf(slots, night).entries()) {
   const long = Math.ceil((song.to - song.from + TAIL) * RATE);
   const [left, right] = tapeOf(song, RATE)(0, long);

@@ -1,4 +1,3 @@
-import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
 import {
   type InRoom,
@@ -8,7 +7,14 @@ import {
 } from '@/cube/entities/world';
 import { type Elbowed, fittedIn } from '@/cube/features/decor';
 
-import { facingYaw, spotBy } from '../../../roam';
+import {
+  facingYaw,
+  mountedAs,
+  movedBy,
+  outFromWall,
+  spotBy,
+  waysOut,
+} from '../../../roam';
 import type { Doing } from '../../acts';
 import { baredIn, type Face, type Perch, WALLS } from '../../surfaces';
 
@@ -32,11 +38,6 @@ const TRIES = 20;
 /** How high up a wall it stands, by a chance, in room sides. */
 const upBy = (chance: number): number => 0.26 + 0.06 * chance;
 
-const over = ({ u, v }: InRoom, yaw: number, far: number): InRoom => ({
-  u: u + Math.cos(yaw) * far,
-  v: v + Math.sin(yaw) * far,
-});
-
 /** Whether it may be at a place of a face with so much room on every side, and lean `towards` a yaw from there. */
 function hasRoom(
   setting: Setting,
@@ -50,7 +51,7 @@ function hasRoom(
   return (
     towards === undefined ||
     LEANS_OVER.every(
-      (far) => floor.clearAt(over(at, towards, far)) >= ROOM.lying,
+      (far) => floor.clearAt(movedBy(at, far, towards)) >= ROOM.lying,
     )
   );
 }
@@ -108,17 +109,13 @@ function before(
 }
 
 /** The doors of a room that have nobody in them, as they are from inside. */
-const doorsIn = ({ doors }: Setting): WallMounted[] => {
-  const { middle } = DOORWAY_CUT;
-  const [near, far] = [WALL_HALF, 1 - WALL_HALF];
-  const all: WallMounted[] = [
-    { at: { u: far, v: middle }, facing: { u: -1, v: 0 } },
-    { at: { u: middle, v: far }, facing: { u: 0, v: -1 } },
-    { at: { u: near, v: middle }, facing: { u: 1, v: 0 } },
-    { at: { u: middle, v: near }, facing: { u: 0, v: 1 } },
-  ];
-  return all.filter((_, side) => doors[side] === true);
-};
+const doorsIn = (setting: Setting): WallMounted[] =>
+  waysOut(setting)
+    .filter(({ hasLeaf }) => hasLeaf)
+    .map((way) => {
+      const door = mountedAs(way);
+      return { ...door, at: outFromWall(door, WALL_HALF) };
+    });
 
 /** Those of `found` there is room at. */
 const roomy = (found: ReadonlyArray<Perch | null>): Perch[] =>

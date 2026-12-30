@@ -15,16 +15,15 @@ import {
   type Drafting,
   GREEN_PEN,
   HOLLOW,
-  INK_WIDE,
   inked,
   inkedRound,
   lid,
+  partsOf,
   tube,
 } from './line';
 import {
   type Body,
   type Grown,
-  onItsWay,
   PIXEL,
   type Placing,
   placing,
@@ -241,32 +240,15 @@ export function bodyQuads(
   room: Room,
   body: Body,
   lids: number,
-  {
-    pixel = PIXEL,
-    thickOf = () => 1,
-    drawn,
-  }: Partial<Grown<Body, BodyPart>> = {},
+  grown: Partial<Grown<Body, BodyPart>> = {},
 ): Quad[] {
-  const stands = stood(body, pixel);
-  const lies = drawn === undefined ? stands : stood(drawn.held, drawn.pixel);
+  const part = partsOf(
+    room,
+    { held: body, placed: stood, inked: 1 },
+    { pixel: PIXEL, ...grown },
+  );
   // What is over the waist comes down with it.
   const drop = WAIST - fallen(WAIST, body.crumple);
-  const part = (
-    name: BodyPart,
-    of: (drafting: Drafting) => Quad[],
-    sunk = 0,
-  ): Quad[] => {
-    const thick = thickOf(name);
-    if (thick === null) return [];
-    const come = drawn?.comeOf(name) ?? 1;
-    const place = onItsWay(stands, lies, come);
-    return of({
-      room,
-      place: ([ahead, high, across]) =>
-        place([ahead * thick, high - sunk, across]),
-      inkWide: INK_WIDE * (lerp(drawn?.pixel ?? pixel, pixel, come) / PIXEL),
-    });
-  };
   const arm = (which: Side): Quad[] =>
     part(
       `${which}-sleeve`,

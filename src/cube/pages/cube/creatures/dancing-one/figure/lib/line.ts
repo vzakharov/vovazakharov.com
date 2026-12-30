@@ -1,3 +1,5 @@
+import { lerp } from '@/scene/shared/lib/ease';
+
 import {
   cross,
   dot,
@@ -5,6 +7,7 @@ import {
   minus,
   plus,
   type Quad,
+  type Room,
   times,
   unit,
   UP,
@@ -12,7 +15,14 @@ import {
 } from '@/cube/entities/world';
 import { bar, type Made, panel } from '@/cube/features/happenings';
 
-import { PIXEL, type Placing } from './pose';
+import {
+  type Grown,
+  type Held,
+  onItsWay,
+  PIXEL,
+  type Placing,
+  type Scaled,
+} from './pose';
 
 /** The two pens of the sheet, and the paper it is all still made of, tinged by the pen that goes round it. */
 export const GREEN_PEN: Made = { stuff: 'fabric', tint: 0x1f_52_12 };
@@ -126,4 +136,33 @@ export function lid(
 }
 
 /** A pen's line on the sheet, as wide as it stands in the room. */
-export const INK_WIDE = 11 * PIXEL;
+const INK_WIDE = 11 * PIXEL;
+
+/** A figure to be put together: how it holds itself, where that has its points, a pixel of it so many room sides, and how thick its lines are beside the big one's. */
+type Whole<Shape> = Held<Shape> & {
+  placed: (held: Shape, pixel: number) => Placing;
+  inked: number;
+};
+
+/** Puts a figure together a part at a time, each as far off its sheet as that has come, and `sunk` so many pixels: nothing of one that is all still on it. */
+export function partsOf<Shape, Part>(
+  room: Room,
+  { held, placed, inked: bold }: Whole<Shape>,
+  { pixel, thickOf = () => 1, drawn }: Scaled & Partial<Grown<Shape, Part>>,
+) {
+  const stands = placed(held, pixel);
+  const lies = drawn === undefined ? stands : placed(drawn.held, drawn.pixel);
+  return (name: Part, of: (drafting: Drafting) => Quad[], sunk = 0): Quad[] => {
+    const thick = thickOf(name);
+    if (thick === null) return [];
+    const come = drawn?.comeOf(name) ?? 1;
+    const place = onItsWay(stands, lies, come);
+    const big = lerp(drawn?.pixel ?? pixel, pixel, come) / PIXEL;
+    return of({
+      room,
+      place: ([ahead, high, across]) =>
+        place([ahead * thick, high - sunk, across]),
+      inkWide: INK_WIDE * big * bold,
+    });
+  };
+}

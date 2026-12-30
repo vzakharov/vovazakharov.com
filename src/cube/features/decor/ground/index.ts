@@ -8,6 +8,7 @@ export {
   cellMiddle,
   cellOf,
   CELLS,
+  cellUnder,
   cleared,
   type Floor,
   type Measured,

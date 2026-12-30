@@ -5,7 +5,7 @@ import type { IntoNight } from '@/cube/features/creatures';
 import type { Floor } from '@/cube/features/decor';
 import type { WithBeats } from '@/cube/widgets/jukebox';
 
-import type { Standing } from '../../../roam';
+import { gapBetween, type Standing } from '../../../roam';
 import {
   type Body,
   bodyBetween,
@@ -26,6 +26,7 @@ import {
   floorOf,
   LOUD,
   type Stepped,
+  stepsOn,
   type Struck,
   TAP_EVERY,
   type Thrown,
@@ -42,10 +43,6 @@ const GAITS_OF: Both<Steps> = {
 
 /** The farthest a foot is ahead of its place, or to its side, in room sides. */
 const STRETCHES = 0.05;
-
-/** The foot that steps on a beat, the other one standing. */
-const stepsOn = (beat: number): Stepped['foot'] =>
-  beat % 2 === 0 ? 'left' : 'right';
 
 /** Seconds a pose takes to give way to how one walks, and as many back. */
 const GIVES_WAY = 1.4;
@@ -82,7 +79,7 @@ function stepping(
     at(of(nth + 1.5)),
   ];
   const isStill =
-    Math.hypot(next.u - was.u, next.v - was.v) < 1e-3 &&
+    gapBetween(was, next) < 1e-3 &&
     Math.abs(Math.sin((next.yaw - was.yaw) / 2)) < 0.01;
   if (isStill) return null;
   const hip = at(now.sinceDusk);

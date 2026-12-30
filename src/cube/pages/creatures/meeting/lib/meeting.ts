@@ -8,10 +8,8 @@ import {
 } from '@/cube/entities/world';
 import {
   type Stay,
-  staysOf,
-  type StrollAsked,
-  strollOf,
-  type Visit,
+  staysAsTold,
+  type Strolled,
 } from '@/cube/features/creatures';
 
 import { cubeAt, plantedRoom, type Waking } from '../../waking';
@@ -34,18 +32,15 @@ export type Meeting = InRoomOf & WithLink & Expected;
 export function stayToSee(
   waking: Waking,
   { epochMs }: AtEpoch,
-  strolled: (asked: StrollAsked) => readonly Visit[] | null,
+  strolled: Strolled,
 ): (Expected & { stay: Stay }) | null {
   const { name, pace, room: hangsIn } = waking;
   const { night, throughNight } = restroomTime(pace, { epochMs });
   if (throughNight === null) return null;
   const nightLasts = nightLasting(pace);
   const out = { night, hangsIn, nightLasts };
-  const asked = strollOf(waking, out);
-  const visits = asked === null ? [] : strolled(asked);
-  if (visits === null) return null;
   const sinceDusk = throughNight * nightLasts;
-  const stay = staysOf(waking, out, visits).find(
+  const stay = staysAsTold(waking, out, strolled)?.find(
     ({ isErrand, to }) => isErrand && to - sinceDusk > TO_SEE_IT,
   );
   if (!stay?.enters || !stay.leaves) return null;

@@ -1,7 +1,12 @@
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import type { InRoomOf, InSetting, Settings } from '@/cube/entities/world';
 import type { Outing, Stay } from '@/cube/features/creatures';
-import { type Fitted, type PinSpot, pinSpotIn } from '@/cube/features/decor';
+import {
+  type Fitted,
+  fittedIn,
+  type PinSpot,
+  pinSpotIn,
+} from '@/cube/features/decor';
 import type { Happening, Lasting } from '@/cube/features/happenings';
 import type { ShutIn } from '@/cube/features/voice';
 
@@ -11,8 +16,8 @@ export type OnSheet = { spot: PinSpot };
 /** The same, and of the pan under it. */
 export type OverPan = OnSheet & { pan: Fitted['pan'] };
 
-/** A restroom as it stands, and the spot in it a sheet hangs at. */
-export type SheetThere = InSetting & OnSheet;
+/** A restroom as it stands and is fitted, and the spot in it a sheet hangs at. */
+export type SheetThere = InSetting & OnSheet & { fitted: Fitted };
 
 /** An instant of a creature's night, and how far into that it is. */
 type OutAt = Outing & AtEpoch;
@@ -48,6 +53,7 @@ export type CryOfNight = {
 export function atHome({ stays, settingOf }: NightScene): SheetThere | null {
   const [first] = stays;
   const setting = first === undefined ? null : settingOf(first.room);
-  const spot = setting === null ? null : pinSpotIn(setting);
-  return setting === null || spot === null ? null : { setting, spot };
+  if (setting === null) return null;
+  const [spot, fitted] = [pinSpotIn(setting), fittedIn(setting)];
+  return spot === null || fitted === null ? null : { setting, spot, fitted };
 }

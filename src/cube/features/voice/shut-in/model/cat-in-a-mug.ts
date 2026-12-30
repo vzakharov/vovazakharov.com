@@ -1,6 +1,6 @@
 import { clamp01, lerp, smoothstep } from '@/scene/shared/lib/ease';
 
-import { bandpass, noise, type Rendering, share } from '@/sound/shared/signal';
+import { bandpass, type Rendering, share } from '@/sound/shared/signal';
 
 import { rollsUnder, span } from '../../speaking';
 import {
@@ -8,10 +8,11 @@ import {
   cleared,
   evened,
   folds,
+  noiseOf,
   steered,
   wander,
 } from '../../straining';
-import { heavesOf, rollsOf, strainOf } from '../../undecided';
+import { heaveOn, heavesOf, rollsOf, strainOf } from '../../undecided';
 import { type Knock, type Rung, struck } from './struck';
 
 const LOUDEST = 0.55;
@@ -50,7 +51,7 @@ export function catInAMug(
 ): Rendering {
   const dice = rollsOf(seed);
   const own = rollsUnder(dice, 'cat-in-a-mug');
-  const random = noise(Math.floor(dice('noise') * 2 ** 32));
+  const random = noiseOf(dice);
   const heaves = heavesOf(dice, seconds);
   const low = span(400, 540, own('low'));
   const knocks = heaves.flatMap(({ from, to, gasps, strainsAt }, nth) => {
@@ -83,17 +84,12 @@ export function catInAMug(
   const clay = struck(CLAY, knocks);
   const quick = share(45, rate);
   const strain = { beating: low, wild: 0, halved: 0, gusts: 0 };
-  let nth = 0;
   let aimed = 0;
   let loud = 0;
 
   const steer = (t: number, tick: number): void => {
     clay.steer(t);
-    const last = heaves[nth];
-    if (last !== undefined && t >= last.to) {
-      nth = Math.min(nth + 1, heaves.length - 1);
-    }
-    const heave = heaves[nth];
+    const heave = heaves[heaveOn(heaves, t)];
     if (heave === undefined) return;
     const x = (t - heave.from) / (heave.to - heave.from);
     const { strained, after } = strainOf(heave, t);

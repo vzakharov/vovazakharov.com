@@ -10,7 +10,7 @@ import type { Vec3 } from '@/cube/entities/world';
 import type { Outing } from '@/cube/features/creatures';
 import type { WithBeats } from '@/cube/widgets/jukebox';
 
-import { type OverPan, PAPER_PIXEL } from '../../../scene';
+import { fromSheet, type OverPan, PAPER_PIXEL } from '../../../scene';
 import {
   type BodyPart,
   type FeetPart,
@@ -134,6 +134,12 @@ export const onSheet = (
   hungAt + (SHEET_MIDDLE.down - down) * PAPER_PIXEL,
   (SHEET_MIDDLE.across - across) * PAPER_PIXEL,
 ];
+
+/** Where either stands on the pan, as `offSheet` has it. */
+export const perchOn = ({ spot, pan }: Climb): Vec3 => {
+  const [, right] = fromSheet(spot, pan.at);
+  return [pan.offWall, pan.highUp, right];
+};
 
 /** The share of a leap that lands at `lands` done by `t`. */
 export const leaping = (t: number, lands: number): number =>

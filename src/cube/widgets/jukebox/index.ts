@@ -8,6 +8,7 @@ export { createJukebox, type Tuned } from './player';
 export {
   beatsOf,
   type Song,
+  SONG_LASTS,
   songsOf,
   type WithBeats,
   type WithSongs,

@@ -4,7 +4,6 @@ import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import type { Quad } from '@/cube/entities/world';
 import { stayAt } from '@/cube/features/creatures';
-import { fittedIn } from '@/cube/features/decor';
 import { NOTHING, type RoomSound, shown } from '@/cube/features/happenings';
 import type { Song } from '@/cube/widgets/jukebox';
 
@@ -56,9 +55,8 @@ const struckNow = (struck: readonly Struck[], now: NightScene): RoomSound[] =>
 function climbedIn(scene: NightScene, { beats }: Night) {
   const { sinceDusk: since } = scene;
   const home = atHome(scene);
-  const fitted = home === null ? null : fittedIn(home.setting);
-  if (home === null || fitted === null) return NOTHING;
-  const { setting, spot } = home;
+  if (home === null) return NOTHING;
+  const { setting, spot, fitted } = home;
   const { room } = setting;
   const { pan } = fitted;
   const { body, feet, struck, cries } = climbing({

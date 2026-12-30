@@ -16,19 +16,12 @@ import {
   centroid,
   type Drafting,
   GREEN_PEN,
-  INK_WIDE,
   inked,
   lid,
+  partsOf,
   tube,
 } from './line';
-import {
-  type Feet,
-  type Grown,
-  onItsWay,
-  PIXEL,
-  placing,
-  type Side,
-} from './pose';
+import { type Feet, type Grown, PIXEL, placing, type Side } from './pose';
 
 /** The feet's own pixel: they are a little nearer than the rest of the sheet. */
 export const FEET_PIXEL = 1.2 * PIXEL;
@@ -144,26 +137,13 @@ export type FeetPart = 'legs' | 'left-shoe' | 'right-shoe';
 export function feetQuads(
   room: Room,
   feet: Feet,
-  {
-    pixel = FEET_PIXEL,
-    thickOf = () => 1,
-    drawn,
-  }: Partial<Grown<Feet, FeetPart>> = {},
+  grown: Partial<Grown<Feet, FeetPart>> = {},
 ): Quad[] {
-  const stands = placing(feet, pixel);
-  const lies = drawn === undefined ? stands : placing(drawn.held, drawn.pixel);
-  const part = (name: FeetPart, of: (drafting: Drafting) => Quad[]): Quad[] => {
-    const thick = thickOf(name);
-    if (thick === null) return [];
-    const come = drawn?.comeOf(name) ?? 1;
-    const place = onItsWay(stands, lies, come);
-    return of({
-      room,
-      place: ([ahead, high, across]) => place([ahead * thick, high, across]),
-      inkWide:
-        INK_WIDE * (lerp(drawn?.pixel ?? pixel, pixel, come) / PIXEL) * 1.05,
-    });
-  };
+  const part = partsOf(
+    room,
+    { held: feet, placed: placing, inked: 1.05 },
+    { pixel: FEET_PIXEL, ...grown },
+  );
   const hip = hipOf(feet);
   const [left, right] = [plus(hip, [0, 0, -HIP]), plus(hip, [0, 0, HIP])];
   // The dot jumps as they do.

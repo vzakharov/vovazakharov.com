@@ -1,3 +1,5 @@
+import { clamp01 } from '@/scene/shared/lib/ease';
+
 import {
   filterOf,
   levelled,
@@ -80,7 +82,7 @@ function wobbled(
   const far = ((2 ** (cents / 1200) - 1) * rate) / (2 * Math.PI * hz);
   return strings.map((_, i) => {
     const t = i / rate;
-    const deep = far * Math.min(1, Math.max(0, (t - after) / SETS_IN));
+    const deep = far * clamp01((t - after) / SETS_IN);
     const at = Math.max(0, i - deep * (1 + Math.sin(2 * Math.PI * hz * t)));
     const n = Math.floor(at);
     const one = strings[n] ?? 0;

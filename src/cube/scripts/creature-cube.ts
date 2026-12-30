@@ -22,6 +22,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 
+import { clamp } from '@/scene/shared/lib/ease';
+
 import { themeOf } from '@/cube/entities/theme';
 import { type Pose, roomKey, type Vec3 } from '@/cube/entities/world';
 import { CREATURES } from '@/cube/features/creatures';
@@ -73,7 +75,7 @@ function numbered(told: string): Place | null {
     : [u, v, up];
 }
 
-const inside = (part: number): number => Math.min(0.95, Math.max(0.05, part));
+const inside = (part: number): number => clamp(part, 0.05, 0.95);
 
 /** Where `away` from the creature somebody follows it, on the side there is more of its room. */
 function following([u, , v]: Vec3, away: number): Place {

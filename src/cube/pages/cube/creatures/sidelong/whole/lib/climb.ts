@@ -32,7 +32,7 @@ import {
   type Reach,
   turnedFrame,
 } from '../../figure';
-import { feetOffGround } from '../../surfaces';
+import { eachFoot, feetOffGround } from '../../surfaces';
 import type { Stood } from './holding';
 
 /** A climb out of its sheet, or the one back in, which is the same backwards, and how far from the wall it lands, in room sides. */
@@ -186,12 +186,7 @@ function hauledOut(climb: Climb): Stood {
   return {
     ...grown,
     ground,
-    feet: {
-      'left-side': footOf('left-side'),
-      'left-under': footOf('left-under'),
-      'right-side': footOf('right-side'),
-      'right-under': footOf('right-under'),
-    },
+    feet: eachFoot(footOf),
     holding: {
       left: push(-1),
       right: push(1),
