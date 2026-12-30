@@ -1,4 +1,4 @@
-# Relay 1: #367, finalized and waiting for #357
+# Relay 1: #367, finalized and waiting for #363
 
 ## 1. Standing constraints
 
@@ -27,6 +27,9 @@ Vova has typed nothing in this session. Every message was Lead's or an automated
 - **Lead:** the order has changed: Vova wants creatures (#357) on main before #367. Finish finalizing, then wait. "When #357 has landed I'll tell you, and you take main in once, vet and attest again." A trial merge had no conflicts, "but the two do meet in meaning: a pin there must carry `licence: PIN_LICENCE`, and your branch changes the server's limits, so check the tests that build pins or messages by hand."
   - Agent: #367 finalized at 6fcf408eff and attested; waiting. (verbatim in Last agent turn)
 
+- **Lead, after the park:** #357 is on main as bffda8cde; cubons (#363) goes next, "and you take main in once, after it lands, rather than twice". Lead writes when it is this PR's turn.
+  - Agent: stays parked.
+
 ## 3. Intent
 
 Three limits that got in the way of honest players go, in one PR. A new message to the player saying a play was too long was ruled out.
@@ -48,7 +51,7 @@ Three limits that got in the way of honest players go, in one PR. A new message 
 - Branch `claude/cube-365-review-wlczfu`, PR #367, ready for review, not merged.
 - Finalized head 6fcf408eff, on `main` @ d68d070a1e. Vet green on 43239c8a96. Attestation: issue comment 8230555832. Squash proposal: issue comment 8228050609, its tracked file swept.
 - This summary is a commit past the attested head, and puts back a directory that must not land: the next `/finalize` sweeps it.
-- #357 was still open when this was written, at c9bf6cc78b. Main had not moved past d68d070a1e.
+- #357 has landed as bffda8cde and is not merged in here. #363 is to land before this PR.
 - The plan was completed and swept; `git show 7687ff8b0f:docs/plans/cube-365-review.completed.md` prints it.
 - Not covered by a test: a real connection cut in the middle of a play (`lost-connection` in the PR's checklist).
 - Nothing is running. No artifact watches, no PR subscription.
@@ -64,7 +67,7 @@ Three limits that got in the way of honest players go, in one PR. A new message 
 
 ## 8. Next step
 
-Wait for Lead's word that #357 has landed on main. Then run `/finalize`, without `and merge`: take main in once, check the tests that build pins (`licence: PIN_LICENCE`) or messages by hand, take older `fresh` marks off the board again if main brought any (`pnpm check:board-marks`), vet, sweep this directory, attest again, and send Lead the new head. Merging waits for Vova's own word.
+Wait for Lead's word that it is this PR's turn, once #363 has landed. Then run `/finalize`, without `and merge`: take main in once, check the tests that build pins (`licence: PIN_LICENCE`) or messages by hand, take older `fresh` marks off the board again if main brought any (`pnpm check:board-marks`), vet, sweep this directory, attest again, and send Lead the new head. Merging waits for Vova's own word.
 
 ## Last agent turn
 
