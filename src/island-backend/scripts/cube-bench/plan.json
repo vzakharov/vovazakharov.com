@@ -5,6 +5,7 @@
   "eye": 0.32,
   "frames": 150,
   "longestMs": 2500,
+  "patienceMs": 20000,
   "show": [0, 4],
   "poses": [
     { "n": 3, "middle": "2", "yaw": 0.7 },

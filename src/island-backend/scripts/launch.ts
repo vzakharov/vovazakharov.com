@@ -37,6 +37,7 @@ function measure(ssh: string[]): void {
     maxBuffer: BUNDLE_BYTES,
   });
   runtime.log(told.stdout.toString());
+  runtime.log(`The measuring ended with ${String(told.status ?? told.signal)}`);
   isMeasured = told.status === 0;
 }
 

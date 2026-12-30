@@ -15,7 +15,7 @@ check_vulkan
 nvidia-smi --query-gpu=name,driver_version,clocks.max.graphics,power.limit --format=csv,noheader
 
 stage='serving the pages'
-python3 serve.py plan.json first.url >served.out 2>serve.log &
+python3 serve.py plan.json first.url 2>serve.log &
 server=$!
 for _ in {1..50}; do [[ -s first.url ]] && break; sleep 0.2; done
 
@@ -39,6 +39,7 @@ if ! as_player timeout 20s google-chrome --headless --disable-gpu --disable-dev-
 fi
 as_player env "${driver[@]}" xvfb-run -a -s '-screen 0 1920x1080x24' \
   google-chrome "${flags[@]}" --user-data-dir="$profile" "$(cat first.url)" </dev/null >chrome.log 2>&1 &
+browser=$!
 
 for _ in {1..4}; do
   sleep 25
@@ -46,4 +47,4 @@ for _ in {1..4}; do
   nvidia-smi --query-gpu=clocks.graphics,utilization.gpu,temperature.gpu --format=csv,noheader
 done
 wait "$server"
-cat served.out
+kill "$browser" 2>/dev/null || true

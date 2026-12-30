@@ -36,6 +36,7 @@ lock = threading.Lock()
 visit = 0
 times: dict = {}
 pictures: dict = {}
+missing: set = set()
 
 
 def say(**what) -> None:
@@ -76,6 +77,7 @@ class Handler(BaseHTTPRequestHandler):
         if root.resolve() in file.parents and file.is_file():
             self.answer(file.read_bytes(), mimetypes.guess_type(file.name)[0] or "application/octet-stream")
         else:
+            missing.add(path)
             self.answer(b"", status=404)
 
     def do_POST(self) -> None:
@@ -149,6 +151,7 @@ for server in servers:
     threading.Thread(target=server.serve_forever, daemon=True).start()
 pathlib.Path(sys.argv[2]).write_text(address(0))
 finished = over.wait(PLAN["deadlineSeconds"])
+say(missing=sorted(missing))
 say(finished=finished, seconds=round(time.monotonic() - STARTED))
 
 for pose, where in enumerate(PLAN["poses"]):
@@ -165,4 +168,6 @@ for pose, where in enumerate(PLAN["poses"]):
     say(summary=pose, floor=where["n"], yaw=where["yaw"], **row)
 for pose in PLAN["show"]:
     if (pose, len(BUILDS) - 1) in pictures:
-        say(png=small(pictures[pose, len(BUILDS) - 1]), pose=pose)
+        png = small(pictures[pose, len(BUILDS) - 1])
+        for at in range(0, len(png), 8000):
+            say(png=png[at : at + 8000], pose=pose, at=at)
