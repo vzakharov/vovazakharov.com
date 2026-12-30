@@ -76,12 +76,12 @@ fn toHalves(s: Surf, side: u32, first: bool, second: bool) -> f32 {
 
 /// Metres from the point to the nearest wall before it that a face turned to
 /// \`facing\`, east and south, does not run along: x to a straight one, y to a
-/// slanted one, NO_WALL for none. No wall is left out for a face turned to
-/// neither, as a floor is.
+/// slanted one, NO_WALL for none. A face turned to neither, as a floor is,
+/// runs along no wall.
 fn toWalls(s: Surf, facing: vec2f) -> vec2f {
   var near = vec2f(NO_WALL);
   for (var side = 0u; side < 4u; side++) {
-    // Above what a slanted wall has, which runs along no straight one.
+    // A slanted wall's face has 0.71 of each, and runs along no straight one.
     if (abs(select(facing.x, facing.y, (side & 1u) == 1u)) > 0.72) {
       continue;
     }

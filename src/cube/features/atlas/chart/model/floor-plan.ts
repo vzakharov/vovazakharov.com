@@ -8,7 +8,7 @@ import {
   turnsIn,
 } from '@/cube/entities/world';
 
-/** The planted cube's walls and doors, which every map is drawn and sighted against. */
+/** The planted cube's walls and doors, as if no room were bought: whose floor a corner is, a map asks `floorPlanAmong`. */
 export const floorPlan = mazeDoored(maze(planted));
 
 /** `floorPlan` with each corner open to two rooms the floor of whichever was bought first. */

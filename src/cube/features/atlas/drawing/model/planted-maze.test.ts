@@ -30,7 +30,7 @@ const soldTo = (...rooms: Room[]): Sold =>
   );
 const NOBODYS = soldTo();
 
-/** The corners `room` has of the squares beside it once `sold` is, each by the sides its wall joins. */
+/** The corners `room` has of the squares beside it, given the rooms `sold`, each by the sides its wall joins. */
 const cornersOf = (room: Room, sold: Sold): string[] =>
   mazeToDraw(FLOOR, all, sold)
     .aslantAt(room)

@@ -56,7 +56,6 @@ export type Telephone = Hushing &
     follow: (pose: Pose, nowMs: number) => void;
   };
 
-/** Has the phones of the rooms. */
 export type WithPhone = { phone: Telephone };
 
 type TelephoneOptions = Rated & {

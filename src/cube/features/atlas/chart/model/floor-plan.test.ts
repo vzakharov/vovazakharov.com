@@ -9,10 +9,10 @@ import { floorPlan, floorPlanAmong } from './floor-plan';
 /** Two rooms of floor 42 with a corner open to both, south-west and north-east of it. */
 const PAIR = ['42/170/32', '42/171/31'] as const;
 
-/** `side` of a square, or its opposite, brought a fifth of the way in to the middle. */
+/** An edge of a square, at 0 or 1, brought a fifth of the way to its middle. */
 const inward = (side: number): number => 0.5 + (side - 0.5) * 0.8;
 
-/** In that corner, which is of the square south-east of it, looking at the slanted wall across. */
+/** In that corner, cut off the square south-east of it, looking at the slanted wall that cuts it off. */
 function inCorner(): Pose {
   const square = { n: 42, x: 171n, y: 32n };
   const [cut] = floorPlan.slants.cutsOf(square);

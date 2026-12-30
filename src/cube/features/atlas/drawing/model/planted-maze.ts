@@ -58,7 +58,7 @@ const halvesAt = onceKnown((wall: DoorWall, isLaid: IsLaid) => {
   return [slants.stands(wall, 0), slants.stands(wall, 1)] as const;
 });
 
-/** What slanted walls make of a room, kept apart for each `sold`: it is another once any room is bought, and a corner may then have changed hands. */
+/** What slanted walls make of a room, kept apart for each `sold`: a purchase, which may hand a corner over, makes a new one. */
 const aslantAmong = onceKnown((sold: Sold) => {
   const { slants } = floorPlanAmong({ sold });
   return onceKnown((room: Cell, isLaid: IsLaid, n: number) => {
@@ -67,7 +67,6 @@ const aslantAmong = onceKnown((sold: Sold) => {
   });
 });
 
-/** A maze to draw. */
 type MazeToDraw = Maze & {
   /** Whether all asked of it so far was laid. */
   isTold: () => boolean;
