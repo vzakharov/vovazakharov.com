@@ -198,6 +198,8 @@ record" holds the three rules this file keeps.
   comments" for the footer, whose rule here is that it signs alone.
 - **`scripts/staged.sh` and `scripts/check-skill-catalog.sh`** — `resolve` takes
   many paths at once, so the check scans every staged file through its copy.
+- **`scripts/run-parallel.sh`** — repeats a passing check's `::warning` lines,
+  so a check that needed its second try is heard; a candidate to carry upstream.
 - **`scripts/session-qa.py`** — a dump's part also stays under this repo's
   400-line limit, with `--spare-lines` for what the caller adds to it.
 - **`.claude/voice/operators/vzakharov.md`** — the same operator's entry, kept
