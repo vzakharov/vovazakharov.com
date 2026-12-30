@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 39,
-    "cacheWrite5mTokens": 159673,
-    "cacheWrite1hTokens": 159648,
-    "cacheReadTokens": 2628041,
-    "outputTokens": 17464,
-    "thinkingTokens": 2576,
-    "responses": 19,
-    "costUsd": 2.9505931999999992
+    "inputTokens": 52,
+    "cacheWrite5mTokens": 164213,
+    "cacheWrite1hTokens": 181065,
+    "cacheReadTokens": 3877841,
+    "outputTokens": 22471,
+    "thinkingTokens": 2878,
+    "responses": 25,
+    "costUsd": 3.4947811999999994
   },
   "estimate": {
     "at": "2026-12-30T05:06:15.240Z",
@@ -48,43 +48,45 @@
   "branch": "merge-then-handle",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "Run the `update-muthur` skill in this repository with the argument `claimed`: load `.claude/skills/update-muthur/SKILL.md` and follow it. \"Claimed\" because the …",
-  "prs": [],
+  "prs": [
+    360
+  ],
   "url": "https://claude.ai/code/session_01WLCYzzMUFhBtGViRV1Hvv9",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T05:03:55.678Z",
-  "lastResponseAt": "2026-12-30T05:08:56.578Z",
+  "lastResponseAt": "2026-12-30T05:09:50.778Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 28,
+    "inputTokens": 35,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 159648,
-    "cacheReadTokens": 2174929,
-    "outputTokens": 13380,
-    "thinkingTokens": 1224,
-    "responses": 14,
-    "costUsd": 1.9798818
+    "cacheWrite1hTokens": 181065,
+    "cacheReadTokens": 3102166,
+    "outputTokens": 16784,
+    "thinkingTokens": 1453,
+    "responses": 18,
+    "costUsd": 2.4047732
   },
   "subagents": {
-    "inputTokens": 11,
-    "cacheWrite5mTokens": 159673,
+    "inputTokens": 17,
+    "cacheWrite5mTokens": 164213,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 453112,
-    "outputTokens": 4084,
-    "thinkingTokens": 1352,
-    "responses": 5,
-    "costUsd": 0.9707114
+    "cacheReadTokens": 775675,
+    "outputTokens": 5687,
+    "thinkingTokens": 1425,
+    "responses": 7,
+    "costUsd": 1.090008
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 39,
-      "cacheWrite5mTokens": 159673,
-      "cacheWrite1hTokens": 159648,
-      "cacheReadTokens": 2628041,
-      "outputTokens": 17464,
-      "thinkingTokens": 2576,
-      "responses": 19,
-      "costUsd": 2.9505931999999992
+      "inputTokens": 52,
+      "cacheWrite5mTokens": 164213,
+      "cacheWrite1hTokens": 181065,
+      "cacheReadTokens": 3877841,
+      "outputTokens": 22471,
+      "thinkingTokens": 2878,
+      "responses": 25,
+      "costUsd": 3.4947811999999994
     }
   },
   "warnings": [],
@@ -103,6 +105,6 @@
     ".md": 109,
     ".py": 103,
     ".json": 0,
-    ".staged": 525
+    ".staged": 524
   }
 }
