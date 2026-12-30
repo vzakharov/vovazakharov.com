@@ -21,8 +21,9 @@ import {
   RESET_PATH,
 } from '@/cube/shared/backend-protocol';
 import { planted, type Setting } from '@/cube/entities/world';
+import { CREATURES } from '@/cube/features/creatures';
 import { lyingIn, penLyingIn, welcomeIn } from '@/cube/features/decor';
-import { CREATURES, SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
+import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
 import { GRANTING } from '@/cube-backend/shared/cubons';
 import { TENDING } from '@/cube-backend/shared/tending';

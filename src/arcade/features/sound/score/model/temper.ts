@@ -1,6 +1,5 @@
 import type { Aim, Control, Design, Kind } from '@/arcade/entities/game';
-
-import type { Suited, Temper } from '../config/modes';
+import type { Suited, Temper } from '@/arcade/entities/theme';
 
 const HUNTS: ReadonlySet<string> = new Set([
   'chase',

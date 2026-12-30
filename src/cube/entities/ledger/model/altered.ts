@@ -9,6 +9,7 @@ import type {
   Tended,
   WithSold,
 } from '@/cube/shared/backend-protocol';
+import type { AtEpoch } from '@/cube/shared/lib/clock';
 
 import { type Deeds, deedsIn } from './deeds';
 
@@ -72,6 +73,9 @@ export type WithAltered = { altered: () => Altered };
 
 /** Told of the world as it stands at one instant. */
 export type InWorld = { world: Altered };
+
+/** The same, and of that instant. */
+export type WorldAt = InWorld & AtEpoch;
 
 export const UNALTERED: Altered = {
   taken: new Set(),

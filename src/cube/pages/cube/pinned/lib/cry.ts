@@ -1,31 +1,24 @@
-import type { Timed } from '@/kernel/shared/typings';
-
 import { lerp } from '@/scene/shared/lib/ease';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
-  type InRoomOf,
   type RestroomPace,
   restroomTime,
+  STIRS_BEFORE,
 } from '@/cube/entities/world';
-import type { FromRoom, Sounded } from '@/cube/features/happenings';
+import type { SoundedFor } from '@/cube/features/happenings';
 import { type Heaving, heavingAt } from '@/cube/features/voice';
 
-/** How many hours before its night, by its restroom's clock, a drawing first stirs. */
-export const STIRS_BEFORE = 2;
 /** How often a cry may come, in ms, and between which lengths, in ms, one lasts. */
 const CRY_EVERY = 11_000;
 const CRY_LASTS = [2500, 7500] as const;
 /** How loud the loudest cry is, given in the night. */
 const LOUDEST_CRY = 0.8;
 
-/** A drawing's cry, told of before it begins, as making its sound takes a while: `voice` is what that is rolled from. */
-type Given = Sounded & Timed & { voice: number };
-
-/** A cry, and where it comes from. */
-export type Cry = Given & FromRoom<'cry'> & InRoomOf;
+/** A drawing's cry, told of before it begins: `voice` is what its sound is rolled from. */
+type Given = SoundedFor & { voice: number };
 
 /** The heave of its cry a drawing is at, the seconds into that cry, and how loud the cry is, as a share of the loudest there are. */
 export type Straining = Heaving & {

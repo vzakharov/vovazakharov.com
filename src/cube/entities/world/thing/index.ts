@@ -26,7 +26,11 @@ export { FIRST_PEN, inkOf } from './model/pen-ink';
 export { PILL_RADIUS, pillQuads } from './model/pill';
 export {
   BOX_IN_MATCHES,
+<<<<<<< HEAD
   isCheapest,
+=======
+  isTaxWaived,
+>>>>>>> origin/claude/creatures-roam-xqpryp
   type Levy,
   priceOf,
   type Purchase,

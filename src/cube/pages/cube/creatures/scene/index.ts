@@ -3,4 +3,16 @@
  * answers with.
  */
 
-export type { CreatureAct, NightScene, SheetThere } from './model/scene';
+export { type During, eachNight, type WithRounds } from './model/nights';
+export {
+  atHome,
+  type CreatureAct,
+  type CryOfNight,
+  type LastingAct,
+  type NightScene,
+  type OnSheet,
+  type OutAllNight,
+  type OverPan,
+} from './model/scene';
+export { fromSheet, offSheet, PAPER_PIXEL } from './model/sheet';
+export { type Cried, secondOf, soundingAt } from './model/sounding';

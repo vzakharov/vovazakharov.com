@@ -29,6 +29,9 @@ export type Placing = (point: Vec3) => Vec3;
 
 const ORIGIN: Vec3 = [0, 0, 0];
 
+/** A pixel of the drawing, in room sides, once it is off the paper. */
+export const PER_PIXEL = 1 / 6000;
+
 /** How wide a line of the drawing is, in its own pixels. */
 const PEN_WIDE = 13;
 

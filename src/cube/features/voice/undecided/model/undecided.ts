@@ -1,18 +1,19 @@
 import { clamp01, lerp, smoothstep } from '@/scene/shared/lib/ease';
 
-import { noise, type Rendering, share } from '@/sound/shared/signal';
+import { type Rendering, share } from '@/sound/shared/signal';
 
 import { type Dice, rollsUnder, span, wholeBetween } from '../../speaking';
 import {
   cavity,
   evened,
   folds,
+  noiseOf,
   steered,
   wander,
   type Wild,
 } from '../../straining';
 import { flawAt, FLAWS, type Told } from './flaws';
-import { heavesOf, rollsOf, strainOf } from './heaves';
+import { heaveOn, heavesOf, rollsOf, strainOf } from './heaves';
 import { othersIn, spellsOf } from './others';
 
 /** How loud it is at its loudest. */
@@ -67,7 +68,7 @@ export function undecided(
   rate: number,
 ): Rendering {
   const dice = rollsOf(seed);
-  const random = noise(Math.floor(dice('noise') * 2 ** 32));
+  const random = noiseOf(dice);
   const heaves = heavesOf(dice, seconds);
   const guesses = guessesOf(dice, heaves.length);
   const flaws = guesses.map(({ flaw }) => flawAt(flaw, rate, random));
@@ -104,10 +105,7 @@ export function undecided(
   };
 
   const steer = (t: number, tick: number): void => {
-    const last = heaves[nth];
-    if (last !== undefined && t >= last.to) {
-      nth = Math.min(nth + 1, heaves.length - 1);
-    }
+    nth = heaveOn(heaves, t);
     const [heave, from, to] = [heaves[nth], guesses[nth], guesses[nth + 1]];
     if (heave === undefined || from === undefined || to === undefined) return;
     const { gasps, strainsAt } = heave;

@@ -35,6 +35,9 @@ export type Setting = InRoomOf &
     grain: number;
   };
 
+/** The setting of each room there is to be drawn, null for one too far off, or not resolved yet. */
+export type Settings = { settingOf: (room: Room) => Setting | null };
+
 /** A thing of one room, with all the room offers it. */
 export type InSetting = { setting: Setting };
 

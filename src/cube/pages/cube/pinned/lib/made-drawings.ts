@@ -1,6 +1,5 @@
-import { asDrawing, madeOf } from '@/cube/features/happenings';
-
-import type { DrawingOf } from '../../paper';
+import { asDrawing, madeOf } from '@/cube/features/creatures';
+import type { DrawingOf } from '@/cube/features/paper';
 
 /** `drawingOf`, but for what a creature climbs out of, which the code has. */
 export const drawingsMade =

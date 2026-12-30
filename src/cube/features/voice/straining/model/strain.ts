@@ -1,6 +1,12 @@
 import { smoothstep } from '@/scene/shared/lib/ease';
 
-import { resonator } from '@/sound/shared/signal';
+import { noise, resonator } from '@/sound/shared/signal';
+
+import type { Dice } from '../../speaking';
+
+/** What is left to chance from one sample to the next in a throat rolled with `dice`. */
+export const noiseOf = (dice: Dice): (() => number) =>
+  noise(Math.floor(dice('noise') * 2 ** 32));
 
 /** A slow stray walk within ±1, `hertz` turns a second. */
 export function wander(hertz: number, random: () => number) {

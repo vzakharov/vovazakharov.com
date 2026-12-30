@@ -15,6 +15,7 @@ import {
 } from '@/cube/entities/world';
 import { pinnedFacets } from '@/cube/features/decor';
 import type { WorldLink } from '@/cube/features/link';
+import type { WithHung } from '@/cube/features/paper';
 import {
   type Holding,
   isSpread,
@@ -23,7 +24,10 @@ import {
   sheetOf,
 } from '@/cube/features/player';
 
+<<<<<<< HEAD
 import type { Print, WithHung, WithPrinted } from '../../../paper';
+=======
+>>>>>>> origin/claude/creatures-roam-xqpryp
 import type { Known } from '../../../room';
 import type { SheetInHands } from '../../../start';
 import { UNDRAWN } from '../lib/jottings';

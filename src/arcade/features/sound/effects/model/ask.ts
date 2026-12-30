@@ -1,8 +1,8 @@
 import type { Rolls } from '@/arcade/shared/rolls';
 import type { Design, KindId } from '@/arcade/entities/game';
+import { pitchAt, type Scale, type WithDegree } from '@/arcade/entities/theme';
 
 import { type Chip, DUTIES, type Row, type Timbred } from '../../board';
-import { pitchAt, type Scale, type WithDegree } from '../../score';
 import type { Meaning } from './meaning';
 
 /** What a kind sounds like whatever befalls it, which no other kind in its game does. */

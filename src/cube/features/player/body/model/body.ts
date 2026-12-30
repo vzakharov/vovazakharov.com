@@ -8,9 +8,10 @@ import {
   isSameWall,
   leafLine,
   type Pose,
+  roomBeyond,
 } from '@/cube/entities/world';
 
-import { onWall, type Ways } from './door';
+import { isInRoom, onWall, OPEN_ANGLE, type Ways } from './door';
 
 /** Push-out passes per sub-step; a corner needs two, a wall end three. */
 const PASSES = 4;
@@ -31,12 +32,16 @@ const JAMBS: readonly Span[] = [
   [DOORWAY_CUT.to, 1],
 ];
 
+const swingsAt = (pose: Pose, ajar: Ajar): boolean =>
+  ajar.angle < OPEN_ANGLE && isInRoom(pose, roomBeyond(ajar));
+
 /**
  * The closed walls a body in `pose`'s room can touch, as segments on the
  * lines `u = 0`, `u = 1`, `v = 0` and `v = 1` of that room's frame. The closed
  * walls' ends are the door jambs; floor 1's wall stands either side of the
  * doorway out of the cube, and so does the wall of the door `walls` holds
- * ajar, whose leaf stands where it has turned to.
+ * ajar, whose leaf stands where it has turned to. One still turning into the
+ * body's own room goes past the body instead, which it would pin to the wall.
  */
 export function closedWalls(pose: Pose, walls: Ways): Segment[] {
   const { n, x, y } = pose;
@@ -45,7 +50,8 @@ export function closedWalls(pose: Pose, walls: Ways): Segment[] {
     isSameWall(wall, EXIT.wall) || (ajar !== null && isSameWall(wall, ajar))
       ? JAMBS
       : WHOLE;
-  const segments: Segment[] = ajar === null ? [] : [leafOf(pose, ajar)];
+  const segments: Segment[] =
+    ajar === null || swingsAt(pose, ajar) ? [] : [leafOf(pose, ajar)];
   for (const d of [-1, 0, 1]) {
     const big = BigInt(d);
     for (const line of [0, 1]) {

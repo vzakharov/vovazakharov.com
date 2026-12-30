@@ -1,34 +1,10 @@
 import { clamp01 } from '@/scene/shared/lib/ease';
 
-import { amid, type Gesture, gestured, HOLDING_ON, TUCKED } from '../../figure';
-import {
-  type Act,
-  blip,
-  CROSS,
-  FILLING,
-  LAPPED_UP,
-  POURS,
-  shaken,
-  SHAKES,
-} from './idle';
+import { amid, type Gesture, gestured, HOLDING_ON } from '../../figure';
+import { LAPPED_UP, POURS } from '../../night';
+import { type Act, blip, CROSS, shaken, SHAKES } from './idle';
 
-const { PI, sin, abs, floor } = Math;
-
-/** Its hand up over the basin's lip, before it goes for the tap. */
-const RAISED: Gesture = {
-  lower: [0, 720, -350],
-  upper: [0, 1290, -355],
-  hand: [0, 1290, -285],
-  puff: [1, 1, 0],
-};
-
-/** Its hand on the knob of the tap, over the basin's lip, as it stands before one. */
-const AT_TAP: Gesture = {
-  lower: [0, 720, -352],
-  upper: [0, 1268, -362],
-  hand: [0, 1270, -776],
-  puff: [1, 1, 0],
-};
+const { PI, sin, floor } = Math;
 
 const knocking = (t: number): number =>
   [4.6, 5, 5.4, 31.6, 32, 32.4].reduce((sum, at) => sum + blip(t, at, 0.36), 0);
@@ -50,51 +26,8 @@ const LISTENING: Gesture = {
   eyes: [0.75, -1, 0.7],
 };
 
-/** What the mug is out for: to be full, and to be drunk from. */
+/** What the mug is out for once it is full: to be drunk from. */
 export const THIRST = {
-  // The mug's own idea. It holds the tap down until the basin runs over into it.
-  fill: {
-    pose(idle, t) {
-      const pats = amid(t, 74, 84);
-      return gestured(
-        idle,
-        [1, TUCKED],
-        [amid(t, 1, 6), { nod: [0, -0.7, 0], eyes: [1, -1, 0.5] }],
-        [amid(t, 3.2, FILLING.shuts + 4.6, 1.8), RAISED],
-        [amid(t, 5, FILLING.shuts + 2.6, 1.8), AT_TAP],
-        [amid(t, 12, 34), { head: [40, 40, 60], eyes: [1.2, -0.9, -0.6] }],
-        [amid(t, 30, 82, 0.6), CROSS],
-        [
-          amid(t, 31, 66, 0.8),
-          {
-            head: [30, idle.head[1] + 60, 118],
-            nod: [0, 0.4, 0.34],
-            eyes: [1.3, 0.8, 0.8],
-            ...HOLDING_ON,
-          },
-        ],
-        [
-          amid(t, SHAKES.fill, SHAKES.fill + SHAKES.lasts, 0.4),
-          shaken(t - SHAKES.fill),
-        ],
-        [
-          pats,
-          {
-            paw: [300 + 26 * abs(sin(PI * 1.4 * t)), 470, 35],
-            lean: [-0.06, 0, 0],
-            eyes: [0.45, 0, -0.5],
-          },
-        ],
-      );
-    },
-    sounds: [
-      ['creak', 6.4, 0.25],
-      ['mew', 32, 0.8],
-      ['mew', 41, 0.5],
-      ['creak', FILLING.shuts, 0.25],
-      ['rustle', SHAKES.fill, 0.5],
-    ],
-  },
   // Somebody has been in there a long time, and may be thirsty.
   knock: {
     pose(idle, t) {

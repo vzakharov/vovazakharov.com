@@ -72,19 +72,24 @@ export {
 export { doorwayMiddle, portalNear, portalsNear } from './model/portal-near';
 export {
   type Restroom,
+<<<<<<< HEAD
   restroomRolled,
+=======
+  restroomIn,
+>>>>>>> origin/claude/creatures-roam-xqpryp
   restroomsFrom,
   restroomSomewhere,
-  type Somewhere,
 } from './model/restroom';
 export { RESTROOM_SIGN } from './model/restroom-sign';
 export {
   DAY_HOURS,
   NIGHT,
+  nightLasting,
   type OfNight,
   type RestroomPace,
   restroomPace,
   restroomTime,
+  STIRS_BEFORE,
   whenItSays,
 } from './model/restroom-time';
 export {

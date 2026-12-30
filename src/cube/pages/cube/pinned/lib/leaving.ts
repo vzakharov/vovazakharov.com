@@ -1,5 +1,5 @@
 import type { Drawing } from '@/cube/shared/backend-protocol';
-import type { Climbing, Creature } from '@/cube/features/happenings';
+import type { Climbing, Creature } from '@/cube/features/creatures';
 
 import { type Twitch, UNSTIRRED } from './twitch';
 

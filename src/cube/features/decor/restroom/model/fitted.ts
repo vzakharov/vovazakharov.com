@@ -16,7 +16,7 @@ import {
   type Before,
   outAndUp,
 } from '../config/sinks';
-import { panAlong } from '../config/stalls';
+import { PAN_SEAT, panAlong } from '../config/stalls';
 import { restroomPlan } from './plan';
 import { DRAINED } from './restroom';
 import { midwayOf, type OnWall } from './runs';
@@ -39,8 +39,10 @@ export type Fitted = {
   stalls: ReadonlyArray<WallMounted & Angled>;
   /** How far the front of the stalls is from the wall a drawing hangs on. */
   stallsDeep: number;
-  /** The middle of the back of the pan in a drawing's stall, which is not always right under it. */
-  pan: WallMounted;
+  /** What stands by a wall in its bucket; null where nothing does. */
+  mop: WallMounted | null;
+  /** Where one stands on the pan in a drawing's stall, which is not always right under it. */
+  pan: WallMounted & Before;
 };
 
 /** The spot `along` the wall `on` and `out` of it, both in metres. */
@@ -58,7 +60,7 @@ function spotOn({ wall }: OnWall, along: number, out = 0): WallMounted {
 /** What there is to use in `setting`'s restroom; null in any other room. */
 export function fittedIn(setting: Setting): Fitted | null {
   if (!setting.isRestroom) return null;
-  const { bank, sinks, hung } = restroomPlan(setting);
+  const { bank, sinks, hung, mop } = restroomPlan(setting);
   const parts = basinParts(sinks);
   const dryer = hung.find(({ as }) => as === 'dryer');
   const forDrawing = bank.stalls.find(({ isForDrawing }) => isForDrawing);
@@ -83,6 +85,10 @@ export function fittedIn(setting: Setting): Fitted | null {
         ...spotOn(bank, door.midway, bank.deep),
       })),
     stallsDeep: bank.deep * METRE,
-    pan: spotOn(bank, panAlong(forDrawing)),
+    mop: mop === null ? null : spotOn(mop, mop.midway),
+    pan: {
+      ...spotOn(bank, panAlong(forDrawing)),
+      ...outAndUp(PAN_SEAT.out, PAN_SEAT.up),
+    },
   };
 }

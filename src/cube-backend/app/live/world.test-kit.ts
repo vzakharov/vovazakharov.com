@@ -25,8 +25,8 @@ import {
   roomKey,
   type SignMount,
 } from '@/cube/entities/world';
+import type { Creature } from '@/cube/features/creatures';
 import {
-  type Creature,
   mannequinIn,
   SHOWER_FLOOR,
   showerIn,
@@ -351,7 +351,7 @@ export async function burning(id: string, parts?: Standing) {
 
 /** The planted world's one room for sale on floor 2, and the board it is sold by. */
 export const LOT: Room = { n: 2, x: 1n, y: 1n };
-const MOUNT: SignMount = {
+export const MOUNT: SignMount = {
   at: { u: 1, v: 0.5 },
   facing: { u: -1, v: 0 },
   onPost: false,

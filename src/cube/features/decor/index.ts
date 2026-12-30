@@ -5,7 +5,24 @@
  */
 
 export {
+<<<<<<< HEAD
   arrivedInStall,
+=======
+  cellMiddle,
+  cellOf,
+  CELLS,
+  cellUnder,
+  cleared,
+  type Elbowed,
+  type Floor,
+  freePlace,
+  groundIn,
+  type Measured,
+  offPillars,
+  reaching,
+} from './ground';
+export {
+>>>>>>> origin/claude/creatures-roam-xqpryp
   type Basin,
   clockHandQuads,
   type Fitted,

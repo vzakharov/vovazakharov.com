@@ -26,7 +26,7 @@ import {
   taxOf,
   traits,
 } from '@/cube/entities/world';
-import type { Creature } from '@/cube/features/happenings';
+import type { Creature } from '@/cube/features/creatures';
 
 import type { Seals } from '@/cube-backend/shared/cubons';
 import type { Place, WithPlace } from '@/cube-backend/entities/ledger';
@@ -57,7 +57,6 @@ export type Rules = {
   penIn: (setting: Setting) => LyingPen | null;
   /** Whether this is a world to try things in: cubles are given for the asking. */
   isPreview: boolean;
-  /** Every creature made. */
   creatures: readonly Creature[];
 };
 

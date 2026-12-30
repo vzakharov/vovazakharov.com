@@ -11,20 +11,23 @@ the creature's name and its restroom's clock, so everybody finds it in
 the same room and nothing is stored. It is laid ahead, in a worker, by
 the mannequins' router, which `cube` and `cube-backend` now share. How a
 room is crossed is each creature's own: the cat walks, the dancing one
-dances, and sidelong runs over walls and ceilings. A line leaves the
-sheet with the part of the body it draws, and words on a drawing are a
-clue to its creature, which no longer writes them out.
+dances to a jukebox that plays from no place at all, no two songs alike,
+and sidelong runs over walls and ceilings. Words on a drawing are a clue
+to its creature, which no longer writes them out. `/cube/creatures`
+leads to the very room each one is in, and a door that anybody has open
+now lets a player through.
 
-A creature's strokes are in the code beside it, and the ledger says only
-which restroom they hang in. The server hangs what is missing as it
-wakes, in every world: where it was pinned, if that was in this one, or
-else in a restroom rolled for it. Copying drawings between worlds is
-gone. A drawing is pinned under CC0, which a screen asks for first, as
-one that becomes a creature stays in the public repository.
+A creature's strokes are in the code beside it, each line leaving the
+sheet with the part of the body it draws, and the ledger says only which
+restroom they hang in. The server hangs what is missing as it wakes, in
+every world: where it was pinned, if that was in this one, or else in a
+restroom rolled for it.
 
-What is trying to get out in the evening has its creature's own voice,
-the mug is heard filling, and the dancing one has a jukebox that plays
-from no place at all, no two of its songs alike.
+A drawing is pinned under CC0, as one that becomes a creature stays in
+the public repository. A screen asks for that first, and the server
+hangs nothing without it. So that the screen stays short, the tax on
+getting somewhere is waived for whoever then spends over 100 cubles
+there, whatever they buy.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```

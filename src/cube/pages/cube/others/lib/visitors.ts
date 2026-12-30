@@ -1,6 +1,7 @@
 import type { Seeded, WithId } from '@/kernel/shared/typings';
 
 import { clamp, clamp01, lerp, ramp } from '@/scene/shared/lib/ease';
+import { mixing } from '@/scene/shared/lib/mixing';
 
 import {
   type Badged,
@@ -11,7 +12,6 @@ import {
   type Presence,
 } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
-import { mixing } from '@/cube/shared/lib/mixing';
 import { yawBetween } from '@/cube/shared/lib/turn';
 import { themeOf } from '@/cube/entities/theme';
 import {

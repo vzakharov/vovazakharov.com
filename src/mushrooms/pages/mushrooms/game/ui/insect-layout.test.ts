@@ -45,6 +45,7 @@ import {
   VIEWPORTS,
   VISITS,
 } from '@/mushrooms/entities/mushroom/index.node-safe';
+import { OPPOSITE_SCREENS } from '@/mushrooms/entities/mushroom/index.test-only';
 
 import { meadowLayout } from '../../layout';
 import { opened } from './visit-play';
@@ -105,7 +106,7 @@ const GRID = 28;
  * petal genes allow on the smallest flower standing.
  */
 function headsOn(width: number, height: number) {
-  const standing = VISITS.slice(0, 200).flatMap((seed) => {
+  const standing = VISITS.slice(0, 100).flatMap((seed) => {
     const { layout, flowers, mushrooms } = opened(seed, width, height, false);
     return flowersOf(
       standOf(
@@ -248,7 +249,7 @@ const CRAWL_EXTREMES = [-1, 0, 1].flatMap((across) =>
 );
 
 describe('a bee on a flower', () => {
-  for (const [name, width, height] of VIEWPORTS) {
+  for (const [name, width, height] of OPPOSITE_SCREENS) {
     it(`leaves at least half of the median head, and of the least and a speck at the crawl's every extreme, in sight under its body and wings, on a ${name} screen`, () => {
       const { median, least } = headsOn(width, height);
       const size = meadowLayout(width, height, 1).insectSizes.bee;

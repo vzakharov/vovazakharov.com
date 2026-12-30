@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { CREATURES } from '@/cube/features/happenings';
+import { CREATURES } from '@/cube/features/creatures';
 
 import { databaseOver, entriesIn } from './migration.test-kit';
 

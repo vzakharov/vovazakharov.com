@@ -17,23 +17,6 @@ export {
   type WithBeing,
 } from './being';
 export {
-  asDrawing,
-  type Climbing,
-  type Creature,
-  CREATURES,
-  homeOf,
-  madeOf,
-  type NightOut,
-  type Outing,
-  outingOf,
-  type Stay,
-  staysOf,
-  type StrollAsked,
-  strollIn,
-  strollOf,
-  type Visit,
-} from './creatures';
-export {
   type Afoot,
   type Gait,
   IDLING,
@@ -53,6 +36,7 @@ export {
 export {
   type FromRoom,
   type Happening,
+  type Lasting,
   lightableIn,
   mannequinFeet,
   mannequinIn,
@@ -64,11 +48,12 @@ export {
   POINTS_WITHIN,
   type PortalsNear,
   POSE_HELD,
+  type Resounding,
   type Ringing,
   type RoomSound,
   SHOWER_FLOOR,
   showerIn,
   shown,
-  type Sounded,
+  type SoundedFor,
   standingOf,
 } from './staging';

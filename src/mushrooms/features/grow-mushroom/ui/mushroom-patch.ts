@@ -66,7 +66,7 @@ const CLUMP_PATCH = 12;
  * forest grows holds on a tablet held sideways, standing as far off as the
  * clump's front foot or nearer, which growth keeps (`roomFor`): the most
  * that still leaves room for six mushrooms in almost every visit
- * (`LEAST_FULL`).
+ * (`MOST_SHORT`).
  */
 const GROWN_PATCH = 16;
 /** The least patch on any screen, at any depth. */

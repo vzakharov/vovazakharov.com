@@ -14,6 +14,7 @@ export {
   heldNow,
   logOut,
   NOBODY,
+  onErased,
   playerNow,
   renew,
   signIn,

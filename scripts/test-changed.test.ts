@@ -1,6 +1,6 @@
 /**
  * What `pnpm test` and vet's `tests` do with the tests the selection picks:
- * which they run, which they leave out, and what they do without a merge base.
+ * which they run, and what they do without a merge base.
  * `test-selection.test.ts` covers the picking.
  */
 
@@ -12,7 +12,6 @@ import {
   FAILING,
   git,
   named,
-  PASSING,
   picked,
   repo,
   run,
@@ -31,13 +30,6 @@ const BASE: Tree = {
   'lib/broken.test.ts': `import './broken';\n${FAILING}`,
 };
 const CHANGED: Tree = { 'lib/a.ts': 'export const a = 2;\n' };
-
-const MEADOW = 'src/mushrooms/entities/cap.test.ts';
-const WITH_MEADOW: Tree = {
-  'lib/a.ts': 'export const a = 1;\n',
-  'lib/a.test.ts': `import './a';\n${named('a')}`,
-  [MEADOW]: `import '../../../lib/a';\n${named('meadow')}`,
-};
 
 describe('what a run executes', { concurrency: true }, () => {
   for (const [script, args] of [
@@ -131,25 +123,5 @@ describe('a run with no merge base', { concurrency: true }, () => {
     const ran = await run(dir, VET, ['affected'], { MERGE_BASE: head });
     assert.equal(ran.status, 0, ran.stderr);
     assert.deepEqual(executed(ran), ['a']);
-  });
-});
-
-describe('the mushroom meadow’s tests', { concurrency: true }, () => {
-  it('are left out, and counted, until VET_MEADOW=1 asks for them', async () => {
-    const dir = repo(WITH_MEADOW, CHANGED);
-    const without = await run(dir, VET, ['affected']);
-    assert.deepEqual(executed(without), ['a']);
-    assert.match(without.stderr, /1 of the meadow's tests are skipped/);
-
-    const asked = await run(dir, VET, ['affected'], { VET_MEADOW: '1' });
-    assert.deepEqual(executed(asked).toSorted(), ['a', 'meadow']);
-  });
-
-  it('run by hand once the branch changes the game', async () => {
-    const outside = await run(repo(WITH_MEADOW, CHANGED), BY_HAND);
-    assert.deepEqual(executed(outside), ['a']);
-
-    const game = repo(WITH_MEADOW, { [MEADOW]: PASSING });
-    assert.deepEqual(executed(await run(game, BY_HAND)), ['passes']);
   });
 });

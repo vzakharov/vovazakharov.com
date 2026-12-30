@@ -1,6 +1,18 @@
 /**
- * What climbs out of the drawings at night, as it is seen and heard. When one
- * is out, and of which, is `happenings`'; the sheet it leaves is `boards`'.
+ * What each creature does with an instant of its night, and what of it is seen
+ * and heard. Which are out, and where, is `cast`'s; the sheet, `pinned`'s.
  */
 
-export { creaturesOut } from './cast';
+export { catInAMug, tapHeard } from './cat-in-a-mug';
+export { dancedTo, dancersCry, dancingOne } from './dancing-one';
+export { swingsOf, swung, thresholdOf } from './roam';
+export {
+  type CreatureAct,
+  type Cried,
+  type CryOfNight,
+  type LastingAct,
+  type NightScene,
+  type OutAllNight,
+  soundingAt,
+} from './scene';
+export { sidelong } from './sidelong';
