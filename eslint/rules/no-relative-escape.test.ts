@@ -1,35 +1,17 @@
-import * as parser from '@typescript-eslint/parser';
-import { Linter } from 'eslint';
 import assert from 'node:assert/strict';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
 import rule from './no-relative-escape';
+import { reporter } from './rule-reports.test-kit';
 
 const root = path.join(tmpdir(), 'no-relative-escape');
 
-const linter = new Linter({ configType: 'flat', cwd: root });
+const lint = reporter('no-relative-escape', rule, { cwd: root });
 
-function reports(file: string, code: string): string[] {
-  return linter
-    .verify(
-      code,
-      [
-        {
-          files: ['**/*.{ts,tsx}'],
-          languageOptions: { parser },
-          plugins: { vova: { rules: { 'no-relative-escape': rule } } },
-          rules: { 'vova/no-relative-escape': 'error' },
-        },
-      ],
-      path.join(root, file),
-    )
-    .map(({ message, ruleId }) => {
-      assert.equal(ruleId, 'vova/no-relative-escape', message);
-      return message;
-    });
-}
+const reports = (file: string, code: string) =>
+  lint(code, path.join(root, file));
 
 describe('no-relative-escape', () => {
   for (const [name, file, code] of [

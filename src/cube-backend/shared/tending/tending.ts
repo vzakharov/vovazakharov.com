@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
-import { FATES, ROOM_KEY, STROKES } from '@/cube/shared/backend-protocol';
+import {
+  FATES,
+  roomKeySchema,
+  strokesSchema,
+} from '@/cube/shared/backend-protocol';
 
 import { claimsIn, signed } from '@/cube-backend/shared/crypto';
 
@@ -12,8 +16,8 @@ const SAID_WITHIN = 5 * 60 * 1000;
  * read it. The ledger numbers every change anew, so one signed tending is good
  * for one drawing, as it then was, once.
  */
-const AS_IT_WAS = z.strictObject({
-  room: ROOM_KEY,
+const asItWasSchema = z.strictObject({
+  room: roomKeySchema,
   seq: z.number().int().positive(),
 });
 
@@ -21,12 +25,12 @@ const AS_IT_WAS = z.strictObject({
  * One thing to do to a drawing: give it a fate, or show other strokes in place
  * of its player's. Null takes either back.
  */
-export const TENDING = z.union([
-  AS_IT_WAS.extend({ fate: z.enum(FATES).nullable() }),
-  AS_IT_WAS.extend({ strokes: STROKES.nullable() }),
+export const tendingSchema = z.union([
+  asItWasSchema.extend({ fate: z.enum(FATES).nullable() }),
+  asItWasSchema.extend({ strokes: strokesSchema.nullable() }),
 ]);
 
-export type Tending = z.infer<typeof TENDING>;
+export type Tending = z.infer<typeof tendingSchema>;
 
 /** `tending`, signed at `now` under the secret of the server that is to do it. */
 export const signedTending = async (
@@ -47,5 +51,5 @@ export async function tendingIn(
   now: Date,
 ): Promise<Tending | null> {
   const claims = await claimsIn(secret, 'tending', token, now);
-  return claims === null ? null : TENDING.parse(claims);
+  return claims === null ? null : tendingSchema.parse(claims);
 }

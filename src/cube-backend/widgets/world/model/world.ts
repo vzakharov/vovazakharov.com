@@ -36,7 +36,7 @@ import { comesAlive, drawnThere } from './alive';
 import { chronicleIn, type Tell } from './chronicle';
 import { type Figures, figuresIn } from './figures';
 import { forgets } from './forgetting';
-import { SAID, type WorldParts } from './parts';
+import { saidSchema, type WorldParts } from './parts';
 import { carrying, type Guest, leftBy, type Player } from './players';
 import { reachIn } from './reaching';
 import { stirringOver } from './stirring';
@@ -130,7 +130,7 @@ export class World {
     return {
       hear: async (text: string): Promise<void> => {
         if (guest.closed) return;
-        const said = SAID.parse(JSON.parse(text));
+        const said = saidSchema.parse(JSON.parse(text));
         if ('film' in said) {
           guest.body.film(said);
           this.tick();

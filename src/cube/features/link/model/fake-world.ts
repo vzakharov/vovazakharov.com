@@ -1,11 +1,16 @@
 import { z } from 'zod';
 
-import { type Entry, NEWS, overlaid } from '@/cube/shared/backend-protocol';
+import {
+  type Entry,
+  newsSchema,
+  overlaid,
+  PRESENCE_SOCKET,
+} from '@/cube/shared/backend-protocol';
 import type { Identity } from '@/cube/entities/player';
 
 import { openWorld } from './world';
 
-const SAID = z.looseObject({ ask: z.number().optional() });
+const saidSchema = z.looseObject({ ask: z.number().optional() });
 
 /** The server's end of the socket the page last opened. */
 class FakeSocket extends EventTarget {
@@ -13,7 +18,9 @@ class FakeSocket extends EventTarget {
   static last: FakeSocket;
   static opened = 0;
   readyState = 0;
-  readonly said: Array<z.infer<typeof SAID>> = [];
+  readonly said: Array<z.infer<typeof saidSchema>> = [];
+  /** Every message in full, pings among them. */
+  readonly sent: string[] = [];
 
   constructor() {
     super();
@@ -22,9 +29,14 @@ class FakeSocket extends EventTarget {
   }
 
   send(text: string): void {
-    if (text !== 'ping') {
-      this.said.push(SAID.parse(JSON.parse(text)));
-    }
+    this.sent.push(text);
+    if (text === PRESENCE_SOCKET.ping) this.#hear(PRESENCE_SOCKET.pong);
+    else this.said.push(saidSchema.parse(JSON.parse(text)));
+  }
+
+  /** Has the page hear `data`. */
+  #hear(data: string): void {
+    this.dispatchEvent(new MessageEvent('message', { data }));
   }
 
   close(): void {
@@ -38,15 +50,13 @@ class FakeSocket extends EventTarget {
   }
 
   tell(news: object): void {
-    this.dispatchEvent(
-      new MessageEvent('message', { data: JSON.stringify(news) }),
-    );
+    this.#hear(JSON.stringify(news));
   }
 
   /** Answers what the page said last. */
   answer(denied?: string): void {
     const { ask } = this.said.at(-1) ?? {};
-    this.tell(NEWS.parse({ news: 'answer', ask, denied }));
+    this.tell(newsSchema.parse({ news: 'answer', ask, denied }));
   }
 }
 

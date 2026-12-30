@@ -1,30 +1,10 @@
-import * as parser from '@typescript-eslint/parser';
-import { Linter } from 'eslint';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import rule from './alias-namesake-imports';
+import { reporter } from './rule-reports.test-kit';
 
-/** What linting `code` reports. */
-function reports(code: string): string[] {
-  return new Linter({ configType: 'flat' })
-    .verify(
-      code,
-      [
-        {
-          files: ['**/*.ts'],
-          languageOptions: { parser },
-          plugins: { vova: { rules: { 'alias-namesake-imports': rule } } },
-          rules: { 'vova/alias-namesake-imports': 'error' },
-        },
-      ],
-      'file.ts',
-    )
-    .map(({ message, ruleId }) => {
-      assert.equal(ruleId, 'vova/alias-namesake-imports', message);
-      return message;
-    });
-}
+const reports = reporter('alias-namesake-imports', rule);
 
 describe('alias-namesake-imports', () => {
   it('flags the bare import of a name another module’s import renamed', () => {

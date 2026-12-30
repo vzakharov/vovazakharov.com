@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { COMMAND } from './world';
+import { commandSchema } from './world';
 
 describe('an order to pin a drawing', () => {
   const pin = {
@@ -14,9 +14,9 @@ describe('an order to pin a drawing', () => {
 
   it('is none without the licence it goes up under', () => {
     const agreed = { ...pin, licence: 'CC0-1.0' };
-    assert.equal(COMMAND.safeParse(agreed).success, true);
-    assert.equal(COMMAND.safeParse(pin).success, false);
+    assert.equal(commandSchema.safeParse(agreed).success, true);
+    assert.equal(commandSchema.safeParse(pin).success, false);
     const another = { ...pin, licence: 'CC-BY-4.0' };
-    assert.equal(COMMAND.safeParse(another).success, false);
+    assert.equal(commandSchema.safeParse(another).success, false);
   });
 });

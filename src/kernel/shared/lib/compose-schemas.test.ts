@@ -4,39 +4,46 @@ import { z } from 'zod';
 
 import { composeSchemas } from './compose-schemas.ts';
 
-const Point = z.object({ x: z.number(), y: z.number() });
-const RunEnds = z.object({ from: z.string(), to: z.string() });
+const pointSchema = z.object({ x: z.number(), y: z.number() });
+const runEndsSchema = z.object({ from: z.string(), to: z.string() });
 const RUN = { x: 1, y: 2, from: 'a', to: 'b' };
 
 describe('composeSchemas', () => {
   it('parses every member of every schema', () => {
-    const Run = composeSchemas(Point, RunEnds);
+    const runSchema = composeSchemas(pointSchema, runEndsSchema);
     const run: { x: number; y: number; from: string; to: string } =
-      Run.parse(RUN);
+      runSchema.parse(RUN);
     assert.deepEqual(run, RUN);
-    assert.equal(Run.safeParse({ x: 1, y: 2, from: 'a' }).success, false);
+    assert.equal(runSchema.safeParse({ x: 1, y: 2, from: 'a' }).success, false);
   });
 
   it('lets a later key override an earlier one', () => {
-    const Labelled = composeSchemas(Point, z.object({ x: z.string() }));
-    const labelled: { x: string; y: number } = Labelled.parse({
+    const labelledSchema = composeSchemas(
+      pointSchema,
+      z.object({ x: z.string() }),
+    );
+    const labelled: { x: string; y: number } = labelledSchema.parse({
       x: 'left',
       y: 2,
     });
     assert.deepEqual(labelled, { x: 'left', y: 2 });
-    assert.equal(Labelled.safeParse({ x: 1, y: 2 }).success, false);
+    assert.equal(labelledSchema.safeParse({ x: 1, y: 2 }).success, false);
   });
 
   it('keeps the first schema’s config', () => {
     assert.equal(
-      composeSchemas(Point.strict(), RunEnds).safeParse({ ...RUN, extra: true })
-        .success,
+      composeSchemas(pointSchema.strict(), runEndsSchema).safeParse({
+        ...RUN,
+        extra: true,
+      }).success,
       false,
     );
   });
 
   it('takes own members by .extend', () => {
-    const Run = composeSchemas(Point, RunEnds).extend({ shown: z.boolean() });
-    assert.equal(Run.safeParse({ ...RUN, shown: true }).success, true);
+    const runSchema = composeSchemas(pointSchema, runEndsSchema).extend({
+      shown: z.boolean(),
+    });
+    assert.equal(runSchema.safeParse({ ...RUN, shown: true }).success, true);
   });
 });

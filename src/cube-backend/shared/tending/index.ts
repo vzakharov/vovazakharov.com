@@ -4,4 +4,9 @@
  * `widgets/world`'s; how tokens are signed is `crypto`'s.
  */
 
-export { signedTending, TENDING, type Tending, tendingIn } from './tending';
+export {
+  signedTending,
+  type Tending,
+  tendingIn,
+  tendingSchema,
+} from './tending';
