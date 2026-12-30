@@ -13,9 +13,9 @@ const TOKEN_INFO_URL = 'https://oauth2.googleapis.com/tokeninfo';
 const DRIVE_ABOUT_URL =
   'https://www.googleapis.com/drive/v3/about?fields=user(permissionId)';
 
-const TOKEN_INFO = z.object({ aud: z.string() });
+const tokenInfoSchema = z.object({ aud: z.string() });
 
-const DRIVE_ABOUT = z.object({
+const driveAboutSchema = z.object({
   user: z.object({ permissionId: z.string().min(1) }),
 });
 
@@ -51,8 +51,9 @@ export async function verifiedGoogleId(token: string): Promise<string> {
     fetch(`${TOKEN_INFO_URL}?${new URLSearchParams({ access_token: token })}`),
     fetch(DRIVE_ABOUT_URL, { headers: { Authorization: `Bearer ${token}` } }),
   ]);
-  const { aud } = await answerOf(info, TOKEN_INFO, 'Google’s token check');
+  const { aud } = await answerOf(info, tokenInfoSchema, 'Google’s token check');
   if (aud !== GOOGLE_CLIENT_ID)
     throw new UnverifiedError('The token was issued to another app');
-  return (await answerOf(about, DRIVE_ABOUT, 'Google Drive')).user.permissionId;
+  return (await answerOf(about, driveAboutSchema, 'Google Drive')).user
+    .permissionId;
 }

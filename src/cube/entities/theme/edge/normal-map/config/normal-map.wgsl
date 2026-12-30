@@ -1,6 +1,7 @@
 import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, Surf, Material, matte, glowing, embossed, Lens};
 import package::gpu::shared::shader::hash::fbm;
-import package::cube::entities::theme::edge::pattern::lib::pattern::{luma, bonded};
+import package::cube::entities::theme::edge::pattern::lib::pattern::bonded;
+import package::cube::entities::theme::kit::lib::luma::luma;
 import package::cube::entities::theme::edge::screen::lib::screen::shown;
 import package::cube::entities::theme::kit::lib::stuff::stuff;
 import package::cube::entities::theme::kit::lib::light::{Lamps, cornerShade, lampGlow};

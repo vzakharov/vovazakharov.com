@@ -52,7 +52,7 @@ fn tiled(s: Surf) -> Material {
   let albedo =
     mix(vec3f(0.16, 0.155, 0.14), white, tile.x) * (1.0 - 0.5 * damp(s));
   // The panels are off: milky diffusers, a shade duller than the tiles.
-  let panel = lampMask(s.p.xz, 2, vec2f(1.2));
+  let panel = lampMask(s, 2, vec2f(1.2));
   let prisms = 0.92 + 0.08 * tiling(s.uv, 0.012, 0.004, 6u).x;
   let ceiling =
     polished(

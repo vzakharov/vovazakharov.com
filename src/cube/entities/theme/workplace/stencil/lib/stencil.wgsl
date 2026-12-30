@@ -1,17 +1,20 @@
 // What gets painted on a working building: stencilled digits, and where
 // along a wall a mark goes so it reads the right way round from inside.
 
-import package::cube::entities::theme::kit::lib::core::{ROOM, Surf, toSides, closedAt};
+import package::cube::entities::theme::kit::lib::core::{ROOM, SLANT_LONG, Surf, isSlanted, wallOf, alongSlant};
 
 /// Whether a wall, read from inside its room, runs from its east or south
-/// end rather than its west or north.
+/// end rather than its west or north. A slanted one has no such end.
 fn readsBackward(s: Surf) -> bool {
-  return s.normal.z - s.normal.x < 0.0;
+  return !isSlanted(s) && s.normal.z - s.normal.x < 0.0;
 }
 
 /// Metres along a wall from its left end, as someone in its room facing it
 /// reads it: unlike `s.uv.x` it is never mirrored and starts at the corner.
 fn wallAlong(s: Surf) -> f32 {
+  if (isSlanted(s)) {
+    return 0.5 * SLANT_LONG + sign(s.normal.z) * alongSlant(s.p.xz, wallOf(s));
+  }
   let right = vec2f(s.normal.z, -s.normal.x);
   return dot(s.p.xz, right) + select(0.0, ROOM.x, readsBackward(s));
 }
@@ -19,22 +22,9 @@ fn wallAlong(s: Surf) -> f32 {
 /// `wallAlong` from the left edge of a mark `wide` metres across, set
 /// `inset` metres in from its wall's west or north end, which no doorway is
 /// cut beside: it reads the right way round on every wall, at the left end
-/// of some and the right end of others.
+/// of some and the right end of others, a slanted one always at its left.
 fn markAlong(s: Surf, inset: f32, wide: f32) -> f32 {
   return wallAlong(s) - select(inset, ROOM.x - inset - wide, readsBackward(s));
-}
-
-/// Metres from a floor's point to the nearest closed wall of its room; 9
-/// in a room with none.
-fn wallInset(s: Surf) -> f32 {
-  let toSide = toSides(s);
-  var inset = 9.0;
-  for (var side = 0u; side < 4u; side++) {
-    if (closedAt(s, side)) {
-      inset = min(inset, toSide[side]);
-    }
-  }
-  return inset;
 }
 
 /// How far `p` is from the stroke between `a` and `b`.

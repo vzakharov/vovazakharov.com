@@ -16,13 +16,13 @@ import { WORM_GIRTH_LEAST } from '@/mushrooms/entities/worm/index.node-safe';
 import { WINDOW_SWING } from '@/mushrooms/features/worm-peeks/index.node-safe';
 
 import {
-  Box,
+  boxSchema,
   type Controls,
-  Pose,
-  State,
-  Top,
-  Windows,
-  Worm,
+  poseSchema,
+  stateSchema,
+  topSchema,
+  windowsSchema,
+  wormSchema,
 } from './mushroom-probe-answers.ts';
 import {
   backToFront,
@@ -37,11 +37,11 @@ const SWINGING = Math.ceil((WINDOW_SWING * 1000) / FRAME_MS) - 1;
 
 export async function playWorms(
   page: Page,
-  controls: z.infer<typeof Controls>,
+  controls: Controls,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
-  const state = async () => page.evaluate('__probe.state()', State);
+  const state = async () => page.evaluate('__probe.state()', stateSchema);
   const read = async <Parsed>(
     reader: string,
     id: string,
@@ -53,7 +53,7 @@ export async function playWorms(
 
   /** A frame of `id` and a third of its width round it, where a worm a few px thick can be seen. */
   const shootClose = async (name: string, id: string) => {
-    const { x, y, width, height } = await read('bounds', id, Box);
+    const { x, y, width, height } = await read('bounds', id, boxSchema);
     const pad = width / 3;
     await page.shoot(name, {
       x: x - pad,
@@ -65,12 +65,12 @@ export async function playWorms(
 
   /** A tap on window `index` of `id`, which must reach that window and leave the selection be. */
   const tapWindow = async (id: string, index: number) => {
-    const { reaches } = await read('windows', id, Windows);
+    const { reaches } = await read('windows', id, windowsSchema);
     const at = reaches[index];
     if (!at) throw new Error(`No window ${String(index)} on ${id}`);
     const top = await page.evaluate(
       `__probe.topAt(${JSON.stringify(at)})`,
-      Top,
+      topSchema,
     );
     expect(
       top === `window:${id}:${String(index)}`,
@@ -83,18 +83,18 @@ export async function playWorms(
     return reaches;
   };
 
-  const { reaches, capLeft } = await read('windows', front, Windows);
+  const { reaches, capLeft } = await read('windows', front, windowsSchema);
   const outermost = reaches.length - 1;
   /** The worm of `id` just tapped: still in, its window swinging open; then, once open, out. */
   const swingOut = async (id: string) => {
-    const opening = await read('worm', id, Worm);
+    const opening = await read('worm', id, wormSchema);
     expect(
       opening.phase === null && opening.fromOpen > 0 && opening.fromOpen < 1,
       `a tapped window ${opening.fromOpen.toFixed(2)} open, its worm ` +
         `${String(opening.phase)}, before it comes out`,
     );
     await page.step(SWINGING);
-    const out = await read('worm', id, Worm);
+    const out = await read('worm', id, wormSchema);
     expect(out.fromOpen === 1, `the window ${out.fromOpen.toFixed(2)} open`);
     return out;
   };
@@ -103,7 +103,7 @@ export async function playWorms(
   const set = await swingOut(front);
   await shootClose('w0-window-open', front);
   const { mushrooms: ids, species } = await state();
-  const pose = await read('pose', front, Pose);
+  const pose = await read('pose', front, poseSchema);
   note(
     `on the front ${String(species[ids.indexOf(front)])}, its house at ` +
       `${String(pose?.house.toFixed(2))}x: ` +
@@ -121,7 +121,7 @@ export async function playWorms(
   await page.step(30);
   await shootClose('w2-worm-crawl', front);
   await tapWindow(front, outermost);
-  const wriggled = await read('worm', front, Worm);
+  const wriggled = await read('worm', front, wormSchema);
   expect(wriggled.to === set.to, 'a second tap turned the worm');
   await page.step(8);
   await shootClose('w3-worm-wriggle', front);
@@ -130,8 +130,8 @@ export async function playWorms(
   const farOpen = async (
     id: string,
     frames: number,
-  ): Promise<z.infer<typeof Worm>> => {
-    const worm = await read('worm', id, Worm);
+  ): Promise<z.infer<typeof wormSchema>> => {
+    const worm = await read('worm', id, wormSchema);
     if (worm.toOpen === 1 || frames <= 0) return worm;
     await page.step(1);
     return farOpen(id, frames - 1);
@@ -144,7 +144,7 @@ export async function playWorms(
     )}`,
   );
   await shootClose('w5-window-target', front);
-  const trace = await page.trace(120, `__probe.worm("${front}")`, Worm);
+  const trace = await page.trace(120, `__probe.worm("${front}")`, wormSchema);
   const last = trace.flatMap(({ head }) => (head ? [head] : [])).at(-1);
   expect(
     trace.every(({ phase, toOpen }) => phase !== 'in' || toOpen === 1),
@@ -166,7 +166,7 @@ export async function playWorms(
 
   // The back cap's one window: a peek. Put one in where it has none.
   if (back === undefined) return;
-  let windows = (await read('windows', back, Windows)).reaches;
+  let windows = (await read('windows', back, windowsSchema)).reaches;
   if (windows.length === 0 && (await state()).selected === back) {
     await page.tap(controls.house);
     await page.step(30);
@@ -175,7 +175,7 @@ export async function playWorms(
     await page.step(45);
     await page.tap(controls.house);
     await page.step(12);
-    windows = (await read('windows', back, Windows)).reaches;
+    windows = (await read('windows', back, windowsSchema)).reaches;
   }
   if (windows.length !== 1) {
     note(`no peek: the back cap has ${String(windows.length)} windows`);
@@ -185,18 +185,18 @@ export async function playWorms(
   expect((await swingOut(back)).phase === 'peek', 'a lone window did not peek');
   await page.step(34);
   expect(
-    (await read('worm', back, Worm)).head !== null,
+    (await read('worm', back, wormSchema)).head !== null,
     'the peeking worm lost its head as it looked about',
   );
   await shootClose('w4-worm-peek', back);
   await page.step(60);
   expect(
-    (await read('worm', back, Worm)).phase === null,
+    (await read('worm', back, wormSchema)).phase === null,
     'the peeking worm stayed out',
   );
   await page.step(10);
   expect(
-    (await read('worm', back, Worm)).fromOpen === 0,
+    (await read('worm', back, wormSchema)).fromOpen === 0,
     'the peek left its window open',
   );
 }

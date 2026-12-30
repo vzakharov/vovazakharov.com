@@ -33,7 +33,8 @@ re-exports a Worker's handler and its Durable Object classes beside a
   in the wrong file: it moves to a file of its own or to its one reader, never
   copied to both sides.
 - **`pnpm masd:clusters`** (`scripts/masd-clusters.ts`) — no cluster inside a
-  slice or sub-slice that would make a sub-slice of its own (§ "Sub-slices").
+  slice or sub-slice that would make a sub-slice of its own (§ "Sub-slices"),
+  nor inside an app segment that belongs in the layers below it (§ "Layers").
 - **`pnpm check:poison`** (`scripts/poison-check.ts`) — across whole import
   chains, which `boundaries` judges one import at a time: no `'use client'` file
   reaches `server-only` or an `index.no-browser.ts`, and no script entry run
@@ -97,7 +98,10 @@ Lowest (most generic) first, each optional per app:
   `shell/widgets/site-footer`, `music/widgets/catalogue-header`.
 - **`pages/`** — page composition, one or more per app.
 - **`app/`** — root layouts, Mantine provider, global stylesheets and theme,
-  sitemap and feed: `ui`, `styles` and `lib` segments.
+  sitemap and feed: `ui`, `styles` and `lib` segments; a Worker's `api`, and
+  `live`, a Durable Object with its sockets and its alarm. **Wiring alone**: it
+  joins the layers below to whatever runs them, and a rule about any noun of
+  theirs lives in the slice of that noun.
 
 An entity is a business noun the project works with — FSD's "concepts from the
 real world" — holding whichever segments the noun has: `document` is ui-only,
@@ -122,7 +126,9 @@ the block _is_, not on the fact that it is shared:
   feature.
 - **`widgets/`** — the block _combines_ rather than belonging to one noun.
   `SiteFooter` is the site's foot, not a document's; music's `CatalogueHeader`
-  sets a cover, a title's gloss and facts together.
+  sets a cover, a title's gloss and facts together. It need not be a block one
+  sees: `cube-backend/widgets/world` combines `orders` and `beings`, two
+  features that may not import each other, for one consumer.
 - **`shared/ui`** — the block knows no business noun: a primitive any page could
   set, whatever it shows. `SummaryCard` is a heading and a blurb, `NotedSpan` a
   popover on words; music's `FactLine` is a row of facts. It is the barrel

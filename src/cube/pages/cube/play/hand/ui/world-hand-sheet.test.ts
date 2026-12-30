@@ -14,6 +14,7 @@ import {
   type Takeable,
 } from '@/cube/entities/world';
 import type { PinSpot } from '@/cube/features/decor';
+import { boxed } from '@/cube/features/decor/index.test-only';
 import type { WorldLink } from '@/cube/features/link';
 import type { Aim, Player } from '@/cube/features/player';
 
@@ -308,7 +309,7 @@ describe('worldHand by the place for a drawing', () => {
       at: { u, v: v - 0.2 },
       facing: { u: 0, v: 1 },
       hungAt: 0.29,
-      stall: { least: [u - 0.1, 0, v - 0.2], most: [u + 0.1, 0.46, v + 0.1] },
+      stall: boxed([u - 0.1, 0, v - 0.2], [u + 0.1, 0.46, v + 0.1]),
     };
     const known = { ...NOTHING_NEAR, pinIn: () => spot };
     const pinSeen = (drawings: Altered['drawings'], aside = 0) => {

@@ -1,20 +1,34 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { sidesBy } from '@/cube/shared/lib/sides';
 import {
+  CORNER_AT,
+  CORNERS,
   cross,
   forward,
   minus,
   type Quad,
   type Room,
+  type Setting,
+  squareWalls,
   UP,
   type Vec3,
 } from '@/cube/entities/world';
 
-import { next, SIDE_FRAMES, SIDES } from './side';
+import { next, SIDE_FRAMES, SIDES, slantFrames, spotIn } from './side';
 import { about, bar, block, heading, turned, yawTo } from './solid';
 
 const ROOM: Room = { n: 3, x: 1n, y: 2n };
+/** One closed all round. */
+const SETTING: Setting = {
+  room: ROOM,
+  ...squareWalls([true, true, true, true]),
+  doors: [false, false, false, false],
+  hole: null,
+  grain: 1,
+  isRestroom: false,
+};
 const WOOD = { stuff: 'wood' } as const;
 
 const close = (a: Vec3, b: Vec3) => {
@@ -76,6 +90,21 @@ describe('block and bar', () => {
       const heights = quads.flatMap(({ corners }) => corners.map(([, y]) => y));
       assert.ok(Math.abs(Math.min(...heights) - 0.1) < 1e-12);
       assert.ok(Math.abs(Math.max(...heights) - 0.4) < 1e-12);
+    }
+  });
+});
+
+describe('a slanted wall’s frame', () => {
+  it('has its middle where the wall’s is, and is right-handed', () => {
+    for (const corner of CORNERS) {
+      const cuts = sidesBy((one) => one === corner);
+      const [frame, ...more] = slantFrames({ ...SETTING, cuts });
+      assert.ok(frame && more.length === 0);
+      const { along, into } = frame;
+      close(cross(along, UP), into);
+      const { u, v } = CORNER_AT[corner];
+      close(spotIn(frame, 0.5, 0, 0), [(u + 0.5) / 2, 0, (v + 0.5) / 2]);
+      close(spotIn(frame, 0.5, 0, Math.SQRT2 / 4), [0.5, 0, 0.5]);
     }
   });
 });

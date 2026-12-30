@@ -1,8 +1,15 @@
 import assert from 'node:assert/strict';
 
 import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
-import { type Quad, type Setting, WALL_HALF } from '@/cube/entities/world';
+import {
+  type InRoom,
+  isPast,
+  type Quad,
+  type Setting,
+  WALL_HALF,
+} from '@/cube/entities/world';
 
+import { isWalledAt, SIDE_FRAMES, SIDES } from '../../solid';
 import {
   BEGAN,
   chancesOf,
@@ -17,31 +24,42 @@ import { ACTS } from './happening';
 
 const SLACK = 1e-9;
 
-/** The least and the most a coordinate may be on a side, shut or open. */
-const least = (shut: boolean) => (shut ? WALL_HALF : 0) - SLACK;
-const most = (shut: boolean) => 1 - (shut ? WALL_HALF : 0) + SLACK;
+/** Whether a point of `setting`'s room over `at` is in one of its walls, or past it. */
+function isInWalls(setting: Setting, at: InRoom): boolean {
+  const { cuts } = setting;
+  const isPastSide = SIDES.some((side) => {
+    const { base, along, into } = SIDE_FRAMES[side];
+    const [east, south] = [at.u - base[0], at.v - base[2]];
+    const wall = isWalledAt(setting, side, east * along[0] + south * along[2])
+      ? WALL_HALF
+      : 0;
+    return east * into[0] + south * into[2] < wall - SLACK;
+  });
+  return (
+    isPastSide ||
+    SIDES.some(
+      (corner) => cuts[corner] && isPast(at, corner, WALL_HALF - SLACK),
+    )
+  );
+}
 
 /** Fails unless every corner of `quads` is inside `setting`'s room. */
 export function assertInRoom(
-  { closed, room }: Setting,
+  setting: Setting,
   quads: readonly Quad[],
   what: string,
 ): void {
-  const [east, south, west, north] = closed;
+  const { room } = setting;
   for (const quad of quads) {
     assert.equal(quad.room, room, `${what}: a quad of another room`);
     for (const [x, y, z] of quad.corners) {
       assert.ok(
-        x >= least(west) && x <= most(east),
-        `${what}: x = ${x} is outside the room`,
+        !isInWalls(setting, { u: x, v: z }),
+        `${what}: ${x}, ${z} is in a wall of the room or past it`,
       );
       assert.ok(
         y >= -SLACK && y <= CEILING_HEIGHT + SLACK,
         `${what}: y = ${y} is outside the room`,
-      );
-      assert.ok(
-        z >= least(north) && z <= most(south),
-        `${what}: z = ${z} is outside the room`,
       );
     }
     assert.ok(

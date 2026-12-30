@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import { PAPERS } from './paper.ts';
 import { relaxSequence, type SequenceRelaxation } from './sequence.ts';
-import { StepsSchema } from './steps-file.ts';
+import { stepsSchema } from './steps-file.ts';
 
 // test-reads: src/origami/shared/fold/ring-*.steps.json
 
@@ -11,7 +11,7 @@ import { StepsSchema } from './steps-file.ts';
  * into the first's pocket, `plain` lays it on top. */
 export function foldRing(name: 'tuck' | 'plain'): SequenceRelaxation {
   const file = path.join(import.meta.dirname, `ring-${name}.steps.json`);
-  const steps = StepsSchema.parse(JSON.parse(readFileSync(file, 'utf8')));
+  const steps = stepsSchema.parse(JSON.parse(readFileSync(file, 'utf8')));
   return relaxSequence(steps, PAPERS['kami-15']);
 }
 

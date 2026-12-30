@@ -1,7 +1,7 @@
 /**
- * What stands between one room and the next, and what gets past it: doors,
- * openings, portals, the holes in the floors. How floors are laid out is
- * `maze`'s; where a portal leads, `portal`'s.
+ * What stands between one room and the next, slanted or straight, and what gets
+ * past it: doors, openings, portals, the holes in the floors. How floors are
+ * laid out is `maze`'s; where a portal leads, `portal`'s.
  */
 
 export {
@@ -10,7 +10,36 @@ export {
   encodeAddress,
   type Hatched,
 } from './model/address';
+export { type Gap, gapsOf } from './model/areas';
+export { boughtFirst, type TurnOf, turnsIn } from './model/bought-first';
 export { type Shut, shutOf } from './model/chart';
+export {
+  type Corner,
+  CORNER_AT,
+  cornerPoint,
+  CORNERS,
+  type Cut,
+  cutOn,
+  cutPast,
+  type Half,
+  halfAt,
+  HALVES,
+  isAcross,
+  isPast,
+  offSlant,
+  onItsFloor,
+  outOfWalls,
+  roomsBeside,
+  SIDE_MIDDLE,
+  type Slanted,
+  slantLine,
+  type Slants,
+  standsOn,
+  STRAIGHT,
+  throughCorners,
+  turnedCorner,
+  type WithCorner,
+} from './model/corner';
 export {
   type Ajar,
   doorFrame,
@@ -36,7 +65,6 @@ export {
   withOpen,
 } from './model/doorway';
 export {
-  floorsOf,
   fromHole,
   holeMiddle,
   type HoleOf,
@@ -44,10 +72,11 @@ export {
   holesOf,
   type InQuarter,
   type Quarter,
+  quarterAt,
   QUARTERS,
   under,
-  type World,
 } from './model/hole';
+export { type Joined, joinedTo } from './model/joined';
 export {
   alongOf,
   OPENINGS,
@@ -83,7 +112,6 @@ export {
 } from './model/restroom-time';
 export {
   furnishedRooms,
-  opens,
   parent,
   ringsFrom,
   seenFrom,
@@ -94,5 +122,8 @@ export {
   type View,
   withBelow,
 } from './model/rooms';
+export { SLANTS_TOLD_BY } from './model/slant';
+export { type Suite, suiteOf, suitesOf } from './model/suite';
 export { eastKind, southKind } from './model/wall-kinds';
-export type { Walls } from './model/walls';
+export { opens, type Walls } from './model/walls';
+export { floorsOf, type World } from './model/world';

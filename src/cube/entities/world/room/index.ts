@@ -52,13 +52,6 @@ export {
 } from './model/room';
 export { roomNumber } from './model/room-number';
 export {
-  type Joined,
-  joinedTo,
-  type Suite,
-  suiteOf,
-  suitesOf,
-} from './model/suite';
-export {
   type DoorWall,
   type EastOrSouth,
   isInnerWall,

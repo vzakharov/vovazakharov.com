@@ -25,20 +25,42 @@ export const carriedQuads = (
     };
   });
 
+/** The number of the slanted wall across the room's south-east corner; those across the others follow, clockwise. */
+export const FIRST_SLANT = 4;
+
+/** How long a slanted wall is, in room sides. */
+export const SLANT_LONG = Math.SQRT1_2;
+
+/** Where `along` a slanted wall across the south-east corner and `out` from it is, from its left end. */
+const aslant = (along: number, y: number, out: number): Vec3 => [
+  (-along - out) * Math.SQRT1_2,
+  y,
+  (along - out) * Math.SQRT1_2,
+];
+
 /**
- * The frame of a thing standing against the room's wall on `side`, 0 east and
- * so on in the world's step order, in the room's: its own 0 across `start`
- * room sides from the wall's left end as one facing it sees it, its back
- * `off` from the wall's line.
+ * The frame of a thing standing against the room's `wall`, 0 east and so on in
+ * the world's step order, then the slanted ones by their corners, in the
+ * room's: its own 0 across `start` room sides from the wall's left end as one
+ * facing it sees it, its back `off` from the wall's line.
  */
-export const againstWall = (
-  side: number,
+export function againstWall(
+  wall: number,
   start: number,
   off: number,
-): { point: Mapping; direction: Mapping } => ({
-  point: ([x, y, z]) => spun(side, 0.5)([1 - off - z, y, start + x]),
-  direction: ([x, y, z]) => spun(side, 0)([-z, y, x]),
-});
+): { point: Mapping; direction: Mapping } {
+  if (wall < FIRST_SLANT)
+    return {
+      point: ([x, y, z]) => spun(wall, 0.5)([1 - off - z, y, start + x]),
+      direction: ([x, y, z]) => spun(wall, 0)([-z, y, x]),
+    };
+  const corner = wall - FIRST_SLANT;
+  return {
+    point: ([x, y, z]) =>
+      spun(corner, 0.5)(plus([1, 0, 0.5], aslant(start + x, y, off + z))),
+    direction: ([x, y, z]) => spun(corner, 0)(aslant(x, y, z)),
+  };
+}
 
 /** A thing's own frame turned by `angle` about the upright. */
 export const yawed = (angle: number): Mapping => {

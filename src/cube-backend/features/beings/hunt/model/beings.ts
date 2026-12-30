@@ -8,6 +8,7 @@ import {
   type Crossing,
   doorsAt,
   endOf,
+  grounded,
   isHomeward,
   isHunting,
   type Life,
@@ -205,7 +206,7 @@ export function beingsOf({
     const { by, quarry, burns } = life;
     if (by === null || isHomeward(life)) return life;
     const ward = {
-      refuge: quarry !== null && isOwn(by, quarry.room),
+      refuge: quarry !== null && isOwn(by, grounded(senses, quarry).room),
       // The world forgets a strike when it restarts; the row does not.
       burns: Math.max(burns, burnsUntil(by) + SHAKEN_MS),
       hides,

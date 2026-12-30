@@ -1,8 +1,8 @@
-import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, ROOM, Surf, Material, matte, polished, glowing, embossed, Lens};
+import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, ROOM, Surf, Material, matte, polished, glowing, embossed, Lens, inRoom, NO_CORNER};
 import package::gpu::shared::shader::hash::{mix32, hashOf, unitOf, cellHash, valueNoise, fbm, worley};
 import package::cube::entities::theme::kit::lib::finish::{band, plaster, carpet, damp};
 import package::cube::entities::theme::kit::lib::stuff::stuff;
-import package::cube::entities::theme::kit::lib::light::{Lamps, lampsBeside, reachesAcross, roomLight};
+import package::cube::entities::theme::kit::lib::light::{Lamps, roomLight, lampLevel, reaches, placeOf};
 import package::cube::entities::theme::dwelling::household::lib::household::{boxAway, within, wrapped, fromLamp, burning, halfDrop};
 import package::cube::entities::theme::kit::lib::grade::{haze, tonemap, through, grain, vignette};
 
@@ -62,11 +62,12 @@ fn thrown(out: vec3f, word: u32, time: f32) -> vec3f {
 /// The point lit by the turning lamps of its room and the eight around it,
 /// through what is open, as the kit's panels would light it.
 fn nightLight(s: Surf, normal: vec3f) -> vec3f {
+  let at = inRoom(s);
   var sum = vec3f(0.0);
   for (var south = -1; south <= 1; south++) {
     for (var east = -1; east <= 1; east++) {
       let by = vec2i(east, south);
-      let level = lampsBeside(s, by, 0.0);
+      let level = lampLevel(s, by, 0.0);
       if (level <= 0.0) {
         continue;
       }
@@ -76,15 +77,13 @@ fn nightLight(s: Surf, normal: vec3f) -> vec3f {
           ROOM.y - 0.1,
           (f32(south) + 0.5) * ROOM.z,
         );
-      let to = lamp - s.p;
+      let to = lamp - at;
       let h2 = dot(to.xz, to.xz);
       let span = 1.0 - h2 * h2 / (ROOM.x * ROOM.x * ROOM.x * ROOM.x);
-      if
-        (span <= 0.0 || (east != 0 && south != 0 && !reachesAcross(s, by, to)))
-      {
+      if (span <= 0.0 || !reaches(s, by, to.xz, NO_CORNER)) {
         continue;
       }
-      let place = vec2u(vec2i(s.cell) + by) & vec2u(63u);
+      let place = placeOf(s, by);
       let word = hashOf(place.x | (place.y << 8u), 0xf1u);
       let d2 = dot(to, to);
       let facing = max(dot(normal, to / sqrt(d2)), 0.0);

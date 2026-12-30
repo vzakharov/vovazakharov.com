@@ -2,7 +2,7 @@ import { lerp } from '@/scene/shared/lib/ease';
 
 import { DEEPEST_FLOOR, type Setting } from '@/cube/entities/world';
 
-import { openSides, shutCorners, shutSides } from '../../solid';
+import { openSides, shutCorners, shutSides, wholeSides } from '../../solid';
 
 /**
  * The two paces a room keeps. Time is cut into beats `every` seconds long,
@@ -23,6 +23,7 @@ export type Pace = keyof typeof PACES;
 /** What an act needs of the room to be played in it. */
 const NEEDS = {
   wall: (setting: Setting) => shutSides(setting).length > 0,
+  wholeWall: (setting: Setting) => wholeSides(setting).length > 0,
   opening: (setting: Setting) => openSides(setting).length > 0,
   corner: (setting: Setting) => shutCorners(setting).length > 0,
 } as const;
@@ -120,7 +121,7 @@ export const HAPPENING_KINDS = {
     weight: [12, 12],
     only: SHOWER_FLOOR,
     lastsFor: [240, 420],
-    needs: 'wall',
+    needs: 'wholeWall',
   },
 } as const satisfies Record<string, KindTraits>;
 

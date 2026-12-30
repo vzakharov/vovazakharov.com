@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { admitting, EMPTY_RECORD, RECORD, retiring } from './record';
+import { admitting, EMPTY_RECORD, recordSchema, retiring } from './record';
 
 const MINE = 'hash-of-my-key';
 const HELD = { ...EMPTY_RECORD, current: MINE };
@@ -44,15 +44,20 @@ describe('retiring', () => {
   });
 });
 
-describe('RECORD', () => {
+describe('recordSchema', () => {
   it('reads a record off its table row', () => {
     const record = { current: MINE, retired: ['old', 'older'], banned: true };
-    assert.deepEqual(RECORD.parse({ id: 1, ...record }), record);
+    assert.deepEqual(recordSchema.parse({ id: 1, ...record }), record);
   });
 
   it('refuses a row whose retired keys are not a list of them', () => {
     assert.throws(() =>
-      RECORD.parse({ id: 1, current: null, retired: 'old', banned: false }),
+      recordSchema.parse({
+        id: 1,
+        current: null,
+        retired: 'old',
+        banned: false,
+      }),
     );
   });
 });

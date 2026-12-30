@@ -3,7 +3,7 @@
 
 import { HASH, wgsl } from '@/gpu/shared/shader';
 
-import { CORE, FINISH, LIGHT, STUFF } from '../../../kit';
+import { CORE, FINISH, LIGHT, STUFF, WALLS } from '../../../kit';
 import { STENCIL } from '../../stencil';
 
 export const STAIRWELL_SHADER = wgsl(
@@ -116,7 +116,7 @@ fn soffit(s: Surf) -> Material {
       1.0,
     );
   let prism = 0.75 + 0.25 * cos(r * 6.2832 / 0.022);
-  let level = lampLevel(s, vec2i(0), litOf(s), lamps().stutter);
+  let level = lampLevel(s, vec2i(0), lamps().stutter);
   let glow =
     lamps().colour * (GLARE * glass * (1.0 - 0.85 * cage) * prism * level);
   let albedo =
@@ -150,6 +150,7 @@ fn themeMaterial(s: Surf) -> Material {
 }
 `,
   CORE,
+  WALLS,
   HASH,
   FINISH,
   STUFF,

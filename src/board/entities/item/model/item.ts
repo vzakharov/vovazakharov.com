@@ -11,7 +11,7 @@
 import * as z from 'zod';
 
 /** The `db` path grammar's segment alphabet, so an item id is its row's doc id. */
-const ID = z.string().regex(/^[\w-]{1,64}$/);
+const idSchema = z.string().regex(/^[\w-]{1,64}$/);
 
 export const STICKY_COLORS = [
   'yellow',
@@ -22,12 +22,12 @@ export const STICKY_COLORS = [
   'purple',
   'gray',
 ] as const;
-const Color = z.enum(STICKY_COLORS);
+const colorSchema = z.enum(STICKY_COLORS);
 
 export const TEXT_SIZES = ['h1', 'h2', 'body'] as const;
 
-const Common = z.object({
-  id: ID,
+const commonSchema = z.object({
+  id: idSchema,
   /** ISO 8601, compared as a string — every writer emits `toISOString()`. */
   updated: z.iso.datetime(),
   /** A `user` capability id (`u_…`) for a person, `agent:<role>` for a session. */
@@ -37,14 +37,14 @@ const Common = z.object({
   fresh: z.boolean().optional(),
 });
 
-const Placed = Common.extend({ x: z.number(), y: z.number() });
+const placedSchema = commonSchema.extend({ x: z.number(), y: z.number() });
 
 /**
  * A card's mark: one emoji (short, and no ASCII letter, so a word is not one),
  * or `icons/<name>.svg` beside the page. An SVG loads as an `<img>`, so it
  * cannot inherit the theme: its strokes carry the sticky ink's colour.
  */
-const Icon = z.union([
+const iconSchema = z.union([
   z
     .string()
     .min(1)
@@ -53,26 +53,30 @@ const Icon = z.union([
   z.string().regex(/^icons\/[\w-]+\.svg$/),
 ]);
 
-const Marked = z.object({ icon: Icon.optional() });
+const markedSchema = z.object({ icon: iconSchema.optional() });
 
-const Sticky = Placed.extend({
-  kind: z.literal('sticky'),
-  text: z.string(),
-  color: Color,
-  w: z.number().positive(),
-  /** Ticked off, on a card that is a task. */
-  done: z.boolean().optional(),
-}).extend(Marked.shape);
+const stickySchema = placedSchema
+  .extend({
+    kind: z.literal('sticky'),
+    text: z.string(),
+    color: colorSchema,
+    w: z.number().positive(),
+    /** Ticked off, on a card that is a task. */
+    done: z.boolean().optional(),
+  })
+  .extend(markedSchema.shape);
 
-const Zone = Placed.extend({
-  kind: z.literal('zone'),
-  title: z.string(),
-  w: z.number().positive(),
-  h: z.number().positive(),
-  color: Color.optional(),
-}).extend(Marked.shape);
+const zoneSchema = placedSchema
+  .extend({
+    kind: z.literal('zone'),
+    title: z.string(),
+    w: z.number().positive(),
+    h: z.number().positive(),
+    color: colorSchema.optional(),
+  })
+  .extend(markedSchema.shape);
 
-const Image = Placed.extend({
+const imageSchema = placedSchema.extend({
   kind: z.literal('image'),
   /** `images/<file>` beside the page, or `/_blob/<asset id>` for an upload. */
   src: z.string().regex(/^(images\/[\w.-]+|\/_blob\/[\da-f]{32})$/),
@@ -80,7 +84,7 @@ const Image = Placed.extend({
   caption: z.string().optional(),
 });
 
-const Text = Placed.extend({
+const textSchema = placedSchema.extend({
   kind: z.literal('text'),
   text: z.string(),
   size: z.enum(TEXT_SIZES),
@@ -90,31 +94,32 @@ const Text = Placed.extend({
 /** The way a spiralling line turns, its bend growing from its start. */
 export const SPIRALS = ['cw'] as const;
 
-const Spiralled = z.object({ spiral: z.enum(SPIRALS).optional() });
-export type Spiralled = z.infer<typeof Spiralled>;
+const spiralledSchema = z.object({ spiral: z.enum(SPIRALS).optional() });
+export type Spiralled = z.infer<typeof spiralledSchema>;
 
 /** A line's stroke as a multiple of the plain one's. */
-const Weighted = z.object({ weight: z.number().positive().optional() });
-export type Weighted = z.infer<typeof Weighted>;
+const weightedSchema = z.object({ weight: z.number().positive().optional() });
+export type Weighted = z.infer<typeof weightedSchema>;
 
-const Line = Common.extend({
-  kind: z.literal('line'),
-  from: ID,
-  to: ID,
-  label: z.string().optional(),
-  dashed: z.boolean().optional(),
-})
-  .extend(Spiralled.shape)
-  .extend(Weighted.shape);
+const lineSchema = commonSchema
+  .extend({
+    kind: z.literal('line'),
+    from: idSchema,
+    to: idSchema,
+    label: z.string().optional(),
+    dashed: z.boolean().optional(),
+  })
+  .extend(spiralledSchema.shape)
+  .extend(weightedSchema.shape);
 
-export const Item = z.discriminatedUnion('kind', [
-  Sticky,
-  Zone,
-  Image,
-  Text,
-  Line,
+export const itemSchema = z.discriminatedUnion('kind', [
+  stickySchema,
+  zoneSchema,
+  imageSchema,
+  textSchema,
+  lineSchema,
 ]);
-export type Item = z.infer<typeof Item>;
+export type Item = z.infer<typeof itemSchema>;
 export type PlacedItem = Exclude<Item, { kind: 'line' }>;
 
 /** `base` overlaid with `overlay`, item by item; order follows `base`, new ids after. */
@@ -148,7 +153,7 @@ export function newerThan(
  * skipped: a sync that dropped it would lose the operator's edit silently.
  */
 export function parseDbRow(docId: string, body: unknown): Item {
-  const item = Item.parse(body);
+  const item = itemSchema.parse(body);
   if (item.id !== docId)
     throw new Error(`db row ${docId} holds item ${item.id}: ids must match`);
   return item;

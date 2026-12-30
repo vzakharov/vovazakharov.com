@@ -7,7 +7,7 @@ import { z } from 'zod';
 
 import { CUBE_BACKEND } from '@/cube/shared/backend-protocol';
 
-import { LIFE, type Life } from '@/cube-backend/features/beings';
+import { type Life, lifeSchema } from '@/cube-backend/features/beings';
 
 import { readAt, REHEARSAL_PATH, type RehearsalClock } from './rehearsal-clock';
 import {
@@ -147,6 +147,8 @@ export async function rehearsed(
         path.join(kept, 'state'),
         '--var',
         `CUBE_SECRET:${SECRET}`,
+        '--define',
+        `process.env.NEXT_PUBLIC_CUBE_SLANTS:'${process.env.NEXT_PUBLIC_CUBE_SLANTS ?? 'on'}'`,
         '--show-interactive-dev-session=false',
       ],
       REPO_ROOT,
@@ -181,7 +183,7 @@ export async function rehearsed(
           tab.evaluate(`window.hurry?.(${body})`, z.unknown()),
         ),
       );
-      return z.array(LIFE).parse(await answer.json());
+      return z.array(lifeSchema).parse(await answer.json());
     };
     await Promise.race([
       play({

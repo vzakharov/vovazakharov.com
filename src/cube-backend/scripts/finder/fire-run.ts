@@ -1,6 +1,6 @@
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import {
-  type InRoomOf,
+  type InSetting,
   portalNear,
   PORTALS,
   roomAt,
@@ -25,7 +25,7 @@ import {
 export type Senses = ReturnType<typeof sensed>;
 
 /** A mannequin on its stand: its room, and the act it is there by. */
-export type Stood = InRoomOf & {
+export type Stood = InSetting & {
   plan: NonNullable<ReturnType<typeof lightableIn>>;
 };
 
@@ -44,9 +44,10 @@ const WHOLE = 125;
 const nothing = (): void => undefined;
 
 /** `stood` as the server hands it to its beings when somebody sets it alight. */
-export function litFrom({ room, plan }: Stood, { rolled }: Senses): Lit {
+export function litFrom({ setting, plan }: Stood, { rolled }: Senses): Lit {
+  const { room } = setting;
   const { beat, chance } = plan;
-  const [u, , v] = mannequinFeet(chance);
+  const [u, , v] = mannequinFeet(setting, chance);
   return {
     room,
     beat,
@@ -56,7 +57,11 @@ export function litFrom({ room, plan }: Stood, { rolled }: Senses): Lit {
       v,
       eyeAbove: EYE_HEIGHT,
       scale: 1,
-      yaw: mannequinYaw(room, chance, portalNear(rolled, room, POINTS_WITHIN)),
+      yaw: mannequinYaw(
+        setting,
+        chance,
+        portalNear(rolled, room, POINTS_WITHIN),
+      ),
     },
     by: 'whoever',
   };

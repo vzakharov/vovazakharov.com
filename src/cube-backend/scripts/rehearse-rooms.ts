@@ -56,7 +56,7 @@ function isStaffed(setting: Setting): boolean {
   return [0, 45, 90].every((after) => {
     const plan = mannequinIn(setting, room.n, LISTED / 1000 + after, new Map());
     if (plan === null) return false;
-    const [u, , v] = mannequinFeet(plan.chance);
+    const [u, , v] = mannequinFeet(setting, plan.chance);
     const aside = Math.atan2(v - 0.5, u - 0.5) - yaw;
     return Math.cos(aside) > 0.6 && Math.hypot(u - 0.5, v - 0.5) > 0.25;
   });
@@ -106,7 +106,7 @@ const COUNTS_GPU = `(() => {
   counted(GPUDevice.prototype, 'createBuffer', ({ size }) => { gpu.bytes += size; });
   counted(CanvasRenderingContext2D.prototype, 'drawImage', () => { gpu.sent += 1; });
 })()`;
-const GPU_COUNTED = z.object({
+const gpuCountedSchema = z.object({
   opened: z.number(),
   ended: z.number(),
   bytes: z.number(),
@@ -272,7 +272,7 @@ await rehearsed(async ({ hurry, player }) => {
   await page.drawn(2);
   await shoot('list-phone');
   await sized(1);
-  const counted = async () => page.evaluate('window.gpu', GPU_COUNTED);
+  const counted = async () => page.evaluate('window.gpu', gpuCountedSchema);
   const before = await counted();
   assert.ok(
     await isSo(

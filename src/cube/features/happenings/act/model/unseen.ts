@@ -5,6 +5,7 @@ import {
   block,
   heading,
   inLane,
+  isWalledAt,
   type Made,
   onSide,
   openSides,
@@ -94,7 +95,14 @@ export const knock: Act = (staging) => {
   const { setting, n, chance } = staging;
   const side = sideAt(shutSides(setting), chance('side'));
   if (side === null) return NOTHING;
-  const source = onSide(setting, side, 0.15 + 0.7 * chance('spot'), 0.22, 0);
+  const along = 0.15 + 0.7 * chance('spot');
+  const source = onSide(
+    setting,
+    side,
+    isWalledAt(setting, side, along) ? along : 1 - along,
+    0.22,
+    0,
+  );
   const knocks = n >= INSISTENT ? 7 : 3;
   return heard(
     Array.from({ length: knocks }, (_, index) =>

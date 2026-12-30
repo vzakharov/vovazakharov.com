@@ -20,10 +20,10 @@ import {
   type Made,
   onSide,
   panel,
-  shutSides,
   type Side,
   SIDE_FRAMES,
   sideAt,
+  wholeSides,
   wisps,
 } from '../../solid';
 import { pick } from '../lib/pick';
@@ -64,9 +64,9 @@ const POOL_UP = 0.013;
 /** Where a shower is: its side of the room, and how far along it. */
 type Stand = WithAlong & { side: Side };
 
-/** Null in a room with no wall to hang it on. */
+/** Null in a room with no wall from end to end to hang it on. */
 function standOf(setting: Setting, chance: Run['chance']): Stand | null {
-  const side = sideAt(shutSides(setting), chance('side'));
+  const side = sideAt(wholeSides(setting), chance('side'));
   return side === null ? null : { side, along: inLane(chance('u')) };
 }
 

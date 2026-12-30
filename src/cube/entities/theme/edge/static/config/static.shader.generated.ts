@@ -3,8 +3,7 @@
 
 import { HASH, wgsl } from '@/gpu/shared/shader';
 
-import { CORE, GRADE, LIGHT, SCENE, STUFF } from '../../../kit';
-import { PATTERN } from '../../pattern';
+import { CORE, GRADE, LIGHT, LUMA, SCENE, STUFF } from '../../../kit';
 import { SCREEN } from '../../screen';
 
 export const STATIC_SHADER = wgsl(
@@ -80,7 +79,7 @@ fn themeLens(l: Lens) -> vec3f {
 `,
   CORE,
   HASH,
-  PATTERN,
+  LUMA,
   SCREEN,
   STUFF,
   LIGHT,

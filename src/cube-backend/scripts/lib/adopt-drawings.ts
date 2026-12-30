@@ -2,13 +2,13 @@ import { z } from 'zod';
 
 import {
   type Hung,
-  HUNG_DRAWING,
-  ROOM_KEY,
+  hungDrawingSchema,
+  roomKeySchema,
 } from '@/cube/shared/backend-protocol';
 import { isPinnedThere } from '@/cube/entities/ledger';
 import type { Creature } from '@/cube/features/creatures';
 
-const SOLD = z.object({ room: ROOM_KEY });
+const soldSchema = z.object({ room: roomKeySchema });
 
 /** What takes up the restrooms of a world: the drawings that hang there, and the rooms sold, by key. */
 export type Walls = { hung: readonly Hung[]; sold: ReadonlySet<string> };
@@ -18,8 +18,8 @@ export function wallsOf(told: unknown): Walls {
   const entries = z.array(z.looseObject({ about: z.string() })).parse(told);
   const about = (kind: string) => entries.filter((each) => each.about === kind);
   return {
-    hung: about('drawing').map((each) => HUNG_DRAWING.parse(each)),
-    sold: new Set(about('room').map((each) => SOLD.parse(each).room)),
+    hung: about('drawing').map((each) => hungDrawingSchema.parse(each)),
+    sold: new Set(about('room').map((each) => soldSchema.parse(each).room)),
   };
 }
 

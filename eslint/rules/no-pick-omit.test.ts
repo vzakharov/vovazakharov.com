@@ -1,31 +1,10 @@
-import * as parser from '@typescript-eslint/parser';
-import { Linter } from 'eslint';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import rule from './no-pick-omit';
+import { reporter } from './rule-reports.test-kit';
 
-const linter = new Linter({ configType: 'flat' });
-
-function reports(code: string): string[] {
-  return linter
-    .verify(
-      code,
-      [
-        {
-          files: ['**/*.ts'],
-          languageOptions: { parser },
-          plugins: { vova: { rules: { 'no-pick-omit': rule } } },
-          rules: { 'vova/no-pick-omit': 'error' },
-        },
-      ],
-      'fixture.ts',
-    )
-    .map(({ message, ruleId }) => {
-      assert.equal(ruleId, 'vova/no-pick-omit', message);
-      return message;
-    });
-}
+const reports = reporter('no-pick-omit', rule);
 
 describe('no-pick-omit', () => {
   for (const [name, code] of [

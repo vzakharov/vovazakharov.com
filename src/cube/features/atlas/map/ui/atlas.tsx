@@ -10,12 +10,12 @@ import { installConsole } from '@/cube/shared/console';
 import { keeping } from '@/cube/shared/keeping';
 import { WALK_SPEED } from '@/cube/shared/lib/body';
 import { useKeyPress } from '@/cube/shared/lib/key-press';
-import { farSideOf } from '@/cube/entities/world';
+import { farSideOf, standsOn } from '@/cube/entities/world';
 
 import { MapCanvas, sizeOf } from '../../canvas';
 import {
   centredOn,
-  floorPlan,
+  floorPlanAmong,
   mapEnabled,
   plantedAtlas,
   sideWithin,
@@ -35,8 +35,8 @@ import { gestures } from './gestures';
 import { Glyph } from './glyph';
 
 /** What a player types after `cube.map` to have the map shown, hidden, or as the floor has it. */
-const SHOWING = z.enum(['on', 'off', 'default']);
-const SHOWS: Record<z.infer<typeof SHOWING>, boolean | null> = {
+const showingSchema = z.enum(['on', 'off', 'default']);
+const SHOWS: Record<z.infer<typeof showingSchema>, boolean | null> = {
   on: true,
   off: false,
   default: null,
@@ -157,7 +157,7 @@ export function Atlas({
     const installed = installConsole({
       ...pick(store, 'export', 'import'),
       map: (to: unknown = mapEnabled(floor, choice()) ? 'off' : 'on') => {
-        const word = SHOWING.parse(to);
+        const word = showingSchema.parse(to);
         keeping.set('map', SHOWS[word]);
         return word;
       },
@@ -183,9 +183,10 @@ export function Atlas({
           opened !== null && farSideOf(opened, epochMs) === null
             ? opened
             : null;
-        const { sees, ...charted } = sighted(floorPlan, pose, now, behind);
+        const plan = floorPlanAmong(lots());
+        const { sees, ...charted } = sighted(plan, pose, now, behind);
         store.remember(pose.n, charted);
-        store.walk(pose);
+        store.walk(standsOn(plan.slants, pose));
         if (opened !== null) store.open(opened);
         const corner = cornerRef.current;
         const size = sizeOf(corner);

@@ -3,8 +3,7 @@
 
 import { HASH, wgsl } from '@/gpu/shared/shader';
 
-import { CORE, FINISH, LIGHT, STUFF } from '../../../kit';
-import { STENCIL } from '../../stencil';
+import { CORE, FINISH, LIGHT, STUFF, WALLS } from '../../../kit';
 
 export const SERVICE_CORRIDOR_SHADER = wgsl(
   'cube/entities/theme/workplace/service-corridor/config/service-corridor',
@@ -85,7 +84,7 @@ fn epoxy(s: Surf) -> Material {
 
   // A yellow line keeps trolleys off every wall there is.
   let line =
-    band(wallInset(s), 0.4, 0.09) * smoothstep(
+    band(toNearestWall(s), 0.4, 0.09) * smoothstep(
       0.3,
       0.5,
       fbm(s.uv * 3.0, 116u, 3) + 0.2 * fleck,
@@ -181,9 +180,9 @@ fn themeMaterial(s: Surf) -> Material {
 }
 `,
   CORE,
+  WALLS,
   HASH,
   FINISH,
   STUFF,
-  STENCIL,
   LIGHT,
 );

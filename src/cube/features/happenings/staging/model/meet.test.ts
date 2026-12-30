@@ -31,7 +31,7 @@ describe('mannequinMet', () => {
       const { setting, epochNow, mannequins } = stands;
       const plan = mannequinIn(setting, setting.room.n, epochNow, mannequins);
       assert.ok(plan !== null);
-      const [x, , z] = mannequinFeet(plan.chance);
+      const [x, , z] = mannequinFeet(setting, plan.chance);
       return [0, 1, 2, 3, 4, 5].map((turn) => {
         const [du, dv] = [Math.cos(turn), Math.sin(turn)];
         const met = mannequinMet(stands, { u: x + du * 0.3, v: z + dv * 0.3 });

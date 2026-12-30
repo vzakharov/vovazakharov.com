@@ -1,6 +1,7 @@
 // `stairwell.ts` adds this floor's light and lens, `lamps()` among them.
 
-import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, ROOM, Surf, toNearestSide, Material, matte, polished, glowing, embossed, spaced, litOf};
+import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, ROOM, Surf, Material, matte, polished, glowing, embossed, spaced};
+import package::cube::entities::theme::kit::lib::walls::toNearestSide;
 import package::gpu::shared::shader::hash::{hashOf, unitOf, cellHash, valueNoise, fbm};
 import package::cube::entities::theme::kit::lib::finish::{band, damp};
 import package::cube::entities::theme::kit::lib::stuff::stuff;
@@ -114,7 +115,7 @@ fn soffit(s: Surf) -> Material {
       1.0,
     );
   let prism = 0.75 + 0.25 * cos(r * 6.2832 / 0.022);
-  let level = lampLevel(s, vec2i(0), litOf(s), lamps().stutter);
+  let level = lampLevel(s, vec2i(0), lamps().stutter);
   let glow =
     lamps().colour * (GLARE * glass * (1.0 - 0.85 * cage) * prism * level);
   let albedo =

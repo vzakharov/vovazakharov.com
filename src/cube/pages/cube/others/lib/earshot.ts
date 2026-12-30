@@ -1,5 +1,9 @@
+import { lerp } from '@/scene/shared/lib/ease';
+
 import {
+  type InRoom,
   type InRoomOf,
+  isPast,
   opens,
   placed,
   type Pose,
@@ -7,6 +11,8 @@ import {
   type Step,
   stepped,
   STEPS,
+  STRAIGHT,
+  wallAcross,
   type Walls,
 } from '@/cube/entities/world';
 import { bearingOf, type Bearings, type Reach } from '@/cube/features/sound';
@@ -72,17 +78,38 @@ export function wallsBetween(
   v: number,
 ): number {
   const [east, south, west, north] = STEPS;
+  const { slants = STRAIGHT } = walls;
   const { n, x, y } = ear;
   let room: Room = { n, x, y };
   let shut = 0;
-  for (const { step } of [
+  /** The place `share` of the way along the line, in the frame of `room`. */
+  const along = (share: number): InRoom => ({
+    u: lerp(ear.u, u, share) - Number(room.x - x),
+    v: lerp(ear.v, v, share) - Number(room.y - y),
+  });
+  /** How many slanted walls of `room` stand across the line between two shares of it. */
+  const slantedAcross = (from: number, to: number): number => {
+    const [enters, leaves] = [along(from), along(to)];
+    return slants
+      .cutsOf(room)
+      .filter(({ corner }) => isPast(enters, corner) !== isPast(leaves, corner))
+      .length;
+  };
+  let entered = 0;
+  for (const { share, step } of [
     ...crossings(ear.u, u, [east, west]),
     ...crossings(ear.v, v, [south, north]),
   ].toSorted((a, b) => a.share - b.share)) {
-    if (!opens(walls, room, step)) shut += 1;
+    shut += slantedAcross(entered, share);
+    if (!opens(walls, room, step)) {
+      const at = along(share);
+      const half = (step[0] === 0 ? at.u : at.v) < 0.5 ? 0 : 1;
+      if (slants.stands(wallAcross(room, step), half)) shut += 1;
+    }
     room = stepped(room, step);
+    entered = share;
   }
-  return shut;
+  return shut + slantedAcross(entered, 1);
 }
 
 /** How `spot` reaches the ear: a floor away, through the slab between alone. */

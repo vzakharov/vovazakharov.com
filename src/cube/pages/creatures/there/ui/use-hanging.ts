@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import {
   CUBE_BACKEND,
-  ENTRIES,
+  entriesSchema,
   LEDGER_PATH,
   overlaid,
 } from '@/cube/shared/backend-protocol';
@@ -18,7 +18,7 @@ export type Hanging = Altered['drawings'] | 'unreachable';
 async function hangingNow(): Promise<Altered['drawings'] | null> {
   const answer = await fetch(`${CUBE_BACKEND}${LEDGER_PATH}`).catch(() => null);
   if (answer?.ok !== true) return null;
-  const entries = ENTRIES.parse(await answer.json());
+  const entries = entriesSchema.parse(await answer.json());
   return alteredBy(overlaid(new Map(), entries)).drawings;
 }
 

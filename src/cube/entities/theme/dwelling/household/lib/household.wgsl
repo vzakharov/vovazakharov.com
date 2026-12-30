@@ -2,24 +2,18 @@
 // repeats to cut patterns from, a lamp drawn as something other than a
 // panel, and boards.
 
-import package::cube::entities::theme::kit::lib::core::{Surf, ROOM, litOf};
+import package::cube::entities::theme::kit::lib::core::{Surf, ROOM, wallOf};
 import package::gpu::shared::shader::hash::{hashOf, unitOf, cellHash, fbm, valueNoise};
-import package::cube::entities::theme::kit::lib::light::{Lamps, lampLevel};
+import package::cube::entities::theme::kit::lib::light::{Lamps, lampLevel, hangs};
 
-/// The word of the room's side `side` (0 east, 1 south, 2 west, 3 north).
+/// The word of the room's wall `side`, a number by wallOf.
 fn sideWord(s: Surf, side: u32) -> u32 {
   return hashOf(s.seed, side + 0x5du);
 }
 
-/// The word of the wall an upright point is on: sideWord of the side it closes.
+/// The word of the wall an upright point is on.
 fn wallWord(s: Surf) -> u32 {
-  let eastWest = select(0u, 2u, s.normal.x > 0.0);
-  let northSouth = select(1u, 3u, s.normal.z > 0.0);
-  return
-    sideWord(
-      s,
-      select(northSouth, eastWest, abs(s.normal.x) > abs(s.normal.z)),
-    );
+  return sideWord(s, wallOf(s));
 }
 
 /// How far `p` is outside a box `half` each way from the origin; negative inside.
@@ -39,15 +33,19 @@ fn wrapped(a: i32, n: i32) -> i32 {
 }
 
 /// From the nearest lamp of a `grid`-a-side ceiling to a floor or ceiling
-/// point, in metres east and south.
+/// point, in metres east and south: a room's length where a slanted wall
+/// leaves no place for that lamp.
 fn fromLamp(s: Surf, grid: i32) -> vec2f {
+  if (!hangs(s, s.square, s.p.xz, grid, vec2f(0.2))) {
+    return ROOM.xz;
+  }
   let pitch = ROOM.xz / f32(grid);
   return (fract(s.p.xz / pitch) - 0.5) * pitch;
 }
 
 /// How brightly the room's own lamps burn right now, 0 to 1.
 fn burning(s: Surf, lamps: Lamps) -> f32 {
-  return lampLevel(s, vec2i(0), litOf(s), lamps.stutter);
+  return lampLevel(s, vec2i(0), lamps.stutter);
 }
 
 /// A point of a half-drop repeat `size` across: xy from its cell's middle,

@@ -8,11 +8,6 @@ import { CORE } from '../../../kit';
 export const PATTERN = wgsl(
   'cube/entities/theme/edge/pattern/lib/pattern',
   /* wgsl */ `
-/// A colour's brightness as an eye weighs it.
-fn luma(colour: vec3f) -> f32 {
-  return dot(colour, vec3f(0.2126, 0.7152, 0.0722));
-}
-
 /// The pure colour at \`hue\` turns round the wheel: 0 red, a third green.
 fn spectrum(hue: f32) -> vec3f {
   return

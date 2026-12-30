@@ -1,6 +1,6 @@
 // `aquarium-tunnel.ts` adds this floor's light and lens, `lamps()` among them.
 
-import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, ROOM, Surf, Material, polished, glowing, embossed, repeated, spaced, litOf};
+import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, ROOM, Surf, Material, polished, glowing, embossed, repeated, spaced};
 import package::gpu::shared::shader::hash::{mix32, hashOf, unitOf, valueNoise, fbm, worley};
 import package::cube::entities::theme::kit::lib::finish::carpet;
 import package::cube::entities::theme::kit::lib::stuff::stuff;
@@ -110,7 +110,7 @@ fn windowed(s: Surf) -> Material {
 fn surfaced(s: Surf) -> Material {
   let web = caustics(s.uv * 0.8, s.time);
   let p = s.p.xz - ROOM.xz * 0.5;
-  let sun = exp(-dot(p, p) / 0.9) * lampLevel(s, vec2i(0), litOf(s), 0.05);
+  let sun = exp(-dot(p, p) / 0.9) * lampLevel(s, vec2i(0), 0.05);
   let swell = 0.5 + fbm(s.uv * 0.5 + s.time * 0.03, 355u, 3);
   let glow =
     (vec3f(0.004, 0.035, 0.06) + vec3f(

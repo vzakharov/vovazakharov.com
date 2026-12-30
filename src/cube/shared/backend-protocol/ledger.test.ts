@@ -3,8 +3,8 @@ import { describe, it } from 'node:test';
 
 import {
   doerOf,
-  ENTRY,
   type Entry,
+  entrySchema,
   isOfScores,
   type Ledger,
   overlaid,
@@ -44,11 +44,23 @@ const undone = (thing: string) => ({ about: 'undone', thing }) as const;
 
 describe('an entry', () => {
   it('has a receipt wherever one player changed the world', () => {
-    const without = ENTRY.options.flatMap(({ shape }) =>
+    const without = entrySchema.options.flatMap(({ shape }) =>
       'receipt' in shape ? [] : [shape.about.value],
     );
     // A table of scores is several players’, each named beside their own.
     assert.deepEqual(without, ['player', 'scores', 'undone']);
+  });
+
+  it('drops what it does not know, so that an old one still loads', () => {
+    const sale = {
+      seq: 4,
+      about: 'room',
+      room: '9/1/2',
+      owner: PLAYER,
+    } as const;
+    // Where the room's sign hung, as the first sales say.
+    const mount = { at: { u: 0, v: 0 }, facing: { u: 0, v: 1 }, onPost: false };
+    assert.deepEqual(entrySchema.parse({ ...sale, mount }), sale);
   });
 });
 
@@ -119,11 +131,10 @@ describe('doerOf', () => {
     const [find, pocket] = REPO;
     assert.ok(find?.about === 'find' && pocket !== undefined);
     const receipt = { by: PLAYER, paid: 7, at: 1 };
-    const mount = { at: { u: 0, v: 0 }, facing: { u: 0, v: 1 }, onPost: false };
     assert.deepEqual(
       [
         pocket,
-        { about: 'room', room: '9/1/2', owner: PLAYER, mount } as const,
+        { about: 'room', room: '9/1/2', owner: PLAYER } as const,
         { ...find, receipt },
         find,
         undone(thingOf(pocket)),

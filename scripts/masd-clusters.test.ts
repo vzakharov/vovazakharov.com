@@ -1,50 +1,13 @@
 /**
- * End-to-end tests for `pnpm masd:clusters`, each run in a throwaway tree as
- * `masd-check.test-kit.ts` describes.
+ * Tests of `pnpm masd:clusters` on slices and sub-slices.
  */
 
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
 import { describe, it } from 'node:test';
 
-// test-reads: scripts/masd-clusters.ts
-
-const SCRIPT = path.resolve(import.meta.dirname, 'masd-clusters.ts');
-const TSX = path.resolve(import.meta.dirname, '../node_modules/.bin/tsx');
-
-/** Fixture files, keyed by path relative to the tree's root. */
-type Tree = Record<string, string>;
+import { importing, run, type Tree } from './masd-clusters.test-kit.ts';
 
 const SLICE = 'src/app/features/feed';
-
-/** A file of the slice importing each of `imports`, relative to the slice. */
-const importing = (...imports: string[]): string =>
-  [
-    ...imports.map((file, index) => `import * as m${index} from './${file}';`),
-    `export const used = [${imports.map((_, index) => `m${index}`).join(', ')}];`,
-  ].join('\n');
-
-function run(tree: Tree): { status: number; stdout: string } {
-  const dir = mkdtempSync(path.join(tmpdir(), 'masd-clusters-'));
-  const files = {
-    'sites/site/app/page.tsx': "export * from '@/app/features/feed';",
-    ...tree,
-  };
-  for (const [file, text] of Object.entries(files)) {
-    const full = path.join(dir, file);
-    mkdirSync(path.dirname(full), { recursive: true });
-    writeFileSync(full, text);
-  }
-  const { error, status, stdout } = spawnSync(TSX, [SCRIPT], {
-    cwd: dir,
-    encoding: 'utf8',
-  });
-  assert.equal(error, undefined);
-  return { status: status ?? -1, stdout };
-}
 
 // The slice's door enters two subtrees: `top` with the files only it reaches,
 // and `other` with its helper.
@@ -198,6 +161,19 @@ describe('masd:clusters', () => {
     });
     assert.match(stdout, /^ {2}ui\/top\.ts:/m);
     assert.doesNotMatch(stdout, /lib\/z\.ts:/);
+  });
+
+  it('takes files loose at the root for no cut already made', () => {
+    const { status, stdout } = run({
+      [`${SLICE}/index.ts`]: importing('top', 'other'),
+      [`${SLICE}/top.ts`]: importing('x', 'y'),
+      [`${SLICE}/x.ts`]: importing('y'),
+      [`${SLICE}/y.ts`]: 'export const y = 1;',
+      [`${SLICE}/other.ts`]: importing('z'),
+      [`${SLICE}/z.ts`]: 'export const z = 1;',
+    });
+    assert.equal(status, 1);
+    assert.match(stdout, /^ {2}top\.ts: 3 files,/m);
   });
 
   it('reads no test code as part of a slice', () => {

@@ -4,5 +4,5 @@
  * is `machines`'s; the game itself is the `arcade` app's.
  */
 
-export { type Arcade, ArcadeTouch, openArcade } from './hall';
+export { ArcadeTouch, openArcade, type WithArcade } from './hall';
 export { type Leaving } from './seat';

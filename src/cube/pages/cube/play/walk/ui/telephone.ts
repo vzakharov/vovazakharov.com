@@ -56,6 +56,8 @@ export type Telephone = Hushing &
     follow: (pose: Pose, nowMs: number) => void;
   };
 
+export type WithPhone = { phone: Telephone };
+
 type TelephoneOptions = Rated & {
   scape: Following;
   /** The hand on the phone, taking it up or putting it down. */
