@@ -1,0 +1,91 @@
+{
+  "total": {
+    "inputTokens": 11,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 84243,
+    "cacheReadTokens": 545283,
+    "outputTokens": 4432,
+    "thinkingTokens": 1536,
+    "responses": 5,
+    "costUsd": 0.8716846000000001
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "end_turn",
+    "endedOn": null,
+    "endedAt": "2026-12-30T04:21:13.134Z",
+    "contextTokens": 144173,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 76965,
+      "cacheReadTokens": 408389,
+      "outputTokens": 2971,
+      "thinkingTokens": 772,
+      "responses": 4,
+      "costUsd": 0.7568578000000001
+    }
+  },
+  "sessionId": "931c3442-d5a3-5675-a261-91aad8ac148c",
+  "branch": "claude/cube-things-will-break-hb6eka",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/relay take claude/cube-things-will-break-hb6eka",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzwWvwNeJWZFX795owe",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-30T04:20:28.974Z",
+  "lastResponseAt": "2026-12-30T04:21:13.137Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 11,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 84243,
+    "cacheReadTokens": 545283,
+    "outputTokens": 4432,
+    "thinkingTokens": 1536,
+    "responses": 5,
+    "costUsd": 0.8716846000000001
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 11,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 84243,
+      "cacheReadTokens": 545283,
+      "outputTokens": 4432,
+      "thinkingTokens": 1536,
+      "responses": 5,
+      "costUsd": 0.8716846000000001
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 21,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".yml": 9,
+    ".json": 0,
+    ".ts": 6075,
+    ".yaml": 140,
+    ".md": 4,
+    ".wgsl": 382,
+    ".tsx": 1
+  }
+}
