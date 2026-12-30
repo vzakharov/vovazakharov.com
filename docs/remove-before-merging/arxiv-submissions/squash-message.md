@@ -1,13 +1,21 @@
 Proposed squash body:
 
 ```
-Both papers were submitted to arXiv on 28 December 2026, and the repo
-had no record of what was sent or of what arXiv would accept.
+Both papers are on arXiv as 2612.45097 and 2612.45098 under CC BY 4.0.
+The repo had no record of what was sent or of what arXiv would accept,
+and its README reserved all rights to the same papers.
+
+The README now licenses the text, figures and data of the two papers
+under CC BY 4.0, matching arXiv, and their code under MIT, since
+Creative Commons does not recommend its licenses for software. The
+transcripts beside them and the rest of the repo stay all rights
+reserved.
 
 Each paper's folder now has an arxiv.md with what its listing says: the
-submission number, title, categories, license and comments, and where
-the abstract departs from the paper's own. The race paper's is cut in
-three places to fit arXiv's limit. A new version starts from this file.
+submission number, identifier, title, categories, license and comments,
+and where the abstract departs from the paper's own. The race paper's is
+cut in three places to fit arXiv's limit. A new version starts from this
+file.
 
 The papers rule gains a section on submitting: which files arXiv takes,
 the macros its scanner cannot follow and what the packed copy writes
