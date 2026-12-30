@@ -10,7 +10,7 @@ import {
 } from '../../machine/index.test-only';
 import { groundOf } from './ground';
 
-describe('the ground of a board larger than a glass', () => {
+describe('the ground of a board seen in part', () => {
   it('is seen to go by on any hardware, whatever the dice', () => {
     const field = { x: 0, y: 0, wide: 80, tall: 60 };
     for (const design of [crowdedOn(48, 36), crowdedOn(64, 12)]) {
@@ -26,7 +26,11 @@ describe('the ground of a board larger than a glass', () => {
               .join(' ');
           });
           const { wide } = design.board;
-          assert.notEqual(here, there, `${chip} ${String(number)}, ${String(wide)} wide`);
+          assert.notEqual(
+            here,
+            there,
+            `${chip} ${String(number)}, ${String(wide)} wide`,
+          );
         }
       }
     }

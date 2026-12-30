@@ -1,15 +1,33 @@
 {
   "total": {
-    "inputTokens": 54,
-    "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 223123,
-    "cacheReadTokens": 5227004,
-    "outputTokens": 28524,
-    "thinkingTokens": 9724,
-    "responses": 28,
-    "costUsd": 3.4010808
+    "inputTokens": 79,
+    "cacheWrite5mTokens": 114909,
+    "cacheWrite1hTokens": 242797,
+    "cacheReadTokens": 7570271,
+    "outputTokens": 41709,
+    "thinkingTokens": 14905,
+    "responses": 42,
+    "costUsd": 4.865471199999998
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-30T04:24:54.665Z",
+    "subjectLine": "feat: show long, thin arcade boards close up; merge the board-size fix",
+    "parts": [
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "Which boards are followed by the camera is a view and layout call: it takes knowing every reader of the board's size and judging the result on real machines, on several kinds of screen."
+      },
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "Thousands of machines have to be compared before and after to show that no other look and no game's rules moved, and a finished branch checked before its release."
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "end_turn",
     "endedOn": null,
@@ -34,39 +52,39 @@
   "url": "https://claude.ai/code/session_01WLCYzw6ndPKv5izxmtQbrX",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T04:16:30.563Z",
-  "lastResponseAt": "2026-12-30T04:22:53.039Z",
+  "lastResponseAt": "2026-12-30T04:26:52.269Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 54,
+    "inputTokens": 61,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 223123,
-    "cacheReadTokens": 5227004,
-    "outputTokens": 28524,
-    "thinkingTokens": 9724,
-    "responses": 28,
-    "costUsd": 3.4010808
+    "cacheWrite1hTokens": 242797,
+    "cacheReadTokens": 6377767,
+    "outputTokens": 32594,
+    "thinkingTokens": 10279,
+    "responses": 32,
+    "costUsd": 3.8700533999999998
   },
   "subagents": {
-    "inputTokens": 0,
-    "cacheWrite5mTokens": 0,
+    "inputTokens": 18,
+    "cacheWrite5mTokens": 114909,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 0,
-    "outputTokens": 0,
-    "thinkingTokens": 0,
-    "responses": 0,
-    "costUsd": 0.0
+    "cacheReadTokens": 1192504,
+    "outputTokens": 9115,
+    "thinkingTokens": 4626,
+    "responses": 10,
+    "costUsd": 0.9954178
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 54,
-      "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 223123,
-      "cacheReadTokens": 5227004,
-      "outputTokens": 28524,
-      "thinkingTokens": 9724,
-      "responses": 28,
-      "costUsd": 3.4010808
+      "inputTokens": 79,
+      "cacheWrite5mTokens": 114909,
+      "cacheWrite1hTokens": 242797,
+      "cacheReadTokens": 7570271,
+      "outputTokens": 41709,
+      "thinkingTokens": 14905,
+      "responses": 42,
+      "costUsd": 4.865471199999998
     }
   },
   "warnings": [],
@@ -85,6 +103,7 @@
   "threadPosts": {},
   "branchLines": {
     ".md": 96,
-    ".json": 11
+    ".json": 17,
+    ".ts": 11
   }
 }
