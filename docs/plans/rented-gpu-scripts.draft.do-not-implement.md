@@ -51,10 +51,13 @@ A rental takes about two minutes to come up, after about three of GitHub setup.
   how much a card saves, is unknown until the first paid run.
 - **Timing the cube's frames** — yes, and only a real card can answer it. No
   such script exists on `main`; this adds `time:cube`.
-- **`play:mushrooms`** — likely; hours in one container, by the other session's
-  account. It draws with WebGL, so the browser has to use the card for that too.
-- **`*:cube` stills, `shoot:island`** — allowed, never the default. Their
-  pictures are the same on either renderer, near enough.
+- **`scenes:cube`** — yes. Here it saved a picture every 71 seconds and had
+  three after five minutes. How much of that is drawing is not known either.
+- **`play:mushrooms`** — likely. One of its five screens was still playing after
+  five minutes here. It draws with WebGL, so the browser has to use the card for
+  that too.
+- **The other `*:cube` stills, `shoot:island`** — allowed, never the default,
+  and not timed.
 - **`check:shaders`** — no: 11 seconds here.
 
 ## What a run does
@@ -64,20 +67,22 @@ pushed `HEAD`, waits, and puts what the script wrote under `tmp/gpu/<run>/`. It
 refuses uncommitted or unpushed work, since the runner could not see it. In the
 workflow:
 
-1. **Decide.** Rent only if the monthly limit allows it, the credit covers it,
+1. **Build first**, where the script plays a built site: `vova` took four and a
+   half minutes here, which no rental should sit through.
+2. **Decide.** Rent only if the monthly limit allows it, the credit covers it,
    and a card under $0.50/h is on offer now. It does not queue for one: a
    missing card is a reason to fall back, not to wait half an hour.
-2. **Arm the shutdown, then order once.** A small Worker of its own holds an
+3. **Arm the shutdown, then order once.** A small Worker of its own holds an
    alarm that destroys the machine 30 minutes on, even if GitHub vanishes. This
    is the Island's order of events, kept.
-3. **Prove the card.** Install Chrome, check the driver, and put the browser
+4. **Prove the card.** Install Chrome, check the driver, and put the browser
    through the WebGPU probe `launch()` already uses. A failure here destroys the
    rental and falls back.
-4. **Run the script**, holding no secret in its environment.
-5. **Destroy the machine and confirm it is gone**, in an `always()` step.
-6. **Upload the files** as a workflow artifact, not as base64 in the public log.
+5. **Run the script**, holding no secret in its environment.
+6. **Destroy the machine and confirm it is gone**, in an `always()` step.
+7. **Upload the files** as a workflow artifact, not as base64 in the public log.
 
-**A run never changes renderer halfway.** If the rental dies during step 4, the
+**A run never changes renderer halfway.** If the rental dies during step 5, the
 run fails and says so, rather than finishing in software.
 
 **Every run says what drew it**, first and last, on the summary page and in
