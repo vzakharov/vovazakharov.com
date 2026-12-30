@@ -1,9 +1,3 @@
-> ⛔ **DRAFT — DO NOT IMPLEMENT.** This plan is not approved. Do not edit source
-> while this file is named `*.draft.do-not-implement.md` — prep and spikes go in
-> `tmp/`. On an explicit operator go-ahead, `git mv` it to `*.in-progress.md`
-> and delete this banner (quoting the go-ahead in the commit) _before_ touching
-> code.
-
 # Players talk in signs, and in the cube's mouth to those who ask
 
 Hold a key and talk. A small comic book bubble over your head writes what your
@@ -215,10 +209,11 @@ a preview, and the bubble is neither in the way nor too small to notice.
   - The rehearsal prints the delay from mouth to ear.
 - **Kept ideas** as cards on the cube's board (§ "Ideas kept for later").
 
-**What it waits for.** #357, #361, #362 and #363 change files this work shares:
-the privacy policy, the sound laws, the wire and the world's `hear`. The new
-slice and the new `talk.ts` are built first, and the edits to shared files are
-made once those four are on `main`. The board's cards come last.
+**Its neighbours.** #357, #361, #362 and #363 change files this work shares: the
+privacy policy, the sound laws, the wire and the world's `hear`. They land
+first. What this branch adds to a shared file is kept to a line or two that call
+into files of its own, so that merging `main` in afterwards stays small. The
+board's cards come last.
 
 One PR in two bites. There is no separate bite for muting, because a voice
 nobody asked for is never heard, and a banned account cannot sign in to talk.
