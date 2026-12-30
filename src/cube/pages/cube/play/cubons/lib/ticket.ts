@@ -74,9 +74,9 @@ function lettered(
 
 /** What it says in the middle, each line on its own height. */
 const TERMS = [
-  { said: lettered('GOOD FOR', 28, 0.12, 0.16), base: 351 },
-  { said: lettered('CUBON', 86, 0.18, 0), base: 207 },
-  { said: lettered('ONE DRAWING', 28, 0.12, 0.16), base: 121 },
+  { said: lettered('CUBON GOOD FOR ONE', 24, 0.125, 0.1), base: 340 },
+  { said: lettered('DRAWING', 64, 0.18, 0), base: 218 },
+  { said: lettered('PINNED FOR FREE', 24, 0.125, 0.1), base: 136 },
 ].map(
   ({ said: [lines, nib], base }): Lettered => [
     placedAt(lines, 1, TICKET_WIDE / 2, base),
