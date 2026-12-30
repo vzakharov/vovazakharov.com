@@ -12,6 +12,12 @@
       "about": "Have the server keep that a cubon was taken until its giver has heard of it",
       "verdict": 1,
       "why": "Taken whole (\"Yes to both questions\"), with the frame: the server knows at the moment of the claim what the page had to work out. Its row also took over allowing the giver to follow the cubon."
+    },
+    {
+      "comment": 5098922936,
+      "about": "Lead a cubon's giver to whoever took it from them, not to its latest holder",
+      "verdict": 0.4,
+      "why": "The case was real, the remedy turned down (\"why would we want to go to Anna if she isn't doing anything with the coupon?\"): the trip is for watching a drawing get made, so only whoever passed the cubon on last is told at all, and nobody before them."
     }
   ]
 }

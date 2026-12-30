@@ -177,14 +177,21 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
         .all()
         .map(({ cubon }) => cubon),
 
+    /** Who has yet to hear that the cubon of ID `cubon` is taken from them, null for nobody. */
+    unheardBy: (cubon: string): string | null =>
+      db.select().from(taken).where(eq(taken.cubon, cubon)).get()?.account ??
+      null,
+
+    /** Keeps that the cubon of ID `cubon` is taken from `account`, and from nobody before them. */
     keepTaken: (account: string, cubon: string): void => {
-      db.insert(taken).values({ account, cubon }).onConflictDoNothing().run();
+      db.insert(taken)
+        .values({ account, cubon })
+        .onConflictDoUpdate({ target: taken.cubon, set: { account } })
+        .run();
     },
 
-    dropTaken: (account: string, cubon: string): void => {
-      db.delete(taken)
-        .where(and(eq(taken.account, account), eq(taken.cubon, cubon)))
-        .run();
+    dropTaken: (cubon: string): void => {
+      db.delete(taken).where(eq(taken.cubon, cubon)).run();
     },
 
     /** The best scores recorded in the game a machine holds, best first. */

@@ -16,8 +16,8 @@ import { bytes32Schema, numberedSchema, type Unnumbered } from './wire';
  * one of theirs, in a restroom with `strokes` on it, under the `licence` they
  * have agreed to. `share` has a claim made on a `cubon` of theirs, which its
  * answer carries, and `claim` takes the cubon of another player's claim;
- * `follow` asks which room a cubon somebody has `taken` from them is in by
- * now, which is told once, and `heard` says that they know it is taken.
+ * `follow` asks which room a cubon somebody has `taken` from them, and still
+ * has, is in, which is told once, and `heard` says that they know it is taken.
  * `redeem` has a cubon of theirs be a sheet of paper, and them in a restroom
  * with it. `go` takes the player to a room of theirs, wherever they are, and
  * `back` to where they were before a tax still `owed`. `risen` says the player

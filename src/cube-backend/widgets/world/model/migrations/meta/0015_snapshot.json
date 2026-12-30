@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "669f6bd0-e4fd-4965-9dfb-e16aa87e4f15",
+  "id": "269ee17c-8265-40d2-8cbc-7cac578869fe",
   "prevId": "ff2f9849-df0e-48c8-a42a-a32ea85b9b98",
   "tables": {
     "drawn": {
@@ -181,15 +181,15 @@
     "taken": {
       "name": "taken",
       "columns": {
-        "account": {
-          "name": "account",
+        "cubon": {
+          "name": "cubon",
           "type": "text",
-          "primaryKey": false,
+          "primaryKey": true,
           "notNull": true,
           "autoincrement": false
         },
-        "cubon": {
-          "name": "cubon",
+        "account": {
+          "name": "account",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -198,15 +198,7 @@
       },
       "indexes": {},
       "foreignKeys": {},
-      "compositePrimaryKeys": {
-        "taken_account_cubon_pk": {
-          "columns": [
-            "account",
-            "cubon"
-          ],
-          "name": "taken_account_cubon_pk"
-        }
-      },
+      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}
     },

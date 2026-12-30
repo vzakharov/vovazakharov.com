@@ -69,15 +69,16 @@ function tellsTaken({ ledger, tell }: Floor, account: string): void {
 
 /** Has no page of `account`'s say any more that the cubon of ID `cubon` is taken. */
 function heardOf(floor: Floor, account: string, cubon: string): void {
-  if (!floor.ledger.takenFrom(account).includes(cubon)) return;
-  floor.ledger.dropTaken(account, cubon);
+  if (floor.ledger.unheardBy(cubon) !== account) return;
+  floor.ledger.dropTaken(cubon);
   tellsTaken(floor, account);
 }
 
 /**
- * Has the cubon of a claim be the claimer's in place of its giver's. Whoever
- * has signed in where the page already stood is free to go back to where they
- * had been before.
+ * Has the cubon of a claim be the claimer's in place of its giver's, who is the
+ * one to hear of it from then on: whoever passed it on before them hears no
+ * more. Whoever has signed in where the page already stood is free to go back
+ * to where they had been before.
  */
 export async function claiming(
   { claim: text }: About<'claim'>,
@@ -97,17 +98,17 @@ export async function claiming(
     const { cubons = [] } = given;
     write({ ...given, cubons: cubons.filter((own) => !isSame(own, claim)) });
     write({ ...pocket, cubons: [{ id, passed: passed + 1 }] });
+    const before = ledger.unheardBy(id);
     ledger.keepTaken(giver, id);
     tellsTaken(floor, giver);
-    // One that has come back to whoever gave it away is taken from them no more.
-    heardOf(floor, account, id);
+    if (before !== null) tellsTaken(floor, before);
     if (was !== null && was.pose.room !== at?.pose.room)
       waived(floor, account, was, epochMs);
     return null;
   };
 }
 
-/** The key of the room the cubon of ID `cubon` is in by now: where whoever has it, or its sheet, was last seen in the cube, or where its drawing hangs; null for none. */
+/** The key of the room the cubon of ID `cubon` is in: where whoever has it, or its sheet, was last seen in the cube, or where its drawing hangs; null for none. */
 function roomOf({ ledger, placeNow }: Floor, cubon: string): string | null {
   const entry = ledger.all().find((each) => cubonsIn(each).includes(cubon));
   if (entry?.about === 'drawing') return entry.room;
@@ -116,13 +117,13 @@ function roomOf({ ledger, placeNow }: Floor, cubon: string): string | null {
 }
 
 /**
- * Tells whoever a cubon was taken from, and nobody else, which room it is in by
- * now. The privacy page promises whoever has it that this is told once.
+ * Tells the one a cubon was taken from by whoever has it, and nobody else, which
+ * room it is in. The privacy page promises whoever has it that this is told once.
  */
 export const following =
   ({ cubon }: About<'follow'>, floor: Floor): Ready =>
   ({ account }) => {
-    if (!floor.ledger.takenFrom(account).includes(cubon)) return 'gone';
+    if (floor.ledger.unheardBy(cubon) !== account) return 'gone';
     const room = roomOf(floor, cubon);
     if (room === null) return 'gone';
     heardOf(floor, account, cubon);

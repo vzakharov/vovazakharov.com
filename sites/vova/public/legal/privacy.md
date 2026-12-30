@@ -16,7 +16,7 @@ Nothing public leads from that ID to your Google account, your name or your emai
 
 That name is made from your ID, and your body wears it on a badge, also after you leave, since the body stays where you left it. To walk about with no name on you, stay signed out.
 
-A cubon is on the list with whoever holds it, and then with the drawing it paid for, so when one is passed on, anybody can see from which ID to which. The link you share it by carries your ID too. If you take a cubon by a link, everybody who had it before you is told that it is taken, and each of them can have the cube bring them once to the room you are in, or to the drawing if you have pinned it.
+A cubon is on the list with whoever holds it, and then with the drawing it paid for, so when one is passed on, anybody can see from which ID to which. The link you share it by carries your ID too. If you take a cubon by a link, the player who shared it is told that it is taken. Until you pass it on, they can have the cube bring them once to the room you are in, or to the drawing if you have pinned it.
 
 ## Your drawings
 

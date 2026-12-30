@@ -3,7 +3,6 @@ CREATE TABLE `granted` (
 );
 --> statement-breakpoint
 CREATE TABLE `taken` (
-	`account` text NOT NULL,
-	`cubon` text NOT NULL,
-	PRIMARY KEY(`account`, `cubon`)
+	`cubon` text PRIMARY KEY NOT NULL,
+	`account` text NOT NULL
 );

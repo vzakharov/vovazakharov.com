@@ -81,17 +81,39 @@ describe('hearing that a cubon is taken', () => {
     assert.deepEqual(takenOn(anna), [OTHER_ID]);
   });
 
-  it('is of none they redeemed themselves, or have back', async () => {
-    const { world, anna, boris } = await taken(ID, OTHER_ID);
+  it('is of none they redeemed themselves', async () => {
+    const { anna } = await taken(ID, OTHER_ID);
     assert.equal(await anna.ask({ do: 'redeem', cubon: OTHER_ID }), null);
     assert.deepEqual(takenOn(anna), [ID]);
+  });
+
+  it('is of none they have back', async () => {
+    const { anna, boris } = await taken();
+    await handed(boris, anna, { id: ID, passed: 1 });
+    assert.deepEqual(takenOn(anna), []);
+    assert.deepEqual(takenOn(boris), [ID]);
+  });
+
+  it('is for whoever passed it on last, and over for whoever did before', async () => {
+    const { world, anna, boris } = await taken(ID, OTHER_ID);
+    const phone = await world.signedIn(ANNA);
     const vera = await world.signedIn(VERA);
     await handed(boris, vera, { id: ID, passed: 1 });
-    assert.deepEqual(takenOn(anna), [ID]);
+    for (const page of [anna, phone, await world.signedIn(ANNA)])
+      assert.deepEqual(takenOn(page), []);
     assert.deepEqual(takenOn(boris), [ID]);
-    await handed(vera, boris, { id: ID, passed: 2 });
-    assert.deepEqual(takenOn(boris), []);
-    assert.deepEqual(takenOn(vera), [ID]);
+    assert.equal(await followed(anna), 'gone');
+    await vera.stand(DEEP);
+    assert.equal(await followed(boris), roomKey(DEEP));
+  });
+
+  it('comes to whoever passes it on after one who has heard', async () => {
+    const { world, anna, boris } = await taken();
+    assert.equal(await anna.ask(heard), null);
+    const count = anna.news('taken').length;
+    await handed(boris, await world.signedIn(VERA), { id: ID, passed: 1 });
+    assert.deepEqual(takenOn(boris), [ID]);
+    assert.equal(anna.news('taken').length, count);
   });
 
   it('is not kept of whoever has deleted their data', async () => {
