@@ -431,6 +431,14 @@
     "order by touch as car in loop then hunt by touch against shooters as car in open #96": {
       "design": 1910254929,
       "play": 2522968137
+    },
+    "settle by shove against patrols and rivals with long and vast as walk in open #2432": {
+      "design": 1269010886,
+      "play": 1016363641
+    },
+    "guard by row by build with long and vast as walk in blocks #2506": {
+      "design": 1592578435,
+      "play": 2331023720
     }
   }
 }

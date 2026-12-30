@@ -5,14 +5,18 @@ import { clockAt } from '@/cube/shared/lib/clock';
 import { eyeInFrame, planted } from '@/cube/entities/world';
 import { POINTS_WITHIN } from '@/cube/features/happenings';
 import type { World } from '@/cube/features/link';
+import { worldDrawings } from '@/cube/features/paper';
 
 import { shaderOf } from '../../../floor';
 import { litFrom, viewProjection } from '../../../lens';
 import { openPortalsNear, readyAhead } from '../../../maze';
 import { airAt } from '../../../mesh';
 import { createRenderer, type Stage } from '../../../painter';
+<<<<<<< HEAD
 import { worldDrawings } from '../../../paper';
 import { drawingsMade } from '../../../pinned';
+=======
+>>>>>>> origin/creatures
 import {
   build,
   type Building,

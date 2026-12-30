@@ -1,8 +1,9 @@
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import type { InWorld } from '@/cube/entities/ledger';
 import { roomKey } from '@/cube/entities/world';
+import { outingOf } from '@/cube/features/creatures';
 import type { RestroomClock } from '@/cube/features/decor';
-import { type Happening, NOTHING, outingOf } from '@/cube/features/happenings';
+import { type Happening, NOTHING } from '@/cube/features/happenings';
 
 import { catInAMug } from '../../cat-in-a-mug';
 import { dancingOne } from '../../dancing-one';

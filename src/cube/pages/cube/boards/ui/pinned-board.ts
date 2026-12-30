@@ -10,16 +10,20 @@ import {
   stepped,
   STEPS,
 } from '@/cube/entities/world';
+import { madeOf, outingOf } from '@/cube/features/creatures';
 import {
   pinnedFacets,
   type PinSpot,
   type RestroomClock,
 } from '@/cube/features/decor';
+<<<<<<< HEAD
 import { type Creature, madeOf, outingOf } from '@/cube/features/happenings';
+=======
+import { awayNote, type WithDrawingOf } from '@/cube/features/paper';
+>>>>>>> origin/creatures
 
 import type { Lamplit } from '../../lens';
 import type { HungBoards, Scenery } from '../../mesh';
-import { awayNote, type DrawingOf } from '../../paper';
 import {
   bulgeAt,
   lampsLeft,
@@ -50,7 +54,7 @@ type PinnedUp = HungBoards & Lamplit & { shownIn: readonly string[] };
 const NONE_PINNED: PinnedUp = { key: '', boards: [], shownIn: [], lamps: null };
 
 /** An instant of a world: what players have done to it, and the drawings hung there. */
-type Hung = AtEpoch & InWorld & { drawingOf: DrawingOf };
+type Hung = AtEpoch & InWorld & WithDrawingOf;
 
 /** The sheet `up` as `creature` leaves it: what never comes off the paper, and the rest on it in the frames it is left or come back to in. */
 const leftBy = ({ id, sheet }: Up, creature: Creature): SheetUp => ({

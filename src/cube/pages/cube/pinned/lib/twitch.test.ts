@@ -7,8 +7,8 @@ import {
   JOTTED_ON,
   STROKES,
 } from '@/cube/shared/backend-protocol';
+import { waveIn } from '@/cube/features/paper/index.test-only';
 
-import { waveIn } from '../../paper/index.test-only';
 import { HOUR_MS, SHEET, TRUE } from './nights.test-kit';
 import { jerked, type Twitch, twitchAt } from './twitch';
 

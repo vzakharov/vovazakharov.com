@@ -9,12 +9,11 @@ import {
   type InRoomOf,
   type RestroomPace,
   restroomTime,
+  STIRS_BEFORE,
 } from '@/cube/entities/world';
 import type { FromRoom, Sounded } from '@/cube/features/happenings';
 import { type Heaving, heavingAt } from '@/cube/features/voice';
 
-/** How many hours before its night, by its restroom's clock, a drawing first stirs. */
-export const STIRS_BEFORE = 2;
 /** How often a cry may come, in ms, and between which lengths, in ms, one lasts. */
 const CRY_EVERY = 11_000;
 const CRY_LASTS = [2500, 7500] as const;

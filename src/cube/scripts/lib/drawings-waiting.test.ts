@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+<<<<<<< HEAD
 import {
   base64url,
   type Entry,
   type Hung,
   PIN_LICENCE,
 } from '@/cube/shared/backend-protocol';
+=======
+import { base64url, type Entry } from '@/cube/shared/backend-protocol';
+import type { Creature } from '@/cube/features/creatures';
+>>>>>>> origin/creatures
 
 import { waitingIn } from './drawings-waiting';
 

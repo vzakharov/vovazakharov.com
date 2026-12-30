@@ -12,13 +12,18 @@ import {
   traits,
   whenItSays,
 } from '@/cube/entities/world';
+import { type Creature, CREATURES } from '@/cube/features/creatures';
 import { pinSpotIn, restroomClockIn } from '@/cube/features/decor';
+<<<<<<< HEAD
 import {
   type Creature,
   CREATURES,
   homeOf,
   NOTHING,
 } from '@/cube/features/happenings';
+=======
+import { NOTHING } from '@/cube/features/happenings';
+>>>>>>> origin/creatures
 
 import { creaturesOut } from './cast';
 

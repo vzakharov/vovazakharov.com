@@ -12,8 +12,13 @@ import {
   settingOf,
   traits,
 } from '@/cube/entities/world';
+import { CLIMBS, CREATURES } from '@/cube/features/creatures';
 import { furnish, pinSpotIn } from '@/cube/features/decor';
+<<<<<<< HEAD
 import { CREATURES, type Happening } from '@/cube/features/happenings';
+=======
+import type { Happening } from '@/cube/features/happenings';
+>>>>>>> origin/creatures
 
 import { bodyQuads, FULL_SIZE, onBody } from './body';
 import { dancingOne, homeBy, played, programme } from './dancing-one';

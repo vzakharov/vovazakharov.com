@@ -257,6 +257,7 @@ export {
   type Sight,
   sight,
   slabRooms,
+  STIRS_BEFORE,
   straightSteps,
   under,
   type View,

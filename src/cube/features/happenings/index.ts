@@ -17,6 +17,7 @@ export {
   type WithBeing,
 } from './being';
 export {
+<<<<<<< HEAD
   asDrawing,
   type Climbing,
   type Creature,
@@ -35,6 +36,8 @@ export {
   type Visit,
 } from './creatures';
 export {
+=======
+>>>>>>> origin/creatures
   type Afoot,
   type Gait,
   IDLING,

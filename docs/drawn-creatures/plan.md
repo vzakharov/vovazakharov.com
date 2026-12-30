@@ -9,7 +9,7 @@ drawing and brings them all to one pull request, to be played on a preview and
 then merged.
 
 The clocks, the twitching and the cries are on the site. The runbook,
-`src/cube/features/happenings/creatures/RUNBOOK.md`, has had its first run, on
+`src/cube/features/creatures/RUNBOOK.md`, has had its first run, on
 the drawings of `preview`: its creatures are on the branch `creatures`, to be
 played and merged or not.
 
@@ -205,16 +205,24 @@ Everything of the above that needs no creature.
   `Altered.drawings` as `Tended`. The server keeps new strokes beside the
   player's own, and `GET /drawing` answers with what hangs now, or with nothing
   while it is `hidden`.
-- **The note**, `awayNote` in `pages/cube/paper`: “gon out, backson, bisy,
+- **The note**, `awayNote` in `features/paper`: “gon out, backson, bisy,
   backson”, each drawing's in a hand and a pen of its own. It hangs still and
   makes no sound.
 - **The switch**: `POST /drawing`, signed and bound to the entry's `seq`, so
   that one request changes it once; `pnpm tend:drawing` sends it to a world by
   name, and the workflow `cube-drawing.yml` runs that, from the default branch
   only. A full sheet of 4,000 points fits in what a workflow can be given.
+<<<<<<< HEAD
 - **The coming alive**, `app/live/alive.ts` on the server: the drawing of each of
   `CREATURES` hangs, and what is reserved for one goes to 0. `forgetting.ts`
   keeps such a drawing when its player's data goes.
+=======
+- **The coming alive**, `app/live/alive.ts` on the server: what is reserved goes
+  to 0 for each drawing `CREATURES` names. `forgetting.ts` keeps such a drawing
+  when its player's data goes.
+- **The copies**, `pnpm adopt:drawings`: the last step of `preview.yml`, over the
+  same switch. An entry with `from` is a copy, and says of which world.
+>>>>>>> origin/creatures
 - **The page `/cube/creatures`**, on the live site and every slot: “When the
   drawings wake”, the creatures by their drawings, their nights in the reader's
   own time, and a link into each one's stall.
@@ -241,7 +249,7 @@ plan sits under `docs/plans/` again.
 1. **Try the runbook out on a preview's drawings.** It has to be on `main`
    first, where a fresh session finds it. That session has read nothing of this
    one, and its whole prompt is "Follow
-   `src/cube/features/happenings/creatures/RUNBOOK.md` on `preview`". What it
+   `src/cube/features/creatures/RUNBOOK.md` on `preview`". What it
    gets wrong is fixed in the runbook. What of its creatures reaches the live
    site is the operator's to say at the pull request from `creatures`.
 2. **The first night on the live site**, once somebody has pinned a drawing

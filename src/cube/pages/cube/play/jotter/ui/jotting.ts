@@ -6,7 +6,6 @@ import {
   JOTTED_ON,
   type Stroke,
 } from '@/cube/shared/backend-protocol';
-
 import {
   added,
   drawInk,
@@ -22,7 +21,8 @@ import {
   roomLeft,
   type Spot,
   touched,
-} from '../../../paper';
+} from '@/cube/features/paper';
+
 import { contextOf, fitCanvas } from '../../../screen';
 
 /** A touch wider than this many CSS pixels is a palm. */

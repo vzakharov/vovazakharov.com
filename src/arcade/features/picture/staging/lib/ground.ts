@@ -1,4 +1,4 @@
-import { isVast } from '@/arcade/entities/game';
+import { isSeenInPart } from '@/arcade/entities/game';
 
 import {
   type Box,
@@ -34,7 +34,7 @@ export function groundOf(kit: Kit, cell: Span): Ground {
   const isDay = palette.hour === 'day';
   const isPlain = monitor !== 'raster' || chip === 'home' || chip === 'office';
   // Where the player stays in the middle, only a ground that goes by tells of moving.
-  const isPast = isVast(design.board);
+  const isPast = isSeenInPart(design.board);
   const [dark, light] = [INK.sky + 2, INK.sky + (isPast ? 8 : 4)];
   // The oldest hardware has one black for both.
   const isChequered = [0, 1, 2].some(

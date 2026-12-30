@@ -17,6 +17,7 @@ import {
   roomKey,
 } from '@/cube/entities/world';
 import { POINTS_WITHIN } from '@/cube/features/happenings';
+import { worldDrawings } from '@/cube/features/paper';
 
 import { shaderOf } from '../../../floor';
 import {
@@ -39,6 +40,7 @@ import { furnishRound, layAhead, openPortalsNear } from '../../../maze';
 import { airAt } from '../../../mesh';
 import { widerOf } from '../../../others';
 import { createRenderer, type Renderer } from '../../../painter';
+<<<<<<< HEAD
 import { worldDrawings } from '../../../paper';
 import {
   drawingsMade,
@@ -46,6 +48,9 @@ import {
   sheetsPainted,
   worldWith,
 } from '../../../pinned';
+=======
+import { drawingsWith, sheetsPainted, worldWith } from '../../../pinned';
+>>>>>>> origin/creatures
 import {
   build,
   floorsFor,
