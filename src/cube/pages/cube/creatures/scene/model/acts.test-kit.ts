@@ -94,7 +94,7 @@ export function soundsOnce(
   const heard = new Map<string, Set<number>>();
   for (const since of instants) {
     for (const { cue, sinceEpoch } of act(night.sceneAt(since)).sounds) {
-      const key = `${cue} ${String(Math.round(sinceEpoch))}`;
+      const key = `${cue} ${String(Math.round(sinceEpoch * 10))}`;
       heard.set(key, (heard.get(key) ?? new Set()).add(sinceEpoch));
     }
   }

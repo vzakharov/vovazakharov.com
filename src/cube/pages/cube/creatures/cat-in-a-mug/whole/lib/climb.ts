@@ -6,27 +6,19 @@ import {
   smoothstep,
 } from '@/scene/shared/lib/ease';
 
-import {
-  blended,
-  minus,
-  plus,
-  SHEET_SIZE,
-  times,
-  type Vec3,
-} from '@/cube/entities/world';
+import { blended, minus, plus, times, type Vec3 } from '@/cube/entities/world';
 import type { Climbing } from '@/cube/features/creatures';
-import type { Fitted } from '@/cube/features/decor';
 import { heading } from '@/cube/features/happenings';
 
 import { facingYaw, type Spot } from '../../../roam';
-import type { OnSheet } from '../../../scene';
+import { fromSheet, offSheet, type OverPan, PAPER_PIXEL } from '../../../scene';
 import { idling } from '../../acts';
 import {
   amid,
   AS_DRAWN,
   type Gesture,
   gestured,
-  NECK,
+  NECK_ROOT,
   type Part,
   PAW_ROOT,
   PAW_UP,
@@ -36,8 +28,6 @@ import {
 } from '../../figure';
 import { type Being, stepping, waddled } from './being';
 
-/** A pixel of the drawing on its paper, in room sides. */
-const ON_PAPER = SHEET_SIZE.long / 1600;
 /** The sheet's middle, from the soles and from the mug's own middle, as it was drawn on it. */
 const SHEET_MIDDLE = { up: 745, right: -80 };
 
@@ -84,7 +74,7 @@ export const CLIMB_SOUNDS = [
 ] as const;
 
 /** Out of its paper and its stall: the sheet's spot, the pan under it, and where that leaves it. */
-export type WayOut = OnSheet & { pan: Fitted['pan']; ends: Spot };
+export type WayOut = OverPan & { ends: Spot };
 
 /** The drawing's pixels as they are placed: `about` `sits` at a point, each so big, and only so far `swelled` to their depth. */
 type Frame = { about: Vec3; sits: Vec3; big: number; swelled: number };
@@ -145,28 +135,14 @@ export function climbing(
   { creature }: Climbing,
   { spot, pan, ends }: WayOut,
 ): Being {
-  const { at: sheet, facing, hungAt } = spot;
+  const { hungAt } = spot;
   const yaw = facingYaw(spot);
-  /** A point so far out of the sheet's wall, so high, and so far to the right of whoever comes out of it. */
-  const offSheet = (out: number, up: number, right: number): Vec3 => [
-    sheet.u + facing.u * out - facing.v * right,
-    up,
-    sheet.v + facing.v * out + facing.u * right,
-  ];
-  /** How far something on the floor is from the sheet: out of its wall, and to the right. */
-  const fromSheet = ({ u, v }: Spot['via']): [out: number, right: number] => {
-    const [east, south] = [u - sheet.u, v - sheet.v];
-    return [
-      east * facing.u + south * facing.v,
-      south * facing.u - east * facing.v,
-    ];
-  };
-  const [endsOut] = fromSheet(ends.at);
-  const [, panRight] = fromSheet(pan.at);
+  const [endsOut] = fromSheet(spot, ends.at);
+  const [, panRight] = fromSheet(spot, pan.at);
   const [panOut, down] = [pan.offWall, 0.213];
 
   const swells = smoothstep(SWELLS.from, SWELLS.to, t);
-  const big = ON_PAPER * (PER_PIXEL / ON_PAPER) ** swells;
+  const big = PAPER_PIXEL * (PER_PIXEL / PAPER_PIXEL) ** swells;
   const drops = ramp(t, DROPS.from, DROPS.to) ** 2;
   const turns = smoothstep(TURNS.from, TURNS.to, t);
   const leaps = ramp(t, LEAPS.from, LEAPS.to);
@@ -177,17 +153,17 @@ export function climbing(
 
   // It swells about its middle, where it hangs, and only then drops.
   const seat = lerp(hungAt - SHEET_MIDDLE.up * big, pan.highUp, drops);
-  const soles = offSheet(
+  const soles = offSheet(spot, [
     lerp(lerp(JUST_OFF, panOut, swells), down, leaps) +
       walked * (endsOut - down),
     lerp(seat, 0, leaps) + 0.17 * leaps * (1 - leaps),
     lerp(
-      -SHEET_MIDDLE.right * ON_PAPER,
+      -SHEET_MIDDLE.right * PAPER_PIXEL,
       panRight,
       smoothstep(SWELLS.from + 1, SWELLS.to, t),
     ) *
       (1 - leaps),
-  );
+  ]);
   const leavesAt = (part: keyof typeof LINES): number => {
     const at = creature.leaves[LINES[part]];
     if (at === undefined) throw new Error(`No line to climb out of: ${part}`);
@@ -216,12 +192,12 @@ export function climbing(
     const [, y, z] = root;
     const own = framed({
       about: root,
-      sits: offSheet(
+      sits: offSheet(spot, [
         JUST_OFF + off,
-        hungAt + (y - SHEET_MIDDLE.up) * ON_PAPER,
-        (z - SHEET_MIDDLE.right) * ON_PAPER,
-      ),
-      big: ON_PAPER * grown,
+        hungAt + (y - SHEET_MIDDLE.up) * PAPER_PIXEL,
+        (z - SHEET_MIDDLE.right) * PAPER_PIXEL,
+      ]),
+      big: PAPER_PIXEL * grown,
       swelled: thickOf(part),
     });
     const caught = smoothstep(20.4, 24, t);
@@ -233,7 +209,7 @@ export function climbing(
   const thrust = smoothstep(3, 6.5, t);
   const head = ahead(
     'head',
-    NECK,
+    NECK_ROOT,
     1 + 0.9 * smoothstep(2.6, 6, t),
     0.013 * thrust + 0.007 * haulingAt(t),
   );

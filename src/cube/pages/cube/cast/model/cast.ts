@@ -52,7 +52,7 @@ type Part = { act: CreatureAct; lasting?: LastingAct };
 /** Each one's part, by its `name`. */
 const CAST: ReadonlyMap<string, Part> = new Map([
   ['sidelong', { act: stayingHome(sidelong) }],
-  ['dancing-one', { act: stayingHome(dancingOne) }],
+  ['dancing-one', { act: dancingOne }],
   ['cat-in-a-mug', { act: catInAMug, lasting: tapHeard }],
 ]);
 
@@ -131,7 +131,13 @@ const doorsIn = ({
     ? []
     : stays.flatMap(({ room, leaves, to: crosses }) =>
         leaves?.hasLeaf === true
-          ? [{ room, leaves, crossing: { ...pick(strolls, 'speed'), crosses } }]
+          ? [
+              {
+                room,
+                leaves,
+                crossing: { ...pick(strolls, 'speed', 'trails'), crosses },
+              },
+            ]
           : [],
       );
 

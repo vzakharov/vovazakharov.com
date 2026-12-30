@@ -85,7 +85,7 @@ await describe('the cat in a mug', async () => {
   await it('moves without a jump, over a threshold too', () => {
     const step = 0.05;
     for (const acted of nights.slice(0, 3)) {
-      const { nightLasts, stays } = acted.night;
+      const { night, nightLasts, stays } = acted.night;
       const thresholds = stays.slice(1).map(({ from }) => from - step / 2);
       for (const since of [
         ...seconds(0.5, 48, 0.37),
@@ -96,7 +96,7 @@ await describe('the cat in a mug', async () => {
         // The quickest there is: a wet cat shaking itself.
         assert.ok(
           farthest === null || farthest < 0.05,
-          `${String(farthest)} at ${String(since)} of ${String(acted.night.night)}`,
+          `${String(farthest)} at ${String(since)} of ${String(night)}`,
         );
       }
     }

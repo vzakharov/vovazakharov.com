@@ -51,7 +51,7 @@ const beforeOf =
   ];
 
 /** The way along the wall something is mounted on. */
-const alongOf = ({ facing }: WallMounted): Vec3 => [facing.v, 0, -facing.u];
+const asideOf = ({ facing }: WallMounted): Vec3 => [facing.v, 0, -facing.u];
 
 /** A flat eight-sided film of water, `placeAt` telling where a point of it so far across and so far down is, `halves` of that being as far as it goes. */
 function film(
@@ -92,7 +92,7 @@ const running = (
 function filling(room: Room, basin: Basin, t: number): Quad[] {
   const { opens, brims, over, shuts, still } = FILLING;
   const { spout, pool, lip } = basin;
-  const [before, side] = [beforeOf(basin), alongOf(basin)];
+  const [before, side] = [beforeOf(basin), asideOf(basin)];
   const high = ramp(t, opens + 0.6, brims) * (1 - 0.94 * ramp(t, shuts, 84));
   const level = lerp(pool.starts, pool.highUp, high);
   const spread = Math.sqrt(high);
@@ -154,7 +154,7 @@ function pouring(room: Room, rim: Vec3, drain: WallMounted, t: number): Quad[] {
   const before = beforeOf(drain);
   const spread = Math.sqrt(lies);
   return [
-    ...(flow > 0.03 ? running(room, points, 0.034 * flow, alongOf(drain)) : []),
+    ...(flow > 0.03 ? running(room, points, 0.034 * flow, asideOf(drain)) : []),
     ...film(
       room,
       (across, down) => before(across, 0.0016, 0.012 * lies + down),

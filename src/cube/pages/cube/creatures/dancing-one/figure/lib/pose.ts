@@ -2,11 +2,13 @@ import { lerp } from '@/scene/shared/lib/ease';
 import { mixing } from '@/scene/shared/lib/mixing';
 
 import { yawBetween } from '@/cube/shared/lib/turn';
-import type { Vec3 } from '@/cube/entities/world';
+import { blended, type Vec3 } from '@/cube/entities/world';
 import { about, heading, turned } from '@/cube/features/happenings';
 
 /** A pixel of the drawing, in room sides, once what is on it stands in the room. */
 export const PIXEL = 0.000_32;
+
+export type Side = 'left' | 'right';
 
 /** Where each foot of either is off its place, in the drawing's pixels: `Aside` is away from the other foot. */
 const LIMBS = [
@@ -102,10 +104,10 @@ export const feetBetween = (a: Feet, b: Feet, share: number): Feet => ({
 });
 
 /** `held` with `parts` added to its limbs. */
-export const moved = <Held extends Limbs>(
-  held: Held,
+export const moved = <Shape extends Limbs>(
+  held: Shape,
   parts: Partial<Limbs>,
-): Held => ({
+): Shape => ({
   ...held,
   ...Object.fromEntries(
     LIMBS.map((limb) => [limb, held[limb] + (parts[limb] ?? 0)]),
@@ -135,4 +137,30 @@ export function placing(
     up + ahead * x[1] + high * y[1] + across * z[1],
     v + ahead * x[2] + high * y[2] + across * z[2],
   ];
+}
+
+/** How big a figure is: a pixel of it so many room sides. */
+export type Scaled = { pixel: number };
+
+/** Told how a figure holds itself. */
+export type Held<Shape> = { held: Shape };
+
+/** A figure as it was drawn, and how much of the way from there to where it is by now each part has come. */
+type Drawn<Shape, Part> = Scaled &
+  Held<Shape> & { comeOf: (part: Part) => number };
+
+/** How big a figure is, and how thick each part of it: 1 as it stands in the room, near 0 a line on a sheet, null while it is still that. */
+export type Grown<Shape, Part> = Scaled & {
+  thickOf: (part: Part) => number | null;
+  drawn?: Drawn<Shape, Part>;
+};
+
+/** Where a part's points are on their way off a sheet, from where it `lies` to where it `stands`. */
+export function onItsWay(
+  stands: Placing,
+  lies: Placing,
+  come: number,
+): Placing {
+  if (come >= 1) return stands;
+  return (point) => blended(lies(point), stands(point), come);
 }

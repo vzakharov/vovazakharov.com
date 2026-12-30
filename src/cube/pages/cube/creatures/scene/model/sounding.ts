@@ -13,11 +13,11 @@ type SinceDusk = AtEpoch & IntoNight;
 /** Seconds a sound goes on being told of, which is as long as any lasts. */
 const TOLD_FOR = 2;
 
-/** The second since the epoch a night's second `at` is, to the tenth, so that every frame of a sound names the same one. */
+/** The second since the epoch a night's second `at` is, to the hundredth, so that every frame of a sound names the same one. */
 export const secondOf = (
   { epochMs, sinceDusk }: SinceDusk,
   at: number,
-): number => Math.round((epochMs / 1000 - sinceDusk + at) * 10) / 10;
+): number => Math.round((epochMs / 1000 - sinceDusk + at) * 100) / 100;
 
 /** Those of `cries` that sound at an instant, all of them from `source`. */
 export const soundingAt = (

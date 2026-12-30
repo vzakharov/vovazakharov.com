@@ -11,7 +11,7 @@ export {
   PAW_ROOT,
   type Stepping,
 } from './lib/body';
-export { NECK } from './lib/head';
+export { NECK_ROOT } from './lib/head';
 export { PER_PIXEL, type Placing } from './lib/ink';
 export {
   amid,

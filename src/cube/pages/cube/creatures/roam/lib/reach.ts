@@ -32,6 +32,16 @@ function reachedFrom({ clear }: Floor, from: InRoom, room: number): number[] {
 /** One who gets about, by how much room it wants on either side, in room sides. */
 export type Elbowed = { elbows: number };
 
+/** Tells whether one with `elbows` on either side gets to a place of `floor` from `from`. */
+export function reaching(
+  floor: Floor,
+  from: InRoom,
+  { elbows }: Elbowed,
+): (at: InRoom) => boolean {
+  const reached = new Set(reachedFrom(floor, from, elbows));
+  return ({ u, v }) => reached.has(cellOf(v) * CELLS + cellOf(u));
+}
+
 /** A place to be free: how `roomy` it is to be on every side. */
 type FreePlaceParams = Elbowed & { roomy: number };
 

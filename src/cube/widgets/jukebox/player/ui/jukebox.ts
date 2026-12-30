@@ -4,13 +4,13 @@ import type { Loud } from '@/sound/shared/signal';
 
 import { bufferOf, type Ears } from '@/cube/features/sound';
 
-import type { Song } from '../../songs';
+import type { WithSongs } from '../../songs';
 import { createTapeMaker, type Stereo } from '../../tape';
 import { type Piece, PIECE_LASTS, wantedAt } from '../lib/pieces';
 import { hall } from '../lib/room';
 
 /** What plays: a night's songs, how many seconds into it it is, and how loud it is where it is heard. */
-export type Music = Loud & { songs: readonly Song[]; second: number };
+export type Music = Loud & WithSongs & { second: number };
 
 type Jukebox = CanDispose & {
   /** A frame's music, null for none; the same second of it wherever it is heard from. A frame may call this. */

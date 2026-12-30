@@ -11,6 +11,8 @@ export {
   type LastingAct,
   type NightScene,
   type OnSheet,
+  type OverPan,
   stayingHome,
 } from './model/scene';
+export { fromSheet, offSheet, PAPER_PIXEL } from './model/sheet';
 export { type Cried, secondOf, soundingAt } from './model/sounding';

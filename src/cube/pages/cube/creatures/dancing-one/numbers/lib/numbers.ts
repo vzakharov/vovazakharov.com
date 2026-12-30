@@ -1,22 +1,12 @@
 import { clamp01, lerp, smoothstep } from '@/scene/shared/lib/ease';
 
 import { yawBetween } from '@/cube/shared/lib/turn';
-import type { Vec3 } from '@/cube/entities/world';
 
-import {
-  type Body,
-  bodyBetween,
-  bodyOn,
-  type Feet,
-  feetOn,
-  moved,
-  type Pair,
-} from './pose';
+import { bodyBetween, bodyOn, feetOn, moved } from '../../figure';
+import { floorOf, LOUD, type Number, swaying, taps, TO_DOOR } from './stage';
 import {
   dancing,
-  type Dice,
   during,
-  landed,
   type Stepped,
   type Struck,
   summed,
@@ -24,74 +14,20 @@ import {
   walking,
 } from './steps';
 
-/** An instant of a number: `sec` seconds into it, `outOf` those it takes. */
-export type Timed = { sec: number; outOf: number };
-
-/** A number's instant, its chances, and how much of the night is `nightSpent`, 0 to 1. */
-type Stage = Timed & { throws: Dice; nightSpent: number };
-
-/** What both of them are doing, and what is heard of it. */
-export type Shown = Pair & { struck: Struck[] };
-
-/** One thing the two of them do of a night. */
-export type Number = (stage: Stage) => Shown;
-
-/** Looking to the door, which a player comes in by. */
-export const TO_DOOR = -Math.PI / 2;
-
-/** How loud the feet are on the tiles. */
-export const LOUD = 0.34;
-
-export const floorOf = ({ u, v, up }: Body | Feet): Vec3 => [u, up, v];
-
-/** The taps of `steps` at `t`, off the floor under `feet`. */
-export const taps = (
-  steps: (beat: number) => Stepped | null,
-  t: number,
-  feet: Feet,
-  loudness = LOUD,
-): Struck[] =>
-  landed(steps, t, { cue: 'knock', loudness, source: floorOf(feet) });
-
 /** `struck` as told by a clock `later` seconds ahead of theirs. */
 const moving = (struck: readonly Struck[], later: number): Struck[] =>
   struck.map((stroke) => ({ ...stroke, landsAt: stroke.landsAt + later }));
-
-/** How it stirs with nothing to do. */
-export const swaying = (t: number): Partial<Body> => ({
-  lean: 0.025 * Math.sin(t * 1.1),
-  nod: 0.06 * Math.sin(t * 0.7),
-});
-
-/** A leap from `from` to `to`, `share` of the way through it, `high` room sides over the straight line. */
-export function leapt(
-  feet: Feet,
-  [from, to]: readonly [Vec3, Vec3],
-  share: number,
-  high = 0.05,
-): Feet {
-  const tucked = 4 * share * (1 - share);
-  return moved(
-    {
-      ...feet,
-      u: lerp(from[0], to[0], share),
-      up: lerp(from[1], to[1], share) + high * tucked,
-      v: lerp(from[2], to[2], share),
-    },
-    { leftUp: 40 * tucked, rightUp: 40 * tucked, leftAside: 40 * tucked },
-  );
-}
 
 /** The beats of a phrase it is shown, and as many again for it to try. */
 const PHRASE = 8;
 /** Beats it then has to be proud of it, or not. */
 const AFTER = 5;
-const ROUND = 2 * PHRASE + AFTER;
+export const LESSON_ROUND = 2 * PHRASE + AFTER;
 
 /** A lesson: the feet show it a phrase, it does that over, without a sound, having nothing to make one with. It gets better at it as the night goes. */
 export const lesson: Number = ({ sec: t, throws, nightSpent: gone }) => {
-  const round = Math.floor(t / (ROUND * TAP_EVERY));
-  const into = t - round * ROUND * TAP_EVERY;
+  const round = Math.floor(t / (LESSON_ROUND * TAP_EVERY));
+  const into = t - round * LESSON_ROUND * TAP_EVERY;
   const nthOf = (beat: number) => round * PHRASE + beat;
   const isWrong = (beat: number) =>
     throws.share(nthOf(beat)) < lerp(0.5, 0.08, gone);
@@ -104,7 +40,7 @@ export const lesson: Number = ({ sec: t, throws, nightSpent: gone }) => {
   const shows = (beat: number): Stepped | null =>
     beat < 2 * PHRASE
       ? phrase(beat)
-      : beat < ROUND - 1
+      : beat < LESSON_ROUND - 1
         ? { does: isGood ? 'hop' : 'tap', foot: 'right' }
         : null;
   const tries = (beat: number): Stepped | null => {
@@ -115,7 +51,7 @@ export const lesson: Number = ({ sec: t, throws, nightSpent: gone }) => {
   const [half, full, end] = [
     PHRASE * TAP_EVERY,
     2 * PHRASE * TAP_EVERY,
-    ROUND * TAP_EVERY,
+    LESSON_ROUND * TAP_EVERY,
   ];
   const watching = during(into, [half - 0.5, half + 0.5, end - 0.8, end]);
   const judged = during(into, [full, full + 0.7, end - 0.8, end]);
@@ -207,8 +143,8 @@ const APART = [
   { u: 0.5, v: 0.52, yaw: TO_DOOR },
 ] as const;
 
-/** When a toe is put to it, in seconds. */
-const NUDGED = [35, 38.5, 42];
+/** When a toe is put to it. */
+const NUDGED = [80, 88, 96].map((beat) => beat * TAP_EVERY);
 
 /** A sulk: it lies down in a heap of its own trousers, the feet dancing on without it, until they mind that. */
 export const sulk: Number = ({ sec: t, throws }) => {

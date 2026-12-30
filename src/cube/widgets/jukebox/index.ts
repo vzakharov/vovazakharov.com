@@ -5,5 +5,11 @@
  */
 
 export { createJukebox, type Music } from './player';
-export { type Beats, beatsOf, type Song, songsOf } from './songs';
+export {
+  beatsOf,
+  type Song,
+  songsOf,
+  type WithBeats,
+  type WithSongs,
+} from './songs';
 export { tapeOf } from './tape';

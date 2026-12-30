@@ -14,7 +14,7 @@ import {
   stoodAt,
   stretchAt,
 } from '../../night';
-import { type Being, NO_STEPS, stepping, STRIDE, waddled } from './being';
+import { type Being, NO_STEPS, stepping, WADDLE_LONG, waddled } from './being';
 
 /** Pixels its feet go for a radian it turns on the spot. */
 const TURNS = 160;
@@ -66,6 +66,7 @@ export function aboutIn(round: Round, t: number, wet: number): Being {
     pose: waddled(pose, step, strides, brimful),
     steps: stepping(step, bears, turns ? 0.24 * strides : strides),
     brimful,
-    sloshing: 0.09 * Math.sin((2 * Math.PI * step) / STRIDE - 0.8) * briskness,
+    sloshing:
+      0.09 * Math.sin((2 * Math.PI * step) / WADDLE_LONG - 0.8) * briskness,
   };
 }

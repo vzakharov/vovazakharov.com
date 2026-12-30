@@ -16,6 +16,9 @@ export type Beats = {
   of: (beat: number) => number;
 };
 
+/** Told of what it goes by. */
+export type WithBeats = { beats: Beats };
+
 /** `song` with the beats there are before it, and the steps of a bar that its beats begin at, the next bar's first with them. */
 function countedFrom(before: number, song: Song) {
   const metre = metreOf(song);

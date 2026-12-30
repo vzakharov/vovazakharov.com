@@ -1,7 +1,7 @@
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import type { InRoomOf, InSetting, Settings } from '@/cube/entities/world';
 import type { Outing, Stay } from '@/cube/features/creatures';
-import { type PinSpot, pinSpotIn } from '@/cube/features/decor';
+import { type Fitted, type PinSpot, pinSpotIn } from '@/cube/features/decor';
 import {
   type Happening,
   type Lasting,
@@ -10,6 +10,9 @@ import {
 
 /** Told of the spot a creature's sheet hangs at. */
 export type OnSheet = { spot: PinSpot };
+
+/** The same, and of the pan under it. */
+export type OverPan = OnSheet & { pan: Fitted['pan'] };
 
 /** A restroom as it stands, and the spot in it a sheet hangs at. */
 export type SheetThere = InSetting & OnSheet;

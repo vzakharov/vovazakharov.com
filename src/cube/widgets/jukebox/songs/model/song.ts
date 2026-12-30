@@ -67,6 +67,9 @@ export type Song = Ranged &
     sections: readonly Section[];
   };
 
+/** Told of a night's songs, one after another. */
+export type WithSongs = { songs: readonly Song[] };
+
 export const metreOf = ({ groove }: Grooving): Metre =>
   METRES[GROOVES[groove].metre];
 
@@ -232,7 +235,8 @@ export function songsOf(slots: readonly Ranged[], number: string): Song[] {
         from: from + ((to - from) * n) / count,
         to: from + ((to - from) * (n + 1)) / count,
       };
-      const song = songIn(own, `${number}${nth}`, heard);
+      // Through a number, which drops the zeros a night 0 would begin it with.
+      const song = songIn(own, String(BigInt(`${number}${nth}`)), heard);
       heard.grooves.push(song.groove);
       heard.harmonies.push(song.harmony);
       songs.push(song);

@@ -7,9 +7,9 @@ import type { Loud } from '@/sound/shared/signal';
 import type { RoomCue } from '@/cube/shared/lib/acoustics';
 import type { FromRoom } from '@/cube/features/happenings';
 
-import type { Limbs } from './pose';
+import type { Limbs } from '../../figure';
 
-/** Seconds from one beat of its feet to the next. */
+/** Seconds a beat lasts by the clock numbers go by, which runs as fast or slow as the music does. */
 export const TAP_EVERY = 0.44;
 
 /** What a foot does with a beat, back in its place by the end of it. */
@@ -49,6 +49,8 @@ export type Dice = {
   step: (nth: number) => Stepped;
   share: (nth: number) => number;
 };
+
+export type Thrown = { throws: Dice };
 
 export const diceOf = (night: number, number: number): Dice => {
   const at = (nth: number) => chances.even.at({ night, number, nth });
@@ -132,10 +134,7 @@ type Stroke = FromRoom<RoomCue> & Loud;
 /** One struck `landsAt` a second of its number. */
 export type Struck = Stroke & { landsAt: number };
 
-/** How long after it a stroke still sounds, in seconds. */
-export const RINGS_FOR = 0.6;
-
-/** The strokes of `steps` that still sound at `t`: a step is heard as it lands. */
+/** The strokes of `steps` that may still sound at `t`: a step is heard as it lands. */
 export function landed(
   steps: (beat: number) => Stepped | null,
   t: number,

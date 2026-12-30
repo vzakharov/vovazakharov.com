@@ -14,6 +14,7 @@ import {
   STEPS,
   wallAcross,
 } from '@/cube/entities/world';
+import type { Trailing } from '@/cube/features/creatures';
 
 /** Where one steps over a wall's line into a room, or out of it. */
 export type Threshold = {
@@ -85,14 +86,19 @@ export const waysOut = ({
 /** Where one who goes through a door is as that starts to swing, stands open, starts to fall to and is shut, in room sides past its line. */
 const SWINGS = { opens: -0.21, open: -0.08, falls: 0.375, shut: 0.45 };
 
-/** Someone going through a door, over its line at second `crosses`, at so many room sides a second. */
-type Crossing = WithSpeed & { crosses: number };
+/** Someone going through a door, over its line at second `crosses`, at so many room sides a second, the last of them as many behind as it `trails`. */
+type Crossing = WithSpeed & Trailing & { crosses: number };
 
 /** The seconds a door gone through swings at. */
-export function swingsOf({ crosses, speed }: Crossing): typeof SWINGS {
+export function swingsOf({ crosses, speed, trails }: Crossing): typeof SWINGS {
   const at = (off: number): number => crosses + off / speed;
   const { opens, open, falls, shut } = SWINGS;
-  return { opens: at(opens), open: at(open), falls: at(falls), shut: at(shut) };
+  return {
+    opens: at(opens),
+    open: at(open),
+    falls: at(falls + trails),
+    shut: at(shut + trails),
+  };
 }
 
 /** The door in `way`, gone through as `crossing` says, as it stands at `t`; null while it is shut. */

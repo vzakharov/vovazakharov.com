@@ -1,10 +1,15 @@
 import { clamp01, smoothstep } from '@/scene/shared/lib/ease';
 
-import { FEET_PIXEL } from './feet';
-import { type Number, swaying, taps, TO_DOOR } from './numbers';
-import { bodyOn, feetBetween, feetOn, moved, PIXEL } from './pose';
+import {
+  bodyOn,
+  FEET_PIXEL,
+  feetBetween,
+  feetOn,
+  moved,
+  PIXEL,
+} from '../../figure';
+import { type Number, taps, TO_DOOR } from './stage';
 import { dancing, during, type Stepped, TAP_EVERY, walking } from './steps';
-import { penAt } from './title';
 
 /** How far out of its own stance each foot stands to be under a trouser leg, and how high that lifts the trousers. */
 const WORN = { aside: 64, high: 40 * FEET_PIXEL };
@@ -65,42 +70,4 @@ export const asOne: Number = ({ sec: t, outOf: lasts, throws }) => {
     limbs,
   );
   return { body, feet, struck: taps(steps, t, feet, 0.6) };
-};
-
-/** How much of the title is written `t` seconds into the number that is. */
-export const titleWritten = (t: number, lasts: number): number =>
-  clamp01((t - 2) / (lasts - 14));
-
-/** The first thing out of the paper: the feet write what it is called on the floor, a toe for a pen, and it reads along. */
-export const title: Number = ({ sec: t, outOf: lasts, throws }) => {
-  const { at, isDown } = penAt(titleWritten(t, lasts));
-  const isWriting = t > 2 && t < lasts - 12;
-  const steps = (beat: number): Stepped | null =>
-    beat * TAP_EVERY > lasts - 11 ? throws.step(beat) : null;
-  const scribbles = Math.sin(t * 9) * (isWriting ? 1 : 0);
-  // The toe is what writes, so the rest of them is a little behind it.
-  const feet = moved(feetOn({ u: at[0], v: at[1] + 0.024, yaw: TO_DOOR }), {
-    ...dancing(steps, t),
-    ...(isWriting
-      ? {
-          leftUp: 16 + 10 * scribbles,
-          rightUp: isDown ? 0 : 22,
-          leftAside: 14 * scribbles,
-        }
-      : {}),
-  });
-  const proud = during(t, [lasts - 11, lasts - 9.5, lasts - 3, lasts - 1]);
-  const along = (at[0] - 0.47) / 0.27;
-  const body = bodyOn(
-    { u: 0.5, v: 0.52, yaw: TO_DOOR + 0.35 * along },
-    {
-      ...swaying(t),
-      lean: -0.05 * along,
-      nod: 0.32 * (1 - proud),
-      bow: 0.05,
-      leftSleeve: 0.45 * proud,
-      rightSleeve: -0.6 + 0.8 * proud,
-    },
-  );
-  return { body, feet, struck: taps(steps, t, feet) };
 };

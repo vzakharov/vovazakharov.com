@@ -5,9 +5,15 @@
  */
 
 export { type Floor } from './lib/floor';
-export { type End, type Going, goingOver, type Stepped } from './lib/goings';
+export {
+  type End,
+  type Going,
+  goingOver,
+  routed,
+  type Stepped,
+} from './lib/goings';
 export { groundIn } from './lib/ground';
-export { freePlace } from './lib/reach';
+export { type Elbowed, freePlace, reaching } from './lib/reach';
 export { facingYaw, type Spot, spotBy, type Standing } from './lib/spots';
 export {
   swingsOf,

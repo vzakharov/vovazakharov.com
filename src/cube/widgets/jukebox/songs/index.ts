@@ -10,7 +10,7 @@ export {
   HARMONIES,
   type Harmony,
 } from './config/harmonies';
-export { type Beats, beatsOf } from './model/beats';
+export { type Beats, beatsOf, type WithBeats } from './model/beats';
 export {
   type Chorded,
   type Coloured,
@@ -21,4 +21,5 @@ export {
   type Section,
   type Song,
   songsOf,
+  type WithSongs,
 } from './model/song';

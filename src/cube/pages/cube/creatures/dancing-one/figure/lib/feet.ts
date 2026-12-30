@@ -21,7 +21,14 @@ import {
   lid,
   tube,
 } from './line';
-import { type Feet, PIXEL, placing } from './pose';
+import {
+  type Feet,
+  type Grown,
+  onItsWay,
+  PIXEL,
+  placing,
+  type Side,
+} from './pose';
 
 /** The feet's own pixel: they are a little nearer than the rest of the sheet. */
 export const FEET_PIXEL = 1.2 * PIXEL;
@@ -37,7 +44,6 @@ const STANDS = ANKLE + 2 * BONE - 8;
 /** How far a leg stretches. */
 const REACH = 2 * BONE - 3;
 
-type Side = 'left' | 'right';
 const wayOf = (side: Side): 1 | -1 => (side === 'left' ? -1 : 1);
 
 /** Where the ankle of `side` is, as `feet` hold it. */
@@ -131,12 +137,32 @@ const dotAt = (up: number): Vec3[] => [
   [74, up, -12],
 ];
 
+/** What they are put together of, each by itself a line or two of the sheet. */
+export type FeetPart = 'legs' | 'left-shoe' | 'right-shoe';
+
 /** The feet that were drawn over its head: a hip, two legs, a shoe on each, and a dot at one toe. */
-export function feetQuads(room: Room, feet: Feet, pixel: number): Quad[] {
-  const drafting: Drafting = {
-    room,
-    place: placing(feet, pixel),
-    inkWide: INK_WIDE * (pixel / PIXEL) * 1.05,
+export function feetQuads(
+  room: Room,
+  feet: Feet,
+  {
+    pixel = FEET_PIXEL,
+    thickOf = () => 1,
+    drawn,
+  }: Partial<Grown<Feet, FeetPart>> = {},
+): Quad[] {
+  const stands = placing(feet, pixel);
+  const lies = drawn === undefined ? stands : placing(drawn.held, drawn.pixel);
+  const part = (name: FeetPart, of: (drafting: Drafting) => Quad[]): Quad[] => {
+    const thick = thickOf(name);
+    if (thick === null) return [];
+    const come = drawn?.comeOf(name) ?? 1;
+    const place = onItsWay(stands, lies, come);
+    return of({
+      room,
+      place: ([ahead, high, across]) => place([ahead * thick, high, across]),
+      inkWide:
+        INK_WIDE * (lerp(drawn?.pixel ?? pixel, pixel, come) / PIXEL) * 1.05,
+    });
   };
   const hip = hipOf(feet);
   const [left, right] = [plus(hip, [0, 0, -HIP]), plus(hip, [0, 0, HIP])];
@@ -144,16 +170,18 @@ export function feetQuads(room: Room, feet: Feet, pixel: number): Quad[] {
   const jumps = (Math.abs(feet.leftUp) + Math.abs(feet.rightUp)) * 0.6;
   const [under, over] = [dotAt(jumps + 1), dotAt(jumps + 13)];
   return [
-    ...inked(drafting, [left, plus(hip, [0, -7, 0]), right], GREEN_PEN),
-    ...(['left', 'right'] as const).flatMap((side) => [
-      ...leg(drafting, feet, side),
-      ...shoe(drafting, feet, side),
+    ...part('left-shoe', (drafting) => shoe(drafting, feet, 'left')),
+    ...part('right-shoe', (drafting) => shoe(drafting, feet, 'right')),
+    ...part('legs', (drafting) => [
+      ...inked(drafting, [left, plus(hip, [0, -7, 0]), right], GREEN_PEN),
+      ...leg(drafting, feet, 'left'),
+      ...leg(drafting, feet, 'right'),
+      ...(feet.sit > 0.01
+        ? []
+        : [
+            ...tube(drafting, [under, over], GREEN_PEN),
+            ...lid(drafting, over, centroid(under), GREEN_PEN),
+          ]),
     ]),
-    ...(feet.sit > 0.01
-      ? []
-      : [
-          ...tube(drafting, [under, over], GREEN_PEN),
-          ...lid(drafting, over, centroid(under), GREEN_PEN),
-        ]),
   ];
 }

@@ -5,6 +5,7 @@
  */
 
 export { asDrawing } from './model/drawn';
+export type { Climber, Trailing } from './model/habits';
 export { homeOf } from './model/home';
 export { type Creature, CREATURES } from './model/made';
 export {

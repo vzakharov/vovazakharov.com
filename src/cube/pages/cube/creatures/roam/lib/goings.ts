@@ -34,6 +34,9 @@ type Leg = Timed & { at: (share: number) => Stepped };
 /** A way from one end to another in the time there is, as one stands `t` seconds into it. */
 export type Going = { at: (t: number) => Stepped };
 
+/** A way as it is before it is gone: the seconds one in no hurry `wants` for it, and it gone in however many there are. */
+type Routed = { wants: number; goneIn: (lasts: number) => Going };
+
 const LEAST_TAKES = 1.5;
 /** Seconds a radian of turning on the spot takes. */
 const TURNS_IN = 1.2;
@@ -140,15 +143,15 @@ function through(legs: readonly Leg[], t: number): Stepped {
   throw new Error('A way of no legs');
 }
 
+/** A leg, or a place to stand still in for a `share` of whatever time is left over. */
+type Planned = Leg | { rests: Standing; share: number };
+
+const unhurried = (legs: readonly Planned[]): number =>
+  legs.reduce((sum, leg) => sum + ('seconds' in leg ? leg.seconds : 0), 0);
+
 /** `legs` in `lasts` seconds: hurried where that is too few, and where it is too many slowed and with `rest`s for what is left. */
-function timed(
-  legs: ReadonlyArray<Leg | { rests: Standing; share: number }>,
-  lasts: number,
-): Leg[] {
-  const takes = legs.reduce(
-    (sum, leg) => sum + ('seconds' in leg ? leg.seconds : 0),
-    0,
-  );
+function timed(legs: readonly Planned[], lasts: number): Leg[] {
+  const takes = unhurried(legs);
   const most = lasts / Math.max(takes, 1e-6);
   const spare = lasts - DAWDLES * takes;
   const slowed = spare < A_MOMENT && takes > 0 ? most : Math.min(most, DAWDLES);
@@ -163,25 +166,31 @@ function timed(
 }
 
 /**
- * The way over `floor` from `from` to `to` for one of such a `gait`, in the
- * `lasts` seconds there are. It never stands still on a threshold, where a door
- * may be waiting, but at a spot it goes from or to, or in the middle of a room
- * it only crosses.
+ * The way over `floor` from `from` to `to` for one of such a `gait`. It never
+ * stands still on a threshold, where a door may be waiting, but at a spot it
+ * goes from or to, or in the middle of a room it only crosses.
  */
-export function goingOver(
+export function routed(
   floor: Floor,
   [from, to]: readonly [End, End],
   gait: Goer,
-  lasts: number,
-): Going {
+): Routed {
   if (isThreshold(from) && isThreshold(to) && isSame(from.on, to.on)) {
     // Out again by the way it came in: it turns round just inside.
     const yaw = Math.atan2(from.inwards.v, from.inwards.u);
     const turns = { at: { ...from.inside, yaw }, via: from.inside };
-    const half = lasts / 2;
-    const into = goingOver(floor, [from, turns], gait, half);
-    const back = goingOver(floor, [turns, to], gait, half);
-    return { at: (t) => (t < half ? into.at(t) : back.at(t - half)) };
+    const [into, back] = [
+      routed(floor, [from, turns], gait),
+      routed(floor, [turns, to], gait),
+    ];
+    return {
+      wants: into.wants + back.wants,
+      goneIn: (lasts) => {
+        const half = lasts / 2;
+        const [first, last] = [into.goneIn(half), back.goneIn(half)];
+        return { at: (t) => (t < half ? first.at(t) : last.at(t - half)) };
+      },
+    };
   }
   const { elbows, speed } = gait;
   const [sets, comes] = [
@@ -196,7 +205,7 @@ export function goingOver(
     !isThreshold(from) &&
     !isThreshold(to) &&
     Math.hypot(comes.u - sets.u, comes.v - sets.v) < SIDLED;
-  const legs: Array<Leg | { rests: Standing; share: number }> = [];
+  const legs: Planned[] = [];
   let at: Standing;
   if (isThreshold(from)) {
     at = { ...from.on, yaw: Math.atan2(from.inwards.v, from.inwards.u) };
@@ -239,11 +248,24 @@ export function goingOver(
       share,
     });
   }
-  const all = timed(legs, lasts);
   return {
-    at: (t) => {
-      const stepped = through(all, t);
-      return { ...stepped, yaw: shortTurn(stepped.yaw) };
+    wants: unhurried(legs),
+    goneIn: (lasts) => {
+      const all = timed(legs, lasts);
+      return {
+        at: (t) => {
+          const stepped = through(all, t);
+          return { ...stepped, yaw: shortTurn(stepped.yaw) };
+        },
+      };
     },
   };
 }
+
+/** `routed`, gone in the `lasts` seconds there are. */
+export const goingOver = (
+  floor: Floor,
+  ends: readonly [End, End],
+  gait: Goer,
+  lasts: number,
+): Going => routed(floor, ends, gait).goneIn(lasts);

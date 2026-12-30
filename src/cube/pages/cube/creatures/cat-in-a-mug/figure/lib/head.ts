@@ -30,7 +30,7 @@ const SOLES = 1545;
 const MIDDLE = 480;
 
 /** What the head turns about: low in it, where it sits on what is in the mug. */
-export const NECK: Vec3 = [0, 850, -46];
+export const NECK_ROOT: Vec3 = [0, 850, -46];
 /** Where the cat stands in the mug, and how thick it is there. */
 const INSIDE_MUG = { up: 215, foot: 170, neck: 96 };
 
@@ -253,8 +253,8 @@ function headed({ head, nod, puff }: Stance): Placing {
     about([0, 0, 1], -bowed),
     about([0, 1, 0], -turnedBy),
   );
-  const at = plus(NECK, head);
-  return (point) => plus(at, turn(times(minus(point, NECK), puff[0])));
+  const at = plus(NECK_ROOT, head);
+  return (point) => plus(at, turn(times(minus(point, NECK_ROOT), puff[0])));
 }
 
 /** Where the tip of the cat's big ear is, by the mug it is in. */
@@ -324,7 +324,7 @@ export function headOf(
 
 /** Where the cat's neck begins, under its chin. */
 const COLLAR = 860;
-const TRUNK = skinOf([
+const TRUNK_SKIN = skinOf([
   ringAt(INSIDE_MUG.up, INSIDE_MUG.foot),
   ringAt(INSIDE_MUG.up + 230, INSIDE_MUG.foot),
   ringAt(COLLAR, INSIDE_MUG.neck),
@@ -340,10 +340,10 @@ export function neckOf(
   const own = headed(pose);
   const lowered = pose.head[1];
   const squat = lowered < 0 ? 1 + lowered / 500 : 1;
-  return inked(room, TRUNK, pens, (point) => {
+  return inked(room, TRUNK_SKIN, pens, (point) => {
     const [x, y, z] = point;
     return y > 600
-      ? head(own(plus([x, y - COLLAR, z], plus(NECK, [0, 30, 0]))))
+      ? head(own(plus([x, y - COLLAR, z], plus(NECK_ROOT, [0, 30, 0]))))
       : neck([x, INSIDE_MUG.up + (y - INSIDE_MUG.up) * squat, z]);
   });
 }

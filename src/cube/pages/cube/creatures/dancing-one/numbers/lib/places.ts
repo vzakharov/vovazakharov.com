@@ -4,7 +4,7 @@ import { clamp01, lerp, smoothstep } from '@/scene/shared/lib/ease';
 
 import { yawBetween } from '@/cube/shared/lib/turn';
 
-import { onBody } from './body';
+import { bodyOn, type Feet, feetOn, moved, onBody } from '../../figure';
 import {
   floorOf,
   leapt,
@@ -13,8 +13,7 @@ import {
   swaying,
   taps,
   TO_DOOR,
-} from './numbers';
-import { bodyOn, type Feet, feetOn, moved } from './pose';
+} from './stage';
 import {
   dancing,
   during,
@@ -25,25 +24,32 @@ import {
   walking,
 } from './steps';
 
-/** The stall that is always shut: the middle of its door, where one stands behind it, and its pan's seat. */
-const SHUT = { u: 0.305, inside: 0.718, seat: 0.885, high: 0.088 } as const;
+/** The stall that is shut: the middle of its door, where one stands behind it, and its pan's seat. */
+const SHUT = {
+  u: 0.305,
+  v: 0.69,
+  inside: 0.742,
+  seat: 0.885,
+  high: 0.088,
+} as const;
 /** How far to the side of that door it waits, so that who comes in sees what is under it. */
 const ASIDE = 0.1;
 const TO_STALL = Math.PI / 2;
+/** The middle of that door, looked at from inside. */
+export const SHUT_DOOR = { ...pick(SHUT, 'u', 'v'), yaw: TO_DOOR };
 
-/** When it knocks, in beats of the knock, and when the feet answer it. */
+/** When it knocks, in beats from the first of a round, and when the feet answer it, and when rounds begin. */
 const ASKS = [0, 1, 1.5, 2, 3];
 const ANSWERS = [5, 6];
-const KNOCK = 0.36;
-const KNOCKS_AT = [15, 23, 31];
+const KNOCKS_AT = [34, 52, 70].map((beat) => beat * TAP_EVERY);
 
 /** Somebody is in: the feet shut themselves in a stall, seen under its door, and it stands and waits, and knocks. */
 export const shutIn: Number = ({ sec: t, throws }) => {
   const asked = throws.share(1) < 0.5 ? 2 : 3;
   const rounds = KNOCKS_AT.slice(0, asked);
-  const gives = (KNOCKS_AT[asked - 1] ?? 23) + 5;
+  const gives = (KNOCKS_AT[asked - 1] ?? 0) + 11 * TAP_EVERY;
   const beatsOf = (beats: readonly number[]) =>
-    rounds.flatMap((from) => beats.map((beat) => from + beat * KNOCK));
+    rounds.flatMap((from) => beats.map((beat) => from + beat * TAP_EVERY));
   const pounds = beatsOf(ASKS);
   const answers = beatsOf(ANSWERS);
 
@@ -135,7 +141,7 @@ export const shutIn: Number = ({ sec: t, throws }) => {
     ),
     dancing(steps, t, isDone ? 0.7 : 0),
   );
-  const door = [SHUT.u, 0.2, 0.69] as const;
+  const door = [SHUT.u, 0.2, SHUT.v] as const;
   const struck: Struck[] = [
     ...taps(steps, t, feet),
     ...pounds.map((landsAt) => ({
@@ -159,7 +165,8 @@ const LANDINGS = { sleeve: [900, 572], bag: [402, 664] } as const;
 
 /** As it was drawn: the big one stands with a sleeve flung up, and the feet dance over its head. */
 export const overhead: Number = ({ sec: t, outOf: lasts, throws }) => {
-  const down = lasts - 6;
+  // Each leap ends on a beat.
+  const down = lasts - 11 * TAP_EVERY - 1;
   const steps = (beat: number): Stepped | null => {
     const at = beat * TAP_EVERY;
     return at > 5.5 && at < down - 1 ? throws.step(beat) : null;
@@ -185,9 +192,9 @@ export const overhead: Number = ({ sec: t, outOf: lasts, throws }) => {
   const bag = onBody(body, LANDINGS.bag);
   const ground = feetOn({ ...pick(body, 'yaw'), u: from[0], v: from[2] });
   const [first, second, last] = [
-    clamp01((t - 3) / 0.9),
-    clamp01((t - 4.4) / 0.8),
-    clamp01((t - down) / 1),
+    clamp01((t - 9 * TAP_EVERY) / 0.9 + 1),
+    clamp01((t - 12 * TAP_EVERY) / 0.8 + 1),
+    clamp01(t - down),
   ];
   const at =
     last > 0
@@ -207,10 +214,15 @@ export const overhead: Number = ({ sec: t, outOf: lasts, throws }) => {
 };
 
 /** The rim of the basin the feet watch from, sat on it. */
-const RIM = [0.098, 0.17, 0.443] as const;
+const RIM = [0.098, 0.176, 0.443] as const;
+/** That rim, looked at from the wall it is on. */
+export const BASIN_RIM = { u: RIM[0], v: RIM[2], yaw: 0 };
 
-/** How long it takes over one try at a turn before the mirrors, in seconds. */
-const TRY = 17;
+/** When it begins to try before the mirrors, how long it takes over one turn, and how far into that it falls, if it does. */
+const TRIES_FROM = 9 * TAP_EVERY;
+export const TURN_TAKES = 40;
+const TRY = TURN_TAKES * TAP_EVERY;
+const FALLS_AT = 26 * TAP_EVERY;
 
 /** At the mirrors: it practises alone, and the feet sit on a basin with their legs hanging and watch. */
 export const mirrors: Number = ({
@@ -224,9 +236,9 @@ export const mirrors: Number = ({
   const sat = during(t, [2.3, 3.2, down - 0.2, down + 0.5]);
   const ground = [0.2, 0, 0.48] as const;
   const seat = feetOn({ u: ground[0], v: ground[2], yaw: 0 });
-  const nth = Math.floor((t - 4) / TRY);
-  const into = t - 4 - nth * TRY;
-  const isTrying = t > 4 && (nth + 1) * TRY + 4 < down;
+  const nth = Math.floor((t - TRIES_FROM) / TRY);
+  const into = t - TRIES_FROM - nth * TRY;
+  const isTrying = t > TRIES_FROM && (nth + 1) * TRY + TRIES_FROM < down;
   const now = isTrying ? into : 0;
   const falls = throws.share(20 + nth) < lerp(0.75, 0.25, gone);
   /** A foot out to the side and in, the one and then the other, a bend, and round. */
@@ -288,7 +300,7 @@ export const mirrors: Number = ({
     ...(isTrying && falls
       ? [
           {
-            landsAt: 4 + nth * TRY + 11.6,
+            landsAt: TRIES_FROM + nth * TRY + FALLS_AT,
             cue: 'rustle' as const,
             loudness: 0.6,
             source: floorOf(body),
