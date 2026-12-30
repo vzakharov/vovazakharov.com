@@ -100,9 +100,9 @@ const goingBack =
   };
 
 /**
- * What `readied` has of an `order` of `account`'s, the way back, and all that is done with a
- * cubon. Whoever has done anything else where they turned up has come to stay,
- * and pays for it at once.
+ * What `readied` has of an `order` of `account`'s, the way back, and all that is
+ * done with a cubon. Whoever has done anything else where they turned up has
+ * come to stay, and pays for it at once.
  */
 export async function readiedWhere(
   order: Errand,

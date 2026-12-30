@@ -9,7 +9,11 @@ import { Capped, keyed, type WithOnShown } from '../../prompts';
 import classes from './cubon-line.module.scss';
 import type { Unclaimed } from './use-claim';
 
-/** What there is to say of the player's cubons: that they were `sent` so many, or `offered` one by a link, that somebody has `taken` one, or why a link got them none or following one was `refused`. */
+/**
+ * What there is to say of the player's cubons: that they were `sent` so many, or
+ * `offered` one by a link; that somebody has `taken` one; or why they were
+ * `refused` one by a link, or the way to one that was taken.
+ */
 export type CubonSaid =
   | { says: 'sent'; count: number }
   | { says: 'offered' }

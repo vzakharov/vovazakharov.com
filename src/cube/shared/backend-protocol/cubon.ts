@@ -25,7 +25,7 @@ const SHARED = z.object({
 
 export type Shared = z.infer<typeof SHARED>;
 
-/** What a link to a cubon carries: that, and the server's `seal` on it, which only the server can make. */
+/** What a link to a cubon carries: the cubon as it was shared, and a `seal` on that, which only the server can make. */
 const CLAIM = SHARED.extend({ seal: BYTES_32 });
 
 export type Claim = z.infer<typeof CLAIM>;

@@ -6,10 +6,10 @@ const partsOf = ({ giver, id, passed }: Shared) =>
   ['cubon', giver, id, String(passed)] as const;
 
 /**
- * What the claims on cubons are made with, and told from made-up ones by. A
- * seal is of the cubon, of how many times it has been passed on, so it is good
- * no more once somebody has taken it, even if it comes back, and of its giver,
- * so that nobody else who has seen a link passes for the one who made it.
+ * What the claims on cubons are made with, and told from made-up ones by. With
+ * the count of times a cubon has been passed on in its seal, a claim is dead
+ * once somebody has taken it, even if it comes back; with the giver in it,
+ * nobody else who has seen a link passes for whoever made it.
  */
 export const sealsUnder = (secret: string) => ({
   sealOf: async (shared: Shared): Promise<string> =>
