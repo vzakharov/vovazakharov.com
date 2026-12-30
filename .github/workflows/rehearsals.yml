@@ -1,14 +1,13 @@
 name: Rehearsals
-run-name: Rehearsals · ${{ inputs.only || 'all' }}
+run-name: Timing · attack, before and after
 
-# The cube's rehearsals, each on a runner of its own: with no GPU one takes up to
-# an hour, and any two would want the same ports. Dispatched by hand, since what
-# they are for is their shots, which somebody has to look at.
+# An experiment, never merged: the first minutes of `attack` at two commits,
+# one after the other on the same runner, in both orders. The log's timestamps
+# on the shots are the measurement.
 on:
   workflow_dispatch:
     inputs:
       only:
-        description: Rehearsals to play, separated by commas or spaces, as "drawing, pack"; empty plays them all
         type: string
         default: ''
 
@@ -16,37 +15,19 @@ permissions:
   contents: read
 
 jobs:
-  pick:
+  time:
     runs-on: ubuntu-latest
-    outputs:
-      names: ${{ steps.names.outputs.names }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Read the rehearsals off package.json
-        id: names
-        env:
-          ONLY: ${{ inputs.only }}
-        run: |
-          names=$(jq -c --arg only "$ONLY" '
-            [.scripts | keys[] | select(startswith("rehearse:")) | ltrimstr("rehearse:")] as $all
-            | [$only | splits("[,\\s]+") | select(. != "")] as $asked
-            | if $asked - $all != [] then error("no such rehearsal: \($asked - $all | join(", "))")
-              elif $asked == [] then $all
-              else $asked | unique end
-          ' package.json)
-          echo "names=$names" >> "$GITHUB_OUTPUT"
-
-  rehearse:
-    needs: pick
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        name: ${{ fromJSON(needs.pick.outputs.names) }}
-    name: ${{ matrix.name }}
+        order: [before-after, after-before]
+        copy: [1, 2, 3]
+    name: ${{ matrix.order }} ${{ matrix.copy }}
+    env:
+      BEFORE: 6cd03bd08c3376f3477f4106fd946abd67c35387
+      AFTER: 027991aaf564b98a77ed6a4796b38d30c3b033e6
+      ORDER: ${{ matrix.order }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -54,17 +35,25 @@ jobs:
       - name: Set up the toolchain
         uses: ./.github/actions/setup-toolchain
 
-      - name: Play it
-        env:
-          NAME: ${{ matrix.name }}
-        run: pnpm "rehearse:$NAME"
+      - name: The machine
+        run: |
+          lscpu | grep -E 'Model name|^CPU\(s\)|MHz|L3|Flags'
+          free -g | head -2
 
-      # A failed one leaves a shot of every page as it was when it failed.
-      - name: Upload the shots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: shots-${{ matrix.name }}
-          path: tmp/cube/
-          if-no-files-found: ignore
-          retention-days: 14
+      - name: Play both
+        run: |
+          for which in ${ORDER/-/ }; do
+            if [ "$which" = before ]; then sha=$BEFORE; else sha=$AFTER; fi
+            git fetch -q --depth 1 origin "$sha"
+            git checkout -q -f "$sha"
+            pnpm install --frozen-lockfile > /dev/null
+            rm -rf tmp/cube
+            echo "PLAYING $which $sha"
+            code=0
+            setsid timeout -k 10 13m pnpm rehearse:attack || code=$?
+            echo "ENDED $which with $code"
+            # Whatever outlived it would take the next one's ports and time.
+            pkill -9 -f 'chrom|workerd|wrangler|next' || true
+            sleep 5
+          done
+          uptime
