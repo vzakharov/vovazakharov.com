@@ -204,7 +204,6 @@ export function walk(
       ladderGone: abroad.ladderGone(),
       taken: takenOf(inside),
       door: swingingOf(door),
-      pushed: others?.ajar(now()) ?? null,
       handLight: glowOf(inside),
     };
     return pose.n === 1 ? { ...shown, lens } : shown;
@@ -305,7 +304,7 @@ export function walk(
                 ...sheet.heard(was, known),
               },
               seconds,
-              ways,
+              { ...ways, ...pick(known, 'pushed') },
               here,
               around,
             );

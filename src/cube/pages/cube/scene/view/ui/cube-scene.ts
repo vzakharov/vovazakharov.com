@@ -39,6 +39,7 @@ import {
 } from '../../../lens';
 import { furnishRound, layAhead, openPortalsNear } from '../../../maze';
 import { airAt } from '../../../mesh';
+import { widerOf } from '../../../others';
 import { createRenderer, type Renderer } from '../../../painter';
 import {
   drawingsMade,
@@ -59,7 +60,8 @@ import type { InsideSet, SheetInHands } from '../../../start';
 import type { CubeOptions, CubeScene, OutsideEye } from '../../contract';
 import { keyedQuality } from '../../quality';
 import { createBuilds } from '../lib/builds';
-import { doorSeen } from '../lib/door-seen';
+import { meshKeyOf } from '../lib/mesh-key';
+import { pushedAt } from '../lib/pushed-door';
 import { heldOn } from './held-board';
 import { createPortalView } from './portal-view';
 
@@ -119,12 +121,8 @@ export function mountCube(
   /** Whether the door open shows another floor this instant, not the room behind it. */
   const leadsAway = (): boolean =>
     door !== null && farSideOf(door, now()) !== null;
-  /**
-   * What a mesh is built for: the eye's room, the door open and whether it
-   * leads elsewhere, as of `generation`.
-   */
   const meshKey = (target: Pose): string =>
-    `${roomKey(target)}#${String(generation)}#${door === null ? '' : `${roomKey(door)}${String(door.isEast)}${leadsAway() ? '>' : ''}`}`;
+    meshKeyOf(target, generation, door, leadsAway());
   /** The mesh drawn, and the pose it was built for. */
   let built: (Played & { key: string; pose: Pose }) | null = null;
   /** The pill taken as the mesh last uploaded draws it. */
@@ -286,16 +284,18 @@ export function mountCube(
   const loop = pacedLoop((time) => {
     const seconds = Math.min((time - last) / 1000, 0.1);
     last = time;
-    const { outside, lens, ladderGone, ...next } = onFrame(pose, seconds, {
-      ...(built?.mesh ?? NOTHING_KNOWN),
-      portalNear: search.near,
-    });
-    ({ pose, taken, moving } = next);
-    ownDoor = next.door ?? staged.door ?? null;
-    door = doorSeen([ownDoor, next.pushed], pose, built?.mesh, {
+    const pushed = pushedAt(pose, built?.mesh, others, {
       world: worldNow(),
       epochMs: now(),
     });
+    const { outside, lens, ladderGone, ...next } = onFrame(pose, seconds, {
+      ...(built?.mesh ?? NOTHING_KNOWN),
+      portalNear: search.near,
+      pushed,
+    });
+    ({ pose, taken, moving } = next);
+    ownDoor = next.door ?? staged.door ?? null;
+    door = widerOf(ownDoor, pushed);
     handLight = next.handLight ?? staged.handLight ?? null;
     sheet = next.sheet ?? staged.sheet ?? null;
     taken ??= staged.taken ?? null;
