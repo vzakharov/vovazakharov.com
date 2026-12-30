@@ -121,7 +121,13 @@ export function pocketingHand(
     find.as === 'haunted-sheet'
       ? {
           sheet: find,
-          facets: sheetFacets(seen, scale, room, bendOf(looked, wayOut)),
+          facets: sheetFacets(
+            seen,
+            scale,
+            room,
+            bendOf(looked, wayOut),
+            find.cut,
+          ),
         }
       : null;
   if (act?.act === 'pinning' && act.stage !== 'readying') {

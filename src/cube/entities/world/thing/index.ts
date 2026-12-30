@@ -33,6 +33,7 @@ export {
   taxOf,
 } from './model/price';
 export {
+  type Cut,
   looseKey,
   type LooseSheet,
   SHEET_SIZE,
@@ -40,5 +41,7 @@ export {
   sheetBack,
   sheetFacets,
   sheetKey,
+  TICKET,
+  WHOLE_SHEET,
 } from './model/sheet';
 export { isOpenable, lyingAt, type Takeable } from './model/takeable';

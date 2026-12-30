@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { dot3 as dot, type Vec3 } from '@/gpu/shared/view';
 
 import { type Facet, minus, type ThingAt, UP } from '../../room';
-import { SHEET_SIZE, sheetBack, sheetFacets } from './sheet';
+import { SHEET_SIZE, sheetBack, sheetFacets, TICKET } from './sheet';
 
 const ROOM = { n: 3, x: 0n, y: 0n };
 /** Held up, its face to the west. */
@@ -69,6 +69,47 @@ describe('sheetFacets', () => {
     assert.ok(Math.abs(longOf(strips) - SHEET_SIZE.long) < 1e-4);
     const ahead = strips.map(({ corners: [a] }) => a[0]);
     assert.ok((ahead[0] ?? 0) > HELD.centred[0]);
+  });
+});
+
+/** The corners of `facets` from the middle of what is `HELD`: across, and up. */
+const cornersOf = (facets: readonly Facet[]): Array<[number, number]> =>
+  facets.flatMap(({ corners }) =>
+    corners.map((corner): [number, number] => {
+      const [, up, across] = minus(corner, HELD.centred);
+      return [across, up];
+    }),
+  );
+
+describe('a ticket', () => {
+  it('has a round notch out of each corner, and what is printed there cut with it', () => {
+    const facets = sheetFacets(HELD, 1, ROOM, 0, TICKET);
+    const [out, up] = [SHEET_SIZE.wide / 2, TICKET.tall / 2];
+    const corners = cornersOf(facets);
+    for (const [across, high] of corners) {
+      const away = Math.hypot(out - Math.abs(across), up - Math.abs(high));
+      assert.ok(away > TICKET.notch - 1e-9);
+    }
+    assert.ok(corners.some(([across]) => Math.abs(across - out) < 1e-9));
+    assert.ok(corners.some(([, high]) => Math.abs(high - up) < 1e-9));
+    const printed = facets.flatMap((facet) => facet.printed ?? []);
+    for (const [i, [across, down]] of printed.entries()) {
+      const [had, high] = corners[i] ?? [Number.NaN, Number.NaN];
+      assert.ok(Math.abs((across - 0.5) * SHEET_SIZE.wide - had) < 1e-9);
+      assert.ok(Math.abs((0.5 - down) * TICKET.tall - high) < 1e-9);
+    }
+  });
+
+  it('is in strips that meet, bent or not', () => {
+    for (const bend of [0, 0.8]) {
+      const strips = sheetFacets(HELD, 1, ROOM, bend, TICKET);
+      for (const [i, { corners }] of strips.entries()) {
+        const next = strips[i + 1];
+        if (next === undefined) continue;
+        assert.ok(apart(corners[3], next.corners[0]) < 1e-9);
+        assert.ok(apart(corners[2], next.corners[1]) < 1e-9);
+      }
+    }
   });
 });
 

@@ -156,6 +156,7 @@ export {
   BOX_IN_MATCHES,
   burningAt,
   capAt,
+  type Cut,
   type Drawn,
   type Find,
   FIRST_PEN,
@@ -192,6 +193,8 @@ export {
   sheetKey,
   type Takeable,
   taxOf,
+  TICKET,
+  WHOLE_SHEET,
 } from './thing';
 export {
   type Address,

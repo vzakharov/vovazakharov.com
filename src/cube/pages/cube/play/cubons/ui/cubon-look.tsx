@@ -1,14 +1,7 @@
-import { SheetPile } from '../../sheets';
-import { cubonFace, cubonPaper } from '../lib/cubon-face';
-import type { WithCubon } from './cubon-in-hand';
+import classes from './cubon-look.module.scss';
+import { TicketPicture, type WithCubon } from './ticket-picture';
 
 /** A cubon, small, among what the player carries. */
-export function CubonLook({ cubon: { id } }: WithCubon) {
-  return (
-    <SheetPile
-      top={{ ...cubonPaper(id), cubon: id }}
-      drawing={cubonFace(id)}
-      sheets={1}
-    />
-  );
-}
+export const CubonLook = ({ cubon }: WithCubon) => (
+  <TicketPicture {...{ cubon }} className={classes['ticket'] ?? ''} />
+);

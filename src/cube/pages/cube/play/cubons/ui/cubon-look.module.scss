@@ -1,0 +1,7 @@
+// Half a sheet as the pile of them beside it has one, on its side.
+.ticket {
+  display: block;
+  width: 56px;
+  aspect-ratio: 7 / 5;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 55%));
+}

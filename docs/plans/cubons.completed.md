@@ -75,6 +75,6 @@ rolls and for the page's pricing of a magic sheet.
 - **Magic sheet**: an ordinary haunted sheet with one more field, so piles,
   keys, saved strokes, the jotter and pinning all keep working on it.
 - **Cubon in the hands**: the machinery that spreads a sheet before the eyes,
-  with another face painted on it.
+  with the cut and the print of a ticket.
 - **Kept apart**: granting is not folded into `Tending`, which is bound to a
   drawing and its `seq`. One type for both would have no field in common.

@@ -5,27 +5,24 @@ import { type ReactNode, useEffect, useLayoutEffect } from 'react';
 import { cx } from '@/kernel/shared/lib/class-names';
 import type { LabeledBlock } from '@/kernel/shared/typings';
 
-import { type Drawing, JOTTED_ON } from '@/cube/shared/backend-protocol';
+import { SHEET_SIZE, WHOLE_SHEET } from '@/cube/entities/world';
 
+import type { WithPrinted } from '../../../paper';
 import { cover } from '../../../screen';
 import type { Going, PaperOut } from '../../sheets';
 import classes from './held-paper.module.scss';
 import { useHeldPlace } from './use-held-place';
 
-const { wide, tall } = JOTTED_ON;
-/** As large as its desk has room for, at a sheet's own proportions. */
-const LAID_OUT = {
-  width: `min(100cqw, ${String((100 * wide) / tall)}cqh)`,
-  aspectRatio: wide / tall,
-};
+const { wide } = SHEET_SIZE;
+/** As large as its desk has room for a whole sheet: one cut shorter is held as near. */
+const WIDTH = `min(100cqw, ${String((100 * wide) / WHOLE_SHEET.tall)}cqh)`;
 
 /** Its `children` are the rows between the sheet and the buttons. */
 type HeldPaperProps = Going &
   PaperOut &
-  LabeledBlock & {
+  LabeledBlock &
+  Partial<WithPrinted> & {
     isTurned?: boolean;
-    /** What the scene is to have on it, as `SheetLaid` says. */
-    printed?: Drawing | null;
     /** What lies just where the sheet is seen. */
     paper: ReactNode;
     /** What can be done to the sheet, then with it, then the ways out. */
@@ -101,7 +98,10 @@ export function HeldPaper({
               classes['sheet'],
               how === 'coming' && classes['away'],
             )}
-            style={LAID_OUT}
+            style={{
+              width: WIDTH,
+              aspectRatio: wide / (printed?.cut ?? WHOLE_SHEET).tall,
+            }}
           >
             {paper}
           </div>

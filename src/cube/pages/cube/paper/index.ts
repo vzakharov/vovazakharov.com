@@ -24,6 +24,7 @@ export {
   type Spot,
   touched,
 } from './lib/pen';
+export type { Paints, Print, WithPrinted } from './lib/print';
 export { drawSheetBack } from './lib/sheet-back';
 export { drawSheet } from './lib/sheet-paper';
 export { worldDrawings } from './ui/drawn-in';

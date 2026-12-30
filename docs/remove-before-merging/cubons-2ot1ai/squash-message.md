@@ -19,9 +19,9 @@ the privacy page now says.
 Redeeming turns a cubon into a haunted sheet with eight pens of its own
 and takes the player to its restroom, that one trip's tax waived and
 the way back kept. The server pins such a sheet for nothing, from floor
-10 down and in its own inks only. The room, the inks and the look of
-a cubon are all rolled from its ID. A player holds one such sheet at a
-time.
+10 down and in its own inks only. The room, the inks and the number
+on a cubon are all rolled from its ID. A player holds one such sheet at
+a time.
 
 A link's seal is an HMAC over the cubon's ID and the times it has been
 passed on, so a used link is dead for good even if the cubon comes back

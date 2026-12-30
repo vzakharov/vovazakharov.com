@@ -23,7 +23,7 @@ import {
   sheetOf,
 } from '@/cube/features/player';
 
-import type { WithHung } from '../../../paper';
+import type { Print, WithHung, WithPrinted } from '../../../paper';
 import type { Known } from '../../../room';
 import type { SheetInHands } from '../../../start';
 import { UNDRAWN } from '../lib/jottings';
@@ -34,8 +34,7 @@ import type { OwnSheet, Put } from '../lib/piles';
  * `isInked` where the page shows what is drawn on it by itself, over the scene,
  * or one that only shows what is `printed` on it.
  */
-export type SheetLaid = Holding &
-  OwnSheet & { isInked: boolean; printed: Drawing | null };
+export type SheetLaid = Holding & OwnSheet & WithPrinted & { isInked: boolean };
 
 /**
  * What becomes of the sheet the page has out: it is `up` in the hands, where it
@@ -92,7 +91,7 @@ export function walkSheet(
   /** The sheet the page last had out to jot on. */
   let last: Sheet | null = null;
   /** The printed one it last had out, which goes down with that still on it. */
-  let printed: Put | null = null;
+  let shown: { sheet: Sheet; print: Print } | null = null;
   /** The one that hangs on a wall since the last time one was pinned up. */
   let up: Put | null = null;
   /** The sheet as this frame has it out. */
@@ -114,11 +113,13 @@ export function walkSheet(
     },
   };
 
-  /** What is on the sheet of key `sheet`: printed there, or drawn, a while yet on one just pinned up. */
+  /** What is drawn on the sheet of key `sheet`, a while yet on one just pinned up. */
   const onSheet = (sheet: string): Drawing =>
-    [printed, up].find(
-      (each) => each !== null && sheetKey(each.sheet) === sheet,
-    )?.strokes ?? drawnOn(sheet);
+    up !== null && sheetKey(up.sheet) === sheet ? up.strokes : drawnOn(sheet);
+
+  /** What is printed on it, if anything. */
+  const printedOn = (sheet: string): Print | null =>
+    shown !== null && sheetKey(shown.sheet) === sheet ? shown.print : null;
 
   /** Whether the sheet that `player` has just put on the wall hangs there by the world's word, and the wall shows it. */
   const isHung = ({ act, pose }: Player): boolean => {
@@ -145,10 +146,11 @@ export function walkSheet(
       const pin = isDue ? pinAt(pose, known) : null;
       isDue = false;
       if (out === null) return { spread: null, pin };
-      const { sheet, held, isTurned } = out;
-      if (out.printed === null) last = sheet;
-      else printed = { sheet, strokes: out.printed };
-      return { spread: { sheet: ownSheet(sheet), held, isTurned }, pin };
+      const { sheet, held, isTurned, printed } = out;
+      if (printed === null) last = sheet;
+      else shown = { sheet, print: printed };
+      const spread = { sheet: ownSheet(sheet, printed?.cut), held, isTurned };
+      return { spread, pin };
     },
     /** The sheet in the hands of `player`, and what the scene shows on it; the page is told how it is. */
     inHands: (player: Player, halfAcross: number): SheetInHands | null => {
@@ -158,8 +160,10 @@ export function walkSheet(
       const isUp = isOut && player.act === null && isSpread(player.found);
       setSheetHeld(isUp ? 'up' : 'coming');
       if (held === null || sheet === null) return null;
-      const isInked = isOut && out?.isInked === true;
-      return { ...held, drawing: isInked ? UNDRAWN : onSheet(sheet) };
+      const printed = printedOn(sheet);
+      const isBare = printed !== null || (isOut && out?.isInked === true);
+      const drawing = isBare ? UNDRAWN : onSheet(sheet);
+      return { ...held, drawing, printed };
     },
     /** Has no hands to hold it: the player is outdoors, or dying. */
     rest: (): void => {

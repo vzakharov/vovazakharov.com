@@ -8,13 +8,12 @@ import { pensOf } from '@/cube/features/cubons';
 import { useAsked } from '../../../sale';
 import { HeldPaper, PaperButton } from '../../held-paper';
 import { PenIcon } from '../../pens';
-import { type InScene, SheetPicture } from '../../sheets';
-import { cubonFace, cubonPaper } from '../lib/cubon-face';
+import type { InScene } from '../../sheets';
+import { cubonPaper, ticketOf } from '../lib/ticket';
 import classes from './cubon-in-hand.module.scss';
 import type { CubonWorded } from './cubon-line';
+import { TicketPicture, type WithCubon } from './ticket-picture';
 import { useShare } from './use-share';
-
-export type WithCubon = { cubon: Cubon };
 
 /** The cubon in the hands, and what comes of it. */
 export type CubonHeld = WithCubon &
@@ -38,7 +37,6 @@ export function CubonInHand({
 }: InScene & CubonWorded & CubonHeld) {
   const { id } = cubon;
   const sheet = useMemo(() => cubonPaper(id), [id]);
-  const drawing = cubonFace(id);
   const { ask, asking, refusal } = useAsked(denials);
   const { sharing, share } = useShare(cubon);
 
@@ -67,14 +65,11 @@ export function CubonInHand({
     <HeldPaper
       {...{ sheet, how, lay, onClose }}
       isLeaving={false}
-      printed={drawing}
+      printed={ticketOf(id)}
       label={copy.title}
       paper={
         how === 'flat' && (
-          <SheetPicture
-            {...{ sheet, drawing }}
-            className={classes['face'] ?? ''}
-          />
+          <TicketPicture {...{ cubon }} className={classes['face'] ?? ''} />
         )
       }
       tools={null}
