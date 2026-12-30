@@ -33,7 +33,7 @@ export const NOTHING_KEPT: KeptOf = { told: [], shared: [] };
 type CubonNews = {
   /** The ones they have yet to hear they have. */
   sent: readonly Cubon[];
-  /** The last claim made here that somebody has taken a cubon by, null where nobody has. */
+  /** The first claim made here that somebody has taken a cubon by, null where nobody has. */
   taken: string | null;
 };
 
@@ -48,7 +48,7 @@ export const cubonNews = (
   still: ReadonlySet<string>,
 ): CubonNews => ({
   sent: cubons.filter((cubon) => !told.includes(nameOf(cubon))),
-  taken: shared.findLast((claim) => isTaken(claim, still)) ?? null,
+  taken: shared.find((claim) => isTaken(claim, still)) ?? null,
 });
 
 /**
@@ -96,10 +96,11 @@ export function openKeptCubons(
     tell: (cubons: Held['cubons']): void => {
       keep({ told: cubons.map((cubon) => nameOf(cubon)) });
     },
-    /** The player has been told that what they shared here is taken, all but what is `still` with them. */
-    tellTaken: (still: ReadonlySet<string>): void => {
+    /** The player has been told that the cubon of `claim`, by whatever claims they made on it, is taken. */
+    tellTaken: (claim: string): void => {
       const { shared } = kept();
-      keep({ shared: shared.filter((claim) => !isTaken(claim, still)) });
+      const id = claimIn(claim)?.id;
+      keep({ shared: shared.filter((made) => claimIn(made)?.id !== id) });
     },
     /** The player has made `claim` here, for a link. */
     share: (claim: string): void => {

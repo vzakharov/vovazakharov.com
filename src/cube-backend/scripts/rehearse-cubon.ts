@@ -254,9 +254,7 @@ async function passed(rig: Rig): Promise<void> {
   await sheetIsUp(taker);
   await drawnOn(taker, BODY);
   await shoot('drawn', taker);
-  await answersPinning(taker, 'Give it away', async () =>
-    shoot('consent', taker),
-  );
+  await answersPinning(taker, 'Agree', async () => shoot('consent', taker));
   await entered(
     taker,
     (entry) => entry.about === 'drawing' && entry.room === roomKey(stall),

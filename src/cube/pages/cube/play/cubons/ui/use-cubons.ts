@@ -18,8 +18,8 @@ import { cubonNews } from '../lib/kept-cubons';
 import type { CubonHeld } from './cubon-in-hand';
 import type { CubonSaid, CubonTelling } from './cubon-line';
 import { useClaim } from './use-claim';
-import { useFollow } from './use-follow';
 import { keptCubons, useKeptCubons } from './use-kept-cubons';
+import { useTaken } from './use-taken';
 
 /** The key that brings a cubon out and puts it away, by the letter it types and by position. */
 export const CUBON_KEY = 'C';
@@ -81,7 +81,8 @@ export function useCubons({
     signedIn();
     setDue(cubon);
   });
-  const { follow, why: lost, told: lostTold } = useFollow(goOn);
+  const claim = news?.taken ?? null;
+  const { why: lost, told: takenTold, follow } = useTaken(claim, goOn);
   // Taken by whoever it was shared with, or redeemed: there is nothing to hold.
   if (shown !== null && out === null) setShown(null);
   if (due !== null && isFree && cubons.some(({ id }) => id === due)) {
@@ -124,10 +125,6 @@ export function useCubons({
       goOn(inStall(roomAt(sheet.room)));
   };
 
-  const tellTaken = (): void => {
-    keptCubons.tellTaken(still);
-  };
-
   const said = ((): CubonSaid | null => {
     // Said wherever they are: a link that gets them nothing leaves whoever is new here on the shore.
     if (why !== null) return { says: 'refused', why };
@@ -136,18 +133,18 @@ export function useCubons({
     if (lost !== null) return { says: 'refused', why: lost };
     if (news === null || due !== null) return null;
     if (news.sent.length > 0) return { says: 'sent', count: news.sent.length };
-    return news.taken === null ? null : { says: 'taken' };
+    return claim === null ? null : { says: 'taken', claim };
   })();
   const onShown = ((): (() => void) => {
     if (said?.says === 'sent') return tellAll;
-    if (said?.says === 'taken') return tellTaken;
-    return why === null && !isOffered ? lostTold : told;
+    return why === null && !isOffered ? takenTold : told;
   })();
   const onClick = (): void => {
     if (said?.says === 'sent') press();
-    else if (isFree && isOffered) signIn();
-    else if (isFree && news !== null && news.taken !== null)
-      follow(news.taken, tellTaken);
+    else if (isFree) {
+      if (isOffered) signIn();
+      else follow();
+    }
   };
   const line: CubonTelling | null = said && { said, onClick, onShown };
   const held: CubonHeld | null = out && {

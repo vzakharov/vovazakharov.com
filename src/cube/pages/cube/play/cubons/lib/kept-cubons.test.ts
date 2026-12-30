@@ -49,8 +49,19 @@ describe('what a player is told of their cubons', () => {
     share(claimOn(A));
     assert.equal(news([A, B]).taken, null);
     assert.equal(pageOn(() => storage).news([B]).taken, claimOn(A));
-    tellTaken(idsOf(B));
+    tellTaken(claimOn(A));
     assert.equal(news([B]).taken, null);
+  });
+
+  it('is of each one taken, one after another', () => {
+    const { tellTaken, share, news } = pageOn(() => storageOf());
+    const again = { ...A, passed: 2 };
+    for (const cubon of [A, B, again]) share(claimOn(cubon));
+    assert.equal(news([]).taken, claimOn(A));
+    tellTaken(claimOn(A));
+    assert.equal(news([]).taken, claimOn(B));
+    tellTaken(claimOn(B));
+    assert.equal(news([]).taken, null);
   });
 
   it('is still that it is taken after they hear of another they have been sent', () => {

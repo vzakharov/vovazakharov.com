@@ -282,7 +282,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     await isSo(page, `document.querySelector('dialog[open] canvas') !== null`),
     'the sheet went with the question',
   );
-  await answer('Give it away');
+  await answer('Agree');
   await once(
     async () => (await newsOf(page, 'taxed')).length === 1,
     'Pinning never took the tax',

@@ -250,7 +250,7 @@
       "gives": "So by pinning it up you give it away. Under {licence} you let go of every right to it: anybody may use it for anything, without asking you and without naming you. You cannot take that back.",
       "licence": "CC0",
       "own": "Pin up only what you drew yourself.",
-      "agree": "Give it away and pin it up: {price}",
+      "agree": "Agree & pin it up: {price}",
       "decline": "Not yet"
     },
     "full": "The sheet is full."
