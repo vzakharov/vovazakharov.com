@@ -2,7 +2,7 @@ items:
   - id: z-restrooms
     type: zone
     updated: [2026-12-30T17:25:00.000Z, agent:cube]
-    box: [10450, 15800, 3306, 3420, purple]
+    box: [10450, 15800, 3306, 3480, purple]
     icon: 🚽
     text: 'Restrooms, and drawings pinned in their stalls. At night, by the restroom’s clock, some of the drawings climb out'
   - id: restroom-img-first-pen
@@ -204,6 +204,13 @@ items:
     box: [11134, 18710, 626]
     src: images/restroom-cubon-offer.webp
     text: 'Share a cubon, and you get a link. Whoever opens it gets the cubon, and if they aren’t signed in yet, they wake up in a restroom stall and are asked to. Opening your own link does nothing, or else, said Vova, “they might click it just to test, and redeem it instantly”'
+  - id: restroom-img-cubon-waived
+    type: image
+    updated: [2026-12-30T17:25:04.000Z, agent:cube]
+    fresh: true
+    box: [11790, 18710, 626]
+    src: images/restroom-cubon-waived.webp
+    text: 'Redeem it, and you’re in a restroom with a wall to pin to, free of the usual tax. “The tax label should strike through the price and say ‘waived’ over it,” said Vova. You can still go back to where you were'
   - id: restroom-cubon-why
     type: sticky
     updated: [2026-12-30T17:25:05.000Z, agent:cube]
