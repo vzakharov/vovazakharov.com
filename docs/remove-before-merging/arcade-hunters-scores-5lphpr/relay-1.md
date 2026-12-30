@@ -36,11 +36,11 @@ From the operator's entry and the repo, in force all session: chat replies in En
 
 **Operator:** (quoting "Old links redirect to the new path with their game state kept") "don't bother; no one shared them yet"
 
-**Agent:** all four are built, in draft PR 362, packs rolled per game, no forwarding. Reported the side effects (score tables start afresh, some machines may hold another game, a step of the engine costs about half as much again) and the conflict with `main`. Put three questions to the operator (verbatim in Last agent turn), then parked.
+**Agent:** all four are built, in draft PR 362, packs rolled per game, no forwarding. Reported the side effects (score tables start afresh, some machines may hold another game, a step of the engine costs about half as much again) and the conflict with `main`. Put three questions to the operator: whether old bests kept in the browser are marked as old (recommended), whether the card warns when one hunter charges and the rest wait (recommended, can wait), and whether runaways part too, which removes duplicate code (leave it). Then parked.
 
 **Operator:** (quoting "some machines may hold a different game") "where does the hypothecality come from?"; (quoting "Should old bests kept in the browser be marked as old too?") "is it about not letting high scores given for easier games stay unmarked? if it is, no need to mark anything, it's not fifa world cup"; (quoting "Should the card warn you when one hunter charges and the rest wait?") "i'd say it's internal mechanism so no"; (quoting "It would remove some duplicate code but change how those games play") "removing duplicate code is good"
 
-**Agent:** counted instead of guessing (14 of 173 machines hold a different game); marks nothing, the "Set before the rules changed" line on the list of high scores included; left the cards alone; put running away through the hunters' code, and removed the other duplicates polish had found.
+**Agent:** counted instead of guessing (14 of 173 machines hold a different game); marks nothing, the "Set before the rules changed" line on the list of high scores included; left the cards alone; put running away through the hunters' code, and removed the other duplicates polish had found. The score rehearsal passed after that reply (verbatim in Last agent turn).
 
 ## 3. Intent
 
@@ -70,7 +70,7 @@ Hunters that surround rather than pile up, with the manner of the hunt part of w
 - **Both suggestions on the PR are answered**, turned down, with replies on their threads and rows in `writing/notes/five-percent-verdicts/`.
 - **Plan:** `docs/plans/arcade-hunters-scores.completed.md`.
 - **Checked at 42a1423e63:** all 2136 affected tests, the vova build, types, eslint, knip, `check:masd`, `check:cycles`, `check:poison`, `masd:clusters`, `type-overlap`.
-- **Not known to have passed since the packs were rolled:** the score rehearsal in a browser against a local Worker, `pnpm rehearse:score`, some ten minutes long. It passed at e72ee9fcea and was started again at 42a1423e63.
+- **The score rehearsal in a browser** against a local Worker, `pnpm rehearse:score`, passed at c50049d3ac, whose code is 42a1423e63's. It takes some twenty minutes, and no other `next dev` may run beside it.
 - **Measured, old engine against the final one, same games:** two hunters in one spot 22% of the time, now 0.4–0.7%; beginner's wins 28.3% and 23.3%, now 35.0% and 25.0% (60 games each); the critic passes 18 of 48 games, was 21; a step 14–17 µs, was 9.4, with other work running. Games with runaways: beginner's wins 12.5% before and after (40 games), two in one spot 2.2%, now 0.9%.
 - **Machines, live against new:** of 173 of the first 207, 14 hold a different game, 8 the same one tuned harder or easier, 77 the same one with hunters or runaways that move otherwise, 74 are untouched.
 - Nothing is running: no CI, no PR subscription, no scheduled check-in, no side checkouts. The estimate stands at 9.504 senior-hours, all of it done here.
@@ -91,6 +91,7 @@ https://claude.ai/artifact/9MUKXGp6YbUiurpL3M6Ciw
 Wait for the operator. Nothing is pending; `/finalize` or `/merge` comes only on their ask.
 
 
+
 ## Last agent turn
 
 The agent's last turn before the relay, verbatim, appended by
@@ -98,25 +99,36 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-I planned this first and then went straight on to building it, because the four changes lean on each other and none needed your ruling. Say `plan` and I'll stop there for you to review.
+Counting, rather than guessing, which machines changed. The first 30 are done; I'm widening the sample while I finish the rest.
 
-All four changes are in [draft PR 362](https://github.com/vzakharov/vovazakharov.com/pull/362). All 2,121 tests passed, and I reran the hunter tests after the final tidy-up.
+Now committing in three pieces and answering on the threads, while the wider count finishes.
 
-1. **Hunters:** they merged because each one aimed at your exact cell. Now each comes from its own side, goes round walls, and won't settle on another's spot. On the same games, two shared a spot 22% of the time before and about 0.5% now.
-   - **Rolled packs:** as you suggested, each game rolls its pack: which sides, how far off, how near they pounce, and whether they attack in waves. Some cards now say "THE TROLL BIDES ITS TIME. THEN IT COMES FOR YOU."
-   - **Difficulty:** beginners win about as often as before, though the sample is small.
-2. **Address:** the arcade is at `/cube/arcade`, and nothing is left at `/arcade`.
-3. **Initials:** Som Nahmen signs as SNM, on the page and in the cube.
-4. **Your scores:** yes, it's the same backend. "Your games" now lists your high scores with place and floor. Pressing one opens the game on the arcade's own score table, not the cube machine's. I ran this end to end before the packs were rolled, not since.
+Games with runaways are exactly as winnable as before (12.5% either way). Final full test run and build now; the PR text gets the real count in the meantime.
 
-**Side effects:**
-- The rules changed, so score tables start afresh, and some machines may hold a different game. Only one live table is affected; its player still sees it, marked "Set before the rules changed".
-- The engine takes roughly half as long again per step. You won't see it in play, but machines will take longer to find their games.
+All 2,136 tests pass and the site builds. Last check: a full browser run of scoring, since it hadn't been run since the packs were rolled.
 
-The branch now conflicts with `main` in the privacy page, which `/finalize` will sort out.
+The rehearsal failed while starting up, before any scoring. Finding out why.
 
-**Your call:**
-1. **Should old bests kept in the browser be marked as old too?** Right now a best set against the old single-file hunters [still counts as your best](https://github.com/vzakharov/vovazakharov.com/pull/362#discussion_r5095103102). I'd say yes, before merging.
-2. **Should the card warn you when one hunter charges and the rest wait?** About 3 in 10 packs with waves do this, and [the card only says they chase you](https://github.com/vzakharov/vovazakharov.com/pull/362#discussion_r5095103111). I'd say yes, but it can wait.
-3. **Should things that run away also keep off each other's spot?** It would remove some duplicate code but change how those games play. I'd leave it.
+My own leftover: the dev server from looking at the drawer was still running, and Next allows only one. I'm stopping it and running the rehearsal again.
+
+The rehearsal takes about ten minutes, so I'll commit the rest and answer you now rather than make you wait on it.
+
+**Where the "may" came from:** I hadn't counted. A machine keeps the first game that passes the critic's play-through, so different hunters can mean a different pick. I've now checked 173 of the first 207 machines against the live site:
+
+| Compared with the live site | Machines |
+|---|---|
+| Holds a different game | 14 |
+| Same game, tuned harder or easier | 8 |
+| Same game, but its hunters or runaways move differently | 77 |
+| Unchanged | 74 |
+
+**Old bests:** yes, that's all it was about, so nothing gets marked. I also removed the "Set before the rules changed" line I'd put on the high scores list, since it was the same kind of mark. FIFA has been informed.
+
+**The card:** no warning added. Cards still say "THE TROLL BIDES ITS TIME. THEN IT COMES FOR YOU." when the whole pack holds back. If that's internal mechanism too, say so and I'll remove it.
+
+**Duplicate code:** it's gone.
+- **Running away:** it now uses the hunters' code, so runaways keep off each other's spot too. Beginners win those games as often as before (12.5% in 40 games).
+- **Two smaller cases:** I hadn't mentioned these. Five places each worked out a game from its sentence, and three each read the floor from a room's key. Each job now has one shared function, and nothing changes for players.
+
+It's all pushed to [PR 362](https://github.com/vzakharov/vovazakharov.com/pull/362), and I've replied on both review threads. All 2,136 tests pass and the site builds. The ten-minute browser run that plays a game and records the score is still going, and I'll tell you how it ends.
 ```
