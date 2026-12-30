@@ -1,5 +1,5 @@
 import { FOUR_WAYS, type KindId } from '../../../design';
-import { cellBeside, isShut, OFF } from './board';
+import { cellBeside, isShut, isShutAt, OFF } from './board';
 import type { Game } from './game';
 import { AT, tileAt, whole, type World } from './world';
 
@@ -79,7 +79,7 @@ function isClear(
   for (let x = 0; x !== across + stepX; x += stepX) {
     for (let y = 0; y !== along + stepY; y += stepY) {
       const cell = cellBeside(game, from, x, y);
-      if (cell === OFF || isShut(game, tileAt(world, cell))) return false;
+      if (isShutAt(game, world, cell)) return false;
     }
   }
   return true;

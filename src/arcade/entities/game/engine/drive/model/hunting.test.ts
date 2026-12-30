@@ -263,3 +263,25 @@ describe('those who hunt the player', () => {
     }
   });
 });
+
+describe('those who run from the player', () => {
+  it('get away, and not all in one spot', () => {
+    for (const gait of GAITS) {
+      const ground = huntingGround(gait, 'open', 4);
+      const drive = { do: 'flee', whom: 0, within: 8 } as const;
+      const kinds = ground.kinds.map((kind, id) =>
+        id === HUNTER && kind.form === 'body' ? { ...kind, drive } : kind,
+      );
+      const game = gameOf({ ...ground, kinds });
+      const world = begin(game, 1);
+      gatherAt(world, 10.5, 9.5);
+      keepStill(game, world, 3 * TICKS);
+      const far = nearestOf(game, world);
+      assert.ok(far > 25, `${gait}: ${String(far)}`);
+      for (const [one, other] of pairsOf(huntersOf(world))) {
+        const between = Math.sqrt(apart(game, world, one, other));
+        assert.ok(between > 0.5, `${gait}: ${String(between)}`);
+      }
+    }
+  });
+});

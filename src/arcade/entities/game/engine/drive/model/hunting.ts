@@ -1,13 +1,14 @@
 /**
- * How those who are after somebody get to them: by the ways that are open, and
- * no two of a kind in one spot. Where each makes for is `posts`', and how a
- * body is moved there `drives`'.
+ * How those who are after somebody get to them, and those who run from somebody
+ * get away: by the ways that are open, and no two of a kind in one spot. Where
+ * each hunter makes for is `posts`', and how a body is moved there `drives`'.
  */
 import { downOf, eastOf, HEADINGS, lengthOf } from '@/arcade/shared/headings';
 
 import { type Drive, YOU } from '../../../design';
 import { gapTo, type Going, goingTo } from '../../law';
 import {
+  apart,
   AT,
   cellAt,
   cellBeside,
@@ -35,19 +36,29 @@ import { fellowsOf, postOf } from './posts';
 /** Whom a body goes to or from, if anyone. */
 export type Bent = { whom: number; isAway: boolean };
 
-/** What `body` is after by its `drive`, which it runs from while scared; null for one that hunts nobody. */
-export function huntOf(
+/** Whom `body` is after by its `drive`, or runs from, as who hunts the player does while scared; null where there is nobody. */
+export function bentOf(
   game: Game,
   world: World,
   body: number,
   drive: Drive,
 ): Bent | null {
-  if (drive.do === 'stalk' || drive.do === 'statue') {
-    return { whom: nearest(game, world, body, YOU), isAway: false };
+  const minded =
+    drive.do === 'stalk' || drive.do === 'statue'
+      ? YOU
+      : drive.do === 'chase' || drive.do === 'flee'
+        ? drive.whom
+        : null;
+  if (minded === null) return null;
+  const whom = nearest(game, world, body, minded);
+  if (whom === NOBODY) return null;
+  if (drive.do === 'flee') {
+    const isNear = apart(game, world, body, whom) < drive.within * drive.within;
+    return isNear ? { whom, isAway: true } : null;
   }
-  if (drive.do !== 'chase') return null;
-  const scared = drive.whom === YOU && whole(world, AT.scared) > 0;
-  return { whom: nearest(game, world, body, drive.whom), isAway: scared };
+  const isScared =
+    drive.do === 'chase' && minded === YOU && whole(world, AT.scared) > 0;
+  return { whom, isAway: isScared };
 }
 
 /** Whether `body` goes as the crow flies: walls are nothing to it, or it cannot climb the way round them. */
@@ -93,7 +104,7 @@ export const stepBy = (way: number): readonly [number, number] => [
 ];
 
 /**
- * Which of the ways `out` one who is after `bent` sets off by, `back` being the
+ * Which of the ways `out` one who is `bent` sets off by, `back` being the
  * way it came; null to wait for one of its kind that came before it to be out
  * of the way. The first of a kind waits for nobody, so they never all wait.
  */
@@ -187,7 +198,7 @@ function pushOn(
   return { push: [px, py], isYielding };
 }
 
-/** How one who goes freely hunts just now. */
+/** How one who goes freely after somebody, or from them, does just now. */
 export type Hunting = Going & {
   /** The share of its pace it goes at. */
   zeal: number;
@@ -195,7 +206,7 @@ export type Hunting = Going & {
   isLed: boolean;
 };
 
-/** How `body`, going freely after `bent`, should go now, looking `far` steps ahead round walls. */
+/** How `body`, going freely and `bent`, should go now, looking `far` steps ahead round walls. */
 export function huntFreely(
   game: Game,
   world: World,

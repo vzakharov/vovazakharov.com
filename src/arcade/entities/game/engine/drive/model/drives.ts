@@ -18,7 +18,6 @@ import {
   zealOf,
 } from '../../law';
 import {
-  apart,
   AT,
   cellBeside,
   cellOf,
@@ -52,14 +51,7 @@ import {
   X,
   Y,
 } from '../../world';
-import {
-  type Bent,
-  huntFreely,
-  huntOf,
-  stepBy,
-  WAY_BACK,
-  wayAfter,
-} from './hunting';
+import { bentOf, huntFreely, stepBy, WAY_BACK, wayAfter } from './hunting';
 
 const QUARTER = HEADINGS / 4;
 const HALF = HEADINGS / 2;
@@ -77,17 +69,6 @@ export const BEAT = 9;
 /** Whether nobody sets off for another cell this tick, time going in beats. */
 export const isOffBeat = ({ design }: Game, world: World): boolean =>
   design.laws.time === 'beat' && whole(world, AT.tick) % BEAT !== 0;
-
-const AIMLESS: Bent = { whom: NOBODY, isAway: false };
-
-/** Whom `body` runs from by its `drive`, if anyone. */
-function flightOf(game: Game, world: World, body: number, drive: Drive): Bent {
-  if (drive.do !== 'flee') return AIMLESS;
-  const whom = nearest(game, world, body, drive.whom);
-  if (whom === NOBODY) return AIMLESS;
-  const near = apart(game, world, body, whom) < drive.within * drive.within;
-  return near ? { whom, isAway: true } : AIMLESS;
-}
 
 /** Whether the player has `body` in the half they face. */
 function isSeen(game: Game, world: World, body: number): boolean {
@@ -145,24 +126,17 @@ function wayInCells(
   const out = [0, 1, 2, 3]
     .map((quarter) => quarter * QUARTER)
     .filter((way) => isFree(way));
-  const hunt = huntOf(game, world, body, drive);
-  if (hunt !== null && hunt.whom !== NOBODY) {
-    return wayAfter(game, world, body, hunt, out, back);
-  }
-  const { whom } = flightOf(game, world, body, drive);
-  const [tx, ty] = whom === NOBODY ? [0, 0] : towards(game, world, body, whom);
+  const bent = bentOf(game, world, body, drive);
+  if (bent !== null) return wayAfter(game, world, body, bent, out, back);
   let best: number | null = null;
   let least = Number.POSITIVE_INFINITY;
   for (const way of out) {
-    const [dx, dy] = stepBy(way);
     const cell = cellAlong(way);
     let cost = chance(world);
     if (drive.do === 'follow') {
       if (cell !== OFF && tileAt(world, cell) === drive.tile) cost -= 4;
-    } else if (whom !== NOBODY) {
-      cost = cost * 0.9 - ((tx - dx) * (tx - dx) + (ty - dy) * (ty - dy));
     } else if (way === now) cost -= 0.7;
-    if (way === back) cost += whom === NOBODY ? WAY_BACK : 1;
+    if (way === back) cost += WAY_BACK;
     if (cost < least) {
       least = cost;
       best = way;
@@ -257,21 +231,15 @@ function driveFree(
       return;
     }
   }
-  const hunt = huntOf(game, world, body, drive);
-  if (hunt !== null && hunt.whom !== NOBODY) {
-    const hunting = huntFreely(game, world, body, hunt, FORESIGHT);
-    const veers = hunt.isAway ? FLIES : hunting.isLed ? VEERS : 1;
+  const bent = bentOf(game, world, body, drive);
+  if (bent !== null) {
+    const hunting = huntFreely(game, world, body, bent, FORESIGHT);
+    const veers = bent.isAway ? FLIES : hunting.isLed ? VEERS : 1;
     goBy(hunting, hunting.zeal, veers);
     return;
   }
-  const { whom } = flightOf(game, world, body, drive);
-  if (whom === NOBODY) {
-    const wandered = chance(world) < 0.08 ? now + pick(world, 9) - 4 : now;
-    go(wandered + HEADINGS, drive.do === 'flee' ? 0.35 : 0.8);
-    return;
-  }
-  const [dx, dy] = towards(game, world, body, whom);
-  go(turnedTowards(now, headingOf(-dx, -dy), FLIES));
+  const wandered = chance(world) < 0.08 ? now + pick(world, 9) - 4 : now;
+  go(wandered + HEADINGS, drive.do === 'flee' ? 0.35 : 0.8);
 }
 
 /** Has `body` do as its kind does, for this tick. */
