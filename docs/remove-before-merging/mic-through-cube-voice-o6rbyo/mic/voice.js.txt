@@ -1,0 +1,312 @@
+/*
+ * Speech in, the cube's voice out. A worker, so the page stays awake.
+ *
+ *   {do: 'hear', key, samples, raw}   speech at 16 kHz, measured once a take; `raw` has its rumble yet
+ *   {do: 'say', key, floor, pull, accent, throat}   that take, bent and spoken
+ *
+ * sound.js holds the arithmetic and what is measured of any sound, listen.js
+ * how speech becomes curves, and this file what is done to them.
+ *
+ * hear() turns speech into curves: pitch, three resonances, voice and hiss.
+ * bent() pulls them towards the cube's sounds. mouthed() plays them on its mouth.
+ */
+if (typeof importScripts === 'function')
+  importScripts('cube.js', 'sound.js', 'listen.js');
+
+// ---- bending
+
+/** How much a miss in each resonance counts, as the cube's table is searched. */
+const WEIGHS = [1, 1.4, 0.5];
+const BLUR = 0.16;
+const GLIDE = 9;
+const MOUTH = ['w', 'y', 'r', 'l'];
+const NOSE = ['m', 'n', 'ng'];
+/** Where the middle of what is heard above 1 kHz lands when each is hissed. */
+const HISSES = { s: 5400, sh: 3500, hh: 2000 };
+const HISS_BANDS = {
+  s: [6000, 2600],
+  sh: [2700, 1300],
+  hh: [2100, 1000],
+  f: [4000, 5000],
+  th: [4500, 4500],
+};
+const SITS = { ...HISSES, f: 4300, th: 4600 };
+
+const placed = (phone) => Cube.SPECS[phone].formants.map(Math.log);
+const vowels = () =>
+  Object.keys(Cube.SPECS).filter(
+    (p) => Cube.SPECS[p].manner === 'vowel' && !('glide' in Cube.SPECS[p]),
+  );
+const least = (list, far) =>
+  list.reduce((best, p) => (far(p) < far(best) ? p : best));
+
+/** What each sound becomes on floor `n`. */
+function turned(n) {
+  if (!n) return (p) => p;
+  const floor = Cube.floorOf(n);
+  if (floor.turns) return (p) => floor.turns[p];
+  const kept = {
+    vowel: floor.vowels,
+    approximant: floor.consonants.filter((p) => MOUTH.includes(p)),
+    nasal: floor.consonants.filter((p) => NOSE.includes(p)),
+  };
+  const hisses = floor.consonants.filter((p) => p in HISS_BANDS);
+  return (p) => {
+    const hissing = p in HISS_BANDS;
+    const among = hissing ? hisses : kept[Cube.SPECS[p].manner];
+    if (!among?.length || among.includes(p)) return p;
+    if (hissing)
+      return least(among, (q) => Math.abs(Math.log(SITS[q] / SITS[p])));
+    const from = placed(p);
+    return least(among, (q) =>
+      placed(q).reduce(
+        (sum, v, k) => sum + WEIGHS[k] * Math.abs(v - from[k]),
+        0,
+      ),
+    );
+  };
+}
+
+/** Shares of each anchor, the nearest taking nearly all. */
+function leant(far) {
+  const near = Math.min(...far);
+  const share = far.map((f) => Math.exp((-(f - near) / BLUR) * 2));
+  const all = share.reduce((a, b) => a + b);
+  return share.map((s) => s / all);
+}
+const mixed = (share, values) =>
+  share.reduce((sum, s, i) => sum + s * values[i], 0);
+
+/**
+ * `take`'s curves, `pull` of the way to the cube's sounds, and `accent` of the
+ * way from each of those to what the floor makes of it.
+ */
+function bent({ count, voiced, curves }, to, pull, accent) {
+  const form = ['f1', 'f2', 'f3'].map((name) => curves[name].map(Math.log));
+  // The speaker's closed and open mouth laid on the cube's.
+  const shut = [280, 850, 2200].map(Math.log);
+  const open = [700, 2200, 2900].map(Math.log);
+  const own = form.map((values) => {
+    const said = values.filter((_, t) => voiced[t]);
+    return [percentile(said, 0.1), percentile(said, 0.9)];
+  });
+  const laid = (k, v) =>
+    shut[k] +
+    ((v - own[k][0]) * (open[k] - shut[k])) /
+      Math.max(0.05, own[k][1] - own[k][0]);
+  const anchors = (phones) => ({
+    here: phones.map(placed),
+    there: phones.map((p) => placed(to(p))),
+  });
+  const spoken = anchors([...vowels(), ...MOUTH]);
+  const hummed = anchors(NOSE);
+  const moves = form.map(() => new Float64Array(count));
+  for (let t = 0; t < count; t++) {
+    const { here, there } = curves.damp[t] > 2 ? hummed : spoken;
+    const at = form.map((values, k) => laid(k, values[t]));
+    const share = leant(
+      here.map((place) =>
+        place.reduce((sum, v, k) => sum + WEIGHS[k] * Math.abs(at[k] - v), 0),
+      ),
+    );
+    for (let k = 0; k < 3; k++) {
+      const mine = mixed(
+        share,
+        here.map((place) => place[k]),
+      );
+      const theirs = mixed(
+        share,
+        there.map((place) => place[k]),
+      );
+      moves[k][t] = pull * (mine - form[k][t]) + accent * (theirs - mine);
+    }
+  }
+  // The mouth glides between the cube's sounds rather than jumping.
+  const out = form.map((values, k) =>
+    values.map((v, t) => {
+      let sum = 0;
+      for (let i = -(GLIDE >> 1); i <= GLIDE >> 1; i++)
+        sum += moves[k][clamp(t + i, 0, count - 1)];
+      return v + sum / GLIDE;
+    }),
+  );
+  const names = Object.keys(HISSES);
+  const heardAs = names.map((p) => Math.log(HISSES[p]));
+  const band = (p, n) => Math.log((HISS_BANDS[p] ?? [])[n]);
+  const hissCentre = new Float64Array(count);
+  const hissWidth = new Float64Array(count);
+  const made = names.map((p) => (to(p) in HISS_BANDS ? to(p) : p));
+  for (let t = 0; t < count; t++) {
+    // No two resonances may cross.
+    out[1][t] = Math.max(out[1][t], out[0][t] + Math.log(1.25));
+    out[2][t] = Math.max(out[2][t], out[1][t] + Math.log(1.12));
+    const share = leant(
+      heardAs.map((at) => Math.abs(Math.log(curves.hissCentre[t]) - at)),
+    );
+    for (const [n, [was, now]] of [
+      [curves.hissCentre, hissCentre],
+      [curves.hissWidth, hissWidth],
+    ].entries()) {
+      const mine = mixed(
+        share,
+        names.map((p) => band(p, n)),
+      );
+      const theirs = mixed(
+        share,
+        made.map((p) => band(p, n)),
+      );
+      now[t] = Math.exp(
+        Math.log(was[t]) * (1 - pull) + pull * mine + accent * (theirs - mine),
+      );
+    }
+  }
+  const [f1, f2, f3] = out.map((values) => values.map(Math.exp));
+  return { ...curves, f1, f2, f3, hissCentre, hissWidth };
+}
+
+// ---- speaking
+
+const PLAIN = {
+  source: 'throat',
+  hertz: 115,
+  tract: 1,
+  tempo: 1,
+  airy: 0.1,
+  lilt: 1,
+  unsteady: 0.3,
+  piped: false,
+  seed: 1,
+};
+const flat = (count, value) => new Float64Array(count).fill(value);
+const steady = (count, over) => {
+  const levels = {
+    f1: 500,
+    f2: 1500,
+    f3: 2500,
+    damp: 1,
+    voicing: 0,
+    breath: 0,
+    hiss: 0,
+    crackle: 0,
+    hissCentre: 4000,
+    hissWidth: 2000,
+    semitones: 0,
+  };
+  return Object.fromEntries(
+    Object.entries({ ...levels, ...over }).map(([name, v]) => [
+      name,
+      typeof v === 'number' ? flat(count, v) : v,
+    ]),
+  );
+};
+
+const RANGES = {
+  f1: [150, 1100],
+  f2: [500, 2800],
+  f3: [1400, 3800],
+  semitones: [-18, 18],
+  hissCentre: [500, 8000],
+  hissWidth: [300, 6000],
+  damp: [1, 14],
+};
+/** `curve` as it survives the wire, a byte a frame, then drawn a value a millisecond. */
+function sent(name, curve, scale) {
+  const root = !(name in RANGES);
+  const [low, high] = RANGES[name] ?? [0, 2];
+  const bytes = curve.map((v) =>
+    Math.round(
+      ((clamp(root ? Math.sqrt(Math.max(0, v)) : v, low, high) - low) /
+        (high - low)) *
+        255,
+    ),
+  );
+  const value = (i) =>
+    (bytes[Math.min(i, bytes.length - 1)] / 255) * (high - low) + low;
+  const every = HOP * 1000;
+  return Float32Array.from({ length: curve.length * every }, (_, ms) => {
+    const at = Math.floor(ms / every);
+    const v = value(at) + (value(at + 1) - value(at)) * (ms / every - at);
+    return (root ? v * v : v) * scale;
+  });
+}
+/** `curves` through the cube's own mouth, as `voice`. */
+function mouthed(curves, voice, raw = false) {
+  const wire = Object.fromEntries(
+    Object.entries(curves).map(([name, curve]) => [
+      name,
+      sent(name, curve, /^f[123]$/.test(name) ? voice.tract : 1),
+    ]),
+  );
+  return Cube.say(curves.f1.length * HOP * 1000, wire, voice, raw);
+}
+
+/** Every version as loud as the next, as far as its loudest sample allows. */
+function evened(samples) {
+  let [power, heard, top] = [0, 0, 0];
+  for (const v of samples) {
+    top = Math.max(top, Math.abs(v));
+    if (Math.abs(v) > 0.01) [power, heard] = [power + v * v, heard + 1];
+  }
+  const gain = Math.min(
+    0.13 / Math.sqrt(power / Math.max(1, heard) + 1e-12),
+    0.97 / (top + 1e-9),
+  );
+  return samples.map((v) => v * gain);
+}
+
+/** Where the mouth is 25 times a second, for the map. */
+const watched = ({ f1, f2, voicing }) => {
+  const some = (curve) =>
+    Float32Array.from(curve.filter((_, t) => t % 4 === 0));
+  return { f1: some(f1), f2: some(f2), loud: some(voicing) };
+};
+
+const takes = {};
+const jobs = {
+  hear: ({ key, samples, raw }) => {
+    const take = hear(samples, raw);
+    if (!take) return { deaf: true };
+    takes[key] = take;
+    return {
+      hertz: take.hertz,
+      mouth: watched(take.curves),
+      plain: evened(samples),
+      rate: HEARD_AT,
+    };
+  },
+  say: ({ key, floor, pull, accent, throat }) => {
+    const take = takes[key];
+    const curves = bent(take, turned(floor), pull, floor ? accent : 0);
+    const voice =
+      floor && throat === 'floor'
+        ? Cube.callerOf(floor, floor)
+        : { ...PLAIN, hertz: take.hertz };
+    return {
+      samples: evened(mouthed(curves, voice)),
+      rate: Cube.RATE,
+      mouth: watched(curves),
+    };
+  },
+};
+/** What the page writes about a floor: what its vowels turn into, and who speaks there. */
+jobs.floors = ({ floors }) => ({
+  at: Object.fromEntries(
+    Object.entries(Cube.SPECS).map(([p, spec]) => [p, spec.formants]),
+  ),
+  vowels: vowels(),
+  floors: Object.fromEntries(
+    floors.map((n) => [
+      n,
+      Object.fromEntries(vowels().map((p) => [p, turned(n)(p)])),
+    ]),
+  ),
+});
+
+if (typeof importScripts === 'function')
+  onmessage = ({ data }) => {
+    try {
+      postMessage({ id: data.id, ...jobs[data.do](data) });
+    } catch (error) {
+      postMessage({ id: data.id, failed: String(error) });
+    }
+  };
