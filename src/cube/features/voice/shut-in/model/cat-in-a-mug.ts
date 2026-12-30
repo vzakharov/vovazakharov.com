@@ -12,6 +12,7 @@ import {
   wander,
 } from '../../straining';
 import { heavesOf, rollsOf, strainOf } from '../../undecided';
+import { type Knock, type Rung, struck } from './struck';
 
 const LOUDEST = 0.55;
 
@@ -30,25 +31,12 @@ const MUG = [
   { hertz: 2060, width: 42, force: 0.8 },
 ] as const;
 
-/** Fired clay struck with a claw: its notes, in hertz, how long each rings and how loud. */
-const CLAY = [
+/** Fired clay struck with a claw. */
+const CLAY: Rung = [
   { hertz: 1710, rings: 0.3, force: 0.5 },
   { hertz: 3940, rings: 0.17, force: 0.35 },
   { hertz: 6650, rings: 0.09, force: 0.22 },
-] as const;
-
-type Knock = { lands: number; hard: number; pitched: number };
-
-/** A knock `since` seconds after it landed. */
-const knocked = ({ hard, pitched }: Knock, since: number): number =>
-  CLAY.reduce(
-    (sum, { hertz, rings, force }) =>
-      sum +
-      force *
-        Math.sin(2 * Math.PI * hertz * pitched * since) *
-        Math.exp((-6.9 * since) / rings),
-    0,
-  ) * hard;
+];
 
 /**
  * A cat shut in a mug, that shut in paper: a long mew to every heave, hoarse
@@ -92,15 +80,15 @@ export function catInAMug(
     tune(hertz, width);
     return { run, force };
   });
+  const clay = struck(CLAY, knocks);
   const quick = share(45, rate);
   const strain = { beating: low, wild: 0, halved: 0, gusts: 0 };
   let nth = 0;
   let aimed = 0;
   let loud = 0;
-  let sounding: Knock[] = [];
 
   const steer = (t: number, tick: number): void => {
-    sounding = knocks.filter(({ lands }) => t >= lands && t < lands + 0.4);
+    clay.steer(t);
     const last = heaves[nth];
     if (last !== undefined && t >= last.to) {
       nth = Math.min(nth + 1, heaves.length - 1);
@@ -140,9 +128,8 @@ export function catInAMug(
     const mewed = loud * even(clear(throat.run(folded(strain))));
     let rung = 0;
     for (const { run, force } of inside) rung += force * run(mewed);
-    let clay = 0;
-    for (const knock of sounding)
-      clay += knocked(knock, i / rate - knock.lands);
-    return LOUDEST * Math.tanh(0.55 * mewed + 0.8 * rung + 0.55 * clay);
+    return (
+      LOUDEST * Math.tanh(0.55 * mewed + 0.8 * rung + 0.55 * clay.at(i / rate))
+    );
   });
 }

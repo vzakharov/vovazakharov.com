@@ -5,6 +5,7 @@
  */
 
 export {
+  type Heave,
   heavesOf,
   type Heaving,
   heavingAt,
