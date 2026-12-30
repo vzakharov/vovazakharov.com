@@ -56,9 +56,9 @@ import {
   type Bent,
   huntFreely,
   huntOf,
+  stepBy,
   WAY_BACK,
   wayAfter,
-  type WayOut,
 } from './hunting';
 
 const QUARTER = HEADINGS / 4;
@@ -127,7 +127,7 @@ function wayInCells(
   const now = Math.round(mark(world, body, HEADING) / QUARTER) * QUARTER;
   const back = (now + HALF) % HEADINGS;
   const cellAlong = (way: number): number =>
-    cellBeside(game, here, Math.round(eastOf(way)), Math.round(downOf(way)));
+    cellBeside(game, here, ...stepBy(way));
   const isFree = (way: number): boolean =>
     isOpen(game, world, kind, cellAlong(way));
   if (drive.do === 'stream') return drive.way === 'down' ? QUARTER : now;
@@ -142,11 +142,9 @@ function wayInCells(
       return dx === 0 && dy === 0 ? null : headingOf(dx, dy);
     }
   }
-  const out: WayOut[] = [0, 1, 2, 3].flatMap((quarter) => {
-    const way = quarter * QUARTER;
-    const [dx, dy] = [Math.round(eastOf(way)), Math.round(downOf(way))];
-    return isFree(way) ? [{ way, dx, dy, cell: cellAlong(way) }] : [];
-  });
+  const out = [0, 1, 2, 3]
+    .map((quarter) => quarter * QUARTER)
+    .filter((way) => isFree(way));
   const hunt = huntOf(game, world, body, drive);
   if (hunt !== null && hunt.whom !== NOBODY) {
     return wayAfter(game, world, body, hunt, out, back);
@@ -155,7 +153,9 @@ function wayInCells(
   const [tx, ty] = whom === NOBODY ? [0, 0] : towards(game, world, body, whom);
   let best: number | null = null;
   let least = Number.POSITIVE_INFINITY;
-  for (const { way, dx, dy, cell } of out) {
+  for (const way of out) {
+    const [dx, dy] = stepBy(way);
+    const cell = cellAlong(way);
     let cost = chance(world);
     if (drive.do === 'follow') {
       if (cell !== OFF && tileAt(world, cell) === drive.tile) cost -= 4;
@@ -262,7 +262,7 @@ function driveFree(
   if (hunt !== null && hunt.whom !== NOBODY) {
     const hunting = huntFreely(game, world, body, hunt, FORESIGHT);
     const veers = hunt.isAway ? FLIES : hunting.isLed ? VEERS : 1;
-    goBy(hunting, hunting.share, veers);
+    goBy(hunting, hunting.zeal, veers);
     return;
   }
   const { whom } = flightOf(game, world, body, drive);

@@ -3,7 +3,8 @@ import { describe, it } from 'node:test';
 
 import { TICKS } from '../../../design';
 import { RACE, SCRAMBLE } from '../../../design/index.test-only';
-import { begin, standingOf, tick } from '../../play';
+import { tick } from '../../play';
+import { begin, standingOf } from '../../round';
 import {
   AT,
   type Game,

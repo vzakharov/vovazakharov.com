@@ -13,6 +13,9 @@ import {
   tileOf,
 } from '../../../design';
 import { LAMPS } from '../../../design/index.test-only';
+import { tick } from '../../play';
+import { fumble } from '../../play/index.test-only';
+import { begin } from '../../round';
 import {
   apart,
   AT,
@@ -35,9 +38,6 @@ import {
   X,
   Y,
 } from '../../world';
-import { begin } from './begin';
-import { fumble } from './fumble.test-kit';
-import { tick } from './tick';
 
 const HUNTER = 3;
 const GAITS = ['cells', 'free'] as const;

@@ -28,7 +28,7 @@ first ghost, one the player only while far away. Nothing keeps two ghosts out of
 one cell; the different targets do it.
 
 **What is built**, in a module of its own beside `drives.ts`
-(`engine/play/model/hunting.ts`), for everything that goes for the player
+(`engine/drives/model/hunting.ts`), for everything that goes for the player
 (`chase` of the player, `stalk`, `statue`):
 
 - **A post for each**, by its number among its kind: at the player; ahead of

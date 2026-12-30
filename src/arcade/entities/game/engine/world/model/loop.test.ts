@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { NOTHING } from '../../../design';
 import { RACE } from '../../../design/index.test-only';
 import { flood } from '../../law';
-import { begin, bodiesSeen } from '../../play';
+import { begin, bodiesSeen } from '../../round';
 import { cellAt, isShut } from './board';
 import { type Game, gameOf } from './game';
 import { startOfRoad } from './loop';

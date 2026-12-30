@@ -3,8 +3,9 @@ import { describe, it } from 'node:test';
 
 import { NOTHING, YOU } from '../../../design';
 import { WELL, WELLS } from '../../../design/index.test-only';
-import { begin, bodiesSeen, tick } from '../../play';
+import { tick } from '../../play';
 import { fumble } from '../../play/index.test-only';
+import { begin, bodiesSeen } from '../../round';
 import {
   AT,
   gameOf,

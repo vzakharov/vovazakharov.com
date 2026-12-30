@@ -12,7 +12,8 @@ import {
   YOU,
 } from '../../../design';
 import { LAMPS } from '../../../design/index.test-only';
-import { begin, tick } from '../../play';
+import { tick } from '../../play';
+import { begin } from '../../round';
 import {
   AT,
   bring,

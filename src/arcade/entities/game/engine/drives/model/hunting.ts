@@ -11,6 +11,7 @@ import {
   apart,
   AT,
   cellAt,
+  cellBeside,
   cellOf,
   chance,
   type Game,
@@ -168,8 +169,11 @@ const HELD = 1.5;
 /** What it costs to go back the way it came, which is for a dead end, or it would dither in a corridor. */
 export const WAY_BACK = 1000;
 
-/** A way out of the middle of a cell, and the cell it leads to. */
-export type WayOut = { way: number; dx: number; dy: number; cell: number };
+/** The step across and down from one cell to the next by the heading `way`. */
+export const stepBy = (way: number): readonly [number, number] => [
+  Math.round(eastOf(way)),
+  Math.round(downOf(way)),
+];
 
 /**
  * Which of the ways `out` one who is after `bent` sets off by, `back` being the
@@ -181,7 +185,7 @@ export function wayAfter(
   world: World,
   body: number,
   bent: Bent,
-  out: readonly WayOut[],
+  out: readonly number[],
   back: number,
 ): number | null {
   const { whom, isAway } = bent;
@@ -198,7 +202,9 @@ export function wayAfter(
       : gapTo(game, world, body, goal);
   let best: { way: number; holder: number } | null = null;
   let least = Number.POSITIVE_INFINITY;
-  for (const { way, dx, dy, cell } of out) {
+  for (const way of out) {
+    const [dx, dy] = stepBy(way);
+    const cell = cellBeside(game, here, dx, dy);
     const far = isLed
       ? (steps[cell] ?? NO_WAY)
       : (tx - dx) * (tx - dx) + (ty - dy) * (ty - dy);
@@ -264,8 +270,8 @@ function pushOn(
   return { push: [px, py], isYielding };
 }
 
-/** How one who goes freely hunts just now: which way, how much of its pace, and whether it is by a way round walls. */
-export type Hunting = Going & { share: number; isLed: boolean };
+/** How one who goes freely hunts just now: which way, with how much zeal, a share of its pace, and whether it is by a way round walls. */
+export type Hunting = Going & { zeal: number; isLed: boolean };
 
 /** How `body`, going freely after `bent`, should go now, looking `far` steps ahead round walls. */
 export function huntFreely(
@@ -277,7 +283,7 @@ export function huntFreely(
 ): Hunting {
   const { whom, isAway } = bent;
   const { push, isYielding } = pushOn(game, world, body);
-  const share = isYielding ? YIELDS : 1;
+  const zeal = isYielding ? YIELDS : 1;
   const straight = towards(game, world, body, whom);
   const pushed = ([dx, dy]: readonly [number, number]) => {
     const along = Math.max(lengthOf(dx, dy), 0.01) * (isAway ? -1 : 1);
@@ -293,13 +299,13 @@ export function huntFreely(
     isInSight(game, world, body, ...way);
   const going = isFree ? null : goingTo(game, world, body, goal, far);
   if (going === null) {
-    return { way: pushed(way), isWedged: false, share, isLed: false };
+    return { way: pushed(way), isWedged: false, zeal, isLed: false };
   }
   const { isWedged } = going;
   return {
     way: isWedged ? going.way : pushed(going.way),
     isWedged,
-    share,
+    zeal,
     isLed: true,
   };
 }
