@@ -25,16 +25,14 @@ import { eyeOn, openestOn } from './lib/rehearsal-places';
 import { rehearsed } from './lib/rehearsal-rig';
 
 import { flag } from '@/kernel/scripts/lib/argv';
-import { say } from '@/kernel/scripts/lib/say';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 
 const FRAMES = framesIn('talk');
 const TALK_FLOOR = Number(flag('floor') ?? '10');
 const RATE = 48_000;
 /**
- * How finely the pages are drawn while anybody talks, and for a frame. Speech
- * goes as fast as it is said, and a page that draws slower than the world asks
- * after it is taken for gone.
+ * How finely the pages are drawn while anybody talks, and for a frame: speech
+ * goes as fast as it is said, whatever a page takes to draw.
  */
 const TALKING = 0.1;
 const SHOT = 0.6;
@@ -53,23 +51,13 @@ const headAt = ({ u, v }: typeof TALKS): Vec3 => [u, EYE_HEIGHT, v];
 const talkTo = async (page: PlayerPage): Promise<Talked[]> =>
   (await page.heard()).filter((said) => 'talk' in said);
 
-/** Resolves once `page` has been told of `count` signs. */
-const signed = async (page: PlayerPage, count: number): Promise<void> =>
-  once(
-    async () => {
-      const told = await talkTo(page);
-      const signs = told.flatMap((said) =>
-        said.talk === 'signs' ? said.signs : [],
-      );
-      return signs.length >= count;
-    },
-    `${String(count)} signs were never told of`,
+/** The signs `page` has been told of since the last key it was told is let go. */
+const signsTo = async (page: PlayerPage) => {
+  const told = await talkTo(page);
+  const press = told.slice(
+    told.findLastIndex(({ talk }) => talk === 'hush') + 1,
   );
-
-/** Has `page` drawn small again, and the large frames still on their way out of the way. */
-const shrunk = async (page: PlayerPage): Promise<void> => {
-  await page.drawAt(TALKING);
-  await page.drawn(8);
+  return press.flatMap((said) => (said.talk === 'signs' ? said.signs : []));
 };
 
 /** Resolves once `page` has word of another player standing in its rooms. */
@@ -83,7 +71,7 @@ const met = async (page: PlayerPage): Promise<void> =>
 const stands = async (page: PlayerPage, pose: Pose): Promise<void> => {
   await page.drawAt(SHOT);
   await page.standAt(pose);
-  await shrunk(page);
+  await page.drawAt(TALKING);
 };
 
 const kept = fs.mkdtempSync(path.join(os.tmpdir(), 'cube-talk-'));
@@ -111,10 +99,11 @@ await rehearsed(
     const before = eyeOn(room, LOOKS.u, LOOKS.v, headAt(TALKS));
     await stands(talks, eyeOn(room, TALKS.u, TALKS.v, headAt(LOOKS)));
     await stands(looks, before);
+    await inTurn([talks, looks], met);
 
     /**
-     * Shoots both pages at one instant, `later` than now. The microphone does
-     * not stop with the clock, so no more of that press is heard after.
+     * Shoots both pages at one instant, `later` than now. No more of the press
+     * under way is heard after, the microphone being ahead of the clock by then.
      */
     const shoot = async (what: string, later = 0): Promise<void> => {
       await hurry(worldNow() + later, 0);
@@ -126,39 +115,46 @@ await rehearsed(
         await page.drawAt(SHOT);
         await page.drawn(6);
         await page.shoot(path.join(FRAMES, `talk-${what}-${name}.jpg`));
-        await shrunk(page);
+        await page.drawAt(TALKING);
       });
       await hurry(worldNow(), 1);
-      await inTurn([talks, looks], met);
+    };
+
+    /** Has the key held till `looks` is told of `count` signs. */
+    const talkFor = async (count: number): Promise<void> => {
+      await talks.hold('KeyR');
+      await once(
+        async () => (await signsTo(looks)).length >= count,
+        `${String(count)} signs were never told of`,
+      );
+    };
+    const letGo = async (): Promise<void> => {
+      await talks.release('KeyR');
+      await once(
+        async () => (await talkTo(looks)).at(-1)?.talk === 'hush',
+        'The key was never told to be let go',
+      );
     };
 
     await shoot('met');
-    await talks.hold('KeyR');
-    await signed(looks, 25);
-    await shoot('full');
-    await talks.release('KeyR');
-    await once(
-      async () => (await talkTo(looks)).at(-1)?.talk === 'hush',
-      'The key was never told to be let go',
-    );
-    await shoot('hushed', POPPED_MS);
-
-    const told = await talkTo(looks);
-    const signs = told.flatMap((said) =>
-      said.talk === 'signs' ? said.signs : [],
-    );
-    say(`${String(signs.length)} signs in ${String(told.length)} messages`);
+    await talkFor(25);
+    const signs = await signsTo(looks);
     assert.ok(
       signs.every(({ at }, i) => at > (signs[i - 1]?.at ?? -1)),
       'the signs of one press come in order',
     );
+    await shoot('full');
+    await letGo();
+    // A press no frame has held up ends for others when it does.
+    await talkFor(15);
+    await letGo();
+    await shoot('hushed', POPPED_MS);
 
     await stands(looks, eyeOn(room, BEHIND.u, BEHIND.v, headAt(TALKS)));
     await inTurn([talks, looks], met);
-    await talks.hold('KeyR');
-    await signed(looks, 25);
+    await talkFor(25);
     await shoot('behind');
-    await talks.release('KeyR');
+    await letGo();
   },
   [
     '--use-fake-ui-for-media-stream',
