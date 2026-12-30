@@ -19,7 +19,7 @@ import {
   placeUnder,
   PLANES,
 } from './faces';
-import { pointOf, type Perch } from './strip';
+import { type Perch, pointOf } from './strip';
 import { trackOver } from './track';
 
 /** An empty room shut on two sides, with a slanted wall across the corner between them, that being `corner`. */

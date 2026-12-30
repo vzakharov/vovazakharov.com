@@ -10,12 +10,12 @@ import {
   WALL_HALF,
 } from '@/cube/entities/world';
 import {
+  beforeSlants,
   CELLS,
   cleared,
   equipped,
   type Floor,
   offPillars,
-  offSlants,
 } from '@/cube/features/decor';
 
 import {
@@ -28,7 +28,7 @@ import {
   type Plane,
   PLANES,
   pointOn,
-  WALLS,
+  WALL_FACES,
 } from './faces';
 
 /** How far off a face it reaches, standing on that, in room sides. */
@@ -48,17 +48,17 @@ export type Bared = {
   walls: readonly Face[];
 };
 
-const SIDES: readonly Face[] = ALONG_SIDES;
-const CORNERS: readonly Face[] = ACROSS_CORNERS;
+/** The walls by the side each is along, and by the corner each is across. */
+const ALONG: readonly Face[] = ALONG_SIDES;
+const ACROSS: readonly Face[] = ACROSS_CORNERS;
 
 /** From where to where along a wall it stands, null where it does not. */
 function standing(
   wall: Face,
   { halves: [lefts, rights], cuts }: Setting,
 ): Ranged | null {
-  if (cuts[CORNERS.indexOf(wall)] === true)
-    return { from: 0, to: Math.SQRT1_2 };
-  const side = SIDES.indexOf(wall);
+  if (cuts[ACROSS.indexOf(wall)] === true) return { from: 0, to: Math.SQRT1_2 };
+  const side = ALONG.indexOf(wall);
   const [left, right] = [lefts[side] === true, rights[side] === true];
   return left || right ? { from: left ? 0 : 0.5, to: right ? 1 : 0.5 } : null;
 }
@@ -97,7 +97,7 @@ function bare(face: Face, setting: Setting, along: Ranged | null): Floor {
   );
   return cleared({
     solids:
-      setting.doors[SIDES.indexOf(face)] === true
+      setting.doors[ALONG.indexOf(face)] === true
         ? [...solids, doorwayIn(plane)]
         : solids,
     tall: TALL,
@@ -118,7 +118,7 @@ export function baredIn(setting: Setting): Bared {
   const found = known.get(setting);
   if (found !== undefined) return found;
   const walls = new Map<Face, Ranged>();
-  for (const wall of WALLS) {
+  for (const wall of WALL_FACES) {
     const along = standing(wall, setting);
     if (along !== null) walls.set(wall, along);
   }
@@ -147,7 +147,7 @@ export function baredIn(setting: Setting): Bared {
       return (
         Math.min(u, v, 1 - u, 1 - v) >= 0 &&
         // By an edge, the middle of a cell may be a little way into the wall.
-        offSlants({ u: east, v: south }, setting) >= -WALL_HALF
+        beforeSlants({ u: east, v: south }, setting.cuts) >= -WALL_HALF
       );
     },
   };

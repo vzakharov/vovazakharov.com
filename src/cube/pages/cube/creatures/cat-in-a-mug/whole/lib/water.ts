@@ -265,8 +265,8 @@ export function splashed(
 }
 
 /** What it has dripped on the floor of a room by `t` of the night, and that has not dried yet. */
-export const dripped = (room: Room, { stretches }: Round, t: number): Quad[] =>
-  stretches
+export const dripped = (room: Room, { course }: Round, t: number): Quad[] =>
+  course
     .filter(
       ({ does, from, to, brimful }) =>
         does === 'walk' && brimful > 0.5 && t > from && t < to + DRIES,

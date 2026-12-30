@@ -2,12 +2,12 @@ import type { WithTall } from '@/kernel/shared/typings';
 
 import { clamp, lerp } from '@/scene/shared/lib/ease';
 
+import type { Sides } from '@/cube/shared/lib/sides';
 import {
   beforeSlant,
   CORNERS,
   type InRoom,
   type InSetting,
-  type Setting,
   type Vec3,
   WALL_HALF,
   type WithQuads,
@@ -175,11 +175,8 @@ export function cleared({
 export const offPillars = ({ u, v }: InRoom): number =>
   Math.hypot(Math.min(u, 1 - u), Math.min(v, 1 - v)) - PILLAR;
 
-/** How far a place is in front of the slanted wall of a room with such `cuts`, less than nothing past it; without end where there is none. */
-export const offSlants = (
-  at: InRoom,
-  { cuts }: Pick<Setting, 'cuts'>,
-): number =>
+/** How far a place is in front of the slanted wall across one of the corners `cuts`, less than nothing past it; without end where there is none. */
+export const beforeSlants = (at: InRoom, cuts: Sides): number =>
   Math.min(
     ...CORNERS.filter((corner) => cuts[corner]).map(
       (corner) => beforeSlant(at, corner) - WALL_HALF,
@@ -201,7 +198,7 @@ export function floorOf({ setting, quads, tall }: Furnished): Floor {
     within: (at) =>
       Math.min(
         offPillars(at),
-        offSlants(at, setting),
+        beforeSlants(at, setting.cuts),
         ...(east ? [1 - WALL_HALF - at.u] : []),
         ...(south ? [1 - WALL_HALF - at.v] : []),
         ...(west ? [at.u - WALL_HALF] : []),

@@ -5,10 +5,9 @@ import { lerp } from '@/scene/shared/lib/ease';
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import {
+  type AnyRoom,
   holesOf,
-  type InRoomOf,
   isRoom,
-  type MaybeRestroom,
   type OfNight,
   type Passing,
   restroomIn,
@@ -30,8 +29,7 @@ export type FromHome = OfNight & { hangsIn: Room };
 export type StrollAsked = Named & FromHome & Strolling & { outFor: number };
 
 /** A room a creature is in for a while, and the walls it `enters` and `leaves` it by. */
-export type Visiting<By> = InRoomOf &
-  MaybeRestroom &
+export type Visiting<By> = AnyRoom &
   Ranged & {
     enters: By;
     leaves: By;

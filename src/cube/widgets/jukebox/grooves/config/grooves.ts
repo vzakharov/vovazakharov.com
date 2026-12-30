@@ -1,11 +1,11 @@
-import { type Groove, LOOSE, STRAIGHT, SWUNG } from './groove';
+import { EVEN, type Groove, LOOSE, SWUNG } from './groove';
 import { IN_OTHERS } from './in-others';
 
 export const GROOVES = {
   disco: {
     metre: 'common',
     beat: { from: 0.46, to: 0.53 },
-    swing: STRAIGHT,
+    swing: EVEN,
     drums: { kick: 'X...X...X...X...', hat: 'x.-.x.-.x.-.x.-.' },
     more: {
       clap: '....X.......X...',
@@ -65,7 +65,7 @@ export const GROOVES = {
   bossa: {
     metre: 'common',
     beat: { from: 0.56, to: 0.66 },
-    swing: STRAIGHT,
+    swing: EVEN,
     drums: {
       kick: 'x.....-.x.....-.',
       rim: 'x..x..x...x..x..',
@@ -156,7 +156,7 @@ export const GROOVES = {
   polka: {
     metre: 'common',
     beat: { from: 0.42, to: 0.5 },
-    swing: STRAIGHT,
+    swing: EVEN,
     drums: { kick: 'X...X...X...X...', snare: '..x...x...x...x.' },
     more: { triangle: 'x...x...x...x...', hat: '..x...x...x...x.' },
     fill: { snare: 'x.xxx.xxx.xxX...', crash: '............x...' },
@@ -167,7 +167,7 @@ export const GROOVES = {
   montuno: {
     metre: 'common',
     beat: { from: 0.48, to: 0.6 },
-    swing: STRAIGHT,
+    swing: EVEN,
     drums: {
       rim: 'x.....x.....x.......x...x.......',
       conga: '--x-..xx--x-..xx',
@@ -193,7 +193,7 @@ export const GROOVES = {
   motorik: {
     metre: 'common',
     beat: { from: 0.4, to: 0.47 },
-    swing: STRAIGHT,
+    swing: EVEN,
     drums: {
       kick: 'X...x...X.x.x...',
       snare: '....X.......X...',
@@ -208,7 +208,7 @@ export const GROOVES = {
   trap: {
     metre: 'common',
     beat: { from: 0.42, to: 0.5 },
-    swing: STRAIGHT,
+    swing: EVEN,
     drums: {
       kick: 'X.....x...x.....X..x......x.....',
       clap: '........X.......',
@@ -225,7 +225,7 @@ export const GROOVES = {
   phonk: {
     metre: 'common',
     beat: { from: 0.4, to: 0.46 },
-    swing: STRAIGHT,
+    swing: EVEN,
     drums: {
       kick: 'X..X..X...X..X..',
       clap: '....X.......X...',
@@ -242,7 +242,7 @@ export const GROOVES = {
   thrash: {
     metre: 'common',
     beat: { from: 0.4, to: 0.46 },
-    swing: STRAIGHT,
+    swing: EVEN,
     drums: {
       'double kick': 'XxxxxxxxXxxxxxxx',
       snare: '....X.......X...',
@@ -263,7 +263,7 @@ export const GROOVES = {
   gallop: {
     metre: 'common',
     beat: { from: 0.42, to: 0.5 },
-    swing: STRAIGHT,
+    swing: EVEN,
     drums: {
       'double kick': 'X.xxX.xxX.xxX.xx',
       snare: '....X.......X...',
@@ -279,7 +279,7 @@ export const GROOVES = {
   doom: {
     metre: 'common',
     beat: { from: 0.6, to: 0.75 },
-    swing: STRAIGHT,
+    swing: EVEN,
     drums: {
       kick: 'X.....x...x.....',
       snare: '........X.......',

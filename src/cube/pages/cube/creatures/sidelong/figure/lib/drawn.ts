@@ -62,7 +62,7 @@ export const SACK: { left: Line; right: Line } = {
 };
 
 /** The corners the two sides hang from once the knot is undone. */
-export const CORNERS = { left: 7, right: 6 } as const;
+export const SACK_CORNERS = { left: 7, right: 6 } as const;
 
 /** What is left of the string: strokes out of the knot, those by the end of the sack's right side and those by its left's. */
 export const STRINGS: { left: readonly Line[]; right: readonly Line[] } = {

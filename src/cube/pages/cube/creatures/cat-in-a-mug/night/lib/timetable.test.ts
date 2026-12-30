@@ -14,7 +14,7 @@ await describe('a night of the cat in the mug', async () => {
       const { planned, roundOf } = catsNight(creature, night, stays);
       let now = creature.climbTakes;
       for (const { during: stay } of planned) {
-        for (const { from, to } of roundOf(stay, inside(stay.room)).stretches) {
+        for (const { from, to } of roundOf(stay, inside(stay.room)).course) {
           assert.ok(Math.abs(from - now) < 1e-6);
           assert.ok(to >= from);
           now = to;

@@ -53,8 +53,8 @@ export const squareWalls = (closed: Sides): WallsIn => ({
   bare: NONE,
 });
 
-/** Whether a room is a restroom, fitted, tiled and lit as one whatever its floor is. */
-export type MaybeRestroom = { isRestroom: boolean };
+/** A room, and whether it is a restroom, fitted, tiled and lit as one whatever its floor is. */
+export type AnyRoom = InRoomOf & { isRestroom: boolean };
 
 /**
  * What a room offers whatever is set in it: its walls, which a thing may stand
@@ -65,9 +65,8 @@ export type MaybeRestroom = { isRestroom: boolean };
  * from the north-west corner of its floor, the ceiling at `CEILING_HEIGHT` — and
  * `inPlace` stands them in the eye's.
  */
-export type Setting = InRoomOf &
-  WallsIn &
-  MaybeRestroom & {
+export type Setting = AnyRoom &
+  WallsIn & {
     /**
      * Which of its closed sides hold a door, whose doorway and the swing of
      * whose leaf stay clear.
