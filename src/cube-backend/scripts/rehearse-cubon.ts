@@ -33,7 +33,12 @@ import { type PlayerPage, SECRET, SITE } from './lib/rehearsal-page';
 import { eyeOut } from './lib/rehearsal-places';
 import { rehearsed, type Rig } from './lib/rehearsal-rig';
 import { SLOWLY } from './lib/rehearsal-stage';
-import { BODY, drawnOn, sheetIsUp } from './lib/rehearsal-strokes';
+import {
+  answersPinning,
+  BODY,
+  drawnOn,
+  sheetIsUp,
+} from './lib/rehearsal-strokes';
 
 import { phoned } from '@/cube/scripts/lib/cube-page';
 import { flag } from '@/kernel/scripts/lib/argv';
@@ -195,15 +200,8 @@ async function passed({ player }: Rig): Promise<void> {
   await sheetIsUp(taker);
   await drawnOn(taker, BODY);
   await shoot('drawn', taker);
-  await taker.evaluate(
-    `[...document.querySelectorAll('dialog[open] button:enabled')].find(({ textContent }) => textContent.includes('for good')).click()`,
-    z.unknown(),
-  );
-  await reads(taker, 'Before it goes up');
-  await shoot('consent', taker);
-  await taker.evaluate(
-    `[...document.querySelectorAll('dialog[aria-labelledby="pin-consent"] button')].find(({ textContent }) => textContent.startsWith('Give it away')).click()`,
-    z.unknown(),
+  await answersPinning(taker, 'Give it away', async () =>
+    shoot('consent', taker),
   );
   await entered(
     taker,

@@ -61,6 +61,12 @@ export type Altered = WithSold &
     drawings: ReadonlyMap<string, Pinned>;
   };
 
+/** Whether the restroom of a key is somebody's by now, or has a drawing. */
+export const isTakenIn =
+  ({ sold, drawings }: Altered) =>
+  (key: string): boolean =>
+    sold.has(key) || drawings.has(key);
+
 /** The world as players have changed it, read afresh each time. */
 export type WithAltered = { altered: () => Altered };
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { claimIn } from '@/cube/shared/backend-protocol';
+import { isTakenIn } from '@/cube/entities/ledger';
 import { playerNow } from '@/cube/features/account';
 import { restroomOf } from '@/cube/features/cubons';
 import { plantedMaze } from '@/cube/features/player';
@@ -38,10 +39,8 @@ async function broughtBy(claim: string): Promise<Start | null> {
   const cubon = claimIn(claim);
   if (cubon === null || playerNow() !== null) return null;
   if (!(await isClaimable(claim))) return null;
-  const { drawings } = world.told().altered;
-  return inStall(
-    restroomOf(plantedMaze, cubon.id, (room) => drawings.has(room)),
-  );
+  const isTaken = isTakenIn(world.told().altered);
+  return inStall(restroomOf(plantedMaze, cubon.id, isTaken));
 }
 
 /** Where `visit` starts: null for a URL that leads nowhere. */

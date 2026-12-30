@@ -1,8 +1,9 @@
 import { useState } from 'react';
 
-import type { Cubon, Denial } from '@/cube/shared/backend-protocol';
+import type { Cubon } from '@/cube/shared/backend-protocol';
 import { world } from '@/cube/widgets/session';
 
+import type { Refusal } from '../../../matches';
 import { cubonLink } from '../../../start';
 import { keptCubons } from './use-kept-cubons';
 
@@ -10,7 +11,7 @@ import { keptCubons } from './use-kept-cubons';
 type Sharing =
   | { at: 'idle' | 'asking' | 'copied' }
   | { at: 'shown'; link: string }
-  | { at: 'refused'; why: Denial | 'away' };
+  | { at: 'refused'; why: Refusal };
 
 const landed = async (write: () => Promise<void>): Promise<boolean> =>
   write().then(

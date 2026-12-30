@@ -65,6 +65,15 @@ async function asked(
   return response;
 }
 
+/** What it answers at `path` once told `what`. */
+const told = async (
+  namespace: DurableObjectNamespace,
+  ray: string | null,
+  path: string,
+  what: object,
+): Promise<WorkerResponse> =>
+  asked(namespace, ray, path, { method: 'POST', body: JSON.stringify(what) });
+
 /** The whole ledger of the world of `namespace`, as the JSON of `ENTRIES`. */
 export const ledgerOf =
   (namespace: DurableObjectNamespace, ray: string | null) =>
@@ -84,10 +93,7 @@ export const drawnIn =
 export const tendsIn =
   (namespace: DurableObjectNamespace, ray: string | null) =>
   async (tending: Tending): Promise<boolean> => {
-    const answer = await asked(namespace, ray, TENDED_PATH, {
-      method: 'POST',
-      body: JSON.stringify(tending),
-    });
+    const answer = await told(namespace, ray, TENDED_PATH, tending);
     return z.boolean().parse(await answer.json());
   };
 
@@ -101,10 +107,7 @@ export const claimableIn =
 export const grantsIn =
   (namespace: DurableObjectNamespace, ray: string | null) =>
   async (granting: Granting): Promise<GrantRefusal | null> => {
-    const answer = await asked(namespace, ray, GRANTED_PATH, {
-      method: 'POST',
-      body: JSON.stringify(granting),
-    });
+    const answer = await told(namespace, ray, GRANTED_PATH, granting);
     return z
       .enum(GRANT_REFUSALS)
       .nullable()
@@ -115,10 +118,7 @@ export const grantsIn =
 export const forgetsIn =
   (namespace: DurableObjectNamespace, ray: string | null) =>
   async (forgotten: Forgotten): Promise<void> => {
-    await asked(namespace, ray, FORGOTTEN_PATH, {
-      method: 'POST',
-      body: JSON.stringify(forgotten),
-    });
+    await told(namespace, ray, FORGOTTEN_PATH, forgotten);
   };
 
 /** Empties the world of `namespace`, a preview's. */

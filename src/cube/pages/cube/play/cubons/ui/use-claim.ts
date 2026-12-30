@@ -1,8 +1,9 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 
-import { claimIn, type Denial } from '@/cube/shared/backend-protocol';
+import { claimIn } from '@/cube/shared/backend-protocol';
 import { useTold, world } from '@/cube/widgets/session';
 
+import type { Refusal } from '../../../matches';
 import { claimInFragment, isClaimable, storedIn } from '../../../start';
 
 /** Where a tab keeps the claim its link brought, for signing in to load the page anew. */
@@ -24,7 +25,7 @@ const claimNow = (): string | null =>
   linkedNow() ?? stored((storage) => storage.getItem(KEPT_AS), null);
 
 /** Why a link got nobody a cubon: by the world's word, or for being no whole link. */
-export type Unclaimed = Denial | 'away' | 'dead';
+export type Unclaimed = Refusal | 'dead';
 
 /** A claim on a cubon, and what came of it. */
 type Claiming = {

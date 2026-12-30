@@ -1,19 +1,24 @@
 import {
   type CarriedSheet,
+  type Claim,
   type Claimable,
   claimIn,
   claimText,
   type Cubon,
   type Denial,
 } from '@/cube/shared/backend-protocol';
+import { isTakenIn } from '@/cube/entities/ledger';
 import { roomKey } from '@/cube/entities/world';
 import { restroomOf } from '@/cube/features/cubons';
 import { arrivedInStall, pinSpotIn } from '@/cube/features/decor';
 
-import type { Granting, GrantRefusal } from '@/cube-backend/shared/cubons';
+import type {
+  Granting,
+  GrantRefusal,
+  Seals,
+} from '@/cube-backend/shared/cubons';
 import type { Pocket } from '@/cube-backend/entities/ledger';
 
-import { isTakenIn } from './alive';
 import type { Commits } from './commits';
 import { settled, waived } from './dues';
 import { type Floor, type Ready, rolled, settingAt } from './floor';
@@ -47,6 +52,12 @@ export async function sharing(
       : 'no-cubon';
 }
 
+/** The claim `text` is of, null where it is none this server sealed. */
+async function sealedIn(text: string, seals: Seals): Promise<Claim | null> {
+  const claim = claimIn(text);
+  return claim !== null && (await seals.isSealed(claim)) ? claim : null;
+}
+
 /** Why a claim gets the owner of `pocket` nothing, null where it does. */
 function refusedTo({ cubons = [], hauntedSheets = [] }: Pocket): Denial | null {
   if (cubons.length > 0) return 'one-cubon';
@@ -63,10 +74,9 @@ export async function claiming(
   floor: Floor,
 ): Promise<Ready> {
   const { ledger, write, seals } = floor;
-  const claim = claimIn(text);
-  const isSealed = claim !== null && (await seals.isSealed(claim));
+  const claim = await sealedIn(text, seals);
   return ({ account, at, was, epochMs }) => {
-    if (!isSealed) return 'claimed';
+    if (claim === null) return 'claimed';
     const { giver, id, passed } = claim;
     const given = ledger.pocketOf(giver);
     if (!holds(given, claim)) return 'claimed';
@@ -144,10 +154,10 @@ export const cubonsOn = (floor: Floor, commit: Commits['commit']) => ({
 
   /** Whether the claim `text` is of still gets anybody its cubon. */
   claimable: async (text: string): Promise<Claimable> => {
-    const claim = claimIn(text);
-    if (claim === null) return { isGood: false };
-    const isSealed = await floor.seals.isSealed(claim);
-    const giver = floor.ledger.pocketOf(claim.giver);
-    return { isGood: isSealed && holds(giver, claim) };
+    const claim = await sealedIn(text, floor.seals);
+    return {
+      isGood:
+        claim !== null && holds(floor.ledger.pocketOf(claim.giver), claim),
+    };
   },
 });

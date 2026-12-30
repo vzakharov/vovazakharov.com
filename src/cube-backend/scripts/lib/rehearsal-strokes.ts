@@ -1,8 +1,8 @@
-/** What a rehearsal's player draws on their sheet of paper, and the mouse that draws it. */
+/** What a rehearsal's player draws on their sheet of paper, the mouse that draws it, and the buttons that pin it. */
 import assert from 'node:assert/strict';
 import { z } from 'zod';
 
-import { isSo, once } from './rehearsal-cues';
+import { isSo, once, reads } from './rehearsal-cues';
 import type { PlayerPage } from './rehearsal-page';
 
 import { inTurn } from '@/scene/scripts/lib/in-turn';
@@ -147,4 +147,22 @@ export async function drawnOn(
       mouse('mouseReleased', last),
     ]);
   });
+}
+
+/** The button that pins the sheet in the hands, as page source; undefined there until it may be pressed. */
+export const PIN_BUTTON = `[...document.querySelectorAll('dialog[open] button:enabled')].find(({ textContent }) => textContent.includes('for good'))`;
+
+/** Has the player of `page` press `PIN_BUTTON`, and answer what that asks them by the button that starts with `says`, once `asked` has run. */
+export async function answersPinning(
+  page: PlayerPage,
+  says: string,
+  asked: () => Promise<void>,
+): Promise<void> {
+  await page.evaluate(`${PIN_BUTTON}.click()`, z.unknown());
+  await reads(page, 'Before it goes up');
+  await asked();
+  await page.evaluate(
+    `[...document.querySelectorAll('dialog[aria-labelledby="pin-consent"] button')].find(({ textContent }) => textContent.startsWith(${JSON.stringify(says)})).click()`,
+    z.unknown(),
+  );
 }

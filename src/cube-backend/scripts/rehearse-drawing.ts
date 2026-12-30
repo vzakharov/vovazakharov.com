@@ -48,7 +48,14 @@ import { SECRET } from './lib/rehearsal-page';
 import { eyeBy, eyeOn, nthIn, settingsOf } from './lib/rehearsal-places';
 import { rehearsed } from './lib/rehearsal-rig';
 import { SLOWLY } from './lib/rehearsal-stage';
-import { BODY, drawnOn, FACE, sheetIsUp } from './lib/rehearsal-strokes';
+import {
+  answersPinning,
+  BODY,
+  drawnOn,
+  FACE,
+  PIN_BUTTON,
+  sheetIsUp,
+} from './lib/rehearsal-strokes';
 import { tended } from './lib/tend-drawing';
 
 import { flag } from '@/kernel/scripts/lib/argv';
@@ -257,24 +264,18 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await shoot('the-place');
   await page.press('KeyE');
   await sheetIsUp(page);
-  const pinning = `[...document.querySelectorAll('dialog[open] button')].find(({ textContent }) => textContent.includes('for good'))`;
   await once(
     async () =>
-      isSo(page, `${pinning}?.textContent.includes('+ tax') === true`),
+      isSo(page, `${PIN_BUTTON}?.textContent.includes('+ tax') === true`),
     'No tax was shown on the button that pins',
   );
   await page.drawn(2);
   await shoot('to-be-pinned');
   // Declined, the sheet stays in the hands; agreed to, it goes up.
-  const answer = async (says: string): Promise<void> => {
-    await page.evaluate(`${pinning}.click()`, z.unknown());
-    await reads(page, 'Before it goes up');
-    await shoot(`consent-${says.split(' ', 1).join('').toLowerCase()}`);
-    await page.evaluate(
-      `[...document.querySelectorAll('dialog[aria-labelledby="pin-consent"] button')].find(({ textContent }) => textContent.startsWith('${says}')).click()`,
-      z.unknown(),
+  const answer = async (says: string): Promise<void> =>
+    answersPinning(page, says, async () =>
+      shoot(`consent-${says.split(' ', 1).join('').toLowerCase()}`),
     );
-  };
   await answer('Not yet');
   await page.drawn(2);
   assert.ok(
