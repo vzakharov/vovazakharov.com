@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 126,
-    "cacheWrite5mTokens": 350760,
-    "cacheWrite1hTokens": 277071,
-    "cacheReadTokens": 13448944,
-    "outputTokens": 54666,
-    "thinkingTokens": 10671,
-    "responses": 63,
-    "costUsd": 7.753980799999999
+    "inputTokens": 168,
+    "cacheWrite5mTokens": 521729,
+    "cacheWrite1hTokens": 408137,
+    "cacheReadTokens": 16930192,
+    "outputTokens": 72011,
+    "thinkingTokens": 13224,
+    "responses": 85,
+    "costUsd": 10.700671400000008
   },
   "estimate": {
     "at": "2026-12-30T21:18:49.246Z",
@@ -45,52 +45,85 @@
     }
   },
   "sessionId": "873f7274-bca1-517c-9089-bb0f74a377cf",
-  "branch": "claude/cube-lamp-ways",
+  "branch": "claude/lit-mannequin-pose-0wvm4u",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "Vova wants the cube's lamp fix taken from its measured draft to a draft pull request. I'm the lead session (https://claude.ai/code/session_01WLCYzzCfftRqx9qqeiP…",
   "prs": [
+    366,
     371
   ],
   "url": "https://claude.ai/code/session_01WLCYzy3JLJdiZbTb4W5uUr",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T21:18:22.278Z",
-  "lastResponseAt": "2026-12-30T22:16:16.646Z",
+  "lastResponseAt": "2026-12-30T22:48:14.954Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 78,
+    "inputTokens": 107,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 277071,
-    "cacheReadTokens": 10541206,
-    "outputTokens": 35641,
-    "thinkingTokens": 5330,
-    "responses": 41,
-    "costUsd": 5.037941200000001
+    "cacheWrite1hTokens": 408137,
+    "cacheReadTokens": 13278080,
+    "outputTokens": 48887,
+    "thinkingTokens": 6945,
+    "responses": 56,
+    "costUsd": 6.898880000000002
   },
   "subagents": {
-    "inputTokens": 48,
-    "cacheWrite5mTokens": 350760,
+    "inputTokens": 61,
+    "cacheWrite5mTokens": 521729,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 2907738,
-    "outputTokens": 19025,
-    "thinkingTokens": 5341,
-    "responses": 22,
-    "costUsd": 2.7160396
+    "cacheReadTokens": 3652112,
+    "outputTokens": 23124,
+    "thinkingTokens": 6279,
+    "responses": 29,
+    "costUsd": 3.8017914000000004
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 126,
-      "cacheWrite5mTokens": 350760,
-      "cacheWrite1hTokens": 277071,
-      "cacheReadTokens": 13448944,
-      "outputTokens": 54666,
-      "thinkingTokens": 10671,
-      "responses": 63,
-      "costUsd": 7.753980799999999
+      "inputTokens": 168,
+      "cacheWrite5mTokens": 521729,
+      "cacheWrite1hTokens": 408137,
+      "cacheReadTokens": 16930192,
+      "outputTokens": 72011,
+      "thinkingTokens": 13224,
+      "responses": 85,
+      "costUsd": 10.700671400000008
     }
   },
   "warnings": [],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2026-12-30T22:42:59.118Z",
+      "trigger": "auto",
+      "compactedFrom": 350630,
+      "summaryChars": 13534,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "docs/remove-before-merging/lit-mannequin-pose-0wvm4u/squash-message.md",
+        "endedAt": "2026-12-30T22:44:34.750Z",
+        "contextTokens": 180259,
+        "spend": {
+          "inputTokens": 14,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 114267,
+          "cacheReadTokens": 948690,
+          "outputTokens": 5110,
+          "thinkingTokens": 1020,
+          "responses": 7,
+          "costUsd": 1.20613
+        }
+      },
+      "rereads": {
+        "calls": 3,
+        "byTool": {
+          "Read": 3
+        },
+        "estimatedTokens": 16980,
+        "estimatedUsd": 0.159736
+      },
+      "billedUsd": null
+    }
+  ],
   "telemetry": null,
   "operatorWords": {
     "chat": 0,
@@ -100,8 +133,8 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 26,
-    ".ts": 137,
+    ".md": 33,
+    ".ts": 165,
     ".wgsl": 116
   }
 }
