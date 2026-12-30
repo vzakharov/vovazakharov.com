@@ -3,7 +3,7 @@
 
 import { HASH, wgsl } from '@/gpu/shared/shader';
 
-import { CORE, FINISH, GRADE, LIGHT, STUFF } from '../../../kit';
+import { CORE, FINISH, GRADE, LIGHT, STUFF, WAYS } from '../../../kit';
 import { HOUSEHOLD } from '../../household';
 
 export const NURSERY_SHADER = wgsl(
@@ -303,6 +303,7 @@ fn themeLens(l: Lens) -> vec3f {
   FINISH,
   STUFF,
   LIGHT,
+  WAYS,
   HOUSEHOLD,
   GRADE,
 );

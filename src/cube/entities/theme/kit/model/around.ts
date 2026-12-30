@@ -107,6 +107,13 @@ fn standsAt(s: Surf, axis: u32, line: u32, at: u32) -> bool {
   return extractBits(s.walls, axis * ${String(ONE_WAY)}u + line * ${String(ALONG)}u + at, 1u) == 1u;
 }
 
+/// Which halves stand of the wall along one room's side of such a line, the
+/// room \`along\` rooms along it from the point's: 1 for the first half, 2 for
+/// the other, 3 for the whole wall.
+fn halvesAt(s: Surf, axis: u32, line: u32, along: i32) -> u32 {
+  return extractBits(s.walls, axis * ${String(ONE_WAY)}u + line * ${String(ALONG)}u + 2u * u32(along + 1), 2u);
+}
+
 /// The slanted wall of the room \`by\` rooms away, 0 for none: read with the
 /// functions below.
 fn slantOf(s: Surf, by: vec2i) -> u32 {

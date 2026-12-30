@@ -80,22 +80,26 @@ fn toHalves(s: Surf, side: u32, first: bool, second: bool) -> f32 {
 /// runs along no wall.
 fn toWalls(s: Surf, facing: vec2f) -> vec2f {
   var near = vec2f(NO_WALL);
-  for (var side = 0u; side < 4u; side++) {
+  let cut = cutCorner(s, s.square);
+  let isOwn = all(s.square == vec2i(0));
+  for (var side = 0u; side < 4u && isOwn; side++) {
+    let halves = halvesAt(s, side & 1u, u32(side < 2u), 0);
     // A slanted wall's face has 0.71 of each, and runs along no straight one.
-    if (abs(select(facing.x, facing.y, (side & 1u) == 1u)) > 0.72) {
+    if
+      (halves == 0u || abs(
+        select(facing.x, facing.y, (side & 1u) == 1u),
+      ) > 0.72)
+    {
       continue;
     }
-    let first = halfStands(s, side, 0u);
-    let second = halfStands(s, side, 1u);
+    let first = (halves & 1u) != 0u && cornerAt(side, 0u) != cut;
+    let second = (halves & 2u) != 0u && cornerAt(side, 1u) != cut;
     if (first || second) {
       near.x = min(near.x, toHalves(s, side, first, second));
     }
   }
-  for (var corner = 0u; corner < 4u; corner++) {
-    let along = abs(dot(facing, vec2f(wayToward(corner))));
-    if (along < 1.2 && slantStands(s, corner)) {
-      near.y = min(near.y, toSlant(s, s.square, corner));
-    }
+  if (cut != NO_CORNER && abs(dot(facing, vec2f(wayToward(cut)))) < 1.2) {
+    near.y = toSlant(s, s.square, cut);
   }
   return near;
 }
@@ -134,6 +138,9 @@ fn toWallBeside(s: Surf) -> f32 {
   var near = NO_WALL;
   if (standsAt(s, 0u, line.x, past.y) || standsAt(s, 1u, line.y, past.x)) {
     near = length(s.p.xz - edges);
+  }
+  if (s.around == 0u) {
+    return near;
   }
   for (var axis = 0u; axis < 2u; axis++) {
     if (standsAt(s, axis, line[axis], within[1u - axis])) {
