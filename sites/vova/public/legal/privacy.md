@@ -10,11 +10,11 @@ This is my personal site. Reading it needs no account, and the only thing I reco
 
 ## What you do in the cube is public
 
-When you sign in, you get a player ID, a long code that stands for you. Everything you have in the cube, everything you buy, take or pin up there and every score you record is on one public list under that ID, most of it with the time and the place. The cube’s server shows the list to anyone who asks, and once a night a copy goes into [this site’s repository](https://github.com/vzakharov/vovazakharov.com), which is public and keeps the earlier copies.
+When you sign in, you get a player ID, a long code that stands for you, and a cube name made from it. Everything you have in the cube, everything you buy, take or pin up there and every score you record is on one public list under that ID, most of it with the time and the place. The cube’s server shows the list to anyone who asks, and once a night a copy goes into [this site’s repository](https://github.com/vzakharov/vovazakharov.com), which is public and keeps the earlier copies.
 
 Nothing public leads from that ID to your Google account, your name or your email address, and the ID itself is cryptographically scrambled, so it can’t be worked back to any of them. **That said, any one thing you tell people about yourself in the cube can lead them to the ID.** Say how many cubles you have, or post a screenshot of your room, and somebody can look that up on the list, and then they know everything else on it is yours too. So don’t share anything about yourself in the cube, your cube name included, unless you’re fine with all of it being public.
 
-That name is made from your ID, and your body wears it on a badge, also after you leave, since the body stays where you left it. To walk about with no name on you, stay signed out.
+Your body wears your cube name on a badge, also after you leave, since the body stays where you left it. To walk about with no name on you, stay signed out.
 
 ## Your drawings
 
