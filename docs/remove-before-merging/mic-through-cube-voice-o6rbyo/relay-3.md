@@ -75,7 +75,7 @@ Terms: **version A** ("curves", "vanilla A") measures a speaker's pitch, resonan
 
 23. **Operator:** "let silence be represented as a trace too, until there's nothing but silence left, at which point the bubble pops. when the speech starts, it also grows with the spiral"
 
-    **Agent:** Filmed all of it with sound and wrote it into the plan. Named two side effects: a lone "hello" fills the whole bubble with silence before it pops, and the loudspeaker goes with the pop, so somebody can be turned on or off only while they talk and for a couple of seconds after (verbatim in Last agent turn).
+    **Agent:** Filmed all of it with sound and wrote it into the plan. Named two side effects: a lone "hello" fills the whole bubble with silence before it pops, and the loudspeaker goes with the pop, so somebody can be turned on or off only while they talk and for a couple of seconds after.
 
 The session was then parked by the cache keepalive's last wake, and the operator came back to it.
 
@@ -83,7 +83,9 @@ The session was then parked by the cache keepalive's last wake, and the operator
 
 25. **Operator:** "And silences too"
 
-    **Agent:** Done and filmed at 60 frames a second: the line runs at one steady speed, every sign and silence is as long on it as it lasted, and signs bend with the line. A p, t or k is a short silence ended by an upright stroke. The bubble now holds the last two seconds of speech, about 17 signs, and pops two seconds after the last sound.
+    **Agent:** Done and filmed at 60 frames a second: the line runs at one steady speed, every sign and silence is as long on it as it lasted, and signs bend with the line. A p, t or k is a short silence ended by an upright stroke. The bubble now holds the last two seconds of speech, about 17 signs, and pops two seconds after the last sound. Said that in the game a sign has to be sent as it begins, and that the listening page still shows the old bubble with rows (verbatim in Last agent turn).
+
+The operator has not written since. The session was parked again by the keepalive's last wake.
 
 ## Intent
 
@@ -148,37 +150,22 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ````text
-It needs to be seen moving, so I'll build it: your line in the cube's voice, the current two rows on the left and the spiral on the right.
+The jerk is gone: the line now comes out of the middle at one steady speed, like tape. Before, each sign shoved the line along by its own width and then everything stood still until the next sound. The new film is above (`tape.mp4`, sound on).
 
-The spiral works, and the signs do crumble at the rim. A still can't show whether it feels right, so I'm rendering it with sound.
+- **Sounds:** each sign is drawn for as long as its sound lasts. A held "oh" becomes a long tube, a hummed "n" is a long wave, and a quick vowel is a narrow little mouth.
+- **Silences:** they follow the same rule. A pause is a flat line exactly as long as the pause was.
+- **P, t and k:** these are really tiny silences, so each is now a short bit of flat line ended by an upright stroke, where the mouth pops open.
+- **Curves:** long signs bend with the spiral instead of sitting on it like planks. One held vowel came out as a perfect smile, which I take as approval.
 
-New signs bump into each other in the tight middle turn. I'm loosening the spiral so the first turn swings wider.
+The steady speed changes a few numbers:
 
-Both make it better: aligned, it reads as one line of writing being unrolled. So the signs now turn with the line, cross the outline whole, and only come apart in the open air.
+- The bubble is full after about two seconds of talk and holds the last two seconds, around 17 signs instead of 26.
+- It pops about two seconds after the last sound.
+- Sounds shorter than about 14 milliseconds are too narrow to draw. That was 3 of the 54 in your line.
 
-The speech bubble has gone Minecraft. That's a slip of mine in the texture's scale, so here's the fix.
+In the game, each sign has to be sent as it begins rather than once it's over, or a held sound couldn't grow while you hear it. The bubble would run about a third of a second behind the mouth, in step with the voice, so a late message doesn't make it stutter. The plan now says so.
 
-Now it draws itself to a close: one last flat spiral, then bang, back to cardboard. Rendering it with sound.
-
-The start and the pop both read well. One flaw: scraps flying downwards are sliced off along a straight line. I'll fix that and re-render while I update the plan.
-
-The scraps fall clear now. The bubble holds more than I'd guessed (about 26 signs rather than 20), so I'm correcting the plan and finishing the paperwork.
-
-The whole bubble runs on the spiral now. The film above (`one-line.mp4`, sound on) is your "Hello, cube" line, start to pop. Ignore the earlier side-by-side one; it's out of date.
-
-- **Signs:** they stand on the line with their tops outwards, so they're upside down along the bottom. They cross the outline whole and turn to dots only once they're outside.
-- **Silence:** it's a thin flat trace on the same line. Between words it's a short dash. After your last word it keeps unrolling and pushes everything out.
-- **Pop:** once only the flat spiral is left, about 2.6 seconds after the last sound, the bubble swells a touch and bursts. I had it burst into scraps of cardboard, white on one side and brown on the other, with the speaker badge tumbling down after them.
-- **Growth:** it starts at a bit under half size and is full after about two and a half seconds of talk. The tip of the tail stays put the whole time.
-
-A full bubble now holds about 26 signs instead of the seven or so in the two rows, and each stays for nearly three seconds. The price is that the signs are smaller, so from far away you'll see the swirl but not the letters.
-
-Two side effects:
-
-- **A lone "hello" still fills the whole bubble.** The silence after it inflates the bubble to full size, and then it pops. I find that funny, so I kept it.
-- **The speaker badge goes with the pop.** You can turn somebody on or off only while they talk, or in the couple of seconds after.
-
-The film is painted over one still from the game, so it isn't running in the game yet. I checked it frame by frame but can't judge how the motion feels, so that part is yours.
+I checked that the speed never changes, but whether it feels smooth is for your eyes. The [test page](https://claude.ai/artifact/MD3HPtbvg2dEYHCx4Ax3xQ) still shows the old bubble with rows.
 
 It's all in the plan, in [draft PR 368](https://github.com/vzakharov/vovazakharov.com/pull/368). To implement it, start a new session with the command below, or just say "go ahead" here:
 
