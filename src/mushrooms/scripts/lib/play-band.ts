@@ -27,21 +27,21 @@ const INK_BLUR = 1;
 /** How far, per channel, a drawn pixel may stray from the band's yellow. */
 const TOLERANCE = 40;
 
-const Gap = z.object({
+const gapSchema = z.object({
   outline: z.string(),
   index: z.number(),
   x: z.number(),
   y: z.number(),
   rgb: z.array(z.number()),
 });
-const Band = z.object({
+const bandSchema = z.object({
   /** Each outline's samples taken, and whether its first point's was. */
   outlines: z.array(
     z.object({ outline: z.string(), sampled: z.number(), first: z.boolean() }),
   ),
-  gaps: z.array(Gap),
+  gaps: z.array(gapSchema),
 });
-export type BandCheck = z.infer<typeof Band>;
+export type BandCheck = z.infer<typeof bandSchema>;
 
 /**
  * Page-side: the check on mushroom `id`, which must be the selected one,
@@ -193,5 +193,5 @@ export async function bandGaps(page: Page, id: string): Promise<BandCheck> {
     z.number(),
   );
   const clear = INK_REACH * inkWidth(size) + INK_BLUR;
-  return page.evaluate(source(id, channels, clear), Band);
+  return page.evaluate(source(id, channels, clear), bandSchema);
 }

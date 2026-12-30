@@ -2,11 +2,11 @@ import { z } from 'zod';
 
 import {
   DRAWING_PATH,
-  ENTRIES,
+  entriesSchema,
   type Entry,
   LEDGER_PATH,
-  ROOM_KEY,
-  STROKES,
+  roomKeySchema,
+  strokesSchema,
 } from '@/cube/shared/backend-protocol';
 
 import { signedTending, type Tending } from '@/cube-backend/shared/tending';
@@ -17,27 +17,27 @@ import { told } from '@/cube/scripts/lib/told';
 const FATED = { hide: 'hidden', 'let-be': null } as const;
 
 /** Text somebody may have left empty. */
-const TYPED = z
+const typedSchema = z
   .string()
   .optional()
   .transform((text) => (text === '' ? undefined : text));
 
 /** One thing asked for, as text from outside: `strokes` are their JSON, `pinnedAt` the moment the ledger's receipt gives. */
-const ASKED_FOR = z.object({
-  room: ROOM_KEY,
+const askedForSchema = z.object({
+  room: roomKeySchema,
   ask: z.string().pipe(z.enum(['hide', 'let-be', 'redraw', 'undo-redraw'])),
-  pinnedAt: TYPED,
-  strokes: TYPED,
+  pinnedAt: typedSchema,
+  strokes: typedSchema,
 });
 
-type AskedFor = z.input<typeof ASKED_FOR>;
+type AskedFor = z.input<typeof askedForSchema>;
 
 /** What to sign for what is `asked`, by how `entries` have the drawing now; throws where it cannot be done. */
 export function tendingFor(
   entries: readonly Entry[],
   asked: AskedFor,
 ): Tending {
-  const { room, ask, pinnedAt, strokes } = ASKED_FOR.parse(asked);
+  const { room, ask, pinnedAt, strokes } = askedForSchema.parse(asked);
   const hung = entries.find(
     (entry) => entry.about === 'drawing' && entry.room === room,
   );
@@ -51,7 +51,7 @@ export function tendingFor(
   const named = { room, seq };
   if (ask === 'redraw') {
     if (strokes === undefined) throw new Error('No strokes to redraw it with');
-    return { ...named, strokes: STROKES.parse(JSON.parse(strokes)) };
+    return { ...named, strokes: strokesSchema.parse(JSON.parse(strokes)) };
   }
   if (strokes !== undefined) {
     throw new Error(`There are strokes to redraw it with, and “${ask}”`);
@@ -83,6 +83,6 @@ export async function tended(
   asked: AskedFor,
   now: Date,
 ): Promise<void> {
-  const entries = ENTRIES.parse(await told(backend, LEDGER_PATH));
+  const entries = entriesSchema.parse(await told(backend, LEDGER_PATH));
   await sent(backend, secret, tendingFor(entries, asked), now);
 }

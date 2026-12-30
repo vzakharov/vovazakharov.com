@@ -15,7 +15,7 @@ const KEY = 'unsquatted.liked';
 /** One reference, since the storage hook re-reads on a new default. */
 const NONE: string[] = [];
 
-const Stored = z.array(z.string());
+const storedSchema = z.array(z.string());
 
 /**
  * The stored list, checked rather than trusted, since anything on the page's
@@ -27,7 +27,7 @@ function deserialize(value: string | undefined): string[] {
   if (value === undefined) return NONE;
 
   try {
-    return deduped(Stored.parse(JSON.parse(value)));
+    return deduped(storedSchema.parse(JSON.parse(value)));
   } catch (error) {
     reportError(error);
 

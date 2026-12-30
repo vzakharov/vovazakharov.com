@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import type { Talking } from './cdp.ts';
 
-const ConsoleCalled = z.object({
+const consoleCalledSchema = z.object({
   type: z.string(),
   args: z.array(
     z.object({
@@ -12,7 +12,7 @@ const ConsoleCalled = z.object({
   ),
 });
 
-const LogEntry = z.object({
+const logEntrySchema = z.object({
   entry: z.object({
     level: z.string(),
     text: z.string(),
@@ -30,14 +30,14 @@ export async function watchPageErrors(
   report: (message: string) => void,
 ): Promise<void> {
   tab.on('Runtime.consoleAPICalled', (params) => {
-    const { type, args } = ConsoleCalled.parse(params);
+    const { type, args } = consoleCalledSchema.parse(params);
     if (type !== 'error') return;
     report(
       `console.error: ${args.map((arg) => arg.description ?? String(arg.value)).join(' ')}`,
     );
   });
   tab.on('Log.entryAdded', (params) => {
-    const { entry } = LogEntry.parse(params);
+    const { entry } = logEntrySchema.parse(params);
     if (entry.level !== 'error') return;
     report(`${entry.text}${entry.url === undefined ? '' : ` (${entry.url})`}`);
   });

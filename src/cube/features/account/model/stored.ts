@@ -1,8 +1,8 @@
 import {
-  IDENTITY,
   type Identity,
-  OPENER,
+  identitySchema,
   type Opener,
+  openerSchema,
 } from '@/cube/entities/player';
 
 const IDENTITY_KEY = 'cube.player';
@@ -44,7 +44,7 @@ export function rememberedIdentity(store: Storage): Identity | null {
   const text = store.getItem(IDENTITY_KEY);
   return text === null
     ? null
-    : (IDENTITY.safeParse(JSON.parse(text)).data ?? null);
+    : (identitySchema.safeParse(JSON.parse(text)).data ?? null);
 }
 
 /** Remembers `identity` on this browser, or forgets it given null. */
@@ -59,7 +59,9 @@ export function remember(store: Storage, identity: Identity | null): void {
  */
 export function rememberedOpener(store: Storage): Opener | null {
   const text = store.getItem(REFRESH_KEY);
-  return text?.startsWith('{') === true ? OPENER.parse(JSON.parse(text)) : null;
+  return text?.startsWith('{') === true
+    ? openerSchema.parse(JSON.parse(text))
+    : null;
 }
 
 /** Keeps `opener` on this browser, or drops the one it kept given null. */

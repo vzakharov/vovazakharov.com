@@ -3,9 +3,14 @@ import { describe, it } from 'node:test';
 import type { z } from 'zod';
 
 import { JOTTED_ON, MOST_JOTTED } from './drawing';
-import { FILMING, MOST_ROOMS, MOVEMENT, SOCKET_LIMITS } from './presence';
-import { LONGEST_PLAY, MOST_AT_ONCE, SEATING } from './seat';
-import { COMMAND } from './world';
+import {
+  filmingSchema,
+  MOST_ROOMS,
+  movementSchema,
+  SOCKET_LIMITS,
+} from './presence';
+import { LONGEST_PLAY, MOST_AT_ONCE, seatingSchema } from './seat';
+import { commandSchema } from './world';
 
 /** The longest room key there is. */
 const ROOM = `66/${String(2n ** 65n - 1n)}/${String(2n ** 65n - 1n)}`;
@@ -20,7 +25,7 @@ const { strokes, points } = MOST_JOTTED;
 /** The longest of each message that may run long, and the schema that reads it. */
 const LONGEST: Record<string, [z.ZodType, object]> = {
   movement: [
-    MOVEMENT,
+    movementSchema,
     {
       ask: Number.MAX_SAFE_INTEGER,
       pose: {
@@ -38,9 +43,9 @@ const LONGEST: Record<string, [z.ZodType, object]> = {
       arrived: ROOM,
     },
   ],
-  filming: [FILMING, { film: rooms(MOST_ROOMS.seen) }],
+  filming: [filmingSchema, { film: rooms(MOST_ROOMS.seen) }],
   press: [
-    SEATING,
+    seatingSchema,
     {
       seat: 'press',
       presses: Array.from(
@@ -51,7 +56,7 @@ const LONGEST: Record<string, [z.ZodType, object]> = {
     },
   ],
   pin: [
-    COMMAND,
+    commandSchema,
     {
       do: 'pin',
       ask: Number.MAX_SAFE_INTEGER,

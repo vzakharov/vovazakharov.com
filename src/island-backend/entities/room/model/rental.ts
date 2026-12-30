@@ -4,14 +4,14 @@ import { fetchOk, fetchParsed } from '@/kernel/shared/http';
 import { errorClass } from '@/kernel/shared/lib/error-class';
 
 /** The cutoff a rental and everyone in its flight share, in Unix milliseconds. */
-export const WITH_DEADLINE = z.object({ deadline: z.number() });
+export const withDeadlineSchema = z.object({ deadline: z.number() });
 
 /** A GPU ordered for one flight, known at Vast by the random label it was ordered under. */
-export const RENTAL = WITH_DEADLINE.extend({ label: z.string() });
+export const rentalSchema = withDeadlineSchema.extend({ label: z.string() });
 
 const VastError = errorClass('VastError');
 
-const INSTANCES = z.object({
+const instancesSchema = z.object({
   success: z.literal(true),
   instances: z.array(
     z.object({ id: z.number().int().positive(), label: z.string().nullable() }),
@@ -35,7 +35,7 @@ export async function release(label: string, token: string): Promise<boolean> {
   const api = 'https://console.vast.ai/api';
   const listed = await fetchParsed(
     `${api}/v1/instances/`,
-    INSTANCES,
+    instancesSchema,
     VastError,
     asking('GET'),
   );

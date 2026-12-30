@@ -11,15 +11,18 @@
  * the runners' widths.
  */
 
-import type { z } from 'zod';
-
 import { RUN_LEAST } from '@/mushrooms/entities/mouse/index.node-safe';
 import {
   FURNISHINGS,
   MUSHROOM_SPECIES,
 } from '@/mushrooms/entities/mushroom/index.node-safe';
 
-import { type Controls, Mice, Mouse, Point } from './mushroom-probe-answers.ts';
+import {
+  type Controls,
+  miceSchema,
+  mouseSchema,
+  pointSchema,
+} from './mushroom-probe-answers.ts';
 import {
   backToFront,
   type Expect,
@@ -47,16 +50,19 @@ const TURNED_MID = 0.5;
 
 export async function playRuns(
   page: Page,
-  controls: z.infer<typeof Controls>,
+  controls: Controls,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
   const { state, runs, close, follow, started } = runsOn(page, expect, note);
-  const mice = async () => page.evaluate('__probe.mice()', Mice);
+  const mice = async () => page.evaluate('__probe.mice()', miceSchema);
   const total = async () =>
     Object.values(await mice()).reduce((sum, count) => sum + count, 0);
   const at = async (reader: string, id: string) =>
-    page.evaluate(`__probe.${reader}(${JSON.stringify(id)})`, Point.nullable());
+    page.evaluate(
+      `__probe.${reader}(${JSON.stringify(id)})`,
+      pointSchema.nullable(),
+    );
   const tapAt = async (reader: string, id: string) => {
     const point = await at(reader, id);
     if (point === null) expect(false, `no ${reader} of ${id} to tap`);
@@ -70,7 +76,7 @@ export async function playRuns(
   const noteHead = async (id: string, what: string) => {
     const mouse = await page.evaluate(
       `__probe.mouse(${JSON.stringify(id)})`,
-      Mouse,
+      mouseSchema,
     );
     note(
       `${what} head ${mouse.head.toFixed(1)} px, ${(mouse.head / mouse.door).toFixed(2)} of its door's ${mouse.door.toFixed(1)} px`,
@@ -108,7 +114,7 @@ export async function playRuns(
   );
   const peeking = await page.evaluate(
     `__probe.mouse(${JSON.stringify(front)})`,
-    Mouse,
+    mouseSchema,
   );
   expect(peeking.out > 0, 'the front door did not open on the tap');
   await page.step(28);

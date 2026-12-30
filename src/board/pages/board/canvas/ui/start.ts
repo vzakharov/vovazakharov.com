@@ -5,7 +5,7 @@
 // Namespace import: `import { z }` bundles every zod locale (see the item model).
 import * as z from 'zod';
 
-import { Item } from '@/board/entities/item';
+import { itemSchema } from '@/board/entities/item';
 
 import { type Capabilities, connect } from '../api/runtime.ts';
 import { byId, required } from '../lib/dom.ts';
@@ -20,7 +20,9 @@ import { fit } from './viewport.ts';
 
 function boardOnPage(): Board {
   const status = byId('status');
-  const baked = z.array(Item).parse(JSON.parse(byId('board-data').textContent));
+  const baked = z
+    .array(itemSchema)
+    .parse(JSON.parse(byId('board-data').textContent));
   const stage = byId('stage');
   const board: Board = {
     stage,

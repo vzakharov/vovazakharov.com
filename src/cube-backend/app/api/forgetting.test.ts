@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
   FORGET_PATH,
-  REFUSAL,
+  refusalSchema,
   SESSION_PATH,
 } from '@/cube/shared/backend-protocol';
 
@@ -27,7 +27,9 @@ describe('POST /forget', () => {
     const { publicId, session } = await signIn(keyOf(1));
     assert.equal((await call(FORGET_PATH, { token, session })).status, 204);
     const old = await call(SESSION_PATH, { token, key: keyOf(1) });
-    assert.deepEqual(REFUSAL.parse(await old.json()), { reason: 'retired' });
+    assert.deepEqual(refusalSchema.parse(await old.json()), {
+      reason: 'retired',
+    });
     assert.notEqual((await signIn(keyOf(2))).publicId, publicId);
   });
 
@@ -59,7 +61,9 @@ describe('POST /forget', () => {
     const session = await sealed(SECRET, theirs, NOW);
     const response = await call(FORGET_PATH, { token, session });
     assert.equal(response.status, 403);
-    assert.deepEqual(REFUSAL.parse(await response.json()), { reason: 'other' });
+    assert.deepEqual(refusalSchema.parse(await response.json()), {
+      reason: 'other',
+    });
     assert.deepEqual([...records], held);
     assert.deepEqual(forgotten, []);
   });

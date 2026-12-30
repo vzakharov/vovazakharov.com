@@ -14,7 +14,7 @@ import {
 const DATABASE = 'arcade-found';
 const FOUND = 'found';
 
-const VERDICT = z.object({
+const verdictSchema = z.object({
   fault: z.enum(FAULTS).nullable(),
   moves: z.array(z.number().int()),
   best: z.object({
@@ -26,9 +26,9 @@ const VERDICT = z.object({
   novices: z.number(),
 }) satisfies z.ZodType<Verdict>;
 
-const FOUND_BEFORE = z.object({
+const foundBeforeSchema = z.object({
   text: z.string(),
-  verdicts: z.array(VERDICT),
+  verdicts: z.array(verdictSchema),
 }) satisfies z.ZodType<Found>;
 
 const SPOKEN = `${String(LANGUAGE_VERSION.major)}.${String(LANGUAGE_VERSION.minor)}`;
@@ -73,7 +73,9 @@ export function openArchive() {
       const row = await answer<unknown>(store.get([SPOKEN, key])).catch(
         refused,
       );
-      return row === null || row === undefined ? null : FOUND_BEFORE.parse(row);
+      return row === null || row === undefined
+        ? null
+        : foundBeforeSchema.parse(row);
     },
     keep: async (key: string, found: Found): Promise<void> => {
       const kept = await opened();

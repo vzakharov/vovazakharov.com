@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { MOVEMENT, type Presence } from '@/cube/shared/backend-protocol';
+import { movementSchema, type Presence } from '@/cube/shared/backend-protocol';
 
 import { Rooms } from './rooms';
 
@@ -278,7 +278,7 @@ describe('live rooms', () => {
   it('accepts 65-bit coordinates and rejects invalid positions and oversized subscriptions', () => {
     const last = '66/36893488147419103231/0';
     assert.ok(
-      MOVEMENT.safeParse({ pose: { ...east, room: last }, watch: [last] })
+      movementSchema.safeParse({ pose: { ...east, room: last }, watch: [last] })
         .success,
     );
     for (const room of [
@@ -288,18 +288,18 @@ describe('live rooms', () => {
       '67/0/0',
       'x',
     ]) {
-      assert.ok(!MOVEMENT.safeParse({ pose: { ...west, room } }).success);
+      assert.ok(!movementSchema.safeParse({ pose: { ...west, room } }).success);
     }
-    assert.ok(!MOVEMENT.safeParse({ pose: { ...east, u: 1 } }).success);
-    assert.ok(!MOVEMENT.safeParse({ pose: east, step: 2 }).success);
+    assert.ok(!movementSchema.safeParse({ pose: { ...east, u: 1 } }).success);
+    assert.ok(!movementSchema.safeParse({ pose: east, step: 2 }).success);
     assert.ok(
-      !MOVEMENT.safeParse({
+      !movementSchema.safeParse({
         pose: east,
         listen: Array.from({ length: 257 }, () => last),
       }).success,
     );
     assert.ok(
-      !MOVEMENT.safeParse({
+      !movementSchema.safeParse({
         pose: east,
         watch: Array.from({ length: 1025 }, () => last),
       }).success,

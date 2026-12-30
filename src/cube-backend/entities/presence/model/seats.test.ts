@@ -8,8 +8,8 @@ import {
   MOST_AT_ONCE,
   MOST_KEPT,
   type Pressed,
-  SEATED,
   type Seated,
+  seatedSchema,
 } from '@/cube/shared/backend-protocol';
 
 import { Rooms } from './rooms';
@@ -42,7 +42,7 @@ const at = (room: string): Location => ({
 function outside(seats: Seats, id: string) {
   const events: Seated[] = [];
   const body = seats.join(id, (event) => {
-    if ('seat' in event) events.push(SEATED.parse(event));
+    if ('seat' in event) events.push(seatedSchema.parse(event));
   });
   return { ...body, told: () => events.splice(0) };
 }

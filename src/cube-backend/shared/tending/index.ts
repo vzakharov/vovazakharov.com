@@ -7,7 +7,7 @@
 export {
   type Adopted,
   signedTending,
-  TENDING,
   type Tending,
   tendingIn,
+  tendingSchema,
 } from './tending';

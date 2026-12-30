@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
 import {
-  COMMAND,
-  FILMING,
-  MOVEMENT,
-  SEATING,
+  commandSchema,
+  filmingSchema,
+  movementSchema,
+  seatingSchema,
 } from '@/cube/shared/backend-protocol';
 import type { PinnedThere } from '@/cube/entities/ledger';
 
@@ -15,7 +15,12 @@ import type { Reach } from '@/cube-backend/features/beings/index.no-browser';
 import type { Rules, WithClock } from '@/cube-backend/features/orders';
 
 /** What a page says over its socket, pings aside. */
-export const SAID = z.union([COMMAND, MOVEMENT, FILMING, SEATING]);
+export const saidSchema = z.union([
+  commandSchema,
+  movementSchema,
+  filmingSchema,
+  seatingSchema,
+]);
 
 /** What a world is stood up with. */
 export type WorldParts = Rules &

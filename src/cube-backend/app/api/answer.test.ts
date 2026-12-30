@@ -6,7 +6,7 @@ import {
   DRAWING_PATH,
   drawingPathOf,
   LEDGER_PATH,
-  REFUSAL,
+  refusalSchema,
   RESET_PATH,
   SESSION_PATH,
 } from '@/cube/shared/backend-protocol';
@@ -22,7 +22,7 @@ import {
 import { DOT, keyOf, SITE, worker } from './answer.test-kit';
 
 /** A logged line's fields that every test reads, the stack left out. */
-const LOGGED = z.object({
+const loggedSchema = z.object({
   level: z.string(),
   event: z.string(),
   route: z.string(),
@@ -44,9 +44,13 @@ describe('answer', () => {
     await signIn(keyOf(1));
     const response = await call(SESSION_PATH, { token, key: keyOf(2) });
     assert.equal(response.status, 403);
-    assert.deepEqual(REFUSAL.parse(await response.json()), { reason: 'other' });
+    assert.deepEqual(refusalSchema.parse(await response.json()), {
+      reason: 'other',
+    });
     assert.deepEqual(
-      lines.map((line) => LOGGED.extend({ reason: z.string() }).parse(line)),
+      lines.map((line) =>
+        loggedSchema.extend({ reason: z.string() }).parse(line),
+      ),
       [
         {
           level: 'info',
@@ -88,7 +92,9 @@ describe('answer', () => {
     assert.equal(response.headers.get('Access-Control-Allow-Origin'), SITE);
     assert.deepEqual(
       lines.map((line) =>
-        LOGGED.extend({ name: z.string(), message: z.string() }).parse(line),
+        loggedSchema
+          .extend({ name: z.string(), message: z.string() })
+          .parse(line),
       ),
       [
         {

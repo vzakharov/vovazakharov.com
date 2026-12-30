@@ -16,7 +16,12 @@ import {
   type RunOpening,
 } from '@/mushrooms/entities/mouse/index.node-safe';
 
-import { Box, type RunEnds, Runs, State } from './mushroom-probe-answers.ts';
+import {
+  boxSchema,
+  type runEndsSchema,
+  runsSchema,
+  stateSchema,
+} from './mushroom-probe-answers.ts';
 import { type Expect, FRAME_MS, type Page } from './mushroom-probe-drive.ts';
 
 import { inTurn } from '@/scene/scripts/lib/in-turn';
@@ -56,7 +61,7 @@ type Shot = Stamped & Named;
  * each tracked frame's time with whether its runner was drawn, its width and
  * where across the screen.
  */
-type Watch = z.infer<typeof RunEnds> &
+type Watch = z.infer<typeof runEndsSchema> &
   Opened & {
     shots: Shot[];
     inn: string | undefined;
@@ -94,14 +99,14 @@ export function runsOn(
   expect: Expect,
   note: (line: string) => void,
 ) {
-  const state = async () => page.evaluate('__probe.state()', State);
-  const runs = async () => page.evaluate('__probe.runs()', Runs);
+  const state = async () => page.evaluate('__probe.state()', stateSchema);
+  const runs = async () => page.evaluate('__probe.runs()', runsSchema);
   /** A frame of the standing mushrooms and the runners alone, `PAD` round them: a mouse is a few px of a whole screen. */
   const close = async (name: string) => {
     const { mushrooms } = await state();
     const boxes = await Promise.all(
       mushrooms.map(async (id) =>
-        page.evaluate(`__probe.bounds(${JSON.stringify(id)})`, Box),
+        page.evaluate(`__probe.bounds(${JSON.stringify(id)})`, boxSchema),
       ),
     );
     const points = [
@@ -122,12 +127,15 @@ export function runsOn(
     });
   };
 
-  const nearerCheck = async (run: z.infer<typeof Runs>[number]) => {
+  const nearerCheck = async (run: z.infer<typeof runsSchema>[number]) => {
     const { mushrooms } = await state();
     const standing = await Promise.all(
       mushrooms.map(async (id) => ({
         id,
-        box: await page.evaluate(`__probe.bounds(${JSON.stringify(id)})`, Box),
+        box: await page.evaluate(
+          `__probe.bounds(${JSON.stringify(id)})`,
+          boxSchema,
+        ),
         depth: await page.evaluate(
           `__probe.depth(${JSON.stringify(id)})`,
           z.number(),
@@ -145,7 +153,7 @@ export function runsOn(
   /** `watch` one frame on, `run` being its run now: its frames shot and its runner sighted. */
   const watchFrame = async (
     watch: Watch,
-    run: z.infer<typeof Runs>[number] | undefined,
+    run: z.infer<typeof runsSchema>[number] | undefined,
   ): Promise<Watch> => {
     if (!run) return { ...watch, over: true };
     const { shots, inn, seen, widths, xs } = watch;

@@ -27,7 +27,7 @@ import {
   apiStderr,
   githubApi,
   repoEndpoint,
-  shaReply,
+  shaReplySchema,
   uploadBlob,
 } from './music-github.ts';
 import { API_BLOB_LIMIT, relayCommit } from './music-relay.ts';
@@ -293,7 +293,7 @@ function publishHead({ repo, branch, dir }: MusicRepo, message: string): void {
     uploadBlob(repo, git(dir, ['cat-file', 'blob', sha]), sha);
   }
 
-  const tree = shaReply.parse(
+  const tree = shaReplySchema.parse(
     githubApi('POST', repoEndpoint(repo, 'git/trees'), {
       base_tree: text(dir, ['rev-parse', 'HEAD^^{tree}']),
       tree: changes,
@@ -305,7 +305,7 @@ function publishHead({ repo, branch, dir }: MusicRepo, message: string): void {
     throw new Error(`${repo}: published tree ${tree} is not ${localTree}`);
   }
 
-  const commit = shaReply.parse(
+  const commit = shaReplySchema.parse(
     githubApi('POST', repoEndpoint(repo, 'git/commits'), {
       message,
       tree,

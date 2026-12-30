@@ -50,67 +50,83 @@ export type Kept = Seeded &
     meadow: KeptMeadow;
   };
 
-const id = z.string();
-const seed = z.number();
+const idSchema = z.string();
+const seedSchema = z.number();
 const point = { x: z.number(), y: z.number() };
 /** A key the model always carries, its value possibly `undefined`: `.optional()` would type the key itself as optional. */
 const orNone = <Schema extends z.ZodType>(schema: Schema) =>
   z.union([schema, z.undefined()]);
 
-const mushroom = { id, seed, species: z.enum(MUSHROOM_SPECIES) };
+const mushroom = {
+  id: idSchema,
+  seed: seedSchema,
+  species: z.enum(MUSHROOM_SPECIES),
+};
 const footed = { foot: z.object(point), lean: z.literal([-1, 1]) };
-const sprout = { parent: id, at: z.number() };
+const sprout = { parent: idSchema, at: z.number() };
 
-const PerchKind = z.enum(PERCH_KINDS);
-const PerchSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: PerchKind.extract(['flower', 'cap', 'air']), id }),
+const perchKindSchema = z.enum(PERCH_KINDS);
+const perchSchema = z.discriminatedUnion('kind', [
   z.object({
-    kind: PerchKind.extract(['shelter']),
-    id,
+    kind: perchKindSchema.extract(['flower', 'cap', 'air']),
+    id: idSchema,
+  }),
+  z.object({
+    kind: perchKindSchema.extract(['shelter']),
+    id: idSchema,
     seat: z.literal(SHELTER_SEATS),
   }),
-  z.object({ kind: PerchKind.extract(['away']), side: z.enum(SIDES) }),
+  z.object({ kind: perchKindSchema.extract(['away']), side: z.enum(SIDES) }),
 ]);
 
-const LegSchema = z.object({
+const legSchema = z.object({
   departs: z.number(),
   arrives: z.number(),
   dash: z.object({ time: z.number(), way: z.number() }).optional(),
   hops: z.object({ every: z.number(), range: z.number() }).optional(),
   pivots: z.number().optional(),
-  from: PerchSchema,
-  to: PerchSchema,
+  from: perchSchema,
+  to: perchSchema,
   leaves: z.number(),
   out: z.number().optional(),
 });
 
-const InsectKind = z.enum(INSECT_KINDS);
+const insectKindSchema = z.enum(INSECT_KINDS);
 const flier = {
-  id,
-  seed,
-  leg: LegSchema,
+  id: idSchema,
+  seed: seedSchema,
+  leg: legSchema,
   legs: z.number(),
   shied: z.number().optional(),
 };
-const FlierSchema = z.union([
-  z.object({ ...flier, kind: InsectKind.exclude(['bee']) }),
+const flierSchema = z.union([
+  z.object({ ...flier, kind: insectKindSchema.exclude(['bee']) }),
   z.object({
     ...flier,
-    kind: InsectKind.extract(['bee']),
+    kind: insectKindSchema.extract(['bee']),
     pollen: z.object({
-      from: orNone(id),
+      from: orNone(idSchema),
       specks: z.number(),
       pollinates: z.boolean(),
     }),
   }),
 ]);
 
-const SownSchema = z.union([
-  z.object({ id, seed, ring: z.number(), parent: id }),
-  z.object({ id, seed, foot: z.object({ ...point, size: z.number() }) }),
+const sownSchema = z.union([
+  z.object({
+    id: idSchema,
+    seed: seedSchema,
+    ring: z.number(),
+    parent: idSchema,
+  }),
+  z.object({
+    id: idSchema,
+    seed: seedSchema,
+    foot: z.object({ ...point, size: z.number() }),
+  }),
 ]);
 
-const KeptMeadowSchema = z.object({
+const keptMeadowSchema = z.object({
   mushrooms: z.array(
     z.object({
       ...mushroom,
@@ -124,9 +140,9 @@ const KeptMeadowSchema = z.object({
   ),
   spores: z.array(z.object({ ...mushroom, ...footed, ...sprout })),
   scattered: z.number(),
-  insects: z.array(FlierSchema),
-  planted: z.array(SownSchema),
-  pulled: z.array(id),
+  insects: z.array(flierSchema),
+  planted: z.array(sownSchema),
+  pulled: z.array(idSchema),
   grown: z.number(),
   released: z.number(),
   dusk: z.object({
@@ -137,7 +153,9 @@ const KeptMeadowSchema = z.object({
   nightRuns: z.object({
     due: orNone(z.number()),
     made: z.number(),
-    last: orNone(z.object({ at: z.number(), from: id, to: orNone(id) })),
+    last: orNone(
+      z.object({ at: z.number(), from: idSchema, to: orNone(idSchema) }),
+    ),
   }),
 });
 
@@ -147,16 +165,16 @@ const KeptMeadowSchema = z.object({
  * `kept-record.schema.json`, so a change to it meets the question of
  * `KEPT_VERSION`.
  */
-export const KeptSchema = z.object({
+export const keptSchema = z.object({
   version: z.literal(KEPT_VERSION),
-  seed,
+  seed: seedSchema,
   eye: z.object({ ...point, heading: z.number() }),
   gait: z.enum(GAITS),
-  meadow: KeptMeadowSchema,
+  meadow: keptMeadowSchema,
 }) satisfies z.ZodType<Kept>;
 
 /** `raw` as a kept meadow, or `undefined` when it is of another version or is not one at all. */
 export function readKept(raw: unknown): Kept | undefined {
-  const read = KeptSchema.safeParse(raw);
+  const read = keptSchema.safeParse(raw);
   return read.success ? read.data : undefined;
 }
