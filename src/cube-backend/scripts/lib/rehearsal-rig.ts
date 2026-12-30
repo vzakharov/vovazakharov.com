@@ -99,10 +99,12 @@ export type Rig = Clocked & {
 
 /**
  * Runs `play` against the site's dev server and the cube's Worker, both this
- * run's own, on a world born for it. A page that reports an error ends it.
+ * run's own, on a world born for it, in a browser started with `flags` too. A
+ * page that reports an error ends it.
  */
 export async function rehearsed(
   play: (rig: Rig) => Promise<void>,
+  flags: readonly string[] = [],
 ): Promise<void> {
   const kept = fs.mkdtempSync(path.join(os.tmpdir(), 'cube-rehearsal-'));
   const [workerLog, siteLog] = [
@@ -166,7 +168,7 @@ export async function rehearsed(
       upBy(CUBE_BACKEND, worker, workerLog),
       upBy(`${SITE}/cube`, site, siteLog),
     ]);
-    const chromium = await launch([...WEBGPU_FLAGS, WITH_MOUSE]);
+    const chromium = await launch([...WEBGPU_FLAGS, WITH_MOUSE, ...flags]);
     browser = chromium;
     let clock: RehearsalClock = { real: 0, world: 0, rate: 1 };
     const tabs: Tab[] = [];

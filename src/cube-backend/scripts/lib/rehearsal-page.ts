@@ -7,14 +7,12 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import {
   base64url,
-  type News,
   newsSchema,
-  type Presence,
   presenceSchema,
-  type Seated,
   seatedSchema,
   type Seating,
   seatingSchema,
+  talkedSchema,
 } from '@/cube/shared/backend-protocol';
 import { encodeAddress, planted, type Pose } from '@/cube/entities/world';
 
@@ -48,8 +46,11 @@ const DRAWN_BYTES = 8000;
 const IDENTITY_KEY = 'cube.player';
 
 const heardSchema = z.array(
-  z.union([newsSchema, seatedSchema, presenceSchema]),
+  z.union([newsSchema, seatedSchema, talkedSchema, presenceSchema]),
 );
+/** What a page hears of the world. */
+export type Heard = z.infer<typeof heardSchema>[number];
+
 const satSchema = z.array(seatingSchema);
 
 /** A player's page: its tab, and what a rehearsal does with it. */
@@ -180,7 +181,7 @@ export function playerPage(
       );
     },
     /** All the page has heard since it opened. */
-    heard: async (): Promise<Array<News | Seated | Presence>> =>
+    heard: async (): Promise<Heard[]> =>
       tab.evaluate('window.told', heardSchema),
     /** All the page has said of what its player does at arcade machines since it opened. */
     sat: async (): Promise<Seating[]> => tab.evaluate('window.sat', satSchema),
