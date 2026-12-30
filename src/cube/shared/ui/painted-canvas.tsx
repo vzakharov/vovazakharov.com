@@ -6,7 +6,7 @@ import type {
   WithOptionalClassName,
 } from '@/kernel/shared/typings';
 
-import { contextOf, fitCanvas } from '../lib/fit-canvas';
+import { contextOf, fitCanvas } from '../fit-canvas';
 
 type PaintedCanvasProps = WithOptionalClassName &
   Partial<Labeled> & {

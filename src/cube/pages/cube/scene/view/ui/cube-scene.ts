@@ -3,8 +3,8 @@ import { asError } from '@/kernel/shared/lib/error-class';
 
 import { heldTiming, pacedLoop } from '@/gpu/shared/frame';
 
+import { fitCanvas } from '@/cube/shared/fit-canvas';
 import { clockAt } from '@/cube/shared/lib/clock';
-import { fitCanvas } from '@/cube/shared/lib/fit-canvas';
 import { type Laddered, toCube } from '@/cube/entities/island';
 import type { Emptied } from '@/cube/entities/ledger';
 import {

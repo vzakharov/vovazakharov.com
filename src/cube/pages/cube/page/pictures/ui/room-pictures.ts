@@ -1,8 +1,8 @@
 import { pick } from '@/kernel/shared/lib/collections';
 import type { CanDispose, WithCanvas } from '@/kernel/shared/typings';
 
+import { fitCanvas, pixelsOf } from '@/cube/shared/fit-canvas';
 import { clockAt } from '@/cube/shared/lib/clock';
-import { fitCanvas, pixelsOf } from '@/cube/shared/lib/fit-canvas';
 import { eyeInFrame, planted } from '@/cube/entities/world';
 import { POINTS_WITHIN } from '@/cube/features/happenings';
 import type { World } from '@/cube/features/link';

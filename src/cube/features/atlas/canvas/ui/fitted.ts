@@ -1,6 +1,6 @@
 import type { Sized } from '@/kernel/shared/typings';
 
-import { fitCanvas } from '@/cube/shared/lib/fit-canvas';
+import { fitCanvas } from '@/cube/shared/fit-canvas';
 
 /** `canvas`'s box in CSS pixels, none while it is not drawn. */
 export const sizeOf = (canvas: HTMLCanvasElement | null): Sized => ({

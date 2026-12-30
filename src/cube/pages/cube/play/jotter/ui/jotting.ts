@@ -6,7 +6,7 @@ import {
   JOTTED_ON,
   type Stroke,
 } from '@/cube/shared/backend-protocol';
-import { contextOf, fitCanvas } from '@/cube/shared/lib/fit-canvas';
+import { contextOf, fitCanvas } from '@/cube/shared/fit-canvas';
 import {
   added,
   drawInk,

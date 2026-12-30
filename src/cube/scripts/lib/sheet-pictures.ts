@@ -1,6 +1,6 @@
 /** Pinned sheets, painted as pictures. Runs in a browser, which `painted.ts` opens. */
 import { JOTTED_ON } from '@/cube/shared/backend-protocol';
-import { contextOf } from '@/cube/shared/lib/fit-canvas';
+import { contextOf } from '@/cube/shared/fit-canvas';
 import { drawInkedSheet, type DrawnThere } from '@/cube/features/paper';
 
 /** How many pixels of a picture there are to a unit of the sheet. */
