@@ -22,7 +22,8 @@ None were stated in this session.
    **Agent**: yes to per-PR previews, through Cloudflare's Worker Previews,
    dispatched by agents first; no to Terraform for now, shrinking the infra
    being the better move. Named what previews will not do, the likely cost, and
-   one stale doc. Put no question to Vova. (verbatim in Last agent turn)
+   one stale doc. Put no question to Vova. (verbatim in
+   The first answer)
 
    The keepalive's last wake then parked the session.
 
@@ -31,7 +32,14 @@ None were stated in this session.
    > Ok let’s just fix the docs for now
 
    **Agent**: took it as the stale DNS docs and nothing else, fixed them without
-   a plan, and opened a draft PR.
+   a plan, and opened a draft PR. Said that `/preview` is stale as well (it
+   claims "no database and no external calls", and its description lists two
+   slots of the three) and was left alone, being outside the ask. A second
+   reply, once the last review pass reported, relayed its two optional
+   suggestions as Vova's to answer (verbatim in Last agent turn).
+
+No message from Vova has followed. The keepalive's last wake parked the session
+again.
 
 ## Intent
 
@@ -98,6 +106,11 @@ The first six are recommendations Vova has not taken up; the last is built.
 - https://github.com/vzakharov/vovazakharov.com/pull/372, a draft holding the
   docs fix, polished, its squash proposal posted. Not vetted: that is
   `/finalize`'s.
+- Two `/five-percent` suggestions on it, both optional, unanswered, and Vova's
+  to answer: give the session's Cloudflare token DNS edit rights on
+  `vovazakharov.com` (`#discussion_r5103954089`), and open an issue for the
+  per-PR previews before the merge, since `/finalize` sweeps this file, the one
+  place their research is written down (`#discussion_r5103954099`).
 - No PR subscription, no scheduled check-in, no artifact published or watched.
 - The session's estimate is 3 h senior architect for the answer and 1 h middle
   developer for the docs; none of building the previews is in it.
@@ -134,13 +147,14 @@ The first six are recommendations Vova has not taken up; the last is built.
 
 ## Next step
 
-Wait for the operator: the draft PR is theirs to review, and `/finalize` lands
-it. If Vova asks for the previews to be built, that is a change of its own and
+Wait for the operator: the draft PR and its two suggestions are theirs to
+answer. Answers on the PR are worked by `/handle`, and `/finalize` lands it, the
+previews' research going with this file unless an issue holds it by then. If Vova asks for the previews to be built, that is a change of its own and
 goes to `/task`, with "launched manually by agents" as its scope.
 
-## Last agent turn
+## The first answer
 
-The agent's last turn before the relay, verbatim, appended by
+The agent's turn answering message 1, verbatim, appended by
 `scripts/relay-last-reply.py`. It includes the turn's interim messages, usually
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
@@ -190,4 +204,17 @@ Terraform also keeps a state file, which by default holds secrets in plain text.
 I'd reconsider if a second person starts managing this, or once we have several databases, buckets or access rules on Cloudflare.
 
 **One stale doc:** `deployment.md` and `/stand-up-site` send agents to Porkbun for DNS, but `vovazakharov.com` now runs on Cloudflare's nameservers. An agent following them for that domain would edit records nobody reads.
+```
+
+## Last agent turn
+
+The agent's last turn before the relay, verbatim, appended by
+`scripts/relay-last-reply.py`. It includes the turn's interim messages, usually
+unneeded but harmless; the reply proper is usually its last paragraphs.
+
+```text
+The review pass left two optional suggestions on the PR, both yours to answer:
+
+1. [Give our Cloudflare token permission to edit DNS](https://github.com/vzakharov/vovazakharov.com/pull/372#discussion_r5103954089), so agents can write those records themselves.
+2. [Open an issue for the PR previews before merging](https://github.com/vzakharov/vovazakharov.com/pull/372#discussion_r5103954099), because `/finalize` deletes the only file holding that research.
 ```
