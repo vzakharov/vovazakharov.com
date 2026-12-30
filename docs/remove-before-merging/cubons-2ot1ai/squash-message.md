@@ -16,10 +16,12 @@ where signing in is the claim and costs no tax. A link carries the
 giver's public ID, and the public list shows who holds a cubon and then
 which drawing it paid for, as the privacy page now says.
 
-Whoever shared a cubon is told once it is taken, and can go where it
-is: to the room its holder is in, or, once pinned, its drawing's. That
-is an arrival like any other, taxed and with a way back. The server
-names the room to nobody but the player who made the link.
+Whoever had a cubon that somebody took by a link is told so on any
+device they come back on: the server keeps it until they have heard. A
+button on that line takes them, once, to where the cubon is by then: the
+room its holder is in, or, once pinned, its drawing's. That is an
+arrival like any other, taxed and with a way back, and the server names
+the room to nobody else.
 
 Redeeming turns a cubon into a haunted sheet with eight pens of its own
 and takes the player to its restroom, that one trip's tax waived and
@@ -29,9 +31,8 @@ on a cubon are all rolled from its ID. A player holds one such sheet at
 a time.
 
 A link's seal is an HMAC over its giver, the cubon's ID and the times it
-has been passed on, so nobody passes for the giver, a used link is dead
-for good even if the cubon comes back to whoever made it, and of two
-claims at once one wins.
+has been passed on, so a used link is dead for good even if the cubon
+comes back to whoever made it, and of two claims at once one wins.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
