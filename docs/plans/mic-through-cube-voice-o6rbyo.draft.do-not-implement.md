@@ -64,11 +64,12 @@ Settled with the operator:
    heads wide and never over two, with two lines of signs. It hangs beside the
    head, its foot level with the crown, so that it covers neither the body nor
    much of the room, with the loudspeaker small on its far shoulder.
-7. **The bubble is a thing in the room, a flat cut-out card.** It faces wherever
-   its talker faces, on their right, and turns with them. Whoever they talk to
-   reads it squarely, from the side it is a thin black line, and from behind it
-   is printed too, so that it reads the right way round from either side. It
-   shrinks with distance as its talker does.
+7. **The bubble is a thing in the room, cut out of cardboard.** It faces
+   wherever its talker faces, on their right, and turns with them. Whoever they
+   talk to reads it squarely. From the side it is the edge of the board, with
+   the wave showing between two brown sheets. From behind it is plain brown box,
+   ridged and creased, the loudspeaker's disc held on with parcel tape, and no
+   sign shows. It shrinks with distance as its talker does.
 
 A bubble that size holds about seven signs, which is a second of speech. It is
 there to show that somebody talks and how, not to be read back.
@@ -132,11 +133,12 @@ starts from the next message, so the first word is lost.
   passed for, so that nobody floods a room.
 - **The bubble**: `pages/cube/boards` draws the oval, the tail and each sign
   once, as it does badges, and a bubble is a few quads fixed to the talker's
-  facing: two printed faces and a black slab between them about two centimetres
-  thick. Speech uploads nothing to the GPU. It reaches half a metre from the
-  head, so where a wall stands that close on the talker's right it hangs on
-  their left. It fades some seconds after the last sign and hides behind walls
-  like any body.
+  facing: a printed face, a cardboard back and an edge about two centimetres
+  thick. The back and the edge are drawn once, their ridges, crease and tape
+  rolled from the talker's id. Speech uploads nothing to the GPU. It reaches
+  half a metre from the head, so where a wall stands that close on the talker's
+  right it hangs on their left. It fades some seconds after the last sign and
+  hides behind walls like any body.
 - **Your own line of signs** along the bottom of the screen while you hold the
   key.
 - **The key, the touch button and the hint** that names it, and what the page
@@ -167,9 +169,10 @@ a preview, and the bubble is neither in the way nor too small to notice.
   - The world remembers, for as long as a page is connected, whom it hears; the
     numbers go to those pages, and the talker's page learns only whether there
     is one.
-  - The loudspeaker answers **E**, on either face of the card, through
-    `at-hand.ts` and `aimFor` as a sign on a wall does, but from as far as a
-    voice carries, and gives way to anything else the hand could take.
+  - The loudspeaker answers **E** from behind the board as well, where only the
+    hint says so, or somebody who turned their back could not be turned off. It
+    goes through `at-hand.ts` and `aimFor` as a sign on a wall does, but from as
+    far as a voice carries, and gives way to anything else the hand could take.
   - The choices are one more section of `shared/keeping`: a player's ID, on or
     off, and when. Signed out, they stay in the browser and join whoever signs
     in next, as the map does.

@@ -16,12 +16,13 @@ const PICTURES = {
   'face-to-face': ['near', '(g, [head]) => void bubble(g, head, { signs: HELLO })'],
   'going-round': [
     ['near', 'turned-55', 'turned-85', 'turned-150'],
-    ['They face you.', 'They turn.', 'Side on: a line.', 'From behind.'].map((says) => [
+    ['They face you.', 'They turn.', 'Side on: its edge.', 'From behind: a box.'].map((says) => [
       '(g, [head]) => void bubble(g, head, { signs: HELLO })',
       says,
     ]),
     'head',
   ],
+  'from-behind': ['turned-150', '(g, [head]) => void bubble(g, head, { signs: HELLO })'],
   'crowd': [
     'group',
     `(g, [near, far]) => {

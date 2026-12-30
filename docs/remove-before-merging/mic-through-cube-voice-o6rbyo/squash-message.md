@@ -6,8 +6,9 @@ screen, gets a small comic book bubble beside their head that writes
 what their mouth does in signs that look the way they sound: a mouth
 drawn as the lips that make it, a hum as a smooth wave, a hiss as a
 jagged one. Nothing recognizes words, so it writes any language, and
-everyone near sees it. It is a flat card that faces where its talker
-does, so it is read from in front and is a line from the side.
+everyone near sees it. It is a piece of cardboard that faces where its
+talker does: printed in front, a corrugated edge from the side, and
+plain brown box held together with tape behind.
 
 Hearing is a choice made one person at a time. Every voice starts off,
 with a crossed-out speaker on the bubble; turned on, it has the cube's
