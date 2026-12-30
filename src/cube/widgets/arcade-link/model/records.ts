@@ -5,11 +5,11 @@ import { LANGUAGE_VERSION } from '@/arcade/entities/game';
 
 import {
   type Denial,
+  initialsOf,
   LONGEST_PLAY,
   type Recorded,
   SCORE_PRICE,
   scoresAt,
-  shownId,
 } from '@/cube/shared/backend-protocol';
 import type { WithTold, WorldLink } from '@/cube/features/link';
 
@@ -45,7 +45,7 @@ export function recordsOf(world: WorldLink & WithTold) {
   /** The table of machine `id` in the game of a sentence. */
   const at = (id: string, game: WithText): readonly Row[] =>
     recordedAt(id, game).map(({ player, score }) => ({
-      who: shownId(player),
+      who: initialsOf(player),
       score,
     }));
   /**

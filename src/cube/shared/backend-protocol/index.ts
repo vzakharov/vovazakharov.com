@@ -90,7 +90,7 @@ export {
   SEATING,
   type Seating,
 } from './seat';
-export { shownId } from './shown-id';
+export { initialsOf, shownId, syllablesOf } from './shown-id';
 export {
   BYTES_32,
   FORGET_REQUEST,

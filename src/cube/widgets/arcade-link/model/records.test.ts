@@ -8,11 +8,11 @@ import { LANGUAGE_VERSION } from '@/arcade/entities/game';
 import {
   type Asked,
   type Denial,
+  initialsOf,
   LONGEST_PLAY,
   overlaid,
   type Recorded,
   SCORE_PRICE,
-  shownId,
 } from '@/cube/shared/backend-protocol';
 import { purseOf } from '@/cube/entities/ledger';
 import { NOBODY_SIGNED_IN, toldFrom } from '@/cube/features/link';
@@ -84,12 +84,12 @@ function lost({
 }
 
 describe('the score of a play', () => {
-  it('is asked about with its price, and then on the table under its player’s name', async () => {
+  it('is asked about with its price, and then on the table under its player’s initials', async () => {
     const { asked, offered, records, over } = lost({ before: [2000, SCORE] });
     assert.equal(offered?.asks, `KEEP IT FOR ${String(SCORE_PRICE)} CUBLES?`);
     const outcome = await offered.record?.();
     assert.deepEqual(asked, [{ do: 'record' }]);
-    const [anna, boris] = [ANNA, BORIS].map((id) => shownId(id));
+    const [anna, boris] = [ANNA, BORIS].map((id) => initialsOf(id));
     const scores = [
       { who: boris, score: 2000 },
       { who: boris, score: SCORE },

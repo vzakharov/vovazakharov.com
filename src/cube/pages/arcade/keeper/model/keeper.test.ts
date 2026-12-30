@@ -6,8 +6,8 @@ import { LANGUAGE_VERSION } from '@/arcade/entities/game';
 import {
   ARCADE_KEY,
   type Entry,
+  initialsOf,
   overlaid,
-  shownId,
 } from '@/cube/shared/backend-protocol';
 import { NOBODY_SIGNED_IN, toldFrom } from '@/cube/features/link';
 import {
@@ -73,7 +73,7 @@ describe('who keeps the arcade’s scores', () => {
   it('has the table of a sentence there, and none of the cube’s, for everybody', () => {
     for (const visitor of [PLAYER, KEPT_OUT, NOBODY]) {
       const { keeper, lost } = kept(visitor);
-      const table = [{ who: shownId(ANNA), score: SCORE }];
+      const table = [{ who: initialsOf(ANNA), score: SCORE }];
       assert.deepEqual(keeper.kept(lost), table);
       assert.deepEqual(keeper.kept({ text: 'another' }), []);
     }
