@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { GLIDE_OVER, GLIDE_TAU } from '@/mushrooms/shared/lib/glide';
 import { STRIDE_CRUISE, STRIDE_FLING_FASTEST } from '@/mushrooms/shared/world';
 
-import { Eye, Point } from './mushroom-probe-answers.ts';
+import { eyeSchema, pointSchema } from './mushroom-probe-answers.ts';
 import { type Expect, FPS, type Page } from './mushroom-probe-drive.ts';
 import { OVER, turned } from './play-walk-checks.ts';
 
@@ -37,20 +37,22 @@ const HORIZON_SWIPE = `(() => {
   }
   return null;
 })()`;
-const HorizonSwipe = z.object({ from: Point, to: Point }).nullable();
+const horizonSwipeSchema = z
+  .object({ from: pointSchema, to: pointSchema })
+  .nullable();
 
 export async function playHorizonSwipe(
   page: Page,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
-  const ends = await page.evaluate(HORIZON_SWIPE, HorizonSwipe);
+  const ends = await page.evaluate(HORIZON_SWIPE, horizonSwipeSchema);
   if (ends === null) {
     note('no bare ground under the horizon: the horizon swipe is not played');
     return;
   }
   const { from, to } = ends;
-  const eye = async () => page.evaluate('__probe.eye()', Eye);
+  const eye = async () => page.evaluate('__probe.eye()', eyeSchema);
   const pressed = await eye();
   await page.drag(from, to, Math.round(FPS * SWIPE_SECONDS));
   await page.step(Math.ceil(GLIDE_OVER * FPS) + 1);

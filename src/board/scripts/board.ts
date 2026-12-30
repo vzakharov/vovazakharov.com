@@ -267,7 +267,7 @@ async function localiseImage(
 }
 
 /** A row file as the `ArtifactData` tool writes it: the body, or the body under `data`. */
-const RowFile = z.union([
+const rowFileSchema = z.union([
   z
     .object({ data: z.record(z.string(), z.unknown()) })
     .transform((row) => row.data),
@@ -312,7 +312,9 @@ async function sync(
     (await jsonFiles(dir)).map(async (file) =>
       parseDbRow(
         path.basename(file, '.json'),
-        RowFile.parse(JSON.parse(await readFile(path.join(dir, file), 'utf8'))),
+        rowFileSchema.parse(
+          JSON.parse(await readFile(path.join(dir, file), 'utf8')),
+        ),
       ),
     ),
   );

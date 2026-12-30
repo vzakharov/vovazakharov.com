@@ -9,7 +9,7 @@
 import { fetchParsed } from '@/kernel/shared/http';
 import { errorClass } from '@/kernel/shared/lib/error-class';
 
-import { RESERVED } from '@/island-backend/entities/room';
+import { reservedSchema } from '@/island-backend/entities/room';
 
 const ReservationError = errorClass('ReservationError');
 
@@ -25,7 +25,7 @@ if (key === undefined || key === '')
   throw new Error('Set HOST_KEY before reserving a flight.');
 const { invite, deadline } = await fetchParsed(
   `${origin}/reserve`,
-  RESERVED,
+  reservedSchema,
   ReservationError,
   {
     method: 'POST',

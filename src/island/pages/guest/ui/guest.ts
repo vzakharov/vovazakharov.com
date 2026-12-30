@@ -6,16 +6,19 @@ import {
   connect,
   element,
   type HostStats,
-  hostStats,
+  hostStatsSchema,
   playbackGap,
   videoRates,
-  worldNumber,
+  worldNumberSchema,
 } from '@/island/features/flight';
 
 import { guestCommands } from '../model/commands';
 import { bindWorlds } from './worlds';
 
-const flightState = z.object({ world: worldNumber, running: z.boolean() });
+const flightStateSchema = z.object({
+  world: worldNumberSchema,
+  running: z.boolean(),
+});
 
 /**
  * The guest page: the lobby an invite opens, then the shared flight itself,
@@ -132,12 +135,12 @@ export function mountGuest() {
         if (typeof packet === 'number')
           ping = String(Math.round(performance.now() - packet));
         else {
-          const state = flightState.safeParse(packet);
+          const state = flightStateSchema.safeParse(packet);
           if (state.success) {
             worlds.showWorld(state.data.world);
             return;
           }
-          const parsed = hostStats.safeParse(packet);
+          const parsed = hostStatsSchema.safeParse(packet);
           if (!parsed.success) return;
           host = parsed.data;
           fps = String(host.fps);

@@ -18,7 +18,7 @@ import {
   TURN_CRUISE,
 } from '@/mushrooms/shared/world';
 
-import { Eye, type Point } from './mushroom-probe-answers.ts';
+import { eyeSchema, type Point } from './mushroom-probe-answers.ts';
 import {
   type Arrow,
   type Expect,
@@ -28,6 +28,10 @@ import {
 
 /** How far over a cruise a frame's pace may run, for the float left over. */
 export const OVER = 1.02;
+/** Frames enough for a held key's ease and a glide to come to rest. */
+export const SETTLE_FRAMES = 150;
+/** Moves a drag's finger makes, a frame each, from its press to its lift. */
+export const DRAG_MOVES = 12;
 
 /**
  * How much more than the sliver a sunk thing is hidden at (`SHOWN_LEAST` of
@@ -59,14 +63,14 @@ export const WALKING = `({
     }),
   ]),
 })`;
-export const Walking = Eye.extend({
+export const walkingSchema = eyeSchema.extend({
   tops: z.record(
     z.string(),
     z.object({ top: z.number(), height: z.number(), x: z.number() }).nullable(),
   ),
 });
 
-export type Seen = z.infer<typeof Eye>;
+export type Seen = z.infer<typeof eyeSchema>;
 
 /** The heading's change from `from` to `to`, the short way round. */
 export function turned(from: number, to: number): number {
@@ -154,11 +158,7 @@ export const BACK_HELD = 12;
 const BACK_SLACK = 0.05;
 
 /** How far the eye went from `from` to `to` along `heading`, in plane units. */
-export function goneAlong(
-  from: z.infer<typeof Point>,
-  to: z.infer<typeof Point>,
-  heading: number,
-): number {
+export function goneAlong(from: Point, to: Point, heading: number): number {
   const way = forwardOf(heading);
   return (to.x - from.x) * way.x + (to.y - from.y) * way.y;
 }
@@ -239,7 +239,7 @@ export function checkTurn(
  * the game hides it at (`SLIVER_SLACK`).
  */
 export function checkPops(
-  seen: ReadonlyArray<z.infer<typeof Walking>>,
+  seen: ReadonlyArray<z.infer<typeof walkingSchema>>,
   cover: (x: number) => number,
   by: Arrow,
   expect: Expect,

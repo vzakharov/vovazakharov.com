@@ -27,10 +27,10 @@ import { launch, openTab, visit, WEBGPU_FLAGS } from '@/scene/scripts/lib/cdp';
 import { serveBlank } from '@/scene/scripts/lib/webgpu-verdict';
 
 /** What the page answers for one shader: its errors, each on a line. */
-const Verdict = z.array(z.string());
+const verdictSchema = z.array(z.string());
 
 /** A generated module's exports, which are its one piece. */
-const Exports = z.record(
+const exportsSchema = z.record(
   z.string(),
   z.custom<Wgsl>(
     (piece) =>
@@ -79,7 +79,7 @@ async function modules(): Promise<Wgsl[]> {
   const files = fs.globSync('src/**/*.shader.generated.ts', { cwd: REPO_ROOT });
   const loaded = await Promise.all(
     files.map(async (file) =>
-      Exports.parse({
+      exportsSchema.parse({
         ...(await import(pathToFileURL(path.join(REPO_ROOT, file)).href)),
       }),
     ),
@@ -112,7 +112,7 @@ async function main(): Promise<void> {
     await visit(tab, page.origin);
     const verdicts = await Promise.all(
       shaders.map(async ({ name, source }) => {
-        const errors = await tab.evaluate(compiling(source), Verdict, {
+        const errors = await tab.evaluate(compiling(source), verdictSchema, {
           awaitPromise: true,
         });
         return { name, source, errors };

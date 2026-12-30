@@ -1,4 +1,7 @@
-import { FLIGHT_FPS, FLIGHT_HEIGHT } from '@/island/shared/flight-protocol';
+import {
+  FLIGHT_FPS,
+  flightHeightSchema,
+} from '@/island/shared/flight-protocol';
 import { OUR_WORLD } from '@/island/entities/terrain';
 import {
   connect,
@@ -52,7 +55,7 @@ export async function mountHost() {
       return;
     }
     const height = Number(
-      FLIGHT_HEIGHT.parse(
+      flightHeightSchema.parse(
         new URLSearchParams(location.search).get('height') ?? undefined,
       ),
     );
