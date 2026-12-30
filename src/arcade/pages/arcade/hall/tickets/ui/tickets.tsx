@@ -18,7 +18,7 @@ type OwnTicketProps = WithVisit & { own: OwnScore };
 
 /** A ticket for a score everybody sees, which has the machine in front hold its game. */
 function OwnTicket({ own, visit }: OwnTicketProps) {
-  const { text, score, outdoneBy, floor, isOfOld } = own;
+  const { text, score, outdoneBy, floor } = own;
   const title = use(titleOf(text).title);
   const say = () => {
     visit?.lay('nothing');
@@ -34,7 +34,6 @@ function OwnTicket({ own, visit }: OwnTicketProps) {
       <span>
         {placeSaid(outdoneBy)} · {score}
       </span>
-      {isOfOld && <em>Set before the rules changed</em>}
     </Ticket>
   );
 }

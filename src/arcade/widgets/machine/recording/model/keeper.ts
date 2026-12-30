@@ -16,8 +16,6 @@ export type OwnScore = WithText &
     outdoneBy: number;
     /** The floor of the cube its machine is on; null for the arcade. */
     floor: number | null;
-    /** Whether its sentence may say another game by now than it was made in. */
-    isOfOld: boolean;
   };
 
 /** Whoever keeps the scores of machines for others to see, and for longer than a page is open. */

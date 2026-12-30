@@ -145,7 +145,7 @@ describe('the scores a player holds', () => {
     assert.equal(new Set(held.map(({ table }) => table)).size, 3);
   });
 
-  it('say which were made in what their sentence may say no more', () => {
+  it('are listed whatever version of the language they were made in', () => {
     const { major } = LANGUAGE_VERSION;
     const tables = [major - 1, major].map((of) => ({
       machine: ARCADE_KEY,
@@ -154,11 +154,8 @@ describe('the scores a player holds', () => {
       best: [by(ANNA, of)],
     }));
     assert.deepEqual(
-      heldIn(tables).map(({ score, isOfOld }) => [score, isOfOld]),
-      [
-        [major, false],
-        [major - 1, true],
-      ],
+      heldIn(tables).map(({ score }) => score),
+      [major, major - 1],
     );
   });
 });
