@@ -33,6 +33,7 @@ import {
 } from '../../../lens';
 import { boardTexturesOn } from '../../../mesh';
 import { createGlasses } from '../../glasses';
+import { inkingOn } from '../../ink';
 import {
   beginScene,
   type Cleared,
@@ -145,12 +146,14 @@ export async function createRenderer(
     mipmapFilter: 'linear',
   });
   const texturing = boardTexturesOn(device, layouts.board);
+  const inking = inkingOn(device, layouts.uniform, onLost);
   const stage = (): Stage =>
     createStage(
       device,
       programOf,
       texturing,
       createGlasses(device, programs, sampler, onLost),
+      inking(),
     );
   const own = stage();
   const bloom = createBloom(device);
@@ -165,6 +168,7 @@ export async function createRenderer(
     layouts.uniform,
     programOf,
     texturing,
+    inking(),
   );
   const drowsy = createTemporalResolve<Drowsing>(device, {
     unitMetres: ROOM_METRES,

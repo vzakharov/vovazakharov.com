@@ -6,13 +6,15 @@
 
 export {
   type Aside,
+  type Board,
   type Bubble,
   bubbleAt,
   type Corners,
   middleAt,
+  OUTLINE,
 } from './model/bubble';
 export { straight } from './model/line';
-export type { Spot, Stroke } from './model/page';
+export type { Inkline, Spot, Stroke } from './model/page';
 export {
   lastOf,
   momentOf,

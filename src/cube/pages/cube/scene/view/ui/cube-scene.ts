@@ -211,6 +211,7 @@ export function mountCube(
       among: [...moving, ...told, ...leaf, ...(staged.moving ?? [])],
       walkers: walkers?.quads ?? [],
       badges: walkers?.badges ?? [],
+      ink: walkers?.ink ?? [],
     });
     hold?.(built, outdoor === null ? sheet : null);
     onHeard(heard, outdoor?.outside ?? pose);

@@ -19,6 +19,7 @@ import type { NearPortals } from '@/cube/features/happenings';
 import type { World } from '@/cube/features/link';
 import type { Player } from '@/cube/features/player';
 import type { SoundCue } from '@/cube/features/sound';
+import { type Talk, talkAfter } from '@/cube/features/talk';
 
 import { inEyeRoom } from '../../../lens';
 import {
@@ -69,6 +70,8 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
   const tracks = new Map<string, Track>();
   /** The doors each being has thrown open, kept past its own going. */
   const doors = new Map<string, Pushed[]>();
+  /** What each player is heard to say, dropped with their body. */
+  const talks = new Map<string, Talk>();
   let ear: Pose | null = null;
   let isOut = false;
   let rooms = EMPTY;
@@ -120,6 +123,7 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
     swing(id, being?.doors ?? []);
     if (pose === null || ear === null) {
       tracks.delete(id);
+      talks.delete(id);
       return;
     }
     const at = visitorAt(pose);
@@ -138,7 +142,15 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
       if (cue !== null) hear(cue);
     }
   };
-  const stop = world.onPresence(follow);
+  const stops = [
+    world.onPresence(follow),
+    world.onTalked(({ id, ...said }) => {
+      talks.set(
+        id,
+        talkAfter(talks.get(id) ?? [], said, performance.now() / 1000),
+      );
+    }),
+  ];
 
   /** Keeps the connection up, and forgets what was heard over the last one. */
   const tend = (): void => {
@@ -146,6 +158,7 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
     if (world.epoch() === epoch) return;
     epoch = world.epoch();
     tracks.clear();
+    talks.clear();
     doors.clear();
     sent = null;
   };
@@ -261,13 +274,14 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
         {
           own: ear && { id: world.told().body ?? '', at: ear },
           shows: (track) => !isElsewhere(track),
+          saidBy: (id) => talks.get(id) ?? [],
         },
         view,
         floors,
         instant,
       ),
     dispose: () => {
-      stop();
+      for (const stop of stops) stop();
       tracks.clear();
     },
   };

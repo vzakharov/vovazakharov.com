@@ -4,10 +4,13 @@
  */
 export type Spot = readonly [x: number, y: number];
 
-/** A line of ink through `points`, or a dot where there is one of them. */
-export type Stroke = {
-  points: readonly Spot[];
+/** A line of ink through `points` of some space, or a dot where there is one of them. */
+export type Inkline<P> = {
+  points: readonly P[];
   thick: number;
   /** How much of what is under it the ink hides, 0 to 1. */
   dark: number;
 };
+
+/** Ink on the page. */
+export type Stroke = Inkline<Spot>;

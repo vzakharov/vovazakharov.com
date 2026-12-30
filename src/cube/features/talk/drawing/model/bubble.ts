@@ -26,7 +26,7 @@ export const middleAt = ({ aside }: Aside): Spot => [
 ];
 
 /** How thick the line round a bubble is, in heads. */
-const RIM = 0.026;
+export const OUTLINE = 0.026;
 
 /** Four corners of a face, counterclockwise as the page is read. */
 export type Corners = readonly [Spot, Spot, Spot, Spot];
@@ -192,7 +192,11 @@ export function bubbleAt(
     const [first = [0, 0]] = cut;
     return {
       ink,
-      rim: { points: [...cut, first], thick: RIM * Math.min(1, born), dark: 1 },
+      rim: {
+        points: [...cut, first],
+        thick: OUTLINE * Math.min(1, born),
+        dark: 1,
+      },
       board: {
         edge: cut,
         faces: faces.map(([a, b, c, d]) => [put(a), put(b), put(c), put(d)]),
