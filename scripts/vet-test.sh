@@ -36,5 +36,4 @@ if [ -z "$picked" ]; then
   printf 'vet-test: nothing to run.\n'
   exit 0
 fi
-read_files <<<"$picked"
-run_tests "${files[@]}"
+run_tests <<<"$picked"

@@ -56,13 +56,13 @@ shard() {
   awk -v shard="${TEST_SHARD:-1/1}" 'BEGIN { split(shard, of, "/") } NR % of[2] == of[1] % of[2]'
 }
 
-# Runs the files named, or `TEST_SHARD`'s part of them, under strace, and fails
-# as well when a test opened a file it does not say it reads
+# Runs the files on stdin, or `TEST_SHARD`'s part of them, under strace, and
+# fails as well when a test opened a file it does not say it reads
 # (scripts/test-opens.ts). Where strace cannot run — no Linux, a container that
 # forbids it, a run already under strace — it says so and runs them unwatched.
 run_tests() {
   local files status=0
-  read_files < <(printf '%s\n' "$@" | shard)
+  read_files < <(shard)
   # Handed no file, Node would look for tests itself.
   if [ "${#files[@]}" -eq 0 ]; then exit 0; fi
   if ! "${WATCH[@]}" -o /dev/null true 2>/dev/null; then

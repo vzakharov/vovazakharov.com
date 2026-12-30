@@ -31,5 +31,4 @@ if [ -z "$picked" ]; then
   printf 'test-changed: the branch reaches no test; `pnpm test:all` runs the whole suite.\n'
   exit 0
 fi
-read_files <<<"$picked"
-run_tests "${files[@]}"
+run_tests <<<"$picked"
