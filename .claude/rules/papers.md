@@ -84,3 +84,6 @@ public/papers/            # what the site serves, written by `pnpm content:tex`
   fit, so cs.AI is the primary category and cs.NE a cross-listing.
 - **An account submits at most two new papers a calendar month**, and an
   announced paper is never removed, only replaced by a new version.
+- **The license chosen on the form is irrevocable, and `README.md` § "License"
+  names each paper it opens**: a paper missing there is all rights reserved in
+  the repository its listing links to.

@@ -1,0 +1,11 @@
+{
+  "pr": 343,
+  "verdicts": [
+    {
+      "comment": 5077235661,
+      "about": "State the papers' CC BY 4.0 license in the README, which reserved all rights",
+      "verdict": 0.9,
+      "why": "Taken in the session (\"let's do as you suggested\"), and widened: the operator first asked about licensing the whole repo, then agreed to open the papers' data under CC BY 4.0 and their code under MIT, beyond the text and figures proposed."
+    }
+  ]
+}
