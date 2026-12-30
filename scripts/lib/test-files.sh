@@ -77,7 +77,7 @@ run_tests() {
   exit "$status"
 }
 
-# On GitHub's runners the warning takes a title, by which scripts/vet.sh finds it.
+# Of a GitHub run's warnings, scripts/vet.sh prints only those with a title.
 unwatched() {
   local prefix='test-files: '
   if [ "${GITHUB_ACTIONS:-}" = true ]; then prefix='::warning title=Test reads unchecked::'; fi

@@ -59,7 +59,7 @@ process.stderr.write(
 
 const unseen = tests.filter((test) => !opened.has(fullPath(test)));
 if (unseen.length > 0) {
-  // On GitHub's runners, with a title, by which scripts/vet.sh finds it.
+  // Of a GitHub run's warnings, scripts/vet.sh prints only those with a title.
   const prefix =
     process.env['GITHUB_ACTIONS'] === 'true'
       ? '::warning title=Test reads unchecked::'
