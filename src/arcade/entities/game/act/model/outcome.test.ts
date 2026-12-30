@@ -6,7 +6,7 @@ import { designsOf } from './designs';
 import { fidgeting } from './fidgeting.test-kit';
 import { bareOf, outcomeOf, type Replay, rerunOf } from './outcome';
 import { playthroughOf } from './playthrough';
-import { pressesFed, pressing } from './presses';
+import { PANEL, pressesFed, pressing } from './presses';
 import { completeScript, readScript, spellScript } from './script';
 
 const script = completeScript(
@@ -48,9 +48,10 @@ describe('outcomeOf', () => {
     /** The tick each press was made at. */
     let at = 0;
     for (const press of presses) {
-      at += Math.floor(press / 64);
+      at += Math.floor(press / PANEL);
       rerun.runTo(at);
-      assert.equal(rerun.ticks(), at);
+      // Once it is lost, its player's hands may go on for a while.
+      assert.ok(rerun.ticks() === at || rerun.outcome().isLost);
       feed([press]);
     }
     rerun.runTo(ticks + 1000);

@@ -74,10 +74,10 @@ export function followingOf(): (coin: Coin) => Followed {
     let failure: { error: unknown } | null = null;
     const waiting: Array<() => void> = [];
 
+    const isOver = (): boolean =>
+      !isFollowed || (isBegun && (rerun?.outcome().isLost ?? true));
     const isBehind = (): boolean =>
-      isFollowed &&
-      (!isBegun ||
-        (rerun !== null && rerun.ticks() < known && !rerun.outcome().isLost));
+      !isOver() && (rerun === null || rerun.ticks() < known);
     const settle = (): void => {
       for (const resolve of waiting.splice(0)) resolve();
     };
@@ -104,8 +104,6 @@ export function followingOf(): (coin: Coin) => Followed {
       return isRead ? (rerun?.ticks() ?? from) - from : TURN;
     };
     const play: Running = { run, isBehind };
-    const isOver = (): boolean =>
-      !isFollowed || (isBegun && (rerun?.outcome().isLost ?? true));
 
     return {
       press: ({ presses, until }) => {

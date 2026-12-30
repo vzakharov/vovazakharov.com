@@ -3,7 +3,7 @@ import type { Seeded, WithText } from '@/kernel/shared/typings';
 import { PAD } from '../../engine';
 
 /** One past every bit of `PAD` together. */
-const PANEL = 2 * PAD.button;
+export const PANEL = 2 * PAD.button;
 
 /**
  * What was held on the panel tick by tick, as its changes alone: each is how
