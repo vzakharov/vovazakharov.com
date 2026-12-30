@@ -149,8 +149,16 @@ async function adapterOf(browser: Browser, origin: string): Promise<string> {
 const inMs = (ms: number | null) =>
   ms === null ? 'untimed' : `${ms.toFixed(2)} ms`;
 
-/** The table of every pose, each build's median round beside the others'. */
-function table(builds: readonly Build[], timings: readonly Timing[]): string {
+/**
+ * The table of every pose, each build's median round beside the others'. Says
+ * how far apart two are only where `isCompared`: a few frames in software differ
+ * by tens of percent between two builds that draw alike.
+ */
+function table(
+  builds: readonly Build[],
+  timings: readonly Timing[],
+  isCompared: boolean,
+): string {
   const lines = POSES.map((pose) => {
     const each = builds.map(({ name }) => {
       const mine = timings.filter(
@@ -163,7 +171,11 @@ function table(builds: readonly Build[], timings: readonly Timing[]): string {
     });
     const [mine, other] = each;
     const change =
-      mine && other && mine.passMs !== null && other.passMs !== null
+      isCompared &&
+      mine &&
+      other &&
+      mine.passMs !== null &&
+      other.passMs !== null
         ? `  ${((mine.passMs / other.passMs - 1) * 100).toFixed(1)}%`
         : '';
     const told = each.map(
@@ -192,7 +204,9 @@ async function time(builds: readonly Build[]): Promise<void> {
     const warning = isInSoftware
       ? 'IN SOFTWARE: these times say nothing of how fast a card draws the cube.\n'
       : '';
-    process.stdout.write(`${about}\n${warning}${table(builds, timings)}`);
+    process.stdout.write(
+      `${about}\n${warning}${table(builds, timings, !isInSoftware)}`,
+    );
     fs.mkdirSync(OUT, { recursive: true });
     fs.writeFileSync(
       path.join(OUT, 'times.json'),
