@@ -28,12 +28,7 @@ import { sensed } from '@/cube-backend/features/beings';
 import { beingsIn } from '@/cube-backend/features/beings/index.no-browser';
 import { migrations, World } from '@/cube-backend/widgets/world';
 
-<<<<<<< HEAD
 import { FORGOTTEN_PATH, forgottenSchema, PREVIEW, TENDED_PATH } from './asked';
-import migrations from './migrations/migrations';
-=======
-import { FORGOTTEN, FORGOTTEN_PATH, PREVIEW, TENDED_PATH } from './asked';
->>>>>>> origin/main
 import { admit } from './socket';
 import { waker } from './waker';
 

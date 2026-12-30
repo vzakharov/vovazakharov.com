@@ -23,26 +23,6 @@ const carriedBoxSchema = z.object({
 
 export type Matchbox = z.infer<typeof carriedBoxSchema>;
 
-<<<<<<< HEAD
-const pointSchema = z.object({ u: z.number(), v: z.number() });
-
-/** Where a room's sign hung when the room was bought. */
-export const mountSchema = z.object({
-  at: pointSchema,
-  facing: pointSchema,
-  onPost: z.boolean(),
-});
-
-/** What a room's sale leaves of it: whose it is, by public ID, and its sign. */
-const lotSchema = z.object({ owner: bytes32Schema, mount: mountSchema });
-
-/** The rooms anybody has bought, by `roomKey`. */
-export type Sold = ReadonlyMap<string, z.infer<typeof lotSchema>>;
-
-export type WithSold = { sold: Sold };
-
-=======
->>>>>>> origin/main
 /** Whole, and never below nothing. */
 export const cublesSchema = z.number().int().nonnegative();
 
@@ -78,10 +58,10 @@ const writtenSchema = z.object({ seq: z.number().int().positive() });
 const ofRoomSchema = writtenSchema.extend({ room: roomKeySchema });
 
 /** What a room's sale leaves of it: whose it is, by public ID, and its turn among the rooms sold. */
-const LOT = WRITTEN.extend({ owner: BYTES_32 });
+const lotSchema = writtenSchema.extend({ owner: bytes32Schema });
 
 /** The rooms anybody has bought, by `roomKey`. */
-export type Sold = ReadonlyMap<string, z.infer<typeof LOT>>;
+export type Sold = ReadonlyMap<string, z.infer<typeof lotSchema>>;
 
 export type WithSold = { sold: Sold };
 

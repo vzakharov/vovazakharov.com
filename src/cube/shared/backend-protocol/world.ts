@@ -1,21 +1,9 @@
 import { z } from 'zod';
 
-<<<<<<< HEAD
 import { strokesSchema } from './drawing';
-import {
-  cublesSchema,
-  entriesSchema,
-  mountSchema,
-  sheetSchema,
-} from './ledger';
+import { cublesSchema, entriesSchema, sheetSchema } from './ledger';
 import { locationSchema, roomKeySchema } from './presence';
 import { bytes32Schema, numberedSchema, type Unnumbered } from './wire';
-=======
-import { STROKES } from './drawing';
-import { CUBLES, ENTRIES, SHEET } from './ledger';
-import { LOCATION, ROOM_KEY } from './presence';
-import { BYTES_32, NUMBERED, type Unnumbered } from './wire';
->>>>>>> origin/main
 
 /**
  * What a page asks of the world. `hello` opens every socket: the session of
@@ -37,12 +25,7 @@ export const commandSchema = z.discriminatedUnion('do', [
     session: z.string().optional(),
     since: z.number().int().nonnegative(),
   }),
-<<<<<<< HEAD
-  numberedSchema.extend({
-    do: z.literal('buy'),
-    room: roomKeySchema,
-    mount: mountSchema,
-  }),
+  numberedSchema.extend({ do: z.literal('buy'), room: roomKeySchema }),
   numberedSchema.extend({ do: z.literal('take'), room: roomKeySchema }),
   numberedSchema.extend({ do: z.literal('strike'), box: roomKeySchema }),
   numberedSchema.extend({
@@ -51,13 +34,6 @@ export const commandSchema = z.discriminatedUnion('do', [
     box: roomKeySchema,
   }),
   numberedSchema.extend({
-=======
-  NUMBERED.extend({ do: z.literal('buy'), room: ROOM_KEY }),
-  NUMBERED.extend({ do: z.literal('take'), room: ROOM_KEY }),
-  NUMBERED.extend({ do: z.literal('strike'), box: ROOM_KEY }),
-  NUMBERED.extend({ do: z.literal('light'), room: ROOM_KEY, box: ROOM_KEY }),
-  NUMBERED.extend({
->>>>>>> origin/main
     do: z.literal('pick'),
     what: z.enum(['haunted-sheet', 'pen']),
     room: roomKeySchema,
