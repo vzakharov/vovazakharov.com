@@ -205,7 +205,8 @@ fn cornerDim(near: f32) -> f32 {
 
 /// How far a point of a floor or ceiling is from the walls that stand on it:
 /// its room's own, and those that end on its edges from the rooms beside, so
-/// that the dimming runs on across an open edge.
+/// that the dimming runs on across an open edge. CORNER_REACH, past
+/// which no wall dims, amid a square no slanted wall cuts.
 fn wallsNear(s: Surf) -> f32 {
   if (toEdge(s) > CORNER_REACH && cutCorner(s, s.square) == NO_CORNER) {
     return CORNER_REACH;

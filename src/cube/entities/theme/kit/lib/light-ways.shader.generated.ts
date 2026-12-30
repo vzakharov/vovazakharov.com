@@ -31,8 +31,9 @@ fn halvesPast(corner: u32, axis: u32, out: i32) -> u32 {
   return select(0u, half, corner != NO_CORNER && toward[axis] == out);
 }
 
-/// The ways, of the four that cross a line going each way by one half or the
-/// other, that cross the one going along \`axis\` by one of \`halves\`.
+/// The ways that cross the line met going along \`axis\` by one of \`halves\`, a
+/// bit for each of the four that two lines of two halves make, as wayAlong
+/// numbers them.
 fn waysBy(halves: u32, axis: u32) -> u32 {
   return
     select(
