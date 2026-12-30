@@ -90,8 +90,6 @@ https://claude.ai/artifact/9MUKXGp6YbUiurpL3M6Ciw
 
 Wait for the operator. Nothing is pending; `/finalize` or `/merge` comes only on their ask.
 
-
-
 ## Last agent turn
 
 The agent's last turn before the relay, verbatim, appended by
