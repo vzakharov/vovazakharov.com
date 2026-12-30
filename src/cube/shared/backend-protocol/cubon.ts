@@ -13,20 +13,20 @@ export const CUBON = z.object({
 
 export type Cubon = z.infer<typeof CUBON>;
 
-/**
- * What a link to a cubon carries: the cubon as its `giver` held it on sharing
- * it, and the server's `seal` on that. The ledger publishes all but the seal,
- * which only the server can make.
- */
-const CLAIM = z.object({
+/** A cubon as its `giver` held it on sharing it: the ledger publishes all of this. */
+const SHARED = z.object({
   giver: BYTES_32,
   id: CUBON_ID,
   passed: z
     .string()
     .regex(/^\d{1,9}$/)
     .transform(Number),
-  seal: BYTES_32,
 });
+
+export type Shared = z.infer<typeof SHARED>;
+
+/** What a link to a cubon carries: that, and the server's `seal` on it, which only the server can make. */
+const CLAIM = SHARED.extend({ seal: BYTES_32 });
 
 export type Claim = z.infer<typeof CLAIM>;
 

@@ -1,13 +1,14 @@
-import type {
-  CarriedPen,
-  CarriedSheet,
-  Cubon,
-  Entry,
-  Hung,
-  Ledger,
-  Matchbox,
-  Tended,
-  WithSold,
+import {
+  type CarriedPen,
+  type CarriedSheet,
+  type Cubon,
+  doerOf,
+  type Entry,
+  type Hung,
+  type Ledger,
+  type Matchbox,
+  type Tended,
+  type WithSold,
 } from '@/cube/shared/backend-protocol';
 
 import { type Deeds, deedsIn } from './deeds';
@@ -154,23 +155,28 @@ const hungBy = (entries: readonly Entry[], player: string): Hung[] =>
     .filter(isAbout('drawing'))
     .filter(({ receipt }) => receipt.by === player);
 
-/**
- * The IDs of the cubons that are with the player of public ID `player` by
- * `ledger`, whatever has become of each: one they can still redeem, a sheet of
- * theirs, or a drawing they pinned.
- */
-export function cubonsWith(
+/** The IDs of the cubons `entry` is about, whatever has become of each: one to redeem, a sheet of paper, or the drawing it paid for. */
+export function cubonsIn(entry: Entry): string[] {
+  if (entry.about === 'drawing')
+    return entry.cubon === undefined ? [] : [entry.cubon];
+  if (entry.about !== 'player') return [];
+  const { cubons = [], hauntedSheets = [] } = entry;
+  return [
+    ...cubons.map(({ id }) => id),
+    ...hauntedSheets.flatMap(({ cubon }) => cubon ?? []),
+  ];
+}
+
+/** `cubonsIn` all that `ledger` has of the player of public ID `player`. */
+export const cubonsWith = (
   ledger: Ledger,
   player: string,
-): ReadonlySet<string> {
-  const entries = [...ledger.values()];
-  const { cubons = [], hauntedSheets = [] } = pocketIn(entries, player) ?? {};
-  const spent = [...hauntedSheets, ...hungBy(entries, player)];
-  return new Set([
-    ...cubons.map(({ id }) => id),
-    ...spent.flatMap(({ cubon }) => cubon ?? []),
-  ]);
-}
+): ReadonlySet<string> =>
+  new Set(
+    [...ledger.values()]
+      .filter((entry) => doerOf(entry) === player)
+      .flatMap((entry) => cubonsIn(entry)),
+  );
 
 /** What `ledger` says the player of public ID `player` has. */
 export function purseOf(ledger: Ledger, player: string): Purse {

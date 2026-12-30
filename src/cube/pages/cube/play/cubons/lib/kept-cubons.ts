@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { Cubon } from '@/cube/shared/backend-protocol';
+import { claimIn, type Cubon } from '@/cube/shared/backend-protocol';
 import type { Held } from '@/cube/entities/ledger';
 
 import { type Forgetting, storedIn, type Storing } from '../../../start';
@@ -11,17 +11,20 @@ const keyOf = (player: string): string => `cube.cubons/${player}`;
 /** A cubon as it is while one player has it: back with them another time, it is another. */
 const nameOf = ({ id, passed }: Cubon): string => `${id}/${String(passed)}`;
 
-/** The ID of the cubon `name` names. */
-const idIn = (name: string): string => name.slice(0, name.lastIndexOf('/'));
+/** Whether the cubon of `claim` is none of those `still` with its giver, by ID. */
+function isTaken(claim: string, still: ReadonlySet<string>): boolean {
+  const cubon = claimIn(claim);
+  return cubon !== null && !still.has(cubon.id);
+}
 
 const KEPT = z.object({
-  /** Those the player has been told they have. */
+  /** Those the player has been told they have, each by its name. */
   told: z.array(z.string()),
-  /** Those they made a link to in this browser, and have not been told are gone. */
+  /** The claims they have made in this browser, less those on what they have been told is taken. */
   shared: z.array(z.string()),
 });
 
-/** What a browser keeps of a player's cubons, each by its name. */
+/** What a browser keeps of a player's cubons. */
 type KeptOf = z.infer<typeof KEPT>;
 
 export const NOTHING_KEPT: KeptOf = { told: [], shared: [] };
@@ -30,8 +33,8 @@ export const NOTHING_KEPT: KeptOf = { told: [], shared: [] };
 type CubonNews = {
   /** The ones they have yet to hear they have. */
   sent: readonly Cubon[];
-  /** Whether somebody has taken one by a link made here. */
-  isTaken: boolean;
+  /** The last claim made here that somebody has taken a cubon by, null where nobody has. */
+  taken: string | null;
 };
 
 /**
@@ -45,7 +48,7 @@ export const cubonNews = (
   still: ReadonlySet<string>,
 ): CubonNews => ({
   sent: cubons.filter((cubon) => !told.includes(nameOf(cubon))),
-  isTaken: shared.some((name) => !still.has(idIn(name))),
+  taken: shared.findLast((claim) => isTaken(claim, still)) ?? null,
 });
 
 /**
@@ -96,12 +99,12 @@ export function openKeptCubons(
     /** The player has been told that what they shared here is taken, all but what is `still` with them. */
     tellTaken: (still: ReadonlySet<string>): void => {
       const { shared } = kept();
-      keep({ shared: shared.filter((name) => still.has(idIn(name))) });
+      keep({ shared: shared.filter((claim) => !isTaken(claim, still)) });
     },
-    /** The player has made a link to `cubon` here. */
-    share: (cubon: Cubon): void => {
+    /** The player has made `claim` here, for a link. */
+    share: (claim: string): void => {
       const { shared } = kept();
-      keep({ shared: [...new Set([...shared, nameOf(cubon)])] });
+      keep({ shared: [...new Set([...shared, claim])] });
     },
     onChange: (hear: () => void) => {
       listeners.add(hear);

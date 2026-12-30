@@ -93,27 +93,35 @@ type Finding = WithLedger & Present & { beings: Beings };
 /** What of the world has to be told where one now is. */
 type Knowing = Finding & WithClock & WithAfter;
 
+/** Where `account` stands, or stood when it was last anywhere; null for one who has never been. */
+const placeOf = (
+  account: string,
+  { ledger, players }: WithLedger & Present,
+): Place | null => players.get(account)?.at ?? ledger.placeOf(account);
+
 /**
  * Where `account` left, or stands now where another page of its has it
  * walking, and whether a being hunts it.
  */
-export function leftBy(
-  account: string,
-  { ledger, beings, players }: Finding,
-): Leaving {
-  const place = players.get(account)?.at ?? ledger.placeOf(account);
+export function leftBy(account: string, world: Finding): Leaving {
+  const place = placeOf(account, world);
   if (place === null) return {};
   return place.ashore
     ? { isAshore: true }
-    : { left: place.pose, isHunted: beings.isHunted(account) };
+    : { left: place.pose, isHunted: world.beings.isHunted(account) };
 }
 
-/** Has a player be at a pose they came to by no way that could be followed there. */
-export type Carry = (account: string, pose: Location) => void;
+/** Where players are, and how one gets to be elsewhere. */
+export type Placing = {
+  placeNow: (account: string) => Place | null;
+  /** Has a player be at a pose they came to by no way that could be followed there. */
+  carry: (account: string, pose: Location) => void;
+};
 
-export const carrying =
-  ({ ledger, beings, players, clock, after }: Knowing): Carry =>
-  (account, pose) => {
+export const placingIn = (world: Knowing): Placing => ({
+  placeNow: (account) => placeOf(account, world),
+  carry: (account, pose) => {
+    const { ledger, beings, players, clock, after } = world;
     const at = { pose, ashore: false };
     ledger.keepPlace(account, at);
     beings.whereabouts(account, pose, clock(), false);
@@ -125,4 +133,5 @@ export const carrying =
         if (guest.at !== null) guest.at = at;
       }
     });
-  };
+  },
+});

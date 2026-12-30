@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import {
   type CarriedSheet,
   type Claim,
@@ -7,7 +9,7 @@ import {
   type Cubon,
   type Denial,
 } from '@/cube/shared/backend-protocol';
-import { isTakenIn } from '@/cube/entities/ledger';
+import { cubonsIn, isTakenIn } from '@/cube/entities/ledger';
 import { roomKey } from '@/cube/entities/world';
 import { restroomOf } from '@/cube/features/cubons';
 import { arrivedInStall, pinSpotIn } from '@/cube/features/decor';
@@ -39,15 +41,17 @@ const holds = ({ cubons = [] }: Pocket, cubon: Cubon): boolean =>
 const hasCubonSheet = (sheets: readonly CarriedSheet[]): boolean =>
   sheets.some(({ cubon }) => cubon !== undefined);
 
-/** Makes a claim on a player's own cubon, good for as long as they hold it: the cubon stays theirs. */
+/** Makes a claim by `giver` on a cubon of theirs, good for as long as they hold it: the cubon stays theirs. */
 export async function sharing(
   { cubon }: About<'share'>,
   { ledger, seals }: Floor,
+  giver: string,
 ): Promise<Ready> {
-  const seal = await seals.sealOf(cubon);
+  const claim = { giver, ...cubon };
+  const seal = await seals.sealOf(claim);
   return ({ account }) =>
-    holds(ledger.pocketOf(account), cubon)
-      ? { claim: claimText({ giver: account, ...cubon, seal }) }
+    account === giver && holds(ledger.pocketOf(giver), cubon)
+      ? { claim: claimText({ ...claim, seal }) }
       : 'no-cubon';
 }
 
@@ -89,6 +93,27 @@ export async function claiming(
     if (was !== null && was.pose.room !== at?.pose.room)
       waived(floor, account, was, epochMs);
     return null;
+  };
+}
+
+/**
+ * Tells the giver of a claim, and nobody else, which room its cubon is in by
+ * now: where whoever has it, or its sheet, was last seen in the cube, or where
+ * its drawing hangs.
+ */
+export async function following(
+  { claim: text }: About<'follow'>,
+  { ledger, seals, placeNow }: Floor,
+): Promise<Ready> {
+  const claim = await sealedIn(text, seals);
+  return ({ account }) => {
+    if (claim?.giver !== account) return 'gone';
+    const entry = ledger
+      .all()
+      .find((each) => cubonsIn(each).includes(claim.id));
+    if (entry?.about === 'drawing') return pick(entry, 'room');
+    const place = entry?.about === 'player' ? placeNow(entry.player) : null;
+    return place === null || place.ashore ? 'gone' : pick(place.pose, 'room');
   };
 }
 

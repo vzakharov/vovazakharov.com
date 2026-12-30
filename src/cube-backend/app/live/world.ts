@@ -34,10 +34,10 @@ import { gifted } from './gift';
 import type { Order } from './orders';
 import { SAID, type WorldParts } from './parts';
 import {
-  carrying,
   type Guest,
   leftBy,
   newcomer,
+  placingIn,
   type Player,
   stranger,
 } from './players';
@@ -105,7 +105,7 @@ export class World {
           this.#tell(account, news);
         });
       },
-      carry: carrying({
+      ...placingIn({
         ...pick(parts, 'clock'),
         after,
         ledger: this.#ledger,
@@ -261,7 +261,7 @@ export class World {
     guest.was =
       account === null || guest.at === null
         ? null
-        : (this.#players.get(account)?.at ?? this.#ledger.placeOf(account));
+        : this.#floor.placeNow(account);
     // Whoever already stands somewhere is seen there, and not where they left too.
     if (account !== null && guest.at !== null) this.#figures.drop(account);
     guest.body.wear(account === null ? null : shownId(account));
@@ -380,7 +380,7 @@ export class World {
     }
     const ready = await (order.do === 'record'
       ? this.#record({ asker: orderer, atPlay: body.playing() })
-      : readiedWhere(order, this.#floor));
+      : readiedWhere(order, this.#floor, orderer));
     const { account, closed } = guest;
     if (closed || account === null) return;
     const epochMs = this.#parts.clock();

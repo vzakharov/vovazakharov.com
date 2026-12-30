@@ -1,13 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import {
-  type Drawing,
-  PIN_LICENCE,
-  TAX_WAITS,
-} from '@/cube/shared/backend-protocol';
-import { restroomsFrom, type Room, roomKey } from '@/cube/entities/world';
-import { pensOf } from '@/cube/features/cubons';
+import { TAX_WAITS } from '@/cube/shared/backend-protocol';
+import { restroomsFrom, roomKey } from '@/cube/entities/world';
 
 import { FAR, known, LEFT, paidBy, TAX, waited } from './arriving.test-kit';
 import {
@@ -16,7 +11,10 @@ import {
   granted,
   ID,
   OTHER_ID,
+  pinIn,
   shared,
+  SHEET,
+  strokesOf,
   THERE,
   THERE_KEY,
 } from './cubons.test-kit';
@@ -25,19 +23,6 @@ import { DOT, hungIn, ONE } from './jotting.test-kit';
 import { DEEP, NOON, standing, within } from './world.test-kit';
 
 const redeem = { do: 'redeem', cubon: ID } as const;
-const SHEET = { room: THERE_KEY, beat: 0 };
-
-const strokesOf = (cubon: string): Drawing =>
-  pensOf(cubon).map((pen, nth) => ({ ...pen, points: [nth, nth] }));
-
-const pinIn = (room: Room, strokes = strokesOf(ID)) =>
-  ({
-    do: 'pin',
-    room: roomKey(room),
-    sheet: SHEET,
-    strokes,
-    licence: PIN_LICENCE,
-  }) as const;
 
 describe('redeeming a cubon', () => {
   it('has it be a sheet, and its player in the restroom with it, for nothing', async () => {

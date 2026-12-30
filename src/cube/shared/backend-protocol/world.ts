@@ -15,7 +15,8 @@ import { BYTES_32, NUMBERED, type Unnumbered } from './wire';
  * that is blowing through it or the pen that lies there. `pin` hangs `sheet`,
  * one of theirs, in a restroom with `strokes` on it, under the `licence` they
  * have agreed to. `share` has a claim made on a `cubon` of theirs, which its
- * answer carries, and `claim` takes the cubon of another player's claim.
+ * answer carries, and `claim` takes the cubon of another player's claim;
+ * `follow` asks which room the cubon of a claim of their own is in by now.
  * `redeem` has a cubon of theirs be a sheet of paper, and them in a restroom
  * with it. `go` takes the player to a room of theirs, wherever they are, and
  * `back` to where they were before a tax still `owed`. `risen` says the player
@@ -47,6 +48,7 @@ export const COMMAND = z.discriminatedUnion('do', [
   }),
   NUMBERED.extend({ do: z.literal('share'), cubon: CUBON }),
   NUMBERED.extend({ do: z.literal('claim'), claim: z.string() }),
+  NUMBERED.extend({ do: z.literal('follow'), claim: z.string() }),
   NUMBERED.extend({ do: z.literal('redeem'), cubon: CUBON_ID }),
   NUMBERED.extend({ do: z.literal('go'), room: ROOM_KEY }),
   NUMBERED.extend({ do: z.literal('back') }),
@@ -90,6 +92,8 @@ const DENIALS = [
   'no-cubon',
   /** Whoever gave the cubon away holds it no more. */
   'claimed',
+  /** The world cannot say where a cubon is. */
+  'gone',
   'own-cubon',
   /** A link gives a cubon to nobody who has one. */
   'one-cubon',
@@ -184,6 +188,8 @@ export const NEWS = z.discriminatedUnion('news', [
     denied: z.enum(DENIALS).optional(),
     /** The `claimText` a `share` asked for. */
     claim: z.string().optional(),
+    /** The room a `follow` asked for. */
+    room: ROOM_KEY.optional(),
   }),
   SINS.extend({
     news: z.literal('welcome'),

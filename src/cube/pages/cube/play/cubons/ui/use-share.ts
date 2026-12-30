@@ -25,9 +25,11 @@ const TEXT = 'text/plain';
 /** Has a link to `cubon` made and copied; called within a click, which is when a browser lets a page copy. */
 async function shared(cubon: Cubon): Promise<Sharing> {
   const answering = world.share(cubon);
-  const linking = answering.then(({ claim }) =>
-    claim === undefined ? null : cubonLink(claim, globalThis.location),
-  );
+  const linking = answering.then(({ claim }) => {
+    if (claim === undefined) return null;
+    keptCubons.share(claim);
+    return cubonLink(claim, globalThis.location);
+  });
   const made = linking.then((link) => {
     // Leaves what is on the clipboard there.
     if (link === null) throw new Error('There is no link to copy');
@@ -42,7 +44,6 @@ async function shared(cubon: Cubon): Promise<Sharing> {
     const { denied = 'no-cubon' } = await answering;
     return { at: 'refused', why: denied };
   }
-  keptCubons.share(cubon);
   const isCopied =
     (await writing) ||
     (await landed(async () => navigator.clipboard.writeText(link)));

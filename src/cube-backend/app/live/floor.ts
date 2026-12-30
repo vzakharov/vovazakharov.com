@@ -33,7 +33,7 @@ import type { Place, WithPlace } from '@/cube-backend/entities/ledger';
 import type { Beings } from '@/cube-backend/features/beings';
 
 import type { Chronicle } from './chronicle';
-import type { Carry, WithLedger, WithPast } from './players';
+import type { Placing, WithLedger, WithPast } from './players';
 
 /**
  * A tax on turning up somewhere: whether the next `climbs` for it, where its
@@ -64,11 +64,11 @@ export type Rules = {
 /** The world as an order finds it, and what it may do there. */
 export type Floor = Rules &
   Chronicle &
+  Placing &
   WithLedger & {
     /** Tells every page of a player's once what is being done has held. */
     tell: (account: string, news: News) => void;
     ignite: Beings['ignite'];
-    carry: Carry;
     /** The match each account struck last: the box it came out of, and when. */
     struck: Map<string, AtEpoch & { box: string }>;
     /** What each account is to pay for where it has turned up. */
@@ -83,7 +83,7 @@ export const WIRE_S = 5;
 type Orderer = WithPast & AtEpoch & { account: string };
 
 /** What an order comes to: null once done, or what it had made for whoever gave it; denied, it has changed nothing. */
-export type Answered = Denial | { claim: string } | null;
+export type Answered = Denial | { claim: string } | { room: string } | null;
 
 /**
  * An order with all that must be hashed for it known, so that checking it and

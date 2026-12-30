@@ -87,6 +87,8 @@ export type World = WorldLink &
     onPresence: (seen: (presence: Presence) => void) => () => void;
     /** Has the world make a claim on `cubon`, the player's own, for whoever they send it to; throws as `ask` does. */
     share: (cubon: Cubon) => Promise<Answer>;
+    /** Has the world say which room the cubon of `claim`, made by the player, is in; throws as `ask` does. */
+    follow: (claim: string) => Promise<Answer>;
     /** The player has watched their death through: it is told of no more, here or there. */
     rise: () => void;
     /** The page has said the day's gift is in. */
@@ -240,6 +242,7 @@ export function openWorld(account: Account, baked: Ledger): World {
     death: () => told.death,
     ask,
     share: async (cubon) => answerTo({ do: 'share', cubon }),
+    follow: async (claim) => answerTo({ do: 'follow', claim }),
     onChange: (listener) => heardBy(listeners, listener),
     tend: () => {
       if (!away) socket.tend();

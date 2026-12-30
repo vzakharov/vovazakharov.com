@@ -18,7 +18,7 @@ export {
   type ScenePlay,
   type SheetInHands,
 } from './lib/play';
-export { backIn, backWhere, risenFrom } from './lib/rising';
+export { arrivingIn, backIn, backWhere, risenFrom } from './lib/rising';
 export {
   backToMenu,
   followPlanted,

@@ -61,6 +61,12 @@ export const carriedTo = (room: Room): Start => ({
   ashore: null,
 });
 
+/** A walk that starts in `room` as one from its address does, which the world may tax. */
+export const arrivingIn = (room: Room): Start => ({
+  ...carriedTo(room),
+  isArrival: true,
+});
+
 /** A walk that starts in the player's own `room`, before the `board` that says so. */
 const homeTo = (room: Room, board: SignMount): Start => ({
   ...carriedTo(room),

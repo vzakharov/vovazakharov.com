@@ -1,41 +1,41 @@
 {
   "total": {
-    "inputTokens": 871,
+    "inputTokens": 927,
     "cacheWrite5mTokens": 1149416,
-    "cacheWrite1hTokens": 2958793,
-    "cacheReadTokens": 101575480,
-    "outputTokens": 667157,
-    "thinkingTokens": 247524,
-    "responses": 424,
-    "costUsd": 63.07914400000008
+    "cacheWrite1hTokens": 3187318,
+    "cacheReadTokens": 108749681,
+    "outputTokens": 712068,
+    "thinkingTokens": 264341,
+    "responses": 451,
+    "costUsd": 67.24062820000005
   },
   "estimate": {
-    "at": "2026-12-30T05:35:13.651Z",
+    "at": "2026-12-30T09:16:42.485Z",
     "subjectLine": "feat: cubons, gifts of one free drawing that players pass on by link",
     "parts": [
       {
-        "hours": 4.0,
+        "hours": 4.5,
         "grade": "senior",
         "role": "game-designer",
-        "comment": "what redeeming, sharing and holding a gift does to scarcity, to flight from what hunts and to the shared world has to be settled rule by rule"
+        "comment": "What redeeming, sharing, holding and following a gift does to scarcity, to flight from what hunts, to a stranger's whereabouts and to the shared world has to be settled rule by rule."
       },
       {
-        "hours": 14.0,
+        "hours": 16.0,
         "grade": "senior",
         "role": "gameplay-programmer",
-        "comment": "server orders, link sign-in, a ledger others can read, a thing held in the hands and an untaxed trip all meet and must hold under races"
+        "comment": "Server orders, link sign-in, sealed claims, a ledger others can read, a thing held in the hands, an untaxed trip and one to wherever the gift went all meet and must hold under races."
       },
       {
-        "hours": 4.0,
+        "hours": 5.0,
         "grade": "senior",
         "role": "technical-artist",
-        "comment": "a paper thing seen from close up, a rolled palette that always draws well and the waived tag"
+        "comment": "A paper ticket seen from close up and at inventory size, drawn by code, cards that fit their words, a rolled palette that always draws well and the waived tag."
       },
       {
         "hours": 2.0,
         "grade": "senior",
         "role": "copywriter",
-        "comment": "a newcomer learns what a gift is from a line or two"
+        "comment": "A newcomer learns what a gift is from a line or two."
       }
     ],
     "comment": null
@@ -66,18 +66,18 @@
   "url": "https://claude.ai/code/session_01WLCYzwyNvJAXozuDqLvzv5",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T04:58:24.144Z",
-  "lastResponseAt": "2026-12-30T09:04:26.497Z",
+  "lastResponseAt": "2026-12-30T09:30:36.378Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 711,
+    "inputTokens": 767,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 2958793,
-    "cacheReadTokens": 85808599,
-    "outputTokens": 551157,
-    "thinkingTokens": 192223,
-    "responses": 345,
-    "costUsd": 51.858047800000044
+    "cacheWrite1hTokens": 3187318,
+    "cacheReadTokens": 92982800,
+    "outputTokens": 596068,
+    "thinkingTokens": 209040,
+    "responses": 372,
+    "costUsd": 56.01953200000004
   },
   "subagents": {
     "inputTokens": 160,
@@ -91,14 +91,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 871,
+      "inputTokens": 927,
       "cacheWrite5mTokens": 1149416,
-      "cacheWrite1hTokens": 2958793,
-      "cacheReadTokens": 101575480,
-      "outputTokens": 667157,
-      "thinkingTokens": 247524,
-      "responses": 424,
-      "costUsd": 63.07914400000008
+      "cacheWrite1hTokens": 3187318,
+      "cacheReadTokens": 108749681,
+      "outputTokens": 712068,
+      "thinkingTokens": 264341,
+      "responses": 451,
+      "costUsd": 67.24062820000005
     }
   },
   "warnings": [],
@@ -406,7 +406,36 @@
           "Read": 1
         },
         "estimatedTokens": 2685,
-        "estimatedUsd": 0.0321616
+        "estimatedUsd": 0.0429016
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-30T09:26:38.577Z",
+      "trigger": "auto",
+      "compactedFrom": 349361,
+      "summaryChars": 24698,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 14,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 114351,
+          "cacheReadTokens": 1048603,
+          "outputTokens": 6210,
+          "thinkingTokens": 1402,
+          "responses": 7,
+          "costUsd": 1.2487846
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
       },
       "billedUsd": null
     }
@@ -422,14 +451,14 @@
   "branchLines": {
     ".yml": 38,
     ".md": 546,
-    ".ts": 12462,
+    ".ts": 12468,
     ".json": 584,
     ".sql": 27,
     ".js": 4,
     ".html": -56,
     ".css": -337,
     ".yaml": 15,
-    ".tsx": 513,
-    ".scss": 257
+    ".tsx": 507,
+    ".scss": 258
   }
 }

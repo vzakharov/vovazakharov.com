@@ -16,7 +16,8 @@ consent screen it reuses.
 - **Holding.** A cubon sits in the inventory. A toast announces it, by click or
   by key, and shows it in the hands with **Redeem** and **Share**.
 - **Sharing.** Share copies a claim link. The giver keeps the cubon until
-  somebody else takes it, and opening one's own link does nothing.
+  somebody else takes it, and opening one's own link does nothing. Told that it
+  is taken, they can go to the room it is in, as to any address.
 - **Claiming.** Signed in, the cubon moves to the claimer where they stand.
   Signed out, the visitor stands in the cubon's stall and signing in is the
   claim. A dead link says so before anybody signs in. A link gives nothing to a
@@ -32,8 +33,8 @@ consent screen it reuses.
 1. **Price.** `BASES.drawing` to 500, which `charming` makes 499.
 2. **Protocol.** Optional fields only, so that pages open during a deploy go on
    reading the ledger: `cubons` on the `player` entry, `cubon` on a sheet in
-   `hauntedSheets`, `isWaived` on `OWED`. New commands `redeem`, `share` and
-   `claim`, with their denials.
+   `hauntedSheets`, `isWaived` on `OWED`. New commands `redeem`, `share`,
+   `claim` and `follow`, with their denials.
 3. **Rolls.** From a cubon's ID: its restroom and its eight inks, spread around
    the colour wheel with one always dark. Shared by the server and the page.
 4. **Server.** Orders in a file of their own; granting as a signed request
@@ -46,11 +47,12 @@ consent screen it reuses.
 
 ## What holds it together
 
-- **A link's secret is an HMAC** under the server's secret, over the cubon's ID
-  and how many times it has been passed on. The ledger publishes both, and
-  neither gives the seal away. The link names its giver as well, who has to hold
-  the cubon still. Counting the passes kills an old link even when a cubon comes
-  back to somebody who shared it before.
+- **A link's secret is an HMAC** under the server's secret, over its giver, the
+  cubon's ID and how many times it has been passed on. The ledger publishes all
+  three, and none gives the seal away. The giver has to hold the cubon still,
+  and is the only one whom the server tells where it went. Counting the passes
+  kills an old link even when a cubon comes back to somebody who shared it
+  before.
 - **A transfer is one commit** that takes the cubon from the giver and gives it
   to the claimer, so two claims at once leave one winner.
 - **A waived tax stays a due** like any other, with nothing to levy, so the way

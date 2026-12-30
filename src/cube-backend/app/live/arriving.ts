@@ -11,7 +11,7 @@ import {
 
 import type { Place } from '@/cube-backend/entities/ledger';
 
-import { claiming, redeeming, sharing } from './cubons';
+import { claiming, following, redeeming, sharing } from './cubons';
 import { forgiven, owes, settled } from './dues';
 import type { Floor, Ready } from './floor';
 import { type Errand, readied } from './orders';
@@ -100,17 +100,19 @@ const goingBack =
   };
 
 /**
- * What `readied` has of `order`, the way back, and all that is done with a
+ * What `readied` has of an `order` of `account`'s, the way back, and all that is done with a
  * cubon. Whoever has done anything else where they turned up has come to stay,
  * and pays for it at once.
  */
 export async function readiedWhere(
   order: Errand,
   floor: Floor,
+  account: string,
 ): Promise<Ready> {
   if (order.do === 'back') return goingBack(floor);
-  if (order.do === 'share') return sharing(order, floor);
+  if (order.do === 'share') return sharing(order, floor, account);
   if (order.do === 'claim') return claiming(order, floor);
+  if (order.do === 'follow') return following(order, floor);
   if (order.do === 'redeem') return redeeming(order, floor);
   const ready = await readied(order, floor);
   return (orderer) => {

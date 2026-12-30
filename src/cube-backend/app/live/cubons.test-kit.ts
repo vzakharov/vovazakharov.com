@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
 
-import type { Cubon } from '@/cube/shared/backend-protocol';
+import {
+  type Cubon,
+  type Drawing,
+  PIN_LICENCE,
+} from '@/cube/shared/backend-protocol';
 import { type Room, roomKey } from '@/cube/entities/world';
-import { restroomOf } from '@/cube/features/cubons';
+import { pensOf, restroomOf } from '@/cube/features/cubons';
 
 import { rolled } from './floor';
 import { DEEP, idOf, type Page, standing } from './world.test-kit';
@@ -19,6 +23,23 @@ export const CUBON: Cubon = { id: ID, passed: 0 };
 /** The restroom the cubon of `ID` brings its player to, where nothing hangs yet. */
 export const THERE: Room = restroomOf(rolled, ID, () => false);
 export const THERE_KEY = roomKey(THERE);
+
+/** The sheet the cubon of `ID` becomes. */
+export const SHEET = { room: THERE_KEY, beat: 0 };
+
+/** A drawing that takes every pen of `cubon`. */
+export const strokesOf = (cubon: string): Drawing =>
+  pensOf(cubon).map((pen, nth) => ({ ...pen, points: [nth, nth] }));
+
+/** The order to pin that sheet in `room`. */
+export const pinIn = (room: Room, strokes = strokesOf(ID)) =>
+  ({
+    do: 'pin',
+    room: roomKey(room),
+    sheet: SHEET,
+    strokes,
+    licence: PIN_LICENCE,
+  }) as const;
 
 /** A world where Anna, who stands in `DEEP`, has just been granted `cubons`. */
 export async function granted(...cubons: string[]) {

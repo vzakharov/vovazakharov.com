@@ -9,11 +9,12 @@ import { Capped, keyed, type WithOnShown } from '../../prompts';
 import classes from './cubon-line.module.scss';
 import type { Unclaimed } from './use-claim';
 
-/** What there is to say of the player's cubons: that they were `sent` so many, or `offered` one by a link, that somebody has `taken` one, or why a link got them none. */
+/** What there is to say of the player's cubons: that they were `sent` so many, or `offered` one by a link, that somebody has `taken` one, or why a link got them none or following one was `refused`. */
 export type CubonSaid =
   | { says: 'sent'; count: number }
-  | { says: 'offered' | 'taken' }
-  | { says: 'unclaimed'; why: Unclaimed };
+  | { says: 'offered' }
+  | { says: 'taken' }
+  | { says: 'refused'; why: Unclaimed };
 
 /** The words of a cubon, and why the world would not do what is asked of it. */
 export type CubonWorded = WithDenials & { copy: (typeof COPY)['cubon'] };
@@ -37,21 +38,19 @@ export function CubonLine({
     classes['line'],
     classes[said.says === 'offered' ? 'staying' : 'passing'],
   );
-  const passing = ((): string | null => {
-    if (said.says === 'taken') return copy.taken;
-    if (said.says !== 'unclaimed') return null;
-    return said.why === 'dead' ? copy.dead : denials[said.why];
-  })();
-  if (passing !== null) {
+  if (said.says === 'refused') {
+    const why = said.why === 'dead' ? copy.dead : denials[said.why];
     return (
-      <output key={passing} className={line} onAnimationEnd={onShown}>
-        {passing}
+      <output key={why} className={line} onAnimationEnd={onShown}>
+        {why}
       </output>
     );
   }
   const pressed = ((): ReactNode => {
-    if (said.says !== 'sent')
+    if (said.says === 'offered')
       return keyed(copy.offered, { signIn: <Capped>{copy.signIn}</Capped> });
+    if (said.says === 'taken')
+      return keyed(copy.taken, { follow: <Capped>{copy.follow}</Capped> });
     const { count } = said;
     return count > 1 ? keyed(copy.sentMany, { count }) : keyed(copy.sent);
   })();

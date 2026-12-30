@@ -6,9 +6,10 @@
  *   what they carry and at one of them, and copies a link to it; opens that link
  *   themselves, to no effect; and then somebody not signed in does, turns up in
  *   a restroom, signs in there, and has the cubon in their hands, the first
- *   player hearing that it is taken. They redeem it, are taken nowhere, being
- *   there, and pin its sheet for nothing. The link, used up, says so on the
- *   shore, where whoever has never been in the cube wakes.
+ *   player hearing that it is taken and following it there, for the usual tax.
+ *   They redeem it, are taken nowhere, being there, and pin its sheet for
+ *   nothing. The link, used up, says so on the shore, where whoever has never
+ *   been in the cube wakes.
  * - `redeemed`: a player granted one redeems it, and is brought to its restroom,
  *   the tax waived.
  * - `tapped`: a player on a phone is granted one, and taps the line that says so.
@@ -24,7 +25,13 @@ import path from 'node:path';
 import { z } from 'zod';
 
 import { CUBE_BACKEND } from '@/cube/shared/backend-protocol';
-import { maze, planted, roomAt, roomKey } from '@/cube/entities/world';
+import {
+  decodeAddress,
+  maze,
+  planted,
+  roomAt,
+  roomKey,
+} from '@/cube/entities/world';
 import { restroomOf } from '@/cube/features/cubons';
 
 import { granted } from './lib/grant-cubon';
@@ -50,6 +57,13 @@ const FRAMES = framesIn('cubon');
 
 /** Where whoever is granted a cubon stands: a room of floor 20, as good as any. */
 const HOME = roomAt('20/3/3');
+
+/** The key of the room `page`'s address is of, null while it has none. */
+async function addressOf(page: PlayerPage): Promise<string | null> {
+  const hash = await page.evaluate('location.hash', z.string());
+  const address = await decodeAddress(planted, hash.slice(1));
+  return address && roomKey(address.at);
+}
 
 /** Clicks the line of `page`'s that says `words`. */
 const pressed = async (page: PlayerPage, words: string): Promise<unknown> =>
@@ -138,7 +152,32 @@ const grant = async (
   return cubons;
 };
 
-async function passed({ player }: Rig): Promise<void> {
+/**
+ * Has `act` take `page` somewhere, and resolves once the world wants a tax for
+ * it, waived or not, and the page has drawn where they are. The tag is up for
+ * so long by the world's clock, which stands from then on.
+ */
+async function taxed(
+  { hurry, worldNow }: Rig,
+  page: PlayerPage,
+  isWaived: boolean,
+  act: () => Promise<unknown>,
+): Promise<void> {
+  await hurry(worldNow(), SLOWLY);
+  await act();
+  await once(
+    async () => {
+      const owed = (await newsOf(page, 'owed')).at(-1)?.owed ?? null;
+      return owed !== null && (owed.isWaived ?? false) === isWaived;
+    },
+    `No tax was ${isWaived ? 'waived' : 'owed'}`,
+  );
+  await hurry(worldNow(), 0);
+  await page.shown();
+}
+
+async function passed(rig: Rig): Promise<void> {
+  const { hurry, player, worldNow } = rig;
   const [giver, taker] = [await player(), await player()];
   await giver.standAt(eyeOut(HOME));
   const cubons = await grant(giver, '1', 2);
@@ -190,6 +229,13 @@ async function passed({ player }: Rig): Promise<void> {
   // Told of at once, and gone by itself.
   await passes(giver, 'Somebody has taken your cubon');
   await shoot('gone', giver);
+  await taxed(rig, giver, false, async () =>
+    pressed(giver, 'taken your cubon'),
+  );
+  assert.equal(await addressOf(giver), roomKey(stall));
+  await reads(giver, 'Go back');
+  await shoot('followed', giver);
+  await hurry(worldNow(), 1);
   await giver.leave();
   await has(taker, 1, 0);
   await isOut(taker);
@@ -233,7 +279,8 @@ async function passed({ player }: Rig): Promise<void> {
   await taker.leave();
 }
 
-async function redeemed({ hurry, player, worldNow }: Rig): Promise<void> {
+async function redeemed(rig: Rig): Promise<void> {
+  const { hurry, player, worldNow } = rig;
   const page = await player();
   await page.standAt(eyeOut(HOME));
   const [cubon] = await grant(page, '2', 1);
@@ -243,16 +290,7 @@ async function redeemed({ hurry, player, worldNow }: Rig): Promise<void> {
 
   const stall = restroomOf(maze(planted), cubon, NOBODYS);
   say(`redeemed from afar, to ${roomKey(stall)}`);
-  await hurry(worldNow(), SLOWLY);
-  await page.click('Redeem');
-  await once(
-    async () =>
-      (await newsOf(page, 'owed')).some(({ owed }) => owed?.isWaived === true),
-    'No tax was waived',
-  );
-  // The tag is up for so long by the world's clock, which stands while its room is drawn.
-  await hurry(worldNow(), 0);
-  await page.shown();
+  await taxed(rig, page, true, async () => page.click('Redeem'));
   // As it is stamped, in capitals.
   await reads(page, 'WAIVED');
   await shoot('waived', page);
