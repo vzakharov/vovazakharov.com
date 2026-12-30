@@ -42,7 +42,7 @@ length.
   away.
 - `Seats` hands it each coin and each press, and lets go of it with the seat.
 - The hour goes from the protocol: no `LONGEST_PLAY`, no `isKeepable`, on the
-  page or on the server. One press may come up to some 300 hours after the last,
+  page or on the server. One press may come up to some 600 hours after the last,
   which is what keeps a message inside its 64 KB.
 
 **A lost connection.** The page tells the whole play again, as it does today,
