@@ -1,15 +1,33 @@
 {
   "total": {
-    "inputTokens": 23,
+    "inputTokens": 25,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 236427,
-    "cacheReadTokens": 1977834,
-    "outputTokens": 25763,
+    "cacheWrite1hTokens": 238435,
+    "cacheReadTokens": 2273768,
+    "outputTokens": 28147,
     "thinkingTokens": 15138,
-    "responses": 11,
-    "costUsd": 2.8023348
+    "responses": 12,
+    "costUsd": 2.9252736
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-30T16:52:31.982Z",
+    "subjectLine": "fix: keep plays of any length, lift the gift limit, ease the pace limit",
+    "parts": [
+      {
+        "hours": 9.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "Following every play in the shared object needs a fair, bounded scheduler and care for reconnects and memory, beside two small protocol changes and their tests"
+      },
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "What late watchers see of a very long play, and that a score of any length is kept, are rules of the game"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "oriented",
     "endedOn": null,
@@ -30,22 +48,24 @@
   "branch": "claude/cube-365-review-wlczfu",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "Please make the three changes Vova asked for in review of #365, which has just landed on main as 8515cc9ab. They go into one PR that follows it. This is a chang…",
-  "prs": [],
+  "prs": [
+    367
+  ],
   "url": "https://claude.ai/code/session_01WLCZ113pA24Yo7e1yHYcCL",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T16:48:13.830Z",
-  "lastResponseAt": "2026-12-30T16:52:30.884Z",
+  "lastResponseAt": "2026-12-30T16:52:52.041Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 23,
+    "inputTokens": 25,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 236427,
-    "cacheReadTokens": 1977834,
-    "outputTokens": 25763,
+    "cacheWrite1hTokens": 238435,
+    "cacheReadTokens": 2273768,
+    "outputTokens": 28147,
     "thinkingTokens": 15138,
-    "responses": 11,
-    "costUsd": 2.8023348
+    "responses": 12,
+    "costUsd": 2.9252736
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,14 +79,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 23,
+      "inputTokens": 25,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 236427,
-      "cacheReadTokens": 1977834,
-      "outputTokens": 25763,
+      "cacheWrite1hTokens": 238435,
+      "cacheReadTokens": 2273768,
+      "outputTokens": 28147,
       "thinkingTokens": 15138,
-      "responses": 11,
-      "costUsd": 2.8023348
+      "responses": 12,
+      "costUsd": 2.9252736
     }
   },
   "warnings": [],
@@ -82,6 +102,6 @@
   },
   "threadPosts": {},
   "branchLines": {
-    ".md": 358
+    ".md": 388
   }
 }
