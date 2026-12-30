@@ -5,12 +5,14 @@
  */
 
 export { PaintedCanvas } from './ui/painted-canvas';
+export { SheetPicture } from './ui/sheet-picture';
 export { SheetPile } from './ui/sheet-pile';
 export { jottedOn, jottings, useJotted } from './ui/use-jotted';
 export {
   type Going,
   type InScene,
   type Jotting,
+  type PaperOut,
   SHEET_KEY,
   type SheetOut,
   type SheetShown,

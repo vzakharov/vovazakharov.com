@@ -1,3 +1,5 @@
+import type { WithChildren } from '@/kernel/shared/typings';
+
 import { useTold, world } from '@/cube/widgets/session';
 
 import type { MatchesPrompt } from '../../../matches';
@@ -9,6 +11,7 @@ import { OwedTag, type WithWayBack } from './owed-tag';
 import { ToldLine, type WithHome } from './told-line';
 
 type HungLinesProps = WithWayBack &
+  WithChildren &
   WithTold &
   WithHome &
   WithPresses & {
@@ -23,7 +26,7 @@ type HungLinesProps = WithWayBack &
 /**
  * The lines over the view: the tags, a tax's and under it the price of a press,
  * since no press may charge what is not on the screen; then what comes up and
- * goes by itself.
+ * goes by itself, `children` among it.
  */
 export function HungLines({
   prompt,
@@ -35,6 +38,7 @@ export function HungLines({
   told: toldCopy,
   cubles,
   andTax,
+  children,
   ...boxes
 }: HungLinesProps) {
   const told = useTold();
@@ -58,6 +62,7 @@ export function HungLines({
         {tag !== null && <PriceTag {...{ tag }} {...worded} />}
       </div>
       <ToldLine {...{ isHome }} copy={toldCopy} />
+      {children}
       {isRead && <SpentLine {...{ cubles }} told={toldCopy} />}
       <MatchboxRow {...boxes} />
     </div>

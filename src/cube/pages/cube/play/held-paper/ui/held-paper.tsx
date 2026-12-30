@@ -3,12 +3,12 @@
 import { type ReactNode, useEffect, useLayoutEffect } from 'react';
 
 import { cx } from '@/kernel/shared/lib/class-names';
-import type { Labeled, WithOnClose } from '@/kernel/shared/typings';
+import type { LabeledBlock } from '@/kernel/shared/typings';
 
 import { type Drawing, JOTTED_ON } from '@/cube/shared/backend-protocol';
 
 import { cover } from '../../../screen';
-import type { Going, InScene } from '../../sheets';
+import type { Going, PaperOut } from '../../sheets';
 import classes from './held-paper.module.scss';
 import { useHeldPlace } from './use-held-place';
 
@@ -19,17 +19,15 @@ const LAID_OUT = {
   aspectRatio: wide / tall,
 };
 
+/** Its `children` are the rows between the sheet and the buttons. */
 type HeldPaperProps = Going &
-  InScene &
-  Labeled &
-  WithOnClose & {
+  PaperOut &
+  LabeledBlock & {
     isTurned?: boolean;
     /** What the scene is to have on it, as `SheetLaid` says. */
     printed?: Drawing | null;
     /** What lies just where the sheet is seen. */
     paper: ReactNode;
-    /** The rows between the sheet and the buttons. */
-    children: ReactNode;
     /** What can be done to the sheet, then with it, then the ways out. */
     tools: ReactNode;
     more: ReactNode;

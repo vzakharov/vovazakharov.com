@@ -1,0 +1,55 @@
+@use '../../../../../../../styles/passing';
+
+// A line on paper, inside the dashes a cubon is cut out along.
+.line {
+  max-width: 400px;
+  padding: 5px;
+  border-radius: 2px;
+  background: rgb(244 241 232 / 100%);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 45%);
+  color: rgb(34 30 26 / 100%);
+  font:
+    600 15px / 1.4 system-ui,
+    sans-serif;
+  text-align: center;
+
+  // What nothing is pressed on is as wide as it is worded.
+  &:not(:has(button)) {
+    padding: 13px 21px;
+    outline: 2px dashed rgb(34 30 26 / 55%);
+    outline-offset: -7px;
+  }
+
+  button {
+    display: block;
+    width: 100%;
+    padding: 8px 14px;
+    border: 2px dashed rgb(34 30 26 / 55%);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: manipulation;
+
+    &:hover,
+    &:focus-visible {
+      border-color: currentcolor;
+      outline: none;
+    }
+  }
+
+  kbd {
+    border-color: currentcolor;
+    background: none;
+  }
+}
+
+// Long enough to be read twice, and pressed.
+.passing {
+  animation: said 14s ease-in-out forwards;
+}
+
+@keyframes said {
+  @include passing.keyframes;
+}

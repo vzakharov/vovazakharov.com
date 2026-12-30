@@ -1,5 +1,5 @@
+import type { WithOnMenu } from '../../windows';
 import classes from './cube.module.scss';
-import type { WithOnMenu } from './use-hold';
 
 type CornerButtonsProps = WithOnMenu & {
   onInventory: () => void;

@@ -47,11 +47,14 @@ export function matchesLine(
   return keyed(copy[line.says], { away: away(name) });
 }
 
-type PriceTagProps = TagProps &
-  Tagged & {
-    /** Hears that the tag has been up its while: one with this goes by itself. */
-    onShown?: () => void;
-  };
+/** Of what comes up over the walk and goes by itself. */
+export type WithOnShown = {
+  /** Hears that it has been up its while. */
+  onShown: () => void;
+};
+
+/** One that is given `onShown` goes by itself. */
+type PriceTagProps = TagProps & Tagged & Partial<WithOnShown>;
 
 /**
  * `tag` on paper: what it is for, its price, and the tax that goes with it.

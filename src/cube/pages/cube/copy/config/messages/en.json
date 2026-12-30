@@ -54,7 +54,8 @@
     },
     "owed": {
       "in": "in {seconds} s",
-      "back": "Go back {B}"
+      "back": "Go back {B}",
+      "waived": "waived"
     }
   },
   "inventory": {
@@ -75,6 +76,10 @@
     "drawing": {
       "title": "Drawing",
       "takeOut": "Draw on it",
+      "view": "View"
+    },
+    "cubon": {
+      "title": "Cubons",
       "view": "View"
     },
     "balance": "You have {balance}",
@@ -106,7 +111,8 @@
       "burn": "{away}",
       "owed": {
         "in": "in {seconds} s",
-        "back": "Go back"
+        "back": "Go back",
+        "waived": "waived"
       },
       "away": {
         "strike": "Put the box away",
@@ -115,6 +121,11 @@
     },
     "door": {
       "open": "Tap to open the door"
+    },
+    "cubon": {
+      "sent": "Somebody has sent you a cubon. It’s good for one drawing. Draw something you wouldn’t mind meeting.",
+      "sentMany": "Somebody has sent you {count} cubons, each good for one drawing. Draw something you wouldn’t mind meeting.",
+      "offered": "Somebody has sent you a cubon. It’s good for one drawing. Sign in, and it’s yours."
     },
     "answers": {
       "yes": "Swallow",
@@ -242,6 +253,22 @@
       "decline": "Not yet"
     },
     "full": "The sheet is full."
+  },
+  "cubon": {
+    "sent": "Somebody has sent you a cubon. It’s good for one drawing. Draw something you wouldn’t mind meeting. {C}",
+    "sentMany": "Somebody has sent you {count} cubons, each good for one drawing. Draw something you wouldn’t mind meeting. {C}",
+    "offered": "Somebody has sent you a cubon. It’s good for one drawing. Sign in, and it’s yours. {C}",
+    "taken": "Somebody has taken your cubon.",
+    "dead": "This link leads to no cubon.",
+    "title": "A cubon",
+    "good": "Redeem it, and you get a sheet of paper, these pens and a wall to pin it to. Draw something you wouldn’t mind meeting.",
+    "pens": "The pens that come with it",
+    "redeem": "Redeem",
+    "share": "Share",
+    "away": "Put away",
+    "copied": "Link copied. The cubon is yours until somebody takes it.",
+    "byHand": "Copy this link. The cubon is yours until somebody takes it.",
+    "link": "The link to this cubon"
   },
   "veil": {
     "loading": "Loading"

@@ -50,6 +50,33 @@
   }
 }
 
+// Stamped over the price it takes off.
+.waived {
+  display: inline-grid;
+  place-items: center;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+
+  s {
+    opacity: 0.45;
+  }
+
+  span {
+    padding: 0 5px;
+    transform: rotate(-7deg);
+    border: 2px solid currentcolor;
+    border-radius: 3px;
+    color: #a3201c;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}
+
 // As wide with one figure as with two, so that the stub stays put.
 .countdown {
   min-width: 3.3em;

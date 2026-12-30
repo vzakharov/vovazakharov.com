@@ -1,0 +1,122 @@
+import { useCallback, useEffect, useEffectEvent, useState } from 'react';
+
+import type { Cubon } from '@/cube/shared/backend-protocol';
+import { useKeyPress } from '@/cube/shared/lib/key-press';
+import { roomAt } from '@/cube/entities/world';
+import { useTold, world } from '@/cube/widgets/session';
+
+import { inStall, type Start } from '../../../start';
+import type { WithSignIn } from '../../reach';
+import { cubonNews } from '../lib/kept-cubons';
+import type { CubonHeld } from './cubon-in-hand';
+import type { CubonSaid, CubonTelling } from './cubon-line';
+import { useClaim } from './use-claim';
+import { keptCubons, useKeptCubons } from './use-kept-cubons';
+
+/** The key that brings a cubon out and puts it away, by the letter it types and by position. */
+export const CUBON_KEY = 'C';
+const KEY = `Key${CUBON_KEY}`;
+
+const NONE: readonly Cubon[] = [];
+
+/** The walk a cubon is brought out over. */
+export type OverWalk = {
+  /** Has the walk go on from `start`. */
+  goOn: (start: Start) => void;
+  /** Whether the body answers the controls, with nothing in the way of what is brought out. */
+  isFree: boolean;
+};
+
+type Around = OverWalk &
+  WithSignIn & {
+    /** Holds the body still while a cubon is out, or lets it go. */
+    hold: (still: boolean) => void;
+    /** Hears that whoever was asked to sign in has, and has what they did it for. */
+    signedIn: () => void;
+  };
+
+/** Notes that this page's player has been told of all the cubons they have. */
+function tellAll(): void {
+  const { purse } = world.told();
+  if (purse !== null) keptCubons.tell(purse);
+}
+
+/**
+ * The player's cubons: the one in their hands, `held`, the `line` there is to
+ * say of them, and the one a link has brought. `CUBON_KEY` brings one out
+ * wherever they stand, the newest first, unless something else holds the body.
+ */
+export function useCubons({ hold, goOn, isFree, signIn, signedIn }: Around) {
+  const { purse, isCaughtUp } = useTold();
+  const cubons = purse?.cubons ?? NONE;
+  const kept = useKeptCubons();
+  /** Null till the world has said what they have, or with nobody signed in. */
+  const news = purse === null || !isCaughtUp ? null : cubonNews(purse, kept);
+  /** The ID of the one that is out, and of one to be out once the player is free to hold it. */
+  const [shown, setShown] = useState<string | null>(null);
+  const [due, setDue] = useState<string | null>(null);
+  const out = cubons.find(({ id }) => id === shown) ?? null;
+  const { isOffered, why, toldWhy } = useClaim((cubon) => {
+    signedIn();
+    setDue(cubon);
+  });
+  // Taken by whoever it was shared with, or redeemed: there is nothing to hold.
+  if (shown !== null && out === null) setShown(null);
+  if (due !== null && isFree && cubons.some(({ id }) => id === due)) {
+    setDue(null);
+    setShown(due);
+  }
+
+  const isOut = out !== null;
+  const taken = useEffectEvent(tellAll);
+  useEffect(() => {
+    if (!isOut) return;
+    hold(true);
+    taken();
+    return () => {
+      hold(false);
+    };
+  }, [isOut, hold]);
+
+  const open = useCallback(({ id }: Cubon): void => {
+    setShown(id);
+  }, []);
+  const close = useCallback((): void => {
+    setShown(null);
+  }, []);
+  const newest = news?.sent.at(-1) ?? cubons.at(-1);
+  const press = useCallback((): void => {
+    if (isOut) close();
+    else if (isFree && isOffered) signIn();
+    else if (isFree && newest !== undefined) open(newest);
+  }, [isOut, close, isFree, isOffered, signIn, newest, open]);
+  useKeyPress(KEY, press);
+
+  /** Takes the player to the wall their cubon, now a sheet of paper, is good at. */
+  const onRedeemed = ({ id }: Cubon): void => {
+    close();
+    tellAll();
+    const sheet = world.told().purse?.sheets.find(({ cubon }) => cubon === id);
+    if (sheet === undefined)
+      throw new Error('The cubon was redeemed for nothing');
+    if (world.standsAt()?.room !== sheet.room)
+      goOn(inStall(roomAt(sheet.room)));
+  };
+
+  const said = ((): CubonSaid | null => {
+    if (why !== null) return { says: 'unclaimed', why };
+    if (isOffered) return { says: 'offered' };
+    if (news === null || due !== null) return null;
+    if (news.sent.length > 0) return { says: 'sent', count: news.sent.length };
+    return news.isTaken ? { says: 'taken' } : null;
+  })();
+  const onShown = why === null ? tellAll : toldWhy;
+  const line: CubonTelling | null = said && { said, onClick: press, onShown };
+  const held: CubonHeld | null = out && {
+    cubon: out,
+    onRedeemed,
+    onClose: close,
+  };
+
+  return { held, line, open, close };
+}

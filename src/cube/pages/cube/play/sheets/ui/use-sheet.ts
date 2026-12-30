@@ -36,8 +36,11 @@ export type InScene = {
   lay: (laid: SheetLaid | null) => void;
 };
 
+/** Paper out before the player, and its being put away. */
+export type PaperOut = WithOnClose & InScene;
+
 /** What the page has of the sheet out, and what has another out in its place. */
-export type SheetShown = WithOnClose & Swapping & InScene;
+export type SheetShown = PaperOut & Swapping;
 
 /** The sheet to have out on floor `n`, where one can be pinned, or, for null, anywhere else; null for a player with none. */
 function nextOut(n: number | null): CarriedSheet | null {

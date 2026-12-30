@@ -1,0 +1,119 @@
+import { z } from 'zod';
+
+import type { Cubon } from '@/cube/shared/backend-protocol';
+import type { Held } from '@/cube/entities/ledger';
+
+import { type Forgetting, storedIn, type Storing } from '../../../start';
+
+/** Where a browser keeps what it does of the cubons of public ID `player`. */
+const keyOf = (player: string): string => `cube.cubons/${player}`;
+
+/** A cubon as it is while one player has it: back with them another time, it is another. */
+const nameOf = ({ id, passed }: Cubon): string => `${id}/${String(passed)}`;
+
+const KEPT = z.object({
+  /** Those the player has been told they have. */
+  told: z.array(z.string()),
+  /** Those they made a link to in this browser, and have not been told are gone. */
+  shared: z.array(z.string()),
+});
+
+/** What a browser keeps of a player's cubons, each by its name. */
+type KeptOf = z.infer<typeof KEPT>;
+
+export const NOTHING_KEPT: KeptOf = { told: [], shared: [] };
+
+/** What there is to tell a player of their cubons. */
+type CubonNews = {
+  /** The ones they have yet to hear they have. */
+  sent: readonly Cubon[];
+  /** Whether somebody has taken one by a link made here. */
+  isTaken: boolean;
+};
+
+/** Whether the cubon `name` names is still one of these. */
+const isHeld = (name: string, { cubons }: Held): boolean =>
+  cubons.some((cubon) => nameOf(cubon) === name);
+
+/** Whether its player has redeemed the cubon `name` names, and not pinned its sheet yet. */
+const isRedeemed = (name: string, { sheets }: Held): boolean =>
+  sheets.some(
+    ({ cubon }) => cubon !== undefined && name.startsWith(`${cubon}/`),
+  );
+
+/** What to tell a player of what they have, given what was `kept`. */
+export const cubonNews = (held: Held, { told, shared }: KeptOf): CubonNews => ({
+  sent: held.cubons.filter((cubon) => !told.includes(nameOf(cubon))),
+  isTaken: shared.some(
+    (name) => !isHeld(name, held) && !isRedeemed(name, held),
+  ),
+});
+
+/**
+ * What the player of public ID `playerOf` was told of their cubons and which
+ * they shared, kept in the browser's storage, which `storageOf` answers with.
+ * With nobody signed in there is none, and a storage that throws or is full
+ * keeps it until the page closes.
+ */
+export function openKeptCubons(
+  storageOf: () => Storing,
+  playerOf: () => string | null,
+) {
+  const listeners = new Set<() => void>();
+  const stored = storedIn(storageOf);
+  const known = new Map<string, KeptOf>();
+
+  const kept = (): KeptOf => {
+    const player = playerOf();
+    if (player === null) return NOTHING_KEPT;
+    const had = known.get(player);
+    if (had !== undefined) return had;
+    const read = stored((storage) => {
+      const text = storage.getItem(keyOf(player));
+      return text === null ? null : KEPT.safeParse(JSON.parse(text)).data;
+    }, null);
+    const now = read ?? NOTHING_KEPT;
+    known.set(player, now);
+    return now;
+  };
+
+  const keep = (next: Partial<KeptOf>): void => {
+    const player = playerOf();
+    if (player === null) return;
+    const now = { ...kept(), ...next };
+    known.set(player, now);
+    stored((storage) => {
+      storage.setItem(keyOf(player), JSON.stringify(now));
+    }, undefined);
+    for (const hear of listeners) hear();
+  };
+
+  return {
+    kept,
+    /** The player has been told all there was to tell, or has just redeemed one. */
+    tell: (held: Held): void => {
+      keep({
+        told: held.cubons.map((cubon) => nameOf(cubon)),
+        shared: kept().shared.filter((name) => isHeld(name, held)),
+      });
+    },
+    /** The player has made a link to `cubon` here. */
+    share: (cubon: Cubon): void => {
+      const { shared } = kept();
+      keep({ shared: [...new Set([...shared, nameOf(cubon)])] });
+    },
+    onChange: (hear: () => void) => {
+      listeners.add(hear);
+      return () => {
+        listeners.delete(hear);
+      };
+    },
+    forget: ((player) => {
+      known.delete(player);
+      stored((storage) => {
+        storage.removeItem(keyOf(player));
+      }, undefined);
+      for (const hear of listeners) hear();
+    }) satisfies Forgetting['forget'],
+  };
+}

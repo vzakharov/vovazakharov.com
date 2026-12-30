@@ -19,10 +19,10 @@ import type { Beings } from '@/cube-backend/features/beings';
 import type { WithAfter } from './commits';
 
 /**
- * Whoever has signed in where their page already stood: `was` is where they had
- * been before that, null once they walk on, and for anybody else.
+ * Where somebody is, and, where they signed in with their page already there,
+ * `was`: where they had been before that, null once they walk on.
  */
-export type WithPast = { was: Place | null };
+export type WithPast = WithPlace & { was: Place | null };
 
 /** One socket. */
 type Line = WithId & {
@@ -35,7 +35,6 @@ type Line = WithId & {
 
 /** One socket and whoever is on it: `account` null while nobody is signed in. */
 export type Guest = Line &
-  WithPlace &
   WithPast & {
     /** Whether it said hello, and so is told what changes. */
     greeted: boolean;

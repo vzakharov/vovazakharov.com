@@ -1,1 +1,1 @@
-export { SheetInHand } from './ui/sheet-in-hand';
+export { Jotter } from './ui/jotter';

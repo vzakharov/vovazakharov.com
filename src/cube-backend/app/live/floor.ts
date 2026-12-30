@@ -80,7 +80,7 @@ export type Floor = Rules &
 export const WIRE_S = 5;
 
 /** Who gives an order, from where, and when in milliseconds since the epoch. */
-type Orderer = WithPlace & WithPast & AtEpoch & { account: string };
+type Orderer = WithPast & AtEpoch & { account: string };
 
 /** What an order comes to: null once done, or what it had made for whoever gave it; denied, it has changed nothing. */
 export type Answered = Denial | { claim: string } | null;

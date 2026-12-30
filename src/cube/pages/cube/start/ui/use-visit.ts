@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { claimIn } from '@/cube/shared/backend-protocol';
+import { playerNow } from '@/cube/features/account';
+import { restroomOf } from '@/cube/features/cubons';
+import { plantedMaze } from '@/cube/features/player';
 import { world } from '@/cube/widgets/session';
 
+import { claimInFragment, isClaimable } from '../lib/cubon-link';
+import { inStall } from '../lib/in-stall';
 import { backFrom, fallenAt } from '../lib/rising';
 import { type Start, startOf, writeAwake, writeNowhere } from '../lib/start';
 import { leftNow } from './use-last-place';
@@ -21,6 +27,23 @@ const isReloaded = (): boolean =>
     .getEntriesByType('navigation')
     .some((entry) => 'type' in entry && entry.type === 'reload');
 
+const fragmentNow = (): string => globalThis.location.hash.slice(1);
+
+/** Whether the URL is a link to a cubon that somebody signed in opened: it gets them the cubon where they are. */
+const isClaimedHere = (): boolean =>
+  claimInFragment(fragmentNow()) !== null && playerNow() !== null;
+
+/** Where the cubon `claim` is on brings whoever opens a link to it signed out; null where it brings nobody anywhere. */
+async function broughtBy(claim: string): Promise<Start | null> {
+  const cubon = claimIn(claim);
+  if (cubon === null || playerNow() !== null) return null;
+  if (!(await isClaimable(claim))) return null;
+  const { drawings } = world.told().altered;
+  return inStall(
+    restroomOf(plantedMaze, cubon.id, (room) => drawings.has(room)),
+  );
+}
+
 /** Where `visit` starts: null for a URL that leads nowhere. */
 export async function startOfVisit(
   { start: given, opens }: Visit,
@@ -29,8 +52,12 @@ export async function startOfVisit(
   if (given !== null) return given;
   const { death, isHunted } = world.told();
   if (death !== null) return fallenAt(death);
-  const left = opens ? leftNow() : null;
-  const start = await startOf(query, globalThis.location.hash.slice(1));
+  const fragment = fragmentNow();
+  const claim = claimInFragment(fragment);
+  const brought = claim === null ? null : await broughtBy(claim);
+  if (brought !== null) return { ...brought, isArrival: true };
+  const left = opens || claim !== null ? leftNow() : null;
+  const start = await startOf(query, claim === null ? fragment : '');
   if (start === null) return null;
   const back = left === null ? start : backFrom(start, left, isHunted);
   const isUntold = opens && back.ashore !== null && world.told().left === null;
@@ -51,6 +78,7 @@ export function useVisit({ gone }: Gone) {
   // Back from a portal's far side leads to where the walk went through it.
   useEffect(() => {
     const revisit = (): void => {
+      if (isClaimedHere()) return;
       setVisit({ start: null, opens: false });
     };
     globalThis.addEventListener('popstate', revisit);

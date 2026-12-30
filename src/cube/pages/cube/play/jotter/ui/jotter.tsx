@@ -9,15 +9,14 @@ import type { Drawing } from '@/cube/shared/backend-protocol';
 import { sheetKey } from '@/cube/entities/world';
 
 import { roomLeft, type WithDrawing } from '../../../paper';
+import { HeldPaper, PaperButton } from '../../held-paper';
 import { JotterPens, type WithNamedPens } from '../../pens';
 import type { Going, SheetShown } from '../../sheets';
 import type { WithPiles } from '../../sheets/index.node-safe';
-import { HeldPaper } from './held-paper';
 import classes from './jotter.module.scss';
 import { JotterBack } from './jotter-back';
 import { JotterSheets } from './jotter-sheets';
 import { type Jotting, openJotting } from './jotting';
-import { PaperButton } from './paper-button';
 
 type JotterProps = WithOptionalChildren &
   WithNamedPens &
@@ -30,7 +29,7 @@ type JotterProps = WithOptionalChildren &
   };
 
 /** The pen taken last, by its place in the set of the sheet it was taken for: a cubon's, or the player's own. */
-type Taken = { cubon: string | undefined; nth: number };
+type Taken = { cubon: string | undefined; penAt: number };
 
 /**
  * A sheet of the player's over the walk, with `pens` to draw on it, the first
@@ -58,10 +57,10 @@ export function Jotter({
   const jottingRef = useRef<Jotting | null>(null);
   /** What the sheet had on it before it was cleared, for an undo to bring back. */
   const [cleared, setCleared] = useState<Drawing>([]);
-  const [taken, setTaken] = useState<Taken>({ cubon: undefined, nth: 0 });
+  const [taken, setTaken] = useState<Taken>({ cubon: undefined, penAt: 0 });
   const [isTurned, setIsTurned] = useState(false);
   const { cubon } = sheet;
-  const nth = taken.cubon === cubon ? taken.nth : 0;
+  const nth = taken.cubon === cubon ? taken.penAt : 0;
   const pen = pens[nth] ?? null;
   const name = sheetKey(sheet);
   const isFlat = how === 'flat';
@@ -194,7 +193,7 @@ export function Jotter({
           className={cx(classes['pens'], idle)}
           inUse={nth}
           onTake={(next) => {
-            setTaken({ cubon, nth: next });
+            setTaken({ cubon, penAt: next });
           }}
         />
       )}

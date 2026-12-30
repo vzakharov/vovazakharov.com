@@ -4,7 +4,9 @@
  * too. The menu shown first is `page/start`; the walk is `play`'s.
  */
 
+export { claimInFragment, cubonLink, isClaimable } from './lib/cubon-link';
 export type { Follow } from './lib/fragment';
+export { inStall } from './lib/in-stall';
 export {
   type AtHand,
   type CubePlayHook,
