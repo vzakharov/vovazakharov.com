@@ -135,6 +135,7 @@ export {
   route,
 } from './route';
 export {
+  type AnyRoom,
   descend,
   DROP,
   type Eastward,
@@ -142,7 +143,6 @@ export {
   goneHalves,
   inPlace,
   type InSetting,
-  type MaybeRestroom,
   offTo,
   type Placed,
   placed,
@@ -249,10 +249,9 @@ export {
   mazeDoored,
   NIGHT,
   nightLasting,
-  type OfNight,
   offSlant,
+  type OfNight,
   onItsFloor,
-  OPENINGS,
   opens,
   outOfWalls,
   parent,

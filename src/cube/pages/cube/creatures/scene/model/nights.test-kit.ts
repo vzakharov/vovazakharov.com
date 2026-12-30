@@ -170,12 +170,12 @@ export function touching(
   own: readonly Quad[],
   solids: readonly Quad[],
 ): Quad[] {
-  const faces = own.map((quad) => [quad, boxOf(quad)] as const);
+  const boxed = own.map((quad) => [quad, boxOf(quad)] as const);
   return solids.filter((solid) => {
     const box = boxOf(solid);
-    return faces.some(
-      ([face, near]) =>
-        isNear(near, box) && (isThrough(face, solid) || isThrough(solid, face)),
+    return boxed.some(
+      ([one, near]) =>
+        isNear(near, box) && (isThrough(one, solid) || isThrough(solid, one)),
     );
   });
 }

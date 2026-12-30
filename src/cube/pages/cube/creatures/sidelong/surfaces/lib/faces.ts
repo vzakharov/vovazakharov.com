@@ -24,10 +24,10 @@ export const ACROSS_CORNERS = [
 ] as const;
 
 /** Every wall a room may have. */
-export const WALLS = [...ALONG_SIDES, ...ACROSS_CORNERS] as const;
+export const WALL_FACES = [...ALONG_SIDES, ...ACROSS_CORNERS] as const;
 
 /** Everything in a room that can be walked on. */
-export const FACES = ['floor', 'ceiling', ...WALLS] as const;
+export const FACES = ['floor', 'ceiling', ...WALL_FACES] as const;
 export type Face = (typeof FACES)[number];
 
 /** Told which of them something is on. */

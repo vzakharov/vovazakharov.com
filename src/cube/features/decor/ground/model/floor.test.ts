@@ -9,7 +9,6 @@ import {
   type Setting,
   squareWalls,
   WALL_HALF,
-  type WallsIn,
 } from '@/cube/entities/world';
 import { slantedWalls } from '@/cube/entities/world/index.test-only';
 
@@ -17,7 +16,7 @@ import { cellMiddle, CELLS, type Floor, floorOf } from './floor';
 
 const SHUT: Sides = [true, true, true, true];
 
-const floorWith = (walls: WallsIn): Floor => {
+const floorWith = (walls: ReturnType<typeof squareWalls>): Floor => {
   const setting: Setting = {
     room: { n: 4, x: 3n, y: 5n },
     ...walls,

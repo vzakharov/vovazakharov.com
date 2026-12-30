@@ -12,8 +12,8 @@ import { catsNight, FILLING, type Round, stretchAt } from '../../night';
 import { CLIMB_SOUNDS } from './climb';
 
 /** Everything it is heard doing in a room, by when. */
-export const doingHeard = ({ stretches }: Round): Cried[] =>
-  stretches.flatMap(({ does, from }) =>
+export const doingHeard = ({ course }: Round): Cried[] =>
+  course.flatMap(({ does, from }) =>
     does === 'walk'
       ? []
       : soundsOf(does).map(

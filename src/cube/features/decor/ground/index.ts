@@ -5,6 +5,7 @@
  */
 
 export {
+  beforeSlants,
   cellMiddle,
   cellOf,
   CELLS,
@@ -13,7 +14,6 @@ export {
   type Floor,
   type Measured,
   offPillars,
-  offSlants,
 } from './model/floor';
 export { groundIn } from './model/ground';
 export { type Elbowed, freePlace, reaching } from './model/reach';

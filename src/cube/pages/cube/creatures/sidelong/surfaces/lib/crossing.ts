@@ -15,7 +15,7 @@ import {
   placeUnder,
   PLANES,
   pointOn,
-  WALLS,
+  WALL_FACES,
 } from './faces';
 
 /** A place on a face, as that itself has it. */
@@ -49,7 +49,7 @@ const OVER_EDGES: ReadonlyMap<number, readonly number[]> = (() => {
     over.set(a, [...(over.get(a) ?? []), b]);
     over.set(b, [...(over.get(b) ?? []), a]);
   };
-  for (const wall of WALLS) {
+  for (const wall of WALL_FACES) {
     for (let column = 0; column < CELLS; column += 1) {
       const u = cellMiddle(column);
       for (const [face, v] of [

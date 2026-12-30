@@ -5,6 +5,7 @@
  */
 
 export {
+  beforeSlants,
   cellMiddle,
   cellOf,
   CELLS,
@@ -16,7 +17,6 @@ export {
   groundIn,
   type Measured,
   offPillars,
-  offSlants,
   reaching,
 } from './ground';
 export {
