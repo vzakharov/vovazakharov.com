@@ -1,19 +1,24 @@
 import type { AtEpoch } from '@/cube/shared/lib/clock';
-import type { InSetting, Room, Setting } from '@/cube/entities/world';
+import type { InRoomOf, InSetting, Settings } from '@/cube/entities/world';
 import type { Outing, Stay } from '@/cube/features/creatures';
 import { type PinSpot, pinSpotIn } from '@/cube/features/decor';
-import { type Happening, NOTHING } from '@/cube/features/happenings';
+import {
+  type Happening,
+  type Lasting,
+  NOTHING,
+} from '@/cube/features/happenings';
+
+/** Told of the spot a creature's sheet hangs at. */
+export type OnSheet = { spot: PinSpot };
 
 /** A restroom as it stands, and the spot in it a sheet hangs at. */
-export type SheetThere = InSetting & { spot: PinSpot };
+export type SheetThere = InSetting & OnSheet;
 
-/** The setting of each room there is to be drawn, null for one too far off, or not resolved yet. */
-export type Settings = { settingOf: (room: Room) => Setting | null };
+/** An instant of a creature's night, and how far into that it is. */
+type OutAt = Outing & AtEpoch;
 
-/** An instant of a creature's night: how far into it, and where it is all night. */
-export type NightScene = Outing &
-  AtEpoch &
-  Settings & { stays: readonly Stay[] };
+/** The same, and where it is all night. */
+export type NightScene = OutAt & Settings & { stays: readonly Stay[] };
 
 /**
  * What a creature shows and sounds like at an instant of its night, each quad in
@@ -22,6 +27,11 @@ export type NightScene = Outing &
  * it is there to be drawn, or it is all still on the paper.
  */
 export type CreatureAct = (scene: NightScene) => Happening;
+
+/** What a creature is long at, or about to be, that is heard: told of some seconds ahead, seen or not. */
+export type LastingAct = (
+  scene: NightScene,
+) => ReadonlyArray<Lasting<'water'> & InRoomOf>;
 
 /** The restroom a creature's sheet hangs in, null where that is too far off to be drawn. */
 export function atHome({ stays, settingOf }: NightScene): SheetThere | null {
@@ -32,7 +42,7 @@ export function atHome({ stays, settingOf }: NightScene): SheetThere | null {
 }
 
 /** An instant of the night of one that never leaves its restroom. */
-export type HomeScene = Outing & AtEpoch & SheetThere;
+export type HomeScene = OutAt & SheetThere;
 export type HomeAct = (scene: HomeScene) => Happening;
 
 export const stayingHome =

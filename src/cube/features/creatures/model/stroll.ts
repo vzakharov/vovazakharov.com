@@ -4,6 +4,7 @@ import { lerp } from '@/scene/shared/lib/ease';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
+import type { MaybeRestroom } from '@/cube/shared/lib/sides';
 import {
   holesOf,
   type InRoomOf,
@@ -30,12 +31,12 @@ export type StrollAsked = Named & FromHome & Strolling & { outFor: number };
 
 /** A room a creature is in for a while, and the walls it `enters` and `leaves` it by. */
 export type Visiting<By> = InRoomOf &
+  MaybeRestroom &
   Ranged & {
     enters: By;
     leaves: By;
     /** Whether this is where it was going, and it stays a while. */
     isErrand: boolean;
-    isRestroom: boolean;
   };
 
 /**

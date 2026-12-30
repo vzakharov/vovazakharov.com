@@ -13,7 +13,6 @@ export { drawingsMade } from './lib/made-drawings';
 export { raised } from './lib/raised';
 export { drawingsWith, type StagedPin, worldWith } from './lib/staged-pin';
 export { sheetId, twitchAt, UNSTIRRED } from './lib/twitch';
-export { criesHeard } from './ui/cries';
 export {
   openSheets,
   type SheetHanging,

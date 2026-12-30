@@ -1,22 +1,17 @@
 import { type Altered, UNALTERED } from '@/cube/entities/ledger';
 import {
-  maze,
-  mazeDoored,
   NIGHT,
   nightLasting,
   planted,
-  type Quad,
   restroomPace,
-  restroomTime,
   restroomsFrom,
+  restroomTime,
   type Room,
   roomKey,
   type Setting,
-  settingOf,
-  times,
-  traits,
   type Vec3,
   whenItSays,
+  type WithQuads,
 } from '@/cube/entities/world';
 import {
   asDrawing,
@@ -33,30 +28,27 @@ import {
   worldWith,
 } from '@/cube/pages/cube/index.node-safe';
 
-const rolled = maze(planted);
-const walls = mazeDoored(rolled);
-const rolledTraits = traits(planted.seed);
+import { plantedSetting, rolledMaze } from './planted-rooms';
 
 /** The room a creature is in at an instant, what it shows there, and about where that is. */
-export type Caught = { setting: Setting; quads: Quad[]; middle: Vec3 };
+export type Caught = WithQuads & { within: Setting; whereabouts: Vec3 };
 
 /** The first night a creature is out from the page's own instant on, in the restroom it hangs in where nobody has pinned it. */
 export async function firstNight(creature: Creature, isHidden: boolean) {
-  const home = homeOf(rolled, creature, () => false);
-  const [restroom] = restroomsFrom(rolled, home, 1);
+  const home = homeOf(rolledMaze, creature, () => false);
+  const [restroom] = restroomsFrom(rolledMaze, home, 1);
   if (restroom === undefined || roomKey(restroom.room) !== roomKey(home))
     throw new Error(`${roomKey(home)} is no restroom`);
-  const inside = (room: Room): Setting =>
-    settingOf(walls, rolledTraits, room, null);
-  const pace = restroomPace(home, inside(home).grain);
+  const pace = restroomPace(home, plantedSetting(home).grain);
   const falls = pace.isBackwards ? 24 - NIGHT.falls : NIGHT.falls;
   const fallsAt = whenItSays(pace, falls, { epochMs: PLAY_INSTANT });
   const nightLasts = nightLasting(pace);
+  const { name, pinnedAt, lines } = creature;
   const pinned = {
     restroom: roomKey(home),
-    pinnedAt: creature.pinnedAt,
-    creature: creature.name,
-    drawing: asDrawing(creature.lines),
+    pinnedAt,
+    creature: name,
+    drawing: asDrawing(lines),
     ...(isHidden ? { fate: 'hidden' as const } : {}),
   };
   const world: Altered = worldWith(UNALTERED, pinned);
@@ -64,12 +56,13 @@ export async function firstNight(creature: Creature, isHidden: boolean) {
   const { night } = restroomTime(pace, { epochMs: fallsAt + 1 });
   const out = { hangsIn: home, nightLasts, night };
   const asked = strollOf(creature, out);
-  const visits = asked === null ? [] : await strollIn(planted, rolled, asked);
+  const visits =
+    asked === null ? [] : await strollIn(planted, rolledMaze, asked);
   const stays = staysOf(creature, out, visits);
   const settings = new Map<string, Setting>();
   const known = (room: Room): Setting => {
     const key = roomKey(room);
-    const setting = settings.get(key) ?? inside(room);
+    const setting = settings.get(key) ?? plantedSetting(room);
     settings.set(key, setting);
     return setting;
   };
@@ -89,17 +82,13 @@ export async function firstNight(creature: Creature, isHidden: boolean) {
       );
       const own = quads.filter((quad) => roomKey(quad.room) === roomKey(room));
       const points = own.flatMap(({ corners }) => [...corners]);
-      const middle = points.reduce<Vec3>(
-        ([x, y, z], [u, up, v]) => [x + u, y + up, z + v],
-        [0, 0, 0],
-      );
+      const mean = (axis: 0 | 1 | 2): number =>
+        points.reduce((sum, point) => sum + point[axis], 0) / points.length;
       return {
-        setting: known(room),
+        within: known(room),
         quads: own,
-        middle:
-          points.length === 0
-            ? [0.5, 0.1, 0.5]
-            : times(middle, 1 / points.length),
+        whereabouts:
+          points.length === 0 ? [0.5, 0.1, 0.5] : [mean(0), mean(1), mean(2)],
       };
     },
   };

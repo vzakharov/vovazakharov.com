@@ -1,9 +1,17 @@
 /**
- * What climbs out of the drawings at night, as it is seen and heard wherever it
- * goes. When one is out, and through which rooms, is `@/cube/features/creatures`'
- * to say; the sheet it leaves is `pinned`'s.
+ * What each creature does with an instant of its night, and what of it is seen
+ * and heard. Which are out, and where, is `cast`'s; the sheet, `pinned`'s.
  */
 
-export { creaturesOut, doorsAjar, type Heard } from './cast';
-export type { Settings } from './scene';
-export { strolled, strollsFound } from './strolls';
+export { catInAMug, tapHeard } from './cat-in-a-mug';
+export { dancingOne } from './dancing-one';
+export { swingsOf, swung, thresholdOf } from './roam';
+export {
+  type CreatureAct,
+  type Cried,
+  type LastingAct,
+  type NightScene,
+  soundingAt,
+  stayingHome,
+} from './scene';
+export { sidelong } from './sidelong';

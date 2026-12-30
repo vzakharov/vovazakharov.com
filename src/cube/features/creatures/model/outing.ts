@@ -16,11 +16,14 @@ import { type Creature, CREATURES, type OfCreature } from './made';
  */
 export type Climbing = OfCreature & { climbedFor: number };
 
+/** Told of the seconds since a night fell. */
+export type IntoNight = { sinceDusk: number };
+
 /** A creature's night out, as it stands at an instant. */
 export type Outing = Climbing &
-  OfNight & {
-    /** Seconds since the night fell, and until it is over. */
-    sinceDusk: number;
+  OfNight &
+  IntoNight & {
+    /** Seconds until the night is over. */
     untilDawn: number;
   };
 

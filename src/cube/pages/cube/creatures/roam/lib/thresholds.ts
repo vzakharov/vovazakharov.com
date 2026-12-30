@@ -1,3 +1,5 @@
+import type { WithSpeed } from '@/kernel/shared/typings';
+
 import { smoothstep } from '@/scene/shared/lib/ease';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
@@ -80,18 +82,26 @@ export const waysOut = ({
     return [{ ...thresholdOf(passing, false), hasLeaf }];
   });
 
-/** When a door that is walked through starts to swing and stands open, and when it falls shut again, in seconds from the step over its line. */
-const SWINGS = { opens: -4.2, open: -1.6, falls: 7.5, shut: 9 } as const;
+/** Where one who goes through a door is as that starts to swing, stands open, starts to fall to and is shut, in room sides past its line. */
+const SWINGS = { opens: -0.21, open: -0.08, falls: 0.375, shut: 0.45 };
 
-/** Whether a door gone through at second `at` is off its latch at `t`. */
-export const isSwinging = (at: number, t: number): boolean =>
-  t > at + SWINGS.opens && t < at + SWINGS.shut;
+/** Someone going through a door, over its line at second `crosses`, at so many room sides a second. */
+type Crossing = WithSpeed & { crosses: number };
 
-/** The door in `way`, gone through at second `at`, as it stands at `t`. */
-export const swung = (way: Facing, at: number, t: number): Ajar => ({
-  ...way,
-  angle:
+/** The seconds a door gone through swings at. */
+export function swingsOf({ crosses, speed }: Crossing): typeof SWINGS {
+  const at = (off: number): number => crosses + off / speed;
+  const { opens, open, falls, shut } = SWINGS;
+  return { opens: at(opens), open: at(open), falls: at(falls), shut: at(shut) };
+}
+
+/** The door in `way`, gone through as `crossing` says, as it stands at `t`; null while it is shut. */
+export function swung(way: Facing, crossing: Crossing, t: number): Ajar | null {
+  const { opens, open, falls, shut } = swingsOf(crossing);
+  if (t <= opens || t >= shut) return null;
+  const angle =
     (Math.PI / 2) *
-    smoothstep(at + SWINGS.opens, at + SWINGS.open, t) *
-    (1 - smoothstep(at + SWINGS.falls, at + SWINGS.shut, t)),
-});
+    smoothstep(opens, open, t) *
+    (1 - smoothstep(falls, shut, t));
+  return { ...way, angle };
+}

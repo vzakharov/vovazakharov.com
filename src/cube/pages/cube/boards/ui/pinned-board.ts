@@ -1,7 +1,6 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { AtEpoch } from '@/cube/shared/lib/clock';
-import type { InWorld } from '@/cube/entities/ledger';
+import type { WorldAt } from '@/cube/entities/ledger';
 import {
   type Facet,
   placed,
@@ -50,7 +49,7 @@ type PinnedUp = HungBoards & Lamplit & { shownIn: readonly string[] };
 const NONE_PINNED: PinnedUp = { key: '', boards: [], shownIn: [], lamps: null };
 
 /** An instant of a world: what players have done to it, and the drawings hung there. */
-type Hung = AtEpoch & InWorld & WithDrawingOf;
+type Hung = WorldAt & WithDrawingOf;
 
 /** The sheet `up` as `creature` leaves it: what never comes off the paper, and the rest on it in the frames it is left or come back to in. */
 const leftBy = ({ id, sheet }: Up, creature: Creature): SheetUp => ({

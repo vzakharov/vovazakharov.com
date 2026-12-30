@@ -1,6 +1,6 @@
 import { lerp } from '@/scene/shared/lib/ease';
+import { mixing } from '@/scene/shared/lib/mixing';
 
-import { mixing } from '@/cube/shared/lib/mixing';
 import { yawBetween } from '@/cube/shared/lib/turn';
 import type { Vec3 } from '@/cube/entities/world';
 import { about, heading, turned } from '@/cube/features/happenings';

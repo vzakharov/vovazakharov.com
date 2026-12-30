@@ -38,6 +38,7 @@ export {
   SOUNDING_ISLAND,
   surfAt,
 } from './outdoors';
+export { type Running, tapLasts, tapRunning } from './repertoire';
 export {
   air,
   createSoundscape,

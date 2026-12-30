@@ -75,7 +75,6 @@ export {
   restroomIn,
   restroomsFrom,
   restroomSomewhere,
-  type Somewhere,
 } from './model/restroom';
 export { RESTROOM_SIGN } from './model/restroom-sign';
 export {

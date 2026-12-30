@@ -39,8 +39,8 @@ const night = {
 };
 const asked = strollOf(roams, night);
 if (asked === null) throw new Error('No time for a stroll');
-const girth = 0.09;
-const gait: Goer = { girth, speed: 0.05 };
+const elbows = 0.09;
+const gait: Goer = { elbows, speed: 0.05 };
 
 /** The rooms of a night's stroll, each with its floor and the ways in and on. */
 const rooms = staysOf(
@@ -116,7 +116,7 @@ describe('going to a place in a room', () => {
       const place = freePlace(
         floor,
         from.inside,
-        { girth, room: 0.12 },
+        { elbows, roomy: 0.12 },
         (nth * 0.618) % 1,
       );
       assert.ok(floor.clearAt(place) > 0.06);

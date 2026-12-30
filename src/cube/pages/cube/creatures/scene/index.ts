@@ -8,8 +8,9 @@ export {
   type CreatureAct,
   type HomeAct,
   type HomeScene,
+  type LastingAct,
   type NightScene,
-  type Settings,
-  type SheetThere,
+  type OnSheet,
   stayingHome,
 } from './model/scene';
+export { type Cried, secondOf, soundingAt } from './model/sounding';

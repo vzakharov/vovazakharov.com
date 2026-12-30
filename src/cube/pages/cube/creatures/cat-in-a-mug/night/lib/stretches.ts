@@ -26,7 +26,7 @@ const SPEED = { empty: 0.055, full: 0.05 };
 export type Stretch = Ranged &
   Filled & {
     /** Which of the room's stretches it is. */
-    nth: number;
+    inTurn: number;
   } & (Errand | { does: 'walk'; going: Going });
 
 /** Where it is once it is out of its stall, `null` in any room it has none in. */
@@ -48,12 +48,13 @@ export type Round = {
 
 function roundIn(
   setting: Setting,
-  { stay, deeds, brimful: comes }: Planned,
+  { during, deeds, brimful: comes }: Planned,
   { climbTakes }: Creature,
   night: number,
 ): Round {
   const floor = groundIn(setting, SIZE);
-  const { from, to, enters, leaves } = stay;
+  const { elbows } = SIZE;
+  const { from, to, enters, leaves } = during;
   const stallEnd = (): End => {
     const spot = stallSpotIn(setting);
     if (spot === null) throw new Error('A cat out of no drawing');
@@ -65,10 +66,17 @@ function roundIn(
   let brimful = comes;
   const walk = (end: End, until: number): void => {
     const speed = brimful > 0.5 ? SPEED.full : SPEED.empty;
-    const goer = { speed, girth: SIZE.girth };
+    const goer = { speed, elbows };
     const going = goingOver(floor, [at, end], goer, until - now);
-    const nth = stretches.length;
-    stretches.push({ does: 'walk', going, from: now, to: until, brimful, nth });
+    const inTurn = stretches.length;
+    stretches.push({
+      does: 'walk',
+      going,
+      from: now,
+      to: until,
+      brimful,
+      inTurn,
+    });
     at = end;
     now = until;
   };
@@ -78,8 +86,8 @@ function roundIn(
     if (errand.does === 'fill') basins.push(errand.spot);
     walk(errand.spot, deed.from);
     const { to: until } = deed;
-    const nth = stretches.length;
-    stretches.push({ ...errand, from: now, to: until, brimful, nth });
+    const inTurn = stretches.length;
+    stretches.push({ ...errand, from: now, to: until, brimful, inTurn });
     now = until;
     brimful = fullIn(errand.does, Infinity, brimful);
   }
@@ -101,6 +109,7 @@ function roundIn(
 /** One night of it: all it means to do, and each room of it as it is gone about once somebody sees that room. */
 export type Night = {
   planned: readonly Planned[];
+  /** `setting` is the room of `stay`, which is one no slab has a hole in: found once, whoever has that room. */
   roundOf: (stay: Stay, setting: Setting) => Round;
 };
 
@@ -115,16 +124,16 @@ export function nightOf(
   const known = nights.get(stays);
   if (known !== undefined) return known;
   const planned = timetableOf(night, stays, creature);
-  const rounds = new Map<Stay, { setting: Setting; round: Round }>();
+  const rounds = new Map<Stay, Round>();
   const made: Night = {
     planned,
     roundOf: (stay, setting) => {
       const found = rounds.get(stay);
-      if (found?.setting === setting) return found.round;
-      const plan = planned.find((one) => one.stay === stay);
+      if (found !== undefined) return found;
+      const plan = planned.find((one) => one.during === stay);
       if (plan === undefined) throw new Error('A stay of another night');
       const round = roundIn(setting, plan, creature, night);
-      rounds.set(stay, { setting, round });
+      rounds.set(stay, round);
       return round;
     },
   };
@@ -142,5 +151,11 @@ export function stretchAt({ stretches }: Round, t: number): Stretch {
 /** Where it stands at `t` of a stretch. */
 export function stoodAt(stretch: Stretch, t: number): Stepped {
   if (stretch.does === 'walk') return stretch.going.at(t - stretch.from);
-  return { ...stretch.spot.at, gone: 0, turned: 0, way: 0, pace: 0 };
+  return {
+    ...stretch.spot.at,
+    covered: 0,
+    swivelled: 0,
+    bears: 0,
+    briskness: 0,
+  };
 }

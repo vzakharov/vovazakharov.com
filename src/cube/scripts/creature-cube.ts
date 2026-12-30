@@ -22,9 +22,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 
+import { themeOf } from '@/cube/entities/theme';
 import { type Pose, roomKey, type Vec3 } from '@/cube/entities/world';
 import { CREATURES } from '@/cube/features/creatures';
-import { furnish, pinSpotIn } from '@/cube/features/decor';
+import { equipped, pinSpotIn } from '@/cube/features/decor';
 
 import { type Caught, firstNight } from './lib/creature-night';
 import { VIEWPORT, withCubePage } from './lib/cube-page';
@@ -83,18 +84,18 @@ function following([u, , v]: Vec3, away: number): Place {
 }
 
 /** The place `told` of the room the creature is `caught` in; those before its sheet and by the door are its restroom's. */
-function placeIn({ setting, middle }: Caught, told: string): Place {
-  const [u, up, v] = middle;
+function placeIn({ within, whereabouts }: Caught, told: string): Place {
+  const [u, up, v] = whereabouts;
   const place = numbered(told);
   if (place !== null) return place;
-  const pin = pinSpotIn(setting);
-  const isHome = roomKey(setting.room) === roomKey(restroom.room);
+  const pin = pinSpotIn(within);
+  const isHome = roomKey(within.room) === roomKey(restroom.room);
   if (told === 'self') return [u, v, up];
   if (told === 'middle') return [0.5, 0.5, 0.2];
   if (told === 'corner')
     return [u < 0.5 ? 0.95 : 0.05, v < 0.5 ? 0.95 : 0.05, 0.42];
   if (told === 'follow' || pin === null || !isHome)
-    return following(middle, 0.42);
+    return following(whereabouts, 0.42);
   if (told === 'sheet') return [pin.at.u, pin.at.v, pin.hungAt];
   if (told === 'pin') {
     const at = before(pin, 0.24);
@@ -115,7 +116,7 @@ const to =
 function eyeOn(caught: Caught): Pose {
   const [u, v, up] = placeIn(caught, from);
   const [toU, toV, toUp] = placeIn(caught, to);
-  const { room } = caught.setting;
+  const { room } = caught.within;
   return looking(room, { u, v }, { u: toU, v: toV }, toUp, up);
 }
 
@@ -128,8 +129,9 @@ async function sketch(): Promise<void> {
   const size = { wide: WIDE / 2, tall: (WIDE * 5) / 16 };
   const svgs = INSTANTS.map((told) => {
     const caught = caughtAt(instantOf(told));
-    const still = furnish(caught.setting, []);
-    return sketched(eyeOn(caught), { still, moving: caught.quads }, size);
+    const { within, quads: moving } = caught;
+    const { quads: still } = equipped(within, themeOf(within.room.n));
+    return sketched(eyeOn(caught), { still, moving }, size);
   });
   const browser = await launch([]);
   try {

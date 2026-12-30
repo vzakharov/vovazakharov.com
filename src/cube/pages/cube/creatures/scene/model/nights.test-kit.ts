@@ -7,17 +7,17 @@ import {
   minus,
   planted,
   type Quad,
+  restroomSomewhere,
   type Room,
   roomKey,
-  restroomSomewhere,
   type Setting,
   settingOf,
   traits,
   type Vec3,
 } from '@/cube/entities/world';
 import {
-  CREATURES,
   type Creature,
+  CREATURES,
   type Stay,
   staysOf,
   strollIn,
@@ -27,14 +27,14 @@ import { equipped } from '@/cube/features/decor';
 
 import type { NightScene } from './scene';
 
-const rolled = maze(planted);
+export const rolled = maze(planted);
 const walls = mazeDoored(rolled);
 const rolledTraits = traits(planted.seed);
 
 const settings = new Map<string, Setting>();
 
 /** A room as the page has it, the same setting each time. */
-function inside(room: Room): Setting {
+export function inside(room: Room): Setting {
   const key = roomKey(room);
   const setting =
     settings.get(key) ?? settingOf(walls, rolledTraits, room, null);

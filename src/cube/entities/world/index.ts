@@ -78,6 +78,7 @@ export {
   type RolledTraits,
   type Setting,
   settingOf,
+  type Settings,
   type Shelf,
   shelfOf,
   type Sign,

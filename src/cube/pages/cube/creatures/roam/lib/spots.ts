@@ -17,17 +17,18 @@ const outFrom = ({ at, facing }: WallMounted, out: number): InRoom => ({
 export const facingYaw = ({ facing }: WallMounted): number =>
   Math.atan2(facing.v, facing.u);
 
-type SpotByParams = { off: number; from: number; turned: number };
+type SpotByParams = { standsOff: number; sidles: number; veers: number };
 
 /**
- * Before what is `mounted`, its middle `off` it and sidled up to from `from` so
- * much farther out: `turned` from the way that faces, so that 0 has one's back
- * to it, π one's face, and -π/2 one's left side.
+ * Before what is `mounted`, its middle as far from it as it
+ * `standsOff`, sidled up to
+ * the last it `sidles`, and looking as many radians as it `veers` from the way
+ * that faces: 0 has one's back to it, π one's face, and -π/2 one's left side.
  */
 export const spotBy = (
   mounted: WallMounted,
-  { off, from, turned }: SpotByParams,
+  { standsOff, sidles, veers }: SpotByParams,
 ): Spot => ({
-  at: { ...outFrom(mounted, off), yaw: facingYaw(mounted) + turned },
-  via: outFrom(mounted, off + from),
+  at: { ...outFrom(mounted, standsOff), yaw: facingYaw(mounted) + veers },
+  via: outFrom(mounted, standsOff + sidles),
 });

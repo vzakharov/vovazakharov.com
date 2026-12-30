@@ -128,8 +128,8 @@ export function wayOver(
   return corners;
 }
 
-/** A way as it is walked: how long it is in room sides, and where one is and looks `gone` so many along it. */
-export type Way = { spans: number; at: (gone: number) => InRoom & Heading };
+/** A way as it is walked: how many room sides it `measures`, and where one is and looks `gone` so many along it. */
+export type Way = { measures: number; at: (gone: number) => InRoom & Heading };
 
 const between = (a: InRoom, b: InRoom, share: number): InRoom => ({
   u: lerp(a.u, b.u, share),
@@ -170,9 +170,9 @@ export function walkable(corners: readonly InRoom[]): Way {
     if (last !== undefined)
       gones.push((gones.at(-1) ?? 0) + apart(last, point));
   }
-  const spans = gones.at(-1) ?? 0;
+  const measures = gones.at(-1) ?? 0;
   const placeAt = (gone: number): InRoom => {
-    const held = clamp(gone, 0, spans);
+    const held = clamp(gone, 0, measures);
     let [low, high] = [0, points.length - 1];
     while (high - low > 1) {
       const middle = Math.floor((low + high) / 2);
@@ -184,9 +184,9 @@ export function walkable(corners: readonly InRoom[]): Way {
     return to > from ? between(a, b, (held - from) / (to - from)) : a;
   };
   return {
-    spans,
+    measures,
     at: (gone) => {
-      const held = clamp(gone, 0, spans);
+      const held = clamp(gone, 0, measures);
       const [a, b] = [placeAt(held - SEES_AHEAD), placeAt(held + SEES_AHEAD)];
       return { ...placeAt(held), yaw: Math.atan2(b.v - a.v, b.u - a.u) };
     },

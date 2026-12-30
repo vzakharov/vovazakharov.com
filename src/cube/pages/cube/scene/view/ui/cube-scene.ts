@@ -19,7 +19,6 @@ import {
 import { POINTS_WITHIN } from '@/cube/features/happenings';
 import { worldDrawings } from '@/cube/features/paper';
 
-import { strollsFound } from '../../../creatures';
 import { shaderOf } from '../../../floor';
 import {
   acrossOf,
@@ -56,6 +55,7 @@ import {
 } from '../../../room';
 import { fitCanvas, isCovered } from '../../../screen';
 import type { InsideSet, SheetInHands } from '../../../start';
+import { strollsFound } from '../../../strolls';
 import type { CubeOptions, CubeScene, OutsideEye } from '../../contract';
 import { keyedQuality } from '../../quality';
 import { createBuilds } from '../lib/builds';

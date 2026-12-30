@@ -34,7 +34,7 @@ export function wetAt(planned: readonly Planned[], t: number): number {
 }
 
 /** Where its points are as it stands on the floor. */
-export const standingAt = ({ u, v, yaw }: Standing): Placing => {
+const standsAt = ({ u, v, yaw }: Standing): Placing => {
   const turn = heading(yaw);
   return (point) => plus([u, 0, v], turn(times(point, PER_PIXEL)));
 };
@@ -42,22 +42,21 @@ export const standingAt = ({ u, v, yaw }: Standing): Placing => {
 /** Out in a room, at `t` seconds of the night, the cat as `wet` as it is. */
 export function aboutIn(round: Round, t: number, wet: number): Being {
   const stretch = stretchAt(round, t);
-  const { from, to } = stretch;
-  const into = t - from;
+  const into = t - stretch.from;
   const stood = stoodAt(stretch, t);
-  const stands = standingAt(stood);
+  const stands = standsAt(stood);
   const whole = { stands, placeOf: () => stands };
   if (stretch.does !== 'walk') {
-    const brimful = fullIn(stretch.does, into, stretch.brimful);
-    const idle = idling(t, brimful, wet);
-    const pose = posedFor(stretch, idle, into, to - from);
-    return { ...whole, pose, brimful, steps: NO_STEPS, sloshing: 0 };
+    const now = fullIn(stretch.does, into, stretch.brimful);
+    const lasts = stretch.to - stretch.from;
+    const pose = posedFor(stretch, idling(t, now, wet), into, lasts);
+    return { ...whole, pose, brimful: now, steps: NO_STEPS, sloshing: 0 };
   }
   const { brimful } = stretch;
-  const { gone, turned, way, pace } = stood;
-  const turns = turned > 0;
-  const step = turns ? TURNS * turned : gone / PER_PIXEL;
-  const strides = turns ? 0.5 * pace : pace;
+  const { covered, swivelled, bears, briskness } = stood;
+  const turns = swivelled > 0;
+  const step = turns ? TURNS * swivelled : covered / PER_PIXEL;
+  const strides = turns ? 0.5 * briskness : briskness;
   const pose = gestured(idling(t, brimful, wet), [
     round.foldedAt(stood),
     TUCKED,
@@ -65,8 +64,8 @@ export function aboutIn(round: Round, t: number, wet: number): Being {
   return {
     ...whole,
     pose: waddled(pose, step, strides, brimful),
-    steps: stepping(step, way, turns ? 0.24 * strides : strides),
+    steps: stepping(step, bears, turns ? 0.24 * strides : strides),
     brimful,
-    sloshing: 0.09 * Math.sin((2 * Math.PI * step) / STRIDE - 0.8) * pace,
+    sloshing: 0.09 * Math.sin((2 * Math.PI * step) / STRIDE - 0.8) * briskness,
   };
 }

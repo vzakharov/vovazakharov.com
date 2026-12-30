@@ -5,18 +5,12 @@
  */
 
 export { type Floor } from './lib/floor';
-export {
-  type End,
-  type Goer,
-  type Going,
-  goingOver,
-  type Stepped,
-} from './lib/goings';
+export { type End, type Going, goingOver, type Stepped } from './lib/goings';
 export { groundIn } from './lib/ground';
 export { freePlace } from './lib/reach';
 export { facingYaw, type Spot, spotBy, type Standing } from './lib/spots';
 export {
-  isSwinging,
+  swingsOf,
   swung,
   type Threshold,
   thresholdOf,

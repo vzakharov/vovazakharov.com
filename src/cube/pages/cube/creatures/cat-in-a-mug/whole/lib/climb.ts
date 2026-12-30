@@ -8,17 +8,18 @@ import {
 
 import {
   blended,
+  minus,
   plus,
   SHEET_SIZE,
   times,
-  minus,
   type Vec3,
 } from '@/cube/entities/world';
 import type { Climbing } from '@/cube/features/creatures';
-import type { Fitted, PinSpot } from '@/cube/features/decor';
+import type { Fitted } from '@/cube/features/decor';
 import { heading } from '@/cube/features/happenings';
 
 import { facingYaw, type Spot } from '../../../roam';
+import type { OnSheet } from '../../../scene';
 import { idling } from '../../acts';
 import {
   amid,
@@ -83,10 +84,10 @@ export const CLIMB_SOUNDS = [
 ] as const;
 
 /** Out of its paper and its stall: the sheet's spot, the pan under it, and where that leaves it. */
-export type WayOut = { spot: PinSpot; pan: Fitted['pan']; ends: Spot };
+export type WayOut = OnSheet & { pan: Fitted['pan']; ends: Spot };
 
-/** The drawing's pixels as they are placed: `about` stands `at` a point, each so big, and only so `deep` of their depth. */
-type Frame = { about: Vec3; at: Vec3; big: number; deep: number };
+/** The drawing's pixels as they are placed: `about` `sits` at a point, each so big, and only so far `swelled` to their depth. */
+type Frame = { about: Vec3; sits: Vec3; big: number; swelled: number };
 
 /** How hard it hauls at the sheet, 0 to 1. */
 const haulingAt = (t: number): number =>
@@ -144,17 +145,17 @@ export function climbing(
   { creature }: Climbing,
   { spot, pan, ends }: WayOut,
 ): Being {
-  const { facing, hungAt } = spot;
+  const { at: sheet, facing, hungAt } = spot;
   const yaw = facingYaw(spot);
   /** A point so far out of the sheet's wall, so high, and so far to the right of whoever comes out of it. */
   const offSheet = (out: number, up: number, right: number): Vec3 => [
-    spot.at.u + facing.u * out - facing.v * right,
+    sheet.u + facing.u * out - facing.v * right,
     up,
-    spot.at.v + facing.v * out + facing.u * right,
+    sheet.v + facing.v * out + facing.u * right,
   ];
   /** How far something on the floor is from the sheet: out of its wall, and to the right. */
   const fromSheet = ({ u, v }: Spot['via']): [out: number, right: number] => {
-    const [east, south] = [u - spot.at.u, v - spot.at.v];
+    const [east, south] = [u - sheet.u, v - sheet.v];
     return [
       east * facing.u + south * facing.v,
       south * facing.u - east * facing.v,
@@ -192,18 +193,18 @@ export function climbing(
     if (at === undefined) throw new Error(`No line to climb out of: ${part}`);
     return at;
   };
-  const deepOf = (part: keyof typeof LINES): number => {
+  const thickOf = (part: keyof typeof LINES): number => {
     const at = leavesAt(part);
     return lerp(FLAT, 1, smoothstep(at, at + THICKENS, t));
   };
   const framed =
-    ({ about, at, big: size, deep }: Frame, turned = straight): Placing =>
+    ({ about, sits, big: size, swelled }: Frame, turned = straight): Placing =>
     (point) => {
       const [x, y, z] = times(minus(point, about), size);
-      return plus(at, turned([x * deep, y, z]));
+      return plus(sits, turned([x * swelled, y, z]));
     };
-  const whole = (deep: number): Placing =>
-    framed({ about: [0, 0, 0], at: soles, big, deep }, turn);
+  const whole = (swelled: number): Placing =>
+    framed({ about: [0, 0, 0], sits: soles, big, swelled }, turn);
 
   /** What is out before the rest of it, about its own `root`, so much bigger and so far off the sheet, until the rest has caught up. */
   const ahead = (
@@ -215,13 +216,13 @@ export function climbing(
     const [, y, z] = root;
     const own = framed({
       about: root,
-      at: offSheet(
+      sits: offSheet(
         JUST_OFF + off,
         hungAt + (y - SHEET_MIDDLE.up) * ON_PAPER,
         (z - SHEET_MIDDLE.right) * ON_PAPER,
       ),
       big: ON_PAPER * grown,
-      deep: deepOf(part),
+      swelled: thickOf(part),
     });
     const caught = smoothstep(20.4, 24, t);
     const rest = whole(1);
@@ -247,9 +248,9 @@ export function climbing(
     head: () => head,
     neck: () => neck,
     paw: () => ahead('paw', PAW_ROOT, 1.25, 0.005 * smoothstep(10.5, 12.5, t)),
-    mug: () => whole(deepOf('mug')),
-    handle: () => whole(deepOf('handle')),
-    legs: () => whole(deepOf('legs')),
+    mug: () => whole(thickOf('mug')),
+    handle: () => whole(thickOf('handle')),
+    legs: () => whole(thickOf('legs')),
   };
   const isOut = (part: Part): boolean =>
     t >= leavesAt(part === 'neck' ? 'head' : part);

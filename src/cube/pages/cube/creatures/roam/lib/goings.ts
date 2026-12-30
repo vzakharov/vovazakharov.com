@@ -1,4 +1,4 @@
-import type { WithSpeed } from '@/kernel/shared/typings';
+import type { Timed, WithSpeed } from '@/kernel/shared/typings';
 
 import { clamp01, lerp, smooth } from '@/scene/shared/lib/ease';
 
@@ -6,6 +6,7 @@ import { nearestTurn, shortTurn } from '@/cube/shared/lib/turn';
 import type { InRoom } from '@/cube/entities/world';
 
 import type { Floor } from './floor';
+import type { Elbowed } from './reach';
 import type { Spot, Standing } from './spots';
 import type { Threshold } from './thresholds';
 import { walkable, type Way, wayOver } from './ways';
@@ -13,22 +14,22 @@ import { walkable, type Way, wayOver } from './ways';
 /** What a way through a room starts or ends at. */
 export type End = Spot | Threshold;
 
-/** How one gets about: how much room it wants on either side, and how fast it goes, in room sides a second. */
-export type Goer = WithSpeed & { girth: number };
+/** How one gets about: how wide, and how fast, in room sides a second. */
+export type Goer = WithSpeed & Elbowed;
 
 /** One who goes somewhere, at an instant. */
 export type Stepped = Standing & {
   /** How far this leg of the way has come, and how much of its turning if it is one, in radians. */
-  gone: number;
-  turned: number;
+  covered: number;
+  swivelled: number;
   /** Which way it goes from the way it looks, in radians to the right. */
-  way: number;
+  bears: number;
   /** At how much of its full speed. */
-  pace: number;
+  briskness: number;
 };
 
-/** A leg of a way: the seconds it takes if nothing presses, and how one stands `share` of the way through it. */
-type Leg = { takes: number; at: (share: number) => Stepped };
+/** A leg of a way: the `seconds` it takes if nothing presses, and how one stands `share` of the way through it. */
+type Leg = Timed & { at: (share: number) => Stepped };
 
 /** A way from one end to another in the time there is, as one stands `t` seconds into it. */
 export type Going = { at: (t: number) => Stepped };
@@ -52,15 +53,15 @@ const isSame = (a: InRoom, b: InRoom): boolean =>
 
 const still = (at: Standing): Stepped => ({
   ...at,
-  gone: 0,
-  turned: 0,
-  way: 0,
-  pace: 0,
+  covered: 0,
+  swivelled: 0,
+  bears: 0,
+  briskness: 0,
 });
 
-/** Standing still at `at` for `takes` seconds. */
-const resting = (at: Standing, takes: number): Leg => ({
-  takes,
+/** Standing still at `at` for so many `seconds`. */
+const resting = (at: Standing, seconds: number): Leg => ({
+  seconds,
   at: () => still(at),
 });
 
@@ -69,14 +70,14 @@ function turning(at: Standing, yaw: number): Leg {
   const angle = nearestTurn(at.yaw, yaw) - at.yaw;
   const size = Math.abs(angle);
   return {
-    takes: size < 0.02 ? 0 : Math.max(LEAST_TAKES, TURNS_IN * size),
+    seconds: size < 0.02 ? 0 : Math.max(LEAST_TAKES, TURNS_IN * size),
     at: (share) => {
       const eased = smooth(share);
       return {
         ...still(at),
         yaw: at.yaw + angle * eased,
-        turned: eased * size,
-        pace: 4 * share * (1 - share),
+        swivelled: eased * size,
+        briskness: 4 * share * (1 - share),
       };
     },
   };
@@ -87,16 +88,16 @@ function sidling(at: Standing, to: InRoom, speed: number): Leg {
   const [east, south] = [to.u - at.u, to.v - at.v];
   const off = Math.hypot(east, south);
   return {
-    takes: off < 1e-4 ? 0 : Math.max(LEAST_TAKES, off / speed + 1),
+    seconds: off < 1e-4 ? 0 : Math.max(LEAST_TAKES, off / speed + 1),
     at: (share) => {
       const eased = smooth(share);
       return {
         ...still(at),
         u: lerp(at.u, to.u, eased),
         v: lerp(at.v, to.v, eased),
-        gone: eased * off,
-        way: Math.atan2(south, east) - at.yaw,
-        pace: 4 * share * (1 - share),
+        covered: eased * off,
+        bears: Math.atan2(south, east) - at.yaw,
+        briskness: 4 * share * (1 - share),
       };
     },
   };
@@ -104,24 +105,24 @@ function sidling(at: Standing, to: InRoom, speed: number): Leg {
 
 /** Walking `path` from so far along it to so far. */
 function walking(path: Way, from: number, to: number, speed: number): Leg {
-  const spans = to - from;
+  const far = to - from;
   const takes =
-    spans > speed * GATHERS
-      ? spans / speed + GATHERS
-      : 2 * Math.sqrt((spans * GATHERS) / speed);
+    far > speed * GATHERS
+      ? far / speed + GATHERS
+      : 2 * Math.sqrt((far * GATHERS) / speed);
   const gathers = Math.min(0.5, GATHERS / Math.max(takes, 1e-6));
   return {
-    takes: spans < 1e-4 ? 0 : takes,
+    seconds: far < 1e-4 ? 0 : takes,
     at: (share) => {
       const near = Math.min(share, 1 - share);
       const slow =
         near < gathers ? (near * near) / (2 * gathers) : near - gathers / 2;
       const done = slow / (1 - gathers);
-      const gone = spans * (share < 0.5 ? done : 1 - done);
+      const gone = far * (share < 0.5 ? done : 1 - done);
       return {
         ...still(path.at(from + gone)),
-        gone,
-        pace: Math.min(1, near / gathers),
+        covered: gone,
+        briskness: Math.min(1, near / gathers),
       };
     },
   };
@@ -130,11 +131,11 @@ function walking(path: Way, from: number, to: number, speed: number): Leg {
 /** The leg of `legs`, one after another, that `t` falls in, and how one stands then. */
 function through(legs: readonly Leg[], t: number): Stepped {
   let left = Math.max(0, t);
-  for (const [nth, { takes, at }] of legs.entries()) {
-    if (left < takes || nth === legs.length - 1) {
-      return at(takes === 0 ? 1 : clamp01(left / takes));
+  for (const [nth, { seconds, at }] of legs.entries()) {
+    if (left < seconds || nth === legs.length - 1) {
+      return at(seconds === 0 ? 1 : clamp01(left / seconds));
     }
-    left -= takes;
+    left -= seconds;
   }
   throw new Error('A way of no legs');
 }
@@ -145,7 +146,7 @@ function timed(
   lasts: number,
 ): Leg[] {
   const takes = legs.reduce(
-    (sum, leg) => sum + ('takes' in leg ? leg.takes : 0),
+    (sum, leg) => sum + ('seconds' in leg ? leg.seconds : 0),
     0,
   );
   const most = lasts / Math.max(takes, 1e-6);
@@ -154,11 +155,11 @@ function timed(
   const rest = Math.max(0, lasts - slowed * takes);
   return legs
     .map((leg) =>
-      'takes' in leg
-        ? { ...leg, takes: leg.takes * slowed }
+      'seconds' in leg
+        ? { ...leg, seconds: leg.seconds * slowed }
         : resting(leg.rests, rest * leg.share),
     )
-    .filter((leg) => leg.takes > 0);
+    .filter((leg) => leg.seconds > 0);
 }
 
 /**
@@ -182,7 +183,7 @@ export function goingOver(
     const back = goingOver(floor, [turns, to], gait, half);
     return { at: (t) => (t < half ? into.at(t) : back.at(t - half)) };
   }
-  const { girth, speed } = gait;
+  const { elbows, speed } = gait;
   const [sets, comes] = [
     isThreshold(from) ? from.inside : from.via,
     isThreshold(to) ? to.inside : to.via,
@@ -211,23 +212,23 @@ export function goingOver(
   } else {
     const path = walkable([
       ...starts,
-      ...wayOver(floor, sets, comes, girth),
+      ...wayOver(floor, sets, comes, elbows),
       ...ends,
     ]);
-    const { spans } = path;
+    const { measures } = path;
     const [first, half, last] = [
       path.at(0),
-      path.at(spans / 2),
-      path.at(spans),
+      path.at(measures / 2),
+      path.at(measures),
     ];
     if (!isThreshold(from)) legs.push(turning(at, first.yaw));
     if (isThreshold(from) && isThreshold(to)) {
       legs.push(
-        walking(path, 0, spans / 2, speed),
+        walking(path, 0, measures / 2, speed),
         { rests: half, share: 1 },
-        walking(path, spans / 2, spans, speed),
+        walking(path, measures / 2, measures, speed),
       );
-    } else legs.push(walking(path, 0, spans, speed));
+    } else legs.push(walking(path, 0, measures, speed));
     at = last;
   }
   if (!isThreshold(to)) {

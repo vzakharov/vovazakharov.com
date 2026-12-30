@@ -6,7 +6,8 @@ import { type Quad, type Room, roomKey } from '@/cube/entities/world';
 import { cctvQuads, clockHandQuads } from '@/cube/features/decor';
 import { happening, type NearPortals } from '@/cube/features/happenings';
 
-import { creaturesOut, type Heard, strolled } from '../../creatures';
+import { creaturesOut, type Heard } from '../../cast';
+import { strolled } from '../../strolls';
 import type { Mesh } from './cube-mesh';
 
 /**

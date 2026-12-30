@@ -1,3 +1,5 @@
+import { isOneOf } from '@/kernel/shared/lib/collections';
+
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import type { Creature, Stay } from '@/cube/features/creatures';
@@ -11,13 +13,12 @@ const WALKS = 28;
 const OVERSLEEPS = 40;
 
 /** What it does in one of its stays, by when, and how full it comes there. */
-export type Planned = Filled & { stay: Stay; deeds: readonly Deed[] };
+export type Planned = Filled & { during: Stay; deeds: readonly Deed[] };
 
 const IDLES = ['nap', 'escape', 'peek'] as const;
 type Idle = (typeof IDLES)[number];
 
-const isIdle = (does: Doing): does is Idle =>
-  IDLES.some((idle) => idle === does);
+const isIdle = isOneOf(IDLES);
 
 const Rolls = roll.over(
   roll.key({ night: roll.int }),
@@ -35,28 +36,28 @@ const Rolls = roll.over(
   }),
 );
 
-const rollsOf = (night: number) =>
+const rollsFor = (night: number) =>
   rollWith(Rolls, (path) =>
     pathHash('0')(`cube/creatures/cat-in-a-mug/${path}`),
   ).at({ night });
-type Rolled = ReturnType<typeof rollsOf>;
+type Rolled = ReturnType<typeof rollsFor>;
 
 /** What it has behind it, by which it settles what is next. */
 type Mind = {
   isFull: boolean;
   /** The mugfuls it has drawn, and how often it has asked somebody to drink the last one. */
-  drawn: number;
+  mugfuls: number;
   asked: number;
-  done: number;
+  deeds: number;
   last: Doing | null;
   idled: Idle | null;
 };
 
 const FRESH: Mind = {
   isFull: false,
-  drawn: 0,
+  mugfuls: 0,
   asked: 0,
-  done: 0,
+  deeds: 0,
   last: null,
   idled: null,
 };
@@ -64,24 +65,24 @@ const FRESH: Mind = {
 /** `mind` once it has done `does`. */
 const once = (mind: Mind, does: Doing): Mind => ({
   isFull: fullIn(does, Infinity, mind.isFull ? 1 : 0) > 0.5,
-  drawn: mind.drawn + (does === 'fill' ? 1 : 0),
+  mugfuls: mind.mugfuls + (does === 'fill' ? 1 : 0),
   asked:
     does === 'fill'
       ? 0
       : mind.asked + (does === 'knock' || does === 'offer' ? 1 : 0),
-  done: mind.done + 1,
+  deeds: mind.deeds + 1,
   last: does,
   idled: isIdle(does) ? does : mind.idled,
 });
 
 /** A room as a timetable knows it: whether there is water, and whether the night ends there. */
-type Around = { hasWater: boolean; isLast: boolean };
+type Around = { hasWater: boolean; endsHere: boolean };
 
 /** Everything it might do next, what it would like most first. */
 function wishes(mind: Mind, { hasWater }: Around, rolled: Rolled): Doing[] {
-  const { isFull, drawn, asked, done, last, idled } = mind;
+  const { isFull, mugfuls, asked, deeds, last, idled } = mind;
   if (isFull) {
-    const { asks, knocks, pours } = rolled.mugful.at({ nth: drawn });
+    const { asks, knocks, pours } = rolled.mugful.at({ nth: mugfuls });
     const asking: Doing[] =
       (asked % 2 === 0) === knocks < 0.5
         ? ['knock', 'offer']
@@ -91,7 +92,7 @@ function wishes(mind: Mind, { hasWater }: Around, rolled: Rolled): Doing[] {
     return asked <= asks ? [...asking, ...ends] : [...ends, ...asking];
   }
   const others = IDLES.filter((idle) => idle !== idled);
-  const first = Math.floor(rolled.idle.at({ nth: done }) * others.length);
+  const first = Math.floor(rolled.idle.at({ nth: deeds }) * others.length);
   const idles = [...others.slice(first), ...others.slice(0, first)];
   if (last === 'pour') return ['dry', ...idles];
   const isRested = last === null || isIdle(last);
@@ -113,7 +114,7 @@ function doneIn(
     const spare = left;
     const chosen = wishes(now, around, rolled).find((doing) => {
       // Not a drop of it goes back onto the paper.
-      const isKept = around.isLast && once(now, doing).isFull;
+      const isKept = around.endsHere && once(now, doing).isFull;
       const takes = WALKS + TAKES[doing] + (isKept ? WALKS + TAKES.pour : 0);
       return takes <= spare;
     });
@@ -154,22 +155,22 @@ export function timetableOf(
   stays: readonly Stay[],
   { climbTakes }: Creature,
 ): Planned[] {
-  const rolled = rollsOf(night);
+  const rolled = rollsFor(night);
   let mind = FRESH;
   return stays.map((stay, nth) => {
     const { from, to, enters, leaves, isErrand, isRestroom } = stay;
     const brimful = mind.isFull ? 1 : 0;
-    if (!isErrand) return { stay, brimful, deeds: [] };
+    if (!isErrand) return { during: stay, brimful, deeds: [] };
     const begins = from + (enters === null ? climbTakes : 0);
     const ends = to - (leaves === null ? climbTakes : 0);
-    const { done } = mind;
+    const { deeds: before } = mind;
     const { does, next } = doneIn(
       mind,
       ends - begins,
-      { hasWater: isRestroom, isLast: nth === stays.length - 1 },
+      { hasWater: isRestroom, endsHere: nth === stays.length - 1 },
       rolled,
     );
     mind = next;
-    return { stay, brimful, deeds: spread(does, begins, ends, done) };
+    return { during: stay, brimful, deeds: spread(does, begins, ends, before) };
   });
 }

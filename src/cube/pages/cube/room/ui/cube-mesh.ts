@@ -39,6 +39,7 @@ import {
   type Room,
   roomKey,
   type Setting,
+  type Settings,
   type Sight,
   sight,
   type Sign,
@@ -69,7 +70,6 @@ import {
   signBoards,
   type SignCopy,
 } from '../../boards';
-import type { Settings } from '../../creatures';
 import { FAR } from '../../lens';
 import { standingIn, type WithMachines } from '../../machines';
 import {

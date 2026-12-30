@@ -29,22 +29,26 @@ function reachedFrom({ clear }: Floor, from: InRoom, room: number): number[] {
   return reached;
 }
 
-type FreePlaceParams = { girth: number; room: number };
+/** One who gets about, by how much room it wants on either side, in room sides. */
+export type Elbowed = { elbows: number };
+
+/** A place to be free: how `roomy` it is to be on every side. */
+type FreePlaceParams = Elbowed & { roomy: number };
 
 /**
- * A place on `floor` that one of such a `girth` gets to from `from`, with room
+ * A place on `floor` that one so wide gets to from `from`, with room
  * about it to do something in: whichever a roll of `[0, 1)` falls on, or the
  * roomiest there is where nowhere has so much.
  */
 export function freePlace(
   floor: Floor,
   from: InRoom,
-  { girth, room }: FreePlaceParams,
+  { elbows, roomy }: FreePlaceParams,
   rolled: number,
 ): InRoom {
-  const reached = reachedFrom(floor, from, girth);
+  const reached = reachedFrom(floor, from, elbows);
   const most = Math.max(...reached.map((cell) => floor.clear[cell] ?? 0));
-  const enough = Math.min(most, room);
+  const enough = Math.min(most, roomy);
   const free = reached.filter((cell) => (floor.clear[cell] ?? 0) >= enough);
   const cell = free[Math.floor(rolled * free.length)] ?? free[0];
   if (cell === undefined) return from;

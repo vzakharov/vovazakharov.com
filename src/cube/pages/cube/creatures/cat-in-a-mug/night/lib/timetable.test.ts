@@ -13,7 +13,7 @@ await describe('a night of the cat in the mug', async () => {
     for (const { creature, night, nightLasts, stays, inside } of nights) {
       const { planned, roundOf } = nightOf(creature, night, stays);
       let now = creature.climbTakes;
-      for (const { stay } of planned) {
+      for (const { during: stay } of planned) {
         for (const { from, to } of roundOf(stay, inside(stay.room)).stretches) {
           assert.ok(Math.abs(from - now) < 1e-6);
           assert.ok(to >= from);
@@ -31,9 +31,10 @@ await describe('a night of the cat in the mug', async () => {
       for (const plan of timetableOf(night, stays, creature)) {
         assert.equal(plan.brimful, brimful);
         for (const { does } of plan.deeds) {
-          if (does === 'fill') assert.ok(plan.stay.isRestroom && brimful === 0);
+          if (does === 'fill')
+            assert.ok(plan.during.isRestroom && brimful === 0);
           if (does === 'pour' || does === 'dry')
-            assert.ok(plan.stay.isRestroom);
+            assert.ok(plan.during.isRestroom);
           brimful = fullIn(does, Infinity, brimful);
         }
       }
@@ -50,7 +51,9 @@ await describe('a night of the cat in the mug', async () => {
       assert.ok(new Set(did).size >= 3, String(did));
       assert.ok(did.includes('fill'));
       assert.ok(
-        plans.some(({ stay, deeds }) => !stay.isRestroom && deeds.length > 0),
+        plans.some(
+          ({ during: stay, deeds }) => !stay.isRestroom && deeds.length > 0,
+        ),
       );
     }
     const alike = new Set(

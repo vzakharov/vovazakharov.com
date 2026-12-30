@@ -275,7 +275,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   // In the stall, by the place for it, a press brings out the sheet with the
   // price under it. The tax for turning up there from the lab is neither shown
   // nor taken beside such a price: it waits on a clock that goes only while the
-  // sheet comes up, since reading what is agreed to outlasts even a slow one.
+  // hands move, since reading what is agreed to outlasts even a slow one.
   await page.standAt(eyeBy(pen.room, pen.found.at, AT_HAND));
   await hurry(worldNow(), SLOWLY);
   await page.standAt(eyeAtSpot(0.2));
@@ -312,6 +312,8 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     'the sheet went with the question',
   );
   await answer('Give it away');
+  // The hands take it to the wall, and the order goes out as they touch it.
+  await hurry(worldNow(), SLOWLY);
   await once(
     async () => (await newsOf(page, 'owed')).at(-1)?.owed === null,
     'Pinning never had the tax let go of',

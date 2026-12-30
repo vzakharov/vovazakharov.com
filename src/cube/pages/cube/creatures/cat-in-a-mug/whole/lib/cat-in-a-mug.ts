@@ -5,7 +5,12 @@ import { stayAt } from '@/cube/features/creatures';
 import { fittedIn } from '@/cube/features/decor';
 import { NOTHING, shown } from '@/cube/features/happenings';
 
-import { atHome, type CreatureAct, type NightScene } from '../../../scene';
+import {
+  atHome,
+  type CreatureAct,
+  type NightScene,
+  soundingAt,
+} from '../../../scene';
 import { bodyOf, hung } from '../../figure';
 import {
   type Night,
@@ -17,11 +22,11 @@ import {
 import { aboutIn, wetAt } from './about';
 import type { Being } from './being';
 import { climbing } from './climb';
-import { climbHeard, doingHeard, soundingAt } from './heard';
+import { climbHeard, doingHeard } from './heard';
 import { DRIES, dripped, splashed } from './water';
 
 /** How far the water stands off level where the mug leans so much. */
-const levelAt = (lean: number, more: number): number =>
+const tiltedAt = (lean: number, more: number): number =>
   clamp(Math.tan(clamp(lean, -0.6, 0.6)) + more, -0.6, 0.6);
 
 /** Climbing out of its paper, or back in; null all the time between, and where that is too far off. */
@@ -43,8 +48,8 @@ const drippedIn = (
   { sinceDusk: since, settingOf }: NightScene,
 ): Quad[] =>
   planned
-    .filter(({ stay: { from, to } }) => since > from && since < to + DRIES)
-    .flatMap(({ stay }) => {
+    .filter(({ during: { from, to } }) => since > from && since < to + DRIES)
+    .flatMap(({ during: stay }) => {
       const setting = settingOf(stay.room);
       return setting === null
         ? []
@@ -56,19 +61,14 @@ function shownIn(
   { room }: Setting,
   being: Being,
   round: Round,
-  {
-    sinceDusk: since,
-    untilDawn: left,
-    climbedFor,
-    creature,
-    epochMs,
-  }: NightScene,
+  scene: NightScene,
 ) {
+  const { sinceDusk: since, untilDawn: left, climbedFor, creature } = scene;
   const { pose, steps, brimful, sloshing, stands, placeOf } = being;
   const [bowed, rocked] = pose.lean;
   const slosh = [
-    levelAt(bowed, sloshing / 2),
-    levelAt(rocked, sloshing),
+    tiltedAt(bowed, sloshing / 2),
+    tiltedAt(rocked, sloshing),
   ] as const;
   const hang = hung(pose);
   const crown = stands(hang([0, 1000, 0]));
@@ -82,7 +82,7 @@ function shownIn(
         ? splashed(room, stretchAt(round, since), { rim, crown }, since)
         : []),
     ],
-    sounds: soundingAt(cries, since, epochMs / 1000 - since, crown),
+    sounds: soundingAt(cries, scene, crown),
   };
 }
 

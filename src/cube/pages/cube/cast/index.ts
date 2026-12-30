@@ -3,4 +3,9 @@
  * sound like, and the doors they have open. What one does is its own folder's.
  */
 
-export { creaturesOut, doorsAjar, type Heard } from './model/cast';
+export {
+  creaturesLasting,
+  creaturesOut,
+  doorsAjar,
+  type Heard,
+} from './model/cast';

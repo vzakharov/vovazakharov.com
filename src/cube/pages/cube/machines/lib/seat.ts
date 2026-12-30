@@ -1,9 +1,9 @@
 import { lerp, smoothstep } from '@/scene/shared/lib/ease';
+import { mixing } from '@/scene/shared/lib/mixing';
 
 import { scaled, unit3 } from '@/gpu/shared/view';
 
 import { FOV_Y } from '@/cube/shared/lib/body';
-import { mixing } from '@/cube/shared/lib/mixing';
 import { shortTurn, yawBetween } from '@/cube/shared/lib/turn';
 import {
   blended,

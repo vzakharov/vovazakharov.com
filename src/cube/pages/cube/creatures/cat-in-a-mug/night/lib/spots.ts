@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import type { InRoom, Setting, WallMounted } from '@/cube/entities/world';
@@ -26,7 +28,7 @@ const { PI } = Math;
 export const BASIN_OFF = 0.068;
 
 /** How much room it takes and how high it reaches, in room sides. */
-export const SIZE = { girth: 0.09, tall: 0.22 };
+export const SIZE = { elbows: 0.09, tall: 0.22 };
 
 /** Room to fall about in, on every side. */
 const ELBOW_ROOM = 0.11;
@@ -78,14 +80,18 @@ const movedBy = ({ u, v }: InRoom, off: number, way: number): InRoom => ({
 });
 
 /** The first of `places` with enough room about it, or the roomiest. */
-const easiest = <P extends InRoom>(
+function easiest<P extends InRoom>(
   { clearAt }: Floor,
   places: readonly [P, ...P[]],
-): P =>
-  places.find((place) => clearAt(place) >= AT_EASE) ??
-  places.reduce((best, place) =>
-    clearAt(place) > clearAt(best) + 1e-3 ? place : best,
-  );
+): P {
+  let best = places[0];
+  for (const place of places) {
+    const clear = clearAt(place);
+    if (clear >= AT_EASE) return place;
+    if (clear > clearAt(best) + 1e-3) best = place;
+  }
+  return best;
+}
 
 /** `spot` sidled up to from whichever side there is room to turn on, as straight as may be. */
 function sidledTo(floor: Floor, { at, via }: Spot): Spot {
@@ -117,16 +123,16 @@ const mountedAs = ({ on, inwards }: Threshold): WallMounted => ({
 /** At what in a restroom it does each thing there is something for, and how far off. */
 const HAUNTS = {
   stall: {
-    knock: { off: 0.1125, from: 0.1, turned: TURNED.left },
-    peek: { off: 0.078, from: 0.07, turned: TURNED.face },
+    knock: { standsOff: 0.1125, sidles: 0.1, veers: TURNED.left },
+    peek: { standsOff: 0.078, sidles: 0.07, veers: TURNED.face },
   },
   way: {
-    knock: { off: 0.108, from: 0.1, turned: TURNED.left },
-    peek: { off: 0.11, from: 0.07, turned: TURNED.face },
+    knock: { standsOff: 0.108, sidles: 0.1, veers: TURNED.left },
+    peek: { standsOff: 0.11, sidles: 0.07, veers: TURNED.face },
   },
-  drain: { off: 0.12, from: 0.06, turned: TURNED.face },
-  dryer: { off: 0.096, from: 0.104, turned: TURNED.back },
-  basin: { from: 0.103, turned: TURNED.left },
+  drain: { standsOff: 0.12, sidles: 0.06, veers: TURNED.face },
+  dryer: { standsOff: 0.096, sidles: 0.104, veers: TURNED.back },
+  basin: { sidles: 0.103, veers: TURNED.left },
 } as const;
 
 /** The doors it knocks on or looks round: a stall's, or a room's. */
@@ -159,15 +165,15 @@ export function errandIn(
   /** Somewhere in the middle of nothing, looking whichever way. */
   const about = (looking = yaw): Spot => {
     const start = 'inside' in from ? from.inside : from.via;
-    const room = { girth: SIZE.girth, room: ELBOW_ROOM };
+    const room = { ...pick(SIZE, 'elbows'), roomy: ELBOW_ROOM };
     const at = freePlace(floor, start, room, where);
     return { at: { ...at, yaw: looking }, via: at };
   };
   if (does === 'fill') {
     const { basins = [] } = fitted ?? {};
     const spots = basins.map((basin) => {
-      const off = basin.lip.offWall + BASIN_OFF;
-      return { ...spotBy(basin, { ...HAUNTS.basin, off }), basin };
+      const standsOff = basin.lip.offWall + BASIN_OFF;
+      return { ...spotBy(basin, { ...HAUNTS.basin, standsOff }), basin };
     });
     const chosen = oneOf(floor, spots, which);
     if (chosen === null) throw new Error('Water drawn where there is none');
@@ -217,9 +223,9 @@ export function errandIn(
 /** Just outside its stall, with its left side to it: where its nights in the room begin and end. */
 export const besideStall = (pinned: PinSpot, stallsDeep: number): Spot => {
   const { at } = spotBy(pinned, {
-    off: stallsDeep + 0.108,
-    from: 0,
-    turned: 0,
+    standsOff: stallsDeep + 0.108,
+    sidles: 0,
+    veers: 0,
   });
   return { at: { ...at, yaw: facingYaw(pinned) + PI / 2 }, via: at };
 };
