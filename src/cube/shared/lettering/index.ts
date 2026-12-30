@@ -11,6 +11,7 @@ export {
   isLoop,
   placedAt,
   type Point,
+  pointPartWay,
   type Polyline,
   smooth,
 } from './polyline';

@@ -44,10 +44,10 @@ export type SheetLaid = Holding &
  */
 export type SheetHeld = 'flat' | 'coming' | 'up';
 
-/** What a walk hears of the player's sheets, and tells of them. */
 /** What tells which sheet a press at a place for a drawing on floor `n` has out, null for a player with none. */
 type WithToPin = { toPin: (n: number) => CarriedSheet | null };
 
+/** What a walk hears of the player's sheets, and tells of them. */
 export type SheetHooks = WithToPin & {
   /** The one the page has out, null while all are in the pocket. */
   laid: () => SheetLaid | null;

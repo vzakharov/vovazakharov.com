@@ -16,15 +16,16 @@ export const isLoop = (line: Polyline): boolean => {
     : false;
 };
 
-const partWay = (a: Point, b: Point, t: number): Point => [
+/** The point `t` of the way from `a` to `b`. */
+export const pointPartWay = (a: Point, b: Point, t: number): Point => [
   a[0] + (b[0] - a[0]) * t,
   a[1] + (b[1] - a[1]) * t,
 ];
 
 /** The two points corner cutting leaves of the side from `a` to `b`. */
 const quarters = (a: Point, b: Point): Point[] => [
-  partWay(a, b, 0.25),
-  partWay(a, b, 0.75),
+  pointPartWay(a, b, 0.25),
+  pointPartWay(a, b, 0.75),
 ];
 
 /** One round of corner cutting over the corners `ring` goes round. */

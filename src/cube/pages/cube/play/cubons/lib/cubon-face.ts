@@ -13,6 +13,7 @@ import {
   LATIN,
   measure,
   type Point,
+  pointPartWay,
   type Polyline,
   scrawled,
   smooth,
@@ -63,18 +64,14 @@ function leftOf(text: string, cap: number): number {
   return wide / 2 - ((left + right) / 2) * cap;
 }
 
-const partWay = ([ax, ay]: Point, [bx, by]: Point, t: number): Point => [
-  ax + (bx - ax) * t,
-  ay + (by - ay) * t,
-];
-
-/** The line to cut along: the dashes of a side from `from` to `to`, a dash and the gap after it some `EVERY` long. */
+/** About how long a dash and the gap after it are. */
 const EVERY = 46;
+/** The line to cut along, from `from` to `to`, in dashes. */
 function dashed(from: Point, to: Point): Polyline[] {
   const long = Math.hypot(to[0] - from[0], to[1] - from[1]);
   const count = Math.round(long / EVERY);
   return Array.from({ length: count }, (_, i) =>
-    [0.2, 0.5, 0.8].map((at) => partWay(from, to, (i + at) / count)),
+    [0.2, 0.5, 0.8].map((at) => pointPartWay(from, to, (i + at) / count)),
   );
 }
 
@@ -119,15 +116,16 @@ const triedAt = (x: number, y: number): Polyline =>
     ].map(([dx = 0, dy = 0]): Point => [x + dx, y + dy]),
   );
 
-/** `line` as pen strokes no two of whose points are far apart, so that a hand's shake shows in it. */
+/** About how far apart the points of a stroke are. */
 const FINE = 24;
+/** `line` with a point every `FINE` or so, so that a hand's shake shows in it. */
 const finely = (line: Polyline): Polyline => [
   ...line.slice(0, -1).flatMap((from, i) => {
     const to = line[i + 1] ?? from;
     const long = Math.hypot(to[0] - from[0], to[1] - from[1]);
     const count = Math.max(1, Math.round(long / FINE));
     return Array.from({ length: count }, (_, k) =>
-      partWay(from, to, k / count),
+      pointPartWay(from, to, k / count),
     );
   }),
   ...line.slice(-1),

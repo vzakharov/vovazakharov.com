@@ -24,7 +24,6 @@ import { settled, waived } from './dues';
 import { type Floor, type Ready, rolled, settingAt } from './floor';
 import type { Order } from './orders';
 
-/** One order of a kind about cubons. */
 type About<Do extends Order['do']> = Extract<Order, { do: Do }>;
 
 /** The beat a cubon's sheet has: long before any sheet blew into a room. */

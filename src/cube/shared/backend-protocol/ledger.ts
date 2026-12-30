@@ -145,10 +145,11 @@ export type Hung = z.infer<typeof HUNG_DRAWING>;
  * and the beat it lay there in; a room's `pen`, once taken; a `drawing`, as
  * `HUNG_DRAWING` has it; a `player`'s balance, their matchboxes, in the order
  * they found or refilled them, their pens, their haunted sheets and their
- * cubons, in the order they came by them; the best `scores` recorded at an arcade machine in one game,
- * for another the machine comes to hold has its own, each under the public ID of
- * the player who won it; or a thing `undone`, as it was before anybody changed
- * it, `thing` being what `thingOf` answers for the entry it replaces.
+ * cubons, in the order they came by them; the best `scores` recorded at an
+ * arcade machine in one game, for another the machine comes to hold has its own,
+ * each under the public ID of the player who won it; or a thing `undone`, as it
+ * was before anybody changed it, `thing` being what `thingOf` answers for the
+ * entry it replaces.
  *
  * Every entry is published in the repository, so there is one for each thing
  * players change and none for what leaves the world as it was: a trip, a
