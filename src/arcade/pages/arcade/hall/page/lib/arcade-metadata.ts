@@ -1,6 +1,6 @@
 import { constructMetadata } from '@/kernel/shared/seo/index.server-only';
 
-const ARCADE_PATH = '/arcade';
+const ARCADE_PATH = '/cube/arcade';
 
 export const arcadeMetadata = constructMetadata({
   title: 'Arcade',

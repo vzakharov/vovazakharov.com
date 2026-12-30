@@ -112,7 +112,7 @@ items:
     updated: [2026-12-25T19:00:19.000Z, agent:cube]
     box: [13884, 9840, 626]
     src: images/arcades-row.webp
-    text: 'vovazakharov.com/arcade: the same machines in one endless row, without the cube round them. By the door they’re like games you know. Walk on, and they stop being'
+    text: 'vovazakharov.com/cube/arcade: the same machines in one endless row, without the cube round them. By the door they’re like games you know. Walk on, and they stop being'
   - id: arcade-img-open
     type: image
     updated: [2026-12-25T19:00:20.000Z, agent:cube]

@@ -40,7 +40,7 @@ The server also keeps a little about your ID that it doesn’t publish: when you
 
 ## The arcade
 
-The arcade machines, in the cube and at [/arcade](/arcade), need no account to play. While you play in the cube, or at /arcade signed in, the page tells the cube’s server which game you play and what you press, so that others near your machine can watch and a score can be checked. None of that is stored.
+The arcade machines, in the cube and at [/cube/arcade](/cube/arcade), need no account to play. While you play in the cube, or at /cube/arcade signed in, the page tells the cube’s server which game you play and what you press, so that others near your machine can watch and a score can be checked. None of that is stored.
 
 A score becomes public only when you choose to record it, together with your player ID and the game it was made in, including the sentence that describes the game if you typed one yourself.
 
