@@ -79,7 +79,9 @@ He wants what he asked for in the order he asked for it, and one PR to look at, 
   - https://github.com/vzakharov/vovazakharov.com/pull/361#discussion_r5094663139 — show the line to signed-in players too, and call the "Account" name "Your cube name".
   - https://github.com/vzakharov/vovazakharov.com/pull/361#discussion_r5094663148 — move `walls.ts` from `features/player/body` into `entities/world`.
   - Once he answers either, it needs a row in `writing/notes/five-percent-verdicts/claude/cube-says-what-is-public-wyvbmv/verdicts.json`, per `.claude/skills/five-percent/verdicts.md`.
-- **Around it**: "Creatures preview feedback" (session_01WLCYzzW4wBfgL8BoQXNNg8, #358) had syncing `main` once #354 landed on its list. #351 cuts the cube's rules out of its app layer and may conflict with #361, whichever lands second.
+- **Around it**: "Creatures preview feedback" (session_01WLCYzzW4wBfgL8BoQXNNg8, #358) had syncing `main` once #354 landed on its list.
+- **`main` has moved since**, by #351 and #349 (9781ebcd3 as of 2026-12-30 10:15 UTC). A trial merge into this branch conflicts in one file, `src/cube/pages/cube/room/ui/cube-mesh.ts`. It has not been merged in, on purpose: see the next item.
+- **A merge queue**, from a message sent here by another session, "Lead" (session_01WLCYzzCfftRqx9qqeiPViu). It says the operator asked it to lead the work and set the order PRs land in, and that what he says directly wins over it. He has not said so in this session. The order: #365, #364, **#361**, #362, #334 with nothing else landing around it, #358 into `creatures`, #357, #363. #361 goes ahead of #362 because both change the privacy page. It asks this branch not to merge `main` in until it writes that the turn has come, says the operator hasn't looked at #361 yet, and says the merge needs his word.
 - Nothing is running or waiting: no watcher, no dev server, no PR subscription, no scheduled check-in.
 - **Estimate**, this session's, covering all of the above: 1.5 h senior producer + 4 h middle developer + 1.5 h senior copywriter. Nothing was split off for a successor.
 
@@ -93,7 +95,9 @@ He wants what he asked for in the order he asked for it, and one PR to look at, 
 
 ## 8. Next step
 
-Wait for the operator. His last request, "alright then let's merge 354 first", is done. The "first" suggests #361 comes after it, but he has not asked for that merge. When he does, it is `/merge` on #361's branch, which merging deploys to the live site. An answer to either optional proposal is `/handle`.
+Wait for the operator. His last request, "alright then let's merge 354 first", is done. The "first" suggests #361 comes after it, but he has not asked for that merge. When he does, it is `/merge` on #361's branch, and the merge deploys the live site. `main` has to come in first, with the conflict in § 6, and resolving one stands the merge gate down, so expect to report back once before it lands.
+
+Until then don't merge `main` in: #361 is third in the queue in § 6. A message from "Lead" that the turn has come is the cue for `/sync-branch`, not for the merge, which stays the operator's to ask for. His direct word overrides the queue. An answer to either optional proposal is `/handle`.
 
 ## Last agent turn
 
