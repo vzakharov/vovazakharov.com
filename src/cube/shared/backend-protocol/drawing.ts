@@ -69,6 +69,12 @@ export const STROKES = z
 export type Drawing = z.infer<typeof STROKES>;
 
 /**
+ * The licence whoever pins a drawing has agreed to, by its SPDX name: they give
+ * up every right to it, and nobody has to name them, which nobody could.
+ */
+export const PIN_LICENCE = 'CC0-1.0';
+
+/**
  * What may be done to a drawing that hangs, short of undoing its purchase:
  * `hidden`, a note that it has gone out hangs in its place, till it is shown
  * again.

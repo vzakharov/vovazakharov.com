@@ -227,9 +227,9 @@ beside its line in `CREATURES`, until its own bite frees its act from it.
   artifact on another account with no source here, and is left as it is.
 - **The review comment** on
   [`gestured`](https://github.com/vzakharov/vovazakharov.com/pull/356#discussion_r5093707863):
-  yes, the pattern is common, in seven places. One `mixing({ field: how })` in
-  `cube/shared/lib` makes the blend from a list of fields, and all seven use it.
-  The thread gets its reply with the commit.
+  yes, the pattern is common, in six places. One `mixing({ field: how })` in
+  `cube/shared/lib` makes the blend from a list of fields, and all six use it.
+  Done, and the thread has its reply.
 - **Consent**: with a sheet in hand at the pin, a screen says what pinning it
   means and links to CC0, and only agreeing pins it. The order to the server
   carries the licence, and so does the entry. `drawings:waiting` lists a drawing

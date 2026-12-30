@@ -16,6 +16,7 @@ export {
   MOST_JOTTED,
   PEN_KINDS,
   type PenKind,
+  PIN_LICENCE,
   pointsIn,
   type Stroke,
   STROKES,

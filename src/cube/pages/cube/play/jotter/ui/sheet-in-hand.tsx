@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
@@ -18,6 +18,7 @@ import {
 } from '../../sheets';
 import { pilesOf } from '../../sheets/index.node-safe';
 import { Jotter } from './jotter';
+import { PinConsent } from './pin-consent';
 import classes from './sheet-in-hand.module.scss';
 
 type SheetInHandProps = WithAndTax &
@@ -32,7 +33,8 @@ type SheetInHandProps = WithAndTax &
 
 /**
  * A sheet of the player's before them, to jot on, and, by the place for a
- * drawing, the button that has them pin it there for good.
+ * drawing, the button that has them pin it there for good, once they have agreed
+ * to what that means.
  */
 export function SheetInHand({
   out,
@@ -48,6 +50,8 @@ export function SheetInHand({
 }: SheetInHandProps) {
   const { purse } = useTold();
   const jotted = useJotted();
+  /** The sheet whose pinning waits for its player to agree to it; another one out is another question. */
+  const [asked, setAsked] = useState<SheetOut | null>(null);
   const sheets = purse?.sheets;
   const piles = useMemo(() => pilesOf(sheets ?? [], jotted), [sheets, jotted]);
   const name = out === null ? null : sheetKey(out.sheet);
@@ -62,43 +66,65 @@ export function SheetInHand({
   if (out === null || purse === null || name === null || isGone) return null;
   const { sheet, pinIn, isLeaving } = out;
   const drawing = jottedOn(name);
-  const pinnable = () => {
-    if (pinIn === null) return null;
-    const price = priceOf('drawing', pinIn.n);
-    const isShort = purse.balance < price;
-    return (
-      <>
+  const price = pinIn === null ? null : priceOf('drawing', pinIn.n);
+  const isShort = price !== null && purse.balance < price;
+  const shown = price !== null && (
+    <>
+      <Cubles sum={price} label={cubles} />
+      <TaxToo {...{ price, cubles, andTax }} />
+    </>
+  );
+  return (
+    <>
+      <Jotter
+        {...{
+          sheet,
+          drawing,
+          piles,
+          copy,
+          how,
+          lay,
+          isLeaving,
+          onSwap,
+          onClose,
+        }}
+        {...pick(purse, 'pens')}
+        onDraw={(drawn) => {
+          jottings.draw(name, drawn);
+        }}
+      >
         {isShort && (
           <p className={classes['why']} aria-live="polite">
             {denials.short}
           </p>
         )}
-        <button
-          type="button"
-          className={classes['pin']}
-          disabled={isShort || drawing.length === 0}
-          onClick={() => {
+        {price !== null && (
+          <button
+            type="button"
+            className={classes['pin']}
+            disabled={isShort || drawing.length === 0}
+            onClick={() => {
+              setAsked(out);
+            }}
+          >
+            {fillSlots(copy.pin, { price: shown })}
+          </button>
+        )}
+      </Jotter>
+      {price !== null && asked === out && (
+        <PinConsent
+          {...{ copy }}
+          price={shown}
+          onAgree={() => {
+            setAsked(null);
             onPin();
             onClose();
           }}
-        >
-          {fillSlots(copy.pin, {
-            price: <Cubles sum={price} label={cubles} />,
-          })}
-          <TaxToo {...{ price, cubles, andTax }} />
-        </button>
-      </>
-    );
-  };
-  return (
-    <Jotter
-      {...{ sheet, drawing, piles, copy, how, lay, isLeaving, onSwap, onClose }}
-      {...pick(purse, 'pens')}
-      onDraw={(drawn) => {
-        jottings.draw(name, drawn);
-      }}
-    >
-      {pinnable()}
-    </Jotter>
+          onClose={() => {
+            setAsked(null);
+          }}
+        />
+      )}
+    </>
   );
 }

@@ -292,7 +292,8 @@ describe('worldHand by the place for a drawing', () => {
       return told;
     };
     assert.equal(await press(), 'done');
-    assert.deepEqual(asked, [{ do: 'pin', room, ...PUT }]);
+    const licence = 'CC0-1.0';
+    assert.deepEqual(asked, [{ do: 'pin', room, licence, ...PUT }]);
     assert.deepEqual(hung, [[room, SHEET, DRAWN]]);
     assert.equal(await press(), 'refused');
     assert.equal(hung.length, 1);

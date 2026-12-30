@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { LISTED, type WithScore } from '@/arcade/shared/scores';
 
 import { base64url } from './base64url';
-import { TENDED, WITH_INK } from './drawing';
+import { PIN_LICENCE, TENDED, WITH_INK } from './drawing';
 import { ROOM_KEY } from './presence';
 import { MACHINE, SEED, SENTENCE } from './seat';
 import { BYTES_32, type Unnumbered } from './wire';
@@ -113,7 +113,8 @@ export type CarriedPen = z.infer<typeof CARRIED_PEN>;
  * of the cubles paid for it are only `reserved`: all of them until a creature
  * climbs out of it, and none from then on, when it outlives its player's data
  * as nobody's. In a preview it may be a copy of one that hangs in another
- * world, `from` that world's name: nobody's too, with nothing paid for it.
+ * world, `from` that world's name: nobody's too, with nothing paid for it. One
+ * pinned before its player was asked for a `licence` has none.
  */
 export const HUNG_DRAWING = OF_ROOM.extend({
   ...TENDED.shape,
@@ -121,6 +122,7 @@ export const HUNG_DRAWING = OF_ROOM.extend({
   receipt: RECEIPT,
   reserved: CUBLES,
   from: z.string().min(1).optional(),
+  licence: z.literal(PIN_LICENCE).optional(),
 });
 
 export type Hung = z.infer<typeof HUNG_DRAWING>;

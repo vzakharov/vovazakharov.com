@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { Drawing, Inked } from '@/cube/shared/backend-protocol';
+import {
+  type Drawing,
+  type Inked,
+  PIN_LICENCE,
+} from '@/cube/shared/backend-protocol';
 import { priceOf, restroomsFrom, roomKey } from '@/cube/entities/world';
 import { sheetIn } from '@/cube/features/happenings';
 
@@ -70,6 +74,7 @@ export const pin = {
   room: HERE,
   sheet: SHEET,
   strokes: DRAWING,
+  licence: PIN_LICENCE,
 } as const;
 
 /** A world a sheet of paper has just come into `DEEP` of, where a pen lies for each player. */

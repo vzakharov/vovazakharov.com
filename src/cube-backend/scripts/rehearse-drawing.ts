@@ -4,8 +4,8 @@
  * 2, another off a deep floor and two sheets of paper that blow about there,
  * draws on one where they stand with both inks, looks at what they carry, on a
  * phone as well, carries it to a restroom and pins it in a stall, by a button
- * that says the tax still owed for turning up there; then another player comes
- * in, sees it hang, and sees it redrawn, hidden and shown again by the
+ * that says the tax still owed for turning up there, and once they have agreed
+ * to what they give up by it; then another player comes in, sees it hang, and sees it redrawn, hidden and shown again by the
  * operator's switch.
  *
  *   pnpm rehearse:drawing                 # frames to tmp/cube/drawing/
@@ -291,7 +291,23 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   );
   await page.drawn(2);
   await shoot('to-be-pinned');
-  await page.evaluate(`${pinning}.click()`, z.unknown());
+  // Declined, the sheet stays in the hands; agreed to, it goes up.
+  const answer = async (says: string): Promise<void> => {
+    await page.evaluate(`${pinning}.click()`, z.unknown());
+    await reads('Before it goes up');
+    await shoot(`consent-${says.split(' ', 1).join('').toLowerCase()}`);
+    await page.evaluate(
+      `[...document.querySelectorAll('dialog[aria-labelledby="pin-consent"] button')].find(({ textContent }) => textContent.startsWith('${says}')).click()`,
+      z.unknown(),
+    );
+  };
+  await answer('Not yet');
+  await page.drawn(2);
+  assert.ok(
+    await isSo(page, `document.querySelector('dialog[open] canvas') !== null`),
+    'the sheet went with the question',
+  );
+  await answer('Give it away');
   await once(
     async () => (await newsOf(page, 'taxed')).length === 1,
     'Pinning never took the tax',
