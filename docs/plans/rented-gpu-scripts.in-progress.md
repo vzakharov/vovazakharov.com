@@ -12,9 +12,6 @@ pnpm on:gpu rehearse:drawing
 pnpm on:gpu time:cube --against main
 ```
 
-**Nothing rents until Vova switches it on.** The monthly limit ships as $0, at
-which every run falls back and says why.
-
 ## The idea: only the browser moves
 
 Every script gets its browser from one function, `launch()` in
@@ -63,9 +60,9 @@ workflow:
 
 1. **Build first**, where the script plays a built site: `vova` took four and a
    half minutes here, which no rental should sit through.
-2. **Decide.** Rent only if the monthly limit allows it, the credit covers it,
-   and a card under $0.50/h is on offer now. It does not queue for one: a
-   missing card is a reason to fall back, not to wait half an hour.
+2. **Decide.** Rent only if the credit covers it and a card under $0.50/h is on
+   offer now. It does not queue for one: a missing card is a reason to fall
+   back, not to wait half an hour.
 3. **Arm the shutdown, then order once.** A small Worker of its own holds an
    alarm that destroys the machine 30 minutes on, even if GitHub vanishes. This
    is the Island's order of events, kept.
@@ -90,9 +87,8 @@ local runs as well.
   The one run so far cost about 2 cents. Offers whose traffic price would make
   that figure a fiction are refused; the field's name is checked against Vast's
   search answer when building.
-- **Per month**: `MONTHLY_LIMIT_USD`, one constant, starting at 0. A run that
-  ordered a machine leaves a marker artifact, and each marker this month counts
-  as a full $0.25 however short the run was, so the count can only be too high.
+- **Per month**: no limit of ours. The credit on the Vast account is the limit,
+  and Vova keeps no more than $5 there.
 - **Credit**: read from `/api/v0/users/current/`. Vast documents `balance`; its
   own command-line tool also reads `credit`, the prepaid money. The run needs
   enough for a full-length rental twice over. An answer without the field, or a
@@ -124,8 +120,8 @@ local runs as well.
 2. **The 403 after a deploy**, fixed for both: a deploy counts as live after
    several good answers in a row, and `POST /lease` is retried on 403 alone,
    which means the request never reached the lease.
-3. **Credit, monthly limit and the decision**, pure functions with tests for
-   every reason to fall back.
+3. **Credit and the decision**, pure functions with tests for every reason to
+   fall back.
 4. **`browser.sh`** for the rental: installs Chrome, runs it with the flags it
    is given under a virtual screen, and stops it when its SSH session closes.
    Shares `install_browser` and `check_vulkan` with the Island's `container.sh`.
@@ -150,23 +146,19 @@ One session, one PR: none of these parts is useful alone.
   the files `scenes:cube` writes with and without the tunnel.
 - **Free, after the merge**: `check` mode, which shows whether the key can read
   the credit. GitHub offers a new workflow only once it is on `main`.
-- **Paid, after Vova's yes**: `time:cube`, then `rehearse:tax` against its 31
+- **Paid**: `time:cube`, then `rehearse:tax` against its 31
   minutes. The clocks of the two machines are compared first, since a rehearsal
   sets the page's clock from the runner's; more than 100 ms apart fails the run.
 
-## Questions for Vova
+## Vova's answers
 
-Each has a recommendation already in force above, so none blocks the work except
-the first, which blocks only renting.
-
-1. **How much a month?** a) $5, about 20 runs at the worst price
-   **(recommended)**; b) $10; c) another figure. $0 until answered.
-2. **Who may start a paid run?** a) An agent, when a task needs it, within the
-   monthly limit, saying so in its reply **(recommended)**; b) an agent, asking
-   each time; c) only Vova. Under (a) the permission classifier may still ask,
-   so `pnpm on:gpu` would need a line in `.claude/settings.json`.
-3. **When software was used instead**, should a `time:cube` run a) finish and be
-   labelled as software **(recommended)**, or b) fail?
+1. **How much?** "whatever limit is available on vast.ai is good to spend, I
+   don't hold more than $5 there and if at any point I realize that it runs out
+   too fast, I'll just reconsider. But ofc the agents should apply common
+   sense".
+2. **Who may start a paid run?** An agent, when a task needs it, "without my
+   approval", so `pnpm on:gpu` gets its line in `.claude/settings.json`.
+3. **When software was used instead**, `time:cube` finishes and is labelled.
 
 ## DRY notes
 
