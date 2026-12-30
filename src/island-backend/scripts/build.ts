@@ -42,7 +42,12 @@ await build({
     },
   ],
 });
-if (!process.argv.includes('--build')) {
+if (process.argv.includes('--build')) {
+  const { status } = spawnSync('bash', [`${dir}/cube-bench/build.sh`], {
+    stdio: 'inherit',
+  });
+  if (status !== 0) throw new Error('The cube to measure did not build');
+} else {
   process.stdout.write(`Local host · http://127.0.0.1:8787/host\n`);
   const dev = spawnSync(
     'wrangler',

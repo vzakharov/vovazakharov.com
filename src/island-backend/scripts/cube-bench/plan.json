@@ -1,0 +1,19 @@
+{
+  "builds": ["before", "main", "draft"],
+  "rounds": 3,
+  "deadlineSeconds": 480,
+  "eye": 0.32,
+  "frames": 150,
+  "longestMs": 2500,
+  "show": [0, 4],
+  "poses": [
+    { "n": 3, "middle": "2", "yaw": 0.7 },
+    { "n": 3, "middle": "2", "yaw": 3.8 },
+    { "n": 8, "middle": "64", "yaw": 0.7 },
+    { "n": 8, "middle": "64", "yaw": 3.8 },
+    { "n": 20, "middle": "262144", "yaw": 0.7 },
+    { "n": 20, "middle": "262144", "yaw": 3.8 },
+    { "n": 35, "middle": "8589934592", "yaw": 0.7 },
+    { "n": 35, "middle": "8589934592", "yaw": 3.8 }
+  ]
+}
