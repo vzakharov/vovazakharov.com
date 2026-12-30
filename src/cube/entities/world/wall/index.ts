@@ -14,6 +14,7 @@ export { type Gap, gapsOf } from './model/areas';
 export { boughtFirst, type TurnOf, turnsIn } from './model/bought-first';
 export { type Shut, shutOf } from './model/chart';
 export {
+  beforeSlant,
   type Corner,
   CORNER_AT,
   cornerPoint,

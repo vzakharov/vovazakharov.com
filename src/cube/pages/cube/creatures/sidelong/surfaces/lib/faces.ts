@@ -1,17 +1,30 @@
 import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
 import {
+  type Corner,
   dot,
   type InRoom,
   minus,
   plus,
+  slantLine,
   times,
   UP,
   type Vec3,
   WALL_HALF,
 } from '@/cube/entities/world';
 
-/** The walls of a room, in the order its sides are told in. */
-export const WALLS = ['east', 'south', 'west', 'north'] as const;
+/** The walls along a room's sides, in the order those are told in. */
+export const ALONG_SIDES = ['east', 'south', 'west', 'north'] as const;
+
+/** The slanted walls there may be across its corners, in the order of `CORNERS`. */
+export const ACROSS_CORNERS = [
+  'south-east',
+  'south-west',
+  'north-west',
+  'north-east',
+] as const;
+
+/** Every wall a room may have. */
+export const WALLS = [...ALONG_SIDES, ...ACROSS_CORNERS] as const;
 
 /** Everything in a room that can be walked on. */
 export const FACES = ['floor', 'ceiling', ...WALLS] as const;
@@ -20,12 +33,7 @@ export type Face = (typeof FACES)[number];
 /** Told which of them something is on. */
 export type OnFace = { face: Face };
 
-const ROUND_IT: readonly Face[] = WALLS;
-
-/** Which of a room's sides one is, in the order those are told in; -1 for the floor and the ceiling. */
-export const nthWall = (face: Face): number => ROUND_IT.indexOf(face);
-
-/** Whether it is a side of the room, hanging down from the ceiling. */
+/** Whether it is a wall, hanging down from the ceiling. */
 export const isWall = (face: Face): boolean =>
   face !== 'floor' && face !== 'ceiling';
 
@@ -42,6 +50,19 @@ const SOUTH: Vec3 = [0, 0, 1];
 const [WEST, NORTH, DOWN] = [times(EAST, -1), times(SOUTH, -1), times(UP, -1)];
 const [NEAR, FAR, TOP] = [WALL_HALF, 1 - WALL_HALF, CEILING_HEIGHT];
 
+/** The slanted wall across `corner`, from its left end as one facing it sees that. */
+function across(corner: Corner): Plane {
+  const [left, right] = slantLine(corner);
+  const over: Vec3 = times([right.u - left.u, 0, right.v - left.v], Math.SQRT2);
+  const out: Vec3 = [-over[2], 0, over[0]];
+  return {
+    from: plus([left.u, TOP, left.v], times(out, WALL_HALF)),
+    over,
+    down: DOWN,
+    out,
+  };
+}
+
 /** Every face in the frame of its room. A wall hangs down from the ceiling. */
 export const PLANES: Readonly<Record<Face, Plane>> = {
   floor: { from: [0, 0, 0], over: EAST, down: SOUTH, out: UP },
@@ -50,6 +71,10 @@ export const PLANES: Readonly<Record<Face, Plane>> = {
   south: { from: [1, TOP, FAR], over: WEST, down: DOWN, out: NORTH },
   west: { from: [NEAR, TOP, 1], over: NORTH, down: DOWN, out: EAST },
   north: { from: [0, TOP, NEAR], over: EAST, down: DOWN, out: SOUTH },
+  'south-east': across(0),
+  'south-west': across(1),
+  'north-west': across(2),
+  'north-east': across(3),
 };
 
 /** The point of the room a place on a plane is. */

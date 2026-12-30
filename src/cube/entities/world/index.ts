@@ -197,6 +197,7 @@ export {
 export {
   type Address,
   type Ajar,
+  beforeSlant,
   type Beyond,
   beyondOf,
   boughtFirst,
