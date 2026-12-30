@@ -1,0 +1,103 @@
+{
+  "total": {
+    "inputTokens": 46,
+    "cacheWrite5mTokens": 119501,
+    "cacheWrite1hTokens": 149247,
+    "cacheReadTokens": 3404958,
+    "outputTokens": 23879,
+    "thinkingTokens": 8812,
+    "responses": 24,
+    "costUsd": 2.9502366
+  },
+  "estimate": {
+    "at": "2026-12-30T04:27:52.648Z",
+    "subjectLine": "chore: land the game tests and the check on test reads",
+    "parts": [
+      {
+        "hours": 1.5,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "merging two versions of the same vet warnings into one, across shell, CI and tests, needs someone who knows the tooling"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-30T04:27:23.148Z",
+    "contextTokens": 123885,
+    "spend": {
+      "inputTokens": 6,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 57973,
+      "cacheReadTokens": 166143,
+      "outputTokens": 1553,
+      "thinkingTokens": 77,
+      "responses": 2,
+      "costUsd": 0.5280966
+    }
+  },
+  "sessionId": "3b5fd786-a516-5b15-9b76-da8cadae0785",
+  "branch": "claude/meadow-tests-in-vet-c805vt",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/merge claude/meadow-tests-in-vet-c805vt",
+  "prs": [
+    353
+  ],
+  "url": "https://claude.ai/code/session_01WLCZ111fRF4sNVwZxWZ7Xx",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-30T04:27:07.205Z",
+  "lastResponseAt": "2026-12-30T04:32:16.637Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 30,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 149247,
+    "cacheReadTokens": 2534674,
+    "outputTokens": 14331,
+    "thinkingTokens": 3008,
+    "responses": 16,
+    "costUsd": 1.9876508000000002
+  },
+  "subagents": {
+    "inputTokens": 16,
+    "cacheWrite5mTokens": 119501,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 870284,
+    "outputTokens": 9548,
+    "thinkingTokens": 5804,
+    "responses": 8,
+    "costUsd": 0.9625858
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 46,
+      "cacheWrite5mTokens": 119501,
+      "cacheWrite1hTokens": 149247,
+      "cacheReadTokens": 3404958,
+      "outputTokens": 23879,
+      "thinkingTokens": 8812,
+      "responses": 24,
+      "costUsd": 2.9502366
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 20,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 133,
+    ".yml": -15,
+    ".json": 16,
+    ".ts": 357,
+    ".sh": -9
+  }
+}
