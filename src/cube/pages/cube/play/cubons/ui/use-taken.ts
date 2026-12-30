@@ -7,11 +7,9 @@ import type { Refusal } from '../../../matches';
 import { arrivingIn, type Start } from '../../../start';
 
 /**
- * What there is to tell the player of the `cubon` of that ID that somebody has
- * taken from them, null where there is none. `follow` takes them to where it is
- * by now, as an address would: the world knows where, and tells nobody else.
- * `why` says what came of it where it cannot, and `told` hears that what there
- * was to say has been said.
+ * What to say of a cubon taken from the player, by its ID, null for none.
+ * `follow` takes them to where it is by now, as an address would, and `why` says
+ * why it could not; `told` hears that whichever of these was up has been read.
  */
 export function useTaken(cubon: string | null, goOn: (start: Start) => void) {
   const [why, setWhy] = useState<Refusal | null>(null);

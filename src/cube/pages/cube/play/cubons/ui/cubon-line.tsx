@@ -11,8 +11,8 @@ import type { Unclaimed } from './use-claim';
 
 /**
  * What there is to say of the player's cubons: that they were `sent` so many, or
- * `offered` one by a link; that somebody has `taken` the `cubon` of an ID; or why they were
- * `refused` one by a link, or the way to one that was taken.
+ * `offered` one by a link; that somebody has `taken` the one of ID `cubon`; or
+ * why they were `refused` one by a link, or the way to one that was taken.
  */
 export type CubonSaid =
   | { says: 'sent'; count: number }

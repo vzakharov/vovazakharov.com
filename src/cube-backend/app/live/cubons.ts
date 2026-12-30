@@ -65,12 +65,11 @@ function refusedTo({ cubons = [], hauntedSheets = [] }: Pocket): Denial | null {
   return hasCubonSheet(hauntedSheets) ? 'one-sheet' : null;
 }
 
-/** Tells every page of `account`'s which cubons are taken from it that it has yet to hear of. */
 function tellsTaken({ ledger, tell }: Floor, account: string): void {
   tell(account, { news: 'taken', taken: ledger.takenFrom(account) });
 }
 
-/** Has `account` have no more to hear of the cubon of ID `cubon` being taken. */
+/** Has no page of `account`'s say any more that the cubon of ID `cubon` is taken. */
 function heardOf(floor: Floor, account: string, cubon: string): void {
   if (!floor.ledger.takenFrom(account).includes(cubon)) return;
   floor.ledger.dropTaken(account, cubon);
@@ -132,7 +131,6 @@ export const following =
     return { room };
   };
 
-/** Has a player know that a cubon is taken from them, whichever of their pages said so. */
 export const hearing =
   ({ cubon }: About<'heard'>, floor: Floor): Ready =>
   ({ account }) => {

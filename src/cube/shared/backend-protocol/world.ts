@@ -160,7 +160,7 @@ export type Gift = z.infer<typeof GIFT>;
 /** How many a player set alight that have yet to kill them: a sin each, which a death by it atones for. */
 const SINS = z.object({ sins: z.number().int().nonnegative() });
 
-/** The IDs of the cubons others have taken from a player by their links, and they have yet to hear of. */
+/** The IDs of the cubons others have taken from a player that they have yet to hear of. */
 const TAKEN = z.object({ taken: CUBON_ID.array() });
 
 /** Where somebody left: in the cube, or out on the island. */
