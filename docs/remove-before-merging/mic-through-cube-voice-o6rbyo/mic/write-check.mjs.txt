@@ -1,0 +1,44 @@
+/** What the writing makes of a clip: `node tmp/mic/write-check.mjs <16 kHz mono .f32> <out folder>`. */
+import { readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const [clip, out] = process.argv.slice(2);
+for (const f of ['site/cube.js', 'site/sound.js', 'site/signs.js', 'site/write.js', 'site/listen.js', 'site/voice.js'])
+  vm.runInThisContext(readFileSync(path.join(import.meta.dirname, f), 'utf8'));
+const run = (code) => vm.runInThisContext(code);
+globalThis.x = new Float32Array(readFileSync(clip).buffer.slice(0));
+run('globalThis.take = hear(Float64Array.from(x), false)');
+const mid = (v) => v.toSorted((a, b) => a - b)[v.length >> 1];
+const rows = run('(x) => banded(x, 24000, Math.floor(x.length / 240)).map((r) => [...r])');
+function gap(a, b) {
+  const [p, q] = [a, b].map((v) => rows(v).map((r) => { const top = Math.max(...r); return r.map((u) => Math.max(u, top - 30)); }));
+  const tops = p.map((r) => Math.max(...r));
+  const bar = tops.toSorted((u, v) => u - v)[Math.floor(tops.length * 0.95)] - 25;
+  return mid(p.flatMap((r, t) => {
+    if (tops[t] < bar || !q[t]) return [];
+    const off = r.map((v, i) => v - q[t][i]);
+    const mean = off.reduce((u, v) => u + v) / off.length;
+    return [Math.sqrt(off.reduce((s, v) => s + (v - mean) ** 2, 0) / off.length)];
+  })).toFixed(1);
+}
+const plain = run('evened(mouthed(take.curves, { ...PLAIN, hertz: take.hertz }))');
+console.log('room', run('JSON.stringify(roomOf(take))'));
+for (const fresh of [0.8, 1.6, 3, 5]) {
+  const began = performance.now();
+  const w = run(`globalThis.w = written(take, ${fresh})`);
+  const ms = performance.now() - began;
+  const said = run('evened(mouthed(readAloud(w), { ...PLAIN, hertz: take.hertz }))');
+  const seconds = w.count / 100;
+  const n = w.signs.length;
+  console.log('fresh', fresh, n, 'signs', (n / seconds).toFixed(1), 'a second', ((n * run('BITS')) / 8 / seconds).toFixed(0), 'bytes a second, cut in', ms.toFixed(0), 'ms; read back is', gap(plain, said), 'dB off');
+  writeFileSync(path.join(out, `read-${fresh}.f32`), Buffer.from(said.buffer));
+  if (fresh === 1.6) {
+    writeFileSync(path.join(out, 'written.json'), JSON.stringify(w));
+    const names = run('SIGNS').map((s) => (s.kind === 'rest' ? '_' : s.as));
+    console.log(w.signs.map((s) => names[s.sign] + s.long).join(' '));
+    const tally = {};
+    for (const s of w.signs) tally[names[s.sign]] = (tally[names[s.sign]] ?? 0) + 1;
+    console.log(tally);
+  }
+}

@@ -10,7 +10,7 @@ import vm from 'node:vm';
 
 const [folder] = process.argv.slice(2);
 const site = path.join(import.meta.dirname, 'site');
-for (const file of ['cube.js', 'sound.js', 'listen.js', 'voice.js'])
+for (const file of ['cube.js', 'sound.js', 'listen.js', 'signs.js', 'write.js', 'voice.js'])
   vm.runInThisContext(readFileSync(path.join(site, file), 'utf8'));
 const run = vm.runInThisContext('(job) => jobs[job.do](job)');
 const loudnessOf = vm.runInThisContext(

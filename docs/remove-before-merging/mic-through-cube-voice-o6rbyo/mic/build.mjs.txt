@@ -26,6 +26,6 @@ await build({
   logLevel: 'info',
 });
 copyFileSync(path.join(here, 'live.html'), path.join(site, 'index.html'));
-for (const file of ['voice.js', 'sound.js', 'listen.js'])
+for (const file of ['voice.js', 'sound.js', 'listen.js', 'signs.js', 'write.js'])
   copyFileSync(path.join(here, file), path.join(site, file));
 copyFileSync(process.argv[2], path.join(site, 'you.mp3'));

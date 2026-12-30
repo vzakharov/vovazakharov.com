@@ -119,6 +119,19 @@ await after(page, 'half folds under the whistle', () =>
 );
 await after(page, 'the same, folds at 70', () => turn(page, 'throat', 70));
 await after(page, 'a bigger throat', () => turn(page, 'size', 140));
+await after(page, 'read from the writing', () => press(page, 'Read from the writing'));
+await after(page, 'one sign', () => press(page, 'Hear sh'));
+await page.evaluate(() => {
+  const seek = document.getElementById('seek');
+  seek.value = 12.2;
+  seek.dispatchEvent(new Event('input'));
+});
+await page.waitForTimeout(200);
+await page.screenshot({ path: path.join(pictures, 'paused.png'), fullPage: true });
+await press(page, 'Play');
+await page.evaluate(() => scrollTo(0, 0));
+await page.waitForTimeout(1500);
+await page.screenshot({ path: path.join(pictures, 'speaking.png') });
 console.log(
   'dials:',
   await page.evaluate(() =>

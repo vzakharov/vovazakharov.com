@@ -1,0 +1,276 @@
+/* Listening as somebody speaks: each frame knows what came before it and 100 ms ahead, never the whole take. */
+
+/** A running quantile of a logarithm: `share` of what it saw lies under it. */
+function tracked(share, slow) {
+  let at = null;
+  let seen = 0;
+  return (value) => {
+    if (at === null) at = value;
+    const step = Math.max(slow, 3 / (1 + seen / 8));
+    seen++;
+    at += step * (value > at ? share : share - 1);
+    return at;
+  };
+}
+
+/** Power by bin of the window of `n` samples about `at`, less what is always there. */
+function spectra(n) {
+  const window = hanning(n);
+  const bins = FFT / 2 + 1;
+  const re = new Float64Array(FFT);
+  const im = new Float64Array(FFT);
+  const always = Array.from({ length: bins }, () => tracked(0.15, 0.1));
+  return (x, at) => {
+    re.fill(0);
+    im.fill(0);
+    for (let i = 0; i < n; i++) re[i] = (x[at - (n >> 1) + i] ?? 0) * window[i];
+    fft(re, im);
+    return Float64Array.from({ length: bins }, (_, k) => {
+      const p = re[k] ** 2 + im[k] ** 2 + 1e-12;
+      return Math.max(p - 1.5 * Math.exp(always[k](Math.log(p))), 0.02 * p);
+    });
+  };
+}
+const hertzOf = (k) => (k * HEARD_AT) / FFT;
+const between = (power, low, high, n) => {
+  let sum = 0;
+  for (let k = 0; k < power.length; k++)
+    if (hertzOf(k) >= low && hertzOf(k) < high) sum += power[k];
+  return Math.sqrt(sum / n / 512);
+};
+
+const CENTRES = geomspace(1000, 8000, 7);
+const SPREADS = geomspace(500, 5000, 5);
+let loudOf;
+/** How loud each shape of the mouth is with the voice at 1, and each hiss at 1, by the same ear. */
+function louds() {
+  if (loudOf) return loudOf;
+  const { grid } = shapes();
+  const count = 60;
+  const ear = (curves) => {
+    const x = slowed(mouthed(steady(count, curves), PLAIN, true));
+    return powers(x, HEARD_AT, count, 0.016);
+  };
+  const mid = (values) => median([...values].slice(20, -10));
+  const tone = ear({ voicing: 1 });
+  const flatly = [mid(loudness(tone, 60, 3500)), mid(loudness(tone, 3500, 8000))];
+  // A shape against the plain one, by its resonances alone.
+  const LOW = Array.from({ length: 24 }, (_, i) => 100 + i * 145);
+  const tilt = (h) => (100 / h) ** 2;
+  const rings = new Map();
+  const ring = (hertz, width, at) => {
+    const key = `${hertz} ${width}`;
+    if (!rings.has(key))
+      rings.set(key, [...LOW, 4500].map((h) => ringing(hertz, width, h)));
+    return rings.get(key)[at];
+  };
+  const through = (a, b, c, d) => {
+    let sum = 0;
+    for (const [i, h] of LOW.entries())
+      sum += tilt(h) * ring(a, 70, i) * ring(b, 100 * d, i) * ring(c, 150 * d, i);
+    const n = LOW.length;
+    return [sum, ring(a, 70, n) * ring(b, 100 * d, n) * ring(c, 150 * d, n)];
+  };
+  const plain = through(500, 1500, 2500, 1);
+  const sung = grid.map((shape) =>
+    through(...shape).map((v, i) => flatly[i] * Math.sqrt(v / plain[i])),
+  );
+  const hissed = CENTRES.map((hissCentre) =>
+    SPREADS.map((hissWidth) =>
+      mid(loudness(ear({ hiss: 1, hissCentre, hissWidth }), 1000, 8000)),
+    ),
+  );
+  return (loudOf = { sung, hissed });
+}
+const near = (list, v) =>
+  list.reduce((best, w, i) => (Math.abs(Math.log(w / v)) < Math.abs(Math.log(list[best] / v)) ? i : best), 0);
+
+/** Takes speech at 16 kHz a hop at a time; answers with a frame of curves, or null while it waits. */
+function listening() {
+  const { grid, logs, sound, corners } = shapes();
+  const { sung, hissed } = louds();
+  const [wide, brief] = [Math.floor(0.032 * HEARD_AT), Math.floor(0.016 * HEARD_AT)];
+  const [seeWide, seeBrief] = [spectra(wide), spectra(brief)];
+  const within = Array.from({ length: BANDS }, (_, b) =>
+    Array.from({ length: FFT / 2 + 1 }, (_, k) => k).filter(
+      (k) => hertzOf(k) >= EDGES[b] - 20 && hertzOf(k) < EDGES[b + 1] + 20,
+    ),
+  );
+  const top = tracked(0.95, 0.02);
+  const level = tracked(0.95, 0.02);
+  const room = new Float64Array(BANDS);
+  let leanings = 0;
+  const x = [];
+  const frames = [];
+  const steps = [];
+  let costs = new Float64Array(corners);
+  let semitones = 0;
+  let last = null;
+
+  const pitched = (at) => {
+    const n = Math.floor(0.04 * HEARD_AT);
+    // Autocorrelation is deaf to phase, so one pass of the filter does.
+    const lead = 400;
+    const from = at - (n >> 1) - lead;
+    const piece = Float64Array.from({ length: n + lead }, (_, i) => x[from + i] ?? 0);
+    const { hertz, periodic } = heardPitch(piece.subarray(0), lead, n);
+    return [hertz, periodic];
+  };
+
+  /** Frame `t`'s own measures, 20 ms after its middle. */
+  const measure = (t) => {
+    const at = Math.floor(t * HOP * HEARD_AT);
+    const power = seeWide(x, at);
+    const bands = Float64Array.from(within, (bins) =>
+      10 * Math.log10(bins.reduce((sum, k) => sum + power[k], 0) / bins.length + 1e-10),
+    );
+    const spectrum = seeBrief(x, at);
+    const [whole, low, high, noise, saidLow] = [
+      [60, 8000], [60, 1000], [3500, 8000], [1000, 8000], [60, 3500],
+    ].map(([a, b]) => between(spectrum, a, b, brief));
+    const loud = whole > 0.03 * Math.exp(top(Math.log(whole + 1e-9)));
+    const [hertz, periodic] = pitched(at);
+    let [all, first, second] = [0, 0, 0];
+    for (let k = 0; k < spectrum.length; k++) {
+      const h = hertzOf(k);
+      if (h <= 1000) continue;
+      const p = spectrum[k] + 1e-12;
+      all += p;
+      first += p * h;
+      second += p * h * h;
+    }
+    const centre = first / all;
+    const spread = clamp(2.5 * Math.sqrt(Math.max(0, second / all - centre ** 2)), 500, 5000);
+    return { bands, low, high, noise, saidLow, loud, hertz, centre, spread, sounds: loud && periodic > 0.5 && low > 0.35 * high };
+  };
+
+  /** One step of the path, two frames behind the newest, once it is known whether frame `t` is voiced. */
+  const step = (t) => {
+    const frame = frames[t];
+    let votes = 0;
+    for (let i = -2; i <= 2; i++) votes += frames[clamp(t + i, 0, frames.length - 1)].sounds ? 1 : 0;
+    frame.voiced = votes >= 3;
+    const picks = new Int32Array(corners);
+    const misses = new Float64Array(corners);
+    const now = levelled(frame.bands.slice(), room);
+    nearest(now, picks, misses);
+    if (frame.voiced) {
+      const best = sound[picks[misses.indexOf(Math.min(...misses))]];
+      leanings++;
+      const lean = leaning(now.map((v, b) => v - best[b]));
+      for (let b = 0; b < BANDS; b++) room[b] += lean[b] * Math.max(1 / 400, 1 / (leanings + 40));
+    }
+    const back = new Int32Array(corners);
+    const next = new Float64Array(corners);
+    const prior = steps[t - 1];
+    if (!prior) next.set(misses);
+    else {
+      const stiff = STIFF * (frame.voiced && frames[t - 1].voiced ? 1 : 0.25);
+      for (let j = 0; j < corners; j++) {
+        const to = logs[picks[j]];
+        let best = Infinity;
+        for (let k = 0; k < corners; k++) {
+          const from = logs[prior.here[k]];
+          const total = costs[k] + stiff * (Math.abs(to[0] - from[0]) + 1.2 * Math.abs(to[1] - from[1]) + 0.6 * Math.abs(to[2] - from[2]) + 0.15 * Math.abs(to[3] - from[3]));
+          if (total < best) [best, back[j]] = [total, k];
+        }
+        next[j] = best + misses[j] * (frame.voiced ? 1 : 0.1);
+      }
+    }
+    const least = Math.min(...next);
+    costs = next.map((c) => c - least);
+    steps[t] = { here: picks, back, end: costs.indexOf(0) };
+  };
+
+  /** Frame `t` as curves, with `AHEAD` frames of the path past it. */
+  const told = (t) => {
+    let at = steps[t + AHEAD].end;
+    for (let s = t + AHEAD; s > t; s--) at = steps[s].back[at];
+    const shape = steps[t].here[at];
+    const [f1, f2, f3, damp] = grid[shape];
+    const { voiced, loud, low, high, noise, saidLow, centre, spread } = frames[t];
+    if (voiced) {
+      const said = [];
+      for (let i = -2; i <= 2; i++) if (frames[t + i]?.voiced) said.push(frames[t + i].hertz);
+      semitones = 12 * Math.log2(median(said) / PLAIN.hertz);
+    }
+    const voicing = voiced ? saidLow / (sung[shape][0] + 1e-6) : 0;
+    if (voiced) last = Math.exp(level(Math.log(voicing + 1e-9)));
+    const scale = 1 / (last ?? 1);
+    let hiss = 0;
+    if (loud && last !== null) {
+      const left = Math.sqrt(Math.max(0, high ** 2 - (voicing * sung[shape][1]) ** 2));
+      const much = voiced ? (left > 0.5 * low ? left : 0.3 * left) : noise;
+      hiss = (much / (hissed[near(CENTRES, centre)][near(SPREADS, spread)] + 1e-6)) * scale * 3;
+    }
+    return { f1, f2, f3, damp, semitones, hissCentre: centre, hissWidth: spread, voicing: Math.min(1.6, voicing * scale), hiss: Math.min(3, hiss), voiced };
+  };
+
+  let done = 0;
+  return (hop) => {
+    for (const v of hop) x.push(v);
+    // The newest frame whose widest window is all in.
+    const t = Math.floor((x.length - 320) / (HOP * HEARD_AT));
+    if (t < 0 || t < frames.length) return null;
+    frames.push(measure(frames.length));
+    if (frames.length > 2) step(frames.length - 3);
+    if (steps.length <= AHEAD + done) return null;
+    return told(done++);
+  };
+}
+
+/** Hertz and how periodic, of the `n` samples of `piece` after its first `lead`. */
+function heardPitch(piece, lead, n) {
+  const low = filtered(filtered(piece, HEARD_AT, 900, 0.5412), HEARD_AT, 900, 1.3066);
+  const window = hanning(n);
+  const re = new Float64Array(FFT);
+  const im = new Float64Array(FFT);
+  const twice = () => {
+    fft(re, im);
+    for (let k = 0; k < FFT; k++) {
+      re[k] = re[k] ** 2 + im[k] ** 2;
+      im[k] = 0;
+    }
+    fft(re, im);
+  };
+  if (!heardPitch.own) {
+    re.set(window);
+    twice();
+    heardPitch.own = Float64Array.from(re, (v) => v / re[0] + 1e-3);
+    re.fill(0);
+    im.fill(0);
+  }
+  let mean = 0;
+  for (let i = 0; i < n; i++) mean += low[lead + i] / n;
+  for (let i = 0; i < n; i++) re[i] = (low[lead + i] - mean) * window[i];
+  twice();
+  const [from, to] = [Math.floor(HEARD_AT / HIGHEST), Math.floor(HEARD_AT / LOWEST)];
+  let [best, hertz, periodic] = [-Infinity, 0, 0];
+  for (let lag = from; lag < to; lag++) {
+    const r = re[lag] / (re[0] + 1e-9) / heardPitch.own[lag];
+    const score = r - 0.08 * Math.log2(lag / from);
+    if (score > best) [best, hertz, periodic] = [score, HEARD_AT / lag, r];
+  }
+  return { hertz, periodic };
+}
+
+/** `samples` heard live, as a take the rest of the rig can speak. */
+jobs.live = ({ key, samples }) => {
+  louds();
+  const hears = listening();
+  const hop = HOP * HEARD_AT;
+  const frames = [];
+  const times = [];
+  for (let at = 0; at < samples.length; at += hop) {
+    const began = performance.now();
+    const frame = hears(samples.subarray(at, at + hop));
+    times.push(performance.now() - began);
+    if (frame) frames.push(frame);
+  }
+  const count = frames.length;
+  const names = ['f1', 'f2', 'f3', 'damp', 'semitones', 'hissCentre', 'hissWidth', 'voicing', 'hiss'];
+  const curves = steady(count, Object.fromEntries(names.map((n) => [n, Float64Array.from(frames, (f) => f[n])])));
+  heard += 1;
+  takes[key] = { count, voiced: frames.map((f) => (f.voiced ? 1 : 0)), hertz: PLAIN.hertz, curves, number: heard };
+  return { count, times, curves, whole: takes.clip };
+};

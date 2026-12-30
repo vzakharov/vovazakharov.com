@@ -3,16 +3,18 @@
  *
  *   {do: 'hear', key, samples, raw}   speech at 16 kHz, measured once a take; `raw` has its rumble yet
  *   {do: 'say', key, floor, pull, accent, voice, mix}   that take, bent and spoken; `mix` is how much of each source
+ *   {do: 'read', key, voice, mix}   that take from its writing alone; `sign` in place of `key` for one sign
  *   {do: 'cast', floors}   what the page writes about the floors, and every voice there is
  *
  * sound.js holds the arithmetic and what is measured of any sound, listen.js
- * how speech becomes curves, and this file what is done to them.
+ * how speech becomes curves, write.js how curves become signs and back, and this
+ * file what is done to them.
  *
  * hear() turns speech into curves: pitch, three resonances, voice and hiss.
  * bent() pulls them towards the cube's sounds. mouthed() plays them on its mouth.
  */
 if (typeof importScripts === 'function')
-  importScripts('cube.js', 'sound.js', 'listen.js');
+  importScripts('cube.js', 'sound.js', 'listen.js', 'signs.js', 'write.js');
 
 // ---- bending
 
@@ -289,10 +291,11 @@ const jobs = {
     const take = hear(samples, raw);
     if (!take) return { deaf: true };
     heard += 1;
-    takes[key] = { ...take, number: heard };
+    takes[key] = { ...take, room: roomOf(take), number: heard };
     return {
       hertz: take.hertz,
       mouth: watched(take.curves),
+      signs: written(takes[key]).signs,
       plain: evened(samples),
       rate: HEARD_AT,
     };
@@ -301,21 +304,51 @@ const jobs = {
     const take = takes[key];
     const about = [take.number, floor, pull, accent];
     const curves = bentOnce(about, take, floor, pull, accent);
-    // The throat only filters and adds up, so sources are mixed after it.
-    const samples = new Float32Array(curves.f1.length * HOP * Cube.RATE);
-    for (const [source, share] of Object.entries(mix)) {
-      if (!share) continue;
-      const who = { ...voice, source };
-      const said = spokenOnce([about, who], curves, who);
-      for (let i = 0; i < samples.length; i++) samples[i] += share * said[i];
-    }
     return {
-      samples: evened(samples),
-      rate: Cube.RATE,
+      ...spoken(about, curves, voice, mix),
       mouth: watched(curves),
+      signs: written({ curves, room: pulledRoom(take.room, pull) }).signs,
+    };
+  },
+  read: ({ key, sign, voice, mix }) => {
+    const take = takes[key];
+    const script =
+      sign === undefined
+        ? written(take)
+        : { room: take.room, count: 60, signs: alone(sign) };
+    const curves = readAloud(script);
+    return {
+      ...spoken(['read', take.number, sign], curves, voice, mix),
+      mouth: watched(curves),
+      signs: script.signs,
     };
   },
 };
+/** One sign on its own, held long enough to be heard. */
+const alone = (sign) =>
+  [
+    [0, 8],
+    [sign, 42],
+    [0, 10],
+  ].map(([which, long], i, all) => ({
+    sign: which,
+    long,
+    at: all.slice(0, i).reduce((sum, [, n]) => sum + n, 0),
+    high: 0,
+    loud: 2,
+  }));
+/** `curves` out of one throat with its sources mixed. */
+function spoken(about, curves, voice, mix) {
+  // The throat only filters and adds up, so sources are mixed after it.
+  const samples = new Float32Array(curves.f1.length * HOP * Cube.RATE);
+  for (const [source, share] of Object.entries(mix)) {
+    if (!share) continue;
+    const who = { ...voice, source };
+    const said = spokenOnce([about, who], curves, who);
+    for (let i = 0; i < samples.length; i++) samples[i] += share * said[i];
+  }
+  return { samples: evened(samples), rate: Cube.RATE };
+}
 /** Below `HUMAN_TO` nothing has a throat, so these two are nobody's in particular. */
 const machine = (over) => ({
   ...Cube.callerOf(55, 1),

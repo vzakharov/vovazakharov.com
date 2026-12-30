@@ -1,0 +1,147 @@
+/*
+ * The signs, and how each is drawn. The page draws them and the worker writes
+ * with them, so both load this file.
+ *
+ * A mouth is drawn as the lips making it: taller the more open, wider and
+ * sharper at the corners the further forward the tongue, small and round for
+ * "oo". A hum is a smooth wave, lips shut. A hiss is a jagged one, its teeth
+ * finer the higher it hisses, and breath is only specks. A wall is a mouth
+ * snapped shut.
+ */
+
+/** A mouth by how open it is, then by how far forward the tongue is. */
+const OPENS = [0.08, 0.5, 0.95];
+const FRONTS = [0.08, 0.5, 0.95];
+const SIGNS = [
+  { kind: 'rest', as: 'p, t, k' },
+  ...OPENS.flatMap((open, o) =>
+    FRONTS.map((front, f) => ({
+      kind: 'mouth',
+      open,
+      front,
+      o,
+      f,
+      as: [
+        ['boot', 'roses', 'beat'],
+        ['book', 'bird', 'bet'],
+        ['bot', 'but', 'bat'],
+      ][o][f],
+    })),
+  ),
+  { kind: 'hum', humps: 1, front: 0.2, as: 'm' },
+  { kind: 'hum', humps: 2, front: 0.75, as: 'n' },
+  // Heard as wide as the cube's own hisses are.
+  { kind: 'hiss', teeth: 0, hz: 1500, width: 900, as: 'h' },
+  { kind: 'hiss', teeth: 2, hz: 3000, width: 1300, as: 'sh' },
+  { kind: 'hiss', teeth: 5, hz: 5000, width: 2600, as: 's' },
+  { kind: 'buzz', teeth: 2, hz: 2800, width: 1300, as: 'zh' },
+  { kind: 'buzz', teeth: 5, hz: 4800, width: 2600, as: 'z' },
+];
+/** Frames past which a silence is a space between words rather than a wall. */
+const SPACE = 16;
+/** Frames past which a held sound is drawn with one more ring round it. */
+const RINGS = [15, 25, 38];
+
+/** Lips by how far forward: half their width, by how open: half their height. */
+const LIPS = [
+  [11, 16, 21],
+  [21, 23, 26],
+  [33, 33, 33],
+];
+const PARTED = [
+  [11, 18, 29],
+  [9, 17, 29],
+  [9, 17, 28],
+];
+const sizes = [0.72, 0.88, 1.08];
+/** How wide a wave is by its humps or teeth. */
+const WIDE = [32, 34, 46, 0, 0, 58];
+/** How wide a sign is, of an em of 100. */
+function widthOf({ sign, long, loud }) {
+  const s = SIGNS[sign];
+  const size = sizes[loud] ?? 1;
+  if (s.kind === 'rest')
+    return long < 3 ? 0 : long < SPACE ? 20 : Math.min(90, 30 + long);
+  const rings = 9 * RINGS.filter((r) => long > r).length;
+  if (s.kind === 'mouth') return (2 * LIPS[s.f][s.o] + 18) * size + rings;
+  return (WIDE[s.humps ?? s.teeth] + 14) * size + (s.kind === 'hum' ? rings : 0);
+}
+/** Draws a sign, its left edge at 0 and the line it sits on at 0, an em being 100. */
+function drawSign(g, { sign, long, loud }) {
+  const s = SIGNS[sign];
+  const size = sizes[loud] ?? 1;
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  g.lineWidth = [5, 6.5, 9][loud] ?? 6.5;
+  g.beginPath();
+  if (s.kind === 'rest') {
+    if (long < 3 || long >= SPACE) return;
+    g.lineWidth = 5;
+    g.moveTo(10, -22);
+    g.lineTo(10, 22);
+    g.stroke();
+    return;
+  }
+  if (s.kind === 'mouth') {
+    const [w, h] = [LIPS[s.f][s.o] * size, PARTED[s.f][s.o] * size];
+    if (s.f && !s.o) g.lineWidth *= 0.8;
+    const x = 9 * size + w;
+    // Round at the corners at the back of the mouth, pointed at the front.
+    const [up, out] = [[0.55, 1], [0.3, 0.86], [0, 0.62]][s.f];
+    const lip = (cx, a, b, side) => {
+      const reach = [1.333, 1.2, 1.333][s.f] * b;
+      if (s.f === 0) {
+        g.ellipse(cx, 0, a, b, 0, side > 0 ? 0 : Math.PI, side > 0 ? Math.PI : 2 * Math.PI);
+        return;
+      }
+      g.moveTo(cx - a, 0);
+      g.bezierCurveTo(cx - a * out, side * reach * (up + 0.7), cx + a * out, side * reach * (up + 0.7), cx + a, 0);
+    };
+    lip(x, w, h, -1);
+    lip(x, w, h, 1);
+    g.stroke();
+    g.lineWidth *= 0.6;
+    RINGS.filter((r) => long > r).forEach((_, i) => {
+      g.beginPath();
+      const far = x + w + 9 * (i + 1);
+      const tall = Math.max(10, h) * (0.75 - 0.1 * i);
+      g.moveTo(far - 3, -tall);
+      g.quadraticCurveTo(far + 4, 0, far - 3, tall);
+      g.stroke();
+    });
+    return;
+  }
+  const [from, to] = [7 * size, (7 + WIDE[s.humps ?? s.teeth]) * size];
+  if (s.kind === 'hum') {
+    const more = 9 * RINGS.filter((r) => long > r).length;
+    const wide = to + more - from;
+    const step = wide / (s.humps * 2);
+    const tall = (s.humps === 1 ? 30 : 24) * size;
+    g.moveTo(from, 0);
+    for (let i = 0; i < s.humps * 2; i++)
+      g.quadraticCurveTo(from + step * (i + 0.5), i % 2 ? tall : -tall, from + step * (i + 1), 0);
+    g.stroke();
+    return;
+  }
+  const lift = s.kind === 'buzz' ? -6 * size : 0;
+  if (s.teeth) {
+    const step = (to - from) / (s.teeth * 2);
+    const tall = (s.teeth > 2 ? 11 : 15) * size;
+    g.lineWidth *= s.teeth > 2 ? 0.55 : 0.85;
+    g.moveTo(from, lift + tall);
+    for (let i = 1; i <= s.teeth * 2; i++)
+      g.lineTo(from + step * i, lift + (i % 2 ? -tall : tall));
+    g.stroke();
+  } else
+    for (const [x, y] of [[0.15, 9], [0.5, -9], [0.85, 9]]) {
+      g.beginPath();
+      g.arc(from + (to - from) * x, y * size, 3.6 * size, 0, 7);
+      g.fill();
+    }
+  if (s.kind === 'buzz') {
+    g.beginPath();
+    g.moveTo(from, 17 * size);
+    g.quadraticCurveTo((from + to) / 2, 27 * size, to, 17 * size);
+    g.stroke();
+  }
+}
