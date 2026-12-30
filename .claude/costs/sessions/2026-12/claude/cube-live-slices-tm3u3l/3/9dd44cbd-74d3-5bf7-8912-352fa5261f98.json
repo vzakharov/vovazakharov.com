@@ -1,0 +1,90 @@
+{
+  "total": {
+    "inputTokens": 18,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 115700,
+    "cacheReadTokens": 963689,
+    "outputTokens": 5952,
+    "thinkingTokens": 1587,
+    "responses": 8,
+    "costUsd": 1.2374498
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-30T04:18:17.078Z",
+    "contextTokens": 125473,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 60434,
+      "cacheReadTokens": 279264,
+      "outputTokens": 1807,
+      "thinkingTokens": 128,
+      "responses": 3,
+      "costUsd": 0.5754968
+    }
+  },
+  "sessionId": "9dd44cbd-74d3-5bf7-8912-352fa5261f98",
+  "branch": "claude/cube-live-slices-tm3u3l",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/merge claude/cube-live-slices-tm3u3l",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCZ111CdkMZtpzfA8MsMy",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-30T04:17:56.960Z",
+  "lastResponseAt": "2026-12-30T04:18:58.902Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 18,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 115700,
+    "cacheReadTokens": 963689,
+    "outputTokens": 5952,
+    "thinkingTokens": 1587,
+    "responses": 8,
+    "costUsd": 1.2374498
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 18,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 115700,
+      "cacheReadTokens": 963689,
+      "outputTokens": 5952,
+      "thinkingTokens": 1587,
+      "responses": 8,
+      "costUsd": 1.2374498
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 19,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 239,
+    ".prettierignore": 0,
+    ".ts": 365,
+    ".sql": 0,
+    ".json": 0,
+    ".js": 0
+  }
+}
