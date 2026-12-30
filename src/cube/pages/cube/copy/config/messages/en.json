@@ -54,6 +54,7 @@
     },
     "owed": {
       "in": "in {seconds} s",
+      "left": "{seconds} s left",
       "back": "Go back {B}",
       "waived": "waived"
     }
@@ -111,6 +112,7 @@
       "burn": "{away}",
       "owed": {
         "in": "in {seconds} s",
+        "left": "{seconds} s left",
         "back": "Go back",
         "waived": "waived"
       },
@@ -123,9 +125,9 @@
       "open": "Tap to open the door"
     },
     "cubon": {
-      "sent": "Somebody has sent you a cubon. It’s good for one drawing. Draw something you wouldn’t mind meeting.",
-      "sentMany": "Somebody has sent you {count} cubons, each good for one drawing. Draw something you wouldn’t mind meeting.",
-      "offered": "Somebody has sent you a cubon. It’s good for one drawing. Sign in, and it’s yours."
+      "sent": "Somebody has sent you a cubon. It’s good for one drawing. Draw something you wouldn’t mind meeting. Tap to see it.",
+      "sentMany": "Somebody has sent you {count} cubons, each good for one drawing. Draw something you wouldn’t mind meeting. Tap to see one.",
+      "offered": "Somebody has sent you a cubon. It’s good for one drawing. Tap to sign in, and it’s yours."
     },
     "answers": {
       "yes": "Swallow",

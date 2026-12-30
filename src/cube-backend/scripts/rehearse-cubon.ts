@@ -1,15 +1,20 @@
 /**
  * Plays a cubon's whole way in the browser, against the cube's Worker on this
- * machine: the operator grants a player two, who hears of them, looks at what
- * they carry and at one of them, and copies a link to it; opens that link
- * themselves, to no effect; and then somebody not signed in does, turns up in a
- * restroom, signs in there, and has the cubon in their hands. They redeem it,
- * are taken nowhere, being there, and pin its sheet for nothing. The first
- * player hears that it is taken, redeems the other, and is brought to its
- * restroom, the tax waived. A link used up says so.
+ * machine, in three scenes:
  *
- *   pnpm rehearse:cubon                 # frames to tmp/cube/cubon/
- *   pnpm rehearse:cubon --out <dir>     # frames there instead
+ * - `passed`: the operator grants a player two, who hears of them, looks at
+ *   what they carry and at one of them, and copies a link to it; opens that link
+ *   themselves, to no effect; and then somebody not signed in does, turns up in
+ *   a restroom, signs in there, and has the cubon in their hands, the first
+ *   player hearing that it is taken. They redeem it, are taken nowhere, being
+ *   there, and pin its sheet for nothing. The link, used up, says so.
+ * - `redeemed`: a player granted one redeems it, and is brought to its restroom,
+ *   the tax waived.
+ * - `tapped`: a player on a phone is granted one, and taps the line that says so.
+ *
+ *   pnpm rehearse:cubon                     # frames to tmp/cube/cubon/
+ *   pnpm rehearse:cubon --scene redeemed    # that one alone
+ *   pnpm rehearse:cubon --out <dir>         # frames there instead
  *
  * It takes ports 3000 and 8787, as `rehearse-cube.ts` does.
  */
@@ -26,15 +31,18 @@ import { framesIn, FROM, isSo, once, reads } from './lib/rehearsal-cues';
 import { entered, entriesOf, newsOf } from './lib/rehearsal-heard';
 import { type PlayerPage, SECRET, SITE } from './lib/rehearsal-page';
 import { eyeOut } from './lib/rehearsal-places';
-import { rehearsed } from './lib/rehearsal-rig';
+import { rehearsed, type Rig } from './lib/rehearsal-rig';
 import { SLOWLY } from './lib/rehearsal-stage';
 import { BODY, drawnOn, sheetIsUp } from './lib/rehearsal-strokes';
 
+import { phoned } from '@/cube/scripts/lib/cube-page';
+import { flag } from '@/kernel/scripts/lib/argv';
 import { say } from '@/kernel/scripts/lib/say';
+import { inTurn } from '@/scene/scripts/lib/in-turn';
 
 const FRAMES = framesIn('cubon');
 
-/** Where the first player stands: a room of floor 20, as good as any. */
+/** Where whoever is granted a cubon stands: a room of floor 20, as good as any. */
 const HOME = roomAt('20/3/3');
 
 /** Resolves once `page` says `line`, which goes by itself, and keeps it up till the page is next shot. */
@@ -85,32 +93,42 @@ const shoot = async (what: string, by: PlayerPage): Promise<void> => {
 
 const NOBODYS = (): boolean => false;
 
-await rehearsed(async ({ hurry, player, worldNow }) => {
-  await hurry(FROM, 1);
-  const [giver, taker] = [await player(), await player()];
-  const has = async (
-    page: PlayerPage,
-    cubons: number,
-    sheets: number,
-  ): Promise<void> =>
-    entered(
-      page,
-      (entry) =>
-        entry.about === 'player' &&
-        (entry.cubons?.length ?? 0) === cubons &&
-        (entry.hauntedSheets?.length ?? 0) === sheets,
-      `Nobody has ${String(cubons)} cubons and ${String(sheets)} sheets`,
-    );
+/** Resolves once `page` has so many cubons, and so many haunted sheets. */
+const has = async (
+  page: PlayerPage,
+  cubons: number,
+  sheets: number,
+): Promise<void> =>
+  entered(
+    page,
+    (entry) =>
+      entry.about === 'player' &&
+      (entry.cubons?.length ?? 0) === cubons &&
+      (entry.hauntedSheets?.length ?? 0) === sheets,
+    `Nobody has ${String(cubons)} cubons and ${String(sheets)} sheets`,
+  );
 
-  await giver.standAt(eyeOut(HOME));
+/** Grants `page`'s player `count` cubons, as the operator's `run`. */
+const grant = async (
+  page: PlayerPage,
+  run: string,
+  count: number,
+): Promise<readonly string[]> => {
   const { cubons } = await granted(
     CUBE_BACKEND,
     SECRET,
-    { to: giver.id, count: '2', run: '1' },
+    { to: page.id, count: String(count), run },
     // The Worker judges a signature by the real clock, not the rehearsal's.
     new Date(),
   );
-  await has(giver, 2, 0);
+  await has(page, count, 0);
+  return cubons;
+};
+
+async function passed({ player }: Rig): Promise<void> {
+  const [giver, taker] = [await player(), await player()];
+  await giver.standAt(eyeOut(HOME));
+  const cubons = await grant(giver, '1', 2);
   await passes(giver, 'Somebody has sent you 2 cubons');
   await shoot('sent', giver);
   await giver.press('KeyI');
@@ -131,7 +149,6 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   assert.ok(link.startsWith(`${SITE}/cube#cubon=`), link);
   const claiming = link.slice(SITE.length);
   const shared = cubons.at(-1) ?? '';
-  const kept = cubons.at(0) ?? '';
   await giver.press('KeyC');
 
   say('the giver opens it themselves');
@@ -141,10 +158,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await shoot('ones-own-link', giver);
 
   say('somebody not signed in opens it');
-  const [stall, other] = [shared, kept].map((cubon) =>
-    restroomOf(maze(planted), cubon, NOBODYS),
-  );
-  assert.ok(stall && other);
+  const stall = restroomOf(maze(planted), shared, NOBODYS);
   await taker.open(claiming, true);
   await passes(taker, 'Sign in, and it’s yours');
   await taker.shown();
@@ -205,30 +219,71 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     'a cubon’s drawing was paid for',
   );
 
-  say(`the other is redeemed from afar, to ${roomKey(other)}`);
-  await taker.leave();
-  await giver.standAt(eyeOut(HOME));
-  await giver.press('KeyC');
-  await isOut(giver);
-  await hurry(worldNow(), SLOWLY);
-  await giver.click('Redeem');
-  await once(
-    async () =>
-      (await newsOf(giver, 'owed')).some(({ owed }) => owed?.isWaived === true),
-    'No tax was waived',
-  );
-  await giver.shown();
-  await reads(giver, 'waived');
-  await shoot('waived', giver);
-  await giver.press('KeyJ');
-  await sheetIsUp(giver);
-  await shoot('its-sheet', giver);
-  await hurry(worldNow(), 1);
-
   say('the link is used up');
-  await giver.leave();
   await taker.open(claiming, true);
   await passes(taker, 'has taken this cubon already');
   await taker.shown();
   await shoot('used-up', taker);
+  await taker.leave();
+}
+
+async function redeemed({ hurry, player, worldNow }: Rig): Promise<void> {
+  const page = await player();
+  await page.standAt(eyeOut(HOME));
+  const [cubon] = await grant(page, '2', 1);
+  assert.ok(cubon !== undefined);
+  await page.press('KeyC');
+  await isOut(page);
+
+  const stall = restroomOf(maze(planted), cubon, NOBODYS);
+  say(`redeemed from afar, to ${roomKey(stall)}`);
+  await hurry(worldNow(), SLOWLY);
+  await page.click('Redeem');
+  await once(
+    async () =>
+      (await newsOf(page, 'owed')).some(({ owed }) => owed?.isWaived === true),
+    'No tax was waived',
+  );
+  // The tag is up for so long by the world's clock, which stands while its room is drawn.
+  await hurry(worldNow(), 0);
+  await page.shown();
+  // As it is stamped, in capitals.
+  await reads(page, 'WAIVED');
+  await shoot('waived', page);
+  await hurry(worldNow(), 1);
+  await page.press('KeyJ');
+  await sheetIsUp(page);
+  await shoot('its-sheet', page);
+  await page.leave();
+}
+
+async function tapped({ player }: Rig): Promise<void> {
+  const page = await player();
+  await phoned(page.send);
+  await page.standAt(eyeOut(HOME));
+  await grant(page, '3', 1);
+  await passes(page, 'Somebody has sent you a cubon');
+  await shoot('sent-to-a-phone', page);
+  await page.evaluate(
+    `[...document.querySelectorAll('button')].find(({ textContent }) => textContent.includes('sent you a cubon')).click()`,
+    z.unknown(),
+  );
+  await isOut(page);
+  await page.drawn(10);
+  await shoot('in-the-hands-of-a-phone', page);
+  await page.leave();
+}
+
+const SCENES = { passed, redeemed, tapped };
+const scene = z
+  .enum(['passed', 'redeemed', 'tapped'])
+  .optional()
+  .parse(flag('scene'));
+
+await rehearsed(async (rig) => {
+  await rig.hurry(FROM, 1);
+  await inTurn(
+    scene === undefined ? Object.values(SCENES) : [SCENES[scene]],
+    async (play) => play(rig),
+  );
 });

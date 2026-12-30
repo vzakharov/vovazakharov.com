@@ -12,7 +12,9 @@ const CLAIM_PREFIX = 'cubon=';
 
 /** The claim on a cubon that `fragment`, a URL's, carries, good or not; null for any other fragment. */
 export const claimInFragment = (fragment: string): string | null =>
-  fragment.startsWith(CLAIM_PREFIX) ? fragment.slice(CLAIM_PREFIX.length) : null;
+  fragment.startsWith(CLAIM_PREFIX)
+    ? fragment.slice(CLAIM_PREFIX.length)
+    : null;
 
 /** The link that has whoever opens it claim a cubon by `claim`, on the site of `page`. */
 export const cubonLink = (

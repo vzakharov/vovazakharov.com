@@ -1,5 +1,5 @@
 import { Undo2 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
 import type { Saying, WithChildren } from '@/kernel/shared/typings';
@@ -60,7 +60,7 @@ function Waived({ says, children }: Saying & WithChildren) {
  * The tag of a tax yet to be taken, with the seconds left until it is, and the
  * way back to where the player was, which has them pay nothing. One that comes
  * too late does nothing: the tag is the paid tax's by then. A waived tax is
- * struck out, and its way back is good for as long.
+ * struck out, and the seconds are the way back's, which is good for as long.
  */
 export function OwedTag({ owed, copy, cubles, onBack }: OwedTagProps) {
   const { on, price, back, isWaived } = owed;
@@ -80,6 +80,11 @@ export function OwedTag({ owed, copy, cubles, onBack }: OwedTagProps) {
     );
   }, [isAsking, back, onBack]);
   useKeyPress(BACK, goBack);
+  const countdown = (says: string): ReactNode => (
+    <span aria-hidden className={classes['countdown']}>
+      {fillSlots(says, { seconds })}
+    </span>
+  );
   return (
     <div className={classes['owed']}>
       <output>
@@ -92,12 +97,11 @@ export function OwedTag({ owed, copy, cubles, onBack }: OwedTagProps) {
           <Cubles sum={price} label={cubles} />
         )}
       </output>
-      <span aria-hidden className={classes['countdown']}>
-        {fillSlots(copy.owed.in, { seconds })}
-      </span>
+      {isWaived !== true && countdown(copy.owed.in)}
       <button type="button" onClick={goBack} disabled={isAsking}>
         <Undo2 aria-hidden />
         <span>{keyed(copy.owed.back)}</span>
+        {isWaived === true && countdown(copy.owed.left)}
       </button>
     </div>
   );
