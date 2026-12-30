@@ -40,33 +40,33 @@ import { rolledTraits } from '../../../maze';
 import { beingsHeard, type Body, showersNear } from '../../../others';
 import { criesHeard, cryingNear } from '../../../pinned';
 import type { Heard } from '../../../room';
-import { type Telephone, telephone } from './telephone';
+import { telephone, type WithPhone } from './telephone';
 
 /** What the ear hears: the body's own cues, and the rooms' sounds. */
-export type Hearing = CanDispose & {
-  phone: Telephone;
-  /** Where an arcade machine is heard. */
-  arcade: Ears;
-  footfall: (cue: SoundCue) => void;
-  /** Told every frame whether the page says a gift is in, which chimes once. */
-  gift: (isSaid: boolean) => void;
-  /** A frame's cues, of the body now at `at`, at `nowMs` since the epoch. */
-  body: (cues: readonly Cue[], at: Whereabouts, nowMs: number) => void;
-  /** A frame's share of the outside, for an eye at `at` at `nowMs` since the epoch. */
-  outside: (at: Whereabouts, nowMs: number) => void;
-  /**
-   * A frame's room sounds, for an ear at `pose` at `nowMs` since the epoch: the
-   * rooms' own, the beings' among `bodies`, and the showers' and the cries of
-   * the `drawings` pinned up, seen or not.
-   */
-  rooms: (
-    heard: readonly Heard[],
-    bodies: readonly Body[],
-    drawings: Altered['drawings'],
-    pose: Pose,
-    nowMs: number,
-  ) => void;
-};
+export type Hearing = CanDispose &
+  WithPhone & {
+    /** Where an arcade machine is heard. */
+    arcade: Ears;
+    footfall: (cue: SoundCue) => void;
+    /** Told every frame whether the page says a gift is in, which chimes once. */
+    gift: (isSaid: boolean) => void;
+    /** A frame's cues, of the body now at `at`, at `nowMs` since the epoch. */
+    body: (cues: readonly Cue[], at: Whereabouts, nowMs: number) => void;
+    /** A frame's share of the outside, for an eye at `at` at `nowMs` since the epoch. */
+    outside: (at: Whereabouts, nowMs: number) => void;
+    /**
+     * A frame's room sounds, for an ear at `pose` at `nowMs` since the epoch: the
+     * rooms' own, the beings' among `bodies`, and the showers' and the cries of
+     * the `drawings` pinned up, seen or not.
+     */
+    rooms: (
+      heard: readonly Heard[],
+      bodies: readonly Body[],
+      drawings: Altered['drawings'],
+      pose: Pose,
+      nowMs: number,
+    ) => void;
+  };
 
 /** The rate the voice is said at. */
 const VOICE_RATE = 32_000;

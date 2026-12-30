@@ -8,9 +8,12 @@ const SLOTS = {
   styles: '<!-- styles -->',
 } as const;
 
-/** The game's address of its server, which no page packed so calls. */
+/** The settings the game is built with, for a page that has no server to call. */
 export const SERVERLESS = {
   'process.env.NEXT_PUBLIC_CUBE_BACKEND': 'undefined',
+  'process.env.NEXT_PUBLIC_CUBE_SLANTS': JSON.stringify(
+    process.env.NEXT_PUBLIC_CUBE_SLANTS ?? 'on',
+  ),
 } as const;
 
 /** `page` holding `text` in place of `slot`. */

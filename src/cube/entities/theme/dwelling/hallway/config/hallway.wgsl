@@ -1,6 +1,7 @@
 // `hallway.ts` adds this floor's light and lens, `lamps()` among them.
 
-import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, ROOM, DOORWAY_AT, DOORWAY_TO, Surf, toSides, toNearestSide, alongWall, Material, polished, embossed, closedAt};
+import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, ROOM, DOORWAY_AT, DOORWAY_TO, Surf, toSides, alongWall, Material, polished, embossed, alongSlant, fitsWall};
+import package::cube::entities::theme::kit::lib::walls::{slantStands, halfStands, toSlant, toNearestSide};
 import package::gpu::shared::shader::hash::{mix32, hashOf, unitOf, fbm};
 import package::cube::entities::theme::kit::lib::finish::{band, plaster, damp};
 import package::cube::entities::theme::kit::lib::stuff::stuff;
@@ -12,6 +13,9 @@ const DOORS = 4.0;
 const LAST_DOOR = (DOORWAY_AT + DOORWAY_TO) * 0.5;
 const FIRST_DOOR = ROOM.x - LAST_DOOR;
 const DOOR_PITCH = (LAST_DOOR - FIRST_DOOR) / (DOORS - 1.0);
+
+/// Half the width of a painted door in its casing.
+const CASING = 0.455;
 
 /// The painted door nearest `along` metres along its wall: its slot, and
 /// metres from its middle to the point.
@@ -39,7 +43,8 @@ fn doored(s: Surf) -> Material {
   let along = alongWall(s);
   let nearest = nearestDoor(along);
   let slot = nearest.x;
-  let x = nearest.y;
+  let fits = fitsWall(s, along - nearest.y, CASING);
+  let x = select(ROOM.x, nearest.y, fits);
   let y = s.p.y;
   let wall = wallWord(s);
   let word = hashOf(wall, u32(slot));
@@ -54,7 +59,7 @@ fn doored(s: Surf) -> Material {
   let board = vec3f(0.42, 0.39, 0.31);
 
   let leaf = boxAway(vec2f(x, y - 0.5), vec2f(0.38, 1.52));
-  let casing = boxAway(vec2f(x, y - 0.5), vec2f(0.455, 1.6));
+  let casing = boxAway(vec2f(x, y - 0.5), vec2f(CASING, 1.6));
   let onLeaf = within(leaf, 0.003);
   let onCasing = within(casing, 0.003);
   let column = abs(x) - 0.185;
@@ -102,19 +107,33 @@ fn doored(s: Surf) -> Material {
     embossed(s, Material(albedo, emission, gloss, vec3f(0.0)), height, 0.02);
 }
 
-/// Light from under the doors of the room's closed sides, as the floor takes it.
+/// Light from under door `door`, by nearestDoor, of the room's wall `wall`, as
+/// the floor `away` metres from that wall takes it.
+fn spilledFrom(s: Surf, wall: u32, door: vec2f, away: f32) -> vec3f {
+  let fan = within(abs(door.y) - 0.34 - 0.25 * away, 0.08 + 0.3 * away);
+  return underDoor(sideWord(s, wall), door.x, s.time) * fan * exp(-away * 5.0);
+}
+
+/// Light from under the doors of the room's walls, as the floor takes it.
 fn spilled(s: Surf) -> vec3f {
   let toSide = toSides(s);
+  let past = any(s.square != vec2i(0));
   var sum = vec3f(0.0);
   for (var side = 0u; side < 4u; side++) {
-    if (!closedAt(s, side) || toSide[side] > 1.2) {
-      continue;
+    if (toSide[side] < 1.2) {
+      let along = select(s.p.x, s.p.z, (side & 1u) == 0u);
+      let door = nearestDoor(along);
+      if (halfStands(s, side, u32(2.0 * (along - door.y) > ROOM.x))) {
+        sum += spilledFrom(s, side, door, toSide[side]);
+      }
     }
-    let door = nearestDoor(select(s.p.x, s.p.z, (side & 1u) == 0u));
-    let away = toSide[side];
-    let fan = within(abs(door.y) - 0.34 - 0.25 * away, 0.08 + 0.3 * away);
-    sum +=
-      underDoor(sideWord(s, side), door.x, s.time) * fan * exp(-away * 5.0);
+    // The four corners, too, are numbered 0 to 3.
+    let away = toSlant(s, s.square, side);
+    if (away < 1.2 && slantStands(s, side)) {
+      let corner = select(side, side ^ 2u, past);
+      let door = nearestDoor(0.5 * ROOM.x + alongSlant(s.p.xz, side));
+      sum += spilledFrom(s, 4u + corner, door, away);
+    }
   }
   return sum;
 }

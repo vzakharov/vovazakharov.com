@@ -1,5 +1,6 @@
 import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, ROOM, Surf, Material, glowing, Lens};
-import package::cube::entities::theme::edge::pattern::lib::pattern::{luma, ruled, slashed};
+import package::cube::entities::theme::edge::pattern::lib::pattern::{ruled, slashed};
+import package::cube::entities::theme::kit::lib::luma::luma;
 import package::cube::entities::theme::edge::screen::lib::screen::{shown, scanned};
 import package::cube::entities::theme::kit::lib::stuff::stuff;
 import package::cube::entities::theme::kit::lib::light::lampMask;
@@ -34,11 +35,7 @@ fn themeMaterial(s: Surf) -> Material {
     }
     case CEILING: {
       let panel =
-        lampMask(s.p.xz, 2, vec2f(1.0, 0.5)) - lampMask(
-          s.p.xz,
-          2,
-          vec2f(0.94, 0.44),
-        );
+        lampMask(s, 2, vec2f(1.0, 0.5)) - lampMask(s, 2, vec2f(0.94, 0.44));
       let mesh = drawn(0.5 * meshed(s.uv, 1.25), PHOSPHOR);
       return
         glowing(

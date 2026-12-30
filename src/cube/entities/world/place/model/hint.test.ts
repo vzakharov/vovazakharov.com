@@ -11,7 +11,7 @@ import { type DoorWall, type Room, roomKey, stepped, STEPS } from '../../room';
 import { holesOf, mazeDoored, parent, planted, type View } from '../../wall';
 import { firstPortal, hintFacets, hintsBeside, hintsSeen } from './hint';
 import { isLanding } from './landing';
-import { type Hung, wallMount } from './mount';
+import type { Hung } from './mount';
 import { lotSign } from './sale';
 
 const rolled = maze({ seed: '8675309', maze: 0 });
@@ -145,9 +145,9 @@ describe('the planted world’s first portal', () => {
     const walls = mazeDoored(world);
     for (const room of rooms) {
       const around: Sold = new Map(
-        STEPS.map((step) => [
+        STEPS.map((step, side) => [
           roomKey(stepped(room, step)),
-          { mount: wallMount(walls, room), owner: 'somebody' },
+          { seq: side + 1, owner: 'somebody' },
         ]),
       );
       const states: readonly Sold[] = [new Map(), around];

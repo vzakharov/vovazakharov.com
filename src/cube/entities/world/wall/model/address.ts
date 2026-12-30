@@ -1,6 +1,6 @@
 import type { Cell, Standing } from '../../room';
-import { floorsOf, type World } from './hole';
 import { seals } from './seals';
+import { floorsOf, type World } from './world';
 
 /**
  * How deep a walk has fallen. `hatch` is the room of floor `fell` it landed

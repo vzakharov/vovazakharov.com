@@ -94,6 +94,8 @@ export type Arcade = Sitter & {
   quit: () => void;
 };
 
+export type WithArcade = { arcade: Arcade };
+
 /** `awake` with those yet to find their game looked at again soon, however far off. */
 const eager = (awake: readonly Awake[], glasses: Glasses): readonly Awake[] =>
   awake.map(({ id, stays }) => ({

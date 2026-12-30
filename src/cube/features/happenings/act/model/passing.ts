@@ -23,14 +23,15 @@ import {
   facing,
   heading,
   inLane,
-  inset,
   type Made,
+  nearest,
   onSide,
   openSides,
   type Side,
   SIDE_FRAMES,
   sideAt,
   SIDES,
+  spot,
   type Turn,
   turned,
   yawTo,
@@ -85,9 +86,13 @@ export const ball: Act = (staging) => {
   const { setting, age, lastsFor, chance } = staging;
   const from = crossingFrom(staging);
   const to = facing(from);
-  const start = onSide(setting, from, inLane(chance('spot')), BALL, BALL);
-  const run = 1 - inset(setting, from) - inset(setting, to) - 2 * BALL;
-  const stopped = setting.closed[to];
+  const along = inLane(chance('spot'));
+  const begins = nearest(setting, from, along, BALL);
+  const start = spot(from, along, BALL, begins);
+  // Facing sides run opposite ways.
+  const ends = nearest(setting, to, 1 - along, BALL);
+  const run = 1 - begins - ends;
+  const stopped = ends > BALL;
   const arrives = 0.7 * lastsFor;
   const rebound =
     0.12 * Math.sin(Math.PI * ramp(age, arrives, lastsFor)) * (stopped ? 1 : 0);

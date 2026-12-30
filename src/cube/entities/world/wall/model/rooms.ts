@@ -1,12 +1,7 @@
-import {
-  isRoom,
-  type Pose,
-  type Room,
-  roomKey,
-  type Step,
-  stepped,
-  STEPS,
-} from '../../room';
+import { memo } from '@/dice/shared/lib/memo';
+
+import { type Pose, type Room, roomKey } from '../../room';
+import { type Area, areaKey, areasOf, type Gap, gapsOf } from './areas';
 import type { HoleOf } from './hole';
 import type { Walls } from './walls';
 
@@ -102,54 +97,14 @@ function narrowedAll(arc: Arc, ws: readonly Point[]): Arc | null {
   return open;
 }
 
-/**
- * The wall crossed stepping by `[dx, dy]` from the room whose north-west
- * corner is `(east, south)`, as its two ends: the one left of the step first.
- */
-function opening(east: number, south: number, [dx, dy]: Step): [Point, Point] {
-  if (dx === 0) {
-    const y = south + (dy > 0 ? 1 : 0);
-    return dy > 0
-      ? [
-          [east, y],
-          [east + 1, y],
-        ]
-      : [
-          [east + 1, y],
-          [east, y],
-        ];
-  }
-  const x = east + (dx > 0 ? 1 : 0);
-  return dx > 0
-    ? [
-        [x, south + 1],
-        [x, south],
-      ]
-    : [
-        [x, south],
-        [x, south + 1],
-      ];
-}
-
-/** Whether the wall from `room` towards `[dx, dy]` is open. */
-export function opens(
-  walls: Walls,
-  { n, x, y }: Room,
-  [dx, dy]: Step,
-): boolean {
-  if (dx === 1) return walls.isOpenEast(n, x, y);
-  if (dx === -1) return walls.isOpenEast(n, x - 1n, y);
-  if (dy === 1) return walls.isOpenSouth(n, x, y);
-  return walls.isOpenSouth(n, x, y - 1n);
-}
-
 /** How far the room at `(east, south)` lies from the seat, at its nearest. */
-const gap = (east: number, south: number): number =>
+const offAt = (east: number, south: number): number =>
   Math.hypot(Math.max(0, Math.abs(east) - 1), Math.max(0, Math.abs(south) - 1));
 
 /**
  * The rooms of `seat`'s floor some straight line from inside `seat` reaches
- * through open walls alone, none farther than `far` room sides from it.
+ * through open walls and the gaps in closed ones, none farther than `far` room
+ * sides from it.
  *
  * A line through a chain of openings, crossing each in the direction the walk
  * stepped, has each opening's left end on its left and right end on its
@@ -159,52 +114,63 @@ const gap = (east: number, south: number): number =>
  * with everything past it. Every such line crosses the seat's own wall, so it
  * starts inside the seat; the set is what some eye anywhere in the seat sees.
  *
- * Every walk whose arc stays open is followed, so what lies past a room is
+ * Every walk whose arc stays open is followed, so what lies past an area is
  * seen along each walk that reaches it, whatever order the walls are tried in.
- * A straight line enters no room twice, so a walk never re-enters its own
- * rooms; the far bound and the closing arcs bound the rest. Walks multiply
- * with the loops in reach: sparse gaps cost little, a floor of them a lot.
+ * A straight line enters no area twice, so a walk never re-enters its own; the
+ * far bound and the closing arcs bound the rest. Walks multiply with the loops
+ * in reach: sparse gaps cost little, a floor of them a lot.
  */
 export function seenFrom(seat: Room, far: number, walls: Walls): Room[] {
-  const { n } = seat;
   const seen = new Map<string, Room>();
   const onWalk = new Set<string>();
+  const kept = memo<Array<Gap & { key: string }>>();
   const walk = (
-    room: Room,
+    area: Area,
+    key: string,
     [east, south]: Point,
     arc: Arc,
     lefts: readonly Point[],
     rights: readonly Point[],
   ): void => {
-    const key = roomKey(room);
-    seen.set(key, room);
+    const { room } = area;
+    seen.set(roomKey(room), room);
     onWalk.add(key);
-    for (const step of STEPS) {
-      const next = stepped(room, step);
-      const at: Point = [east + step[0], south + step[1]];
-      const inside = isRoom(n, next.x, next.y);
-      if (!inside || onWalk.has(roomKey(next)) || gap(...at) > far) continue;
-      if (!opens(walls, room, step)) continue;
-      const [left, right] = opening(east, south, step);
+    const gaps = kept(key, () =>
+      gapsOf(walls, area).map((gap) => ({ ...gap, key: areaKey(gap.into) })),
+    );
+    for (const gap of gaps) {
+      if (onWalk.has(gap.key)) continue;
+      const { room: next } = gap.into;
+      const at: Point = [
+        east + Number(next.x - room.x),
+        south + Number(next.y - room.y),
+      ];
+      if (offAt(...at) > far) continue;
+      const left: Point = [east + gap.left.u, south + gap.left.v];
+      const right: Point = [east + gap.right.u, south + gap.right.v];
       const open = narrowedAll(arc, [
         apart(left, right),
         ...lefts.map((before) => apart(before, right)),
         ...rights.map((before) => apart(left, before)),
       ]);
       if (open !== null) {
-        walk(next, at, open, [...lefts, left], [...rights, right]);
+        walk(gap.into, gap.key, at, open, [...lefts, left], [...rights, right]);
       }
     }
     onWalk.delete(key);
   };
-  walk(seat, [0, 0], 'any', [], []);
+  for (const area of areasOf(walls, seat)) {
+    walk(area, areaKey(area), [0, 0], 'any', [], []);
+  }
   return [...seen.values()];
 }
 
-/** The rooms `room` opens into on its floor. */
+/** The rooms of its floor a body in `room` may step into, wherever in it it stands. */
 const openNeighbours = (walls: Walls, room: Room): Room[] =>
-  STEPS.filter((step) => opens(walls, room, step)).map((step) =>
-    stepped(room, step),
+  unique(
+    areasOf(walls, room).flatMap((area) =>
+      gapsOf(walls, area).map(({ into }) => into.room),
+    ),
   );
 
 /**

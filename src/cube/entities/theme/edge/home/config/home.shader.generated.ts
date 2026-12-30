@@ -192,9 +192,10 @@ fn portrayed(at: vec2f, roll: u32) -> vec3f {
   return paint * (0.8 + 0.4 * valueNoise(at * vec2f(60.0, 25.0), roll));
 }
 
-/// A Leader in a gilt frame, sixty centimetres by eighty, under glass.
-fn framed(s: Surf, roll: u32) -> Material {
-  let at = (vec2f(alongWall(s), s.p.y) - vec2f(ROOM.x * 0.5, 1.4)) / 0.4;
+/// A Leader in a gilt frame, sixty centimetres by eighty, under glass, in the
+/// middle of its wall \`along\` metres from the point.
+fn framed(s: Surf, along: f32, roll: u32) -> Material {
+  let at = vec2f(along, s.p.y - 1.4) / 0.4;
   let rim = max(abs(at.x) - 0.76, abs(at.y) - 1.0);
   if (rim > 0.14) {
     return papered(s);
@@ -209,23 +210,25 @@ fn framed(s: Surf, roll: u32) -> Material {
 fn carpeted(s: Surf) -> Material {
   // Each wall of each room has a carpet of its own, or one in eight a
   // portrait.
+  let straight = 4u * u32(abs(s.normal.x) > abs(s.normal.z));
   let wall =
     u32(s.normal.x > 0.5)
       + 2u * u32(s.normal.z > 0.5)
-      + 4u * u32(abs(s.normal.x) > abs(s.normal.z));
+      + select(straight, 8u, isSlanted(s));
   let roll = hashOf(s.seed, 0x68u + wall);
-  // Eighty knots to the metre, hung in the middle of the wall.
+  // Eighty knots to the metre, hung in the middle of the wall: a narrower one
+  // where half of it is gone.
+  let span = wallSpan(s);
+  let along = alongWall(s) - 0.5 * (span.x + span.y);
+  let wide = 192 + 16 * i32((roll >> 14u) % 4u);
   let size =
     vec2i(
-      192 + 16 * i32((roll >> 14u) % 4u),
+      select(wide, 176, span.y - span.x < 0.6 * ROOM.x),
       104 + 8 * i32((roll >> 16u) % 3u),
     );
-  let at =
-    (vec2f(alongWall(s), s.p.y) - vec2f(ROOM.x * 0.5, 1.3)) / (vec2f(
-      size,
-    ) / 80.0) + 0.5;
+  let at = vec2f(along, s.p.y - 1.3) / (vec2f(size) / 80.0) + 0.5;
   if ((roll >> 20u) % 8u == 0u) {
-    return framed(s, roll >> 23u);
+    return framed(s, along, roll >> 23u);
   }
   if (min(at.x, at.y) < 0.0 || max(at.x, at.y) > 1.0) {
     return papered(s);

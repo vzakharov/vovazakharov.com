@@ -1,4 +1,5 @@
-import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, Surf, toSides, Material, polished, embossed, uncut, Lens, closedAt};
+import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, Surf, Material, polished, embossed, uncut, Lens};
+import package::cube::entities::theme::kit::lib::walls::{slantStands, halfStands, toHalves, toSlant};
 import package::gpu::shared::shader::hash::{mix32, hashOf, unitOf, cellHash, valueNoise, fbm, worley};
 import package::cube::entities::theme::kit::lib::finish::{band, tiling};
 import package::cube::entities::theme::kit::lib::stuff::stuff;
@@ -223,11 +224,16 @@ fn themeLight(s: Surf, m: Material) -> vec3f {
       * step(normal.y, 0.5);
   colour += m.albedo * underfloor(s) * (1.2 * rising);
   if (s.normal.y > 0.5) {
-    let toSide = toSides(s);
     var wash = 0.0;
     for (var side = 0u; side < 4u; side++) {
-      if (closedAt(s, side)) {
-        wash += exp(-toSide[side] / 0.45);
+      let first = halfStands(s, side, 0u);
+      let second = halfStands(s, side, 1u);
+      if (first || second) {
+        wash += exp(-toHalves(s, side, first, second) / 0.45);
+      }
+      // The four corners, too, are numbered 0 to 3.
+      if (slantStands(s, side)) {
+        wash += exp(-toSlant(s, s.square, side) / 0.45);
       }
     }
     let flicker =
