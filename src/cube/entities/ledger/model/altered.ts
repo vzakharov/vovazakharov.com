@@ -8,6 +8,7 @@ import type {
   Tended,
   WithSold,
 } from '@/cube/shared/backend-protocol';
+import type { AtEpoch } from '@/cube/shared/lib/clock';
 
 import { type Deeds, deedsIn } from './deeds';
 
@@ -42,7 +43,7 @@ export const isPinnedThere = (
   { room, receipt }: Hung,
 ): boolean => restroom === room && pinnedAt === receipt.at;
 
-/** A drawing on a restroom's wall: when it was pinned, and what has been done to it since. */
+/** A drawing on a restroom's wall: when it was pinned, and what has become of it since. */
 export type Pinned = Tended & PinnedThen;
 
 /** When what is drawn on it was last changed, which no two drawings of one restroom share. */
@@ -65,6 +66,9 @@ export type WithAltered = { altered: () => Altered };
 
 /** Told of the world as it stands at one instant. */
 export type InWorld = { world: Altered };
+
+/** The same, and of that instant. */
+export type WorldAt = InWorld & AtEpoch;
 
 export const UNALTERED: Altered = {
   taken: new Set(),
@@ -106,9 +110,9 @@ export function alteredBy(ledger: Ledger): Altered {
     drawings: new Map(
       entries
         .filter(isAbout('drawing'))
-        .map(({ room, receipt, fate, redrawn }) => [
+        .map(({ room, receipt, fate, redrawn, creature }) => [
           room,
-          { pinnedAt: receipt.at, fate, redrawn },
+          { pinnedAt: receipt.at, fate, redrawn, creature },
         ]),
     ),
   };

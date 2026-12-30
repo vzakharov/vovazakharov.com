@@ -7,9 +7,9 @@ import {
   loudness,
   TEST_RATE,
 } from '../../dsp/index.test-only';
-import { creak, mew, pop, rustle, scrape } from './stirs';
+import { creak, mew, patter, pop, rustle, scrape } from './stirs';
 
-const STIRS = { creak, mew, pop, rustle, scrape };
+const STIRS = { creak, mew, patter, pop, rustle, scrape };
 
 /** The loudness of `samples` over the tenth of them starting at `from`. */
 const tenthAt = (samples: Float32Array, from: number): number => {
@@ -39,6 +39,17 @@ describe('what stirs in a room', () => {
       const samples = sound(2, TEST_RATE);
       assert.ok(tenthAt(samples, 0.45) > 2 * tenthAt(samples, 0), sound.name);
     }
+  });
+
+  it('patters in taps with nothing between them', () => {
+    const samples = patter(6, TEST_RATE);
+    const steps = Array.from({ length: 40 }, (_, nth) => {
+      const long = Math.floor(samples.length / 40);
+      return loudness(samples.subarray(nth * long, (nth + 1) * long));
+    });
+    const loudest = Math.max(...steps);
+    assert.ok(steps.filter((loud) => loud < loudest / 8).length > 12);
+    assert.ok(steps.filter((loud) => loud > loudest / 3).length > 4);
   });
 
   it('rustles brighter than it scrapes', () => {

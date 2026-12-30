@@ -1,30 +1,44 @@
 import type { Rolls } from '@/arcade/shared/rolls';
 import type { Stepped } from '@/arcade/shared/steps';
+import {
+  barOf,
+  drawn,
+  type Ground,
+  type InMode,
+  METRE_NAMES,
+  type MetreName,
+  METRES,
+  MODE_NAMES,
+  MODES,
+  paletteOf,
+  type Scaled,
+  type Temper,
+} from '@/arcade/entities/theme';
 
 import type { Chip } from '../../board';
+import {
+  type Looping,
+  type Material,
+  type Pace,
+  type Passage,
+  tuneOf,
+} from '../../tune';
 import {
   CIRCUIT_KINDS,
   KIND_WEIGHTS,
   SCORE_KINDS,
   type ScoreKind,
 } from '../config/kinds';
-import { METRE_NAMES, type MetreName, METRES } from '../config/metres';
-import { MODE_NAMES, type ModeName, MODES, type Temper } from '../config/modes';
-import type { Scaled } from '../lib/scale';
 import { type Jingle, jinglesOf } from './jingles';
-import { drawn } from './motif';
-import type { Ground, Looping, Pace, Passage } from './note';
 import { heartOf, phasesOf, scareOf, sirenOf } from './pulses';
-import { barOf, paletteOf } from './rhythm';
 import { shared } from './share';
 import { suited } from './temper';
-import { type Material, tuneOf } from './tune';
 
 /** All the music one machine has. */
 export type Score = Scaled &
+  InMode &
   Looping & {
     kind: ScoreKind;
-    mode: ModeName;
     metre: MetreName;
     /** How late every other step comes, as a share of one. */
     swung: number;
