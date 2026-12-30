@@ -1,0 +1,107 @@
+{
+  "total": {
+    "inputTokens": 59,
+    "cacheWrite5mTokens": 240677,
+    "cacheWrite1hTokens": 189374,
+    "cacheReadTokens": 4625950,
+    "outputTokens": 35038,
+    "thinkingTokens": 6514,
+    "responses": 30,
+    "costUsd": 4.344562999999999
+  },
+  "estimate": {
+    "at": "2026-12-30T17:32:52.381Z",
+    "subjectLine": "refactor: move the account rules into their entity, time attack",
+    "parts": [
+      {
+        "hours": 2.5,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "Authorization code with permanent IDs: it has to move with no change in behavior, and the refusals need tests of their own at the entity"
+      },
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "Telling a slower renderer from a slower runner takes a paired experiment on shared CI machines and a reading of its noise"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-30T17:27:17.753Z",
+    "contextTokens": 129923,
+    "spend": {
+      "inputTokens": 2,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 49020,
+      "cacheReadTokens": 58208,
+      "outputTokens": 955,
+      "thinkingTokens": 82,
+      "responses": 1,
+      "costUsd": 0.4229096
+    }
+  },
+  "sessionId": "c14d69d1-2b63-50df-9dbc-7ef9267169bf",
+  "branch": "claude/cube-account-rules-c14d69",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "Follow-ups to PRs #351 and #364, both on `main`. Run them as a task, per `.claude/skills/task/SKILL.md`. This message was written by the session that landed #36…",
+  "prs": [
+    369
+  ],
+  "url": "https://claude.ai/code/session_01WLCZ113SaQ32mPgWeL9frh",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-30T17:27:03.559Z",
+  "lastResponseAt": "2026-12-30T17:34:47.000Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 39,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 189374,
+    "cacheReadTokens": 3761914,
+    "outputTokens": 28039,
+    "thinkingTokens": 4846,
+    "responses": 20,
+    "costUsd": 2.8283107999999997
+  },
+  "subagents": {
+    "inputTokens": 20,
+    "cacheWrite5mTokens": 240677,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 864036,
+    "outputTokens": 6999,
+    "thinkingTokens": 1668,
+    "responses": 10,
+    "costUsd": 1.5162522000000003
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 59,
+      "cacheWrite5mTokens": 240677,
+      "cacheWrite1hTokens": 189374,
+      "cacheReadTokens": 4625950,
+      "outputTokens": 35038,
+      "thinkingTokens": 6514,
+      "responses": 30,
+      "costUsd": 4.344562999999999
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 24,
+    ".ts": 176,
+    ".json": 11
+  }
+}
