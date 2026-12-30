@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import type { CanClose } from '@/kernel/shared/typings';
+
 import { errorFields, type Logger } from '@/backend/shared/log';
 
 import { PRESENCE_SOCKET, SOCKET_LIMITS } from '@/cube/shared/backend-protocol';
@@ -7,10 +9,9 @@ import { PRESENCE_SOCKET, SOCKET_LIMITS } from '@/cube/shared/backend-protocol';
 import type { World } from '@/cube-backend/widgets/world';
 
 /** A socket, as much of it as is used here. */
-type Line = {
+type Line = CanClose & {
   readonly readyState: number;
   send: (text: string) => void;
-  close: () => void;
   addEventListener: ((type: 'close' | 'error', heard: () => void) => void) &
     ((type: 'message', heard: (event: { data: unknown }) => void) => void);
 };

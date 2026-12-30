@@ -40,19 +40,68 @@ export function pressing(): Pressing {
   };
 }
 
-/** Reads `presses` back, one tick at a call; more may be put at its end meanwhile. */
-export function pressesRead(presses: Presses): () => number {
-  let nth = 0;
+/** What is held on the panel, tick by tick at a call. */
+export type Hands = () => number;
+
+/** Reads back the presses `next` gives one by one, undefined while there is none to give yet. */
+function handsBy(next: () => number | undefined): Hands {
+  let coming: number | undefined;
   let held = 0;
   /** Ticks since the last change. */
   let since = 0;
   return () => {
-    const next = presses[nth];
-    if (next !== undefined && Math.floor(next / PANEL) <= since) {
-      [held, since] = [next % PANEL, 0];
-      nth += 1;
+    coming ??= next();
+    if (coming !== undefined && Math.floor(coming / PANEL) <= since) {
+      [held, since] = [coming % PANEL, 0];
+      coming = undefined;
     }
     since += 1;
     return held;
+  };
+}
+
+/** Reads `presses` back; more may be put at its end meanwhile. */
+export function pressesRead(presses: Presses): Hands {
+  let nth = 0;
+  return handsBy(() => {
+    const next = presses[nth];
+    if (next !== undefined) nth += 1;
+    return next;
+  });
+}
+
+/** Presses that are read as they come, and forgotten once they are. */
+export type Feeding = {
+  /** Takes in `more`, which follow those it has. */
+  feed: (more: Presses) => void;
+  hands: Hands;
+  /** How many are yet to be read. */
+  unread: () => number;
+};
+
+export function pressesFed(): Feeding {
+  const parts: Presses[] = [];
+  /** How many of the first part have been read. */
+  let nth = 0;
+  let unread = 0;
+  return {
+    feed: (more) => {
+      if (more.length === 0) return;
+      parts.push(more);
+      unread += more.length;
+    },
+    hands: handsBy(() => {
+      const [part] = parts;
+      if (part === undefined) return;
+      const next = part[nth];
+      nth += 1;
+      unread -= 1;
+      if (nth === part.length) {
+        parts.shift();
+        nth = 0;
+      }
+      return next;
+    }),
+    unread: () => unread,
   };
 }

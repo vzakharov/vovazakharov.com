@@ -24,6 +24,7 @@ import type { Beings } from '@/cube-backend/features/beings';
 import {
   arrived,
   type Floor,
+  followingOf,
   isKept,
   type Order,
   owedBy,
@@ -52,7 +53,7 @@ export class World {
   readonly #commit: Commits['commit'];
   readonly #after: Commits['after'];
   readonly #rooms = new Rooms();
-  readonly #seats = new Seats(this.#rooms);
+  readonly #seats = new Seats(this.#rooms, followingOf());
   readonly #ledger: ServerLedger;
   readonly #beings: Beings;
   readonly #floor: Floor;
@@ -105,7 +106,7 @@ export class World {
         players: this.#players,
       }),
     };
-    this.#record = recordingOn(this.#floor, parts);
+    this.#record = recordingOn(this.#floor);
     commit(() => {
       comesAlive(this.#floor, parts.creatures);
     });

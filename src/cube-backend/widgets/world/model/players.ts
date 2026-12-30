@@ -11,7 +11,9 @@ import type { WithAfter } from '@/cube-backend/shared/sql';
 import type { WithLedger, WithPlace } from '@/cube-backend/entities/ledger';
 import type { Seats } from '@/cube-backend/entities/presence';
 import type { Beings } from '@/cube-backend/features/beings';
-import type { Floor, WithClock } from '@/cube-backend/features/orders';
+import type { Floor, Followed } from '@/cube-backend/features/orders';
+
+import type { WithClock } from './parts';
 
 /** One socket and whoever is on it: `account` null while nobody is signed in. */
 export type Guest = WithPlace &
@@ -20,7 +22,7 @@ export type Guest = WithPlace &
     /** Closes its socket, once the world is done with it. */
     leave: () => void;
     /** Its body, told of by its `id`, and what that does at an arcade machine. */
-    body: ReturnType<Seats['join']>;
+    body: ReturnType<Seats<Followed>['join']>;
     /** Whether it said hello, and so is told what changes. */
     greeted: boolean;
     account: string | null;

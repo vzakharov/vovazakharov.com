@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { PAD } from '../../engine';
-import { pressesRead, pressing } from './presses';
+import { pressesFed, pressesRead, pressing } from './presses';
 
 const { left, right, button } = PAD;
 
@@ -40,5 +40,20 @@ describe('presses', () => {
     for (const input of [0, button]) note(input);
     presses.push(...made.slice(presses.length));
     assert.deepEqual(readFor(2, read), [0, button]);
+  });
+
+  it('are forgotten once they are read, where they are fed', () => {
+    const { note, presses } = pressing();
+    const held = [left, 0, right, right, 0];
+    for (const input of held) note(input);
+    const { feed, hands, unread } = pressesFed();
+    feed(presses.slice(0, 1));
+    feed([]);
+    feed(presses.slice(1));
+    assert.equal(unread(), presses.length);
+    assert.deepEqual(readFor(held.length, hands), held);
+    assert.equal(unread(), 0);
+    feed([button]);
+    assert.deepEqual(readFor(2, hands), [button, button]);
   });
 });

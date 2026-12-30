@@ -4,7 +4,6 @@ import { describe, it } from 'node:test';
 import { chanceAt } from '@/dice/shared/roll';
 
 import { LISTED } from '@/arcade/shared/scores';
-import { finished } from '@/arcade/shared/steps';
 import {
   completeScript,
   LANGUAGE_VERSION,
@@ -19,7 +18,6 @@ import {
   ARCADE_KEY,
   type Denial,
   FIRST_GIFT,
-  LONGEST_PLAY,
   SCORE_PRICE,
   thingOf,
 } from '@/cube/shared/backend-protocol';
@@ -60,7 +58,7 @@ const replayOf = (seed: number, ticks = 1800): Replay => ({
 
 /** What `replay` comes to, for whoever has not taken the server's word. */
 function outcomeFor(replay: Replay): Outcome {
-  const outcome = finished(outcomeOf(replay));
+  const outcome = outcomeOf(replay);
   assert.ok(outcome !== null);
   return outcome;
 }
@@ -239,17 +237,25 @@ for (const [where, { machine, sat }] of Object.entries(PLACES)) {
       );
     });
 
-    it('has no more judged than there was time to play', async () => {
-      const { player: page, clock } = await seated(sat);
-      const [, second, third] = PLAYS;
-      assert.ok(second !== undefined && third !== undefined);
-      const long = LONGEST_PLAY - 1;
-      assert.equal(await recordedBy(page, replayOf(seed, long)), null);
-      const more = replayOf(second.seed, long);
-      assert.equal(await recordedBy(page, more), 'no-score');
-      clock.now += 3_600_000;
-      assert.equal(await recordedBy(page, more), null);
-      assert.equal(page.balance(), FIRST_GIFT - 2 * SCORE_PRICE);
+    it('is what a play told of in parts comes to', async () => {
+      const { player: page, recorded } = await seated(sat);
+      await page.sit({ seat: 'coin', text: TEXT, seed });
+      const half = PRESSES.length / 2;
+      await page.sit({
+        seat: 'press',
+        presses: PRESSES.slice(0, half),
+        until: 60,
+      });
+      await page.sit({
+        seat: 'press',
+        presses: PRESSES.slice(half),
+        until: 1800,
+      });
+      assert.equal(await page.ask(record), null);
+      assert.deepEqual(
+        recorded().map(({ best }) => best),
+        [[{ player: idOf(1), score, seed }]],
+      );
     });
   });
 }

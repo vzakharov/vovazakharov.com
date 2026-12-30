@@ -120,6 +120,8 @@ export type Labeled = { label: string };
 export type Saying = { says: string };
 
 /** What a control does when pressed. */
+export type CanClose = { close: () => void };
+
 export type Clickable = { onClick: () => void };
 
 /** An absolute address. */

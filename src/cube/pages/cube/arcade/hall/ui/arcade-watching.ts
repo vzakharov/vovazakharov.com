@@ -62,7 +62,12 @@ export function watchingOf<At extends WithId>(
     era = epoch();
     letAllGo();
   };
-  const press = ({ fed, early }: Theirs, { presses, until }: Pressed): void => {
+  const press = (
+    { coin, fed, early }: Theirs,
+    { presses, until }: Pressed,
+  ): void => {
+    // The end of a play is nothing to whoever was never told its beginning.
+    if (coin === null) return;
     if (fed !== null) {
       fed.feed(presses, until);
       return;

@@ -1,11 +1,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
 import type { CanDispose } from '@/kernel/shared/typings';
 
-import {
-  type AtMachine,
-  LONGEST_PLAY,
-  MOST_AT_ONCE,
-} from '@/cube/shared/backend-protocol';
+import { type AtMachine, MOST_AT_ONCE } from '@/cube/shared/backend-protocol';
 import type { Seats } from '@/cube/features/link';
 
 import type { Playing } from './playing';
@@ -74,7 +70,7 @@ export function wireTo({ sit, onSeated, epoch }: Seats): Wire {
   /** Tells of what has come of the play since what was `said`, however much that is. */
   const goOn = (said: Said): void => {
     const play = said.of;
-    const ran = Math.min(LONGEST_PLAY, play.ticks());
+    const ran = play.ticks();
     while (said.upTo < ran) {
       const presses = play.presses.slice(said.sent, said.sent + MOST_AT_ONCE);
       const isAll = said.sent + presses.length === play.presses.length;
