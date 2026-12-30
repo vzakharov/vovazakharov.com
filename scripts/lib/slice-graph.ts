@@ -1,5 +1,5 @@
 /**
- * The file-import graph modularity is judged on, an app's or a slice's: shipped
+ * The file-import graph modularity is judged on, an app's or a unit's: shipped
  * files only, so a test reaching across a wall never counts as the code's
  * shape. `eslint/masd-graph.ts` is the other graph, of apps.
  */
@@ -15,8 +15,6 @@ import {
 } from '../../eslint/masd-graph.ts';
 import { resolveImport, sourceFile } from './import-graph.ts';
 
-const SLICED = new Set<string>(SLICED_LAYERS);
-
 /** An importing file and the file it imports. */
 export type Edge = readonly [string, string];
 
@@ -30,16 +28,25 @@ export function childOf(file: string, unit: string): string | undefined {
   return rest.length === 0 ? undefined : path.join(unit, first);
 }
 
-/** `src/<app>/<layer>/<slice>` of a shipped file in a sliced layer. */
-export function sliceOf(file: string): string | undefined {
-  const parts = file.split(path.sep);
-  if (parts[0] !== 'src' || parts.length < 5 || isTest(file)) {
-    return undefined;
-  }
-  return SLICED.has(parts[2] ?? '')
-    ? parts.slice(0, 4).join(path.sep)
-    : undefined;
-}
+/** `src/<app>/<layer>/<name>` of a shipped file in a folder of one of `layers`. */
+const folderIn =
+  (layers: readonly string[]) =>
+  (file: string): string | undefined => {
+    const parts = file.split(path.sep);
+    const [root, , layer = ''] = parts;
+    return root === 'src' &&
+      parts.length > 4 &&
+      layers.includes(layer) &&
+      !isTest(file)
+      ? parts.slice(0, 4).join(path.sep)
+      : undefined;
+  };
+
+/** The slice a shipped file sits in, `src/<app>/<layer>/<slice>`. */
+export const sliceOf = folderIn(SLICED_LAYERS);
+
+/** The segment of an app layer a shipped file sits in, `src/<app>/app/<segment>`. */
+export const appSegmentOf = folderIn(['app']);
 
 /** The sub-slices a file in `slice` sits in, outermost first, as full paths. */
 export const subSlicesOf = (file: string, slice: string): string[] => {

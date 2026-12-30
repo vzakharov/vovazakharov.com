@@ -15,7 +15,7 @@ import {
   placeUnder,
   PLANES,
   pointOn,
-  WALLS,
+  WALL_FACES,
 } from './faces';
 
 /** A place on a face, as that itself has it. */
@@ -49,7 +49,7 @@ const OVER_EDGES: ReadonlyMap<number, readonly number[]> = (() => {
     over.set(a, [...(over.get(a) ?? []), b]);
     over.set(b, [...(over.get(b) ?? []), a]);
   };
-  for (const wall of WALLS) {
+  for (const wall of WALL_FACES) {
     for (let column = 0; column < CELLS; column += 1) {
       const u = cellMiddle(column);
       for (const [face, v] of [
@@ -76,11 +76,27 @@ const costOn = (face: Face): number =>
 const BESIDE_EDGE = 0.07;
 const DEARER = 0.8;
 
+const LEVELS: readonly Face[] = ['floor', 'ceiling'];
+
 /** The faces that meet one at an edge it can be left over. */
-export const beside = (face: Face, { closed }: Bared): Face[] =>
-  isWall(face)
-    ? ['floor', 'ceiling']
-    : WALLS.filter((_, side) => closed[side] === true);
+const beside = (face: Face, { walls }: Bared): readonly Face[] =>
+  isWall(face) ? LEVELS : walls;
+
+/** How much room there is about a place of a face: off what stands there, and off every edge of that but those with the `crossed`. Less than nothing where the face is not there. */
+export function roomAbout(
+  bared: Bared,
+  { face, at }: FacePlace,
+  crossed: ReadonlySet<Face> = new Set(),
+): number {
+  if (!bared.has(face, at)) return -1;
+  const point = pointOn(PLANES[face], at);
+  return Math.min(
+    bared.on(face)?.clearAt(at) ?? 0,
+    ...beside(face, bared)
+      .filter((next) => !crossed.has(next))
+      .map((next) => heightOver(PLANES[next], point)),
+  );
+}
 
 /** What a step on each cell costs one so wide, in cells of open ceiling, each told once it is asked for. */
 function pricing(bared: Bared, girth: number): (cell: number) => number {
@@ -96,7 +112,7 @@ function pricing(bared: Bared, girth: number): (cell: number) => number {
       ...beside(face, bared).map((next) => heightOver(PLANES[next], point)),
     );
     const cost =
-      clear === undefined
+      clear === undefined || !bared.has(face, at)
         ? Infinity
         : costOn(face) *
           costOf(clear, girth) *

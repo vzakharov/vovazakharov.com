@@ -3,7 +3,7 @@
 
 import { HASH, wgsl } from '@/gpu/shared/shader';
 
-import { CORE, FINISH, GRADE, LIGHT, STUFF } from '../../../kit';
+import { CORE, FINISH, GRADE, LIGHT, STUFF, WALLS } from '../../../kit';
 import { STENCIL } from '../../stencil';
 
 export const SERVER_FLOOR_SHADER = wgsl(
@@ -226,11 +226,16 @@ fn themeLight(s: Surf, m: Material) -> vec3f {
       * step(normal.y, 0.5);
   colour += m.albedo * underfloor(s) * (1.2 * rising);
   if (s.normal.y > 0.5) {
-    let toSide = toSides(s);
     var wash = 0.0;
     for (var side = 0u; side < 4u; side++) {
-      if (closedAt(s, side)) {
-        wash += exp(-toSide[side] / 0.45);
+      let first = halfStands(s, side, 0u);
+      let second = halfStands(s, side, 1u);
+      if (first || second) {
+        wash += exp(-toHalves(s, side, first, second) / 0.45);
+      }
+      // The four corners, too, are numbered 0 to 3.
+      if (slantStands(s, side)) {
+        wash += exp(-toSlant(s, s.square, side) / 0.45);
       }
     }
     let flicker =
@@ -250,6 +255,7 @@ fn themeLens(l: Lens) -> vec3f {
 }
 `,
   CORE,
+  WALLS,
   HASH,
   FINISH,
   STUFF,

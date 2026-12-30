@@ -101,7 +101,7 @@ export function alteredBy(ledger: Ledger): Altered {
     sold: new Map(
       entries
         .filter(isAbout('room'))
-        .map(({ room, mount, owner }) => [room, { mount, owner }]),
+        .map(({ room, seq, owner }) => [room, { seq, owner }]),
     ),
     mannequins: new Map(
       entries
@@ -141,8 +141,8 @@ export type Held = {
   cubons: readonly Cubon[];
 };
 
-/** Rooms bought, by `roomKey`, each where its sign hung. */
-export type Holdings = ReadonlyMap<string, About<'room'>['mount']>;
+/** Rooms bought, by `roomKey`. */
+export type Holdings = ReadonlySet<string>;
 
 /** All a player has: what they have about them, the rooms they bought, and what they left in rooms. */
 export type Purse = Held & { holdings: Holdings; deeds: Deeds };
@@ -183,12 +183,16 @@ export function purseOf(ledger: Ledger, player: string): Purse {
     matchboxes: own?.matchboxes ?? [],
     pens: own?.pens ?? [],
     sheets: own?.hauntedSheets ?? [],
+<<<<<<< HEAD
     cubons: own?.cubons ?? [],
     holdings: new Map(
+=======
+    holdings: new Set(
+>>>>>>> c6e68c15e18db4554aee53ef1a4bc6c8d938a998
       entries
         .filter(isAbout('room'))
         .filter(({ owner }) => owner === player)
-        .map(({ room, mount }) => [room, mount]),
+        .map(({ room }) => room),
     ),
     deeds: deedsIn(entries, player),
   };

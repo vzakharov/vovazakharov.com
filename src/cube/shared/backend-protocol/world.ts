@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { CUBON, CUBON_ID } from './cubon';
 import { PIN_LICENCE, STROKES } from './drawing';
-import { CUBLES, ENTRIES, MOUNT, SHEET } from './ledger';
+import { CUBLES, ENTRIES, SHEET } from './ledger';
 import { LOCATION, ROOM_KEY } from './presence';
 import { BYTES_32, NUMBERED, type Unnumbered } from './wire';
 
@@ -31,7 +31,7 @@ export const COMMAND = z.discriminatedUnion('do', [
     session: z.string().optional(),
     since: z.number().int().nonnegative(),
   }),
-  NUMBERED.extend({ do: z.literal('buy'), room: ROOM_KEY, mount: MOUNT }),
+  NUMBERED.extend({ do: z.literal('buy'), room: ROOM_KEY }),
   NUMBERED.extend({ do: z.literal('take'), room: ROOM_KEY }),
   NUMBERED.extend({ do: z.literal('strike'), box: ROOM_KEY }),
   NUMBERED.extend({ do: z.literal('light'), room: ROOM_KEY, box: ROOM_KEY }),

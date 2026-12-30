@@ -1,6 +1,7 @@
 import { pathHash, roll, type Rolled, rollWith } from '@/dice/shared/roll';
 
 import type { Counted } from '@/cube/shared/lib/clock';
+import { bitsOf } from '@/cube/shared/lib/sides';
 import type { Altered } from '@/cube/entities/ledger';
 import { hasPortals, roomKey, type Setting } from '@/cube/entities/world';
 
@@ -44,12 +45,12 @@ const KEPT_ROOMS = 4096;
 
 const FLOORS = 128;
 
-function keptFor({ grain, closed }: Setting, n: number): Kept {
-  const walls = SIDES.reduce<number>(
-    (bits, side) => bits * 2 + Number(closed[side]),
-    0,
+function keptFor({ grain, closed, halves }: Setting, n: number): Kept {
+  // All a plan reads of the room's walls: 12 bits, over a word and a floor's 7.
+  const key = [closed, ...halves].reduce(
+    (bits, sides) => bits * 2 ** SIDES.length + bitsOf(sides),
+    grain * FLOORS + n,
   );
-  const key = (grain * FLOORS + n) * 2 ** SIDES.length + walls;
   const known = kept.get(key);
   if (known !== undefined) return known;
   if (kept.size >= KEPT_ROOMS) kept.clear();

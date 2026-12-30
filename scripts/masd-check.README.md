@@ -74,6 +74,37 @@ files joined by imports once the barrels are out. Two wider readings lost:
   one: `mushrooms/entities/landscape` was told to cut `paint-moon` from under
   `moon-view`, leaving `moon-view` a piece of one file.
 
+## Loose files are one part, not a cut each
+
+A cluster that is just whole parts of its unit is passed over, the tree having
+already cut there. With each file loose at the unit's root counted as a part,
+every cluster of loose files was whole parts, so a unit with no folders could
+hold none: read by a slice's conditions, `cube-backend/app/live` came out clean
+with fifteen files of the cube's rules loose beside its wiring. Loose files are
+therefore one part between them.
+
+## An app segment is read by rules of its own
+
+An `app` segment is no slice, so nothing else looks at what is in one:
+`boundaries` lets it import anything below, and no check counts its consumers.
+What is found there moves down a layer, so two of a slice's conditions, which
+assume a cluster stays beside the rest, would spare what they should not:
+
+- **What it leaves must still be a unit.** One file of wiring is all an app
+  segment has to keep, so the same rules under a single file would pass.
+- **It is not whole parts of the unit.** A folder in an app segment is no slice,
+  so the same rules moved into one would pass.
+
+**The wiring itself is spared by a condition of its own**: with those two gone,
+a segment whose barrel exports one file and all that file uses is a cluster, and
+would be told to move down whole. So a cluster counts only where some file but a
+barrel leads to its root, that file being the wiring.
+
+**The limit is a segment that is rules from its barrel down.** With nothing
+above them they read as the wiring, since the graph shows who imports a file and
+not what it says. A size cap on app segments would catch it, and was left out:
+it would be a tuned number, and long wiring is no fault.
+
 ## A test beside sub-slices is there for the whole unit
 
 **Tests are not banned from there outright**, since one entering by the unit's

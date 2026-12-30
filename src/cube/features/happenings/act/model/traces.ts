@@ -1,10 +1,18 @@
 import { lerp, ramp, smooth } from '@/scene/shared/lib/ease';
 
-import { box, face, type Quad, times } from '@/cube/entities/world';
+import {
+  box,
+  face,
+  type Quad,
+  type Setting,
+  times,
+} from '@/cube/entities/world';
 
 import {
   inLane,
   openSides,
+  previous,
+  type Side,
   SIDE_FRAMES,
   sideAt,
   SIDES,
@@ -65,6 +73,11 @@ const FINGER = 0.0045;
 const KNUCKLE = 0.0015;
 /** Where across a corner's pillar the fingers lie, from the room's corner. */
 const GRIP: readonly [number, number] = [0.014, 0.034];
+/** Where along `side` the fingers can lie: at either end of it that has a pillar. */
+const gripsOn = ({ bare }: Setting, side: Side): number[] => [
+  ...(bare[previous(side)] ? [] : [GRIP[0]]),
+  ...(bare[side] ? [] : [1 - GRIP[1]]),
+];
 /** The floor from which the hand has too many fingers, each too long. */
 const WRONG_HAND = 30;
 
@@ -74,7 +87,10 @@ const WRONG_HAND = 30;
  */
 export const hand: Act = (staging: Staging) => {
   const { setting, n, age, lastsFor, chance } = staging;
-  const side = sideAt(openSides(setting), chance('side'));
+  const side = sideAt(
+    openSides(setting).filter((each) => gripsOn(setting, each).length > 0),
+    chance('side'),
+  );
   if (side === null) return NOTHING;
   const { along, into } = SIDE_FRAMES[side];
   const wrong = n >= WRONG_HAND;
@@ -82,7 +98,7 @@ export const hand: Act = (staging: Staging) => {
   const long = wrong ? 0.03 : 0.018;
   const high = 0.2 + 0.1 * chance('spot');
   const [near, far] = GRIP;
-  const from = chance('way') < 0.5 ? near : 1 - far;
+  const from = sideAt(gripsOn(setting, side), chance('way')) ?? near;
   const goes = lastsFor - 1.5;
   const quads = Array.from({ length: fingers }, (_, index) => {
     const creeps = smooth(ramp(age, 0.15 * index, 1.2 + 0.15 * index));

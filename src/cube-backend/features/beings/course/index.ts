@@ -15,6 +15,7 @@ export {
   standing,
 } from './model/course';
 export { doorsAt } from './model/doors';
+export { grounded, spotsIn } from './model/ground';
 export {
   type Amid,
   type Crossing,
@@ -41,6 +42,7 @@ export {
   TOUCH,
 } from './model/pace';
 export {
+  amongBought,
   sensed,
   type Senses,
   type ShowerIn,

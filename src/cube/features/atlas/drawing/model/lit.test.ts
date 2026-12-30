@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { STRAIGHT } from '@/cube/entities/world';
+
 import { DOORWAY_DRAWN, litIn } from './lit';
 import type { Trod } from './shown';
 import {
@@ -68,6 +70,38 @@ describe('what the map lights of a room', () => {
       SOUTH,
       ROOM,
     ]);
+  });
+
+  it('goes on where half of a wall is gone, clear of the half that is left', () => {
+    const wall: Side = [0, 0, 'south'];
+    const rooms = shown(
+      {
+        walked: [
+          [0, 0],
+          [0, 1],
+        ],
+        sides: [wall],
+      },
+      [[wall, 'wall']],
+      SIZE,
+      { ...STRAIGHT, stands: (_wall, half) => half === 0 },
+    );
+    const boxes = [...litIn(rooms, 'walked')];
+    /** Whether it is lit so far along the wall, a pixel either side of it. */
+    const isLitBy = (along: number): boolean =>
+      [-1, 1].every((off) => {
+        const x = 200 + (along - 1 / 2) * SIDE;
+        const y = 200 + SIDE / 2 + off;
+        return boxes.some(
+          (box) =>
+            box.left < x &&
+            x < right(box) &&
+            box.top < y &&
+            y < box.top + box.height,
+        );
+      });
+    const past = [0.25, 0.55, 0.8, 1].filter((along) => isLitBy(along));
+    assert.deepEqual(past, [0.8, 1]);
   });
 
   it('narrows through a door, to end where its doorway does', () => {

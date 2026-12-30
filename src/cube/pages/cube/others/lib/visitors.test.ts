@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { themeOf } from '@/cube/entities/theme';
-import { arrivedOn, roomKey } from '@/cube/entities/world';
+import { arrivedOn, roomAt, roomKey } from '@/cube/entities/world';
 import { someoneAt } from '@/cube/features/happenings';
 import { samplesOf, voicedOf } from '@/cube/features/sound';
 
@@ -38,6 +38,17 @@ const taken = (each: number, moves: number, lands?: number) => {
   }
   return track;
 };
+describe('bodyOn', () => {
+  it('has a body past a slanted wall on the floor it stands on', () => {
+    const room = '7/30/21';
+    const at = { ...source, ...roomAt(room), room, u: 0.1, v: 0.9 };
+    const body = bodyOn(moved(undefined, at, 0), 0);
+    assert.equal(roomKey(body.room), '7/29/21');
+    const [u, , v] = body.feet;
+    assert.ok(Math.abs(u - 1.1) < 1e-9 && Math.abs(v - 0.9) < 1e-9);
+  });
+});
+
 describe('nearby walkers', () => {
   it('pans an actual footstep with the ear and fades to silence at three room sides', () => {
     const right = footfall(ear, source, 0.4, 'step');

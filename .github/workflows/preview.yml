@@ -29,6 +29,10 @@ concurrency:
   group: preview-${{ inputs.slot || '1' }}
   cancel-in-progress: false
 
+# As in deploy.yml.
+env:
+  NEXT_PUBLIC_CUBE_SLANTS: ${{ vars.CUBE_SLANTS }}
+
 jobs:
   publish:
     runs-on: ubuntu-latest

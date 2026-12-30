@@ -3,4 +3,4 @@
  * line says is `@/cube/features/voice`'s, and the phone itself the decor's.
  */
 
-export { NO_PHONE, type Telephone, telephone } from './ui/telephone';
+export { NO_PHONE, telephone, type WithPhone } from './ui/telephone';

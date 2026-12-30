@@ -3,8 +3,7 @@
 
 import { wgsl } from '@/gpu/shared/shader';
 
-import { CORE, GRADE, SCENE, STUFF } from '../../../kit';
-import { PATTERN } from '../../pattern';
+import { CORE, GRADE, LUMA, SCENE, STUFF } from '../../../kit';
 
 export const DEPTH_BUFFER_SHADER = wgsl(
   'cube/entities/theme/edge/depth-buffer/config/depth-buffer',
@@ -53,7 +52,7 @@ fn themeLens(l: Lens) -> vec3f {
 }
 `,
   CORE,
-  PATTERN,
+  LUMA,
   STUFF,
   GRADE,
   SCENE,

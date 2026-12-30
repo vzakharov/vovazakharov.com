@@ -1,5 +1,19 @@
+import {
+  type Corner,
+  type DoorWall,
+  type Half,
+  halfAt,
+  type Slants,
+  stepped,
+  STEPS,
+  STRAIGHT,
+  turnedCorner,
+  wallAcross,
+} from '@/cube/entities/world';
+
 import { centredOn, type Known, placeOf, sideKey } from '../../chart';
-import type { Box } from './lit';
+import { aslantBy } from './aslant';
+import type { Box } from './lit-shape';
 import { shownIn, type Stands } from './shown';
 
 export const SIZE = { width: 400, height: 400 };
@@ -77,14 +91,56 @@ export const map = ({
 /** The middle room's square at the canvas's middle. */
 const VIEW = centredOn({ n: 66, ...cell([0, 0]) }, { u: 0.5, v: 0.5 }, SIDE);
 
-/** What a canvas of `size` shows of `known`, in a maze that has `standing` at its sides and nothing at any other. */
-export function shownOf(known: Known, standing: Standing = [], size = SIZE) {
+/** A slanted wall across a corner of the room `at`: whether nobody has the floor behind it, or the room through its side with the corner's number. */
+type Cutting = { at: Offset; corner: Corner; isSealed: boolean };
+
+const halfKey = (wall: DoorWall, half: Half): string =>
+  `${sideKey(wall)} ${String(half)}`;
+
+/** The slants of a maze that has those of `cuttings` alone, and none of the walls that ended behind one opened. */
+export const slanting = (...cuttings: readonly Cutting[]): Slants => {
+  const gone = new Set(
+    cuttings
+      .filter(({ isSealed }) => !isSealed)
+      .flatMap(({ at, corner }) =>
+        [corner, turnedCorner(corner, 1)].map((side) =>
+          halfKey(
+            wallAcross({ n: 66, ...cell(at) }, STEPS[side]),
+            halfAt(side, corner),
+          ),
+        ),
+      ),
+  );
+  return {
+    cutsOf: (room) =>
+      cuttings
+        .filter(({ at }) => placeOf(cell(at)) === placeOf(room))
+        .map(({ corner, isSealed }) => ({
+          corner,
+          beyond: isSealed ? null : stepped(room, STEPS[corner]),
+        })),
+    stands: (wall, half) => !gone.has(halfKey(wall, half)),
+    isBare: () => false,
+  };
+};
+
+/** What a canvas of `size` shows of `known`, in a maze that has `standing` at its sides and nothing at any other, and walls slanting as `slants` has them. */
+export function shownOf(
+  known: Known,
+  standing: Standing = [],
+  size = SIZE,
+  slants = STRAIGHT,
+) {
   const at = new Map(
     standing.map(([side, stands]) => [sideKey(sideAt(side)), stands]),
   );
-  return shownIn(known, VIEW, size, (side) => {
-    const stands = at.get(sideKey(side));
-    return stands === null ? undefined : (stands ?? 'nothing');
+  return shownIn(known, VIEW, size, {
+    standsAt: (side) => {
+      const stands = at.get(sideKey(side));
+      return stands === null ? undefined : (stands ?? 'nothing');
+    },
+    halvesAt: (wall) => [slants.stands(wall, 0), slants.stands(wall, 1)],
+    aslantAt: ({ x, y }) => aslantBy(slants, { n: 66, x, y }),
   });
 }
 
@@ -93,7 +149,8 @@ export const shown = (
   mapped: Mapped,
   standing?: Standing,
   size?: typeof SIZE,
-) => shownOf(map(mapped), standing, size);
+  slants?: Slants,
+) => shownOf(map(mapped), standing, size, slants);
 
 /** The right edge of a box on the canvas. */
 export const right = ({ left, width }: Box): number => left + width;

@@ -2,15 +2,15 @@ import type {
   Death,
   LastPlace,
   Location,
+  WithSold,
 } from '@/cube/shared/backend-protocol';
-import type { Purse } from '@/cube/entities/ledger';
+import type { Holdings, Purse } from '@/cube/entities/ledger';
 import {
   arrivedHome,
   arrivedOn,
+  lotMount,
   type Room,
   roomAt,
-  roomKey,
-  type SignMount,
   type Suite,
   suiteOf,
   wayOut,
@@ -18,7 +18,7 @@ import {
 import { EYE_HEIGHT, plantedWalls } from '@/cube/features/player';
 
 import { eyeOf } from '../../others';
-import type { Start } from './start';
+import { type Start, walkable } from './start';
 
 /** The rooms along either axis an address written as somebody left may be off from where they did. */
 const LAGS = 1n;
@@ -61,6 +61,7 @@ export const carriedTo = (room: Room): Start => ({
   ashore: null,
 });
 
+<<<<<<< HEAD
 /** A walk that starts in `room` as one from its address does, which the world may tax. */
 export const arrivingIn = (room: Room): Start => ({
   ...carriedTo(room),
@@ -73,15 +74,17 @@ const homeTo = (room: Room, board: SignMount): Start => ({
   pose: arrivedHome(room, board),
 });
 
+=======
+>>>>>>> c6e68c15e18db4554aee53ef1a4bc6c8d938a998
 /** Where a page opened by somebody dead starts: where they died, which no URL is to keep. */
 export function fallenAt(death: Death): Start {
-  const pose = eyeOf(death.pose);
+  const pose = walkable(eyeOf(death.pose));
   return { ...carriedTo(pose), pose, resumable: false };
 }
 
 /** A walk on from `left`, somebody's place in the world, on their feet. */
 function onFrom(left: Location): Start {
-  const pose = { ...eyeOf(left), eyeAbove: EYE_HEIGHT, scale: 1 };
+  const pose = walkable({ ...eyeOf(left), eyeAbove: EYE_HEIGHT, scale: 1 });
   return { ...carriedTo(pose), pose };
 }
 
@@ -119,30 +122,34 @@ export function backFrom(
 }
 
 /**
- * A walk that starts in `suite`, of the rooms `own`: in the room of it one
- * leaves it by, wherever in it they were last.
+ * A walk that starts in `suite`, the player's own of the rooms sold: in the
+ * room of it one leaves it by, wherever in it they were last.
  */
-export function backIn(suite: Suite, own: Purse['holdings']): Start {
+export function backIn(suite: Suite, lots: WithSold): Start {
   const { room } = wayOut(plantedWalls, suite);
-  const board = own.get(roomKey(room));
-  return board === undefined ? carriedTo(room) : homeTo(room, board);
+  const board = lotMount(plantedWalls, lots, room);
+  return { ...carriedTo(room), pose: arrivedHome(room, board) };
 }
 
 /**
  * Where whoever has `purse` and died in `room` comes back: the suite of theirs
  * whose room is nearest, or the shore, asleep.
  */
-export function risenFrom(room: Room, purse: Purse | null): Start {
-  const own: Purse['holdings'] = purse?.holdings ?? new Map();
+export function risenFrom(
+  room: Room,
+  purse: Purse | null,
+  lots: WithSold,
+): Start {
+  const own: Holdings = purse?.holdings ?? new Set();
   const nearest = nearestRoom(
-    [...own.keys()].map((key) => roomAt(key)),
+    [...own].map((key) => roomAt(key)),
     room,
   );
   if (nearest === null) {
     return { ...carriedTo(arrivedOn(1)), ashore: 'asleep' };
   }
   return backIn(
-    suiteOf(nearest, (key) => own.has(key)),
-    own,
+    suiteOf(plantedWalls, nearest, (key) => own.has(key)),
+    lots,
   );
 }

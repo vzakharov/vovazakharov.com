@@ -19,14 +19,17 @@ const FIELDS = [
   { name: 'tex', type: 'vec2f', format: 'float32x2', words: 2 },
   /** The surface's index in `SURFACES`. */
   { name: 'kind', type: 'u32', format: 'uint32', words: 1 },
-  /**
-   * The room's own word, its flags, and the low bits of where it stands with,
-   * over them, which rooms around it its owner has too.
-   */
+  /** The room's own word, its flags, and where walls stand about it. */
   { name: 'seed', type: 'u32', format: 'uint32', words: 1 },
   { name: 'flags', type: 'u32', format: 'uint32', words: 1 },
+  { name: 'walls', type: 'u32', format: 'uint32', words: 1 },
+  { name: 'around', type: 'u32', format: 'uint32', words: 1 },
   /** `0xRRGGBB`, 0 for a face with no paint. */
   { name: 'paint', type: 'u32', format: 'uint32', words: 1 },
+  /**
+   * The low bits of where the room stands, and over them what of the floor
+   * around it its owner has too.
+   */
   { name: 'cell', type: 'u32', format: 'uint32', words: 1 },
 ] as const satisfies ReadonlyArray<{
   name: string;

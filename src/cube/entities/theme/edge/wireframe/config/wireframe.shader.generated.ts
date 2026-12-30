@@ -3,7 +3,7 @@
 
 import { wgsl } from '@/gpu/shared/shader';
 
-import { CORE, GRADE, LIGHT, STUFF } from '../../../kit';
+import { CORE, GRADE, LIGHT, LUMA, STUFF } from '../../../kit';
 import { PATTERN } from '../../pattern';
 import { SCREEN } from '../../screen';
 
@@ -39,11 +39,7 @@ fn themeMaterial(s: Surf) -> Material {
     }
     case CEILING: {
       let panel =
-        lampMask(s.p.xz, 2, vec2f(1.0, 0.5)) - lampMask(
-          s.p.xz,
-          2,
-          vec2f(0.94, 0.44),
-        );
+        lampMask(s, 2, vec2f(1.0, 0.5)) - lampMask(s, 2, vec2f(0.94, 0.44));
       let mesh = drawn(0.5 * meshed(s.uv, 1.25), PHOSPHOR);
       return
         glowing(
@@ -78,6 +74,7 @@ fn themeLens(l: Lens) -> vec3f {
 `,
   CORE,
   PATTERN,
+  LUMA,
   SCREEN,
   STUFF,
   LIGHT,

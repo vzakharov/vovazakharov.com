@@ -9,12 +9,11 @@ import {
   carriedQuads,
   column,
   overlap,
-  turned,
+  type RoomSide,
+  turnedBounds,
   unhidden,
 } from '../../place';
 
-/** A wall of a room, by its side: 0 east, 1 south, 2 west, 3 north. */
-type RoomSide = 0 | 1 | 2 | 3;
 const ROOM_SIDES = [0, 1, 2, 3] as const satisfies readonly RoomSide[];
 
 /** Something on one of a room's walls. */
@@ -52,7 +51,7 @@ export function hungOn(
 
 /** The floor to ceiling box over what stands `deep` metres out along `run`. */
 export const footprint = ({ wall, from, to }: Run, deep: number): Bounds =>
-  turned(
+  turnedBounds(
     column(
       1 - WALL_HALF - deep / ROOM_METRES,
       from / ROOM_METRES,
@@ -66,7 +65,7 @@ export const footprint = ({ wall, from, to }: Run, deep: number): Bounds =>
 function freeOn(wall: RoomSide, deep: number, taken: readonly Bounds[]): Run[] {
   const strip = footprint({ wall: 0, ...PLASTER }, deep);
   const blocks = taken
-    .map((bounds) => turned(bounds, (4 - wall) % 4))
+    .map((bounds) => turnedBounds(bounds, (4 - wall) % 4))
     .filter((bounds) => overlap(bounds, strip, -1e-9))
     .map(({ least, most }) => ({
       from: least[2] * ROOM_METRES,

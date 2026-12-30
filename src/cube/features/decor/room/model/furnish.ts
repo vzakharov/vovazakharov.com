@@ -13,7 +13,6 @@ import {
   type Bounds,
   boundsOf,
   carriedQuads,
-  clearZones,
   hangs,
   unhidden,
   yawed,
@@ -21,7 +20,7 @@ import {
 import { type RestroomThing, restroomThings } from '../../restroom';
 import { RECIPES } from '../../things';
 import { type Recipe, toolsFor } from '../../tools';
-import { type Berth, type Berthed, type Made, settled } from './berth';
+import { type Berth, type Berthed, filling, type Made, settled } from './berth';
 import { partsOf } from './parts';
 
 /** The most quads one thing is made of, and the things of one room together. */
@@ -115,8 +114,8 @@ export const standingParts = (
     .map(({ thing, quads }) => ({
       thing,
       parts: partsOf(quads).map(({ least, most }) => ({
-        min: scaled(least, ROOM_METRES),
-        max: scaled(most, ROOM_METRES),
+        min: scaled([least[0], least[1], least[2]], ROOM_METRES),
+        max: scaled([most[0], most[1], most[2]], ROOM_METRES),
       })),
     }));
 
@@ -127,8 +126,8 @@ export function stoodIn(
 ): Stood[] {
   if (setting.isRestroom) return restroomThings(setting);
   const rolled = rollWith(Decor, pathHash(String(setting.grain)));
-  const zones = clearZones(setting);
   const taken: Bounds[] = [];
+  const filled = filling(setting, taken);
   const room: Stood[] = [];
   let quads = 0;
   for (const { thing, perRoom } of decor) {
@@ -142,14 +141,14 @@ export function stoodIn(
       const most = recipe.islanded === true ? made.round : made.quads;
       if (quads + most.length > MOST_QUADS.room) continue;
       const placed: Berthed | null = settled(
-        { whose: setting, zones, taken },
+        filled,
         { made, recipe, draw },
         recipe.rowed === true ? last : null,
       );
       if (placed === null) continue;
       last = placed;
       const { quads: own } = placed;
-      taken.push(boundsOf(own));
+      taken.push(boundsOf(own, filled.isAslant));
       room.push({ thing, quads: own });
       quads += own.length;
     }
@@ -174,7 +173,7 @@ export function stoodBesides(
   const recipe = { ...RECIPES[thing], islanded: false };
   const draw = draws.item.at({ i: 0 });
   const placed = settled(
-    { whose: setting, zones: clearZones(setting), taken },
+    filling(setting, taken),
     { made: make(setting, recipe, draw), recipe, draw },
     null,
   );

@@ -6,6 +6,7 @@ import {
   type Find,
   priceOf,
   type Room,
+  STRAIGHT,
   type Takeable,
 } from '@/cube/entities/world';
 import { NOBODY_SIGNED_IN, type WorldLink } from '@/cube/features/link';
@@ -54,6 +55,7 @@ export const NOTHING_NEAR = {
   pinIn: () => null,
   portalNear: () => null,
   signOf: () => null,
+  slants: STRAIGHT,
 };
 
 /** What a hand is at that looks away from all there is. */
@@ -133,8 +135,12 @@ export const holding = (
     })),
     pens: [],
     sheets: [],
+<<<<<<< HEAD
     cubons: [],
     holdings: new Map(),
+=======
+    holdings: new Set(),
+>>>>>>> c6e68c15e18db4554aee53ef1a4bc6c8d938a998
     deeds: new Map(),
   }),
 });

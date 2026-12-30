@@ -24,23 +24,6 @@ const CARRIED_BOX = z.object({
 
 export type Matchbox = z.infer<typeof CARRIED_BOX>;
 
-const POINT = z.object({ u: z.number(), v: z.number() });
-
-/** Where a room's sign hung when the room was bought. */
-export const MOUNT = z.object({
-  at: POINT,
-  facing: POINT,
-  onPost: z.boolean(),
-});
-
-/** What a room's sale leaves of it: whose it is, by public ID, and its sign. */
-const LOT = z.object({ owner: BYTES_32, mount: MOUNT });
-
-/** The rooms anybody has bought, by `roomKey`. */
-export type Sold = ReadonlyMap<string, z.infer<typeof LOT>>;
-
-export type WithSold = { sold: Sold };
-
 /** Whole, and never below nothing. */
 export const CUBLES = z.number().int().nonnegative();
 
@@ -74,6 +57,14 @@ export type ScoredAt = z.infer<typeof SCORED>;
 /** Grows with every entry written, so that the later of two can be told. */
 const WRITTEN = z.object({ seq: z.number().int().positive() });
 const OF_ROOM = WRITTEN.extend({ room: ROOM_KEY });
+
+/** What a room's sale leaves of it: whose it is, by public ID, and its turn among the rooms sold. */
+const LOT = WRITTEN.extend({ owner: BYTES_32 });
+
+/** The rooms anybody has bought, by `roomKey`. */
+export type Sold = ReadonlyMap<string, z.infer<typeof LOT>>;
+
+export type WithSold = { sold: Sold };
 
 /** One of the beats a room's happenings keep. */
 const BEAT = z.number().int();

@@ -20,11 +20,6 @@ import {
 
 const ME = 'm'.repeat(43);
 const OTHER = 'o'.repeat(43);
-const MOUNT = {
-  at: { u: 1, v: 0.5 },
-  facing: { u: -1, v: 0 },
-  onPost: false,
-};
 const SHEET = { room: '20/9/9', beat: 77 };
 const PEN: CarriedPen = { room: '20/5/5', kind: 'ballpoint', ink: 0x80_10_20 };
 const CUBON: Cubon = { id: 'run-0', passed: 2 };
@@ -49,8 +44,8 @@ const untouched = (pinnedAt: number): Pinned => ({
 
 const ENTRIES: readonly Entry[] = [
   { seq: 1, about: 'find', room: '9/1/2' },
-  { seq: 2, about: 'room', room: '9/1/2', owner: ME, mount: MOUNT },
-  { seq: 3, about: 'room', room: '9/1/3', owner: OTHER, mount: MOUNT },
+  { seq: 2, about: 'room', room: '9/1/2', owner: ME },
+  { seq: 3, about: 'room', room: '9/1/3', owner: OTHER },
   { seq: 4, about: 'mannequin', room: '20/7/7', beat: 41 },
   { seq: 5, about: 'mannequin', room: '20/8/7', beat: null },
   {
@@ -117,8 +112,8 @@ describe('alteredBy', () => {
     assert.deepEqual(alteredBy(LEDGER), {
       taken: new Set(['9/1/2']),
       sold: new Map([
-        ['9/1/2', { mount: MOUNT, owner: ME }],
-        ['9/1/3', { mount: MOUNT, owner: OTHER }],
+        ['9/1/2', { seq: 2, owner: ME }],
+        ['9/1/3', { seq: 3, owner: OTHER }],
       ]),
       mannequins: new Map([
         ['20/7/7', 41],
@@ -152,7 +147,7 @@ describe('alteredBy', () => {
     const { mannequins } = alteredBy(LEDGER);
     assert.deepEqual(alteredBy(after), {
       ...UNALTERED,
-      sold: new Map([['9/1/3', { mount: MOUNT, owner: OTHER }]]),
+      sold: new Map([['9/1/3', { seq: 3, owner: OTHER }]]),
       mannequins,
       drawings: new Map([['3/1/1', untouched(7)]]),
     });
@@ -200,8 +195,12 @@ describe('purseOf', () => {
       matchboxes: [{ room: '9/1/2', matches: 3 }],
       pens: [PEN],
       sheets: [SHEET],
+<<<<<<< HEAD
       cubons: [CUBON],
       holdings: new Map([['9/1/2', MOUNT]]),
+=======
+      holdings: new Set(['9/1/2']),
+>>>>>>> c6e68c15e18db4554aee53ef1a4bc6c8d938a998
       deeds: new Map([
         ['3/0/1', [{ about: 'drawing' }]],
         ['4/1/1', [{ about: 'drawing' }]],
@@ -221,8 +220,12 @@ describe('purseOf', () => {
       matchboxes: [],
       pens: [],
       sheets: [],
+<<<<<<< HEAD
       cubons: [],
       holdings: new Map(),
+=======
+      holdings: new Set(),
+>>>>>>> c6e68c15e18db4554aee53ef1a4bc6c8d938a998
       deeds: new Map(),
     });
   });

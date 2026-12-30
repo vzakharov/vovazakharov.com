@@ -213,9 +213,9 @@ Everything of the above that needs no creature.
   that one request changes it once; `pnpm tend:drawing` sends it to a world by
   name, and the workflow `cube-drawing.yml` runs that, from the default branch
   only. A full sheet of 4,000 points fits in what a workflow can be given.
-- **The coming alive**, `app/live/alive.ts` on the server: the drawing of each of
-  `CREATURES` hangs, and what is reserved for one goes to 0. `forgetting.ts`
-  keeps such a drawing when its player's data goes.
+- **The coming alive**, `widgets/world/model/alive.ts` on the server: the drawing
+  of each of `CREATURES` hangs, and what is reserved for one goes to 0. The
+  ledger's `undoing.ts` keeps such a drawing when its player's data goes.
 - **The page `/cube/creatures`**, on the live site and every slot: “When the
   drawings wake”, the creatures by their drawings, their nights in the reader's
   own time, and a link into each one's stall.

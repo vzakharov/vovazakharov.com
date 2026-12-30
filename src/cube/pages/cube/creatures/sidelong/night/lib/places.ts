@@ -16,7 +16,7 @@ import {
   waysOut,
 } from '../../../roam';
 import type { Doing } from '../../acts';
-import { baredIn, type Face, type Perch, WALLS } from '../../surfaces';
+import { baredIn, type Face, type Perch, roomAbout } from '../../surfaces';
 
 const { PI } = Math;
 
@@ -58,9 +58,11 @@ function hasRoom(
 
 /** Upright on a wall with nobody else's things on it. */
 function onWall(setting: Setting, chance: Chance): Perch | null {
+  const { walls } = baredIn(setting);
   for (let nth = 0; nth < TRIES; nth += 1) {
     const [which, along, high] = [0, 1, 2].map((at) => chance(3 * nth + at));
-    const face = WALLS[Math.floor((which ?? 0) * WALLS.length)] ?? 'north';
+    const face = walls[Math.floor((which ?? 0) * walls.length)];
+    if (face === undefined) return null;
     // A wall is told of from the ceiling down.
     const at = { u: along ?? 0, v: CEILING_HEIGHT - upBy(high ?? 0) };
     // It has its crown up there, and leans back the way it does not look.
@@ -83,7 +85,7 @@ function inTheOpen(
       u: 0.14 + 0.72 * (east ?? 0),
       v: 0.14 + 0.72 * (south ?? 0),
     };
-    if (hasRoom(setting, face, at, { elbows: ROOM.own })) {
+    if (roomAbout(baredIn(setting), { face, at }) >= ROOM.own) {
       return { face, stands: { ...at, yaw: 2 * PI * (turn ?? 0) } };
     }
   }

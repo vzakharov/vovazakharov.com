@@ -45,6 +45,6 @@ export type Groove = {
 };
 
 /** How the notes of a bar lean. */
-export const STRAIGHT = { of: 'eighths', from: 0.5, to: 0.5 } as const;
+export const EVEN = { of: 'eighths', from: 0.5, to: 0.5 } as const;
 export const LOOSE = { of: 'sixteenths', from: 0.52, to: 0.58 } as const;
 export const SWUNG = { of: 'eighths', from: 0.6, to: 0.67 } as const;
