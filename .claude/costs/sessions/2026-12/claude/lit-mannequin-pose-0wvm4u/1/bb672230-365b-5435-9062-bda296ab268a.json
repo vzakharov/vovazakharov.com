@@ -1,23 +1,23 @@
 {
   "total": {
-    "inputTokens": 125,
-    "cacheWrite5mTokens": 203228,
-    "cacheWrite1hTokens": 265215,
-    "cacheReadTokens": 13765271,
-    "outputTokens": 50760,
-    "thinkingTokens": 13372,
-    "responses": 64,
-    "costUsd": 6.906614200000001
+    "inputTokens": 153,
+    "cacheWrite5mTokens": 375490,
+    "cacheWrite1hTokens": 277602,
+    "cacheReadTokens": 16269376,
+    "outputTokens": 62709,
+    "thinkingTokens": 19022,
+    "responses": 78,
+    "costUsd": 8.606933199999999
   },
   "estimate": {
-    "at": "2026-12-30T09:49:21.688Z",
-    "subjectLine": "chore: merge main into the slanted walls, orders.ts split included",
+    "at": "2026-12-30T10:19:57.520Z",
+    "subjectLine": "chore: merge main into the slanted walls; one place for a lit mannequin",
     "parts": [
       {
-        "hours": 1.0,
+        "hours": 1.5,
         "grade": "middle",
         "role": "developer",
-        "comment": "main cut the file the branch edits into parts, so each edit has to be carried to the part that took it, one of them where git saw no conflict"
+        "comment": "main cut the file the branch edits into parts, so each edit has to be carried to the part that took it; then a pose built twice, on the server and in a script, has to move to the one layer both may import"
       },
       {
         "hours": 0.5,
@@ -54,39 +54,39 @@
   "url": "https://claude.ai/code/session_01WLCYzz3M6YUTYYxhYVMTGs",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T09:46:43.495Z",
-  "lastResponseAt": "2026-12-30T10:19:56.070Z",
+  "lastResponseAt": "2026-12-30T10:22:17.606Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 100,
+    "inputTokens": 108,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 265215,
-    "cacheReadTokens": 11984289,
-    "outputTokens": 39279,
-    "thinkingTokens": 9086,
-    "responses": 51,
-    "costUsd": 5.3045578
+    "cacheWrite1hTokens": 277602,
+    "cacheReadTokens": 13316013,
+    "outputTokens": 40317,
+    "thinkingTokens": 9183,
+    "responses": 55,
+    "costUsd": 5.690790600000001
   },
   "subagents": {
-    "inputTokens": 25,
-    "cacheWrite5mTokens": 203228,
+    "inputTokens": 45,
+    "cacheWrite5mTokens": 375490,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 1780982,
-    "outputTokens": 11481,
-    "thinkingTokens": 4286,
-    "responses": 13,
-    "costUsd": 1.6020564
+    "cacheReadTokens": 2953363,
+    "outputTokens": 22392,
+    "thinkingTokens": 9839,
+    "responses": 23,
+    "costUsd": 2.9161426
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 125,
-      "cacheWrite5mTokens": 203228,
-      "cacheWrite1hTokens": 265215,
-      "cacheReadTokens": 13765271,
-      "outputTokens": 50760,
-      "thinkingTokens": 13372,
-      "responses": 64,
-      "costUsd": 6.906614200000001
+      "inputTokens": 153,
+      "cacheWrite5mTokens": 375490,
+      "cacheWrite1hTokens": 277602,
+      "cacheReadTokens": 16269376,
+      "outputTokens": 62709,
+      "thinkingTokens": 19022,
+      "responses": 78,
+      "costUsd": 8.606933199999999
     }
   },
   "warnings": [],
@@ -105,5 +105,7 @@
     "PRR_kwDOQXZBKM8AAAABhrwTLw": 9
   },
   "threadPosts": {},
-  "branchLines": {}
+  "branchLines": {
+    ".ts": 38
+  }
 }

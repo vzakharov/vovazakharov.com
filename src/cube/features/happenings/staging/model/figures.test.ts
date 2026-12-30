@@ -1,29 +1,19 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
-import {
-  type DoorWall,
-  maze,
-  mazeDoored,
-  planted,
-  roomKey,
-  settingOf,
-  traits,
-} from '@/cube/entities/world';
+import { CORNERS, type DoorWall, roomKey } from '@/cube/entities/world';
+import { slantedWalls } from '@/cube/entities/world/index.test-only';
 
 import { mannequinLocation, onStand } from './figures';
+import { settingOf, SHUT } from './setting.test-kit';
 
-const N = 32;
-const walls = mazeDoored(maze(planted));
-const rolled = traits(planted.seed);
+/** A room for each corner a slanted wall can run across. */
+const settings = CORNERS.map((corner) => ({
+  ...settingOf(corner),
+  ...slantedWalls(SHUT, corner),
+}));
 
-/** So many since a slanted wall moves the stand of but one room in fifty. */
-const settings = Array.from({ length: 900 }, (_, index) => {
-  const room = { n: N, x: BigInt(index % 30), y: BigInt(index) / 30n };
-  return settingOf(walls, rolled, room, null);
-});
-
-const PORTAL: DoorWall = { n: N, x: 4n, y: 4n, isEast: true };
+const PORTAL: DoorWall = { n: 7, x: 4n, y: 4n, isEast: true };
 
 /** The same in every room, so that only a slanted wall has a stand anywhere else. */
 const chance = () => 0;
