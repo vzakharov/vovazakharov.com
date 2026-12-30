@@ -351,7 +351,7 @@ export class World {
     guest.at = at;
     if (crossed) guest.was = null;
     if (account !== null && player !== undefined) {
-      const was = player.at ?? this.#ledger.placeOf(account);
+      const was = this.#floor.placeNow(account);
       player.at = at;
       player.mover = guest;
       const now = this.#parts.clock();
