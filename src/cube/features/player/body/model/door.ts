@@ -188,7 +188,8 @@ export function doorAfter(
     : opened;
 }
 
-const isIn = (pose: Pose, { n, x, y }: Room): boolean =>
+/** Whether `pose` stands in that room. */
+export const isInRoom = (pose: Pose, { n, x, y }: Room): boolean =>
   pose.n === n && pose.x === x && pose.y === y;
 
 /**
@@ -207,7 +208,8 @@ export function carriedThrough<Door extends Facing>(
   const back = fromOtherSide(door);
   const gone = [door, back].find(
     (way) =>
-      isIn(to, roomBeyond(way)) && isIn(from, roomBeyond(fromOtherSide(way))),
+      isInRoom(to, roomBeyond(way)) &&
+      isInRoom(from, roomBeyond(fromOtherSide(way))),
   );
   const far = gone === undefined ? null : beyond(gone);
   if (gone === undefined || far === null) return null;

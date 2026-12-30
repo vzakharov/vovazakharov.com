@@ -205,6 +205,16 @@ describe('play with a door somebody else has open', () => {
     assert.equal(played(standingAt(facing()), ahead, 1, open).pose.x, 2n);
   });
 
+  it('goes through it while its leaf still swings at the body', () => {
+    let now = standingAt(facing());
+    for (let t = 0; t < 1; t += FRAME) {
+      const angle = OPEN_ANGLE * Math.min(1, t + FRAME);
+      const swinging = { ...pushed(angle), toward: -1 as const };
+      now = play(now, ahead, FRAME, { ...doored, pushed: swinging }, null);
+    }
+    assert.equal(now.pose.x, 2n);
+  });
+
   it('takes no hold of it from afar, nor of a shut one', () => {
     const afar = standingAt(facing({ u: 0.6 }));
     assert.equal(played(afar, STILL, FRAME, open).door, null);
