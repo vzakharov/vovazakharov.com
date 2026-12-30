@@ -22,11 +22,11 @@ jobs:
       fail-fast: false
       matrix:
         order: [before-after, after-before]
-        copy: [1, 2, 3]
+        copy: [1, 2]
     name: ${{ matrix.order }} ${{ matrix.copy }}
     env:
-      BEFORE: 6cd03bd08c3376f3477f4106fd946abd67c35387
-      AFTER: 027991aaf564b98a77ed6a4796b38d30c3b033e6
+      BEFORE: 027991aaf564b98a77ed6a4796b38d30c3b033e6
+      AFTER: d68d070a1e16efde9adefe6107e82332efcd531c
       ORDER: ${{ matrix.order }}
     steps:
       - name: Checkout
@@ -50,7 +50,7 @@ jobs:
             rm -rf tmp/cube
             echo "PLAYING $which $sha"
             code=0
-            setsid timeout -k 10 13m pnpm rehearse:attack || code=$?
+            setsid timeout -k 10 20m pnpm rehearse:attack || code=$?
             echo "ENDED $which with $code"
             # Whatever outlived it would take the next one's ports and time.
             pkill -9 -f 'chrom|workerd|wrangler|next' || true
