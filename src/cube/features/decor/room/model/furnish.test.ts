@@ -4,7 +4,16 @@ import { describe, it } from 'node:test';
 import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
 import type { Sides } from '@/cube/shared/lib/sides';
 import { type Thing, THINGS } from '@/cube/shared/lib/thing';
-import type { Quarter, Room, Setting } from '@/cube/entities/world';
+import {
+  CORNER_AT,
+  CORNERS,
+  type Quarter,
+  type Room,
+  type Setting,
+  squareWalls,
+  turnedCorner,
+} from '@/cube/entities/world';
+import { slantedWalls, without } from '@/cube/entities/world/index.test-only';
 
 import { CABINETS } from '../../cabinet';
 import {
@@ -14,6 +23,7 @@ import {
   INSIDE,
   isClear,
   overlap,
+  turnedBounds,
   within,
 } from '../../place';
 import { RECIPES } from '../../things';
@@ -27,7 +37,7 @@ const NO_DOORS: Sides = [false, false, false, false];
 /** A room of four walls and no hole, under `grain`. */
 const shut = (grain: number): Setting => ({
   room,
-  closed: [true, true, true, true],
+  ...squareWalls([true, true, true, true]),
   doors: NO_DOORS,
   hole: null,
   grain,
@@ -54,11 +64,11 @@ const HOLES: ReadonlyArray<Quarter | null> = [
  * Rooms of every walling and hole, each under a grain of its own, a third of
  * them with a door in every closed side.
  */
-const SETTINGS: readonly Setting[] = WALLINGS.flatMap((closed, walling) =>
+const SQUARE: readonly Setting[] = WALLINGS.flatMap((closed, walling) =>
   HOLES.flatMap((hole, holed) =>
     [0, 1, 2].map((again) => ({
       room,
-      closed,
+      ...squareWalls(closed),
       doors: again === 2 ? closed : NO_DOORS,
       hole,
       grain: 1000 + walling * 97 + holed * 13 + again,
@@ -66,6 +76,27 @@ const SETTINGS: readonly Setting[] = WALLINGS.flatMap((closed, walling) =>
     })),
   ),
 );
+
+/** Rooms with a slanted wall across the one corner between two closed sides, and with half of a wall gone. */
+const SLANTED: readonly Setting[] = SQUARE.flatMap((setting) => {
+  const { closed, doors, hole } = setting;
+  if (doors.includes(true)) return [];
+  return CORNERS.filter(
+    (corner) => closed[corner] && closed[turnedCorner(corner, 1)],
+  ).flatMap((corner) => {
+    const { u, v } = CORNER_AT[corner];
+    const isHoled = hole !== null && hole.qx === u && hole.qy === v;
+    return [
+      ...(isHoled ? [] : [{ ...setting, ...slantedWalls(closed, corner) }]),
+      {
+        ...setting,
+        halves: [without(closed, turnedCorner(corner, 1)), closed] as const,
+      },
+    ];
+  });
+});
+
+const SETTINGS = [...SQUARE, ...SLANTED];
 
 const one = (thing: Thing) => [{ thing, perRoom: 1 }];
 
@@ -120,7 +151,7 @@ describe('furnish', () => {
   it('keeps every thing inside the room', () => {
     for (const setting of SETTINGS) {
       for (const thing of furnished(setting, CROWD)) {
-        assert.ok(within(boundsOf(thing), INSIDE));
+        assert.ok(within(boundsOf(thing, true), INSIDE));
       }
     }
   });
@@ -129,7 +160,7 @@ describe('furnish', () => {
     for (const setting of SETTINGS) {
       const zones = clearZones(setting);
       for (const quad of furnish(setting, CROWD)) {
-        const bounds = boundsOf([quad]);
+        const bounds = boundsOf([quad], true);
         assert.ok(isClear(bounds, zones));
       }
     }
@@ -137,12 +168,38 @@ describe('furnish', () => {
 
   it('stands no thing in another, and hangs none where one stands', () => {
     for (const setting of SETTINGS) {
-      const things = furnished(setting, CROWD).map((thing) => boundsOf(thing));
+      const things = furnished(setting, CROWD).map((thing) =>
+        boundsOf(thing, true),
+      );
       for (const [at, thing] of things.entries()) {
         for (const other of things.slice(at + 1)) {
           assert.ok(!overlap(thing, other));
           assert.ok(!crowds(thing, other), 'nothing hung where one stands');
         }
+      }
+    }
+  });
+
+  it('stands things square to a slanted wall, their backs against it', () => {
+    const aslant = SLANTED.filter(({ cuts }) => cuts.includes(true)).flatMap(
+      (setting) =>
+        furnished(setting, [{ thing: 'filing-cabinet', perRoom: 3 }]).filter(
+          (quads) => {
+            const { least, most } = boundsOf(quads, true);
+            const corner = setting.cuts.indexOf(true);
+            const { most: toward } = turnedBounds(
+              { least, most },
+              (4 - corner) % 4,
+            );
+            return toward[3] > 1.5 * Math.SQRT1_2 - 0.03;
+          },
+        ),
+    );
+    assert.ok(aslant.length > 0);
+    for (const quads of aslant) {
+      for (const { normal } of quads) {
+        const [x, y, z] = normal.map((part) => Math.abs(part));
+        assert.ok(y === 1 || Math.abs((x ?? 0) - (z ?? 0)) < 1e-9);
       }
     }
   });
@@ -157,7 +214,7 @@ describe('furnish', () => {
     const open: Sides = [false, false, false, false];
     assert.deepEqual(
       furnish(
-        { ...shut(5), closed: open, doors: open },
+        { ...shut(5), ...squareWalls(open), doors: open },
         CROWD.filter(({ thing }) => !(thing in CABINETS)),
       ),
       [],

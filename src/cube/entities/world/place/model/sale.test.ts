@@ -4,12 +4,19 @@ import { describe, it } from 'node:test';
 import { WALL_HALF } from '@/cube/shared/lib/room-shape';
 
 import { maze } from '../../maze';
-import { type Room, roomKey } from '../../room';
+import { type Room, roomKey, stepped, STEPS } from '../../room';
+import { placed, wallsIn } from '../../setting';
 import { priceOf } from '../../thing';
 import { type Doored, holesOf, mazeDoored, planted } from '../../wall';
-import { placed } from './frame';
 import type { SignMount } from './mount';
-import { endsOf, type Lots, lotSign, signFacets, signPost } from './sale';
+import {
+  endsOf,
+  lotMount,
+  type Lots,
+  lotSign,
+  signFacets,
+  signPost,
+} from './sale';
 
 /** What floor `n`'s room costs a cubic metre, its side 5 m halved a floor. */
 const perCube = (n: number): number =>
@@ -64,15 +71,7 @@ const ME = 'me';
 const NOTHING: Lots = { sold: new Map(), viewer: ME };
 
 const soldTo = (owner: string, ...rooms: Room[]): Lots => ({
-  sold: new Map(
-    rooms.map((r) => [
-      roomKey(r),
-      {
-        owner,
-        mount: { at: { u: 0, v: 0.5 }, facing: { u: 1, v: 0 }, onPost: false },
-      },
-    ]),
-  ),
+  sold: new Map(rooms.map((r, at) => [roomKey(r), { owner, seq: at + 1 }])),
   viewer: ME,
 });
 
@@ -86,6 +85,9 @@ const on = (
   onPost = false,
 ): SignMount => ({ at: { u, v }, facing: { u: fu, v: fv }, onPost });
 
+/** How far in from an opening a sign beside it hangs. */
+const IN = 0.16;
+
 /** Floor 2's ends in the planted world: its landing room and its holed one. */
 const isEnd = (r: Room): boolean => ['2/0/1', '2/1/0'].includes(roomKey(r));
 
@@ -95,13 +97,13 @@ describe('lotSign, nothing bought', () => {
   const floorTwo = wallsOpen(['2/0/0', '2/0/1'], ['2/0/0']);
   const rooms = [room(2, 0, 0), room(2, 1, 0), room(2, 0, 1), room(2, 1, 1)];
 
-  it('sells floor 2’s one dead end off the path, signed on its far wall', () => {
+  it('sells floor 2’s one dead end off the path, signed inside its way in, on the wall seen from the way there', () => {
     const sold = rooms.flatMap((r) => {
       const sign = lotSign(floorTwo, NOTHING, r, isEnd);
       return sign === null ? [] : [[roomKey(r), sign] as const];
     });
     assert.deepEqual(sold, [
-      ['2/1/1', { ...on(1, 0.5, -1, 0), kind: 'for-sale' }],
+      ['2/1/1', { ...on(IN, 1, 0, -1), kind: 'for-sale' }],
     ]);
   });
 
@@ -131,10 +133,10 @@ describe('lotSign, rooms bought', () => {
   // (1, 1), which opens on south to (1, 2); the rest is wall.
   const tee = wallsOpen(['3/0/0', '3/1/0'], ['3/1/0', '3/1/1']);
 
-  it('reads a bought room as its own, where its sign hung', () => {
+  it('reads a bought room as its own', () => {
     const bought = owned(room(3, 0, 0));
     assert.deepEqual(lotSign(tee, bought, room(3, 0, 0), asked), {
-      ...on(0, 0.5, 1, 0),
+      ...on(1 - IN, 0, 0, 1),
       kind: 'yours',
     });
   });
@@ -146,23 +148,38 @@ describe('lotSign, rooms bought', () => {
 
   it('sells, as buy more, a neighbour whose only other openings are bought', () => {
     const bought = owned(room(3, 0, 0), room(3, 2, 0));
-    // Its far side, across from the opening south, is the floor's edge.
+    // Beside its opening south are the two bought, so it hangs across from it.
     assert.deepEqual(lotSign(tee, bought, room(3, 1, 0), noEnds), {
       ...on(0.5, 0, 0, 1),
       kind: 'buy-more',
     });
   });
 
-  it('says so of a room somebody else bought, and sells beside it as anywhere', () => {
+  it('says so of a room somebody else bought, and sells what it opens onto to them alone', () => {
     const bought = soldTo('another', room(3, 0, 0), room(3, 2, 0));
     assert.deepEqual(lotSign(tee, bought, room(3, 0, 0), asked), {
-      ...on(0, 0.5, 1, 0),
+      ...on(1 - IN, 0, 0, 1),
       kind: 'theirs',
     });
-    assert.deepEqual(lotSign(tee, bought, room(3, 1, 0), noEnds), {
+    const beside = (viewer: string | null) =>
+      lotSign(tee, { ...bought, viewer }, room(3, 1, 0), noEnds);
+    assert.equal(beside(ME), null);
+    assert.equal(beside(null), null);
+    assert.deepEqual(beside('another'), {
       ...on(0.5, 0, 0, 1),
-      kind: 'for-sale',
+      kind: 'buy-more',
     });
+  });
+
+  it('sells nobody a room between those of two owners', () => {
+    const mine = { owner: ME, seq: 1 };
+    const theirs = { owner: 'another', seq: 2 };
+    const sold = new Map([
+      [roomKey(room(3, 0, 0)), mine],
+      [roomKey(room(3, 2, 0)), theirs],
+    ]);
+    for (const viewer of [ME, 'another', null])
+      assert.equal(lotSign(tee, { sold, viewer }, room(3, 1, 0), noEnds), null);
   });
 
   it('calls no room the viewer’s while nobody is signed in', () => {
@@ -171,12 +188,11 @@ describe('lotSign, rooms bought', () => {
     assert.equal(sign?.kind, 'theirs');
   });
 
-  it('hangs the sign on the next wall clockwise when the far side is bought', () => {
+  it('hangs the sign inside the way in that nobody has bought', () => {
     const bought = owned(room(3, 0, 0), room(3, 2, 0), room(3, 1, 0));
-    // (1, 1)'s opening on sale is south, its far side north is bought, and
-    // clockwise from north the first wall is east.
+    // (1, 1) opens north, onto a room bought, and south.
     assert.deepEqual(lotSign(tee, bought, room(3, 1, 1), noEnds), {
-      ...on(1, 0.5, -1, 0),
+      ...on(1, 1 - IN, -1, 0),
       kind: 'buy-more',
     });
   });
@@ -199,8 +215,8 @@ describe('lotSign, no wall to hang on', () => {
 
   it('stands the sign on a post when every neighbour is bought', () => {
     const sign = lotSign(plus, owned(...around), middle, noEnds);
-    // Counted from the east: in from the east doorway, facing west.
-    assert.deepEqual(sign, { ...on(0.8, 0.5, -1, 0, true), kind: 'buy-more' });
+    // Counted from the east: across from its doorway, facing it.
+    assert.deepEqual(sign, { ...on(0.2, 0.5, 1, 0, true), kind: 'buy-more' });
   });
 
   it('stands it on a post in from a bought far side with no wall beside it', () => {
@@ -226,18 +242,69 @@ describe('lotSign, no wall to hang on', () => {
     assert.deepEqual(
       lotSign(doored, owned(room(3, 2, 1)), room(3, 2, 1), asked),
       {
-        ...on(0, 0.5, 1, 0),
+        ...on(IN, 1, 0, -1),
         kind: 'yours',
       },
     );
   });
 
-  it('keeps it on the wall when the far side is a closed wall', () => {
-    // (1, 0) of the plus opens south only; its far side is the floor's edge.
+  it('keeps it on the wall where there is one by the way in', () => {
     assert.deepEqual(lotSign(plus, NOTHING, room(3, 1, 0), noEnds), {
-      ...on(0.5, 0, 0, 1),
+      ...on(1, 1 - IN, -1, 0),
       kind: 'for-sale',
     });
+  });
+});
+
+describe('a sign on a floor with slanted walls', () => {
+  const walls = mazeDoored(maze({ seed: '8675309', maze: 0 }));
+  const rooms = Array.from({ length: 1024 }, (_, at) =>
+    room(9, 60 + (at % 32), 60 + Math.floor(at / 32)),
+  );
+  const forSale = rooms.flatMap((r) => {
+    const sign = lotSign(walls, NOTHING, r, noEnds);
+    return sign === null ? [] : [{ room: r, sign }];
+  });
+
+  it('hangs in every dead end on half a wall that is there, by the way in', () => {
+    assert.ok(forSale.length > 100);
+    let bitten = 0;
+    for (const { room: r, sign } of forSale) {
+      const { closed, halves } = wallsIn(walls, r);
+      const { at, facing, onPost } = sign;
+      assert.ok(!onPost);
+      const step = STEPS.findIndex(
+        ([dx, dy]) => dx === 0 - facing.u && dy === 0 - facing.v,
+      );
+      const way = closed.indexOf(false);
+      // The half of the wall by the way in: its left one where the wall is next clockwise.
+      const isNext = step === (way + 1) % 4;
+      assert.ok(isNext || step === (way + 3) % 4);
+      assert.equal(halves[isNext ? 0 : 1][step], true);
+      const [dx = 0, dy = 0] = STEPS[way] ?? [];
+      const out = (at.u - 0.5) * dx + (at.v - 0.5) * dy;
+      assert.ok(Math.abs(out - 0.34) < 1e-9);
+      if (halves.some((half) => half.some((is, side) => is !== closed[side])))
+        bitten += 1;
+    }
+    assert.ok(bitten > 0, 'some with half a wall gone');
+  });
+
+  it('stays where it hung once its room is bought, whatever is bought after', () => {
+    let after = 0;
+    for (const { room: r, sign } of forSale) {
+      const lots = owned(r);
+      const { kind, ...hung } = sign;
+      assert.equal(kind, 'for-sale');
+      assert.deepEqual(lotMount(walls, lots, r), hung);
+      for (const step of STEPS) {
+        const next = stepped(r, step);
+        if (lotSign(walls, lots, next, noEnds)?.kind !== 'buy-more') continue;
+        after += 1;
+        assert.deepEqual(lotMount(walls, owned(r, next), r), hung);
+      }
+    }
+    assert.ok(after > 0);
   });
 });
 

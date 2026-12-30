@@ -1,17 +1,19 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import type { WithSold } from '@/cube/shared/backend-protocol';
 import type { Purse } from '@/cube/entities/ledger';
 import {
   arrivedHome,
   arrivedOn,
   decodeAddress,
   encodeAddress,
+  lotMount,
   planted,
   roomAt,
   roomKey,
 } from '@/cube/entities/world';
-import { EYE_HEIGHT } from '@/cube/features/player';
+import { EYE_HEIGHT, plantedWalls } from '@/cube/features/player';
 
 import {
   backFrom,
@@ -48,43 +50,54 @@ describe('nearestRoom', () => {
   });
 });
 
-const MOUNT = { at: { u: 0, v: 0.5 }, facing: { u: 1, v: 0 }, onPost: false };
-
 const purse = (...rooms: string[]): Purse => ({
   balance: 0,
   reserved: 0,
   matchboxes: [],
   pens: [],
   sheets: [],
-  holdings: new Map(rooms.map((key) => [key, MOUNT])),
+  holdings: new Set(rooms),
   deeds: new Map(),
+});
+
+/** Those rooms sold, in that order. */
+const soldIn = (...rooms: string[]): WithSold => ({
+  sold: new Map(rooms.map((key, at) => [key, { seq: at + 1, owner: 'me' }])),
 });
 
 describe('risenFrom', () => {
   it('is asleep on the shore for who owns no room, or is not known', () => {
-    assert.equal(risenFrom(roomAt('9/1/1'), purse()).ashore, 'asleep');
-    assert.equal(risenFrom(roomAt('9/1/1'), null).ashore, 'asleep');
+    assert.equal(
+      risenFrom(roomAt('9/1/1'), purse(), soldIn()).ashore,
+      'asleep',
+    );
+    assert.equal(risenFrom(roomAt('9/1/1'), null, soldIn()).ashore, 'asleep');
   });
 
   it('stands in the room bought', () => {
-    const risen = risenFrom(roomAt('9/1/1'), purse('8/3/4'));
+    const lots = soldIn('8/3/4');
+    const risen = risenFrom(roomAt('9/1/1'), purse('8/3/4'), lots);
     const { ashore, pose } = risen;
-    assert.deepEqual(pose, arrivedHome(roomAt('8/3/4'), MOUNT));
+    const room = roomAt('8/3/4');
+    const board = lotMount(plantedWalls, lots, room);
+    assert.deepEqual(pose, arrivedHome(room, board));
     assert.equal(ashore, null);
     assert.deepEqual([pose.n, pose.x, pose.y], [8, 3n, 4n]);
   });
 
   it('faces the board that says the room is theirs', () => {
-    const { pose } = risenFrom(roomAt('9/1/1'), purse('8/3/4'));
-    const { at } = MOUNT;
+    const lots = soldIn('8/3/4');
+    const { pose } = risenFrom(roomAt('9/1/1'), purse('8/3/4'), lots);
+    const { at } = lotMount(plantedWalls, lots, roomAt('8/3/4'));
     const way = Math.atan2(at.v - pose.v, at.u - pose.u);
     assert.ok(Math.abs(Math.sin((pose.yaw - way) / 2)) < 1e-9);
     assert.equal(pose.elevation, 0);
   });
 
   it('stands in the same room of a suite whichever of it is nearest', () => {
-    const own = purse('9/40/40', '9/41/40', '9/42/40', '9/200/200');
-    const near = (room: string) => risenFrom(roomAt(room), own).pose;
+    const rooms = ['9/40/40', '9/41/40', '9/42/40', '9/200/200'];
+    const near = (room: string) =>
+      risenFrom(roomAt(room), purse(...rooms), soldIn(...rooms)).pose;
     const { n, y } = near('9/0/40');
     assert.deepEqual([n, y], [9, 40n]);
     assert.deepEqual(near('9/0/40'), near('9/80/40'));

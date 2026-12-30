@@ -22,6 +22,11 @@ declare namespace NodeJS {
      * made, the JSON `entriesSchema` reads; set by vova's `next.config.ts`.
      */
     NEXT_PUBLIC_CUBE_LEDGER?: string;
+    /**
+     * `off` keeps every wall of the cube straight; anything else, or nothing,
+     * has them slant. The page and the Worker have to be built with the same.
+     */
+    NEXT_PUBLIC_CUBE_SLANTS?: string;
     /** `1` lists hidden documents under `next dev`; see `isListed`. */
     SHOW_HIDDEN?: string;
   }

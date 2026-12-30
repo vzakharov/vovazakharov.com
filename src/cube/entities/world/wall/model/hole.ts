@@ -1,21 +1,9 @@
-import { z } from 'zod';
-
-import { sownSchema } from '../../maze';
+import { maze } from '../../maze';
 import { type InRoom, type Room, roomKey } from '../../room';
+import { type Corner, CORNER_AT, cutOn, turnedCorner } from './corner';
+import { mazeDoored } from './doorway';
 import { seals } from './seals';
-
-const worldSchema = sownSchema.extend({
-  holes: z.array(z.string().regex(/^[\da-f]{64}$/)).readonly(),
-});
-
-/**
- * A planted world: what its floors are laid from, and the holes in them.
- * `holes[n - 1]` commits to the hole of floor `n`; the floors number one more.
- */
-export type World = z.infer<typeof worldSchema>;
-
-/** Parses a world from untyped JSON; throws on any other shape. */
-export const parseWorld = (json: unknown): World => worldSchema.parse(json);
+import type { World } from './world';
 
 export type Quarter = { qx: 0 | 1; qy: 0 | 1 };
 
@@ -48,6 +36,30 @@ export const under = ({ n, x, y }: Room, { qx, qy }: Quarter): Room => ({
   y: 2n * y + BigInt(qy),
 });
 
+/** Which corner of its room a quarter is in, in the order of `QUARTERS`. */
+const QUARTER_CORNERS = [2, 3, 1, 0] as const satisfies readonly Corner[];
+
+/** The quarter of a room at its `corner`. */
+export const quarterAt = (corner: Corner): Quarter => {
+  const { u, v } = CORNER_AT[corner];
+  return { qx: u === 1 ? 1 : 0, qy: v === 1 ? 1 : 0 };
+};
+
+/** How a hole moves round a room off a corner cut away: across it, then on to the first one whole. */
+const TURNS = [0, 2, 3, 1] as const;
+
+/** The quarter a hole committed to at `corner` of `room` is in: there, unless a slanted wall runs across it. */
+function clearOf(world: World, room: Room, corner: Corner): Quarter {
+  const { slants } = mazeDoored(maze(world));
+  const cuts = slants.cutsOf(room);
+  const whole = TURNS.map((quarters) => turnedCorner(corner, quarters)).find(
+    (one) => cutOn(cuts, one) === undefined,
+  );
+  if (whole === undefined)
+    throw new Error(`No whole corner in room ${roomKey(room)}`);
+  return quarterAt(whole);
+}
+
 /**
  * The quarter of room `(x, y)` on floor `n` that holds floor `n`'s hole, or
  * null when the room has none (always on the last floor, which has no hole).
@@ -66,14 +78,12 @@ export async function holeQuarter(
       hole.at({ n, x: 2n * x + BigInt(qx), y: 2n * y + BigInt(qy) }),
     ),
   );
-  return QUARTERS[hashes.indexOf(committed)] ?? null;
+  const corner = QUARTER_CORNERS[hashes.indexOf(committed)];
+  return corner === undefined ? null : clearOf(world, { n, x, y }, corner);
 }
 
 /** A hole lookup over the rooms it was resolved for; any other room throws. */
 export type HoleOf = (room: Room) => Quarter | null;
-
-/** How many floors `world` has: one more than it has holes. */
-export const floorsOf = (world: World): number => world.holes.length + 1;
 
 /** Resolves the hole quarter of every room in `rooms` at once. */
 export async function holesOf(

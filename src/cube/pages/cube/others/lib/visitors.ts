@@ -17,10 +17,12 @@ import {
   type EyeRaised,
   type GroundPose,
   offTo,
+  onItsFloor,
   plantedWord,
   type Pose,
   type Room,
   roomAt,
+  roomKey,
   type Spotted,
   type Vec3,
 } from '@/cube/entities/world';
@@ -31,7 +33,7 @@ import type {
   Swift,
   WithBeing,
 } from '@/cube/features/happenings';
-import { WALK_STRIDE } from '@/cube/features/player';
+import { plantedWalls, WALK_STRIDE } from '@/cube/features/player';
 import type { Gaited, Living, SoundCue } from '@/cube/features/sound';
 
 import { heardAt } from './earshot';
@@ -277,13 +279,19 @@ function watchedBy(
   return hunted?.n === at.n ? pointIn(at, hunted) : null;
 }
 
+/** `at` by the room whose floor the maze has it on, in a bought corner too: the one it is lit as standing in. */
+function lit(at: Visitor): Visitor {
+  const spot = onItsFloor(plantedWalls.slants, at);
+  return { ...at, ...spot, room: roomKey(spot) };
+}
+
 /** The body `track` follows at `now`, its head on one of `players` if it is a being. */
 export function bodyOn(
   track: Track,
   now: number,
   players: Players = new Map(),
 ): Someone {
-  const pose = between(track, now);
+  const pose = lit(between(track, now));
   const { u, v, eyeAbove, scale, yaw } = pose;
   const { walked, being, badge, receivedAt } = track;
   const elapsed = (now - receivedAt) / MOVE_MS;

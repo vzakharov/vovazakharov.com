@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { MATCHBOX_HOLDS } from '@/cube/shared/backend-protocol';
 import type { Furnishing } from '@/cube/shared/lib/thing';
-import type { Find, Setting } from '@/cube/entities/world';
+import { type Find, type Setting, squareWalls } from '@/cube/entities/world';
 
 import { boundsOf, INSIDE, overlap, within } from '../../place';
 import { findIn, ONE_ROOM_IN } from './find';
@@ -14,7 +14,7 @@ const GRAINS = 40_000;
 
 const shut = (grain: number): Setting => ({
   room: { n: 4, x: 3n, y: 5n },
-  closed: [true, true, true, true],
+  ...squareWalls([true, true, true, true]),
   doors: [false, false, false, false],
   hole: null,
   grain,

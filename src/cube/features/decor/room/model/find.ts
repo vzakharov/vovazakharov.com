@@ -6,10 +6,12 @@ import { MATCHBOX_HOLDS } from '@/cube/shared/backend-protocol';
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import type { Furnishing } from '@/cube/shared/lib/thing';
 import {
+  CORNERS,
   type Find,
   fromHole,
   type Heading,
   HOLE_SIDE,
+  isPast,
   type Located,
   MATCHBOX,
   type Quad,
@@ -18,7 +20,7 @@ import {
   type WithQuads,
 } from '@/cube/entities/world';
 
-import { type Bounds, boundsOf, INSIDE, overlap } from '../../place';
+import { boundsOf, boxed, INSIDE, overlap } from '../../place';
 import { type Stood, stoodIn } from './furnish';
 
 /**
@@ -122,9 +124,13 @@ export function floorUnder({ room }: Setting, over: readonly Quad[]): Top {
   return { quad, thing: over };
 }
 
-/** Whether `[x, z]` is a step from `setting`'s hole, or it has none. */
-export const isOffHole = ({ hole }: Setting, [u, , v]: Vec3): boolean =>
-  hole === null || fromHole({ u, v }, hole) > HOLE_SIDE / 2 + 0.06;
+/** How far from the hole and from a slanted wall a thing on the floor lies: a step. */
+const STEP_OFF = 0.06;
+
+/** Whether `[x, z]` is a step from `setting`'s hole, and on this side of its slanted walls. */
+export const isBareFloor = ({ hole, cuts }: Setting, [u, , v]: Vec3): boolean =>
+  (hole === null || fromHole({ u, v }, hole) > HOLE_SIDE / 2 + STEP_OFF) &&
+  !CORNERS.some((corner) => cuts[corner] && isPast({ u, v }, corner, STEP_OFF));
 
 /** Whether `[x, z]` is over the flat, convex `quad`. */
 export function isOver({ corners }: Quad, [x, , z]: Vec3): boolean {
@@ -178,10 +184,10 @@ export function laidOn(
   if (!feet.every((foot) => isOver(quad, foot))) return null;
   const [xs, zs] = [feet.map((foot) => foot[0]), feet.map((foot) => foot[2])];
   // Everything over the thing too, so that it lies in plain sight from above.
-  const over: Bounds = {
-    least: [Math.min(...xs), at[1] + 1e-9, Math.min(...zs)],
-    most: [Math.max(...xs), Infinity, Math.max(...zs)],
-  };
+  const over = boxed(
+    [Math.min(...xs), at[1] + 1e-9, Math.min(...zs)],
+    [Math.max(...xs), Infinity, Math.max(...zs)],
+  );
   const above = thing
     .map((other) => boundsOf([other]))
     .filter((bounds) => overlap(bounds, over, 1e-9))
@@ -236,7 +242,7 @@ export function findIn(
       ? (tops[Math.floor(spot.top * tops.length)] ?? floor)
       : floor;
     const at = pointOn(top.quad, spot.across, spot.along);
-    if (!isOnThing && !isOffHole(setting, at)) continue;
+    if (!isOnThing && !isBareFloor(setting, at)) continue;
     const place = laidOn(top, MATCHBOX, at, spot.yaw);
     if (place === null) continue;
     const isBox = isOnThing && matchbox.kind < BOXES;

@@ -224,7 +224,7 @@ const eslintConfig = defineConfig([
     // The cube's migrations, written by `pnpm db:cube:codegen`: each
     // `migrations.js` is drizzle-kit's, and a lint fix would edit generated code.
     'src/cube-backend/entities/account/model/migrations/**',
-    'src/cube-backend/app/live/migrations/**',
+    'src/cube-backend/widgets/world/model/migrations/**',
   ]),
 ]);
 

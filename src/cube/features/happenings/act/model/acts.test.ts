@@ -2,7 +2,17 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
-import type { Quad, Setting, Vec3 } from '@/cube/entities/world';
+import { sidesBy } from '@/cube/shared/lib/sides';
+import {
+  type Corner,
+  CORNER_AT,
+  CORNERS,
+  type Quad,
+  type Setting,
+  turnedCorner,
+  type Vec3,
+} from '@/cube/entities/world';
+import { slantedWalls } from '@/cube/entities/world/index.test-only';
 
 import { figureAt, GROWN, reachOf } from '../../figure';
 import {
@@ -17,12 +27,41 @@ import {
 } from '../../staging/index.test-only';
 import { assertInRoom, played, playedAt } from './happenings.test-kit';
 
+/** A room with a slanted wall across `corner` between its two closed sides, and one end of its doorway across from it bare. */
+const slanted = (
+  corner: Corner,
+  grain: number,
+  hole: Setting['hole'] = null,
+): Setting => {
+  const beside = turnedCorner(corner, 1);
+  const closed = sidesBy((side) => side === corner || side === beside);
+  return {
+    ...settingOf(grain, closed, hole),
+    ...slantedWalls(closed, corner),
+    bare: sidesBy((one) => one === beside),
+  };
+};
+
+/** Shut but on one side, the walls across it halved from either end. */
+const HALVED: Setting = {
+  ...settingOf(20, [true, true, true, false]),
+  halves: [
+    [true, true, false, false],
+    [false, true, true, false],
+  ],
+};
+
 const SETTINGS: readonly Setting[] = [
   settingOf(11, MIXED),
   settingOf(12, SHUT, { qx: 0, qy: 1 }),
   settingOf(13, OPEN, { qx: 1, qy: 0 }),
   settingOf(14, [false, true, false, true]),
   settingOf(15, [true, false, true, true], { qx: 1, qy: 1 }),
+  slanted(0, 16),
+  slanted(1, 17, { qx: 1, qy: 0 }),
+  slanted(2, 18),
+  slanted(3, 19),
+  HALVED,
 ];
 const FLOORS = [1, 24, 66] as const;
 const SHARES = Array.from({ length: 41 }, (_, step) => (step / 41) * 0.9999);
@@ -119,6 +158,32 @@ describe('the acts', () => {
     const { quads } = played('figure', walled, 3, 0.5);
     assert.equal(quads.length, 36);
     assert.ok(middle(quads)[0] > 0.85);
+  });
+
+  it('the figure faces a slanted wall where the room has no other', () => {
+    for (const corner of CORNERS) {
+      const { quads } = played('figure', slanted(corner, 25), 3, 0.5);
+      const [x, , z] = middle(quads);
+      const { u, v } = CORNER_AT[corner];
+      const [east, south] = [(x - 0.5) * (2 * u - 1), (z - 0.5) * (2 * v - 1)];
+      // As near the wall as at a straight one: the middle of the room is 0.35 off.
+      const off = Math.SQRT1_2 / 2 - (east + south) * Math.SQRT1_2;
+      assert.ok(off > 0.08 && off < 0.14, `the figure is ${off} off the wall`);
+    }
+  });
+
+  it('the hand is round a pillar that is there', () => {
+    const doorway = settingOf(26, [true, true, true, false]);
+    const across = (gone: Corner): number[] =>
+      BEATS.map((beat) => {
+        const bare = sidesBy((corner) => corner === gone);
+        const { quads } = played('hand', { ...doorway, bare }, 3, 0.4, beat);
+        return middle(quads)[0];
+      });
+    assert.ok(across(2).every((x) => x > 0.9));
+    assert.ok(across(3).every((x) => x < 0.1));
+    const bare = [true, true, true, true] as const;
+    assert.equal(played('hand', { ...doorway, bare }, 3, 0.4), NOTHING);
   });
 
   it('the mannequin holds a pose for a minute and then has another', () => {

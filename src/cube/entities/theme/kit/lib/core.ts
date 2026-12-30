@@ -4,6 +4,7 @@ import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import { CEILING_HEIGHT, ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import { SURFACES } from '@/cube/shared/lib/surface';
 
+import { AROUND_WGSL } from '../model/around';
 import { FLAGS_WGSL } from '../model/flags';
 
 const KINDS = SURFACES.map(
@@ -40,8 +41,13 @@ fn shortOfDoorway(first: f32, half: f32, share: f32) -> f32 {
 struct Surf {
   /// One of the surface constants above.
   kind: u32,
-  /// Metres from the room's north-west floor corner: x east, y up, z south.
+  /// Metres from the north-west floor corner of the square of the floor the
+  /// point is in, a room's side each way: x east, y up, z south.
   p: vec3f,
+  /// How many rooms east and south of the point's room that square is: none,
+  /// or one through a side, where the room's floor goes on into a corner of the
+  /// room beside, up to its slanted wall.
+  square: vec2i,
   /// Metres across the face: (east, south) on a floor or ceiling, (along, up)
   /// on anything upright. It runs on through neighbouring rooms, so a pattern
   /// drawn in it has no seam at a doorway.
@@ -49,9 +55,12 @@ struct Surf {
   normal: vec3f,
   /// The room's own word: what its stains, wear and timing grow from.
   seed: u32,
-  /// Read with the flag readers: closedAt, litOf and the rest.
+  /// Read with litAt, inRestroom and schemeOf.
   flags: u32,
-  /// The room's column and row on its floor, each modulo 64.
+  /// Where walls stand about the room, read with standsAt and slantOf.
+  walls: u32,
+  around: u32,
+  /// The square's column and row on its floor, each modulo 64.
   cell: vec2u,
   /// The face's tint, linear; black where it has none.
   paint: vec3f,
@@ -71,21 +80,112 @@ struct Surf {
   power: f32,
 };
 
-/// Metres from the point to its room's sides, in closedAt's order: east,
-/// south, west, north.
+/// The point in the frame of the room that lights it.
+fn inRoom(s: Surf) -> vec3f {
+  return s.p + vec3f(f32(s.square.x), 0.0, f32(s.square.y)) * ROOM.x;
+}
+
+/// Metres from the point to its square's sides: east, south, west, north.
 fn toSides(s: Surf) -> vec4f {
   return vec4f(ROOM.x - s.p.x, ROOM.z - s.p.z, s.p.x, s.p.z);
 }
 
-/// Metres from the point to the nearest of its room's sides, wall or not.
-fn toNearestSide(s: Surf) -> f32 {
-  let away = toSides(s);
-  return min(min(away.x, away.y), min(away.z, away.w));
+/// The corner of a square that lies \`way\` from its middle: 0 south-east, 1
+/// south-west, 2 north-west, 3 north-east.
+fn cornerToward(way: vec2f) -> u32 {
+  let east = way.x > 0.0;
+  return select(select(2u, 3u, east), select(1u, 0u, east), way.y > 0.0);
 }
 
-/// Metres along an upright face from its room's west or north end.
+/// Which way corner \`corner\` lies from its square's middle, 1 or -1 east and south.
+fn wayToward(corner: u32) -> vec2i {
+  let east = corner == 0u || corner == 3u;
+  return vec2i(select(-1, 1, east), select(-1, 1, corner < 2u));
+}
+
+/// Which way side \`side\` of a square lies from its middle: 0 east, 1 south, 2
+/// west, 3 north. Corner \`corner\` is between side \`corner\` and the next.
+fn wayOut(side: u32) -> vec2i {
+  let out = select(-1, 1, side < 2u);
+  return select(vec2i(out, 0), vec2i(0, out), (side & 1u) == 1u);
+}
+
+/// Whether an upright point is on a slanted wall, one that runs from the
+/// middle of one side of its square to the middle of the next.
+fn isSlanted(s: Surf) -> bool {
+  return s.kind == WALL && abs(abs(s.normal.x) - abs(s.normal.z)) < 0.2;
+}
+
+/// How long a slanted wall is counted: three quarters of a room's side, where
+/// it is really its half times the square root of 2, so that a panel or a tile
+/// that fits half a side a whole number of times fits it too, squeezed a
+/// sixteenth.
+const SLANT_LONG = 0.75 * ROOM.x;
+
+/// Metres along the slanted wall across corner \`corner\` of a square, from
+/// its middle eastward, to the point of the square \`at\`.
+fn alongSlant(at: vec2f, corner: u32) -> f32 {
+  let east = select(at.x + at.y - ROOM.x, at.x - at.y, (corner & 1u) == 0u);
+  return SLANT_LONG / ROOM.x * east;
+}
+
+/// The wall an upright point is on, by number: the side of the room it closes,
+/// or, slanted, 4 and the corner of the room it runs across.
+fn wallOf(s: Surf) -> u32 {
+  if (isSlanted(s)) {
+    return 4u + cornerToward(-s.normal.xz);
+  }
+  if (abs(s.normal.x) > abs(s.normal.z)) {
+    return select(0u, 2u, s.normal.x > 0.0);
+  }
+  return select(1u, 3u, s.normal.z > 0.0);
+}
+
+/// Metres along an upright face from its square's west or north end. A
+/// slanted wall is counted from where a straight one with the same middle
+/// would start.
 fn alongWall(s: Surf) -> f32 {
+  if (isSlanted(s)) {
+    return 0.5 * ROOM.x + alongSlant(s.p.xz, wallOf(s));
+  }
   return select(s.p.x, s.p.z, abs(s.normal.x) > abs(s.normal.z));
+}
+
+/// From where to where, by alongWall, the wall an upright point is on goes:
+/// all of its room's side, the half of it that stands, or a slanted one's
+/// length.
+fn wallSpan(s: Surf) -> vec2f {
+  let middle = 0.5 * ROOM.x;
+  let wall = wallOf(s);
+  if (wall >= 4u) {
+    return middle + vec2f(-0.5, 0.5) * SLANT_LONG;
+  }
+  let first = standsAt(s, wall & 1u, u32(wall < 2u), 2u);
+  let second = standsAt(s, wall & 1u, u32(wall < 2u), 3u);
+  return
+    vec2f(
+      select(0.0, middle, second && !first),
+      select(ROOM.x, middle, first && !second),
+    );
+}
+
+/// Whether something \`half\` a width across fits on the wall an upright point
+/// is on, hung with its middle \`at\` metres along it by alongWall.
+fn fitsWall(s: Surf, at: f32, half: f32) -> bool {
+  // A centimetre's slack keeps what ends at a corner from rounding past it.
+  let span = wallSpan(s) + vec2f(-0.01, 0.01);
+  return at - half >= span.x && at + half <= span.y;
+}
+
+/// Metres along its wall from the point to the nearer of two things hung
+/// \`inset\` metres from either end of it, or to the one in the middle of a
+/// slanted wall.
+fn fromPair(s: Surf, inset: f32) -> f32 {
+  let along = alongWall(s);
+  if (isSlanted(s)) {
+    return along - 0.5 * ROOM.x;
+  }
+  return min(along, ROOM.x - along) - inset;
 }
 
 /// What a surface is: its colour, the light it gives off, how polished it
@@ -114,8 +214,10 @@ fn glowing(albedo: vec3f, emission: vec3f) -> Material {
 /// unit, and \`depth\` how many metres one unit of it stands proud. It
 /// flattens with distance, where its grain is finer than a pixel.
 fn embossed(s: Surf, m: Material, height: f32, depth: f32) -> Material {
-  let dpx = dpdx(s.p);
-  let dpy = dpdy(s.p);
+  // A pixel past the face's edge may be taken for another square's.
+  let at = inRoom(s);
+  let dpx = dpdx(at);
+  let dpy = dpdy(at);
   let r1 = cross(dpy, s.normal);
   let r2 = cross(s.normal, dpx);
   let det = dot(dpx, r1);
@@ -142,9 +244,9 @@ fn spaced(x: f32, size: f32) -> f32 {
 fn uncut(s: Surf, size: f32) -> f32 {
   let start = alongWall(s) - fract(s.uv.x / size) * size;
   let end = start + size;
-  let doorway = start < DOORWAY_TO && end > DOORWAY_AT;
-  // A centimetre's slack keeps a cell ending at a corner from rounding past it.
-  return select(1.0, 0.0, doorway || start < -0.01 || end > ROOM.x + 0.01);
+  let doorway = start < DOORWAY_TO && end > DOORWAY_AT && !isSlanted(s);
+  let fits = fitsWall(s, start + 0.5 * size, 0.5 * size);
+  return f32(fits && !doorway);
 }
 
 /// What a point mirroring its surroundings leaves for the frame to finish:
@@ -184,6 +286,7 @@ struct Lens {
 //                                    metres off it is
 //   fn glowAt(uv: vec2f) -> vec3f    the scene's bright parts, spread wide
 
+${AROUND_WGSL}
 ${FLAGS_WGSL}
 `,
 );

@@ -3,8 +3,15 @@ import { describe, it } from 'node:test';
 
 import { RUN_SPEED } from '@/cube/shared/lib/body';
 import { UNALTERED } from '@/cube/entities/ledger';
-import { offTo, type Pose } from '@/cube/entities/world';
+import {
+  CORNER_AT,
+  isPast,
+  offTo,
+  type Pose,
+  roomKey,
+} from '@/cube/entities/world';
 import type { Someone } from '@/cube/features/happenings';
+import { plantedWalls } from '@/cube/features/player';
 
 import {
   clearedFor,
@@ -147,6 +154,41 @@ describe('the scene of a death', () => {
       assert.ok(killer.feet[0] > 0.05 && killer.feet[0] < 0.95);
       assert.equal(killer.being?.state, t < 0 ? 'hunting' : 'lunging');
       if (t < 0) assert.deepEqual(pose, scene.pose);
+    }
+  });
+
+  it('has neither of them cross a slanted wall', () => {
+    const [slanted] = Array.from({ length: 4096 }, (_, i) => ({
+      n: 7,
+      x: BigInt(i % 64),
+      y: BigInt(Math.floor(i / 64)),
+    })).flatMap((room) =>
+      plantedWalls.slants.cutsOf(room).map(({ corner }) => ({ room, corner })),
+    );
+    assert.ok(slanted !== undefined);
+    const { room, corner } = slanted;
+    const { u, v } = CORNER_AT[corner];
+    // Towards the wall, from a step short of it.
+    const [east, south] = [2 * u - 1, 2 * v - 1];
+    const at = { ...AT, room: roomKey(room), u: 0.5, v: 0.5 };
+    const by = { ...at, u: 0.5 + 0.1 * east, v: 0.5 + 0.1 * south };
+    const came = unseen({ pose: at, by, at: 5000 });
+    const ran = stagedDeath(
+      { pose: at, by, at: 5000 },
+      {
+        ...BASE,
+        pose: { ...eyeOf(at), u: 0.5 + 0.15 * east, v: 0.5 + 0.15 * south },
+        pace: [east * RUN_SPEED, south * RUN_SPEED],
+        by: null,
+      },
+    );
+    for (const scene of [came, ran]) {
+      for (const t of [-0.5, ...moments(scene)]) {
+        const { pose, killer } = dyingAt(scene, t);
+        const [du, dv] = offOf(pose, killer);
+        assert.ok(!isPast(pose, corner));
+        assert.ok(!isPast({ u: pose.u + du, v: pose.v + dv }, corner));
+      }
     }
   });
 

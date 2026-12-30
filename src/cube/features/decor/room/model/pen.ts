@@ -19,7 +19,7 @@ import {
 
 import {
   floorUnder,
-  isOffHole,
+  isBareFloor,
   laidOn,
   LEFT_ON,
   pointOn,
@@ -188,7 +188,7 @@ export function penIn(
     const kind = kinds[Math.floor(pen.kind * kinds.length)];
     if (top === undefined || kind === undefined) return null;
     const at = pointOn(top.quad, spot.across, spot.along);
-    if (!isOffHole(setting, at)) continue;
+    if (!isBareFloor(setting, at)) continue;
     const shape = PEN_SHAPES[kind];
     const yaw = wayOn(top.quad, shape.long, spot.yaw);
     const place = laidOn(occupied(find, top), shape, at, yaw);

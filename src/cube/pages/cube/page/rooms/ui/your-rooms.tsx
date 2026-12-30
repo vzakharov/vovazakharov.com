@@ -19,6 +19,7 @@ import {
   taxOf,
 } from '@/cube/entities/world';
 import { RoomMap } from '@/cube/features/atlas';
+import { plantedWalls } from '@/cube/features/player';
 import { useTold, world } from '@/cube/widgets/session';
 
 import type { COPY } from '../../../copy';
@@ -82,20 +83,20 @@ function useHomes(): readonly Homely[] {
   }>({ of: undefined, all: [] });
   // A sum changed is a new purse; the rooms in it are the same until one is bought.
   if (holdings !== homes.of) {
-    const own: Holdings = holdings ?? new Map();
-    const all = suitesOf([...own.keys()].map((key) => roomAt(key))).map(
-      (suite): Homely => {
-        const known = homes.all.find(
-          (home) =>
-            home.suite.length === suite.length &&
-            holds(home, roomKey(suite[0])),
-        );
-        if (known !== undefined) return known;
-        const start = backIn(suite, own);
-        const room = pick(start.pose, 'n', 'x', 'y');
-        return { key: roomKey(room), room, suite, start, take: takeOf(suite) };
-      },
-    );
+    const own: Holdings = holdings ?? new Set();
+    const all = suitesOf(
+      plantedWalls,
+      [...own].map((key) => roomAt(key)),
+    ).map((suite): Homely => {
+      const known = homes.all.find(
+        (home) =>
+          home.suite.length === suite.length && holds(home, roomKey(suite[0])),
+      );
+      if (known !== undefined) return known;
+      const start = backIn(suite, world.altered());
+      const room = pick(start.pose, 'n', 'x', 'y');
+      return { key: roomKey(room), room, suite, start, take: takeOf(suite) };
+    });
     setHomes({ of: holdings, all: all.toSorted(inOrder) });
   }
   return homes.all;
