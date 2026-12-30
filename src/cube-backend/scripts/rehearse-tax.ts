@@ -35,7 +35,7 @@ import {
   forSaleOn,
   settingsOf,
 } from './lib/rehearsal-places';
-import { rehearsed } from './lib/rehearsal-rig';
+import { type Clocked, rehearsed } from './lib/rehearsal-rig';
 
 import { phoned } from '@/cube/scripts/lib/cube-page';
 import { say } from '@/kernel/scripts/lib/say';
@@ -151,8 +151,14 @@ async function taxedFor(
 }
 
 /** Resolves once `page` has been told of a tax it owes, the `count`th it has, and shows the way back. */
-async function owedOn(page: PlayerPage, count: number): Promise<void> {
-  await once(
+async function owedOn(
+  rig: Clocked,
+  page: PlayerPage,
+  count: number,
+): Promise<void> {
+  await steppedTo(
+    rig,
+    page,
     async () => {
       const told = (await newsOf(page, 'owed')).map(
         ({ owed }) => owed !== null,
@@ -161,16 +167,32 @@ async function owedOn(page: PlayerPage, count: number): Promise<void> {
     },
     `Nothing was owed for the ${String(count)}. time`,
   );
-  await once(async () => isSo(page, OWED), 'No way back was shown');
+  await steppedTo(
+    rig,
+    page,
+    async () => isSo(page, OWED),
+    'No way back was shown',
+  );
 }
 
 /** Resolves once `page` has been told that it owes nothing, and the way back, gone `by`, is no longer shown. */
-async function forgiven(page: PlayerPage, by: string): Promise<void> {
-  await once(
+async function forgiven(
+  rig: Clocked,
+  page: PlayerPage,
+  by: string,
+): Promise<void> {
+  await steppedTo(
+    rig,
+    page,
     async () => (await newsOf(page, 'owed')).at(-1)?.owed === null,
     `The tax was not forgiven by ${by}`,
   );
-  await once(async () => isSo(page, `!(${OWED})`), 'The way back never went');
+  await steppedTo(
+    rig,
+    page,
+    async () => isSo(page, `!(${OWED})`),
+    'The way back never went',
+  );
   say(`back by ${by}, for nothing`);
 }
 
@@ -201,7 +223,9 @@ await rehearsed(async (rig) => {
     page.shoot(path.join(FRAMES, `${what}.jpg`));
   /** Shoots the tag of a tax owed and the price under it, on a stopped clock. */
   const shootOwed = async (what: string): Promise<void> => {
-    await once(
+    await steppedTo(
+      rig,
+      page,
       async () => isSo(page, priced(true)),
       'No price was shown with the tax in it',
     );
@@ -227,7 +251,7 @@ await rehearsed(async (rig) => {
   /** Opens the page anew at `pose`, and resolves once a tax is owed for that. */
   const turnedUp = async (pose: Pose): Promise<void> => {
     await page.standAt(pose);
-    await owedOn(page, 1);
+    await owedOn(rig, page, 1);
   };
 
   await page.standAt(HOME);
@@ -278,16 +302,21 @@ await rehearsed(async (rig) => {
   // Stopped, so that no slow machine takes all the time there is to go back.
   await hurry(worldNow(), 0);
   await goHome();
-  await owedOn(page, 1);
+  await owedOn(rig, page, 1);
   await shootOwed('owed');
   await page.press('KeyB');
-  await forgiven(page, 'the tag');
-  await once(async () => isOn(FAR), 'The walk never went on where it was');
+  await forgiven(rig, page, 'the tag');
+  await steppedTo(
+    rig,
+    page,
+    async () => isOn(FAR),
+    'The walk never went on where it was',
+  );
 
   await goHome();
-  await owedOn(page, 2);
+  await owedOn(rig, page, 2);
   await page.evaluate('history.back()', z.unknown());
-  await forgiven(page, 'the browser');
+  await forgiven(rig, page, 'the browser');
   assert.deepEqual(await taxes(page), [], 'going back is free');
 
   await hurry(worldNow(), 1);
@@ -299,7 +328,12 @@ await rehearsed(async (rig) => {
   // strike, the clock stopped for the tax to be taken by presses alone.
   await hurry(worldNow(), 0);
   await turnedUp(SHOP);
-  await once(async () => isSo(page, priced(true)), 'No price in the shop');
+  await steppedTo(
+    rig,
+    page,
+    async () => isSo(page, priced(true)),
+    'No price in the shop',
+  );
   await page.press('KeyE');
   await held(page, `${TAGGED} && ${BALANCE} !== undefined`);
   await taxedFor(page, SHOP, 1, 2);
@@ -319,17 +353,29 @@ await rehearsed(async (rig) => {
     'No tax was shown on a match',
   );
   await shoot('owed-with-a-match');
-  await once(async () => isSo(page, `!${isRowUp}`), 'The row never went');
+  await steppedTo(
+    rig,
+    page,
+    async () => isSo(page, `!${isRowUp}`),
+    'The row never went',
+  );
   await noting(page, 'rowed', isRowUp);
   await page.press('KeyB');
-  await forgiven(page, 'the tag, a match in hand');
-  await once(async () => isOn(SHOP), 'The walk never went on in the shop');
+  await forgiven(rig, page, 'the tag, a match in hand');
+  await steppedTo(
+    rig,
+    page,
+    async () => isOn(SHOP),
+    'The walk never went on in the shop',
+  );
   await page.drawn(3);
   assert.ok(await isSo(page, '!window.rowed'), 'the row came back by itself');
 
   // The dialogs whose buttons take it: a room's offer, and the list of rooms in the menu.
   const isIn = async (within: string): Promise<void> =>
-    once(
+    steppedTo(
+      rig,
+      page,
       async () =>
         isSo(page, `document.querySelector('${within}')?.${WITH_TAX} === true`),
       `No tax was shown in ${within}`,
@@ -359,7 +405,7 @@ await rehearsed(async (rig) => {
   await turnedUp(FAR);
   await shootOwed('owed-on-a-phone');
   await tappedBack(page);
-  await forgiven(page, 'a tap');
+  await forgiven(rig, page, 'a tap');
 
   await turnedUp(FAR);
   await hurry(worldNow(), 1);
