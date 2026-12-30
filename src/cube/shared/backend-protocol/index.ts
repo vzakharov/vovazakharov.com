@@ -74,6 +74,7 @@ export {
   type Pushed,
   ROOM_KEY,
   SCREAM_CARRIES,
+  SOCKET_LIMITS,
   WAY_THROUGH,
 } from './presence';
 export {

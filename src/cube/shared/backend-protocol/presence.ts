@@ -9,6 +9,16 @@ export const PRESENCE_SOCKET = {
   pong: 'pong',
 } as const;
 
+/** What the server takes from one socket, closing one that goes past any of it. */
+export const SOCKET_LIMITS = {
+  /** Messages in a second. */
+  messages: 30,
+  /** Characters in a message. */
+  characters: 64 * 1024,
+  /** Milliseconds with no message, a ping being one. */
+  silence: 30_000,
+} as const;
+
 /** Players share rooms and map markers from this floor down. */
 export const FIRST_SHARED_FLOOR = 7;
 /** One floor earlier, players can hear each other through the slab. */
