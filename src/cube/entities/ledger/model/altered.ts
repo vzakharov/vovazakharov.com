@@ -143,14 +143,12 @@ export type Holdings = ReadonlyMap<string, About<'room'>['mount']>;
 /** All a player has: what they have about them, the rooms they bought, and what they left in rooms. */
 export type Purse = Held & { holdings: Holdings; deeds: Deeds };
 
-/** The entry of the pocket of the player of public ID `player`, undefined for one who has never had anything. */
 const pocketIn = (
   entries: readonly Entry[],
   player: string,
 ): About<'player'> | undefined =>
   entries.filter(isAbout('player')).find((own) => own.player === player);
 
-/** The drawings the player of public ID `player` pinned. */
 const hungBy = (entries: readonly Entry[], player: string): Hung[] =>
   entries
     .filter(isAbout('drawing'))

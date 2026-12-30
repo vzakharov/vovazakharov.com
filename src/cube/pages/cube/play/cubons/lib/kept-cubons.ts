@@ -93,7 +93,7 @@ export function openKeptCubons(
     tell: (cubons: Held['cubons']): void => {
       keep({ told: cubons.map((cubon) => nameOf(cubon)) });
     },
-    /** The player has been told that whatever they shared here and is not `still` with them is taken. */
+    /** The player has been told that what they shared here is taken, all but what is `still` with them. */
     tellTaken: (still: ReadonlySet<string>): void => {
       const { shared } = kept();
       keep({ shared: shared.filter((name) => still.has(idIn(name))) });

@@ -133,7 +133,8 @@ export async function pinning(
       licence,
       ...pick(own, 'cubon'),
     });
-    // After the drawing, so that no page is told the cubon is on neither.
+    // After the drawing: a page hears of each write by itself, and takes a
+    // cubon that is on neither for one somebody has taken.
     const others = hauntedSheets.filter((each) => each !== own);
     write({ ...ledger.pocketOf(account), hauntedSheets: others });
     return null;
