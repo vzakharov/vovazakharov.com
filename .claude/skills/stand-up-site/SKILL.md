@@ -12,7 +12,7 @@ the arrangement that follows, and what this skill stands up is its receiving
 end.
 
 **The domain is bought by the operator; its records are written by whoever can
-reach the registrar.** Step 2 splits on that, and either way the site is dark
+reach its DNS host.** Step 2 splits on that, and either way the site is dark
 until they land, whatever CI reports.
 
 The code half — the site directory, its `next.config.ts`, the site's entry in
@@ -81,15 +81,32 @@ that explicitly, so what happens is two deletions rather than a cleared zone —
 and note that an exact `www` record beats a wildcard by specificity, so a
 wildcard survives the change untouched.
 
-### Where the registrar has an API
+### Which host holds the zone
 
-These domains are registered at **Porkbun**, whose API the agent drives given
-two things: `PORKBUN_API_KEY` and `PORKBUN_SECRET_API_KEY` in the environment,
-and **API access switched on for that domain** in Porkbun's own domain list. The
-keys are account-wide but the toggle is per domain, which is both the trap — a
-call against a domain without it fails on the domain, not on the key, so the
-keys look wrong — and the safety rail: only the domains the operator has
-switched on are reachable from here.
+**Ask the nameservers, not the registrar.** The domains are registered at
+Porkbun, but one whose nameservers are elsewhere is answered from there, and a
+record written at Porkbun is then one nobody reads:
+
+```bash
+curl -sS -H 'accept: application/dns-json' \
+  'https://cloudflare-dns.com/dns-query?name=<domain>&type=NS' | jq -r '.Answer[].data'
+```
+
+For a subdomain, ask about the registered domain above it.
+
+- **`*.ns.porkbun.com`** — § "On Porkbun".
+- **`*.ns.cloudflare.com`** — § "On Cloudflare". `vovazakharov.com` is there,
+  and with it every subdomain, the preview slots' included.
+- **Anything else** — § "Where the host is out of reach".
+
+### On Porkbun
+
+The agent drives Porkbun's API given two things: `PORKBUN_API_KEY` and
+`PORKBUN_SECRET_API_KEY` in the environment, and **API access switched on for
+that domain** in Porkbun's own domain list. The keys are account-wide but the
+toggle is per domain, which is both the trap — a call against a domain without
+it fails on the domain, not on the key, so the keys look wrong — and the safety
+rail: only the domains the operator has switched on are reachable from here.
 
 Both halves ride in the JSON body of every request; the API has no header auth.
 That is why nothing here echoes a request body — no `curl -v`, no `set -x`,
@@ -114,10 +131,29 @@ Every response carries `"status": "SUCCESS"` or `"ERROR"` with a `message` and a
 `code`. An error is an HTTP 400 that `curl -sS` exits 0 on, so the body is what
 says whether the call worked.
 
-### Where it does not
+### On Cloudflare
+
+A session's Cloudflare credential may list a zone and still not reach its
+records, so read them before planning to write any:
+
+```bash
+zone=$(curl -sS 'https://api.cloudflare.com/client/v4/zones?name=<domain>' |
+  jq -r '.result[0].id')
+curl -sS "https://api.cloudflare.com/client/v4/zones/$zone/dns_records" |
+  jq '.errors, .result'
+```
+
+Error `10000`, `Authentication error`, is a token without the DNS permission:
+the next section's route, in Cloudflare's dashboard. **Every record at GitHub's
+addresses is "DNS only"**, `"proxied": false` in the API, where the dashboard
+offers proxied by default: a proxied name answers with Cloudflare's addresses,
+and GitHub gives it no certificate.
+
+### Where the host is out of reach
 
 Hand the table over and say which records to delete. The operator does it at the
-registrar, and nothing else in this skill proceeds until they report back.
+DNS host, named in the ask, and nothing else in this skill proceeds until they
+report back.
 
 ### Verify from here, on either route
 
