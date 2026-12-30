@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 79,
-    "cacheWrite5mTokens": 114909,
-    "cacheWrite1hTokens": 242797,
-    "cacheReadTokens": 7570271,
-    "outputTokens": 41709,
-    "thinkingTokens": 14905,
-    "responses": 42,
-    "costUsd": 4.865471199999998
+    "inputTokens": 84,
+    "cacheWrite5mTokens": 115785,
+    "cacheWrite1hTokens": 254470,
+    "cacheReadTokens": 8348272,
+    "outputTokens": 45968,
+    "thinkingTokens": 15681,
+    "responses": 45,
+    "costUsd": 5.204035399999998
   },
   "estimate": {
     "at": "2026-12-30T04:24:54.665Z",
@@ -48,43 +48,45 @@
   "branch": "claude/arcade-long-boards-close-up-xpi8ba",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/relay take claude/adoring-newton-xpi8ba — PR 352 is ready to merge, the close-up view for long boards is undecided",
-  "prs": [],
+  "prs": [
+    359
+  ],
   "url": "https://claude.ai/code/session_01WLCYzw6ndPKv5izxmtQbrX",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T04:16:30.563Z",
-  "lastResponseAt": "2026-12-30T04:26:52.269Z",
+  "lastResponseAt": "2026-12-30T04:27:34.766Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 61,
+    "inputTokens": 65,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 242797,
-    "cacheReadTokens": 6377767,
-    "outputTokens": 32594,
-    "thinkingTokens": 10279,
-    "responses": 32,
-    "costUsd": 3.8700533999999998
+    "cacheWrite1hTokens": 254470,
+    "cacheReadTokens": 6987803,
+    "outputTokens": 35942,
+    "thinkingTokens": 11001,
+    "responses": 34,
+    "costUsd": 4.152420599999999
   },
   "subagents": {
-    "inputTokens": 18,
-    "cacheWrite5mTokens": 114909,
+    "inputTokens": 19,
+    "cacheWrite5mTokens": 115785,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 1192504,
-    "outputTokens": 9115,
-    "thinkingTokens": 4626,
-    "responses": 10,
-    "costUsd": 0.9954178
+    "cacheReadTokens": 1360469,
+    "outputTokens": 10026,
+    "thinkingTokens": 4680,
+    "responses": 11,
+    "costUsd": 1.0516148
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 79,
-      "cacheWrite5mTokens": 114909,
-      "cacheWrite1hTokens": 242797,
-      "cacheReadTokens": 7570271,
-      "outputTokens": 41709,
-      "thinkingTokens": 14905,
-      "responses": 42,
-      "costUsd": 4.865471199999998
+      "inputTokens": 84,
+      "cacheWrite5mTokens": 115785,
+      "cacheWrite1hTokens": 254470,
+      "cacheReadTokens": 8348272,
+      "outputTokens": 45968,
+      "thinkingTokens": 15681,
+      "responses": 45,
+      "costUsd": 5.204035399999998
     }
   },
   "warnings": [],
@@ -104,6 +106,6 @@
   "branchLines": {
     ".md": 96,
     ".json": 17,
-    ".ts": 11
+    ".ts": 15
   }
 }
