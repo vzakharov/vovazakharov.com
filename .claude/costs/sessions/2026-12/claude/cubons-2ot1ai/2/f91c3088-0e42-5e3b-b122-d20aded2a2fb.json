@@ -1,0 +1,145 @@
+{
+  "total": {
+    "inputTokens": 166,
+    "cacheWrite5mTokens": 302598,
+    "cacheWrite1hTokens": 541843,
+    "cacheReadTokens": 19230933,
+    "outputTokens": 116451,
+    "thinkingTokens": 43527,
+    "responses": 83,
+    "costUsd": 12.023604600000002
+  },
+  "estimate": {
+    "at": "2026-12-30T13:56:54.804Z",
+    "subjectLine": "feat: tell a cubon's giver it was taken on any device, and land prep",
+    "parts": [
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "a server table, two wire messages and the page's telling of them change together, across sockets that drop and several open pages"
+      },
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "the base's roaming creatures and the pinning consent conflict with this branch in some eighteen files of the cube's look and code"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-30T13:54:31.080Z",
+    "contextTokens": 130628,
+    "spend": {
+      "inputTokens": 6,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 61406,
+      "cacheReadTokens": 282837,
+      "outputTokens": 1832,
+      "thinkingTokens": 298,
+      "responses": 3,
+      "costUsd": 0.5844794
+    }
+  },
+  "sessionId": "f91c3088-0e42-5e3b-b122-d20aded2a2fb",
+  "branch": "claude/cubons-2ot1ai",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/relay take claude/cubons-2ot1ai — cubons built and pushed, two questions open",
+  "prs": [
+    363
+  ],
+  "url": "https://claude.ai/code/session_01WLCYzxB7ce1YsBX97xnppS",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-30T13:54:05.211Z",
+  "lastResponseAt": "2026-12-30T14:23:09.056Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 119,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 541843,
+    "cacheReadTokens": 14651356,
+    "outputTokens": 84253,
+    "thinkingTokens": 26870,
+    "responses": 61,
+    "costUsd": 8.950551200000001
+  },
+  "subagents": {
+    "inputTokens": 47,
+    "cacheWrite5mTokens": 302598,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 4579577,
+    "outputTokens": 32198,
+    "thinkingTokens": 16657,
+    "responses": 22,
+    "costUsd": 3.0730534000000005
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 166,
+      "cacheWrite5mTokens": 302598,
+      "cacheWrite1hTokens": 541843,
+      "cacheReadTokens": 19230933,
+      "outputTokens": 116451,
+      "thinkingTokens": 43527,
+      "responses": 83,
+      "costUsd": 12.023604600000002
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-30T14:05:08.545Z",
+      "trigger": "auto",
+      "compactedFrom": 351591,
+      "summaryChars": 15349,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "writing/notes/five-percent-verdicts/claude/cubons-2ot1ai/verdicts.json",
+        "endedAt": "2026-12-30T14:19:06.436Z",
+        "contextTokens": 241716,
+        "spend": {
+          "inputTokens": 50,
+          "cacheWrite5mTokens": 33649,
+          "cacheWrite1hTokens": 175339,
+          "cacheReadTokens": 5517623,
+          "outputTokens": 31186,
+          "thinkingTokens": 10656,
+          "responses": 25,
+          "costUsd": 3.2984016
+        }
+      },
+      "rereads": {
+        "calls": 3,
+        "byTool": {
+          "Read": 3
+        },
+        "estimatedTokens": 15604,
+        "estimatedUsd": 0.15961419999999998
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 31,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".yml": 38,
+    ".md": 732,
+    ".json": 652,
+    ".ts": 24462,
+    ".sql": 33,
+    ".js": 4,
+    ".yaml": 40,
+    ".tsx": 498,
+    ".scss": 276
+  }
+}
