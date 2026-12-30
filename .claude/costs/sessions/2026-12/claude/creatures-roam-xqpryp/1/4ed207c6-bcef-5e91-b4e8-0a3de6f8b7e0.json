@@ -1,0 +1,140 @@
+{
+  "total": {
+    "inputTokens": 157,
+    "cacheWrite5mTokens": 821881,
+    "cacheWrite1hTokens": 518606,
+    "cacheReadTokens": 14130056,
+    "outputTokens": 126176,
+    "thinkingTokens": 42878,
+    "responses": 72,
+    "costUsd": 13.608412199999997
+  },
+  "estimate": {
+    "at": "2026-12-30T03:45:49.248Z",
+    "subjectLine": "docs: plan creatures that roam the maze and climb out as an act",
+    "parts": [
+      {
+        "hours": 5.0,
+        "grade": "senior",
+        "role": "architect",
+        "comment": "a night's walk must be stateless, cheap and the same for everyone, and four open branches move the same files, so the cut needs someone who holds the whole cube"
+      },
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "three creatures each need a way out, a way of moving and sounds of their own, true to a drawing and within one world's rules"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-30T03:35:41.396Z",
+    "contextTokens": 281037,
+    "spend": {
+      "inputTokens": 20,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 176390,
+      "cacheReadTokens": 1449108,
+      "outputTokens": 7460,
+      "thinkingTokens": 1282,
+      "responses": 10,
+      "costUsd": 1.8502216
+    }
+  },
+  "sessionId": "4ed207c6-bcef-5e91-b4e8-0a3de6f8b7e0",
+  "branch": "claude/creatures-roam-xqpryp",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/relay take creatures — three creatures are on preview slot 3 and in draft #357, waiting for Vova to play them okay, first: this is hella fun. first thought as …",
+  "prs": [
+    357
+  ],
+  "url": "https://claude.ai/code/session_01WLCYzzW4wBfgL8BoQXNNg8",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-30T03:34:14.660Z",
+  "lastResponseAt": "2026-12-30T03:46:09.655Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 73,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 518606,
+    "cacheReadTokens": 8732346,
+    "outputTokens": 60951,
+    "thinkingTokens": 25181,
+    "responses": 39,
+    "costUsd": 7.1146291999999995
+  },
+  "subagents": {
+    "inputTokens": 84,
+    "cacheWrite5mTokens": 821881,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 5397710,
+    "outputTokens": 65225,
+    "thinkingTokens": 17697,
+    "responses": 33,
+    "costUsd": 6.493783000000001
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 157,
+      "cacheWrite5mTokens": 821881,
+      "cacheWrite1hTokens": 518606,
+      "cacheReadTokens": 14130056,
+      "outputTokens": 126176,
+      "thinkingTokens": 42878,
+      "responses": 72,
+      "costUsd": 13.608412199999997
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-30T03:39:25.785Z",
+      "trigger": "auto",
+      "compactedFrom": 349678,
+      "summaryChars": 21101,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-30T03:39:51.426Z",
+        "contextTokens": 171269,
+        "spend": {
+          "inputTokens": 14,
+          "cacheWrite5mTokens": 34904,
+          "cacheWrite1hTokens": 90707,
+          "cacheReadTokens": 1525693,
+          "outputTokens": 16244,
+          "thinkingTokens": 5655,
+          "responses": 7,
+          "costUsd": 1.5302506
+        }
+      },
+      "rereads": {
+        "calls": 8,
+        "byTool": {
+          "Read": 8
+        },
+        "estimatedTokens": 29519,
+        "estimatedUsd": 0.31272259999999996
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 713,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 102,
+    ".json": 1,
+    ".ts": 8322,
+    ".yaml": 15
+  }
+}
