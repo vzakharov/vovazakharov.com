@@ -11,4 +11,4 @@ export {
   holdingOf,
   type Trouble,
 } from './model/holding';
-export { sayingsOf } from './model/sayings';
+export { sayingsOf, titleSaid } from './model/sayings';

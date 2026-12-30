@@ -6,6 +6,7 @@ import { LISTED, ranked } from '@/arcade/shared/scores';
 import { LANGUAGE_VERSION } from '@/arcade/entities/game';
 
 import {
+  ARCADE_KEY,
   type Asked,
   type Denial,
   initialsOf,
@@ -13,6 +14,7 @@ import {
   overlaid,
   type Recorded,
   SCORE_PRICE,
+  type ScoredAt,
 } from '@/cube/shared/backend-protocol';
 import { purseOf } from '@/cube/entities/ledger';
 import { NOBODY_SIGNED_IN, toldFrom } from '@/cube/features/link';
@@ -82,6 +84,84 @@ function lost({
   const over: Playing = { ...play, standing: () => ({ score: SCORE }) };
   return { records, over, asked, offered: records.offer(SAT_AT, over) };
 }
+
+type Table = ScoredAt & { best: Recorded[] };
+
+const by = (player: string, score: number): Recorded => ({
+  player,
+  score,
+  seed: score,
+});
+
+/** What Anna holds where the ledger has these tables. */
+const heldIn = (tables: readonly Table[]) =>
+  recordsOf({
+    ...NOBODY_SIGNED_IN,
+    told: () =>
+      toldFrom(
+        overlaid(
+          new Map(),
+          tables.map((table, nth) => ({
+            about: 'scores' as const,
+            seq: nth + 1,
+            ...table,
+          })),
+        ),
+      ),
+  }).heldBy(ANNA);
+
+describe('the scores a player holds', () => {
+  it('are their best on each table they are on, the highest places first', () => {
+    const version = LANGUAGE_VERSION;
+    const held = heldIn([
+      {
+        version,
+        machine: SAT_AT,
+        text: 'one',
+        best: [by(BORIS, 90), by(ANNA, 80)],
+      },
+      {
+        version,
+        machine: ARCADE_KEY,
+        text: 'one',
+        best: [by(ANNA, 20), by(ANNA, 10)],
+      },
+      { version, machine: ARCADE_KEY, text: 'two', best: [by(BORIS, 70)] },
+      { version, machine: '13/2/5/0', text: 'three', best: [by(ANNA, 60)] },
+    ]);
+    assert.deepEqual(
+      held.map(({ text, score, outdoneBy, floor }) => [
+        text,
+        score,
+        outdoneBy,
+        floor,
+      ]),
+      [
+        ['three', 60, 0, 13],
+        ['one', 20, 0, null],
+        ['one', 80, 1, Number(SAT_AT.split('/')[0])],
+      ],
+    );
+    assert.equal(new Set(held.map(({ table }) => table)).size, 3);
+  });
+
+  it('say which were made in what their sentence may say no more', () => {
+    const { major } = LANGUAGE_VERSION;
+    const tables = [major - 1, major].map((of) => ({
+      machine: ARCADE_KEY,
+      text: 'one',
+      version: { major: of, minor: 0 },
+      best: [by(ANNA, of)],
+    }));
+    assert.deepEqual(
+      heldIn(tables).map(({ score, isOfOld }) => [score, isOfOld]),
+      [
+        [major, false],
+        [major - 1, true],
+      ],
+    );
+  });
+});
 
 describe('the score of a play', () => {
   it('is asked about with its price, and then on the table under its player’s initials', async () => {

@@ -4,6 +4,6 @@
  * scores for others to see. The play itself is `play`'s.
  */
 
-export { type Keeper, KeeperContext } from './model/keeper';
+export { type Keeper, KeeperContext, type OwnScore } from './model/keeper';
 export type { Passing } from './model/recording';
 export { type Turn, turnOf } from './model/turn';

@@ -8,7 +8,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 
-import { KeeperContext } from '@/arcade/widgets/machine';
+import { KeeperContext, type OwnScore } from '@/arcade/widgets/machine';
 
 import { Cabinet, type Look } from '../../../cabinet';
 import { Insides } from '../../../insides';
@@ -19,18 +19,24 @@ import {
   type Visit,
   visitTo,
 } from '../../../visit';
+import { Tickets } from '../../tickets';
 import { Dock } from './dock';
 import { Doorway } from './doorway';
 import classes from './hall.module.scss';
 import { Sign } from './sign';
 import { Slip } from './slip';
-import { Tickets } from './tickets';
 
 /** How many machines stand to each side of the one in front. */
 const EACH_SIDE = 2;
 
 /** The light of a machine that is still starting up. */
 const UNLIT = [90, 90, 130];
+
+/** What there is to see of scores where nobody keeps any, and before the page is awake. */
+const NO_SCORES: readonly OwnScore[] = [];
+const noScores = () => NO_SCORES;
+const nothing = (): void => undefined;
+const neverTold = () => nothing;
 
 export type WithCorner = {
   /** What hangs in the corner of the hall, for whoever put the page together. */
@@ -48,6 +54,11 @@ export function Hall({ carpet, corner }: HallProps) {
   const [sights] = useState(sightStore);
   const [visit, setVisit] = useState<Visit | null>(null);
   const sight = useSyncExternalStore(sights.subscribe, sights.now, sights.now);
+  const scores = useSyncExternalStore(
+    keeper?.follow ?? neverTold,
+    keeper?.own ?? noScores,
+    noScores,
+  );
   const enter = useCallback(
     (hall: HTMLDivElement | null) => {
       if (hall === null) return;
@@ -116,9 +127,13 @@ export function Hall({ carpet, corner }: HallProps) {
         <Insides seen={sight} {...{ visit }} />
       )}
       {beside === 'tickets' && playing !== 'you' && (
-        <Tickets {...{ games, visit }} />
+        <Tickets {...{ games, scores, visit }} />
       )}
-      <Dock seen={sight} {...{ visit }} />
+      <Dock
+        seen={sight}
+        {...{ visit }}
+        hasTickets={games.length + scores.length > 0}
+      />
     </div>
   );
 }

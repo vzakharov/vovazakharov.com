@@ -6,7 +6,8 @@
  * In the cube they then play once more and get up in the middle, which the
  * glass has them wait with until it is answered. On `/cube/arcade` they lose at
  * the same game, whose table there is another, and find the score on it when
- * they open the page anew, signed in or out.
+ * they open the page anew, signed in or out; signed in, both scores are listed
+ * among their games.
  *
  *   pnpm rehearse:score                 # frames to tmp/cube/score/
  *   pnpm rehearse:score --out <dir>     # frames there instead
@@ -234,6 +235,15 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   const { balance } = await pocket();
   const corner = onButton(shownId(page.id), String(balance));
   assert.ok(await isSo(page, corner), 'The corner does not say who they are');
+  await page.click('Your games');
+  await inTurn(['Floor 10', 'Arcade'], async (where) =>
+    once(
+      async () => isSo(page, onButton(where, '1st')),
+      `Their games say nothing of: ${where}`,
+    ),
+  );
+  await shoot('arcade-own');
+  say('Their games list both scores');
   await foundAnew('guest');
   const out = onButton('Sign in');
   assert.ok(await isSo(page, out), 'The guest is signed in');

@@ -1,9 +1,14 @@
 import type { Beside, Visited } from '../../../visit';
 import classes from './dock.module.scss';
 
+type DockProps = Visited & {
+  /** Whether there is a ticket to be shown. */
+  hasTickets: boolean;
+};
+
 /** What can be done in the hall without touching a machine. */
-export function Dock({ seen, visit }: Visited) {
-  const { playing, beside, isMuted, games } = seen;
+export function Dock({ seen, visit, hasTickets }: DockProps) {
+  const { playing, beside, isMuted } = seen;
   const isOut = playing === 'you';
   const lay = (what: Beside) => () => {
     visit?.lay(beside === what ? 'nothing' : what);
@@ -27,13 +32,13 @@ export function Dock({ seen, visit }: Visited) {
           >
             Open it up
           </button>
-          {games.length > 0 && (
+          {hasTickets && (
             <button
               type="button"
               aria-expanded={beside === 'tickets'}
               onClick={lay('tickets')}
             >
-              Your tickets
+              Your games
             </button>
           )}
         </>
