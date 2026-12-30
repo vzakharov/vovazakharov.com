@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 17:51 UTC on 2026-12-30.
+State checked at 18:03 UTC on 2026-12-30.
 
 ## 1. Standing constraints
 
@@ -73,6 +73,13 @@ State checked at 17:51 UTC on 2026-12-30.
      nothing here.
 7. **Vova**, while that was going on: "who's the closest to merge now?"
    - Agent: #364, merged in the same turn; then #367.
+8. **Vova**: "who's next to merge?", then "give session names not just pr
+   numbers", then "no, that's not for the voice file"
+   - Agent: the queue by session, #367 first, creatures second.
+9. **Vova**: "i'd rather merge creatures first so it does'n need another rebase,
+   no?"
+   - Agent: yes; told #357 to finalize, #367 to finish its rehearsal and wait,
+     #363 that #357 lands next. Asked for the word on #357 itself.
 
 ## 3. Intent
 
@@ -87,6 +94,8 @@ each session when its turn comes, and spots collisions early.
 - **`creatures` stays linear on top of `main`**, at Vova's word as the creatures
   session reports it: rebased, never merged into. The lead asked for one more
   rebase only, after #334, because each one makes #363 join histories again.
+- **`creatures` (#357) lands before everything else, #367 included**, at Vova's
+  word, so that it needs no other rebase. Nothing merges to `main` until it is in.
 - **The join, for #363 after a rebase of `creatures`**: a commit with the new
   `creatures` tree and two parents, the old `creatures` head that #363 already
   contains and the new one, merged into #363. It gave 15 conflicts instead of
@@ -117,11 +126,13 @@ the session's cost row. `main` is at `d68d070a1` (#364). #334, #365 and #364 are
 and Suite are green.
 
 - **#367** Vova's three answers on #365: no gift limit, 300 messages in ten
-  seconds, scores of any length kept — draft, being finalized, clean on `main`.
+  seconds, scores of any length kept — ready, vet green, waits for its `score`
+  rehearsal, then for #357 to land; it takes `main` in once after that.
   `fix(vova):`, publishes. **Needs Vova's word.** Cube one contract, part two,
   `session_01WLCZ113pA24Yo7e1yHYcCL`. Its board card `arcade-scores` changes.
 - **#357** `creatures` → `main` — draft, `f95066606`, rebased onto `d68d070a1`,
-  vet green, clean with #367; its `drawing` rehearsal is still playing. Creatures preview
+  vet green, clean with #367; **next to land**, told to finalize. Its `drawing`
+  rehearsal is still playing. **Needs Vova's word.** Creatures preview
   feedback, `session_01WLCYzzW4wBfgL8BoQXNNg8`.
 - **#363** cubons → `creatures` — board cards in; told to run the rename script,
   join `f95066606` over `6ff8796d2`, vet and attest. Cubons build and questions,
@@ -185,20 +196,19 @@ Nothing of this session's is running but the board's own comment wake.
   (`items`) and fold them back first, then `publish_files` with `local.html` as
   `index.html` and only the changed images.
 - **Before every merge**, look whether the PR's board files say what it changes.
-- **#367** → merge with `/merge #367` once attested and Vova has said so.
-- **#357** → its session finalizes once `drawing` passes; the merge needs Vova's
-  word. Should `creatures` be rebased again, the old head for #363 is
-  `f95066606`.
+- **#357** → once its session reports it attested and Vova has said yes, merge
+  with `/merge #357`. Then tell #363 to join `main` over the last `creatures`
+  head (the same two-parent commit, with `main`'s tree) and move its base to
+  `main`; and tell #367 to take `main` in, vet and attest again.
+- **#367** → merge with `/merge #367` once attested on that head and Vova has
+  said so. Then **#363**.
 - **The lighting fix**, once it has a finalized PR → to the front of the queue.
 - **#361 or #362**, whichever Vova has looked at, then the other; #334's rename
-  script applies to both at their turn.
-- **#357**, then **#363**, unless Vova wants #363 inside `creatures` first: that
-  is Vova's to settle, and has not been asked in a reply yet.
+  script applies to both at their turn. **#369** after them.
 
 Asked and unanswered, none of it blocking: fix the `/five-percent` gap in muthur
 first (agent: yes); what to do with #318, #293, #230, #185 and #155; the old
 address of the board's copy.
-
 
 ## Last agent turn
 
@@ -207,9 +217,5 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-All three of your answers on #365 are built in [#367](https://github.com/vzakharov/vovazakharov.com/pull/367) by [Cube one contract, part two](https://claude.ai/code/session_01WLCZ113pA24Yo7e1yHYcCL), and I've told it to finalize now. #364 has one rehearsal passed and one still running.
-
-There's one optional idea on #367 for you. Anyone who walks up to a game that's been going for about an hour sees the player but a blank machine; sending them the game as it stands would fix that. I'd leave it for later, since it needs a way to save and restore a game midway, and few people will ever see it.
-
-May I merge PR 367 once it's finalized, which publishes to the live site and the cube's server, and leave the latecomers idea out of it?
+[Creatures preview feedback](https://claude.ai/code/session_01WLCYzzW4wBfgL8BoQXNNg8) ([#357](https://github.com/vzakharov/vovazakharov.com/pull/357)) has finished its rebase with a green check, and only its drawing rehearsal is still running. I've called [Cubons build and questions](https://claude.ai/code/session_01WLCYzxB7ce1YsBX97xnppS) ([#363](https://github.com/vzakharov/vovazakharov.com/pull/363)) to catch up with it.
 ```
