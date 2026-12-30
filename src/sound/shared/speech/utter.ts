@@ -178,21 +178,21 @@ const reader =
   };
 
 /**
- * `line` as `voice`'s mouth says it, before any loudspeaker: the same samples
- * for the same line, voice and rate. A second of it takes some 15 ms to make.
+ * `track` through `voice`'s mouth, exactly as loud as its curves have it:
+ * `grain` names the noise in it, so that the same names make the same samples.
  */
-export function uttering(
-  line: Line,
+export function mouthed(
+  track: Track,
   voice: Voice,
   sampleRate: number,
+  grain: string,
 ): Rendering {
-  const track = trackOf(line, voice);
   const read = reader(track);
   const samples = new Float32Array(
     Math.round(track.ticks * FRAME_SECONDS * sampleRate),
   );
   const words = pathHash(String(voice.seed));
-  const noiseOf = (path: string) => noise(words(`voice/${path}/${line.text}`));
+  const noiseOf = (path: string) => noise(words(`voice/${path}/${grain}`));
   const random = noiseOf('utter');
   const crackle = crackling(sampleRate, noiseOf('crackle'));
   const mouth = mouthOf({ voice, sampling: sampleRate, random });
@@ -203,7 +203,6 @@ export function uttering(
     rate: sampleRate,
     samples,
     render: (count) => {
-      if (done === samples.length) return true;
       const upTo = Math.min(samples.length, done + count);
       for (; done < upTo; done += 1) {
         const at = done / perFrame;
@@ -219,9 +218,29 @@ export function uttering(
             read('hiss', at),
           ) + crackle(read('crackle', at));
       }
-      if (done < samples.length) return false;
-      settled(samples, sampleRate);
-      return true;
+      return done === samples.length;
+    },
+  };
+}
+
+/**
+ * `line` as `voice`'s mouth says it, before any loudspeaker: the same samples
+ * for the same line, voice and rate. A second of it takes some 15 ms to make.
+ */
+export function uttering(
+  line: Line,
+  voice: Voice,
+  sampleRate: number,
+): Rendering {
+  const said = mouthed(trackOf(line, voice), voice, sampleRate, line.text);
+  let isWhole = false;
+  return {
+    ...said,
+    render: (count) => {
+      if (isWhole) return true;
+      isWhole = said.render(count);
+      if (isWhole) settled(said.samples, sampleRate);
+      return isWhole;
     },
   };
 }

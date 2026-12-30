@@ -95,6 +95,15 @@ export {
 } from './seat';
 export { shownId } from './shown-id';
 export {
+  MOST_SIGNS,
+  TALK,
+  type Talked,
+  talkedSchema,
+  type Talking,
+  talkingSchema,
+  type Written,
+} from './talk';
+export {
   bytes32Schema,
   FORGET_PATH,
   forgetRequestSchema,
