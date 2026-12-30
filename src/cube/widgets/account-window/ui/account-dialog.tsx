@@ -37,7 +37,7 @@ import type { Owned } from '@/cube/features/link';
 import type { WithAccountCopy } from '../config/account-copy';
 import { formatDay } from '../lib/format-day';
 import { GoogleButton } from './google-button';
-import { PublicLine } from './public-line';
+import { PublicLine, PublicLink } from './public-line';
 
 /** Who is playing, as the account feature tells it, and what they own. */
 type WithAccount = {
@@ -158,7 +158,9 @@ function Stepped({
     case 'erasing': {
       return (
         <Stage {...{ copy }} action={erasing}>
-          {copy.eraseWhy}
+          {fillSlots(copy.eraseWhy, {
+            list: <PublicLink>{copy.publicList}</PublicLink>,
+          })}
         </Stage>
       );
     }
