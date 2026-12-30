@@ -105,7 +105,7 @@ function bare(face: Face, setting: Setting, along: Ranged | null): Floor {
     rowsDown: rowsOf(face),
     within: (at: InRoom) => {
       if (along === null) return offPillars(at);
-      // A wall is not gone over from but by the floor and the ceiling.
+      // A wall is left by the floor or the ceiling alone, so its ends bar the way.
       const inside = Math.min(at.u - along.from, along.to - at.u);
       return offPillars({ u: Math.max(0, inside), v: 0 });
     },

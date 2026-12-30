@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 2445,
-    "cacheWrite5mTokens": 2738611,
+    "inputTokens": 2463,
+    "cacheWrite5mTokens": 2879016,
     "cacheWrite1hTokens": 12399254,
-    "cacheReadTokens": 293365487,
-    "outputTokens": 2016025,
-    "thinkingTokens": 761435,
-    "responses": 1177,
-    "costUsd": 211.89046439999998
+    "cacheReadTokens": 294865102,
+    "outputTokens": 2025182,
+    "thinkingTokens": 763264,
+    "responses": 1186,
+    "costUsd": 213.07562439999998
   },
   "estimate": {
     "at": "2026-12-30T14:28:22.714Z",
@@ -73,7 +73,7 @@
   "url": "https://claude.ai/code/session_01WLCYzzW4wBfgL8BoQXNNg8",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T03:34:14.660Z",
-  "lastResponseAt": "2026-12-30T18:08:31.291Z",
+  "lastResponseAt": "2026-12-30T18:11:17.009Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 219.4357228000001,
   "ownTurns": {
@@ -87,25 +87,25 @@
     "costUsd": 188.94587739999986
   },
   "subagents": {
-    "inputTokens": 278,
-    "cacheWrite5mTokens": 2738611,
+    "inputTokens": 296,
+    "cacheWrite5mTokens": 2879016,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 25583000,
-    "outputTokens": 206691,
-    "thinkingTokens": 67123,
-    "responses": 127,
-    "costUsd": 22.944587000000002
+    "cacheReadTokens": 27082615,
+    "outputTokens": 215848,
+    "thinkingTokens": 68952,
+    "responses": 136,
+    "costUsd": 24.129747000000005
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 2445,
-      "cacheWrite5mTokens": 2738611,
+      "inputTokens": 2463,
+      "cacheWrite5mTokens": 2879016,
       "cacheWrite1hTokens": 12399254,
-      "cacheReadTokens": 293365487,
-      "outputTokens": 2016025,
-      "thinkingTokens": 761435,
-      "responses": 1177,
-      "costUsd": 211.89046439999998
+      "cacheReadTokens": 294865102,
+      "outputTokens": 2025182,
+      "thinkingTokens": 763264,
+      "responses": 1186,
+      "costUsd": 213.07562439999998
     }
   },
   "warnings": [],
@@ -1437,7 +1437,7 @@
     ".yml": -9,
     ".md": 410,
     ".json": 290,
-    ".ts": 21129,
+    ".ts": 21142,
     ".sql": 24,
     ".js": 2,
     ".yaml": 26,

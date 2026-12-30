@@ -147,9 +147,8 @@ const aboutIt = (cell: number): Array<readonly [cell: number, far: number]> => {
 
 /**
  * The way from one place to another over whatever faces of the room it is
- * cheapest by for one of such a `girth`, cell by cell: up a wall and over the
- * ceiling, and from one wall to the next never but by one of those, a pillar
- * standing in every corner.
+ * cheapest by for one of such a `girth`, cell by cell: from one wall to the
+ * next only by the floor or the ceiling.
  */
 export function crossing(
   bared: Bared,

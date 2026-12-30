@@ -175,7 +175,7 @@ export function cleared({
 export const offPillars = ({ u, v }: InRoom): number =>
   Math.hypot(Math.min(u, 1 - u), Math.min(v, 1 - v)) - PILLAR;
 
-/** How far a place is in front of the slanted wall across one of the corners `cuts`, less than nothing past it; without end where there is none. */
+/** How far a place is from the near face of the slanted wall across one of the corners `cuts`, less than nothing past that; without end where there is none. */
 export const beforeSlants = (at: InRoom, cuts: Sides): number =>
   Math.min(
     ...CORNERS.filter((corner) => cuts[corner]).map(
@@ -184,10 +184,9 @@ export const beforeSlants = (at: InRoom, cuts: Sides): number =>
   );
 
 /**
- * The floor of a room as one who walks it finds it, with everything that is
- * `standing` there in the way. A gap where half a wall is gone is as good as
- * the wall: whoever goes by this floor leaves the room by its open sides and
- * its doors.
+ * The floor of a room as one who walks it finds it, with everything that stands
+ * there in the way. A gap where half a wall is gone is as good as the wall:
+ * whoever goes by this floor leaves the room by its open sides and its doors.
  */
 export function floorOf({ setting, quads, tall }: Furnished): Floor {
   const [east, south, west, north] = setting.closed;

@@ -27,10 +27,10 @@ const isTakenIn =
     sold.has(key) || drawings.has(key);
 
 /**
- * Has the drawing of every one of `creatures` hang, each in one restroom: where its
- * player pinned it in this world, with nothing `reserved` for it from then on,
- * or else at the creature's own home, as nobody's. A drawing whose creature is
- * no more is its player's again, and nobody's comes down. Runs inside one
+ * Has the drawing of every one of `creatures` hang, each in one restroom: where
+ * its player pinned it in this world, with nothing `reserved` for it from then
+ * on, or else at the creature's own home, as nobody's. A drawing whose creature
+ * is no more is its player's again, and nobody's comes down. Runs inside one
  * transaction, as the world wakes: creatures come and go with its code.
  */
 export function comesAlive(

@@ -193,9 +193,8 @@ Everything of the above that needs no creature.
 - **The paper**, `pages/cube/pinned`: `strainingAt` is how hard a drawing's cry
   strains at an instant, and all that is seen of it goes by that: `twitchAt`,
   which frame its sheet shows; `bulgeAt`, how far the paper is off the wall;
-  `lampsLeft`, what light the room has. There is also `firstOf`, the drawing
-  with only its first strokes left. **Nothing in the game calls `firstOf` yet**;
-  the creature climbing out is what will.
+  `lampsLeft`, what light the room has. While a creature climbs out, `leavingAt`
+  has the sheet show the lines that are still on it.
 - **Its voice**, `voice/undecided`, and `cryAt` in `pages/cube/pinned` for when
   it is heard: 2.5 to 7.5 seconds of slow heaves out of a throat whose size,
   pitch, vowel and faults are rolled and turn over each heave, with up to four
@@ -217,7 +216,7 @@ Everything of the above that needs no creature.
   ledger's `undoing.ts` keeps such a drawing when its player's data goes.
 - **The page `/cube/creatures`**, on the live site and every slot: “When the
   drawings wake”, the creatures by their drawings, their nights in the reader's
-  own time, and a link into each one's stall.
+  own time, and a link to where each one is.
 - **The privacy page** says what becomes of a drawing, its player's deletion
   included, before there is a creature, and `src/cube/CLAUDE.md` has the one
   exception to a player's drawing being theirs.
