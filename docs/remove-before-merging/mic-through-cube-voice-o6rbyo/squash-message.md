@@ -1,24 +1,26 @@
 Proposed squash body:
 
 ```
-Players in the cube can talk to each other. Whoever holds R, or a button
-on a touch screen, is heard by everyone near, but in the cube's own
-mouth: the page works out from the mic what the speaker's mouth is
-doing, sends those numbers alone, and each listener's page has the
-cube's synthesizer say them from where the speaker stands. The sound of
-the mic never leaves the page, and the server passes the numbers on
-without keeping them.
+Players in the cube can talk. Whoever holds R, or a button on a touch
+screen, gets a small comic book bubble over their head that writes what
+their mouth does in signs that look the way they sound: a mouth drawn as
+the lips that make it, a hum as a smooth wave, a hiss as a jagged one.
+Nothing recognizes words, so it writes any language, and everyone near
+sees it.
 
-A bubble over the speaker's head writes the same speech in signs that
-look the way they sound: a mouth drawn as the lips that make it, a hum
-as a smooth wave, a hiss as a jagged one. Nothing recognizes words, so
-it writes any language. The speaker sees their own signs instead of
-hearing themselves, since a late echo trips the tongue.
+Hearing is a choice made one person at a time. Every voice starts off,
+with a crossed-out speaker on the bubble; turned on, it has the cube's
+own mouth say that person's speech from where they stand, now and on
+later visits. So nobody hears a stranger they did not ask for, and there
+is nothing to mute.
 
-Only signed-in players talk, so that a mute has somebody to stick to;
-everybody hears. One person can be muted, which takes away their bubble
-too, and everybody's voices can be turned off. The privacy policy says
-what is measured and where it goes.
+The page works out from the mic what the speaker's mouth is doing. The
+sound of the mic never leaves it. The signs do, and the numbers behind
+the sound do only while somebody near listens; the server passes both on
+without keeping them, and the privacy policy says so. The speaker sees
+their own signs instead of hearing themselves, since a late echo trips
+the tongue, and sees whether anyone listens. Only signed-in players
+talk, so a banned one cannot.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```

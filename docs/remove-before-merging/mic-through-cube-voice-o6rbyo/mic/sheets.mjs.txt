@@ -1,0 +1,20 @@
+/** Pictures of the alphabet and of the clip written in it: `sheets.mjs <data.js> <out dir>`. */
+import { readFileSync, mkdirSync } from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const [data, out, title = 'Your recording, all 22 seconds', per = '3.75', close = '0.6,1.95', starts = ''] = process.argv.slice(2);
+mkdirSync(out, { recursive: true });
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1240, height: 900 }, deviceScaleFactor: 2 });
+page.on('pageerror', (e) => console.log('ERROR', e.message));
+await page.addInitScript(readFileSync(data, 'utf8').replace('const DATA=', 'globalThis.DATA='));
+for (const [name, query] of [
+  ['alphabet', 'alphabet'],
+  ['whole', `whole${starts && `&starts=${starts}`}&per=${per}&title=${encodeURIComponent(title)}`],
+  ['close', `close=${close}&title=${encodeURIComponent('A few words, step by step')}`],
+]) {
+  await page.goto(`file://${path.join(import.meta.dirname, 'sheets.html')}?${query}`);
+  await page.locator('.sheet').screenshot({ path: path.join(out, `${name}.png`) });
+}
+await browser.close();

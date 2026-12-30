@@ -100,7 +100,9 @@ const THROATS={7:"a woman's throat",12:"a big man's throat",16:"a woman's throat
 const LONGEST=30;
 /* A little where players first meet, all of them by 40. */
 const ownPull=n=>n?Math.round(100*Math.min(1,Math.max(.15,.15+.85*(n-7)/33))):0;
-let s={pick:'none',take:'clip',pulls:{},accent:50,throat:'yours',dials:{},at:0};
+/* What there is to hear before anybody records: a file, and whether its rumble is still in it. */
+const SAMPLES={hello:{name:'Hello, cube',file:'hello.mp3',raw:true},clip:{name:'The clip',file:'you.mp3',raw:false}};
+let s={pick:'none',take:'hello',pulls:{},accent:50,throat:'yours',dials:{},at:0};
 let F,ctx,node,began=0,playing=false,here;
 const takes={};
 const floorOf=()=>+s.pick||0;
@@ -164,15 +166,15 @@ async function decoded(bytes){
   return x;
 }
 async function take(key,name,bytes){
-  const mine=key!=='clip';
+  const mine=key==='mine';
   if(mine)tell('Listening to you…');
   try{
-    const samples=await decoded(bytes),heard=await ask({do:'hear',key,samples,raw:mine});
+    const samples=await decoded(bytes),heard=await ask({do:'hear',key,samples,raw:SAMPLES[key]?.raw??true});
     if(heard.deaf){tell('No voice in that one. Try again a little closer to the mic.');return false}
-    takes[key]={...heard,name};tell('');
+    takes[key]={...heard,name};if(mine)tell('');
     if(mine){hush();s.take=key;s.at=0;here=null;playing=true}
-    draw();await speak();return true;
-  }catch(e){tell(mine?'That could not be read as sound. Try another file, or record again.':'The clip did not load. Record a line of your own instead.');return false}
+    draw();if(s.take===key)await speak();return true;
+  }catch(e){tell(mine?'That could not be read as sound. Try another file, or record again.':`“${name}” did not load. Record a line of your own instead.`);return false}
 }
 
 /* The mic. */
@@ -218,7 +220,7 @@ const key=(v,t,on,f,off)=>{const b=document.createElement('button');b.type='butt
 function set(change){Object.assign(s,change);draw();if(change.pick&&!playing&&!mic){context();playing=true;label()}speak()}
 function draw(){
   const n=floorOf(),keep=document.activeElement?.dataset?.v,you=s.pick==='you';
-  $('takes').replaceChildren(...(takes.mine?[['clip','The clip'],['mine','Your take']]:[]).map(([v,t])=>key(v,t,s.take===v,()=>{if(s.take===v)return;hush();here=null;set({take:v,at:0})})));
+  $('takes').replaceChildren(...[...Object.entries(SAMPLES).map(([v,{name}])=>[v,name]),...(takes.mine?[['mine','Your take']]:[])].map(([v,t])=>key(v,t,s.take===v,()=>{if(s.take===v)return;hush();here=null;set({take:v,at:0})},!takes[v])));
   $('flat').replaceChildren(key('you','As recorded',you,()=>set({pick:'you'})),key('none','The cube, no floor',s.pick==='none',()=>set({pick:'none'})),key('read','Read from the writing',s.pick==='read',()=>set({pick:'read'})));
   $('floors').replaceChildren(...FLOORS.map(f=>key(String(f),f,n===f,()=>set({pick:String(f)}))));
   $('accent').disabled=!n||n===7;$('accent').value=s.accent;
@@ -307,7 +309,7 @@ function bubble(red,ink,soft){
     const said=one.at<=t,now=said&&t<one.at+one.long;
     if(!said&&playing)continue;
     const fresh=playing?Math.min(1,(t-one.at)/8):1;
-    g.save();g.translate(left+18+one.x*em,top+gap*(l-first+.5)-one.high*7*em);g.scale(em,em);
+    g.save();g.translate(left+18+one.x*em,top+gap*(l-first+.5)-one.high*5*em);g.scale(em,em);
     if(fresh<1){const w=widthOf(one)/2,k=.6+.4*fresh;g.translate(w*(1-k),0);g.scale(k,k)}
     g.globalAlpha=said?1:.3;g.strokeStyle=g.fillStyle=now?red:ink;drawSign(g,one);g.restore();
   }
@@ -350,13 +352,15 @@ function paint(){
 const boot=async d=>{
   if(d?.pick){
     const old=/^pull(\d+)$/.exec(d.pick);
-    s={...s,...d,take:'clip',pick:old?'none':d.pick.replace('floor',''),pulls:d.pulls??(old?{none:+old[1]}:{}),accent:{half:50,full:100}[d.accent]??d.accent??50};
+    s={...s,...d,take:SAMPLES[d.take]?d.take:'hello',pick:old?'none':d.pick.replace('floor',''),pulls:d.pulls??(old?{none:+old[1]}:{}),accent:{half:50,full:100}[d.accent]??d.accent??50};
   }
   draw();paint();
   ask({do:'cast',floors:FLOORS}).then(f=>{F=f;draw()}).catch(()=>tell('The cube has lost its voice. Reload the page.'));
-  try{await take('clip','The clip',await (await fetch('you.mp3')).arrayBuffer())}catch(e){tell('The clip did not load. Record a line of your own instead.')}
+  /* The one picked first: it is the one waited for. */
+  for(const [key,{name,file}] of Object.entries(SAMPLES).sort(([a])=>a===s.take?-1:1))
+    try{await take(key,name,await (await fetch(file)).arrayBuffer())}catch(e){tell(`“${name}” did not load. Record a line of your own instead.`)}
 };
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({...s,at:s.take==='clip'?place():0}));
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({...s,at:SAMPLES[s.take]?place():0}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }</script>
 </body>

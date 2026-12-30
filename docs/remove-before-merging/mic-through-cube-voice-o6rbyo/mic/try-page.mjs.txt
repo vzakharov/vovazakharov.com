@@ -123,7 +123,7 @@ await after(page, 'read from the writing', () => press(page, 'Read from the writ
 await after(page, 'one sign', () => press(page, 'Hear sh'));
 await page.evaluate(() => {
   const seek = document.getElementById('seek');
-  seek.value = 12.2;
+  seek.value = 5.2;
   seek.dispatchEvent(new Event('input'));
 });
 await page.waitForTimeout(200);
@@ -146,7 +146,8 @@ await page.waitForTimeout(6000);
 await page.screenshot({ path: path.join(pictures, 'recording.png') });
 await after(page, 'six seconds recorded', () => page.locator('#rec').click());
 await page.screenshot({ path: path.join(pictures, 'taken.png') });
-await after(page, 'back to the clip', () => press(page, 'The clip'));
+await after(page, 'the clip', () => press(page, 'The clip'));
+await after(page, 'back to hello', () => press(page, 'Hello, cube'));
 await after(page, 'a file opened', () => page.setInputFiles('#file', wav));
 await page.setInputFiles('#file', {
   name: 'not.mp3',

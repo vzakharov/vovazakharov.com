@@ -4,13 +4,15 @@
 > and delete this banner (quoting the go-ahead in the commit) _before_ touching
 > code.
 
-# Players talk, in the cube's own mouth
+# Players talk in signs, and in the cube's mouth to those who ask
 
-Hold a key and whoever is near hears you, but out of the cube's mouth rather
-than yours. The page listens to the mic and works out what your mouth is doing:
-eleven numbers, a hundred times a second. Only those numbers leave the page.
-Each listener's page has the cube's synthesizer say them, from where you stand.
-A bubble over your head writes the same speech in signs.
+Hold a key and talk. A small comic book bubble over your head writes what your
+mouth does in signs, and everyone near sees it. Nobody hears you until they turn
+on the little speaker by your bubble, and what they hear then is the cube's
+mouth rather than yours. The page listens to the mic and works out what your
+mouth is doing: eleven numbers, a hundred times a second. The signs are cut from
+those on your own page, and the numbers themselves leave it only while somebody
+near has your speaker on.
 
 It is the plain version A of the listening page: no pull towards the cube's
 vowels, no floor accents, your own pitch.
@@ -30,34 +32,57 @@ Measured on one speaker, one 22-second clip, on the cloud container's CPU:
 - **The signs hold enough to be read back**, 2.7 dB from the approved version,
   on about 20 bytes a second against 1,100 for the numbers.
 
+- **P, t and k stay apart, mostly.** Of 90 said by each of two synthetic voices,
+  the cube's version from the numbers was told right 92% and 89% of the time,
+  against 98% and 91% as said and 33% by guessing. That is one sound compared
+  with another. A recognizer trained on people got 56% from the cube against 77%
+  as said, so expect it to be harder by ear.
+
 Not known: how fast a phone does it, what a noisy room or a laptop's own
 speakers do to it, how other voices come out, and whether anybody understands a
-word. The first bite ends with all four tried on real devices, because each of
-them could change what is worth building next.
+word. Each bite ends on real devices, because each of these could change what is
+worth building next.
 
 ## Decisions in force
 
-Each is a recommendation taken until you say otherwise; the PR's questions carry
-the alternatives.
+Settled with the operator:
 
 1. **Hold to talk.** The mic is off until you hold **R**, or a button under the
    right thumb on a touch screen. The browser asks for the mic on the first
    hold. Letting go stops the capture itself, so the browser's own mic light
    goes out.
-2. **Only signed-in players talk; everybody hears.** A mute has to have somebody
-   to stick to, and a signed-out player is a stranger again on every reload.
-3. **The sound is made from the numbers, not from the signs.** Reading the signs
-   aloud is fifty times cheaper but rougher.
-4. **You see your own signs and do not hear yourself.** A voice that comes back
-   a third of a second late trips the tongue. Your signs run along the bottom of
-   your screen instead, which also shows that the mic works.
+2. **Only signed-in players talk.** Everybody sees the signs, and everybody may
+   turn a speaker on, signed in or not.
+3. **The sound is made from the numbers, not from the signs.**
+4. **You see your own signs and do not hear yourself.** They run along the
+   bottom of your screen, which also shows that the mic works.
+5. **Hearing is a choice, made one person at a time.** Every voice starts off. A
+   speaker, crossed out, sits on the bubble's shoulder: look at it and press
+   **E**, or tap it, and that person is heard; the same again turns them off.
+6. **A standard comic book bubble, and a small one**: white, one black outline,
+   a tail to the mouth. No more than two of the speaker's heads wide, two lines
+   of signs, over the head and against the ceiling, so that it covers neither
+   the body nor the room. It stands in the room, so it shrinks with distance as
+   its speaker does.
+
+A bubble that size holds about seven signs, which is a second of speech. It is
+there to show that somebody talks and how, not to be read back.
+
+Two recommendations of mine, taken until you say otherwise:
+
+7. **The choice to hear somebody lasts until it is undone**, over visits and on
+   every device.
+8. **Whoever talks sees whether anyone hears them.** The same speaker stands by
+   their own line of signs, crossed out until somebody near has it on. Nobody is
+   told who.
 
 And from the cube's own rules:
 
-- **Everyone at one point hears and reads the same.** What is random in a voice
-  is rolled from the speaker's id. The signs are cut once, on the speaker's
-  page, and travel with the numbers, since a listener who arrived mid-sentence
-  would cut them differently.
+- **Everyone at one point reads the same, and hears the same once they choose
+  to.** What is random in a voice is rolled from the speaker's id. The signs are
+  cut once, on the speaker's page, since a listener who arrived mid-sentence
+  would cut them differently. A speaker turned on is the listener's own, like
+  the page's sound switch: nobody else sees it.
 - **Talking costs nothing and leaves nothing**: it is what a body does. The
   server passes it to whoever watches the room and stores none of it, so there
   is no migration.
@@ -71,70 +96,80 @@ And from the cube's own rules:
 2. **Listen**, in the worker: the spike's `streamed.js` in TypeScript. It looks
    up to 100 ms ahead.
 3. **Write**, in the same worker: the numbers become signs.
-4. **Send** every 100 ms: ten frames at a byte a number, as base64url, with the
-   signs settled since. About 1.5 KB a second. Ten messages a second fit under
-   the socket's limit of 30 beside the ten a walking body sends.
-5. **Relay**: `Rooms.tell` gives it to everyone watching the speaker's room,
-   which is what it does for a step or a move.
+4. **Send the signs** as each settles, about 20 bytes a second. The world gives
+   them to everyone watching the speaker's room through `Rooms.tell`, as it does
+   a step or a move.
+5. **Send the numbers** every 100 ms, only while the world says that somebody
+   hears: ten frames at a byte a number, as base64url, about 1.5 KB a second.
+   They go to those listeners alone. Ten messages a second fit under the
+   socket's limit of 30 beside the ten a walking body sends.
 6. **Say**: an endless mouth on the listener's page, made a chunk at a time and
    placed at the speaker's mouth every frame, as an arcade machine's music is.
    It holds about 100 ms back to ride out late messages, and fades to silence
    when they stop coming.
 
-End to end I expect 0.3 to 0.4 seconds, an estimate and not a measurement. The
-first bite measures it.
+From mouth to ear I expect 0.3 to 0.4 seconds, an estimate and not a
+measurement. The second bite measures it. Turning a speaker on mid-sentence
+starts from the next message, so the first word is lost.
 
 ## This bite
 
-**Talking**: two signed-in players in one room hear each other.
+**Signs**: whoever is near sees a player talk.
 
-- **`src/sound/shared/speech`**: `utter.ts` levels a line by its highest peak,
-  which needs the whole line. Beside it goes a mouth that is fed frames and
-  never ends, on the same `mouthOf`, with a running DC blocker, a fixed gain and
-  a soft ceiling. `uttering` keeps its sound to the sample, held by a test.
-- **`src/cube/features/talk`**, a new slice with two sub-slices. `listening`
-  turns samples into curves, `saying` packs curves for the wire and says them at
-  the other end. The neighbouring `voice` slice makes speech up; `talk` passes
-  on a player's own.
-- **`src/cube/shared/backend-protocol/talk.ts`**: `talkingSchema` for what a
-  page says and `talkedSchema` for what it is told, both strict about length,
-  modelled on `seat.ts`.
+- **`src/cube/features/talk`**, a new slice. Its sub-slice `listening` turns
+  samples into curves and `writing` cuts curves into signs, both in a worker;
+  `model/signs.ts` is the one table of the 17. The neighbouring `voice` slice
+  makes speech up; `talk` passes on a player's own.
+- **`src/cube/shared/backend-protocol/talk.ts`**: what a page says and what it
+  is told, both strict about length, modelled on `seat.ts`.
 - **`src/cube-backend/widgets/world`**: one more branch in `hear`. It refuses a
-  player who is signed out, one in no shared room, and more talk than time has
+  player who is signed out, one in no shared room, and more signs than time has
   passed for, so that nobody floods a room.
-- **`src/cube/features/sound`**: a `LAWS` entry for how a voice carries, near
-  `cry` and tuned by ear.
-- **`src/cube/pages/cube/play/walk/ui/hearing.ts`**: an outlet per speaker,
-  opened on their first words and let go once they fall silent.
+- **The bubble**: `pages/cube/boards` draws the oval, the tail and each sign
+  once, as it does badges, and a bubble is a few quads over the head, turned to
+  the eye, so speech uploads nothing to the GPU. It fades some seconds after the
+  last sign and hides behind walls like any body.
+- **Your own line of signs** along the bottom of the screen while you hold the
+  key.
 - **The key, the touch button and the hint** that names it, and what the page
   says when there is no mic, when it is refused, or when the player is signed
   out.
 - **`sites/vova/public/legal/privacy.md`**: what is measured, that the sound
-  itself never leaves the page, that the numbers pass through the server and are
-  not kept, and that whoever is near can record what they hear.
+  itself never leaves the page, and that the signs pass through the server and
+  are not kept.
 
 **Tests**: the listener on a synthetic sentence the cube itself says, whose
-curves are known; the wire there and back; the relay (signed out, out of range,
-flooding, never back to the speaker); the endless mouth in chunks of any size
-giving one and the same sound. No recording of anybody goes into the repository.
-A `rehearse:talk` script joins two pages to a local world, one with a fake mic,
-and prints the delay.
+curves are known; the cutter on the same, whole and live; the wire there and
+back; the relay (signed out, out of range, flooding). No recording of anybody
+goes into the repository. A `rehearse:talk` script joins two pages to a local
+world, one with a fake mic, and takes a picture of the bubble.
 
-**Done when** you have talked to somebody from a laptop and from a phone, on a
-preview.
+**Done when** you have watched somebody talk, from a laptop and from a phone, on
+a preview, and the bubble is neither in the way nor too small to notice.
 
 ## Rest of the elephant
 
-- **The bubble.** The signs ride the same messages. A third sub-slice of `talk`,
-  `writing`, cuts them. `pages/cube/boards` draws each sign's texture once, as
-  it does badges, and a bubble is a few quads over the head, turned to the eye,
-  so speech uploads nothing to the GPU. It fades some seconds after the last
-  word, hides behind walls like any body, and shows with the sound off. This is
-  also where you get your own line of signs.
-- **Manners.** Muting one person, from where you look at them, takes away their
-  voice and their bubble, and holds for that player ID on every device through
-  `shared/keeping`. A switch in the menu turns everybody's voices off. Whether a
-  ban on an account needs anything more than it does today.
+- **Hearing.** The speaker on the bubble's shoulder and the sound behind it.
+  - `talk/saying`: the numbers packed for the wire and said at the other end.
+  - `src/sound/shared/speech`: `utter.ts` levels a line by its highest peak,
+    which needs the whole line. Beside it goes a mouth that is fed frames and
+    never ends, on the same `mouthOf`, with a running DC blocker, a fixed gain
+    and a soft ceiling. `uttering` keeps its sound to the sample, held by a
+    test.
+  - The world remembers, for as long as a page is connected, whom it hears; the
+    numbers go to those pages, and the talker's page learns only whether there
+    is one.
+  - The speaker answers **E** through `at-hand.ts` and `aimFor` as a sign on a
+    wall does, but from as far as a voice carries, and gives way to anything
+    else the hand could take.
+  - The choices are one more section of `shared/keeping`: a player's ID, on or
+    off, and when. Signed out, they stay in the browser and join whoever signs
+    in next, as the map does.
+  - `src/cube/features/sound`: a `LAWS` entry for how a voice carries, near
+    `cry` and tuned by ear. `walk/ui/hearing.ts`: an outlet per speaker heard.
+  - The privacy policy gains the numbers: sent only while somebody near listens,
+    not kept, and that whoever listens can record what they hear.
+  - The rehearsal prints the delay from mouth to ear.
 - **Kept ideas** as cards on the cube's board (§ "Ideas kept for later").
 
 **What it waits for.** #357, #361, #362 and #363 change files this work shares:
@@ -142,8 +177,10 @@ the privacy policy, the sound laws, the wire and the world's `hear`. The new
 slice and the new `talk.ts` are built first, and the edits to shared files are
 made once those four are on `main`. The board's cards come last.
 
-One PR in three bites, because no bite is fit to ship alone: voices without a
-mute should not reach strangers, and merging is deploying.
+One PR in two bites. There is no separate bite for muting, because a voice
+nobody asked for is never heard, and a banned account cannot sign in to talk.
+The signs could go live alone, should you want them sooner: nobody hears a
+stranger by them.
 
 ## DRY notes
 
@@ -165,6 +202,8 @@ mute should not reach strangers, and merging is deploying.
   one row.
 - **Two wire schemas, not one**: what a page says has no speaker, what it is
   told has one. They share their fields through one base, as `seat.ts` does.
+- **One speaker drawing for both ends**: the bubble's and the one by your own
+  signs. Its rings are the ones a held sound's sign already has.
 
 ## Ideas kept for later
 

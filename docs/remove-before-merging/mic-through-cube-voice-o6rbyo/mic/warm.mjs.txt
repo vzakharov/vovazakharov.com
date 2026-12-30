@@ -1,0 +1,7 @@
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+for (const f of ['site/cube.js','site/sound.js','site/listen.js','site/voice.js','streamed.js'])
+  vm.runInThisContext(readFileSync(new URL(f, import.meta.url), 'utf8'));
+const go = (s) => { const t = performance.now(); const v = vm.runInThisContext(s); console.log(s, Math.round(performance.now() - t), 'ms', v); };
+go('shapes().grid.length'); go('louds().sung.length');
+go('(() => { const c = steady(1000, { voicing: 1 }); mouthed(c, PLAIN, true); return "10 s spoken"; })()');

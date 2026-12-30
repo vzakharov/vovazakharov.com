@@ -1,0 +1,144 @@
+/**
+ * The rooms and bodies the concept pictures are painted over, shot in the
+ * game itself, and where each head and mouth falls on the picture.
+ *
+ *   scripts/in-site.sh vova tsx <this file, absolute> <out dir> [names,…] [--small]
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+import { EYE_HEIGHT, FOV_Y, WALK_SPEED } from '@/cube/shared/lib/body';
+import type { Pose, Room, Setting, Vec3 } from '@/cube/entities/world';
+import {
+  type Gait,
+  IDLING,
+  type Someone,
+  someoneAt,
+} from '@/cube/features/happenings';
+import { VIEWPORT, withCubePage } from '@/cube/scripts/lib/cube-page';
+import { SEARCHED_FROM, settingsOn } from '@/cube/scripts/lib/planted-rooms';
+
+import { inTurn } from '@/scene/scripts/lib/in-turn';
+
+const [out = '', only = ''] = process.argv.slice(2);
+const small = process.argv.includes('--small');
+const size = small
+  ? { width: VIEWPORT.width / 2, height: VIEWPORT.height / 2 }
+  : { width: 1600, height: 1000 };
+
+/** Open to the west, where the eye stands, and shut behind the bodies. */
+const stageOf = (n: number, nth: number): Room => {
+  let left = nth;
+  for (const setting of settingsOn(n, 32) as Iterable<Setting>) {
+    const [east, , west] = setting.closed;
+    if (east && !west && left-- === 0) return setting.room;
+  }
+  throw new Error('no such room');
+};
+
+type Body = { feet: Vec3; yaw: number; going?: Gait; watches?: Vec3 };
+type Shot = {
+  what: string;
+  floor: number;
+  nth?: number;
+  eye: readonly [u: number, v: number];
+  looksAt: Vec3;
+  bodies: readonly Body[];
+};
+
+const facing = (from: Vec3, to: readonly [number, number]): number =>
+  Math.atan2(to[1] - from[2], to[0] - from[0]);
+
+const one = (what: string, floor: number, nth = 0): Shot => {
+  const eye = [0.1, 0.62] as const;
+  const feet: Vec3 = [0.66, 0, 0.55];
+  return {
+    what,
+    floor,
+    nth,
+    eye,
+    looksAt: [0.66, 0.29, 0.44],
+    bodies: [{ feet, yaw: facing(feet, eye) + 0.25 }],
+  };
+};
+
+const SHOTS: readonly Shot[] = [
+  ...[3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 16, 18].map((n) => one(`one-${String(n)}`, n)),
+  {
+    what: 'near',
+    floor: 3,
+    eye: [0.34, 0.62],
+    looksAt: [0.66, 0.31, 0.5],
+    bodies: [{ feet: [0.66, 0, 0.55], yaw: facing([0.66, 0, 0.55], [0.34, 0.62]) + 0.25 }],
+  },
+  {
+    what: 'group',
+    floor: 6,
+    eye: [0.04, 0.5],
+    looksAt: [0.7, 0.28, 0.5],
+    bodies: [
+      { feet: [0.56, 0, 0.27], yaw: 2.3 },
+      { feet: [0.8, 0, 0.58], yaw: 3.4 },
+      { feet: [0.5, 0, 0.8], yaw: -2.5, going: { footfalls: 0.3, swiftness: WALK_SPEED } },
+    ],
+  },
+];
+
+/** Where `at` falls on the picture, in shares of its width and height, and how many of its heights one room side is there. */
+function seenFrom(eye: Pose, at: Vec3) {
+  const flat = Math.cos(eye.elevation);
+  const f = [flat * Math.cos(eye.yaw), Math.sin(eye.elevation), flat * Math.sin(eye.yaw)] as const;
+  const r = [-Math.sin(eye.yaw), 0, Math.cos(eye.yaw)] as const;
+  const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]] as const;
+  const d = [at[0] - eye.u, at[1] - eye.eyeAbove, at[2] - eye.v] as const;
+  const dot = (a: readonly number[], b: readonly number[]) =>
+    a.reduce((sum, x, i) => sum + x * (b[i] ?? 0), 0);
+  const deep = dot(d, f);
+  const unit = 1 / (2 * Math.tan(FOV_Y / 2) * deep);
+  const up = u[1] < 0 ? -1 : 1;
+  return {
+    x: 0.5 + (dot(d, r) * unit * size.height) / size.width,
+    y: 0.5 - up * dot(d, u) * unit,
+    unit,
+  };
+}
+
+const wanted = SHOTS.filter(({ what }) => only === '' || only.split(',').includes(what));
+const NOW = SEARCHED_FROM * 1000;
+fs.mkdirSync(out, { recursive: true });
+await withCubePage(async ({ shoot, setClock }) => {
+  await setClock(NOW);
+  await inTurn(wanted, async ({ what, floor, nth = 0, eye: [u, v], looksAt, bodies }) => {
+    const room = stageOf(floor, nth);
+    const [du, dv] = [looksAt[0] - u, looksAt[2] - v];
+    const eye: Pose = {
+      ...room,
+      u,
+      v,
+      eyeAbove: EYE_HEIGHT,
+      scale: 1,
+      yaw: Math.atan2(dv, du),
+      elevation: Math.atan2(looksAt[1] - EYE_HEIGHT, Math.hypot(du, dv)),
+    };
+    const people = bodies.map(
+      ({ feet, yaw, going = IDLING, watches = [u, EYE_HEIGHT, v] }): Someone => ({
+        room,
+        feet,
+        yaw,
+        scale: 1,
+        going,
+        being: undefined,
+        watches,
+      }),
+    );
+    await shoot(path.join(out, `${what}.png`), eye, {
+      moving: people.flatMap((someone) => someoneAt(someone, NOW)),
+    });
+    const heads = bodies.map(({ feet: [x, , z] }) => ({
+      top: seenFrom(eye, [x, 0.355, z]),
+      mouth: seenFrom(eye, [x, 0.31, z]),
+      feet: seenFrom(eye, [x, 0, z]),
+    }));
+    fs.writeFileSync(path.join(out, `${what}.json`), JSON.stringify({ ...size, heads }));
+  });
+}, size);

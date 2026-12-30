@@ -1,0 +1,67 @@
+/**
+ * Paints the concept pictures over the shot rooms:
+ * `concepts.mjs <rooms dir> <written.json> <out dir> [names,…]`.
+ */
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+const [rooms, written, out, only = ''] = process.argv.slice(2);
+mkdirSync(out, { recursive: true });
+
+/** Each picture: the room it is painted over, and the paint, as page source. */
+const PICTURES = {
+  'across-the-room': ['one-3', '(g, [head]) => void bubble(g, head, { signs: HELLO })'],
+  'face-to-face': ['near', '(g, [head]) => void bubble(g, head, { signs: HELLO })'],
+  'crowd': [
+    'group',
+    `(g, [near, far]) => {
+      bubble(g, far, { signs: THANKS, side: 1 });
+      bubble(g, near, { signs: HELLO, on: true });
+    }`,
+  ],
+  'opting-in': [
+    'near',
+    [
+      ['(g, [head]) => void bubble(g, head, { signs: HELLO })', 'Signs only: the voice is off.'],
+      [`(g, [head]) => {
+        const { tag: [x, y, r] } = bubble(g, head, { signs: THANKS, look: true });
+        pill(g, x - r * 1.1 - 62, y, 'E', 'Hear', 0.85);
+      }`, 'Look at the speaker, press E.'],
+      ['(g, [head]) => void bubble(g, head, { signs: CUBE, on: true })', 'Now you hear them too.'],
+    ],
+    'head',
+  ],
+};
+const wanted = Object.entries(PICTURES).filter(
+  ([name, [room]]) =>
+    (only === '' || only.split(',').includes(name)) && existsSync(path.join(rooms, `${room}.png`)),
+);
+const shots = Object.fromEntries(
+  [...new Set(wanted.map(([, [room]]) => room))].map((room) => [
+    room,
+    {
+      png: `data:image/png;base64,${readFileSync(path.join(rooms, `${room}.png`)).toString('base64')}`,
+      seen: JSON.parse(readFileSync(path.join(rooms, `${room}.json`), 'utf8')),
+    },
+  ]),
+);
+const { signs } = JSON.parse(readFileSync(written, 'utf8'));
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 2 });
+page.on('pageerror', (e) => console.log('ERROR', e.message));
+await page.addInitScript(
+  `globalThis.SAID=${JSON.stringify(signs)};globalThis.ROOMS=${JSON.stringify(shots)};globalThis.GAP=[{sign:0,long:24,loud:0,high:0}];`,
+);
+await page.goto(`file://${path.join(import.meta.dirname, 'concepts.html')}`);
+for (const [name, [room, paint, cut]] of wanted) {
+  await page.evaluate(
+    cut
+      ? `panels(${JSON.stringify(room)}, [${paint.map(([code, says]) => `[${code}, ${JSON.stringify(says)}]`)}])`
+      : `concept(${JSON.stringify(room)}, ${paint})`,
+  );
+  await page.locator('canvas').screenshot({ path: path.join(out, `${name}.jpg`), type: 'jpeg', quality: 90 });
+  console.log(name);
+}
+await browser.close();

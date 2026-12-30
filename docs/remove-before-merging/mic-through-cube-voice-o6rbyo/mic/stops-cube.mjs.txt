@@ -1,0 +1,14 @@
+/** The same rows in the cube's voice, from the numbers and from the signs: `stops-cube.mjs <dir> <name>`. */
+import { readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+const [dir, name] = process.argv.slice(2);
+for (const f of ['cube.js', 'sound.js', 'signs.js', 'write.js', 'listen.js', 'voice.js'])
+  vm.runInThisContext(readFileSync(path.join(import.meta.dirname, 'site', f), 'utf8'));
+const run = (code) => vm.runInThisContext(code);
+globalThis.x = new Float32Array(readFileSync(path.join(dir, `${name}.f32`)).buffer.slice(0));
+run('globalThis.take = hear(Float64Array.from(x), false); globalThis.w = written(take)');
+const save = (as, code) => writeFileSync(path.join(dir, `${name}-${as}.f32`), Buffer.from(Float32Array.from(run(code)).buffer));
+save('numbers', 'evened(mouthed(take.curves, { ...PLAIN, hertz: take.hertz }))');
+save('signs', 'evened(mouthed(readAloud(w), { ...PLAIN, hertz: take.hertz }))');
+writeFileSync(path.join(dir, `${name}-written.json`), JSON.stringify({ signs: run('w.signs'), names: run('SIGNS').map((s) => (s.kind === 'rest' ? '|' : s.as)) }));
