@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 16,
+    "inputTokens": 18,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 116948,
-    "cacheReadTokens": 1012285,
-    "outputTokens": 7802,
-    "thinkingTokens": 3590,
-    "responses": 8,
-    "costUsd": 1.294145
+    "cacheWrite1hTokens": 118181,
+    "cacheReadTokens": 1188508,
+    "outputTokens": 9178,
+    "thinkingTokens": 4585,
+    "responses": 9,
+    "costUsd": 1.3667816000000002
   },
   "estimate": {
     "at": "2026-12-30T14:03:38.845Z",
@@ -46,18 +46,18 @@
   "url": "https://claude.ai/code/session_01WLCYzvskZYqNxgn4UEZTSv",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T14:02:34.173Z",
-  "lastResponseAt": "2026-12-30T14:03:47.970Z",
+  "lastResponseAt": "2026-12-30T14:06:58.739Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 16,
+    "inputTokens": 18,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 116948,
-    "cacheReadTokens": 1012285,
-    "outputTokens": 7802,
-    "thinkingTokens": 3590,
-    "responses": 8,
-    "costUsd": 1.294145
+    "cacheWrite1hTokens": 118181,
+    "cacheReadTokens": 1188508,
+    "outputTokens": 9178,
+    "thinkingTokens": 4585,
+    "responses": 9,
+    "costUsd": 1.3667816000000002
   },
   "subagents": {
     "inputTokens": 0,
@@ -71,21 +71,21 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 16,
+      "inputTokens": 18,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 116948,
-      "cacheReadTokens": 1012285,
-      "outputTokens": 7802,
-      "thinkingTokens": 3590,
-      "responses": 8,
-      "costUsd": 1.294145
+      "cacheWrite1hTokens": 118181,
+      "cacheReadTokens": 1188508,
+      "outputTokens": 9178,
+      "thinkingTokens": 4585,
+      "responses": 9,
+      "costUsd": 1.3667816000000002
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": null,
   "operatorWords": {
-    "chat": 126,
+    "chat": 143,
     "review": 0,
     "threads": 0
   },
