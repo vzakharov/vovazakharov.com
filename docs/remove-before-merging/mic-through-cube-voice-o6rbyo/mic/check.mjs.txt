@@ -40,7 +40,13 @@ function decoded(file, rate) {
 const mid = (values) => values.toSorted((a, b) => a - b)[values.length >> 1];
 /** Median gap between two sounds' spectra, in dB, their loudness apart. */
 function gap(a, b) {
-  const [p, q] = [a, b].map((x) => loudnessOf(x, 24_000));
+  // What is 30 dB under a frame's loudest band is not heard beside it.
+  const [p, q] = [a, b].map((x) =>
+    loudnessOf(x, 24_000).map((row) => {
+      const top = Math.max(...row);
+      return row.map((v) => Math.max(v, top - 30));
+    }),
+  );
   const tops = p.map((row) => Math.max(...row));
   const bar =
     tops.toSorted((x, y) => x - y)[Math.floor(tops.length * 0.95)] - 25;
@@ -65,8 +71,7 @@ const samples = decoded(path.join(folder, 'you.mp3'), 16_000);
 began = performance.now();
 const { hertz, deaf } = run({ do: 'hear', key: 'clip', samples });
 console.log('heard in', took(), 'pitch', hertz?.toFixed(1), deaf ?? '');
-// The Python spoke at this pitch whoever was heard.
-vm.runInThisContext('takes.clip.hertz = 115');
+const { voices } = run({ do: 'cast', floors: [] });
 const mouths = JSON.parse(
   readFileSync(path.join(folder, 'mouths.json'), 'utf8'),
 );
@@ -75,14 +80,24 @@ const versions = {
   pull70: { pull: 0.7 },
   'floor12-full': { floor: 12, pull: 0.15 + (0.85 * 5) / 33, accent: 1 },
   'floor30-half': { floor: 30, pull: 0.15 + (0.85 * 23) / 33, accent: 0.5 },
+  child: { pull: 0 },
+  buzz: { pull: 0 },
+  whistle: { pull: 0 },
 };
 const made = {};
 for (const [key, how] of Object.entries(versions)) {
   began = performance.now();
-  const { samples: said, mouth } = run({ do: 'say', key: 'clip', ...how });
+  const { samples: said, mouth } = run({
+    do: 'say',
+    key: 'clip',
+    ...how,
+    // The Python spoke at one pitch whoever was heard, as `yours` does unasked.
+    voice: voices[key] ?? voices.yours,
+    mix: { [(voices[key] ?? voices.yours).source]: 1 },
+  });
   const time = took();
   made[key] = said;
-  const was = mouths.find((m) => m.key === key);
+  const was = mouths.find((m) => m.key === (key in voices ? 'pull0' : key));
   const off = (name) => {
     const gaps = was[name].flatMap((v, i) =>
       was.loud[i] > 1 && mouth[name][i]

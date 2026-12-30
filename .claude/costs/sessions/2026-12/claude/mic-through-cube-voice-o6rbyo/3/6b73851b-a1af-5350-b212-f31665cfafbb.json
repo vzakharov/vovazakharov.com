@@ -1,15 +1,33 @@
 {
   "total": {
-    "inputTokens": 62,
+    "inputTokens": 82,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 230715,
-    "cacheReadTokens": 7297624,
-    "outputTokens": 65603,
-    "thinkingTokens": 15914,
-    "responses": 33,
-    "costUsd": 4.6175527999999995
+    "cacheWrite1hTokens": 286769,
+    "cacheReadTokens": 10522604,
+    "outputTokens": 85892,
+    "thinkingTokens": 23824,
+    "responses": 43,
+    "costUsd": 6.1168407999999985
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-30T16:37:05.093Z",
+    "subjectLine": "feat: run the whole voice rig in the page, with a mic and a pull slider",
+    "parts": [
+      {
+        "hours": 7.0,
+        "grade": "senior",
+        "role": "audio-engineer",
+        "comment": "pitch, spectrum lookup, path search and levels have to be rebuilt in JavaScript and proved frame by frame against the Python they come from"
+      },
+      {
+        "hours": 4.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "a worker, mic capture with its refusals, gapless swaps under a moving slider and a browser test with a fake mic are ordinary web work"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "oriented",
     "endedOn": null,
@@ -34,18 +52,18 @@
   "url": "https://claude.ai/code/session_01WLCZ11MG8VrpwUMPETiGBC",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T16:23:47.392Z",
-  "lastResponseAt": "2026-12-30T16:36:59.113Z",
+  "lastResponseAt": "2026-12-30T17:12:25.107Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 62,
+    "inputTokens": 82,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 230715,
-    "cacheReadTokens": 7297624,
-    "outputTokens": 65603,
-    "thinkingTokens": 15914,
-    "responses": 33,
-    "costUsd": 4.6175527999999995
+    "cacheWrite1hTokens": 286769,
+    "cacheReadTokens": 10522604,
+    "outputTokens": 85892,
+    "thinkingTokens": 23824,
+    "responses": 43,
+    "costUsd": 6.1168407999999985
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,21 +77,21 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 62,
+      "inputTokens": 82,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 230715,
-      "cacheReadTokens": 7297624,
-      "outputTokens": 65603,
-      "thinkingTokens": 15914,
-      "responses": 33,
-      "costUsd": 4.6175527999999995
+      "cacheWrite1hTokens": 286769,
+      "cacheReadTokens": 10522604,
+      "outputTokens": 85892,
+      "thinkingTokens": 23824,
+      "responses": 43,
+      "costUsd": 6.1168407999999985
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": null,
   "operatorWords": {
-    "chat": 59,
+    "chat": 87,
     "review": 0,
     "threads": 0
   },
@@ -81,7 +99,7 @@
   "threadPosts": {},
   "branchLines": {
     ".py": 1010,
-    ".txt": 82,
+    ".txt": 1554,
     ".html": 145,
     ".sh": 16,
     ".md": 249

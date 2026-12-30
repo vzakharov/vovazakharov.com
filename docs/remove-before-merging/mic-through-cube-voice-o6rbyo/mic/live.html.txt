@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Voice by floor</title>
-<meta name="claude:search" content="A voice changer styled as a lift panel. A person records themselves or opens a sound file, presses a floor and hears the same words from that floor's synthesizer, with a slider for how far the mouth is pulled towards the synthesizer's own vowels and a live map of those vowels. Everything is computed in the page.">
+<meta name="claude:search" content="A voice changer styled as a lift panel. A person records themselves or opens a sound file, presses a floor and hears the same words from that floor's synthesizer, with dials for the pull towards the synthesizer's own vowels, the accent, the size and pitch of the throat and what sounds it, and a live map of the vowels. Everything is computed in the page.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--wall:light-dark(#e4d06c,#2b2610);--ink:light-dark(#211c08,#f3e7b4);--soft:light-dark(#574c1c,#c3b478);--steel:light-dark(#d3d4cd,#45453d);--key:light-dark(#f4f4ef,#5b5b51);--edge:light-dark(#8f907f,#77776a);--red:light-dark(#b81f14,#ff6a55);--map:light-dark(#f3e6a4,#1d1a0a)}
@@ -15,10 +15,11 @@ body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.5 Barlow,syste
 main{max-width:1240px;margin:auto;padding:clamp(18px,3vw,40px) max(16px,4vw)}
 h1{font:600 clamp(32px,5vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 .2em}
 header p{margin:0 0 1.2rem;max-width:62ch;color:var(--soft)}
-.lift{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:stretch}
-@media(max-width:820px){.lift{grid-template-columns:minmax(0,1fr)}}
+.lift{display:grid;grid-template:"map main" 1fr "throat main" auto/minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:stretch}
+figure{grid-area:map}.main{grid-area:main;align-self:start}.throat{grid-area:throat}
+@media(max-width:820px){.lift{grid-template:"map" "main" "throat"/minmax(0,1fr)}}
 figure{margin:0;background:var(--map);border-radius:6px;display:flex;flex-direction:column}
-canvas{display:block;width:100%;height:0;flex:1 1 auto;min-height:clamp(250px,42vw,440px)}
+canvas{display:block;width:100%;height:0;flex:1 1 auto;min-height:clamp(250px,26vw,340px)}
 figcaption{padding:0 16px 14px;color:var(--soft);font-size:15px}
 .panel{background:var(--steel);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:inset 0 1px 0 light-dark(#fff,#66665b),inset 0 -2px 0 var(--edge)}
 .now{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;min-height:70px}
@@ -26,7 +27,7 @@ figcaption{padding:0 16px 14px;color:var(--soft);font-size:15px}
 #num.word{font-size:40px}
 #say{font-size:15px;margin:0}
 fieldset{border:0;margin:0;padding:0}
-legend,.pull label{padding:0 0 6px;font-weight:600;font-size:15px}
+legend,.dial label{padding:0 0 6px;font-weight:600;font-size:15px}
 .keys{display:flex;flex-wrap:wrap;gap:8px}
 button{font:600 18px/1 "Barlow Condensed",sans-serif;color:var(--ink);background:var(--key);border:1px solid var(--edge);border-radius:22px;min-width:48px;min-height:44px;padding:0 14px;cursor:pointer}
 button[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 3px var(--red);color:var(--red)}
@@ -38,9 +39,11 @@ button:disabled,input:disabled{opacity:.4;cursor:default}
 .meter{height:8px;border-radius:4px;background:var(--key);overflow:hidden;margin-top:10px}
 #level{height:100%;width:0;background:var(--red)}
 #note{font-size:15px;margin:8px 0 0}
-.pull{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline}
-.pull input{grid-column:1/-1}
-.play{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:auto}
+.dial{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline}
+.dial label{padding:0}.dial input{grid-column:1/-1}
+.dials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px}
+@media(min-width:600px){#sources{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.play{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
 #go{background:var(--red);border-color:var(--red);color:light-dark(#fff,#211c08);min-width:92px;border-radius:4px}
 input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
 output{font-variant-numeric:tabular-nums;font-size:15px}
@@ -55,21 +58,26 @@ output{font-variant-numeric:tabular-nums;font-size:15px}
 <div class="lift">
 <figure><canvas id="map" role="img" aria-label="Map of vowels with a dot where the mouth is now"></canvas>
 <figcaption>The inside of a mouth: open at the bottom, tongue forward on the left. The hollow dot is where your mouth was, the red one is where the cube put it. Arrows show how the floor swaps its vowels.</figcaption></figure>
-<div class="panel">
+<div class="panel main">
 <div class="now" aria-live="polite"><span id="num"></span><p id="say"></p></div>
 <fieldset><legend>What you say</legend><div class="keys"><button id="rec" type="button">Record</button><button id="open" type="button">Open a sound file</button><span class="keys" id="takes"></span></div>
 <input id="file" type="file" accept="audio/*,video/*" hidden>
 <div class="meter" id="meter" hidden><div id="level"></div></div><p id="note" role="status" hidden></p></fieldset>
 <fieldset><legend>Whose mouth</legend><div class="keys" id="flat"></div></fieldset>
 <fieldset><legend>Floors</legend><div class="keys" id="floors"></div></fieldset>
-<div class="pull"><label for="pull">Pull towards the cube's vowels</label><output id="pulled" for="pull"></output><input id="pull" type="range" min="0" max="100" step="1" value="0"></div>
-<fieldset><legend>Accent on that floor</legend><div class="keys" id="accent"></div></fieldset>
-<fieldset><legend>Throat on that floor</legend><div class="keys" id="throat"></div></fieldset>
+<div class="dial"><label for="pull">Pull towards the cube's vowels</label><output id="pulled" for="pull"></output><input id="pull" type="range" min="0" max="100" step="1" value="0"></div>
+<div class="dial"><label for="accent">Accent on that floor</label><output id="accented" for="accent"></output><input id="accent" type="range" min="0" max="100" step="1" value="50"></div>
 <div class="play"><button id="go" type="button">Play</button><input id="seek" type="range" min="0" max="22" step="0.1" value="0" aria-label="Place in the sentence"><output id="time">0:00</output></div>
+</div>
+<div class="panel throat">
+<fieldset><legend>Whose throat</legend><div class="keys" id="whose"></div></fieldset>
+<div class="dials" id="build"></div>
+<fieldset><legend>What makes the sound in it</legend><div class="dials" id="sources"></div></fieldset>
 </div></div>
 <section class="about">
 <div><h2>What the pull is</h2><p>Each moment, your mouth's shape is moved some of the way to the nearest vowels the cube knows. At 0% the cube copies you. At 100% only its own vowels and the glides between them are left, though the timing and the tune stay yours. Each floor starts at a pull of its own.</p></div>
 <div><h2>What the accent is</h2><p>The cube already swaps sounds on its own floors. Here the same swaps are done to you: down to 19 a floor trades vowels, and from 20 it has only a handful of its own and yours land on those.</p></div>
+<div><h2>What the throat is</h2><p>A child is a small throat and a high pitch, so those are two dials. Vocal folds, a whisper, a buzzer and a whistle are what the cube can sound a throat with, and they mix in any amounts. The buttons set all six dials at once.</p></div>
 <div><h2>Where your recording goes</h2><p>Nowhere. It is measured and spoken again inside this page, and it is gone when the page reloads. One take can run for 30 seconds.</p></div>
 </section>
 </main>
@@ -81,11 +89,22 @@ const THROATS={7:"a woman's throat",12:"a big man's throat",16:"a woman's throat
 const LONGEST=30;
 /* A little where players first meet, all of them by 40. */
 const ownPull=n=>n?Math.round(100*Math.min(1,Math.max(.15,.15+.85*(n-7)/33))):0;
-let s={pick:'none',take:'clip',pulls:{},accent:'half',throat:'yours',at:0};
+let s={pick:'none',take:'clip',pulls:{},accent:50,throat:'yours',dials:{},at:0};
 let F,ctx,node,began=0,playing=false,here;
 const takes={};
 const floorOf=()=>+s.pick||0;
 const pull=()=>s.pulls[s.pick]??ownPull(floorOf());
+/* A throat: whoever was picked, but for the dials turned since. */
+const SOURCES={throat:'Vocal folds',whisper:'Whisper',buzz:'Buzzer',whistle:'Whistle'};
+const LOWEST=45,whose=()=>s.throat==='floor'?(floorOf()||'yours'):s.throat;
+const base=()=>{const who=whose(),v=F.voices[who];return who==='yours'?{...v,hertz:takes[s.take]?.hertz??v.hertz}:v};
+const asIs=d=>d==='size'?100/base().tract:d==='pitch'?base().hertz:base().source===d?100:0;
+const dial=d=>s.dials[d]??asIs(d);
+/* A whisper and a whistle have no pitch to turn. */
+const pitched=()=>dial('throat')||dial('buzz');
+const turnedAny=()=>Object.keys(s.dials).length>0;
+const voice=()=>({...base(),tract:100/dial('size'),hertz:dial('pitch')});
+const mix=()=>Object.fromEntries(Object.keys(SOURCES).map(d=>[d,dial(d)/100]));
 
 /* The worker: one answer to each question, in order. */
 const worker=new Worker('voice.js'),asked={};let turn=0;
@@ -97,13 +116,13 @@ worker.onerror=()=>{for(const id in asked){asked[id][1](Error('worker'));delete 
 let busy=false,again=false;
 async function speak(){
   if(busy){again=true;return}
-  const take=takes[s.take];if(!take)return;
+  const take=takes[s.take];if(!take||!F)return;
   busy=true;
   try{
     do{
       again=false;
       const key=s.take,pick=s.pick,n=floorOf();
-      const said=s.pick==='you'?{samples:take.plain,rate:take.rate,mouth:take.mouth}:await ask({do:'say',key,floor:n,pull:pull()/100,accent:s.accent==='full'?1:.5,throat:s.throat});
+      const said=s.pick==='you'?{samples:take.plain,rate:take.rate,mouth:take.mouth}:await ask({do:'say',key,floor:n,pull:pull()/100,accent:s.accent/100,voice:voice(),mix:mix()});
       /* A slider on the move is heard on the way; a floor already left is not. */
       if(key!==s.take||pick!==s.pick)continue;
       here={...said,key,seconds:said.samples.length/said.rate};
@@ -191,22 +210,37 @@ function draw(){
   $('takes').replaceChildren(...(takes.mine?[['clip','The clip'],['mine','Your take']]:[]).map(([v,t])=>key(v,t,s.take===v,()=>{if(s.take===v)return;hush();here=null;set({take:v,at:0})})));
   $('flat').replaceChildren(key('you','As recorded',you,()=>set({pick:'you'})),key('none','The cube, no floor',s.pick==='none',()=>set({pick:'none'})));
   $('floors').replaceChildren(...FLOORS.map(f=>key(String(f),f,n===f,()=>set({pick:String(f)}))));
-  $('accent').replaceChildren(...[['half','Half'],['full','Full']].map(([v,t])=>key(v,t,s.accent===v,()=>set({accent:v}),!n||n===7)));
-  $('throat').replaceChildren(...[['yours','Like yours'],['floor',"The floor's"]].map(([v,t])=>key(v,t,s.throat===v,()=>set({throat:v}),!n)));
+  $('accent').disabled=!n||n===7;$('accent').value=s.accent;
+  $('whose').replaceChildren(...[['yours','Like yours'],['floor',"The floor's"],['child',"A child's"],['whisper','A whisper'],['buzz','A buzzer'],['whistle','A whistle']].map(([v,t])=>key(v,t,!turnedAny()&&(v==='floor'?whose()===n:whose()===v),()=>set({throat:v,dials:{}}),you||v==='floor'&&!n)));
   $('pull').disabled=you;$('pull').value=pull();
+  for(const d of ['size','pitch',...Object.keys(SOURCES)]){$(d).disabled=you||!F||d==='pitch'&&!pitched();if(F)$(d).value=d==='pitch'?12*Math.log2(dial(d)/LOWEST):dial(d)}
   if(keep)document.querySelector(`[data-v="${keep}"]`)?.focus();
   words();
 }
 function words(){
   const n=floorOf(),to=F?.floors[n],you=s.pick==='you',p=pull(),own=ownPull(n);
   $('pulled').textContent=you?'':p+'%'+(n&&p!==own?`, this floor's own is ${own}%`:'');
+  $('accented').textContent=n&&n!==7?s.accent+'%':'';
+  if(F)for(const d of ['size','pitch',...Object.keys(SOURCES)])$(d+'-is').textContent=you||d==='pitch'&&!pitched()?'':Math.round(dial(d))+(d==='pitch'?' Hz':'%');
   $('num').textContent=n||(you?'You':p+'%');$('num').className=n?'':'word';
   const sounds=to&&[...new Set(Object.values(to))].map(v=>WORDS[v]).join(', ');
   const moved=to&&Object.entries(to).filter(([a,b])=>a!==b).slice(0,4).map(([a,b])=>`“${WORDS[a]}” towards “${WORDS[b]}”`).join(', ');
   $('say').textContent=you?'The recording itself, before the cube got hold of it.':!n?(p?'Your mouth pulled towards the cube’s vowels, with no accent.':'Your own mouth moves, replayed by the cube.'):
-    (!to?'':n>=20?`This floor has only the vowels of ${sounds}.`:moved?`It turns ${moved} and more.`:'No accent this high up.')+(s.throat==='floor'?` Out of ${THROATS[n]}.`:'');
+    (!to?'':n>=20?`This floor has only the vowels of ${sounds}.`:moved?`It turns ${moved} and more.`:'No accent this high up.');
+  const from={floor:THROATS[n],child:"a child's throat",whisper:'a whisper',buzz:'a buzzer',whistle:'a whistle, three pure tones where your resonances are'}[s.throat];
+  if(!you)$('say').textContent+=F&&!Object.keys(SOURCES).some(d=>dial(d))?' Nothing is making a sound: turn one of the four up.':turnedAny()?' Out of a throat you made.':from?` Out of ${from}.`:'';
 }
 $('pull').oninput=e=>{s.pulls={...s.pulls,[s.pick]:+e.target.value};words();speak()};
+$('accent').oninput=e=>{s.accent=+e.target.value;words();speak()};
+const made=(d,name,min,max,step)=>{
+  const box=document.createElement('div'),label=document.createElement('label'),is=document.createElement('output'),input=document.createElement('input');
+  box.className='dial';label.htmlFor=input.id=d;label.textContent=name;is.id=d+'-is';is.htmlFor=d;
+  Object.assign(input,{type:'range',min,max,step});
+  input.oninput=()=>{s.dials={...s.dials,[d]:d==='pitch'?LOWEST*2**(input.value/12):+input.value};draw();speak()};
+  box.append(label,is,input);return box;
+};
+$('build').append(made('size','Size',60,165,1),made('pitch','Pitch',0,40,.1));
+$('sources').append(...Object.entries(SOURCES).map(([d,name])=>made(d,name,0,100,1)));
 $('go').onclick=()=>playing?stop():start();
 $('seek').oninput=e=>{s.at=+e.target.value;if(playing&&here){hush();sound()}};
 
@@ -246,10 +280,10 @@ function paint(){
 const boot=async d=>{
   if(d?.pick){
     const old=/^pull(\d+)$/.exec(d.pick);
-    s={...s,...d,take:'clip',pick:old?'none':d.pick.replace('floor',''),pulls:d.pulls??(old?{none:+old[1]}:{})};
+    s={...s,...d,take:'clip',pick:old?'none':d.pick.replace('floor',''),pulls:d.pulls??(old?{none:+old[1]}:{}),accent:{half:50,full:100}[d.accent]??d.accent??50};
   }
   draw();paint();
-  ask({do:'floors',floors:FLOORS}).then(f=>{F=f;draw()}).catch(()=>tell('The cube has lost its voice. Reload the page.'));
+  ask({do:'cast',floors:FLOORS}).then(f=>{F=f;draw()}).catch(()=>tell('The cube has lost its voice. Reload the page.'));
   try{await take('clip','The clip',await (await fetch('you.mp3')).arrayBuffer())}catch(e){tell('The clip did not load. Record a line of your own instead.')}
 };
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({...s,at:s.take==='clip'?place():0}));

@@ -63,7 +63,7 @@ async function after(page, what, act) {
   await act();
   await page
     .waitForFunction((n) => window.played.length > n, before, {
-      timeout: 60_000,
+      timeout: 9000,
     })
     .catch(() => console.log('NOTHING PLAYED after', what));
   await page.waitForTimeout(700);
@@ -78,12 +78,16 @@ async function after(page, what, act) {
     `${what}: ${Math.round((played[before]?.now ?? 0) - began)} ms, ${played.length - before} sounds, ${last.seconds} s from ${last.from}, loudness ${last.rms} | ${num} | ${say} ${note && `| NOTE ${note}`}`,
   );
 }
-const slide = (page, value) =>
-  page.evaluate((v) => {
-    const e = document.getElementById('pull');
-    e.value = v;
-    e.dispatchEvent(new Event('input', { bubbles: true }));
-  }, value);
+const turn = (page, dial, value) =>
+  page.evaluate(
+    ([id, v]) => {
+      const e = document.getElementById(id);
+      e.value = v;
+      e.dispatchEvent(new Event('input', { bubbles: true }));
+    },
+    [dial, value],
+  );
+const slide = (page, value) => turn(page, 'pull', value);
 const press = (page, name) =>
   page.getByRole('button', { name, exact: true }).click();
 
@@ -101,9 +105,28 @@ await after(page, 'a drag of 20 moves', async () => {
 });
 await after(page, 'as recorded', () => press(page, 'As recorded'));
 await after(page, 'floor 12', () => press(page, '12'));
-await after(page, 'full accent', () => press(page, 'Full'));
+await after(page, 'full accent', () => turn(page, 'accent', 100));
 await after(page, 'floor 30', () => press(page, '30'));
 await after(page, "the floor's throat", () => press(page, "The floor's"));
+for (const who of ["A child's", 'A whisper', 'A buzzer', 'A whistle'])
+  await after(page, who, () => press(page, who));
+console.log(
+  'pitch under a whistle is off:',
+  await page.locator('#pitch').isDisabled(),
+);
+await after(page, 'half folds under the whistle', () =>
+  turn(page, 'throat', 50),
+);
+await after(page, 'the same, folds at 70', () => turn(page, 'throat', 70));
+await after(page, 'a bigger throat', () => turn(page, 'size', 140));
+console.log(
+  'dials:',
+  await page.evaluate(() =>
+    [...document.querySelectorAll('.throat .dial')]
+      .map((d) => d.textContent)
+      .join(', '),
+  ),
+);
 await page.screenshot({ path: path.join(pictures, 'wide.png') });
 await press(page, 'Record');
 await page.waitForTimeout(6000);

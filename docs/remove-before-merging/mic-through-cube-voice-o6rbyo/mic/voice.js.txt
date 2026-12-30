@@ -2,7 +2,8 @@
  * Speech in, the cube's voice out. A worker, so the page stays awake.
  *
  *   {do: 'hear', key, samples, raw}   speech at 16 kHz, measured once a take; `raw` has its rumble yet
- *   {do: 'say', key, floor, pull, accent, throat}   that take, bent and spoken
+ *   {do: 'say', key, floor, pull, accent, voice, mix}   that take, bent and spoken; `mix` is how much of each source
+ *   {do: 'cast', floors}   what the page writes about the floors, and every voice there is
  *
  * sound.js holds the arithmetic and what is measured of any sound, listen.js
  * how speech becomes curves, and this file what is done to them.
@@ -240,18 +241,21 @@ function mouthed(curves, voice, raw = false) {
   return Cube.say(curves.f1.length * HOP * 1000, wire, voice, raw);
 }
 
-/** Every version as loud as the next, as far as its loudest sample allows. */
+/** Where a peak starts to give, so a spiky whisper is as loud as a voice. */
+const KNEE = 0.7;
+/** Every version as loud as the next, its highest peaks pressed under 1. */
 function evened(samples) {
-  let [power, heard, top] = [0, 0, 0];
-  for (const v of samples) {
-    top = Math.max(top, Math.abs(v));
-    if (Math.abs(v) > 0.01) [power, heard] = [power + v * v, heard + 1];
-  }
-  const gain = Math.min(
-    0.13 / Math.sqrt(power / Math.max(1, heard) + 1e-12),
-    0.97 / (top + 1e-9),
-  );
-  return samples.map((v) => v * gain);
+  let [power, sounding] = [0, 0];
+  for (const v of samples)
+    if (Math.abs(v) > 0.01) [power, sounding] = [power + v * v, sounding + 1];
+  if (!sounding) return samples;
+  const gain = 0.13 / Math.sqrt(power / sounding);
+  return samples.map((v) => {
+    const far = Math.abs(v * gain);
+    if (far <= KNEE) return v * gain;
+    const room = 0.97 - KNEE;
+    return Math.sign(v) * (KNEE + room * Math.tanh((far - KNEE) / room));
+  });
 }
 
 /** Where the mouth is 25 times a second, for the map. */
@@ -261,12 +265,31 @@ const watched = ({ f1, f2, voicing }) => {
   return { f1: some(f1), f2: some(f2), loud: some(voicing) };
 };
 
+/** The last few answers of `make`, each a dial may well come back to. */
+function kept(count, make) {
+  const known = new Map();
+  return (about, ...given) => {
+    const key = JSON.stringify(about);
+    const answer = known.get(key) ?? make(...given);
+    known.delete(key);
+    known.set(key, answer);
+    if (known.size > count) known.delete(known.keys().next().value);
+    return answer;
+  };
+}
+const bentOnce = kept(3, (take, floor, pull, accent) =>
+  bent(take, turned(floor), pull, floor ? accent : 0),
+);
+const spokenOnce = kept(8, (curves, voice) => evened(mouthed(curves, voice)));
+
 const takes = {};
+let heard = 0;
 const jobs = {
   hear: ({ key, samples, raw }) => {
     const take = hear(samples, raw);
     if (!take) return { deaf: true };
-    takes[key] = take;
+    heard += 1;
+    takes[key] = { ...take, number: heard };
     return {
       hertz: take.hertz,
       mouth: watched(take.curves),
@@ -274,22 +297,43 @@ const jobs = {
       rate: HEARD_AT,
     };
   },
-  say: ({ key, floor, pull, accent, throat }) => {
+  say: ({ key, floor, pull, accent, voice, mix }) => {
     const take = takes[key];
-    const curves = bent(take, turned(floor), pull, floor ? accent : 0);
-    const voice =
-      floor && throat === 'floor'
-        ? Cube.callerOf(floor, floor)
-        : { ...PLAIN, hertz: take.hertz };
+    const about = [take.number, floor, pull, accent];
+    const curves = bentOnce(about, take, floor, pull, accent);
+    // The throat only filters and adds up, so sources are mixed after it.
+    const samples = new Float32Array(curves.f1.length * HOP * Cube.RATE);
+    for (const [source, share] of Object.entries(mix)) {
+      if (!share) continue;
+      const who = { ...voice, source };
+      const said = spokenOnce([about, who], curves, who);
+      for (let i = 0; i < samples.length; i++) samples[i] += share * said[i];
+    }
     return {
-      samples: evened(mouthed(curves, voice)),
+      samples: evened(samples),
       rate: Cube.RATE,
       mouth: watched(curves),
     };
   },
 };
-/** What the page writes about a floor: what its vowels turn into, and who speaks there. */
-jobs.floors = ({ floors }) => ({
+/** Below `HUMAN_TO` nothing has a throat, so these two are nobody's in particular. */
+const machine = (over) => ({
+  ...Cube.callerOf(55, 1),
+  tempo: 1,
+  airy: 0.1,
+  ...over,
+});
+const voices = (floors) => ({
+  yours: PLAIN,
+  child: Cube.callerOf(7, 4, 'child'),
+  whisper: { ...PLAIN, source: 'whisper' },
+  buzz: machine({ source: 'buzz', hertz: 70, tract: 1.15 }),
+  whistle: machine({ source: 'whistle', hertz: 115, tract: 1 }),
+  ...Object.fromEntries(floors.map((n) => [n, Cube.callerOf(n, n)])),
+});
+/** Where the vowels sit, what each floor turns them into, and who can speak. */
+jobs.cast = ({ floors }) => ({
+  voices: voices(floors),
   at: Object.fromEntries(
     Object.entries(Cube.SPECS).map(([p, spec]) => [p, spec.formants]),
   ),
