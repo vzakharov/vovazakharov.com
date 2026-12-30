@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 159,
+    "inputTokens": 168,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 798998,
-    "cacheReadTokens": 18767601,
-    "outputTokens": 176510,
-    "thinkingTokens": 60901,
-    "responses": 79,
-    "costUsd": 13.676340200000002
+    "cacheWrite1hTokens": 810001,
+    "cacheReadTokens": 20301536,
+    "outputTokens": 179423,
+    "thinkingTokens": 61355,
+    "responses": 84,
+    "costUsd": 14.129447200000001
   },
   "estimate": {
     "at": "2026-12-30T17:30:39.427Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01WLCZ11MG8VrpwUMPETiGBC",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T16:23:47.392Z",
-  "lastResponseAt": "2026-12-30T17:31:40.672Z",
+  "lastResponseAt": "2026-12-30T17:32:25.536Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 159,
+    "inputTokens": 168,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 798998,
-    "cacheReadTokens": 18767601,
-    "outputTokens": 176510,
-    "thinkingTokens": 60901,
-    "responses": 79,
-    "costUsd": 13.676340200000002
+    "cacheWrite1hTokens": 810001,
+    "cacheReadTokens": 20301536,
+    "outputTokens": 179423,
+    "thinkingTokens": 61355,
+    "responses": 84,
+    "costUsd": 14.129447200000001
   },
   "subagents": {
     "inputTokens": 0,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 159,
+      "inputTokens": 168,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 798998,
-      "cacheReadTokens": 18767601,
-      "outputTokens": 176510,
-      "thinkingTokens": 60901,
-      "responses": 79,
-      "costUsd": 13.676340200000002
+      "cacheWrite1hTokens": 810001,
+      "cacheReadTokens": 20301536,
+      "outputTokens": 179423,
+      "thinkingTokens": 61355,
+      "responses": 84,
+      "costUsd": 14.129447200000001
     }
   },
   "warnings": [],
@@ -169,7 +169,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 454,
+    ".md": 459,
     ".py": 1010,
     ".txt": 2558,
     ".html": 145,
