@@ -33,7 +33,14 @@ import {
   settledBy,
 } from '@/cube-backend/features/orders';
 
+<<<<<<< HEAD:src/cube-backend/widgets/world/model/world.ts
 import { chronicleIn, type Tell } from './chronicle';
+=======
+import { comesAlive } from './alive';
+import { arrived, isKept, owedBy, readiedWhere, settledBy } from './arriving';
+import { chronicleIn } from './chronicle';
+import { type Commits, commitsIn } from './commits';
+>>>>>>> origin/main:src/cube-backend/app/live/world.ts
 import { type Figures, figuresIn } from './figures';
 import { forgets } from './forgetting';
 import { SAID, type WorldParts } from './parts';
@@ -85,10 +92,23 @@ export class World {
     );
     this.#beings = parts.beings(reach);
     this.#floor = {
+<<<<<<< HEAD:src/cube-backend/widgets/world/model/world.ts
       ...pick(parts, 'lyingIn', 'penIn', 'givesFreely'),
       ...pick(chronicle, 'altered', 'write'),
       ...stirringOver(this.#beings),
       ledger,
+=======
+      ...pick(parts, 'lyingIn', 'penIn', 'isPreview', 'creatures'),
+      ...chronicleIn({
+        after,
+        ledger: this.#ledger,
+        tell: (account, news) => {
+          this.#tell(account, news);
+        },
+      }),
+      ...pick(this.#beings, 'ignite'),
+      ledger: this.#ledger,
+>>>>>>> origin/main:src/cube-backend/app/live/world.ts
       struck: new Map(),
       owed: new Map(),
       tell: (account, news) => {
@@ -105,6 +125,9 @@ export class World {
       }),
     };
     this.#record = recordingOn(this.#floor, parts);
+    commit(() => {
+      comesAlive(this.#floor);
+    });
     for (const account of this.#ledger.placed()) this.#figures.stand(account);
   }
 

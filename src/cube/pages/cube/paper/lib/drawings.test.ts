@@ -88,9 +88,17 @@ describe('openDrawings', () => {
     await setImmediate();
     assert.equal(seen(), DRAWN);
     assert.deepEqual(asked, []);
-    // It is that pinning's: another in its place is asked for.
+    // The wall has yet to show it, and it alone says when it does.
+    assert.equal(hung.get(ROOM), DRAWN);
+  });
+
+  it("takes the player's own for that pinning alone, and asks for another in its place", () => {
+    const { asked, hung, seen } = drawingsFrom();
+    hung.set(ROOM, DRAWN);
+    seen();
     assert.equal(seen(PINNED + 1), null);
     assert.deepEqual(asked, [ROOM]);
+    assert.equal(hung.has(ROOM), false);
   });
 
   it('asks again a while after the world could not say', async () => {

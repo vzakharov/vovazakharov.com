@@ -113,7 +113,11 @@ const SPREADING = [
   'loop',
 ] as const satisfies readonly Plan[];
 
-/** Has the board be so many times what a glass shows, across and down. */
+/**
+ * Has the board be so many times its own size, across and down. A small one may
+ * be asked twice, and takes the larger ask each way: the two multiplied would be
+ * more cells than a world holds.
+ */
 const extended = (across: number, down: number): Extra => ({
   fits: (draft) =>
     isPlain(draft) &&
@@ -128,7 +132,14 @@ const extended = (across: number, down: number): Extra => ({
     steer(draft, TRAVELLING);
     plot(draft, SPREADING);
     const { wide, tall } = draft.board;
-    draft.board = { ...draft.board, wide: wide * across, tall: tall * down };
+    const [wider, taller] = draft.stretch;
+    const [most, deepest] = [Math.max(wider, across), Math.max(taller, down)];
+    draft.stretch = [most, deepest];
+    draft.board = {
+      ...draft.board,
+      wide: (wide / wider) * most,
+      tall: (tall / taller) * deepest,
+    };
     for (const [id, kind] of draft.kinds.entries()) {
       const { stock } = kind;
       // One on every third cell would be hundreds of them.

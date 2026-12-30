@@ -24,7 +24,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 import {
   CUBE_BACKEND,
   type Drawing,
-  type Entry,
+  type Hung,
 } from '@/cube/shared/backend-protocol';
 import {
   maze,
@@ -53,8 +53,6 @@ import { tended } from './lib/tend-drawing';
 
 import { flag } from '@/kernel/scripts/lib/argv';
 import { say } from '@/kernel/scripts/lib/say';
-
-type Hung = Extract<Entry, { about: 'drawing' }>;
 
 const FRAMES = framesIn('drawing');
 const DEEP_FLOOR = Number(flag('floor') ?? '20');

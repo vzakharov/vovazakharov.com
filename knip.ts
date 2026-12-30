@@ -14,6 +14,7 @@ export default {
     'src/cube-backend/scripts/lib/rehearsal-worker.ts',
     // Handed to esbuild by path, by the `build-*-artifact.ts` above them.
     'src/cube-backend/scripts/finder/{page,worker}.ts',
+    'src/cube-backend/scripts/wake/page.ts',
     'src/hide-and-seek/scripts/artifact/page.tsx',
     // Steiger has no knip plugin.
     'steiger.config.mjs',
@@ -29,6 +30,8 @@ export default {
     // and `draw-cover.ts` the single's cover.
     'src/clip/pages/horowo-clip/index.node-safe.ts',
     'src/clip/widgets/meadow-party/index.ts',
+    // `src/cube/scripts/lib/painted.ts` does so with pictures of pinned drawings.
+    'src/cube/scripts/lib/sheet-pictures.ts',
     // `src/tsim-demo/scripts/shoot-tsim.ts` does so with the paper's pictures.
     'src/tsim-demo/scripts/lib/stills.ts',
     // `build-tsim-artifact.ts` bundles it in place of `next/font/google`, by path.

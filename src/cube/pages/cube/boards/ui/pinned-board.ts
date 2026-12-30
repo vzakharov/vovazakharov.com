@@ -2,7 +2,14 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import type { InWorld } from '@/cube/entities/ledger';
-import { type Facet, placed, type Pose, roomKey } from '@/cube/entities/world';
+import {
+  type Facet,
+  placed,
+  type Pose,
+  roomKey,
+  stepped,
+  STEPS,
+} from '@/cube/entities/world';
 import {
   pinnedFacets,
   type PinSpot,
@@ -11,7 +18,7 @@ import {
 
 import type { Lamplit } from '../../lens';
 import type { HungBoards, Scenery } from '../../mesh';
-import type { DrawingOf } from '../../paper';
+import { awayNote, type DrawingOf } from '../../paper';
 import {
   bulgeAt,
   lampsLeft,
@@ -19,17 +26,24 @@ import {
   type SheetHanging,
   sheetId,
   type Sheets,
+  type SheetUp,
   twitchAt,
   UNSTIRRED,
 } from '../../pinned';
 
+/** A sheet to hang, and whether it is only a note: nothing in it stirs. */
+type Up = SheetUp & { isNote: boolean };
+
 /** A sheet hung, and what it does to the lamps of its room. */
 type Restless = SheetHanging & NonNullable<Lamplit['lamps']>;
 
-/** The drawings hung at an instant, and what they do to the lamps over them. */
-type PinnedUp = HungBoards & Lamplit;
+/**
+ * The drawings hung at an instant, the keys of the restrooms they are `shownIn`,
+ * and what they do to the lamps over them.
+ */
+type PinnedUp = HungBoards & Lamplit & { shownIn: readonly string[] };
 
-const NONE_PINNED: PinnedUp = { key: '', boards: [], lamps: null };
+const NONE_PINNED: PinnedUp = { key: '', boards: [], shownIn: [], lamps: null };
 
 /** An instant of a world: what players have done to it, and the drawings hung there. */
 type Hung = AtEpoch & InWorld & { drawingOf: DrawingOf };
@@ -38,7 +52,9 @@ type Hung = AtEpoch & InWorld & { drawingOf: DrawingOf };
  * The drawings the world has hung in the restrooms of `clocks`, each at its
  * room's spot of `pins` and as restless as its clock has it, its paper bulging
  * and its room's lamps faltering with it, as the eye at `pose` sees them, packed
- * by `paper`: one the page has not got yet hangs once it has.
+ * by `paper`: one the page has not got or painted yet hangs once it has. Those
+ * in the rooms next to the eye's are got and painted before a door shows them.
+ * A hidden one has left a note in its place, which hangs still.
  */
 export function pinnedAt(
   pose: Pose,
@@ -53,28 +69,36 @@ export function pinnedAt(
     const facets = pinnedFacets(spot, room, placed(pose, room));
     return [{ key, room, pace, facets, flat: paper(facets) }];
   });
+  const beside = STEPS.map((step) => roomKey(stepped(pose, step)));
   return ({ world: { drawings }, epochMs, drawingOf }, sheets) => {
+    const upIn = (key: string): Up | null => {
+      const pinned = drawings.get(key);
+      if (pinned === undefined) return null;
+      const isNote = pinned.fate === 'hidden';
+      const id = sheetId(key, pinned);
+      const drawing = isNote ? awayNote(id) : drawingOf(key, pinned);
+      if (drawing === null) return null;
+      return { id, sheet: { sheetOf: key, drawing }, isNote };
+    };
     const hanging = hangers.flatMap(
       ({ key, room, pace, facets, flat }): Restless[] => {
-        const pinned = drawings.get(key);
-        if (pinned === undefined || pinned.fate === 'hidden') return [];
-        const drawing = drawingOf(key, pinned);
-        if (drawing === null) return [];
-        const id = sheetId(key, pinned);
-        const isRetired = pinned.fate === 'retired';
-        const twitch = isRetired ? UNSTIRRED : twitchAt(id, pace, { epochMs });
-        const relief = isRetired ? null : bulgeAt(id, pace, { epochMs });
-        const left = isRetired ? 1 : lampsLeft(id, pace, { epochMs });
+        const up = upIn(key);
+        if (up === null) return [];
+        const { id, sheet, isNote } = up;
+        const at = { epochMs };
+        const twitch = isNote ? UNSTIRRED : twitchAt(id, pace, at);
+        const relief = isNote ? null : bulgeAt(id, pace, at);
+        const left = isNote ? 1 : lampsLeft(id, pace, at);
         const scenery =
           relief === null
             ? flat
-            : paper(facets.flatMap((sheet) => raised(sheet, relief)));
-        const sheet = { sheetOf: key, drawing };
+            : paper(facets.flatMap((facet) => raised(facet, relief)));
         return [{ id, sheet, twitch, scenery, room, left }];
       },
     );
-    const boards = sheets(hanging);
-    if (boards.length === 0) return NONE_PINNED;
+    const soon = beside.flatMap((key) => upIn(key) ?? []);
+    const boards = sheets(hanging, soon);
+    if (hanging.length === 0) return NONE_PINNED;
     const shown = boards.map(({ id }) => id).join(' ');
     const crying = hanging.find(({ left }) => left < 1);
     // The shaders take one restroom's: an eye hardly ever sees into two.
@@ -82,6 +106,7 @@ export function pinnedAt(
     const lamps = haunted && pick(haunted, 'room', 'left');
     // Paper that bulges is another shape at every instant.
     const key = crying === undefined ? shown : `${shown} ${epochMs}`;
-    return { key, boards, lamps };
+    const shownIn = boards.map(({ sheetOf }) => sheetOf);
+    return { key, boards, shownIn, lamps };
   };
 }

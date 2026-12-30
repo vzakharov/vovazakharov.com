@@ -22,7 +22,6 @@ const NAMED = { room: ROOM, seq: 5 };
 describe('tendingFor', () => {
   it('asks each thing of the drawing as its entry stands', () => {
     const asks = [
-      ['retire', { fate: 'retired' }],
       ['hide', { fate: 'hidden' }],
       ['let-be', { fate: null }],
       ['undo-redraw', { strokes: null }],
