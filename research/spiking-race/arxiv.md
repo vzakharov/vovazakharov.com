@@ -1,7 +1,7 @@
 # arXiv listing
 
 - **Submission** — `submit/8599186`, 28 December 2026
-- **Identifier** — none until arXiv announces the paper
+- **Identifier** — [2612.45098](https://arxiv.org/abs/2612.45098)
 - **Title** — There's Something Inside Me: Racing Through a Spiking Language
   Model
 - **Categories** — cs.AI, cross-listed to cs.NE, cs.LG and cs.CL

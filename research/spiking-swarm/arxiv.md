@@ -1,7 +1,7 @@
 # arXiv listing
 
 - **Submission** — `submit/8599041`, 28 December 2026
-- **Identifier** — none until arXiv announces the paper
+- **Identifier** — [2612.45097](https://arxiv.org/abs/2612.45097)
 - **Title** — Fire and Forget: Simulating a Spiking GPT-2 Spread Across
   Unreliable Volunteers
 - **Categories** — cs.AI, cross-listed to cs.NE, cs.DC and cs.LG
