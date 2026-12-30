@@ -15,7 +15,7 @@ import { farSideOf, standsOn } from '@/cube/entities/world';
 import { MapCanvas, sizeOf } from '../../canvas';
 import {
   centredOn,
-  floorPlan,
+  floorPlanAmong,
   mapEnabled,
   plantedAtlas,
   sideWithin,
@@ -183,9 +183,10 @@ export function Atlas({
           opened !== null && farSideOf(opened, epochMs) === null
             ? opened
             : null;
-        const { sees, ...charted } = sighted(floorPlan, pose, now, behind);
+        const plan = floorPlanAmong(lots());
+        const { sees, ...charted } = sighted(plan, pose, now, behind);
         store.remember(pose.n, charted);
-        store.walk(standsOn(floorPlan.slants, pose));
+        store.walk(standsOn(plan.slants, pose));
         if (opened !== null) store.open(opened);
         const corner = cornerRef.current;
         const size = sizeOf(corner);
