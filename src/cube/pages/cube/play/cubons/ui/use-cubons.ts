@@ -8,7 +8,7 @@ import {
 
 import type { Cubon } from '@/cube/shared/backend-protocol';
 import { useKeyPress } from '@/cube/shared/lib/key-press';
-import { cubonsBeside } from '@/cube/entities/ledger';
+import { cubonsWith } from '@/cube/entities/ledger';
 import { roomAt } from '@/cube/entities/world';
 import { useTold, world } from '@/cube/widgets/session';
 
@@ -46,7 +46,7 @@ type Around = OverWalk &
 /** Notes that this page's player has been told of all the cubons they have. */
 function tellAll(): void {
   const { purse } = world.told();
-  if (purse !== null) keptCubons.tell(purse);
+  if (purse !== null) keptCubons.tell(purse.cubons);
 }
 
 /**
@@ -65,13 +65,13 @@ export function useCubons({
   const { ledger, player, purse, isCaughtUp } = useTold();
   const cubons = purse?.cubons ?? NONE;
   const kept = useKeptCubons();
-  const beside = useMemo(
-    () => cubonsBeside(ledger, player ?? ''),
+  const still = useMemo(
+    () => cubonsWith(ledger, player ?? ''),
     [ledger, player],
   );
   /** Null till the world has said what they have, or with nobody signed in. */
   const news =
-    purse === null || !isCaughtUp ? null : cubonNews(cubons, kept, beside);
+    purse === null || !isCaughtUp ? null : cubonNews(cubons, kept, still);
   /** The ID of the one that is out, and of one to be out once the player is free to hold it. */
   const [shown, setShown] = useState<string | null>(null);
   const [due, setDue] = useState<string | null>(null);
@@ -132,7 +132,13 @@ export function useCubons({
     if (news.sent.length > 0) return { says: 'sent', count: news.sent.length };
     return news.isTaken ? { says: 'taken' } : null;
   })();
-  const onShown = why === null && !isOffered ? tellAll : told;
+  const onShown = ((): (() => void) => {
+    if (said?.says === 'sent') return tellAll;
+    if (said?.says !== 'taken') return told;
+    return () => {
+      keptCubons.tellTaken(still);
+    };
+  })();
   const line: CubonTelling | null = said && { said, onClick: press, onShown };
   const held: CubonHeld | null = out && {
     cubon: out,

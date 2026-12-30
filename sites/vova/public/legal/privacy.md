@@ -32,7 +32,7 @@ To recognize you when you sign in again, the server keeps an account record, fil
 
 The cube is one world for everybody, so what lasts in it is public under your player ID: how many cubles you have, what you carry, the rooms you bought, the scores you recorded, and whatever you took, set alight or pinned to a wall. For everything but the scores it also says what you paid and when, and so where in the cube you were at that moment. The server shows this list to anyone who asks, and once a night a copy goes into [this site’s repository](https://github.com/vzakharov/vovazakharov.com), which is public and keeps its earlier versions.
 
-A cubon is on the list with whoever holds it, so when one is passed on, anybody can see from which player ID to which. The link you share it by carries your player ID too.
+A cubon is on the list with whoever holds it, and then with the drawing it paid for, so when one is passed on, anybody can see from which player ID to which. The link you share it by carries your player ID too.
 
 Your body in the cube is public too, while you are there and after you leave, when it stays standing where you left it. If you are signed in, it wears a badge with your cube name, which is made up from your player ID and is also on the rooms you bought and beside your scores. Anybody who knows that name can find your player ID on the list, with everything under it. It stops there: nothing public leads from the ID to your real name, your email address or your Google account. To walk about with no name on you, stay signed out.
 

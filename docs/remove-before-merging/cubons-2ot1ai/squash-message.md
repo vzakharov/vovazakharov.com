@@ -13,8 +13,8 @@ shares it. Sharing copies a link that moves the cubon to whoever else
 opens it signed in, any number of times over; to its giver it does
 nothing. Whoever opens one signed out stands in the cubon's restroom,
 where signing in is the claim and costs no tax. A link carries the
-giver's public ID, and the public list shows who holds a cubon, which
-the privacy page now says.
+giver's public ID, and the public list shows who holds a cubon and then
+which drawing it paid for, as the privacy page now says.
 
 Redeeming turns a cubon into a haunted sheet with eight pens of its own
 and takes the player to its restroom, that one trip's tax waived and

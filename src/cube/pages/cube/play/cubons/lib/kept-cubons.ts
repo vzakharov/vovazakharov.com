@@ -34,22 +34,18 @@ type CubonNews = {
   isTaken: boolean;
 };
 
-/** Whether the cubon `name` names is still one of these. */
-const isHeld = (name: string, { cubons }: Held): boolean =>
-  cubons.some((cubon) => nameOf(cubon) === name);
-
 /**
  * What to tell a player of the `cubons` they have, given what was `kept` and
- * the IDs of those others have, `beside`. One they shared may be gone with
- * nobody having taken it: they redeemed it themselves, in another browser.
+ * the IDs of all that are `still` with them, redeemed ones too: one they shared
+ * here may have been redeemed by themselves, in another browser.
  */
 export const cubonNews = (
   cubons: Held['cubons'],
   { told, shared }: KeptOf,
-  beside: ReadonlySet<string>,
+  still: ReadonlySet<string>,
 ): CubonNews => ({
   sent: cubons.filter((cubon) => !told.includes(nameOf(cubon))),
-  isTaken: shared.some((name) => beside.has(idIn(name))),
+  isTaken: shared.some((name) => !still.has(idIn(name))),
 });
 
 /**
@@ -93,12 +89,14 @@ export function openKeptCubons(
 
   return {
     kept,
-    /** The player has been told all there was to tell, or has just redeemed one. */
-    tell: (held: Held): void => {
-      keep({
-        told: held.cubons.map((cubon) => nameOf(cubon)),
-        shared: kept().shared.filter((name) => isHeld(name, held)),
-      });
+    /** The player has been told of every one of the `cubons` they have. */
+    tell: (cubons: Held['cubons']): void => {
+      keep({ told: cubons.map((cubon) => nameOf(cubon)) });
+    },
+    /** The player has been told that whatever they shared here and is not `still` with them is taken. */
+    tellTaken: (still: ReadonlySet<string>): void => {
+      const { shared } = kept();
+      keep({ shared: shared.filter((name) => still.has(idIn(name))) });
     },
     /** The player has made a link to `cubon` here. */
     share: (cubon: Cubon): void => {

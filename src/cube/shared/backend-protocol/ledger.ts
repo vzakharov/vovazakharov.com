@@ -125,7 +125,8 @@ export type CarriedPen = z.infer<typeof CARRIED_PEN>;
  * out of it, and none from then on. What is drawn on a creature's is in the code
  * as the creature is, so it outlives its player's data as nobody's, and where no
  * player pinned it the server hangs it as nobody's too. One pinned before its
- * player was asked for a `licence` has none.
+ * player was asked for a `licence` has none. One pinned for nothing has the
+ * `cubon` that paid for it.
  */
 const HUNG_DRAWING = OF_ROOM.extend({
   ...TENDED.shape,
@@ -133,6 +134,7 @@ const HUNG_DRAWING = OF_ROOM.extend({
   receipt: RECEIPT,
   reserved: CUBLES,
   licence: z.literal(PIN_LICENCE).optional(),
+  cubon: CUBON_ID.optional(),
 });
 
 export type Hung = z.infer<typeof HUNG_DRAWING>;

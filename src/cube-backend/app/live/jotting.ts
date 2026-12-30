@@ -124,11 +124,18 @@ export async function pinning(
         ? { by: account, paid: 0, at: epochMs }
         : bought(floor, orderer, ['drawing', room.n]);
     if (typeof receipt === 'string') return receipt;
+    ledger.keepDrawn(key, strokes);
+    write({
+      about: 'drawing',
+      room: key,
+      receipt,
+      reserved: receipt.paid,
+      licence,
+      ...pick(own, 'cubon'),
+    });
+    // After the drawing, so that no page is told the cubon is on neither.
     const others = hauntedSheets.filter((each) => each !== own);
     write({ ...ledger.pocketOf(account), hauntedSheets: others });
-    ledger.keepDrawn(key, strokes);
-    const reserved = receipt.paid;
-    write({ about: 'drawing', room: key, receipt, reserved, licence });
     return null;
   };
 }

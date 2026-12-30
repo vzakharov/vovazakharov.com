@@ -12,7 +12,7 @@ import {
 
 import {
   alteredBy,
-  cubonsBeside,
+  cubonsWith,
   type Pinned,
   purseOf,
   UNALTERED,
@@ -164,9 +164,9 @@ describe('alteredBy', () => {
   });
 });
 
-describe('cubonsBeside', () => {
-  it('is those others have, and those they have a sheet for, and none of the player’s own', () => {
-    const redeemed: Entry = {
+describe('cubonsWith', () => {
+  it('is all a player can redeem, has a sheet for or has pinned a drawing with, and nobody else’s', () => {
+    const others: Entry = {
       seq: 20,
       about: 'player',
       player: OTHER,
@@ -175,9 +175,21 @@ describe('cubonsBeside', () => {
       hauntedSheets: [SHEET, { ...SHEET, beat: 78, cubon: 'run-1' }],
       cubons: [{ id: 'run-2', passed: 1 }],
     };
-    const ledger = overlaid(LEDGER, [redeemed]);
-    assert.deepEqual(cubonsBeside(ledger, ME), new Set(['run-1', 'run-2']));
-    assert.deepEqual(cubonsBeside(ledger, OTHER), new Set([CUBON.id]));
+    const pinned: Entry = {
+      seq: 21,
+      about: 'drawing',
+      room: '20/1/1',
+      receipt: { by: OTHER, paid: 0, at: 9 },
+      reserved: 0,
+      cubon: 'run-3',
+    };
+    const ledger = overlaid(LEDGER, [others, pinned]);
+    assert.deepEqual(
+      cubonsWith(ledger, OTHER),
+      new Set(['run-1', 'run-2', 'run-3']),
+    );
+    assert.deepEqual(cubonsWith(ledger, ME), new Set([CUBON.id]));
+    assert.deepEqual(cubonsWith(ledger, 'n'.repeat(43)), new Set());
   });
 });
 

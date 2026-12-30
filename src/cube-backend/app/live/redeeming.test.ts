@@ -8,6 +8,7 @@ import {
 } from '@/cube/shared/backend-protocol';
 import { restroomsFrom, type Room, roomKey } from '@/cube/entities/world';
 import { pensOf } from '@/cube/features/cubons';
+import type { Creature } from '@/cube/features/happenings';
 
 import { FAR, known, LEFT, paidBy, TAX, waited } from './arriving.test-kit';
 import {
@@ -120,8 +121,33 @@ describe('pinning the sheet of a cubon', () => {
     assert.deepEqual(anna.sheets(), []);
     const [hung] = hungIn(world);
     assert.deepEqual(hung?.receipt, { by: ANNA, paid: 0, at: NOON });
-    assert.equal(hung.reserved, 0);
+    assert.deepEqual([hung.reserved, hung.cubon], [0, ID]);
     assert.deepEqual(world.drawnIn(roomKey(near.room)), strokesOf(ID));
+  });
+
+  it('is told by the drawing until its player deletes their data, even one a creature is out of', async () => {
+    const { world, anna } = await granted();
+    await anna.ask(redeem);
+    await anna.stand(THERE);
+    assert.equal(await anna.ask(pinIn(THERE)), null);
+    const creature: Creature = {
+      name: 'one',
+      lines: { nose: { kind: 'pencil', ink: 0, points: [5, 5, 9, 9] } },
+      climbTakes: 10,
+      leaves: { nose: 5 },
+      strolls: null,
+      whatItIs: 'One.',
+      restroom: THERE_KEY,
+      pinnedAt: NOON,
+    };
+    world.made.creatures = [creature];
+    world.restart();
+    assert.partialDeepStrictEqual(hungIn(world)[0], {
+      creature: 'one',
+      cubon: ID,
+    });
+    world.forget(ANNA);
+    assert.ok(!JSON.stringify(world.entries()).includes(ID));
   });
 
   it('takes the pens of that cubon and no other, whatever its player carries', async () => {
