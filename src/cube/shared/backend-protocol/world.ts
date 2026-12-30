@@ -141,6 +141,14 @@ const giftSchema = z.object({
 /** Cubles given for showing up, `isFirst` where it was the first time ever. */
 export type Gift = z.infer<typeof giftSchema>;
 
+/** What a player is given on the first day ever, and on a later one. */
+export const FIRST_GIFT = 400;
+export const DAILY_GIFT = 100;
+/** The most a gift may leave a player with: short of any room above floor 10. */
+export const GIFTED_TO = 400;
+/** The most gifts a player may have is counted over any this many days in a row. */
+export const GIFT_DAYS = 30;
+
 /** How many a player set alight that have yet to kill them: a sin each, which a death by it atones for. */
 const sinsSchema = z.object({ sins: z.number().int().nonnegative() });
 

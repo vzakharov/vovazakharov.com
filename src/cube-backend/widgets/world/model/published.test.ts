@@ -1,13 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import {
-  FIRST_GIFT,
-  idOf,
-  mannequinOn,
-  standing,
-  within,
-} from './world.test-kit';
+import { FIRST_GIFT } from '@/cube/shared/backend-protocol';
+
+import { idOf, mannequinOn, standing, within } from './world.test-kit';
 
 describe('what anybody may read of the world', () => {
   it('is a player’s ID, cubles and matchboxes, and nothing else of theirs', async () => {

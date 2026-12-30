@@ -9,6 +9,16 @@ export const PRESENCE_SOCKET = {
   pong: 'pong',
 } as const;
 
+/** What the server takes from one socket, closing one that goes past any of it. */
+export const SOCKET_LIMITS = {
+  /** Messages in a second. */
+  messages: 30,
+  /** Characters in a message. */
+  characters: 64 * 1024,
+  /** Milliseconds with no message, a ping being one. */
+  silence: 30_000,
+} as const;
+
 /** Players share rooms and map markers from this floor down. */
 export const FIRST_SHARED_FLOOR = 7;
 /** One floor earlier, players can hear each other through the slab. */
@@ -42,6 +52,9 @@ export const locationSchema = z.object({
 
 export type Location = z.infer<typeof locationSchema>;
 
+/** The most rooms a page sees into at once, watched or filmed, and the most it listens to. */
+export const MOST_ROOMS = { seen: 1024, heard: 256 } as const;
+
 /**
  * One socket owns one body. Omit both lists to keep the same subscriptions on a
  * floor. One with a number is answered once everybody in the rooms it watches
@@ -50,9 +63,9 @@ export type Location = z.infer<typeof locationSchema>;
 export const movementSchema = numberedSchema.partial().extend({
   pose: locationSchema,
   step: z.number().min(0).max(1).optional(),
-  watch: z.array(roomKeySchema).max(1024).optional(),
+  watch: z.array(roomKeySchema).max(MOST_ROOMS.seen).optional(),
   /** Rooms on adjacent floors sending only footsteps. Replaced with `watch`. */
-  listen: z.array(roomKeySchema).max(256).optional(),
+  listen: z.array(roomKeySchema).max(MOST_ROOMS.heard).optional(),
   /**
    * The body is out of the cube, on the island, and `pose` is the doorway it
    * would come back in by.
@@ -72,7 +85,7 @@ export type Movement = z.infer<typeof movementSchema>;
  * of every being there, and of no player.
  */
 export const filmingSchema = z.object({
-  film: z.array(roomKeySchema).max(1024),
+  film: z.array(roomKeySchema).max(MOST_ROOMS.seen),
 });
 
 export type Filming = z.infer<typeof filmingSchema>;

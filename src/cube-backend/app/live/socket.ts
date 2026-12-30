@@ -3,17 +3,13 @@ import { z } from 'zod';
 
 import { errorFields, type Logger } from '@/backend/shared/log';
 
-import { PRESENCE_SOCKET } from '@/cube/shared/backend-protocol';
+import { PRESENCE_SOCKET, SOCKET_LIMITS } from '@/cube/shared/backend-protocol';
 
 import type { World } from '@/cube-backend/widgets/world';
 
-const TIMEOUT_MS = 30_000;
-const MAX_MESSAGE = 64 * 1024;
-const MESSAGES_A_SECOND = 30;
-
 /**
  * Lets whoever is at the other end of `socket` into `world`, until they leave,
- * fall silent, or say too much or what makes no sense.
+ * go past `SOCKET_LIMITS` or say what makes no sense.
  */
 export function admit(socket: Socket, world: World, log: Logger): void {
   const guest = world.join(
@@ -34,7 +30,7 @@ export function admit(socket: Socket, world: World, log: Logger): void {
     socket.close();
     guest.close();
   };
-  expiry = setTimeout(close, TIMEOUT_MS);
+  expiry = setTimeout(close, SOCKET_LIMITS.silence);
   let since = Date.now();
   let messages = 0;
   /** Settles once all that was said so far has been acted on. */
@@ -54,15 +50,15 @@ export function admit(socket: Socket, world: World, log: Logger): void {
       messages = 0;
     }
     if (
-      ++messages > MESSAGES_A_SECOND ||
+      ++messages > SOCKET_LIMITS.messages ||
       typeof data !== 'string' ||
-      data.length > MAX_MESSAGE
+      data.length > SOCKET_LIMITS.characters
     ) {
       close();
       return;
     }
     clearTimeout(expiry);
-    expiry = setTimeout(close, TIMEOUT_MS);
+    expiry = setTimeout(close, SOCKET_LIMITS.silence);
     if (data === PRESENCE_SOCKET.ping) {
       socket.send(PRESENCE_SOCKET.pong);
       return;
