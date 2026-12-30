@@ -60,7 +60,7 @@ describe('an entry', () => {
     } as const;
     // Where the room's sign hung, as the first sales say.
     const mount = { at: { u: 0, v: 0 }, facing: { u: 0, v: 1 }, onPost: false };
-    assert.deepEqual(ENTRY.parse({ ...sale, mount }), sale);
+    assert.deepEqual(entrySchema.parse({ ...sale, mount }), sale);
   });
 });
 
