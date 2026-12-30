@@ -15,7 +15,7 @@ import type { ReactNode } from 'react';
 import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { shownId } from '@/cube/shared/backend-protocol';
+import { GIFT_DAYS, shownId } from '@/cube/shared/backend-protocol';
 import {
   Cubles,
   type CublesDialog,
@@ -101,7 +101,10 @@ function SignedIn({
       )}
       {giftsFrom !== null && (
         <Text size="sm" c="dimmed">
-          {fillSlots(copy.giftsFrom, { date: formatDay(giftsFrom) })}
+          {fillSlots(copy.giftsFrom, {
+            days: GIFT_DAYS,
+            date: formatDay(giftsFrom),
+          })}
         </Text>
       )}
       <Text size="xs" c="dimmed">

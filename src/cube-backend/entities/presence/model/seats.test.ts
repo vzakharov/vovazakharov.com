@@ -6,18 +6,28 @@ import {
   type Location,
   LONGEST_PLAY,
   MOST_AT_ONCE,
+  MOST_KEPT,
   type Pressed,
   type Seated,
   seatedSchema,
 } from '@/cube/shared/backend-protocol';
 
 import { Rooms } from './rooms';
-import { MOST_KEPT, Seats } from './seats';
+import { Seats } from './seats';
 
 const ROOM = '10/3/4';
 const NEXT = '10/4/4';
 const MACHINE = `${ROOM}/2`;
 const COIN = { seed: 7, text: 'hunt by shoot #7' };
+
+/** As many presses as a play is kept with, told of in as few words as they may be. */
+const FULL = Array.from(
+  { length: MOST_KEPT / MOST_AT_ONCE },
+  (): Pressed => ({
+    presses: Array.from({ length: MOST_AT_ONCE }, () => 32),
+    until: 90,
+  }),
+);
 
 const at = (room: string): Location => ({
   room,
@@ -218,12 +228,20 @@ describe('Seats', () => {
     );
   });
 
-  it('keeps no play longer than it has room for, nor one that runs backwards', () => {
-    const endless = Array.from({ length: MOST_AT_ONCE }, () => 32);
-    const full = Array.from(
-      { length: MOST_KEPT / MOST_AT_ONCE },
-      (): Pressed => ({ presses: endless, until: 90 }),
+  it('keeps a play to the last press and tick there is room for', () => {
+    const one = join(anew(), 'one');
+    one.sit({ seat: 'take', machine: MACHINE });
+    one.sit({ seat: 'coin', ...COIN });
+    for (const some of FULL) one.sit({ seat: 'press', ...some });
+    one.sit({ seat: 'press', presses: [], until: LONGEST_PLAY - 1 });
+    const kept = one.playing()?.play;
+    assert.deepEqual(
+      [kept?.presses.length, kept?.until],
+      [MOST_KEPT, LONGEST_PLAY - 1],
     );
+  });
+
+  it('keeps no play longer than it has room for, nor one that runs backwards', () => {
     for (const last of [
       { presses: [32], until: 90 },
       { presses: [], until: 89 },
@@ -233,8 +251,7 @@ describe('Seats', () => {
       const [first, second] = [join(seats, 'first'), join(seats, 'second')];
       first.sit({ seat: 'take', machine: MACHINE });
       first.sit({ seat: 'coin', ...COIN });
-      for (const some of full) first.sit({ seat: 'press', ...some });
-      assert.equal(first.playing()?.play.presses.length, MOST_KEPT);
+      for (const some of FULL) first.sit({ seat: 'press', ...some });
       second.told();
       first.sit({ seat: 'press', ...last });
       assert.equal(first.playing(), null);

@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import type { Ticked } from '@/kernel/shared/typings';
+
 import { roomKeySchema } from './presence';
 
 /**
@@ -43,7 +45,19 @@ export type Coin = z.infer<typeof coinSchema>;
 /** How many ticks a play is told of for: an hour's. */
 export const LONGEST_PLAY = 60 * 60 * 30;
 
-/** How many presses one message carries: about half of what a socket takes. */
+/** The most presses kept of one play: an hour's, at nine a second. */
+export const MOST_KEPT = 1 << 15;
+
+type Played = Ticked & { pressCount: number };
+
+/**
+ * Whether the world keeps a play whole, to tell it over again and to judge its
+ * score by: one told of up to `LONGEST_PLAY` may have run on past it.
+ */
+export const isKeepable = ({ ticks, pressCount }: Played): boolean =>
+  ticks < LONGEST_PLAY && pressCount <= MOST_KEPT;
+
+/** How many presses one message carries: about half of `SOCKET_LIMITS.characters`. */
 export const MOST_AT_ONCE = 4096;
 
 /**

@@ -1,0 +1,23 @@
+{
+  "pr": 365,
+  "verdicts": [
+    {
+      "comment": 5096469834,
+      "about": "Say in the texts that the daily gift comes 15 times in 30 days at most",
+      "verdict": 0.4,
+      "why": "The mismatch was taken, its fix turned round: \"let's just remove the limit for now\", in code and texts alike. The proposal never asked whether the limit itself should stay."
+    },
+    {
+      "comment": 5096469842,
+      "about": "Count the socket's messages over ten seconds, 300 at most, not 30 in one",
+      "verdict": 0.8,
+      "why": "Taken as proposed (\"ok\"), for a later PR, though on trust: the operator said they do not know such inner workings."
+    },
+    {
+      "comment": 5096469848,
+      "about": "Say TOO LONG TO KEEP under a score whose play was too long for the world",
+      "verdict": 0.2,
+      "why": "Its case was taken and its answer refused: denying a top score after an hour's play \"would be super annoying, so we need to actually fix this, not figure out a new message\"."
+    }
+  ]
+}

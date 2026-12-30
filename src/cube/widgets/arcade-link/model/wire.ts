@@ -28,7 +28,7 @@ export type Wire = CanDispose & {
   letGo: () => void;
 };
 
-/** Milliseconds between two words of a play: five a second, of the thirty a socket takes, poses counted. */
+/** Milliseconds between two words of a play, which share `SOCKET_LIMITS.messages` with the player's moves. */
 const EVERY = 200;
 
 /** How many milliseconds after they sat down a player may still be sent off for somebody who was there first. */

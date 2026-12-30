@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { refusalSchema } from '@/cube/shared/backend-protocol';
+import {
+  FORGET_PATH,
+  refusalSchema,
+  SESSION_PATH,
+} from '@/cube/shared/backend-protocol';
 
 import {
   fakeGoogle,
@@ -21,8 +25,8 @@ describe('POST /forget', () => {
   it('refuses the old key from then on, a new one giving a new public ID', async () => {
     const { call, signIn } = worker();
     const { publicId, session } = await signIn(keyOf(1));
-    assert.equal((await call('/forget', { token, session })).status, 204);
-    const old = await call('/session', { token, key: keyOf(1) });
+    assert.equal((await call(FORGET_PATH, { token, session })).status, 204);
+    const old = await call(SESSION_PATH, { token, key: keyOf(1) });
     assert.deepEqual(refusalSchema.parse(await old.json()), {
       reason: 'retired',
     });
@@ -33,7 +37,7 @@ describe('POST /forget', () => {
     const { call, signIn, forgotten } = worker();
     const { publicId, session } = await signIn(keyOf(1));
     const mark = await markIn(session);
-    await call('/forget', { token, session });
+    await call(FORGET_PATH, { token, session });
     assert.deepEqual(forgotten, [{ marks: [mark], account: publicId }]);
     const next = await signIn(keyOf(2));
     assert.notEqual(await markIn(next.session), mark);
@@ -43,9 +47,9 @@ describe('POST /forget', () => {
     const { call, signIn, forgotten } = worker();
     const { session } = await signIn(keyOf(1));
     const mark = await markIn(session);
-    assert.equal((await call('/forget', { token })).status, 204);
+    assert.equal((await call(FORGET_PATH, { token })).status, 204);
     assert.deepEqual(forgotten, [{ marks: [mark], account: null }]);
-    const old = await call('/session', { token, key: keyOf(1) });
+    const old = await call(SESSION_PATH, { token, key: keyOf(1) });
     assert.equal(old.status, 403);
   });
 
@@ -55,7 +59,7 @@ describe('POST /forget', () => {
     const held = structuredClone([...records]);
     const theirs = { publicId: keyOf(8), mark: keyOf(9) };
     const session = await sealed(SECRET, theirs, NOW);
-    const response = await call('/forget', { token, session });
+    const response = await call(FORGET_PATH, { token, session });
     assert.equal(response.status, 403);
     assert.deepEqual(refusalSchema.parse(await response.json()), {
       reason: 'other',
@@ -67,7 +71,7 @@ describe('POST /forget', () => {
   it('deletes nothing for what is no session', async () => {
     const { call, signIn, forgotten } = worker();
     const first = await signIn(keyOf(1));
-    const response = await call('/forget', { token, session: 'made.up' });
+    const response = await call(FORGET_PATH, { token, session: 'made.up' });
     assert.equal(response.status, 401);
     assert.deepEqual(forgotten, []);
     assert.equal((await signIn(keyOf(1))).publicId, first.publicId);
@@ -77,8 +81,8 @@ describe('POST /forget', () => {
     const { call, signIn, forgotten, away } = worker();
     const { publicId, session } = await signIn(keyOf(1));
     away.times = 1;
-    assert.equal((await call('/forget', { token, session })).status, 500);
-    assert.equal((await call('/forget', { token, session })).status, 204);
+    assert.equal((await call(FORGET_PATH, { token, session })).status, 500);
+    assert.equal((await call(FORGET_PATH, { token, session })).status, 204);
     assert.deepEqual(
       forgotten.map(({ marks, account }) => [marks.length, account]),
       [[1, publicId]],
