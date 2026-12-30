@@ -77,7 +77,13 @@ Terms: **version A** ("curves", "vanilla A") measures a speaker's pitch, resonan
 
     **Agent:** Filmed all of it with sound and wrote it into the plan. Named two side effects: a lone "hello" fills the whole bubble with silence before it pops, and the loudspeaker goes with the pop, so somebody can be turned on or off only while they talk and for a couple of seconds after (verbatim in Last agent turn).
 
-The operator has not written since. The session was parked by the cache keepalive's last wake.
+The session was then parked by the cache keepalive's last wake, and the operator came back to it.
+
+24. **Operator:** "Let’s have the symbols last (prolonged) as long as the sounds do, otherwise it looks jerky"
+
+25. **Operator:** "And silences too"
+
+    **Agent:** Done and filmed at 60 frames a second: the line runs at one steady speed, every sign and silence is as long on it as it lasted, and signs bend with the line. A p, t or k is a short silence ended by an upright stroke. The bubble now holds the last two seconds of speech, about 17 signs, and pops two seconds after the last sound.
 
 ## Intent
 
@@ -88,22 +94,22 @@ Players in the cube talk to those near them in the cube's own voice, as weird as
 The plan's § "Decisions in force" states them all; only what it does not say is here.
 
 - **The first four looks of the bubble are out**: a paper bubble, breath, a station board, a scroll. The operator wanted a standard comic bubble. Over the head is out too, for beside it, as they drew.
-- **Two rows of signs are out** for the one spiral line. They held about seven signs, the spiral about 26, at the price of smaller signs: from far away the swirl shows and the letters do not.
-- **Upright signs on the spiral** were tried and refused by the operator, as was dissolving at the rim inside the bubble.
-- **The agent's own, unopposed so far:** the pop throws scraps of cardboard, white on one side and brown on the other, with the disc tumbling after them; silence unrolls slowly at first, so that words stay near each other, then at the speed of speech; the bubble starts at 0.42 of its full size and is held by its tail's tip.
+- **Two rows of signs are out** for the one spiral line. They held about seven signs, the spiral about 17, at the price of smaller signs: from far away the swirl shows and the letters do not.
+- **Upright signs on the spiral** were tried and refused by the operator, as was dissolving at the rim inside the bubble. So was a line pushed along by each new sign's width: it stood still while a sound was held, which looked jerky.
+- **The agent's own, unopposed so far:** the pop throws scraps of cardboard, white on one side and brown on the other, with the disc tumbling after them; a wall is struck at its end, since a stop and a pause are the same till the next sound; the bubble starts at 0.42 of its full size and is held by its tail's tip.
 
 ## Errors and dead ends
 
 - **The operator does not see messages sent mid-turn**: the harness compacts them. Every full answer goes in the turn's final message.
 - **The full-size room render (1600×1000) is far too slow** without a graphics card; `--small` rooms (640×400) look fine painted over.
-- **New signs collided in a tight middle turn** until the spiral's radius grew as the 0.8 power of its angle, with 1.94 turns (`moving.js`).
+- **New signs collided in a tight middle turn** and tall ones folded over themselves, until the pen stood a little off the middle, the first turn was round and signs swelled as they left the pen (`moving.js`).
 - **Shell reads and writes of files are refused by a hook here:** use `Read`/`Edit`/`Write`, or `BATCH_EDIT=1` in front of a deliberate batch.
 - **The squash comment** goes only through `scripts/pr-comment.sh squash --update-only 368 <file>`, as a command of its own.
 
 ## State
 
 - **Branch:** `claude/mic-through-cube-voice-o6rbyo`, pushed, one commit behind `main` (d68d070a1, a test-only change). `src/` is untouched, so `./scripts/vet.sh` was not run.
-- **PR:** the [draft PR 368](https://github.com/vzakharov/vovazakharov.com/pull/368), no review comments, its body and squash proposal in step with the plan as of bb74992c3.
+- **PR:** the [draft PR 368](https://github.com/vzakharov/vovazakharov.com/pull/368), no review comments, its body and squash proposal in step with the plan.
 - **Plan:** `docs/plans/mic-through-cube-voice-o6rbyo.draft.do-not-implement.md`. No go-ahead has been given.
 - **The PRs that land first** (the lead session's order, information and not the operator's orders): 367, then 357, 363, 361, 362. All five are still open. The lead writes when `main` should be merged in; merging needs the operator's own word.
 - **The listening page:** the private artifact, slug `a3a51aed-448f-4690-b924-4e3e3deca11d`, version `1798653247-f03f`, with both recordings in it. Tested in a local browser with a fake mic, never inside claude.ai.
@@ -118,7 +124,7 @@ https://claude.ai/artifact/MD3HPtbvg2dEYHCx4Ax3xQ
 ## Pointers
 
 - **`mic/` beside this file** holds every working script; copy it to `tmp/mic/` and drop `.txt` from the names. The headers say how each is run.
-  - `moving.js` is the bubble in motion: the spiral (`line`), the trace of silence (`trace`, `POPS`), growth and the pop. `written` is the pure function the plan's bullet **The line on it** describes. `moving.mjs` films it, or takes stills.
+  - `moving.js` is the bubble in motion: the spiral (`line`), its speed (`SPEED`, `POPS`), signs as long as their sounds (`strokesOf`), growth and the pop. `card.js` hangs it in a room. `written` is the pure function the plan's bullet **The line on it** describes. `moving.mjs` films it, or takes stills.
   - `concepts.js` and `concepts.mjs` paint the still card: front, cardboard back, corrugated edge. `concept-rooms.ts` shoots the rooms under them.
   - `signs.js` draws the signs, `write.js` cuts speech into them, `streamed.js` listens 10 ms at a time, `voice.js` says the numbers.
   - `live.html`, `build.mjs` and `try-page.mjs` are the listening page, its build and its test.
@@ -129,7 +135,7 @@ https://claude.ai/artifact/MD3HPtbvg2dEYHCx4Ax3xQ
 
 ## Next step
 
-Wait for the operator. Their last request, "let silence be represented as a trace too, until there's nothing but silence left, at which point the bubble pops. when the speech starts, it also grows with the spiral", is done, filmed and in the plan.
+Wait for the operator. Their last requests, "Let’s have the symbols last (prolonged) as long as the sounds do, otherwise it looks jerky" and "And silences too", are done, filmed and in the plan.
 
 - What they say about the film is a revision of the plan, not a go-ahead; `/plan` § "The approval gate" says what one is.
 - Two questions stand unanswered with the recommendations in force: how long turning somebody on lasts, and whether the talker sees that anyone listens.

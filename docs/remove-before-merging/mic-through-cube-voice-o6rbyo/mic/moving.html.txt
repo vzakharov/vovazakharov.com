@@ -5,3 +5,4 @@
 <script src="site/signs.js"></script>
 <script src="concepts.js"></script>
 <script src="moving.js"></script>
+<script src="card.js"></script>

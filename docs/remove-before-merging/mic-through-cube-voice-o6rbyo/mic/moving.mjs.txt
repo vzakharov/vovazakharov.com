@@ -11,7 +11,7 @@ import vm from 'node:vm';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const [rooms, heard, out, from, to, stills = ''] = process.argv.slice(2);
-const [FROM, TO, FPS, ROOM] = [Number(from), Number(to), 30, 'near'];
+const [FROM, TO, FPS, ROOM] = [Number(from), Number(to), 60, 'near'];
 const here = import.meta.dirname;
 for (const file of ['cube.js', 'sound.js', 'listen.js', 'signs.js', 'write.js', 'voice.js'])
   vm.runInThisContext(readFileSync(path.join(here, 'site', file), 'utf8'));

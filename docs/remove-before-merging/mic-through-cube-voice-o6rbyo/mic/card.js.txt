@@ -1,0 +1,105 @@
+/** What `moving.js` draws, hung in a room shot in the game: loaded after it. */
+/**
+ * A panel of `wide` pixels showing `heads` head widths of the room round the
+ * talker's bubble. Which spots of the card each pixel sees, through the
+ * board's thickness, never changes, so they are looked up once.
+ */
+async function panel(base, wide, tall, heads) {
+  const [head] = await concept(base, () => {});
+  const room = document.querySelector('canvas');
+  const D = devicePixelRatio;
+  const w = heads * head.size;
+  const K = wide / w;
+  const [left, top] = [head.top.x - w * 0.6, head.top.y - (tall / K) * 0.62];
+  const shown = document.createElement('canvas');
+  [shown.width, shown.height] = [wide, tall];
+  const b = shown.getContext('2d', { willReadFrequently: true });
+  b.imageSmoothingQuality = 'high';
+  b.drawImage(room, left * D, top * D, w * D, (tall / K) * D, 0, 0, wide, tall);
+  const still = b.getImageData(0, 0, wide, tall);
+  const { eye, body } = head;
+  const [fx, fz] = [Math.cos(body.yaw), Math.sin(body.yaw)];
+  const [ex, ez] = [eye.u - body.feet[0], eye.v - body.feet[2]];
+  const [rx, rz] = [fz, -fx];
+  const ray = head.rays();
+  const facing = ex * fx + ez * fz;
+  // The card's own texture, no finer than the picture needs.
+  const T = Math.round((wide / heads) * 1.5);
+  const [TW, TH] = [Math.round(REACH * 2 * T), Math.round((OVER + BELOW) * T)];
+  const [SUB, DEEP] = [3, 7];
+  const spots = new Int32Array(wide * tall * SUB * SUB * DEEP).fill(-1);
+  for (let i = 0, y = 0; y < tall; y++)
+    for (let x = 0; x < wide; x++)
+      for (let a = 0; a < SUB * SUB; a++) {
+        const [dx, dy, dz] = ray(left + (x + ((a % SUB) + 0.5) / SUB) / K, top + (y + (Math.floor(a / SUB) + 0.5) / SUB) / K);
+        const into = dx * fx + dz * fz;
+        for (let l = 0; l < DEEP; l++, i++) {
+          const t = (THICK * (0.5 - l / (DEEP - 1)) * HEAD - facing) / into;
+          const px = Math.round((((ex + dx * t) * rx + (ez + dz * t) * rz) / HEAD + REACH) * T);
+          const py = Math.round(((CROWN - eye.eyeAbove - dy * t) / HEAD + OVER) * T);
+          if (px >= 0 && py >= 0 && px < TW && py < TH) spots[i] = py * TW + px;
+        }
+      }
+  const [board, ink] = [0, 1].map(() => {
+    const c = document.createElement('canvas');
+    [c.width, c.height] = [TW, TH];
+    return c.getContext('2d', { willReadFrequently: true });
+  });
+  const frame = new ImageData(wide, tall);
+  const CELL = 32;
+  const [CW, CH] = [Math.ceil(TW / CELL), Math.ceil(TH / CELL)];
+  /** Which cells of the texture hold anything, or lie next to one that does. */
+  const near = (...sheets) => {
+    const [own, all] = [new Uint8Array(CW * CH), new Uint8Array(CW * CH)];
+    for (const sheet of sheets) for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) if (sheet[(y * TW + x) * 4 + 3]) own[Math.floor(y / CELL) * CW + Math.floor(x / CELL)] = 1;
+    own.forEach((has, i) => { if (has) for (const dy of [-1, 0, 1]) for (const dx of [-1, 0, 1]) { const [x, y] = [(i % CW) + dx, Math.floor(i / CW) + dy]; if (x >= 0 && y >= 0 && x < CW && y < CH) all[y * CW + x] = 1; } });
+    return all;
+  };
+  return (signs, t) => {
+    for (const g of [board, ink]) {
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, TW, TH);
+      g.setTransform(T, 0, 0, T, REACH * T, OVER * T);
+    }
+    talking(board, ink, signs, t);
+    const [card, wet] = [board, ink].map((g) => g.getImageData(0, 0, TW, TH).data);
+    const { data } = frame;
+    data.set(still.data);
+    const n = SUB * SUB;
+    const busy = near(card, wet);
+    for (let i = 0; i < wide * tall; i++) {
+      const middle = spots[(i * n + 4) * DEEP];
+      if (middle >= 0 && !busy[Math.floor(Math.floor(middle / TW) / CELL) * CW + Math.floor((middle % TW) / CELL)]) continue;
+      let [red, green, blue, hit, dark] = [0, 0, 0, 0, 0];
+      for (let a = 0, j = i * n * DEEP; a < n; a++, j += DEEP) {
+        const front = spots[j];
+        if (front >= 0) dark += wet[front * 4 + 3];
+        for (let l = 0; l < DEEP; l++) {
+          const spot = spots[j + l] * 4;
+          if (spot < 0 || card[spot + 3] < 128) continue;
+          hit++;
+          const [r, g, bl] = l ? edge(l / (DEEP - 1), Math.floor(spots[j + l] / TW) / T) : [card[spot], card[spot + 1], card[spot + 2]];
+          [red, green, blue] = [red + r, green + g, blue + bl];
+          break;
+        }
+      }
+      if (!hit && !dark) continue;
+      const k = i * 4;
+      const wetness = dark / (n * 255);
+      [red, green, blue].forEach((v, c) => (data[k + c] = ((data[k + c] * (n - hit) + v) / n) * (1 - wetness) + 20 * wetness));
+    }
+    b.putImageData(frame, 0, 0);
+    return shown;
+  };
+}
+
+/** Sets the stage: one panel, and `moment(t)` giving it as a JPEG. */
+async function stage(base, [wide, tall], heads) {
+  const paint = await panel(base, wide, tall, heads);
+  const signs = [...SAID];
+  while (quietly(signs.at(-1))) signs.pop();
+  const last = signs.at(-1);
+  signs.push({ sign: 0, at: last.at + last.long, long: 1e6, high: 0, loud: 0 });
+  globalThis.moment = (t, quality = 0.92) => paint(signs, t).toDataURL('image/jpeg', quality).slice(23);
+  return { pops: (last.at + last.long) / 100 + POPS, silence: POPS };
+}

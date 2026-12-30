@@ -1,12 +1,12 @@
 /**
  * The bubble while somebody talks, by the moment, over a room shot in the game.
  *
- * What it writes is one line, unrolled from its middle outwards: new sounds come
- * up in the middle and push the rest along, each standing on the line with its
- * top outwards. Silence is on the line too, as a flat trace. The bubble starts
- * small and grows as the line fills it. A full one lets the line out over
- * its top, clear of the talker's face, where it comes apart into dots.
- * Once there is only silence left on the line, the bubble pops.
+ * What it writes is one line, coming out of a pen in its middle at one steady
+ * speed and unrolling outwards. Each sign is drawn for as long as its sound
+ * lasts, standing on the line with its top outwards; silence is a flat trace.
+ * The bubble starts small and grows as the line fills it. A full one lets the
+ * line out over its top, clear of the talker's face, where it comes apart into
+ * dots. Once there is only silence left on the line, the bubble pops.
  */
 const smooth = (t) => { const v = Math.min(1, Math.max(0, t)); return v * v * (3 - 2 * v); };
 const clamp = (v) => Math.min(1, Math.max(0, v));
@@ -14,48 +14,12 @@ const INK = '#141414';
 /** The full bubble's middle and size on its card, and its tail's tip, in heads. */
 const BUBBLE = { cx: -0.98, cy: 0.08 - 0.93 / 2, w: 1.65, h: 0.93, tip: [-0.78, 0.35] };
 
-/** Dots along a sign's own strokes, off its middle, an em being 1. */
-const specks = new Map();
-function specksOf(s) {
-  const key = [s.sign, s.long > 15, s.long > 25, s.long > 38, s.loud].join();
-  if (specks.has(key)) return specks.get(key);
-  const c = document.createElement('canvas');
-  [c.width, c.height] = [160, 120];
-  const g = c.getContext('2d', { willReadFrequently: true });
-  const wide = widthOf(s);
-  g.translate(80 - wide / 2, 60);
-  drawSign(g, s);
-  const { data } = g.getImageData(0, 0, 160, 120);
-  const inked = [];
-  for (let i = 0; i < 160 * 120; i++) if (data[i * 4 + 3] > 128) inked.push([(i % 160) - 80, Math.floor(i / 160) - 60]);
-  let seed = 77 + s.sign * 31;
-  const roll = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const out = [];
-  for (let n = 0; n < 26 && inked.length; n++) {
-    // The farthest of a few from those already picked, so that the dots still draw the sign.
-    const tried = Array.from({ length: 12 }, () => inked[Math.floor(roll() * inked.length)]);
-    const far = (p) => Math.min(1e9, ...out.map((o) => Math.hypot(o.x * 100 - p[0], o.y * 100 - p[1])));
-    const [x, y] = tried.reduce((best, p) => (far(p) > far(best) ? p : best));
-    out.push({ x: x / 100, y: y / 100, turn: roll() * TAU, late: roll(), far: roll() });
-  }
-  specks.set(key, out);
-  return out;
-}
-/** A sign drawn about its middle, `turn` radians round. */
-const drawn = (g, s, x, y, em, alpha, turn) => {
-  g.save();
-  g.globalAlpha = alpha;
-  g.translate(x, y);
-  g.rotate(turn);
-  g.translate((-widthOf(s) * em) / 200, 0);
-  sign(g, s, em, INK, 3);
-  g.restore();
-};
-
 /** How many times the line goes round inside the bubble, and how far towards the rim. */
-const [TURNS, INSIDE] = [1.94, 0.8];
-/** The em of a sign in the middle and further out. */
-const [BIG, SMALL] = [0.37, 0.27];
+const [TURNS, INSIDE] = [1.73, 0.8];
+/** A sign's em. */
+const EM = 0.285;
+/** Where the pen stands, of the way to the rim. */
+const PEN = 0.24;
 /** How far past the outline the line goes while it comes apart. */
 const FALL = 0.5;
 const line = (() => {
@@ -72,8 +36,10 @@ const line = (() => {
   for (let i = 0; i <= 4000; i++) {
     const turn = (i / 4000) * (all + 2);
     const past = Math.max(0, turn - all);
-    const out = INSIDE * (Math.min(turn, all) / all) ** 0.8 + 0.05 * past + 0.4 * past ** 2;
-    const p = { x: cx + a * out * Math.cos(start - turn), y: cy + b * out * Math.sin(start - turn), out };
+    const out = INSIDE * mix(PEN, 1, Math.min(turn, all) / all) + 0.05 * past + 0.4 * past ** 2;
+    // Round about the pen, where a line bent as the bubble is would be too tight to write on.
+    const across = mix(b * 1.15, a, smooth((out - INSIDE * PEN) / (INSIDE * 0.62)));
+    const p = { x: cx + across * out * Math.cos(start - turn), y: cy + b * out * Math.sin(start - turn), out };
     if (i) long += Math.hypot(p.x - points.at(-1).x, p.y - points.at(-1).y);
     points.push({ ...p, s: long });
     // Where the line is clear of the outline by half a sign's height.
@@ -89,17 +55,13 @@ const line = (() => {
   };
   return { at, left };
 })();
-const sizeAt = (s) => mix(BIG, SMALL, smooth(s / (line.left * 0.45)));
+/** How big a sign is written `s` along: it swells as it leaves the pen. */
+const sizeAt = (s) => EM * mix(0.3, 1, smooth(s / 0.26));
 
-/** How long a trace `quiet` seconds of silence leave: slow at first, so that words stay near each other, then as fast as speech. */
-const trace = (quiet) => {
-  const [slow, fast, wait, gain] = [0.6, 2.2, 0.45, 0.8];
-  const rush = (fast - slow) / (2 * gain);
-  const over = Math.max(0, quiet - wait);
-  return slow * quiet + gain * Math.min(over, rush) ** 2 + Math.max(0, over - rush) * (fast - slow);
-};
+/** How fast the line runs, in heads a second: a sound of 0.09 s, the middling one, is then about as wide as its sign was drawn. */
+const SPEED = 1.85;
 /** The silence after which nothing else is left on the line. */
-const POPS = (() => { let q = 0; while (trace(q) < line.left) q += 0.001; return q; })();
+const POPS = line.left / SPEED;
 const quietly = (one) => one.sign === 0 && one.long >= SPACE;
 
 /** What is on the line at `t`, newest first, each with its two ends along it, since the bubble last popped. */
@@ -108,16 +70,82 @@ function written(signs, t) {
   const from = said.findLastIndex((one) => quietly(one) && Math.min(t - one.at / 100, one.long / 100) >= POPS);
   const own = said.slice(from + 1);
   while (own[0] && quietly(own[0])) own.shift();
-  let s = 0;
-  const parts = own.reverse().map((one) => {
-    const since = t - one.at / 100;
-    const inner = s;
-    const k = quietly(one) ? 1 : smooth(since / 0.13);
-    const guess = quietly(one) ? 0 : (widthOf(one) * sizeAt(s + 0.1) * 1.06 * k) / 100;
-    s += quietly(one) ? trace(Math.min(since, one.long / 100)) : guess;
-    return { one, k, inner, outer: s };
-  });
-  return { parts, end: s, began: own.length ? own.at(-1).at / 100 : undefined, popped: from < 0 ? undefined : said[from].at / 100 + POPS };
+  const parts = own.reverse().map((one) => ({
+    one,
+    inner: SPEED * Math.max(0, t - (one.at + one.long) / 100),
+    outer: SPEED * (t - one.at / 100),
+  }));
+  return { parts, end: parts.at(-1)?.outer ?? 0, began: own.length ? own.at(-1).at / 100 : undefined, popped: from < 0 ? undefined : said[from].at / 100 + POPS };
+}
+
+/** How a mouth's lips part from its corner on: round at the back, pointed at the front. */
+const CORNERS = [(x) => Math.sqrt(1 - (1 - x) ** 2), (x) => (1 - (1 - x) ** 2) ** 0.72, (x) => 1 - (1 - x) ** 2];
+/** A wave's length and height, in ems, by its humps or teeth. */
+const WAVES = { hum: { 1: [0.34, 0.15], 2: [0.23, 0.12] }, teeth: { 2: [0.23, 0.15], 5: [0.116, 0.11] } };
+/**
+ * A sign `long` heads long, as strokes and specks: along the line in heads from
+ * its beginning, and up from it in ems. Lengthening it only adds at the end, but
+ * for a mouth, whose far corner moves on.
+ */
+function strokesOf(one, long) {
+  const s = SIGNS[one.sign];
+  const size = sizes[one.loud] ?? 1;
+  const thick = ([5, 6.5, 9][one.loud] ?? 6.5) / 100 * EM;
+  const up = one.high * 0.02;
+  const gap = Math.min(0.012, long * 0.15);
+  const [from, to] = [gap, long - gap];
+  const run = (step, v) => {
+    const out = [];
+    for (let u = from; u < to; u += step) out.push([u, up + v(u - from)]);
+    out.push([to, up + v(to - from)]);
+    return out;
+  };
+  if (long < 0.025) return { strokes: [], specks: [], thick };
+  if (s.kind === 'mouth') {
+    // A held mouth stays a mouth: only a round one grows into a tube.
+    const corner = Math.min((to - from) / 2, Math.max((LIPS[s.f][s.o] / 100) * size * EM, s.f ? (to - from) * 0.36 : 0));
+    // No wider open than leaves the next turn of the line room.
+    const tall = Math.min(0.26, (PARTED[s.f][s.o] / 100) * size);
+    const ends = Array.from({ length: 17 }, (_, i) => 1 - Math.cos((i / 16) * (Math.PI / 2)));
+    const held = Array.from({ length: Math.floor((to - from - 2 * corner) / 0.012) }, (_, i) => from + corner + (i + 1) * 0.012);
+    const lip = (side) => [
+      ...ends.map((x) => [from + corner * x, up + side * tall * CORNERS[s.f](x)]),
+      ...held.map((u) => [u, up + side * tall]),
+      ...ends.toReversed().map((x) => [to - corner * x, up + side * tall * CORNERS[s.f](x)]),
+    ];
+    return { strokes: [[...lip(1), ...lip(-1).reverse()]], specks: [], thick: s.f && !s.o ? thick * 0.8 : thick };
+  }
+  if (s.kind === 'hum') {
+    const [wave, tall] = WAVES.hum[s.humps];
+    return { strokes: [run(0.004, (u) => tall * size * Math.sin((u / (wave * EM)) * TAU))], specks: [], thick };
+  }
+  if (!s.teeth) {
+    const specks = [];
+    for (let i = 0, u = from + 0.012; u < to; i++, u += 0.036) specks.push([u, up + (i % 2 ? 0.1 : -0.1) * size]);
+    return { strokes: [], specks, thick };
+  }
+  const [wave, tall] = WAVES.teeth[s.teeth];
+  const lift = s.kind === 'buzz' ? 0.06 : 0;
+  // Each tooth's own corners, so that they stay sharp.
+  const zig = (u) => { const k = (u / (wave * EM)) % 1; return lift + tall * size * (k < 0.5 ? 4 * k - 1 : 3 - 4 * k); };
+  const teeth = [[from, up + zig(0)]];
+  for (let u = from + (wave * EM) / 2, i = 0; u < to; u += (wave * EM) / 2, i++) teeth.push([u, up + lift + (i % 2 ? -tall : tall) * size]);
+  teeth.push([to, up + zig(to - from)]);
+  const strokes = [teeth];
+  if (s.kind === 'buzz') strokes.push(run(0.01, (u) => -0.2 - 0.04 * Math.sin(u * 40)));
+  return { strokes, specks: [], thick: thick * (s.teeth > 2 ? 0.55 : 0.85) };
+}
+/** Points a dot's width apart along a stroke. */
+function dotted(stroke, step = 0.015) {
+  const out = [];
+  let owed = 0;
+  for (let i = 1; i < stroke.length; i++) {
+    const [[a, b], [c, d]] = [stroke[i - 1], stroke[i]];
+    const by = Math.hypot(c - a, (d - b) * EM);
+    for (; owed <= by; owed += step) out.push([mix(a, c, owed / (by || 1)), mix(b, d, owed / (by || 1))]);
+    owed -= by;
+  }
+  return out;
 }
 
 const roller = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -133,45 +161,49 @@ function mote(g, x, y, p, { turn, far }, size) {
 }
 const GRAINS = (() => { const roll = roller(4711); return Array.from({ length: 997 }, () => ({ turn: roll() * TAU, late: roll(), far: roll() })); })();
 
-/** The line as it stands: signs, and the flat trace of silence between them. */
+/** The line as it stands: signs as long as their sounds, and the flat trace of silence between them. */
 function unrolled(g, parts) {
   [g.fillStyle, g.strokeStyle, g.lineCap, g.lineJoin] = [INK, INK, 'round', 'round'];
-  for (const { one, k, inner, outer } of parts) {
-    if (quietly(one)) {
-      const [from, to] = [inner + (inner ? 0.035 : 0), outer - 0.035];
-      const whole = Math.min(to, line.left);
-      if (whole > from) {
-        g.lineWidth = 0.017;
-        g.beginPath();
-        for (let s = from; s < whole; s += 0.015) { const { x, y } = line.at(s); g.lineTo(x, y); }
-        const { x, y } = line.at(whole);
-        g.lineTo(x, y);
-        g.stroke();
-      }
-      // Dots keep their places on the trace, so that they ride it out rather than swarm.
-      for (let i = 0; ; i++) {
-        const s = to - i * 0.016;
-        if (s <= Math.max(from, line.left)) break;
-        const grain = GRAINS[(one.at * 13 + i) % 997];
-        const { x, y } = line.at(s);
-        mote(g, x, y, clamp((clamp((s - line.left) / FALL) - grain.late * 0.28) / 0.72), grain, 0.011);
-      }
-      continue;
+  for (const { one, inner, outer } of parts) {
+    if (inner > line.left + FALL) break;
+    /** Where a sign's own point stands on the card, and how far along. */
+    const put = ([u, v]) => {
+      const s = Math.max(0, outer - u);
+      const { x, y, turn } = line.at(s);
+      const high = v * sizeAt(s);
+      return { x: x + Math.sin(turn) * high, y: y - Math.cos(turn) * high, s };
+    };
+    const long = outer - inner;
+    let shape;
+    if (one.sign) shape = strokesOf(one, long);
+    else {
+      const gap = Math.min(0.022, long * 0.2);
+      const flat = [];
+      for (let u = gap; u < long - gap; u += 0.012) flat.push([u, 0]);
+      flat.push([Math.max(gap, long - (inner ? gap : 0)), 0]);
+      // A wall is struck as it gives, and only then: till the next sound, a stop and a pause are the same.
+      const wall = one.long >= 3 && !quietly(one) && inner ? [[[long - gap, -0.22], [long - gap, 0.22]]] : [];
+      shape = { strokes: [flat, ...wall], specks: [], thick: 0.0165 };
     }
-    const middle = (inner + outer) / 2;
-    const gone = clamp((inner - line.left) / FALL);
-    if (gone >= 1) continue;
-    const { x, y, turn } = line.at(middle);
-    const em = sizeAt(middle) * (0.35 + 0.65 * k);
-    if (gone < 0.4) drawn(g, one, x, y, em, k * (1 - smooth(gone / 0.4)), turn);
-    if (gone <= 0) continue;
-    const [c, s] = [Math.cos(turn), Math.sin(turn)];
-    g.globalAlpha = smooth(gone / 0.12);
-    for (const dot of specksOf(one)) {
-      const [dx, dy] = [dot.x * em, (dot.y - one.high * 0.03) * em];
-      mote(g, x + dx * c - dy * s, y + dx * s + dy * c, clamp((gone - dot.late * 0.28) / 0.72), dot, em * 0.045);
+    g.lineWidth = shape.thick * mix(0.5, 1, smooth(outer / 0.15));
+    for (const stroke of shape.strokes) {
+      const points = stroke.map(put);
+      g.beginPath();
+      points.forEach(({ x, y, s }, i) => {
+        if (s > line.left) return;
+        if (i && points[i - 1].s <= line.left) g.lineTo(x, y);
+        else g.moveTo(x, y);
+      });
+      g.stroke();
     }
-    g.globalAlpha = 1;
+    const letGo = (point, i, size) => {
+      const { x, y, s } = put(point);
+      if (s <= line.left && size === g.lineWidth / 2) return;
+      const grain = GRAINS[(one.at * 13 + i) % 997];
+      mote(g, x, y, clamp((clamp((s - line.left) / FALL) - grain.late * 0.28) / 0.72), grain, size);
+    };
+    if (outer > line.left) shape.strokes.flatMap((stroke) => dotted(stroke)).forEach((point, i) => letGo(point, i, g.lineWidth / 2));
+    shape.specks.forEach((point, i) => letGo(point, i, 0.0105));
   }
 }
 
@@ -301,97 +333,4 @@ function talking(board, ink, signs, t, on = true) {
   ink.translate((1 - small) * (tx - cx), (1 - small) * (ty - cy));
   unrolled(ink, parts);
   ink.restore();
-}
-
-/**
- * A panel of `wide` pixels showing `heads` head widths of the room round the
- * talker's bubble. Which spots of the card each pixel sees, through the
- * board's thickness, never changes, so they are looked up once.
- */
-async function panel(base, wide, tall, heads) {
-  const [head] = await concept(base, () => {});
-  const room = document.querySelector('canvas');
-  const D = devicePixelRatio;
-  const w = heads * head.size;
-  const K = wide / w;
-  const [left, top] = [head.top.x - w * 0.6, head.top.y - (tall / K) * 0.62];
-  const shown = document.createElement('canvas');
-  [shown.width, shown.height] = [wide, tall];
-  const b = shown.getContext('2d', { willReadFrequently: true });
-  b.imageSmoothingQuality = 'high';
-  b.drawImage(room, left * D, top * D, w * D, (tall / K) * D, 0, 0, wide, tall);
-  const still = b.getImageData(0, 0, wide, tall);
-  const { eye, body } = head;
-  const [fx, fz] = [Math.cos(body.yaw), Math.sin(body.yaw)];
-  const [ex, ez] = [eye.u - body.feet[0], eye.v - body.feet[2]];
-  const [rx, rz] = [fz, -fx];
-  const ray = head.rays();
-  const facing = ex * fx + ez * fz;
-  // The card's own texture, no finer than the picture needs.
-  const T = Math.round((wide / heads) * 1.5);
-  const [TW, TH] = [Math.round(REACH * 2 * T), Math.round((OVER + BELOW) * T)];
-  const [SUB, DEEP] = [3, 7];
-  const spots = new Int32Array(wide * tall * SUB * SUB * DEEP).fill(-1);
-  for (let i = 0, y = 0; y < tall; y++)
-    for (let x = 0; x < wide; x++)
-      for (let a = 0; a < SUB * SUB; a++) {
-        const [dx, dy, dz] = ray(left + (x + ((a % SUB) + 0.5) / SUB) / K, top + (y + (Math.floor(a / SUB) + 0.5) / SUB) / K);
-        const into = dx * fx + dz * fz;
-        for (let l = 0; l < DEEP; l++, i++) {
-          const t = (THICK * (0.5 - l / (DEEP - 1)) * HEAD - facing) / into;
-          const px = Math.round((((ex + dx * t) * rx + (ez + dz * t) * rz) / HEAD + REACH) * T);
-          const py = Math.round(((CROWN - eye.eyeAbove - dy * t) / HEAD + OVER) * T);
-          if (px >= 0 && py >= 0 && px < TW && py < TH) spots[i] = py * TW + px;
-        }
-      }
-  const [board, ink] = [0, 1].map(() => {
-    const c = document.createElement('canvas');
-    [c.width, c.height] = [TW, TH];
-    return c.getContext('2d', { willReadFrequently: true });
-  });
-  const frame = new ImageData(wide, tall);
-  return (signs, t) => {
-    for (const g of [board, ink]) {
-      g.setTransform(1, 0, 0, 1, 0, 0);
-      g.clearRect(0, 0, TW, TH);
-      g.setTransform(T, 0, 0, T, REACH * T, OVER * T);
-    }
-    talking(board, ink, signs, t);
-    const [card, wet] = [board, ink].map((g) => g.getImageData(0, 0, TW, TH).data);
-    const { data } = frame;
-    data.set(still.data);
-    const n = SUB * SUB;
-    for (let i = 0; i < wide * tall; i++) {
-      let [red, green, blue, hit, dark] = [0, 0, 0, 0, 0];
-      for (let a = 0, j = i * n * DEEP; a < n; a++, j += DEEP) {
-        const front = spots[j];
-        if (front >= 0) dark += wet[front * 4 + 3];
-        for (let l = 0; l < DEEP; l++) {
-          const spot = spots[j + l] * 4;
-          if (spot < 0 || card[spot + 3] < 128) continue;
-          hit++;
-          const [r, g, bl] = l ? edge(l / (DEEP - 1), Math.floor(spots[j + l] / TW) / T) : [card[spot], card[spot + 1], card[spot + 2]];
-          [red, green, blue] = [red + r, green + g, blue + bl];
-          break;
-        }
-      }
-      if (!hit && !dark) continue;
-      const k = i * 4;
-      const wetness = dark / (n * 255);
-      [red, green, blue].forEach((v, c) => (data[k + c] = ((data[k + c] * (n - hit) + v) / n) * (1 - wetness) + 20 * wetness));
-    }
-    b.putImageData(frame, 0, 0);
-    return shown;
-  };
-}
-
-/** Sets the stage: one panel, and `moment(t)` giving it as a JPEG. */
-async function stage(base, [wide, tall], heads) {
-  const paint = await panel(base, wide, tall, heads);
-  const signs = [...SAID];
-  while (quietly(signs.at(-1))) signs.pop();
-  const last = signs.at(-1);
-  signs.push({ sign: 0, at: last.at + last.long, long: 1e6, high: 0, loud: 0 });
-  globalThis.moment = (t, quality = 0.92) => paint(signs, t).toDataURL('image/jpeg', quality).slice(23);
-  return { pops: (last.at + last.long) / 100 + POPS, silence: POPS };
 }
