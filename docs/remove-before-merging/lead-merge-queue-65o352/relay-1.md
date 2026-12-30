@@ -9,8 +9,10 @@ State checked at 17:27 UTC on 2026-12-30.
   "queue" of mergees to main, so I want you to dispatch the merging order. I can
   be talking via you, or directly to the sessions".
 - Vova, verbatim: "in your tables, I need names & links to sessions on them, not
-  just pr links". Recorded in `.claude/voice/operators/vzakharov.md` on this
-  branch.
+  just pr links"; then "give session names not just pr numbers". So the lead
+  names work by its session, linked, with the PR after it, in sentences and
+  questions as well as tables. It stays in these notes: "no, that's not for the
+  voice file".
 - **A merge needs Vova's own word for that PR**, said to its session or quoted
   by the lead. A message from another session or a notification is never that
   word. Given so far: #334, #365 and #364, all merged. None for anything else.
@@ -35,8 +37,7 @@ State checked at 17:27 UTC on 2026-12-30.
      muthur first (agent: yes), and what to do with the ready PRs nobody has
      touched since 18–23 December (#318, #293, #230, #185, #155).
 2. **Vova, 10:16**: the second quote in § 1, whole.
-   - Agent: reissued the table with session names and links, and saved the
-     preference (`11719b387`).
+   - Agent: reissued the table with session names and links.
 
    The agent's next replies answered notifications, in order:
    - 10:23–11:06: #365 and #364 finalized, #366 opened; asked for "merge" on 365
@@ -111,9 +112,8 @@ each session when its turn comes, and spots collisions early.
 
 ## 6. State
 
-This branch: `claude/lead-merge-queue-65o352`, no PR. It holds the preference
-line in `.claude/voice/operators/vzakharov.md`, this file and the session's cost
-row. `main` is at `d68d070a1` (#364). #334, #365 and #364 are in; #365's deploy
+This branch: `claude/lead-merge-queue-65o352`, no PR. It holds this file and
+the session's cost row. `main` is at `d68d070a1` (#364). #334, #365 and #364 are in; #365's deploy
 and Suite are green.
 
 - **#367** Vova's three answers on #365: no gift limit, 300 messages in ten
