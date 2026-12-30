@@ -36,7 +36,11 @@ From the operator's entry and the repo, in force all session: chat replies in En
 
 **Operator:** (quoting "Old links redirect to the new path with their game state kept") "don't bother; no one shared them yet"
 
-**Agent:** all four are built, in draft PR 362, packs rolled per game, no forwarding. Reported the side effects (score tables start afresh, some machines may hold another game, a step of the engine costs about half as much again) and the conflict with `main`. Put three questions to the operator, still unanswered (verbatim in Last agent turn).
+**Agent:** all four are built, in draft PR 362, packs rolled per game, no forwarding. Reported the side effects (score tables start afresh, some machines may hold another game, a step of the engine costs about half as much again) and the conflict with `main`. Put three questions to the operator (verbatim in Last agent turn), then parked.
+
+**Operator:** (quoting "some machines may hold a different game") "where does the hypothecality come from?"; (quoting "Should old bests kept in the browser be marked as old too?") "is it about not letting high scores given for easier games stay unmarked? if it is, no need to mark anything, it's not fifa world cup"; (quoting "Should the card warn you when one hunter charges and the rest wait?") "i'd say it's internal mechanism so no"; (quoting "It would remove some duplicate code but change how those games play") "removing duplicate code is good"
+
+**Agent:** counted instead of guessing (14 of 173 machines hold a different game); marks nothing, the "Set before the rules changed" line on the list of high scores included; left the cards alone; put running away through the hunters' code, and removed the other duplicates polish had found.
 
 ## 3. Intent
 
@@ -46,9 +50,10 @@ Hunters that surround rather than pile up, with the manner of the hunt part of w
 
 - **A pack is rolled, not one fixed formation of four posts.** The operator asked for it. A **pack** is `Body.pack`: the **side** each member comes from, the **standoff** (how far off), the **pounce** (how near one goes straight in), and **waves** (gather, then rush). The plan's § 1 has the whole of it.
 - **A pack whose first does not go straight for its prey always has waves**, so that whoever keeps still is caught.
-- **`LANGUAGE_VERSION` 2.0**, over keeping the old engine: the live ledger held one table with two scores. No table is carried over; the list shows it as "Set before the rules changed".
+- **`LANGUAGE_VERSION` 2.0**, over keeping the old engine: the live ledger held one table with two scores. No table is carried over; the list shows it like any other score, since nothing is marked as old.
 - **An own-score card opens the game in the arcade's machine**, so on the arcade's own table, not the cube machine's.
-- **The three `/dry` calls were left as they are.** Flight written twice is question 3 of the last reply. The other two were not raised with the operator: `floorOf` parsed in two places, and `titleSaid` repeating the opening of `holdingOf`. The recommendation on both is to leave them.
+- **All duplicates polish found are gone**, on "removing duplicate code is good": `bentOf` in `engine/drive/model/hunting.ts` serves hunters and runaways, `gameSaid` in `act/model/designs.ts` is the one reading of a sentence, `floorOf` sits beside `ROOM_KEY` in the cube's `backend-protocol`.
+- **How a pack goes about it is the machine's own business.** No card is added for it. The line for a pack that holds back whole stays, since the operator saw it and said nothing against it.
 
 ## 5. Errors and dead ends
 
@@ -59,16 +64,15 @@ Hunters that surround rather than pile up, with the manner of the hunt part of w
 
 ## 6. State
 
-- **Branch** `claude/arcade-hunters-scores-5lphpr`, all pushed. Last commit before this note: c590bbf344.
+- **Branch** `claude/arcade-hunters-scores-5lphpr`, all pushed. Last code commit: 42a1423e63.
 - **PR** https://github.com/vzakharov/vovazakharov.com/pull/362, draft, body and squash comment refreshed against the final diff. No vet run and no attestation yet: `/finalize` has not run.
 - **Conflict with `main`** in one file, `sites/vova/public/legal/privacy.md`. This branch only changed `/arcade` to `/cube/arcade` there, and PR 354 rewrote the page without naming the address, so `main`'s version is the resolution. It waits for `/finalize`.
-- **Two suggestions on the PR await the operator's answer**, and `main` since PR 360 refuses to merge over unanswered feedback:
-  - https://github.com/vzakharov/vovazakharov.com/pull/362#discussion_r5095103102 (critical): bests kept in the browser carry no version, so one set against the old hunters stays "Best". Recommended: yes, before merging.
-  - https://github.com/vzakharov/vovazakharov.com/pull/362#discussion_r5095103111 (optional): the card does not warn of waves where the first hunter charges and the rest wait, about 3 in 10 packs with waves. Recommended: yes, but it can wait.
+- **Both suggestions on the PR are answered**, turned down, with replies on their threads and rows in `writing/notes/five-percent-verdicts/`.
 - **Plan:** `docs/plans/arcade-hunters-scores.completed.md`.
-- **Checked on the final code or just before the polish pass:** all 2121 affected tests, the vova build, types, `check:masd`, `check:cycles`, `masd:clusters`, `type-overlap`; after polish, types, structure and the hunter, pack, version and find tests again.
-- **Not checked since the packs were rolled:** the score rehearsal in a browser against a local Worker, `src/cube-backend/scripts/rehearse-score.ts`. It last passed at e72ee9fcea.
-- **Measured, old engine against the final one, same games:** two hunters in one spot 22% of the time, now 0.4–0.7%; beginner's wins 28.3% and 23.3%, now 35.0% and 25.0% (60 games each); the critic passes 18 of 48 games, was 21; a step 14–17 µs, was 9.4, with other work running.
+- **Checked at 42a1423e63:** all 2136 affected tests, the vova build, types, eslint, knip, `check:masd`, `check:cycles`, `check:poison`, `masd:clusters`, `type-overlap`.
+- **Not known to have passed since the packs were rolled:** the score rehearsal in a browser against a local Worker, `pnpm rehearse:score`, some ten minutes long. It passed at e72ee9fcea and was started again at 42a1423e63.
+- **Measured, old engine against the final one, same games:** two hunters in one spot 22% of the time, now 0.4–0.7%; beginner's wins 28.3% and 23.3%, now 35.0% and 25.0% (60 games each); the critic passes 18 of 48 games, was 21; a step 14–17 µs, was 9.4, with other work running. Games with runaways: beginner's wins 12.5% before and after (40 games), two in one spot 2.2%, now 0.9%.
+- **Machines, live against new:** of 173 of the first 207, 14 hold a different game, 8 the same one tuned harder or easier, 77 the same one with hunters or runaways that move otherwise, 74 are untouched.
 - Nothing is running: no CI, no PR subscription, no scheduled check-in, no side checkouts. The estimate stands at 9.504 senior-hours, all of it done here.
 
 ### Watches
@@ -78,14 +82,14 @@ https://claude.ai/artifact/9MUKXGp6YbUiurpL3M6Ciw
 ## 7. Pointers
 
 - `src/arcade/entities/game/grammar/pack/` rolls a pack; `src/arcade/entities/game/engine/drive/model/posts.ts` finds each member's cell, `hunting.ts` beside it the way there.
-- `src/arcade/entities/game/wording/line/lib/hand.ts` `goingTold` and `config/sayings.ts` `GOES.waves`: what the second suggestion would change.
-- `src/arcade/features/shelf/model/shelf.ts` `Played` and `src/arcade/pages/arcade/hall/tickets/`: what the first would change.
+- `src/arcade/entities/game/wording/line/lib/hand.ts` `goingTold` and `config/sayings.ts` `GOES.waves`: what a card says of a pack.
 - The measuring harness and the drawer's look page were scratch under `tmp/arcade4/` and are gone with the container.
 - This session: https://claude.ai/code/session_01WLCYzw6ndPKv5izxmtQbrX. The one before it: https://claude.ai/code/session_01WLCYzyddL5CVph37SYgN5n.
 
 ## 8. Next step
 
-Wait for the operator. Pending are the three questions of the last reply; a "yes" to the first or second is a change to make on this branch directly, with a reply on its thread, and `/finalize` or `/merge` comes only on their ask.
+Wait for the operator. Nothing is pending; `/finalize` or `/merge` comes only on their ask.
+
 
 ## Last agent turn
 

@@ -59,7 +59,8 @@ use that. The engine (`engine/drive/`) sends each to its side:
   way; the one that came first never waits, so none are ever stuck. Going
   freely, they push each other apart within about a cell and a half.
 
-The last holds for every `chase`, whomever it is of: thieves pile up too.
+The last holds for every `chase`, whomever it is of, since thieves pile up too,
+and for all who run away, by the same code.
 
 Four hunters who close in from four sides are harder than four in one sprite, so
 the critic's verdicts are compared before and after on the same games. Where far
@@ -68,7 +69,7 @@ fewer can be won, the hunters get slower, not dumber.
 **The version.** Old sentences play otherwise, so `LANGUAGE_VERSION` goes to
 2.0, and score tables are kept by its major part. The live ledger holds one
 table: two scores, on floor 13, in a game with hunters. So nothing is done to
-carry tables over; the list of 4 shows older scores too, and says so.
+carry tables over; the list of 4 shows older scores too, like any other.
 
 ## 2. The address
 
@@ -95,7 +96,7 @@ Yes, the backend is the same: the page is told every table of the cube.
 
 - `recordsOf` gains `heldBy(player)`: the games a player has a score in,
   wherever the machine is, their best and its place on the table, the best
-  first, and whether it was set in an older version.
+  first.
 - The `Keeper` passes them on as `own()`, and how to hear of a change, since the
   world tells of tables after the page has opened.
 - The drawer of tickets gets a second part, "Your high scores", over the games
