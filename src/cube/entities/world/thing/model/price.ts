@@ -79,3 +79,9 @@ export function taxOf({ on, lately = 0 }: Levy): number {
   const { first, most } = RATES[on];
   return Math.min(first * (lately + 1), most);
 }
+
+/** The most a player may pay for a thing, in whole cubles, and still be taken a tax with it. */
+const TAXED_UP_TO = 100;
+
+/** Whether a tax a player owes is let go of once they have paid `price` for something: beside so much it is not worth a word. */
+export const isTaxWaived = (price: number): boolean => price > TAXED_UP_TO;

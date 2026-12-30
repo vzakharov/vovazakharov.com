@@ -1,4 +1,9 @@
-import { roomBeyond, roomKey } from '@/cube/entities/world';
+import {
+  type Passing,
+  roomBefore,
+  roomBeyond,
+  roomKey,
+} from '@/cube/entities/world';
 
 import {
   grounded,
@@ -7,8 +12,6 @@ import {
   isWary,
   type Life,
   type Owning,
-  type Passing,
-  roomBefore,
   sampled,
   type WithSenses,
 } from '../../course';

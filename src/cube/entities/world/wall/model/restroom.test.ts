@@ -16,6 +16,7 @@ import {
   type Restroom,
   restroomIn,
   restroomsFrom,
+  restroomSomewhere,
 } from './restroom';
 import { parent } from './rooms';
 import { opens } from './walls';
@@ -108,6 +109,24 @@ describe('the floors', () => {
       const ms = performance.now() - start;
       assert.equal(found.length, 1, `floor ${n}`);
       assert.ok(ms < 1000, `floor ${n}: ${ms} ms`);
+    }
+  });
+
+  it('have one near anywhere a roll falls, and none where the floor ends first', () => {
+    const FARTHEST = 2n ** 64n - 1n;
+    for (const n of [7, 20, 40, DEEPEST_FLOOR]) {
+      const wide = roomsAcross(n);
+      for (const eighth of [1n, 3n, 6n]) {
+        const across = eighth * 2n ** 61n;
+        const down = 2n ** 63n;
+        const found = restroomSomewhere(rolled, n, { across, down });
+        assert.ok(found, `floor ${n}`);
+        const { x, y } = found.room;
+        assert.ok(x - (wide * eighth) / 8n < 64n && y >= wide / 2n);
+        assert.ok(y - wide / 2n < 200n, `floor ${n}: ${y - wide / 2n} south`);
+      }
+      const corner = { across: FARTHEST, down: FARTHEST };
+      assert.equal(restroomSomewhere(rolled, n, corner), null);
     }
   });
 

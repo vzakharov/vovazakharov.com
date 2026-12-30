@@ -26,6 +26,7 @@ export { FIRST_PEN, inkOf } from './model/pen-ink';
 export { PILL_RADIUS, pillQuads } from './model/pill';
 export {
   BOX_IN_MATCHES,
+  isTaxWaived,
   type Levy,
   priceOf,
   type Purchase,

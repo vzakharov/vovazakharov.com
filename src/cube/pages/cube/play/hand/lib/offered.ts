@@ -1,6 +1,10 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { Asked, Denial } from '@/cube/shared/backend-protocol';
+import {
+  type Asked,
+  type Denial,
+  PIN_LICENCE,
+} from '@/cube/shared/backend-protocol';
 import type { Held, Purse } from '@/cube/entities/ledger';
 import {
   pocketed,
@@ -119,7 +123,9 @@ export function askedBy(player: Player, drawn: () => Put): Asked | null {
   if (does === null) return null;
   if (does === 'take' && found !== null) return takingOf(found.find);
   if (does === 'pin') {
-    return { do: 'pin', room: roomKey(pose), ...drawn() };
+    // Agreed to before it goes to the wall: `PinConsent` asks, once or for every one.
+    const licence = PIN_LICENCE;
+    return { do: 'pin', room: roomKey(pose), licence, ...drawn() };
   }
   if (match === null) {
     throw new Error('A mannequin is lit with no match in the hand');

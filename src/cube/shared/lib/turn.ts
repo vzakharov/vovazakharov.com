@@ -8,6 +8,10 @@ const TURN = 2 * Math.PI;
 export const positiveTurn = (angle: number): number =>
   ((angle % TURN) + TURN) % TURN;
 
+/** The angle `share` of the way from `from` to `to`, the shorter way round. */
+export const yawBetween = (from: number, to: number, share: number): number =>
+  from + share * shortTurn(to - from);
+
 /** `to` as the yaw nearest `from` that looks the same way. */
 export const nearestTurn = (from: number, to: number): number =>
-  from + shortTurn(to - from);
+  yawBetween(from, to, 1);

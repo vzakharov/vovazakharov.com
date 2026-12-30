@@ -5,14 +5,20 @@ import { type Memo, memo } from '@/dice/shared/lib/memo';
 import type { Location } from '@/cube/shared/backend-protocol';
 import { HALF_LOOK, SIGHT } from '@/cube/shared/lib/body';
 import { shortTurn } from '@/cube/shared/lib/turn';
-import { roomAt, roomBeyond, roomKey, seenFrom } from '@/cube/entities/world';
+import {
+  firstOf,
+  roomAt,
+  roomBeyond,
+  roomKey,
+  roomsTo,
+  seenFrom,
+} from '@/cube/entities/world';
 
 import {
   type Amid,
   type Course,
   distance,
   endOf,
-  firstOf,
   grounded,
   headingTo,
   isCrossed,
@@ -23,7 +29,6 @@ import {
   type Met,
   outward,
   PACE,
-  roomsTo,
   sampled,
   type Senses,
   standing,

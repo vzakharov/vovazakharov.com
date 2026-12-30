@@ -16,7 +16,12 @@ export {
   stagedDeath,
 } from './lib/dying';
 export { reachOf } from './lib/earshot';
-export { doorsKept, pushedOpen, widerOf } from './lib/pushed-doors';
+export {
+  doorsKept,
+  nearestAjar,
+  pushedOpen,
+  widerOf,
+} from './lib/pushed-doors';
 export {
   type Body,
   bodyOn,

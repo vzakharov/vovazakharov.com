@@ -7,7 +7,7 @@ import { picking, pinning } from '../../drawings';
 import { type Floor, levied, type Ready } from '../../floor';
 import { buying, going } from '../../lots';
 import { lighting, striking, taking } from '../../matches';
-import { goingBack, settled } from '../../taxes';
+import { goingBack, stayed } from '../../taxes';
 
 /** What a signed-in player tells the world to do, a hello aside. */
 export type Order = Exclude<Command, { do: 'hello' }>;
@@ -66,14 +66,17 @@ async function workedOut(
 
 /**
  * What `workedOut` has of `order`, and the way back. Whoever has done anything
- * else where they turned up has come to stay, and pays for it at once.
+ * else where they turned up has `stayed` there.
  */
 export async function readied(order: Errand, floor: Floor): Promise<Ready> {
   if (order.do === 'back') return goingBack(floor);
   const ready = await workedOut(order, floor);
   return (orderer) => {
+    const balance = (): number =>
+      floor.ledger.pocketOf(orderer.account).balance;
+    const had = balance();
     const denied = ready(orderer);
-    if (denied === null) settled(floor, orderer.account, orderer.epochMs);
+    if (denied === null) stayed(floor, orderer, had - balance());
     return denied;
   };
 }

@@ -6,7 +6,7 @@ import type { Scaling } from '@/scene/shared/lib/plane';
 import type { Death, Location } from '@/cube/shared/backend-protocol';
 import { RUN_SPEED } from '@/cube/shared/lib/body';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
-import { shortTurn } from '@/cube/shared/lib/turn';
+import { shortTurn, yawBetween } from '@/cube/shared/lib/turn';
 import type { Altered } from '@/cube/entities/ledger';
 import {
   type InRoom,
@@ -242,7 +242,7 @@ function killerAt(
   return {
     room,
     feet: [u, 0, v],
-    yaw: by === null ? facing : by.yaw + share * shortTurn(facing - by.yaw),
+    yaw: by === null ? facing : yawBetween(by.yaw, facing, share),
     scale,
     going: still || t < 0 ? IDLING : { footfalls: steps, swiftness: RUN_SPEED },
     // One nobody saw come stands there till it does.
@@ -287,7 +287,7 @@ export function dyingAt(
     ...eye,
     u: u + slid * slides[0] + into * Math.cos(comesFrom),
     v: v + slid * slides[1] + into * Math.sin(comesFrom),
-    yaw: yaw + share * shortTurn(comesFrom - yaw) + shivers * Math.sin(43 * t),
+    yaw: yawBetween(yaw, comesFrom, share) + shivers * Math.sin(43 * t),
     elevation: lerp(elevation, raised, share) + shivers * Math.sin(31 * t),
   };
   // Off the eye before it goes into the mouth, which the being does not back away from.

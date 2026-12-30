@@ -15,7 +15,7 @@ import type { Known } from '../../../room';
 import type { Clocked } from '../../../scene';
 import type { worldHand } from '../../hand';
 import { signFrom } from '../../reach';
-import type { WithPhone } from './telephone';
+import type { WithPhone } from '../../telephone';
 
 const { isDoor, slants } = plantedWalls;
 

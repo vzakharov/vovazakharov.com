@@ -8,7 +8,7 @@ export {
   arrived,
   goingBack,
   owedBy,
-  settled,
   settledBy,
+  stayed,
 } from './model/arriving';
 export { isKept } from './model/straying';

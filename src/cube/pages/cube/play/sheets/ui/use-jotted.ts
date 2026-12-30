@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import { heldNow, playerNow, subscribe } from '@/cube/features/account';
+import { onErased, playerNow } from '@/cube/features/account';
 
 import { type Jotted, openJottings, UNDRAWN } from '../lib/jottings';
 
@@ -8,11 +8,7 @@ import { type Jotted, openJottings, UNDRAWN } from '../lib/jottings';
 export const jottings = openJottings(() => localStorage, playerNow);
 
 // The privacy page promises that deleting a player's data takes their unpinned drawings too.
-subscribe(() => {
-  const { step } = heldNow();
-  if (step.at === 'erased' && step.player !== null)
-    jottings.forget(step.player);
-});
+onErased(jottings.forget);
 
 const NONE: Jotted = { drawn: new Map(), raised: null };
 

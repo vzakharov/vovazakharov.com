@@ -1,7 +1,12 @@
 import { lerp } from '@/scene/shared/lib/ease';
 
 import type { Location } from '@/cube/shared/backend-protocol';
-import { type InRoom, roomAt, roomBeyond } from '@/cube/entities/world';
+import {
+  type InRoom,
+  type Passing,
+  roomAt,
+  roomBeyond,
+} from '@/cube/entities/world';
 
 import {
   brokenOff,
@@ -12,7 +17,6 @@ import {
   headingTo,
   isStill,
   type Life,
-  type Passing,
   runsFor,
   sampled,
   spotsIn,

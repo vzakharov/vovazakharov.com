@@ -1,7 +1,6 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { AtEpoch } from '@/cube/shared/lib/clock';
-import type { InWorld } from '@/cube/entities/ledger';
+import type { WorldAt } from '@/cube/entities/ledger';
 import {
   type Facet,
   placed,
@@ -10,6 +9,7 @@ import {
   stepped,
   STEPS,
 } from '@/cube/entities/world';
+import { type Creature, madeOf, outingOf } from '@/cube/features/creatures';
 import {
   pinnedFacets,
   type PinSpot,
@@ -22,11 +22,14 @@ import type { HungBoards, Scenery } from '../../mesh';
 import {
   bulgeAt,
   lampsLeft,
+  leavingAt,
+  leftId,
   raised,
   type SheetHanging,
   sheetId,
   type Sheets,
   type SheetUp,
+  stillOn,
   twitchAt,
   UNSTIRRED,
 } from '../../pinned';
@@ -46,7 +49,15 @@ type PinnedUp = HungBoards & Lamplit & { shownIn: readonly string[] };
 const NONE_PINNED: PinnedUp = { key: '', boards: [], shownIn: [], lamps: null };
 
 /** An instant of a world: what players have done to it, and the drawings hung there. */
-type Hung = AtEpoch & InWorld & WithDrawingOf;
+type Hung = WorldAt & WithDrawingOf;
+
+/** The sheet `up` as `creature` leaves it: what never comes off the paper, and the rest on it in the frames it is left or come back to in. */
+const leftBy = ({ id, sheet }: Up, creature: Creature): SheetUp => ({
+  id: leftId(id),
+  sheet: { ...sheet, drawing: stillOn(creature, 0) },
+  inFrame: (frame) => stillOn(creature, frame),
+  ahead: leavingAt({ creature, climbedFor: 0 }).frames,
+});
 
 /**
  * The drawings the world has hung in the restrooms of `clocks`, each at its
@@ -54,7 +65,8 @@ type Hung = AtEpoch & InWorld & WithDrawingOf;
  * and its room's lamps faltering with it, as the eye at `pose` sees them, packed
  * by `paper`: one the page has not got or painted yet hangs once it has. Those
  * in the rooms next to the eye's are got and painted before a door shows them.
- * A hidden one has left a note in its place, which hangs still.
+ * A hidden one has left a note in its place, which hangs still. One a creature
+ * is out of loses its lines as that climbs out, and hangs so until it is back.
  */
 export function pinnedAt(
   pose: Pose,
@@ -86,6 +98,12 @@ export function pinnedAt(
         if (up === null) return [];
         const { id, sheet, isNote } = up;
         const at = { epochMs };
+        const outing = outingOf(drawings.get(key), pace, at);
+        if (outing !== null) {
+          const twitch = leavingAt(outing);
+          const left = leftBy(up, outing.creature);
+          return [{ ...left, twitch, scenery: flat, room, left: 1 }];
+        }
         const twitch = isNote ? UNSTIRRED : twitchAt(id, pace, at);
         const relief = isNote ? null : bulgeAt(id, pace, at);
         const left = isNote ? 1 : lampsLeft(id, pace, at);
@@ -96,7 +114,15 @@ export function pinnedAt(
         return [{ id, sheet, twitch, scenery, room, left }];
       },
     );
-    const soon = beside.flatMap((key) => upIn(key) ?? []);
+    const soon = [...beside, ...hangers.map(({ key }) => key)].flatMap(
+      (key) => {
+        const up = upIn(key);
+        if (up === null) return [];
+        // Either may be the next to hang, when its night falls or ends.
+        const creature = madeOf(drawings.get(key));
+        return creature === null ? [up] : [up, leftBy(up, creature)];
+      },
+    );
     const boards = sheets(hanging, soon);
     if (hanging.length === 0) return NONE_PINNED;
     const shown = boards.map(({ id }) => id).join(' ');

@@ -1,18 +1,13 @@
 'use client';
 
-import { useState } from 'react';
-
 import { fillSlots } from '@/kernel/shared/i18n';
-
-import { worldDrawings } from '@/cube/features/paper';
 
 import { WakingCard } from '../../card';
 import { HOURS_AHEAD, NightsAhead, NightsTable, zoneHere } from '../../nights';
-import type { WithWakings } from '../../waking';
 import { COPY } from '../../words';
 import classes from './creatures-there.module.scss';
-import { useHanging } from './use-hanging';
 import { useNow } from './use-now';
+import { useWakings } from './use-wakings';
 
 const MINUTE_MS = 60_000;
 
@@ -23,34 +18,21 @@ const saying = (words: string) => (
   </section>
 );
 
-/** The creatures of `wakings` that are there: whose very drawing hangs in the world and is not hidden. */
-export function CreaturesThere({ wakings }: WithWakings) {
+/** The creatures of the world this page is of, as its server tells of their drawings. */
+export function CreaturesThere() {
   const epochMs = useNow();
-  const hanging = useHanging();
-  const [broken, setBroken] = useState<Error | null>(null);
-  const [drawingOf] = useState(() => worldDrawings({ onError: setBroken }));
-  if (broken !== null) throw broken;
-
-  if (epochMs === null || hanging === null) return saying(COPY.asking);
-  if (hanging === 'unreachable') return saying(COPY.unreachable);
-  const there = wakings.flatMap((waking) => {
-    const pinned = hanging.get(waking.restroom);
-    const isThere =
-      pinned?.pinnedAt === waking.pinnedAt && pinned.fate === undefined;
-    return isThere ? [{ waking, pinned }] : [];
-  });
-  if (there.length === 0) return saying(COPY.none);
+  const wakings = useWakings();
+  if (epochMs === null || wakings === null) return saying(COPY.asking);
+  if (wakings === 'unreachable') return saying(COPY.unreachable);
+  if (wakings.length === 0) return saying(COPY.none);
 
   const minute = { epochMs: Math.floor(epochMs / MINUTE_MS) * MINUTE_MS };
   return (
     <>
       <section>
         <div className={classes['sheets']}>
-          {there.map(({ waking, pinned }) => (
-            <WakingCard
-              key={waking.name}
-              {...{ waking, pinned, drawingOf, epochMs }}
-            />
+          {wakings.map((waking) => (
+            <WakingCard key={waking.name} {...{ waking, epochMs }} />
           ))}
         </div>
       </section>
@@ -58,12 +40,12 @@ export function CreaturesThere({ wakings }: WithWakings) {
         <h2 className={classes['heading']}>
           {fillSlots(COPY.ahead, { hours: HOURS_AHEAD })}
         </h2>
-        <NightsAhead wakings={there.map(({ waking }) => waking)} {...minute} />
+        <NightsAhead {...{ wakings }} {...minute} />
       </section>
       <section className={classes['nights']}>
         <h2 className={classes['heading']}>{COPY.nights}</h2>
         <div className={classes['sheets']}>
-          {there.map(({ waking }) => (
+          {wakings.map((waking) => (
             <NightsTable key={waking.name} {...{ waking }} {...minute} />
           ))}
         </div>

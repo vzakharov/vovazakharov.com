@@ -8,6 +8,7 @@ export { type Beds, bedsOf, rendered } from './beds';
 export {
   type Bearings,
   bodiesHeard,
+  type Dulled,
   type Follower,
   type Following,
   type Gaited,
@@ -38,8 +39,10 @@ export {
   SOUNDING_ISLAND,
   surfAt,
 } from './outdoors';
+export { type Running, tapLasts, tapRunning } from './repertoire';
 export {
   air,
+  bufferOf,
   createSoundscape,
   type Ears,
   hum,

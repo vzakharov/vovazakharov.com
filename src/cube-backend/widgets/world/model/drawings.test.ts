@@ -139,6 +139,7 @@ describe('pinning a drawing', () => {
       room: HERE,
       receipt: { by: ANNA, paid },
       reserved: paid,
+      licence: 'CC0-1.0',
     });
     assert.ok(!JSON.stringify(world.entries()).includes('strokes'));
     assert.deepEqual(world.drawnIn(HERE), DRAWING);

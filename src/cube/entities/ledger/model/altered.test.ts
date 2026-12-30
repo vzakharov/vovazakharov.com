@@ -31,6 +31,7 @@ const untouched = (pinnedAt: number): Pinned => ({
   pinnedAt,
   fate: undefined,
   redrawn: undefined,
+  creature: undefined,
 });
 
 const ENTRIES: readonly Entry[] = [
@@ -83,6 +84,7 @@ const ENTRIES: readonly Entry[] = [
     room: '4/2/1',
     receipt: { by: ME, paid: 9, at: 9 },
     reserved: 0,
+    creature: 'somebody',
   },
   {
     seq: 12,
@@ -113,8 +115,8 @@ describe('alteredBy', () => {
       drawings: new Map([
         ['3/0/1', untouched(6)],
         ['3/1/1', untouched(7)],
-        ['4/1/1', { pinnedAt: 8, fate: 'hidden', redrawn: 80 }],
-        ['4/2/1', untouched(9)],
+        ['4/1/1', { ...untouched(8), fate: 'hidden', redrawn: 80 }],
+        ['4/2/1', { ...untouched(9), creature: 'somebody' }],
       ]),
     });
   });

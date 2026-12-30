@@ -2,6 +2,8 @@ import { pick } from '@/kernel/shared/lib/collections';
 import { asError } from '@/kernel/shared/lib/error-class';
 import type { WithId } from '@/kernel/shared/typings';
 
+import type { Drawing } from '@/cube/shared/backend-protocol';
+
 import type { Boards, Pictured } from '../../mesh';
 import { jerked, type Twitch } from '../lib/twitch';
 import {
@@ -12,8 +14,16 @@ import {
 } from './pinned-sheet';
 import { paintAhead } from './sheets-ahead';
 
-/** A pinned sheet, by an id that is no other's. */
-export type SheetUp = WithId & { sheet: SheetPinned };
+/**
+ * A pinned sheet, by an id that is no other's, and what is on it in a frame of
+ * its own: its lines jerked where it does not say. The frames it may hang in at
+ * once are painted `ahead` of that, while it is only soon to be seen.
+ */
+export type SheetUp = WithId & {
+  sheet: SheetPinned;
+  inFrame?: (frame: number) => Drawing;
+  ahead?: Twitch['frames'];
+};
 
 /** A pinned sheet as it hangs at one instant: what it is, and what it is up to. */
 export type SheetHanging = Pictured & SheetUp & { twitch: Twitch };
@@ -59,10 +69,9 @@ export function openSheets(painted = paintAhead): Sheets {
   const paint = async (
     pictures: Pictures,
     frame: number | null,
-    { id, sheet }: SheetUp,
+    { id, sheet, inFrame = (nth) => jerked(id, sheet.drawing, nth) }: SheetUp,
   ): Promise<void> => {
-    const drawing =
-      frame === null ? sheet.drawing : jerked(id, sheet.drawing, frame);
+    const drawing = frame === null ? sheet.drawing : inFrame(frame);
     const levels = await painted({ ...sheet, drawing });
     // It may twitch in other frames by now, or be out of view.
     if (pictures.get(frame) === null) pictures.set(frame, levels);
@@ -130,7 +139,7 @@ export function openSheets(painted = paintAhead): Sheets {
         },
       ];
     });
-    for (const up of soon) if (!seen.has(up.id)) kept(up, []);
+    for (const up of soon) if (!seen.has(up.id)) kept(up, up.ahead ?? []);
     return boards;
   };
 }

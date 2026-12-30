@@ -1,6 +1,6 @@
 import { clamp01, smoothstep } from '@/scene/shared/lib/ease';
 
-import { noise, type Rendering } from '@/sound/shared/signal';
+import type { Rendering } from '@/sound/shared/signal';
 
 import { among, type Dice, diceOf, rollsUnder, span } from '../../speaking';
 import {
@@ -8,6 +8,7 @@ import {
   evened,
   folds,
   mouth,
+  noiseOf,
   steered,
   wander,
 } from '../../straining';
@@ -40,7 +41,7 @@ function howling(
   dice: Dice,
   rate: number,
 ): Rendering {
-  const random = noise(Math.floor(dice('noise') * 2 ** 32));
+  const random = noiseOf(dice);
   const gasps = span(0.1, 0.34, dice('gasp'));
   const holds = span(0.8, 2.15, dice('holds'));
   const height = span(0, 9, dice('height'));

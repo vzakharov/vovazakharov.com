@@ -4,6 +4,7 @@ import {
   type Room,
   roomAt,
   roomBeyond,
+  roomsTo,
 } from '@/cube/entities/world';
 
 import {
@@ -15,7 +16,6 @@ import {
   type Life,
   PACE,
   type Plan,
-  roomsTo,
   sampled,
   spotsIn,
   standing,

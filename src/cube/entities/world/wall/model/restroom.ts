@@ -1,6 +1,8 @@
 import { type Memo, memo } from '@/dice/shared/lib/memo';
 
-import { isPassable, type RolledMaze } from '../../maze';
+import { roomsAcross } from '@/cube/shared/lib/room-shape';
+
+import { drawBelow, isPassable, type RolledMaze } from '../../maze';
 import { portalAt } from '../../portal';
 import {
   type DoorWall,
@@ -96,6 +98,23 @@ export function restroomsFrom(
     }
   }
   return found;
+}
+
+/** A place on a floor, as two rolls of `roll.wide()`, whatever the floor's size. */
+export type Somewhere = { across: bigint; down: bigint };
+
+/**
+ * The restroom nearest south of `somewhere` on floor `n`: any part of the floor
+ * is as likely as another. Null where the floor ends before there is one.
+ */
+export function restroomSomewhere(
+  rolled: RolledMaze,
+  n: number,
+  { across, down }: Somewhere,
+): Restroom | null {
+  const wide = roomsAcross(n);
+  const from = { n, x: drawBelow(across, wide), y: drawBelow(down, wide) };
+  return restroomsFrom(rolled, from, 1)[0] ?? null;
 }
 
 /**

@@ -8,6 +8,7 @@ export {
   type Due,
   type Floor,
   isBy,
+  type Orderer,
   type Ready,
   rolled,
   type Rules,

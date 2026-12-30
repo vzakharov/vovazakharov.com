@@ -8,6 +8,7 @@ import {
 } from '@/cube/shared/backend-protocol';
 import {
   boughtFirst,
+  isTaxWaived,
   type Levy,
   roomAt,
   roomKey,
@@ -23,6 +24,7 @@ import {
   type Due,
   type Floor,
   levied,
+  type Orderer,
   type Ready,
   taxedBy,
 } from '../../floor';
@@ -51,7 +53,7 @@ function forgiven({ owed, tell }: Floor, account: string): void {
 }
 
 /** Has `account` pay at `now` what it is to pay, if anything: nothing, once it is short of it. */
-export function settled(floor: Floor, account: string, now: number): void {
+function settled(floor: Floor, account: string, now: number): void {
   const { owed, ledger, tell } = floor;
   const due = owed.get(account);
   if (due === undefined) return;
@@ -59,6 +61,20 @@ export function settled(floor: Floor, account: string, now: number): void {
   const isPaid = levied(floor, account, due.levy);
   if (!isPaid) tell(account, { news: 'owed', owed: null });
   else if (due.climbs) ledger.keepTax(account, now);
+}
+
+/**
+ * Has whoever did something else where they turned up have come to stay. They
+ * pay for it at once, unless what they did cost them so much, `spent` cubles,
+ * that the tax `isTaxWaived`.
+ */
+export function stayed(
+  floor: Floor,
+  { account, epochMs }: Orderer,
+  spent: number,
+): void {
+  if (isTaxWaived(spent)) forgiven(floor, account);
+  else settled(floor, account, epochMs);
 }
 
 /** Has everybody pay whose tax has fallen due by `now`; answers with when the next one does, null for never. */

@@ -5,14 +5,17 @@ import {
   fromOtherSide,
   type InRoomOf,
   isSameWall,
+  likelyRooms,
   PORTALS,
   portalsNear,
   type RolledMaze,
   type Room,
+  roomBefore,
   roomBeyond,
+  roomsTo,
 } from '@/cube/entities/world';
 
-import { type AtTempo, likelyRooms, roomBefore, roomsTo } from '../../course';
+import type { AtTempo } from '../../course';
 import { jumpsAhead } from './hopes';
 
 /** How far a being looks for a portal: the rooms each way from its own. */
