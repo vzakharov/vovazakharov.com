@@ -5,8 +5,8 @@ import { HASH, wgsl } from '@/gpu/shared/shader';
 
 import { CORE } from './core';
 import { FALTERING } from './faltering.shader.generated';
+import { LIGHT_WAYS } from './light-ways.shader.generated';
 import { WALLS } from './walls.shader.generated';
-import { WAYS } from './ways.shader.generated';
 
 export const LIGHT = wgsl(
   'cube/entities/theme/kit/lib/light',
@@ -349,7 +349,7 @@ fn roomLight(s: Surf, m: Material, lamps: Lamps) -> vec3f {
 `,
   CORE,
   WALLS,
-  WAYS,
+  LIGHT_WAYS,
   FALTERING,
   HASH,
 );

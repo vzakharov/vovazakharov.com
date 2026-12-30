@@ -11,6 +11,7 @@ export { GRADE } from './lib/grade.shader.generated';
 export { HONEYCOMB } from './lib/honeycomb.shader.generated';
 export { type Exposed, type Vignetted } from './lib/lens';
 export { LIGHT } from './lib/light.shader.generated';
+export { LIGHT_WAYS } from './lib/light-ways.shader.generated';
 export { LUMA } from './lib/luma.shader.generated';
 export { MATH } from './lib/math.shader.generated';
 export { ordinary } from './lib/ordinary';
@@ -19,7 +20,6 @@ export { SCENE } from './lib/scene.shader.generated';
 export { STUFF } from './lib/stuff.shader.generated';
 export { type Shrub, sunlit } from './lib/sun';
 export { WALLS } from './lib/walls.shader.generated';
-export { WAYS } from './lib/ways.shader.generated';
 export { type WallsAround, type WallWords, wallWords } from './model/around';
 export { roomFlags } from './model/flags';
 export {

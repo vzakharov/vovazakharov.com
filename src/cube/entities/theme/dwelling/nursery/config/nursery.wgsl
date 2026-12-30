@@ -3,7 +3,7 @@ import package::gpu::shared::shader::hash::{mix32, hashOf, unitOf, cellHash, val
 import package::cube::entities::theme::kit::lib::finish::{band, plaster, carpet, damp};
 import package::cube::entities::theme::kit::lib::stuff::stuff;
 import package::cube::entities::theme::kit::lib::light::{Lamps, roomLight, lampLevel, placeOf};
-import package::cube::entities::theme::kit::lib::ways::reaches;
+import package::cube::entities::theme::kit::lib::light_ways::reaches;
 import package::cube::entities::theme::dwelling::household::lib::household::{boxAway, within, wrapped, fromLamp, burning, halfDrop};
 import package::cube::entities::theme::kit::lib::grade::{haze, tonemap, through, grain, vignette};
 

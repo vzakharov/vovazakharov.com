@@ -1,12 +1,12 @@
-// Generated from ways.wgsl by `pnpm shaders:codegen`. Edit the
+// Generated from light-ways.wgsl by `pnpm shaders:codegen`. Edit the
 // source, not here — the vet run regenerates this file and fails when it had to.
 
 import { wgsl } from '@/gpu/shared/shader';
 
 import { CORE } from './core';
 
-export const WAYS = wgsl(
-  'cube/entities/theme/kit/lib/ways',
+export const LIGHT_WAYS = wgsl(
+  'cube/entities/theme/kit/lib/light-ways',
   /* wgsl */ `
 /// Every way open to a square.
 const ALL_WAYS = 0xffu;

@@ -5,7 +5,7 @@
 
 import super::core::{Surf, Material, Mirror, mirroring, ROOM, PLASTIC, repeated, toSides, inRoom, isSlanted, cornerToward, wayOut, litAt, NO_CORNER, cutCorner, isCutAt, isGiven, givenThrough};
 import super::walls::{toWalls, toNearestWall, toWallBeside};
-import super::ways::{pastSlant, waysTo, toLines, wayAlong, reaches};
+import super::light_ways::{pastSlant, waysTo, toLines, wayAlong, reaches};
 import super::faltering::faltering;
 import package::gpu::shared::shader::hash::{hashOf, unitOf};
 
