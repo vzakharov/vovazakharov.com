@@ -14,10 +14,18 @@ mkdirSync(out, { recursive: true });
 const PICTURES = {
   'across-the-room': ['one-3', '(g, [head]) => void bubble(g, head, { signs: HELLO })'],
   'face-to-face': ['near', '(g, [head]) => void bubble(g, head, { signs: HELLO })'],
+  'going-round': [
+    ['near', 'turned-55', 'turned-85', 'turned-150'],
+    ['They face you.', 'They turn.', 'Side on: a line.', 'From behind.'].map((says) => [
+      '(g, [head]) => void bubble(g, head, { signs: HELLO })',
+      says,
+    ]),
+    'head',
+  ],
   'crowd': [
     'group',
     `(g, [near, far]) => {
-      bubble(g, far, { signs: THANKS, side: 1 });
+      bubble(g, far, { signs: THANKS });
       bubble(g, near, { signs: HELLO, on: true });
     }`,
   ],
@@ -36,10 +44,11 @@ const PICTURES = {
 };
 const wanted = Object.entries(PICTURES).filter(
   ([name, [room]]) =>
-    (only === '' || only.split(',').includes(name)) && existsSync(path.join(rooms, `${room}.png`)),
+    (only === '' || only.split(',').includes(name)) &&
+    [room].flat().every((one) => existsSync(path.join(rooms, `${one}.png`))),
 );
 const shots = Object.fromEntries(
-  [...new Set(wanted.map(([, [room]]) => room))].map((room) => [
+  [...new Set(wanted.flatMap(([, [room]]) => room))].map((room) => [
     room,
     {
       png: `data:image/png;base64,${readFileSync(path.join(rooms, `${room}.png`)).toString('base64')}`,

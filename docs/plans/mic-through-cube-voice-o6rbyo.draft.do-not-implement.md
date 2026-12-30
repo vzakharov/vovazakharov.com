@@ -8,11 +8,11 @@
 
 Hold a key and talk. A small comic book bubble over your head writes what your
 mouth does in signs, and everyone near sees it. Nobody hears you until they turn
-on the little speaker by your bubble, and what they hear then is the cube's
+on the little loudspeaker by your bubble, and what they hear then is the cube's
 mouth rather than yours. The page listens to the mic and works out what your
 mouth is doing: eleven numbers, a hundred times a second. The signs are cut from
 those on your own page, and the numbers themselves leave it only while somebody
-near has your speaker on.
+near has yours on.
 
 It is the plain version A of the listening page: no pull towards the cube's
 vowels, no floor accents, your own pitch.
@@ -52,37 +52,42 @@ Settled with the operator:
    hold. Letting go stops the capture itself, so the browser's own mic light
    goes out.
 2. **Only signed-in players talk.** Everybody sees the signs, and everybody may
-   turn a speaker on, signed in or not.
+   turn a loudspeaker on, signed in or not.
 3. **The sound is made from the numbers, not from the signs.**
 4. **You see your own signs and do not hear yourself.** They run along the
    bottom of your screen, which also shows that the mic works.
 5. **Hearing is a choice, made one person at a time.** Every voice starts off. A
-   speaker, crossed out, sits on the bubble's shoulder: look at it and press
+   loudspeaker, crossed out, sits on the bubble's shoulder: look at it and press
    **E**, or tap it, and that person is heard; the same again turns them off.
 6. **A standard comic book bubble, and a small one**: white, one black outline,
-   a tail to the mouth. No more than two of the speaker's heads wide, two lines
-   of signs, over the head and against the ceiling, so that it covers neither
-   the body nor the room. It stands in the room, so it shrinks with distance as
-   its speaker does.
+   a stub of a tail curling to the talker. It is about one and a half of their
+   heads wide and never over two, with two lines of signs. It hangs beside the
+   head, its foot level with the crown, so that it covers neither the body nor
+   much of the room, with the loudspeaker small on its far shoulder.
+7. **The bubble is a thing in the room, a flat cut-out card.** It faces wherever
+   its talker faces, on their right, and turns with them. Whoever they talk to
+   reads it squarely, from the side it is a thin black line, and from behind it
+   is printed too, so that it reads the right way round from either side. It
+   shrinks with distance as its talker does.
 
 A bubble that size holds about seven signs, which is a second of speech. It is
 there to show that somebody talks and how, not to be read back.
 
 Two recommendations of mine, taken until you say otherwise:
 
-7. **The choice to hear somebody lasts until it is undone**, over visits and on
+8. **The choice to hear somebody lasts until it is undone**, over visits and on
    every device.
-8. **Whoever talks sees whether anyone hears them.** The same speaker stands by
-   their own line of signs, crossed out until somebody near has it on. Nobody is
-   told who.
+9. **Whoever talks sees whether anyone hears them.** The same loudspeaker stands
+   by their own line of signs, crossed out until somebody near has it on. Nobody
+   is told who.
 
 And from the cube's own rules:
 
 - **Everyone at one point reads the same, and hears the same once they choose
   to.** What is random in a voice is rolled from the speaker's id. The signs are
   cut once, on the speaker's page, since a listener who arrived mid-sentence
-  would cut them differently. A speaker turned on is the listener's own, like
-  the page's sound switch: nobody else sees it.
+  would cut them differently. A loudspeaker turned on is the listener's own,
+  like the page's sound switch: nobody else sees it.
 - **Talking costs nothing and leaves nothing**: it is what a body does. The
   server passes it to whoever watches the room and stores none of it, so there
   is no migration.
@@ -109,7 +114,7 @@ And from the cube's own rules:
    when they stop coming.
 
 From mouth to ear I expect 0.3 to 0.4 seconds, an estimate and not a
-measurement. The second bite measures it. Turning a speaker on mid-sentence
+measurement. The second bite measures it. Turning somebody on mid-sentence
 starts from the next message, so the first word is lost.
 
 ## This bite
@@ -126,9 +131,12 @@ starts from the next message, so the first word is lost.
   player who is signed out, one in no shared room, and more signs than time has
   passed for, so that nobody floods a room.
 - **The bubble**: `pages/cube/boards` draws the oval, the tail and each sign
-  once, as it does badges, and a bubble is a few quads over the head, turned to
-  the eye, so speech uploads nothing to the GPU. It fades some seconds after the
-  last sign and hides behind walls like any body.
+  once, as it does badges, and a bubble is a few quads fixed to the talker's
+  facing: two printed faces and a black slab between them about two centimetres
+  thick. Speech uploads nothing to the GPU. It reaches half a metre from the
+  head, so where a wall stands that close on the talker's right it hangs on
+  their left. It fades some seconds after the last sign and hides behind walls
+  like any body.
 - **Your own line of signs** along the bottom of the screen while you hold the
   key.
 - **The key, the touch button and the hint** that names it, and what the page
@@ -149,7 +157,7 @@ a preview, and the bubble is neither in the way nor too small to notice.
 
 ## Rest of the elephant
 
-- **Hearing.** The speaker on the bubble's shoulder and the sound behind it.
+- **Hearing.** The loudspeaker on the bubble's shoulder and the sound behind it.
   - `talk/saying`: the numbers packed for the wire and said at the other end.
   - `src/sound/shared/speech`: `utter.ts` levels a line by its highest peak,
     which needs the whole line. Beside it goes a mouth that is fed frames and
@@ -159,9 +167,9 @@ a preview, and the bubble is neither in the way nor too small to notice.
   - The world remembers, for as long as a page is connected, whom it hears; the
     numbers go to those pages, and the talker's page learns only whether there
     is one.
-  - The speaker answers **E** through `at-hand.ts` and `aimFor` as a sign on a
-    wall does, but from as far as a voice carries, and gives way to anything
-    else the hand could take.
+  - The loudspeaker answers **E**, on either face of the card, through
+    `at-hand.ts` and `aimFor` as a sign on a wall does, but from as far as a
+    voice carries, and gives way to anything else the hand could take.
   - The choices are one more section of `shared/keeping`: a player's ID, on or
     off, and when. Signed out, they stay in the browser and join whoever signs
     in next, as the map does.
@@ -202,8 +210,8 @@ stranger by them.
   one row.
 - **Two wire schemas, not one**: what a page says has no speaker, what it is
   told has one. They share their fields through one base, as `seat.ts` does.
-- **One speaker drawing for both ends**: the bubble's and the one by your own
-  signs. Its rings are the ones a held sound's sign already has.
+- **One loudspeaker drawing for both ends**: the bubble's and the one by your
+  own signs. Its rings are the ones a held sound's sign already has.
 
 ## Ideas kept for later
 

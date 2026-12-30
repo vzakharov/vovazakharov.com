@@ -3,6 +3,8 @@
  * game itself, and where each head and mouth falls on the picture.
  *
  *   scripts/in-site.sh vova tsx <this file, absolute> <out dir> [names,…] [--small]
+ *
+ * A room already shot there keeps its picture, and only its camera is written again.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -71,6 +73,17 @@ const SHOTS: readonly Shot[] = [
     looksAt: [0.66, 0.31, 0.5],
     bodies: [{ feet: [0.66, 0, 0.55], yaw: facing([0.66, 0, 0.55], [0.34, 0.62]) + 0.25 }],
   },
+  ...[55, 85, 150].map((turned): Shot => {
+    const [eye, feet]: [readonly [number, number], Vec3] = [[0.34, 0.62], [0.66, 0, 0.55]];
+    const yaw = facing(feet, eye) - (turned * Math.PI) / 180;
+    return {
+      what: `turned-${String(turned)}`,
+      floor: 3,
+      eye,
+      looksAt: [0.66, 0.31, 0.5],
+      bodies: [{ feet, yaw, watches: [feet[0] + Math.cos(yaw), EYE_HEIGHT, feet[2] + Math.sin(yaw)] }],
+    };
+  }),
   {
     what: 'group',
     floor: 6,
@@ -84,61 +97,53 @@ const SHOTS: readonly Shot[] = [
   },
 ];
 
-/** Where `at` falls on the picture, in shares of its width and height, and how many of its heights one room side is there. */
-function seenFrom(eye: Pose, at: Vec3) {
-  const flat = Math.cos(eye.elevation);
-  const f = [flat * Math.cos(eye.yaw), Math.sin(eye.elevation), flat * Math.sin(eye.yaw)] as const;
-  const r = [-Math.sin(eye.yaw), 0, Math.cos(eye.yaw)] as const;
-  const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]] as const;
-  const d = [at[0] - eye.u, at[1] - eye.eyeAbove, at[2] - eye.v] as const;
-  const dot = (a: readonly number[], b: readonly number[]) =>
-    a.reduce((sum, x, i) => sum + x * (b[i] ?? 0), 0);
-  const deep = dot(d, f);
-  const unit = 1 / (2 * Math.tan(FOV_Y / 2) * deep);
-  const up = u[1] < 0 ? -1 : 1;
-  return {
-    x: 0.5 + (dot(d, r) * unit * size.height) / size.width,
-    y: 0.5 - up * dot(d, u) * unit,
-    unit,
-  };
-}
-
 const wanted = SHOTS.filter(({ what }) => only === '' || only.split(',').includes(what));
 const NOW = SEARCHED_FROM * 1000;
 fs.mkdirSync(out, { recursive: true });
-await withCubePage(async ({ shoot, setClock }) => {
-  await setClock(NOW);
-  await inTurn(wanted, async ({ what, floor, nth = 0, eye: [u, v], looksAt, bodies }) => {
-    const room = stageOf(floor, nth);
-    const [du, dv] = [looksAt[0] - u, looksAt[2] - v];
-    const eye: Pose = {
-      ...room,
-      u,
-      v,
-      eyeAbove: EYE_HEIGHT,
-      scale: 1,
-      yaw: Math.atan2(dv, du),
-      elevation: Math.atan2(looksAt[1] - EYE_HEIGHT, Math.hypot(du, dv)),
-    };
-    const people = bodies.map(
-      ({ feet, yaw, going = IDLING, watches = [u, EYE_HEIGHT, v] }): Someone => ({
-        room,
-        feet,
-        yaw,
-        scale: 1,
-        going,
-        being: undefined,
-        watches,
-      }),
-    );
-    await shoot(path.join(out, `${what}.png`), eye, {
-      moving: people.flatMap((someone) => someoneAt(someone, NOW)),
+const pictureOf = ({ what }: Shot): string => path.join(out, `${what}.png`);
+
+/** Where the eye of a shot stands and which way it looks, in its room. */
+const eyeOf = ({ eye: [u, v], looksAt }: Shot) => {
+  const [du, dv] = [looksAt[0] - u, looksAt[2] - v];
+  return {
+    u,
+    v,
+    eyeAbove: EYE_HEIGHT,
+    scale: 1,
+    yaw: Math.atan2(dv, du),
+    elevation: Math.atan2(looksAt[1] - EYE_HEIGHT, Math.hypot(du, dv)),
+  };
+};
+for (const shot of wanted)
+  fs.writeFileSync(
+    path.join(out, `${shot.what}.json`),
+    JSON.stringify({
+      ...size,
+      fov: FOV_Y,
+      eye: eyeOf(shot),
+      bodies: shot.bodies.map(({ feet, yaw }) => ({ feet, yaw })),
+    }),
+  );
+const unshot = wanted.filter((shot) => !fs.existsSync(pictureOf(shot)));
+if (unshot.length > 0)
+  await withCubePage(async ({ shoot, setClock }) => {
+    await setClock(NOW);
+    await inTurn(unshot, async (shot) => {
+      const { floor, nth = 0, eye: [u, v], bodies } = shot;
+      const room = stageOf(floor, nth);
+      const people = bodies.map(
+        ({ feet, yaw, going = IDLING, watches = [u, EYE_HEIGHT, v] }): Someone => ({
+          room,
+          feet,
+          yaw,
+          scale: 1,
+          going,
+          being: undefined,
+          watches,
+        }),
+      );
+      await shoot(pictureOf(shot), { ...room, ...eyeOf(shot) } satisfies Pose, {
+        moving: people.flatMap((someone) => someoneAt(someone, NOW)),
+      });
     });
-    const heads = bodies.map(({ feet: [x, , z] }) => ({
-      top: seenFrom(eye, [x, 0.355, z]),
-      mouth: seenFrom(eye, [x, 0.31, z]),
-      feet: seenFrom(eye, [x, 0, z]),
-    }));
-    fs.writeFileSync(path.join(out, `${what}.json`), JSON.stringify({ ...size, heads }));
-  });
-}, size);
+  }, size);

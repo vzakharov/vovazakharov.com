@@ -17,6 +17,8 @@
   const CUBE = said(3.89, 5.34);
   const REST = said(5.36, 8.07);
   const TAU = 2 * Math.PI;
+  /** A body's head's width and the height of its crown, in room sides. */
+  const [HEAD, CROWN] = [0.052, 0.355];
   const mix = (a, b, t) => a + (b - a) * t;
 
   const sign = (g, s, em, ink, bend = 5) => {
@@ -69,10 +71,9 @@
   }
 
   /** White inside, one black line round the lot: shapes painted as one, with no seam between them. */
-  function inked(g, shapes, line, { paper = '#fdfcf7', ink = '#141414', glow } = {}) {
+  function inked(g, shapes, line, { paper = '#fdfcf7', ink = '#141414' } = {}) {
     g.save();
     [g.lineJoin, g.strokeStyle, g.lineWidth] = ['round', ink, line * 2];
-    if (glow) [g.shadowColor, g.shadowBlur] = [glow, line * 14];
     for (const shape of shapes) g.stroke(shape);
     g.restore();
     g.fillStyle = paper;
@@ -106,51 +107,118 @@
     return cut(heard.slice(from), room);
   };
 
+  /** How far a card reaches from the head's middle and crown, in heads, and its thickness and texture's scale. */
+  const [REACH, OVER, UNDER, THICK, FINE] = [2.4, 1.5, 0.6, 0.07, 420];
+
   /**
-   * A comic's own speech bubble, `heads` of the speaker's head wide, over the
-   * head and off to one `side`, its tail at the mouth and the loudspeaker tucked
-   * on its shoulder.
+   * One face of the bubble as a card, in heads from the middle of the crown: a
+   * comic's own bubble, `heads` wide, on one `side` of the head with its foot
+   * about level with the crown, a stub of a tail curling to the talker and the
+   * loudspeaker on its far shoulder.
    */
-  function bubble(g, head, { signs, side = -1, heads = 1.8, rows = 2, on = false, look = false, aside = 0.5, up = 0.3 }) {
-    const H = head.size;
-    const line = Math.max(1.4, H * 0.032);
-    const w = heads * H;
-    const em = H * 0.52;
-    const text = latest(signs, em, w * 0.84, rows);
-    const step = em * 0.86;
-    const h = text.length * step + H * 0.34;
-    const cx = head.top.x + side * H * aside;
-    const cy = head.top.y - H * up - h / 2;
-    const [mx, my] = [head.mouth.x + side * H * 0.62, head.mouth.y];
+  function face({ signs, side = -1, heads = 1.65, rows = 2, on = false, look = false }) {
+    const c = document.createElement('canvas');
+    [c.width, c.height] = [REACH * 2 * FINE, (OVER + UNDER) * FINE];
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.scale(FINE, FINE);
+    g.translate(REACH, OVER);
+    const [line, w, em] = [0.026, heads, 0.46];
+    const text = latest(signs, em, w * 0.8, rows);
+    const step = em * 0.84;
+    const h = text.length * step + 0.16;
+    const [cx, foot] = [side * 0.98, 0.08];
+    const cy = foot - h / 2;
     const tail = new Path2D();
-    const root = cx + side * w * 0.12;
-    const [low, foot] = [cy + h * 0.3, cy + h / 2];
-    tail.moveTo(root - H * 0.16, low);
-    tail.lineTo(root - H * 0.16, foot);
-    tail.quadraticCurveTo(root - H * 0.12, mix(foot, my, 0.62), mx, my);
-    tail.quadraticCurveTo(root + H * 0.14, mix(foot, my, 0.5), root + H * 0.17, foot);
-    tail.lineTo(root + H * 0.17, low);
+    const root = cx + side * 0.14;
+    tail.moveTo(root + side * 0.09, foot - h * 0.2);
+    tail.lineTo(root + side * 0.09, foot - h * 0.03);
+    tail.quadraticCurveTo(root + side * 0.03, foot + 0.17, cx - side * 0.2, foot + 0.27);
+    tail.quadraticCurveTo(root - side * 0.12, foot + 0.14, root - side * 0.1, foot - h * 0.03);
+    tail.lineTo(root - side * 0.1, foot - h * 0.2);
     tail.closePath();
-    inked(g, [oval(cx, cy, w, h), tail], line);
-    text.forEach((row, i) => write(g, row, cx - long(row, em) / 2, cy + (i - (text.length - 1) / 2) * step, em, '#141414'));
-    const r = H * (look ? 0.36 : 0.25);
-    const [tx, ty] = [cx + side * w * 0.47, cy - h * 0.38];
+    inked(g, [oval(cx, cy, w, h, 2.5), tail], line);
+    text.forEach((row, i) => write(g, row, cx - side * 0.05 - long(row, em) / 2, cy + (i - (text.length - 1) / 2) * step, em, '#141414'));
+    const r = look ? 0.25 : 0.18;
+    const tag = [cx + side * (w * 0.5 + r - 0.18), cy - h * 0.4 - (r - 0.18) * 0.4];
     const disc = new Path2D();
-    disc.arc(tx, ty, r, 0, TAU);
-    inked(g, [disc], line * 0.9, { paper: on ? '#2f9e62' : '#fdfcf7', glow: look ? 'rgba(255,236,170,1)' : undefined });
-    speaker(g, tx, ty, r * 1.05, on ? '#fff' : '#8b2a20', on);
-    return { tag: [tx, ty, r] };
+    disc.arc(...tag, r, 0, TAU);
+    inked(g, [disc], line * 0.9, { paper: on ? '#2f9e62' : look ? '#ffe9a8' : '#fdfcf7' });
+    speaker(g, ...tag, r * 1.05, on ? '#fff' : '#8b2a20', on);
+    return { pixels: g.getImageData(0, 0, c.width, c.height), tag };
+  }
+
+  /**
+   * The bubble hung in the room beside `head` as a card that faces wherever the
+   * talker does, on their right: read from before and from behind, and a line
+   * from the side.
+   */
+  function bubble(g, head, options) {
+    const { eye, body, seen, W, H } = head;
+    const [fx, fz] = [Math.cos(body.yaw), Math.sin(body.yaw)];
+    const [ex, ez] = [eye.u - body.feet[0], eye.v - body.feet[2]];
+    const before = ex * fx + ez * fz > 0;
+    const { pixels, tag } = face({ ...options, side: before ? -1 : 1 });
+    /** Which way the card's own right is, as whoever reads it has it. */
+    const [rx, rz] = before ? [fz, -fx] : [-fz, fx];
+    const at = ([x, y], deep = 0) => seen([
+      body.feet[0] + (rx * x + (before ? fx : -fx) * deep) * HEAD,
+      CROWN - y * HEAD,
+      body.feet[2] + (rz * x + (before ? fz : -fz) * deep) * HEAD,
+    ]);
+    const corners = [-REACH, REACH].flatMap((x) => [-OVER, UNDER].flatMap((y) => [-THICK, THICK].map((d) => at([x, y], d))));
+    const D = devicePixelRatio;
+    const span = (k, top) => [Math.max(0, Math.floor(Math.min(...corners.map((c) => c[k])) * D)), Math.min(top * D, Math.ceil(Math.max(...corners.map((c) => c[k])) * D))];
+    const [[x0, x1], [y0, y1]] = [span(0, W), span(1, H)];
+    const part = g.getImageData(x0, y0, x1 - x0, y1 - y0);
+    const ray = head.rays();
+    const colour = (hx, hy) => {
+      const [px, py] = [Math.round((hx + REACH) * FINE), Math.round((hy + OVER) * FINE)];
+      return px < 0 || py < 0 || px >= pixels.width || py >= pixels.height ? -1 : (py * pixels.width + px) * 4;
+    };
+    const SUB = 4;
+    const LAYERS = 12;
+    const sign = before ? 1 : -1;
+    const facing = ex * fx * sign + ez * fz * sign;
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        let [red, green, blue, hit] = [0, 0, 0, 0];
+        for (let a = 0; a < SUB * SUB; a++) {
+          const [dx, dy, dz] = ray((x + ((a % SUB) + 0.5) / SUB) / D, (y + (Math.floor(a / SUB) + 0.5) / SUB) / D);
+          const into = (dx * fx + dz * fz) * sign;
+          if (Math.abs(into) < 1e-6) continue;
+          for (let l = 0; l < LAYERS; l++) {
+            const deep = THICK * (0.5 - l / (LAYERS - 1)) * HEAD;
+            const t = (deep - facing) / into;
+            if (t <= 0) continue;
+            const [wx, wy, wz] = [ex + dx * t, eye.eyeAbove + dy * t, ez + dz * t];
+            const i = colour((wx * rx + wz * rz) / HEAD, (CROWN - wy) / HEAD);
+            if (i < 0 || pixels.data[i + 3] < 128) continue;
+            hit++;
+            if (l === 0) { red += pixels.data[i]; green += pixels.data[i + 1]; blue += pixels.data[i + 2]; }
+            else { red += 20; green += 20; blue += 20; }
+            break;
+          }
+        }
+        if (!hit) continue;
+        const k = ((y - y0) * (x1 - x0) + x - x0) * 4;
+        const n = SUB * SUB;
+        [red, green, blue].forEach((v, c) => (part.data[k + c] = (part.data[k + c] * (n - hit) + v) / n));
+      }
+    g.putImageData(part, x0, y0);
+    const [tx, ty] = at(tag, THICK / 2);
+    return { tag: [tx, ty, head.size * 0.25] };
   }
 
   /** Panels cut out of pictures painted alike but for `each`, side by side, a line under every one. */
-  async function panels(base, each) {
+  async function panels(bases, each) {
+    const baseOf = (i) => [bases].flat()[i] ?? bases;
     const D = devicePixelRatio;
-    const { top, size } = (await concept(base, () => {}))[0];
+    const { top, size } = (await concept(baseOf(0), () => {}))[0];
     const [w, h] = [size * 6.4, size * 5.2];
     const [x, y] = [top.x - w * 0.56, Math.max(0, top.y - h * 0.5)];
     const kept = [];
-    for (const [paint, says] of each) {
-      await concept(base, paint);
+    for (const [i, [paint, says]] of each.entries()) {
+      await concept(baseOf(i), paint);
       const c = document.createElement('canvas');
       [c.width, c.height] = [w * D, h * D];
       c.getContext('2d').drawImage(document.querySelector('canvas'), x * D, y * D, w * D, h * D, 0, 0, w * D, h * D);
@@ -222,13 +290,27 @@
     g.scale(devicePixelRatio, devicePixelRatio);
     g.imageSmoothingQuality = 'high';
     g.drawImage(image, 0, 0, W, H);
-    const heads = seen.heads.map(({ top, mouth, feet }) => ({
-      top: { x: top.x * W, y: top.y * H },
-      mouth: { x: mouth.x * W, y: mouth.y * H },
-      feet: { x: feet.x * W, y: feet.y * H },
-      /** A head's width on the picture. */
-      size: top.unit * H * 0.052,
-    }));
+    const { eye, fov, bodies } = seen;
+    const flat = Math.cos(eye.elevation);
+    const f = [flat * Math.cos(eye.yaw), Math.sin(eye.elevation), flat * Math.sin(eye.yaw)];
+    const r = [-Math.sin(eye.yaw), 0, Math.cos(eye.yaw)];
+    const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]].map((v, _, all) => (all[1] < 0 ? -v : v));
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const half = Math.tan(fov / 2);
+    /** Where a point of the room falls on the picture, and how big a room side is there. */
+    const placed = (at) => {
+      const d = [at[0] - eye.u, at[1] - eye.eyeAbove, at[2] - eye.v];
+      const unit = H / (2 * half * dot(d, f));
+      return [W / 2 + dot(d, r) * unit, H / 2 - dot(d, u) * unit, unit];
+    };
+    const rays = () => (x, y) => {
+      const [a, b] = [((x - W / 2) / H) * 2 * half, ((H / 2 - y) / H) * 2 * half];
+      return [0, 1, 2].map((i) => f[i] + r[i] * a + u[i] * b);
+    };
+    const heads = bodies.map((body) => {
+      const [x, y, unit] = placed([body.feet[0], CROWN, body.feet[2]]);
+      return { top: { x, y }, size: unit * HEAD, eye, body, seen: placed, rays, W, H };
+    });
     paint(g, heads, [W, H]);
     return heads;
   }
