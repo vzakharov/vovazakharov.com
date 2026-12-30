@@ -99,7 +99,7 @@ export function pinnedAt(
         if (up === null) return [];
         const { id, sheet, isNote } = up;
         const at = { epochMs };
-        const outing = outingOf(key, drawings.get(key), pace, at);
+        const outing = outingOf(drawings.get(key), pace, at);
         if (outing !== null) {
           const twitch = leavingAt(outing);
           return [{ ...leftBy(up), twitch, scenery: flat, room, left: 1 }];
@@ -119,7 +119,7 @@ export function pinnedAt(
         const up = upIn(key);
         if (up === null) return [];
         // Either may be the next to hang, when its night falls or ends.
-        const isMade = madeOf(key, drawings.get(key)) !== null;
+        const isMade = madeOf(drawings.get(key)) !== null;
         return isMade ? [up, leftBy(up)] : [up];
       },
     );

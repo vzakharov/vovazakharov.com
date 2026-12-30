@@ -1,7 +1,7 @@
 import { ramp } from '@/scene/shared/lib/ease';
 
+import type { Tended } from '@/cube/shared/backend-protocol';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
-import type { Pinned } from '@/cube/entities/ledger';
 import {
   NIGHT,
   type OfNight,
@@ -28,34 +28,27 @@ export type Outing = OffPaper &
     untilDawn: number;
   };
 
-/** The creature that was made of what is `pinned` in the restroom of key `restroom`; null while nobody has made one, and for a drawing with any `fate`. */
+/** The creature that climbs out of what is `pinned`; null while nobody has made one, and for a drawing with any `fate`. */
 export function madeOf(
-  restroom: string,
-  pinned: Pinned | undefined,
+  pinned: Tended | undefined,
   creatures: readonly Creature[] = CREATURES,
 ): Creature | null {
   if (pinned === undefined || pinned.fate !== undefined) return null;
-  return (
-    creatures.find(
-      (creature) =>
-        creature.restroom === restroom && creature.pinnedAt === pinned.pinnedAt,
-    ) ?? null
-  );
+  return creatures.find(({ name }) => name === pinned.creature) ?? null;
 }
 
 /**
- * The night out of the creature made of what is `pinned` in the restroom of key
- * `restroom`, whose clock runs at `pace`: null by day, and wherever `madeOf` is.
+ * The night out of the creature that climbs out of what is `pinned` in a
+ * restroom whose clock runs at `pace`: null by day, and wherever `madeOf` is.
  * Whatever a creature shows, sounds like or changes asks this first.
  */
 export function outingOf(
-  restroom: string,
-  pinned: Pinned | undefined,
+  pinned: Tended | undefined,
   pace: RestroomPace,
   at: AtEpoch,
   creatures: readonly Creature[] = CREATURES,
 ): Outing | null {
-  const creature = madeOf(restroom, pinned, creatures);
+  const creature = madeOf(pinned, creatures);
   if (creature === null) return null;
   const { night, throughNight } = restroomTime(pace, at);
   if (throughNight === null) return null;

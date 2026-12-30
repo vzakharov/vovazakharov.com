@@ -9,6 +9,7 @@ export { cryAt, STIRS_BEFORE } from './lib/cry';
 export { cryingNear } from './lib/crying-near';
 export { lampsLeft } from './lib/lamps';
 export { leavingAt, leftId, stillOn } from './lib/leaving';
+export { drawingsMade } from './lib/made-drawings';
 export { raised } from './lib/raised';
 export { drawingsWith, type StagedPin, worldWith } from './lib/staged-pin';
 export { firstOf, sheetId, twitchAt, UNSTIRRED } from './lib/twitch';

@@ -4,6 +4,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import {
   type Drawing,
+  type Hung,
   type Inked,
   PIN_LICENCE,
 } from '@/cube/shared/backend-protocol';
@@ -104,4 +105,23 @@ export async function holder(
   assert.equal(page.balance(), left);
   await page.stand(restroom);
   return page;
+}
+
+/** Every drawing that hangs in `world`, in the order they were last written. */
+export const hungIn = ({ entries }: ReturnType<typeof standing>): Hung[] =>
+  entries().filter((entry): entry is Hung => entry.about === 'drawing');
+
+/** A world where Anna has pinned `DRAWING` in the restroom, and how its entry stands. */
+export async function pinned() {
+  const world = littered();
+  const anna = await holder(world, ANNA);
+  assert.equal(await anna.ask(pin), null);
+  const hung = (): Hung => {
+    const entry = hungIn(world).find(({ room }) => room === HERE);
+    assert.ok(entry);
+    return entry;
+  };
+  /** What names the drawing as it stands now. */
+  const asItIs = () => pick(hung(), 'room', 'seq');
+  return { world, anna, hung, asItIs };
 }

@@ -1,6 +1,6 @@
 /**
- * Films a night of a creature of `CREATURES` in its own restroom of `/cube`, on
- * the dev server, its drawing pinned there as its world has it: a strip of
+ * Films a night of a creature of `CREATURES` in the restroom of `/cube` it hangs
+ * in where nobody has pinned it, on the dev server: a strip of
  * frames, read left to right and top to bottom, or each a picture of its own.
  *
  * An instant is a number of seconds after its night falls, or before it ends
@@ -21,7 +21,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 
-import { backendOf } from '@/cube/shared/backend-protocol';
 import { UNALTERED } from '@/cube/entities/ledger';
 import {
   maze,
@@ -30,14 +29,13 @@ import {
   planted,
   type Pose,
   restroomsFrom,
-  roomAt,
   roomKey,
   settingOf,
   traits,
   whenItSays,
 } from '@/cube/entities/world';
 import { furnish, pinSpotIn, restroomClockIn } from '@/cube/features/decor';
-import { CREATURES } from '@/cube/features/happenings';
+import { asDrawing, CREATURES, homeOf } from '@/cube/features/happenings';
 import {
   creaturesOut,
   PLAY_INSTANT,
@@ -47,7 +45,6 @@ import {
 import { VIEWPORT, withCubePage } from './lib/cube-page';
 import { before, entranceOf, looking } from './lib/restroom-eyes';
 import { sketched } from './lib/sketch';
-import { shownIn } from './lib/told';
 
 import { flag } from '@/kernel/scripts/lib/argv';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
@@ -68,11 +65,11 @@ const INSTANTS = (
 ).split(',');
 
 const rolled = maze(planted);
-const [restroom] = restroomsFrom(rolled, roomAt(creature.restroom), 1);
-if (restroom === undefined || roomKey(restroom.room) !== creature.restroom)
-  throw new Error(`${creature.restroom} is no restroom`);
-const { room } = restroom;
-const setting = settingOf(mazeDoored(rolled), traits(planted.seed), room, null);
+const home = homeOf(rolled, creature, () => false);
+const [restroom] = restroomsFrom(rolled, home, 1);
+if (restroom === undefined || roomKey(restroom.room) !== roomKey(home))
+  throw new Error(`${roomKey(home)} is no restroom`);
+const setting = settingOf(mazeDoored(rolled), traits(planted.seed), home, null);
 const [pin, clock] = [pinSpotIn(setting), restroomClockIn(setting)];
 if (pin === null || clock === null) throw new Error('Nowhere to pin one');
 const haunt = { setting, clock, spot: pin };
@@ -129,16 +126,16 @@ const [toU, toV, toUp] = placeOf(
   flag('to') ?? (from === 'pin' ? 'sheet' : 'middle'),
   PLACES,
 );
-const eye: Pose = looking(room, { u, v }, { u: toU, v: toV }, toUp, up);
+const eye: Pose = looking(home, { u, v }, { u: toU, v: toV }, toUp, up);
 
-const { restroom: key, pinnedAt, hangsIn } = creature;
-const drawing = await shownIn(backendOf(hangsIn), key);
+const { pinnedAt, lines } = creature;
 const isHidden = process.argv.includes('--hidden');
 const staged = {
   pinned: {
-    restroom: key,
+    restroom: roomKey(home),
     pinnedAt,
-    drawing,
+    creature: name,
+    drawing: asDrawing(lines),
     ...(isHidden ? { fate: 'hidden' as const } : {}),
   },
 };

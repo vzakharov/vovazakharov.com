@@ -29,7 +29,6 @@ export {
   ENTRY,
   type Entry,
   type Hung,
-  HUNG_DRAWING,
   isOfScores,
   type Ledger,
   LEDGER_PATH,

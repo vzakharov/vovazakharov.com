@@ -81,10 +81,15 @@ export const PIN_LICENCE = 'CC0-1.0';
  */
 export const FATES = ['hidden'] as const;
 
-/** What has been done to a pinned drawing since, if anything: its `fate`, and when its strokes were last changed, in milliseconds since the epoch. */
+/**
+ * What has become of a pinned drawing since, if anything: its `fate`, when its
+ * strokes were last changed, in milliseconds since the epoch, and the `creature`
+ * that climbs out of it, by the name it goes by in the code.
+ */
 export const TENDED = z.object({
   fate: z.enum(FATES).optional(),
   redrawn: z.number().int().positive().optional(),
+  creature: z.string().min(1).optional(),
 });
 
 export type Tended = z.infer<typeof TENDED>;

@@ -61,7 +61,7 @@ export function tendingFor(
 }
 
 /** Has the server at `backend` do `tending`, signed at `now` under its `secret`; throws of anything short of done. */
-export async function sent(
+async function sent(
   backend: string,
   secret: string,
   tending: Tending,

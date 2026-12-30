@@ -25,9 +25,7 @@ export function creaturesOut(
   { world, epochMs }: InWorld & AtEpoch,
 ): Happening {
   const key = roomKey(setting.room);
-  const outing = outingOf(key, world.drawings.get(key), clock.pace, {
-    epochMs,
-  });
+  const outing = outingOf(world.drawings.get(key), clock.pace, { epochMs });
   if (outing === null) return NOTHING;
   const { name } = outing.creature;
   const act = CAST[name];

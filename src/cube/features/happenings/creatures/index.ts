@@ -1,9 +1,12 @@
 /**
- * The creatures made of players' drawings: which there are, and when each is
- * out of its paper. What one looks like and does is the page's `creatures`.
+ * The creatures made of players' drawings: which there are, the drawing and the
+ * restroom of each, and when it is out of its paper. What one looks like and
+ * does is the page's `creatures`.
  */
 
-export { type Creature, CREATURES, type OfCreature } from './model/made';
+export { asDrawing } from './model/drawn';
+export { homeOf } from './model/home';
+export { type Creature, CREATURES } from './model/made';
 export {
   CLIMBS,
   madeOf,

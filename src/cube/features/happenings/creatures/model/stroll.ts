@@ -1,4 +1,4 @@
-import type { Named, Ranged } from '@/kernel/shared/typings';
+import type { Named, Ranged, WithSpeed } from '@/kernel/shared/typings';
 
 import { lerp } from '@/scene/shared/lib/ease';
 
@@ -19,15 +19,15 @@ import {
   type World,
 } from '@/cube/entities/world';
 
-/** How a creature strolls: `pace` in room sides a second, and the seconds it stays where it went to. */
-export type Strolling = { pace: number; stays: Ranged };
+/** How a creature strolls: `speed` in room sides a second, and the seconds it stays where it went to. */
+type Strolling = WithSpeed & { stays: Ranged };
 
 /** One night's stroll: whose it is, the restroom it sets out from and comes back to, and the seconds between. */
 export type StrollAsked = Named &
   OfNight &
   Strolling & {
-    home: Room;
-    lasts: number;
+    hangsIn: Room;
+    outFor: number;
   };
 
 /**
@@ -68,19 +68,19 @@ const Rolls = roll.over(
 );
 
 /** An errand: the way to it, and how long it stays there. */
-type Errand = { steps: readonly Passing[]; stays: number };
+type Errand = { way: readonly Passing[]; stay: number };
 
 /** The errands of a stroll, one after another, that leave time for the way home, and that way. */
 function errandsOf(
   rolled: RolledMaze,
-  { name, night, home, lasts, pace, stays }: StrollAsked,
+  { name, night, hangsIn: home, outFor, speed, stays }: StrollAsked,
   barred: ReadonlySet<string>,
 ): Errand[] {
   const rolls = rollWith(Rolls, (path) =>
     pathHash('0')(`cube/creatures/${name}/stroll/${path}`),
   );
-  const perRoom = CROSSES / pace;
-  const reach = Math.max(LEAST_REACH, lasts / perRoom / OF_ALL_ROOMS);
+  const perRoom = CROSSES / speed;
+  const reach = Math.max(LEAST_REACH, outFor / perRoom / OF_ALL_ROOMS);
   /** The way from `from` to `to`, null where it is longer than `most` rooms or leads through one that is barred. */
   const wayTo = (from: Room, to: Room, most: number): Passing[] | null => {
     if (most < 1 || roomsTo(rolled, from, to, most) === Infinity) return null;
@@ -93,7 +93,7 @@ function errandsOf(
   const errands: Errand[] = [];
   let at = home;
   let wayHome: Passing[] = [];
-  let left = lasts;
+  let left = outFor;
   let failed = 0;
   for (let nth = 0; failed < TRIES; nth += 1) {
     const { way, far, stays: long } = rolls.at({ night, nth });
@@ -113,12 +113,12 @@ function errandsOf(
       failed += 1;
       continue;
     }
-    errands.push({ steps, stays: stay });
+    errands.push({ way: steps, stay });
     left -= stay + steps.length * perRoom;
     at = to;
     wayHome = back;
   }
-  return errands.length === 0 ? [] : [...errands, { steps: wayHome, stays: 0 }];
+  return errands.length === 0 ? [] : [...errands, { way: wayHome, stay: 0 }];
 }
 
 /**
@@ -133,24 +133,24 @@ export function strolledBy(
   barred: ReadonlySet<string>,
 ): Visit[] {
   const steps = errandsOf(rolled, asked, barred).flatMap(
-    ({ steps: way, stays }) =>
+    ({ way, stay }) =>
       way.map((enters, nth) => ({
         enters,
-        stays: nth === way.length - 1 ? stays : 0,
+        stays: nth === way.length - 1 ? stay : 0,
       })),
   );
-  const { pace, lasts } = asked;
-  const perRoom = CROSSES / pace;
+  const { speed, outFor } = asked;
+  const perRoom = CROSSES / speed;
   const rooms = steps.length - 1;
   const staying = steps.reduce((sum, { stays }) => sum + stays, 0);
   // Whatever no errand had room for is spent on those there are.
-  const eased = (lasts - rooms * perRoom) / staying;
+  const eased = (outFor - rooms * perRoom) / staying;
   const visits: Visit[] = [];
   let now = 0;
   for (const [nth, { enters, stays }] of steps.entries()) {
     const next = steps[nth + 1];
     if (next === undefined) break;
-    const to = nth === rooms - 1 ? lasts : now + perRoom + stays * eased;
+    const to = nth === rooms - 1 ? outFor : now + perRoom + stays * eased;
     visits.push({
       room: roomBeyond(enters),
       from: now,

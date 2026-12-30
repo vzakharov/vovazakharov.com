@@ -17,11 +17,12 @@ export {
   type WithBeing,
 } from './being';
 export {
+  asDrawing,
   CLIMBS,
   type Creature,
   CREATURES,
+  homeOf,
   madeOf,
-  type OfCreature,
   type OffPaper,
   type Outing,
   outingOf,

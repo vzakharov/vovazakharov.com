@@ -7,27 +7,28 @@ import {
   mazeDoored,
   NIGHT,
   planted,
-  restroomsFrom,
-  roomAt,
   roomKey,
   settingOf,
   traits,
   whenItSays,
 } from '@/cube/entities/world';
 import { pinSpotIn, restroomClockIn } from '@/cube/features/decor';
-import { type Creature, CREATURES, NOTHING } from '@/cube/features/happenings';
+import {
+  type Creature,
+  CREATURES,
+  homeOf,
+  NOTHING,
+} from '@/cube/features/happenings';
 
 import { creaturesOut } from './cast';
 
 const rolled = maze(planted);
 const walls = mazeDoored(rolled);
 
-/** The restroom `creature` is of, and the instants of one of its nights, from before it falls to after it ends. */
-function hauntOf({ restroom }: Creature) {
-  const [found] = restroomsFrom(rolled, roomAt(restroom), 1);
-  if (found === undefined || roomKey(found.room) !== restroom)
-    throw new Error(`${restroom} is no restroom`);
-  const setting = settingOf(walls, traits(planted.seed), found.room, null);
+/** The home of `creature`, and the instants of one of its nights, from before it falls to after it ends. */
+function hauntOf(creature: Creature) {
+  const home = homeOf(rolled, creature, () => false);
+  const setting = settingOf(walls, traits(planted.seed), home, null);
   const [spot, clock] = [pinSpotIn(setting), restroomClockIn(setting)];
   if (spot === null || clock === null) throw new Error('Nowhere to pin one');
   const { pace } = clock;
@@ -43,12 +44,15 @@ function hauntOf({ restroom }: Creature) {
 }
 
 const worldOf = (
-  { restroom, pinnedAt }: Creature,
+  restroom: string,
+  { name, pinnedAt }: Creature,
   pinned: Partial<Pinned> | null,
 ) => ({
   ...UNALTERED,
   drawings: new Map(
-    pinned === null ? [] : [[restroom, { pinnedAt, ...pinned }]],
+    pinned === null
+      ? []
+      : [[restroom, { pinnedAt, creature: name, ...pinned }]],
   ),
 });
 
@@ -56,8 +60,12 @@ await Promise.all(
   CREATURES.map(async (creature) =>
     describe(creature.name, async () => {
       const { haunt, instants, falls, lasts } = hauntOf(creature);
+      const home = roomKey(haunt.setting.room);
       const seen = (pinned: Partial<Pinned> | null, epochMs: number) =>
-        creaturesOut(haunt, { world: worldOf(creature, pinned), epochMs });
+        creaturesOut(haunt, {
+          world: worldOf(home, creature, pinned),
+          epochMs,
+        });
 
       await it('is as if it never was all night while its drawing is hidden', () => {
         for (const epochMs of instants) {

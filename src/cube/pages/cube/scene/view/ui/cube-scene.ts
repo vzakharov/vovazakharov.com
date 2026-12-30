@@ -40,7 +40,12 @@ import { airAt } from '../../../mesh';
 import { widerOf } from '../../../others';
 import { createRenderer, type Renderer } from '../../../painter';
 import { worldDrawings } from '../../../paper';
-import { drawingsWith, sheetsPainted, worldWith } from '../../../pinned';
+import {
+  drawingsMade,
+  drawingsWith,
+  sheetsPainted,
+  worldWith,
+} from '../../../pinned';
 import {
   build,
   floorsFor,
@@ -309,7 +314,7 @@ export function mountCube(
       return;
     }
     renderer = created;
-    const told = worldDrawings({ onError }, { hung });
+    const told = drawingsMade(worldDrawings({ onError }, { hung }));
     const drawingOf = drawingsWith(told, () => staged.pinned);
     perform = performedOn(created.own, drawingOf, hung);
     hold = heldOn(created.own);

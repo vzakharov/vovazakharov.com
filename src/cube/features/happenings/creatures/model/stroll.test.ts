@@ -32,14 +32,14 @@ const stepBetween = (from: Room, to: Room) =>
   STEPS.find((step) => roomKey(stepped(from, step)) === roomKey(to));
 
 /** Three walkers, of a cat's pace, a dancer's and an insect's. */
-const PACES = [0.055, 0.1, 0.2];
+const SPEEDS = [0.055, 0.1, 0.2];
 
-const asked = (n: number, pace: number, night: number): StrollAsked => ({
+const asked = (n: number, speed: number, night: number): StrollAsked => ({
   name: 'somebody',
-  home: homeOn(n),
+  hangsIn: homeOn(n),
   night,
-  lasts: 500 + 400 * (night % 4),
-  pace,
+  outFor: 500 + 400 * (night % 4),
+  speed,
   stays: { from: 10, to: 60 },
 });
 
@@ -52,14 +52,14 @@ const errandsIn = (night: StrollAsked): string =>
 
 describe('a stroll', () => {
   const nights = [12, 40].flatMap((n) =>
-    PACES.flatMap((pace) => [0, 1, 2].map((night) => asked(n, pace, night))),
+    SPEEDS.flatMap((speed) => [0, 1, 2].map((night) => asked(n, speed, night))),
   );
 
   it('goes out of home and back to it through walls that open, never through one', () => {
     for (const night of nights) {
       const visits = strolledBy(rolled, night, NONE);
       assert.ok(visits.length > 1, 'it never left');
-      let at = night.home;
+      let at = night.hangsIn;
       for (const { room, enters, leaves } of visits) {
         assert.equal(roomKey(roomBefore(enters)), roomKey(at));
         assert.equal(roomKey(roomBeyond(enters)), roomKey(room));
@@ -71,7 +71,7 @@ describe('a stroll', () => {
       }
       const end = visits.at(-1);
       assert.ok(end);
-      assert.equal(roomKey(roomBeyond(end.leaves)), roomKey(night.home));
+      assert.equal(roomKey(roomBeyond(end.leaves)), roomKey(night.hangsIn));
     }
   });
 
@@ -81,13 +81,13 @@ describe('a stroll', () => {
       let now = 0;
       for (const { from, to, isErrand } of visits) {
         assert.equal(from, now);
-        const crossing = 1 / night.pace + (isErrand ? 10 : 0);
+        const crossing = 1 / night.speed + (isErrand ? 10 : 0);
         assert.ok(to - from >= crossing - 1e-6, `${to - from} s`);
         now = to;
       }
-      assert.equal(now, night.lasts);
+      assert.equal(now, night.outFor);
       assert.equal(visitAt(visits, -0.1), null);
-      assert.equal(visitAt(visits, night.lasts), null);
+      assert.equal(visitAt(visits, night.outFor), null);
       assert.equal(visitAt(visits, 0), visits[0]);
     }
   });
@@ -116,7 +116,7 @@ describe('a stroll', () => {
   });
 
   it('is home all night where there is no time to go anywhere', () => {
-    const night = { ...asked(20, 0.055, 0), lasts: 30 };
+    const night = { ...asked(20, 0.055, 0), outFor: 30 };
     assert.deepEqual(strolledBy(rolled, night, NONE), []);
   });
 

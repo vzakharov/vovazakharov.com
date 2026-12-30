@@ -5,7 +5,6 @@
  */
 
 export {
-  type Adopted,
   signedTending,
   TENDING,
   type Tending,

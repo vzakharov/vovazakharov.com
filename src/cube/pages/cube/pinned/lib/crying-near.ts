@@ -48,7 +48,7 @@ export function cryingNear(settingAt: (room: Room) => Setting): CryingNear {
     const { u, v } = spot.at;
     const id = sheetId(roomKey(room), pinned);
     const { pace } = clock;
-    const isMade = madeOf(roomKey(room), pinned) !== null;
+    const isMade = madeOf(pinned) !== null;
     return [
       { id, room, pace, isMade, cue: 'cry', source: [u, spot.hungAt, v] },
     ];

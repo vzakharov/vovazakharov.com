@@ -42,7 +42,7 @@ export const isPinnedThere = (
   { room, receipt }: Hung,
 ): boolean => restroom === room && pinnedAt === receipt.at;
 
-/** A drawing on a restroom's wall: when it was pinned, and what has been done to it since. */
+/** A drawing on a restroom's wall: when it was pinned, and what has become of it since. */
 export type Pinned = Tended & PinnedThen;
 
 /** When what is drawn on it was last changed, which no two drawings of one restroom share. */
@@ -106,9 +106,9 @@ export function alteredBy(ledger: Ledger): Altered {
     drawings: new Map(
       entries
         .filter(isAbout('drawing'))
-        .map(({ room, receipt, fate, redrawn }) => [
+        .map(({ room, receipt, fate, redrawn, creature }) => [
           room,
-          { pinnedAt: receipt.at, fate, redrawn },
+          { pinnedAt: receipt.at, fate, redrawn, creature },
         ]),
     ),
   };
