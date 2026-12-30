@@ -154,10 +154,39 @@ words being a clue; the matching decisions in `docs/drawn-creatures/plan.md`;
 the drawing clause of `src/cube/CLAUDE.md`; the cards on the cube board. Nothing
 else of the review goes into the runbook.
 
+## Eaten so far
+
+**1. The drawings are in the code, the homes in the ledger.** The three still do
+what they did, where they did it: `keepsTo` in `CREATURES` holds each to its old
+restroom until its own bite frees its act from it.
+
+- **Drawings**: `happenings/creatures/config/<name>.ts`, each line by the part
+  of the body it draws, in the order drawn. `drawings:waiting` writes that file
+  for a new one, lines numbered, beside its picture.
+- **Whose drawing it is**: `creature` in a `drawing` entry, and `madeOf` goes by
+  that alone. The page draws such a sheet from the code with no request, and the
+  server answers `GET /drawing` from it.
+- **Hanging**: `comesAlive`, as the world wakes. `homeOf` rolls the restroom,
+  any floor from 10 down. Migration 0014 takes the previews' three sheets down.
+  **Bump its `when` in `_journal.json` whenever a `keepsTo` goes**, so that the
+  previews run it again and the creature moves; no other world has run it yet.
+- **Consent**: `PinConsent`, `PIN_LICENCE`, and the licence on the order and on
+  the entry. The screen's words and the privacy page's are the operator's to
+  approve.
+- **Gone**: `adopt:drawings`, `artifact:wake`, `hangsIn`, `from`, `adopted`.
+- **Ahead of bite 2**: the router in `entities/world/route`, and the timetable,
+  `happenings/creatures/model/stroll.ts`, which nothing calls yet.
+- `mixing` makes the blends of six modules, and the comment on
+  [`gestured`](https://github.com/vzakharov/vovazakharov.com/pull/356#discussion_r5093707863)
+  has its reply.
+
+The figures still carry their points as numbers of their own. Each takes them
+from its drawing in its own bite, with the climb, since there a drawn line is
+what peels off the paper and turns into the part.
+
 ## Rest of the elephant
 
-**2. The cat, and the stroll itself.** The router moves down from `cube-backend`
-to where both apps reach it; on it the timetable, its worker, the doors, the
+**2. The cat, and the stroll itself**: the timetable's worker, the doors, the
 drawing by whereabouts and the sound that follows a body through walls. The cat
 proves them at its slow walk.
 
@@ -202,62 +231,18 @@ proves them at its slow walk.
   ([vzakharov/vovazakharov.com#354](https://github.com/vzakharov/vovazakharov.com/pull/354))
   leads to the room it is in, and to its sheet while it is on it.
 
-## This bite
-
-**1. The drawings into the code, the homes into the ledger.** The three do what
-they do now, where they do it now: each keeps its old restroom, by a `keepsTo`
-beside its line in `CREATURES`, until its own bite frees its act from it.
-
-- **Strokes**: each creature's, fetched from the world it was drawn in, go
-  beside `CREATURES` as `Drawing` with the name of a body part on every line, in
-  the order drawn. `drawings:waiting` writes that file for a new one. Where a
-  figure repeats a line's points by hand (`sidelong/lib/drawn.ts`, the dancing
-  one's `body.ts`, the cat's `head.ts`), it takes them from there.
-- **Ledger**: `creature` on `HUNG_DRAWING` and `Pinned`; `madeOf` goes by it;
-  `openDrawings` answers from the code for such an entry. New strokes sent to
-  one are refused, since its strokes change in the code.
-- **Server**: hanging what is missing takes the place of `comesAlive`, and
-  writes off what was reserved, as that does. It survives `POST /reset`, which a
-  migration's rows would not.
-- **Gone**: `adopt:drawings` and its step in `preview.yml`, `hangsIn`, `adopted`
-  in a `Tending` and `from` in an entry.
-- **Finding a home**: `restroomSomewhere(rolled, n, rolls)` starts
-  `restroomsFrom` at a rolled room, not at the floor's corner. The page the old
-  restrooms were found with, “The next sheet, right by a restroom”, is an
-  artifact on another account with no source here, and is left as it is.
-- **The review comment** on
-  [`gestured`](https://github.com/vzakharov/vovazakharov.com/pull/356#discussion_r5093707863):
-  yes, the pattern is common, in six places. One `mixing({ field: how })` in
-  `cube/shared/lib` makes the blend from a list of fields, and all six use it.
-  Done, and the thread has its reply.
-- **Consent**: with a sheet in hand at the pin, a screen says what pinning it
-  means and links to CC0, and only agreeing pins it. The order to the server
-  carries the licence, and so does the entry. `drawings:waiting` lists a drawing
-  without one apart, as not to be made anything of.
-- **The privacy page** says that the strokes of a drawing a creature is made of
-  go into the public repository for good, and hang without a name wherever the
-  cube runs, and that pinning gives up the rights to it. The wording is the
-  operator's to approve, as the screen's is.
-
-Tests: a world wakes with all three hung, and wakes again changing nothing; a
-taken restroom sends a creature to its next roll; a drawing pinned in its own
-world stays; a page that does not know the field still reads the ledger; a
-hidden creature leaves the world deep-equal to one without it, as now; an order
-to pin without the licence is refused and costs nothing.
-
 ## DRY notes
 
-- **Moved down, not copied**: `route`, `roomsTo`, `likelyRooms` and `firstOf`
-  leave `cube-backend/features/beings/course` for a slice of `cube` that both
-  use. Their only imports are `dice` and `entities/world`.
+- **Moved down, not copied**: the mannequins' router, now in
+  `entities/world/route`, which the server and the page both use.
 - **Reused**: `pushedOpen` for doors; `restroomPlan`, exported from `decor`, for
   where fixtures stand; the maze's worker for laying nights; `reachOf`,
   `Follower` and `piecework` for a sound that moves; `scoreOf` and the chips'
   voices for the music.
 - **Shared by the three**: the timetable, whereabouts, doors, the sheet losing
   lines by part, and `mixing`. Each has three users from the start.
-- **One copy where there were two**: a drawing's points, now in the ledger's
-  store and typed again into the figures.
+- **One copy where there were two**: a drawing's points, in the code once and
+  read by the figure from there.
 - **Not shared**: how a creature crosses a room, climbs out and cries. A common
   walker with settings would make them move alike, which the review asks
   against.
@@ -267,11 +252,11 @@ to pin without the licence is refused and costs nothing.
 ## Other branches
 
 [vzakharov/vovazakharov.com#354](https://github.com/vzakharov/vovazakharov.com/pull/354)
-is about to land on `main` and moves files that bite 1 changes. Until it does,
-the bite goes through what it does not touch: `mixing` and the consent. Then
-`main` is merged into `creatures`, `creatures` into this branch, and the rest
-follows.
+is about to land on `main` and moves files this branch changes. Once it does,
+`main` is merged into `creatures` and `creatures` into this branch. Its page
+finds a creature by restroom and moment, and has to go by the entry's `creature`
+from then on.
 
 [vzakharov/vovazakharov.com#351](https://github.com/vzakharov/vovazakharov.com/pull/351)
-moves the server files this bite changes, and already conflicts with `main`, so
-it is best brought up after this.
+moves server files this branch changes, and already conflicts with `main`, so it
+is best brought up after this.
