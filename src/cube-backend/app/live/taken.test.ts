@@ -6,6 +6,7 @@ import { restroomsFrom, roomKey } from '@/cube/entities/world';
 import {
   ANNA,
   BORIS,
+  CUBON,
   granted,
   ID,
   OTHER_ID,
@@ -18,6 +19,8 @@ import {
 import { rolled } from './floor';
 import { DEEP, type Page } from './world.test-kit';
 
+const heard = { do: 'heard', cubon: ID } as const;
+
 /** What the world says of where the cubon taken from `page`'s player is: its room, or why not. */
 async function followed(page: Page) {
   const denied = await page.ask({ do: 'follow', cubon: ID });
@@ -28,14 +31,19 @@ async function followed(page: Page) {
 const takenOn = (page: Page) =>
   page.news('taken').at(-1)?.taken ?? page.news('welcome').at(-1)?.taken;
 
-/** The world where Boris, who stands in the restroom of Anna's cubon, has taken it by her claim. */
+/** Has `taker`'s player take `cubon` by a link that `giver`'s makes. */
+async function handed(giver: Page, taker: Page, cubon = CUBON): Promise<void> {
+  const claim = await shared(giver, cubon);
+  assert.equal(await taker.ask({ do: 'claim', claim }), null);
+}
+
+/** The world where Boris, who stands in the restroom of Anna's cubon, has taken it from her. */
 async function taken(...cubons: string[]) {
   const { world, anna } = await granted(...cubons);
-  const claim = await shared(anna);
   const boris = await world.signedIn(BORIS);
   await boris.stand(THERE);
-  assert.equal(await boris.ask({ do: 'claim', claim }), null);
-  return { world, anna, boris, claim };
+  await handed(anna, boris);
+  return { world, anna, boris };
 }
 
 describe('hearing that a cubon is taken', () => {
@@ -43,9 +51,8 @@ describe('hearing that a cubon is taken', () => {
     const { world, anna } = await granted();
     const phone = await world.signedIn(ANNA);
     assert.deepEqual(takenOn(anna), []);
-    const claim = await shared(anna);
     const boris = await world.signedIn(BORIS);
-    assert.equal(await boris.ask({ do: 'claim', claim }), null);
+    await handed(anna, boris);
     for (const page of [anna, phone]) assert.deepEqual(takenOn(page), [ID]);
     assert.deepEqual(takenOn(boris), []);
     world.restart();
@@ -56,21 +63,20 @@ describe('hearing that a cubon is taken', () => {
   it('is over on all of them once one has said so', async () => {
     const { world, anna } = await taken();
     const phone = await world.signedIn(ANNA);
-    assert.equal(await phone.ask({ do: 'heard', cubon: ID }), null);
+    assert.equal(await phone.ask(heard), null);
     for (const page of [anna, phone, await world.signedIn(ANNA)])
       assert.deepEqual(takenOn(page), []);
     const count = anna.news('taken').length;
-    assert.equal(await anna.ask({ do: 'heard', cubon: ID }), null);
+    assert.equal(await anna.ask(heard), null);
     assert.equal(anna.news('taken').length, count);
   });
 
   it('is of each one taken', async () => {
     const { world, anna } = await taken(ID, OTHER_ID);
     const vera = await world.signedIn(VERA);
-    const claim = await shared(anna, { id: OTHER_ID, passed: 0 });
-    assert.equal(await vera.ask({ do: 'claim', claim }), null);
+    await handed(anna, vera, { id: OTHER_ID, passed: 0 });
     assert.deepEqual(takenOn(anna), [ID, OTHER_ID]);
-    assert.equal(await anna.ask({ do: 'heard', cubon: ID }), null);
+    assert.equal(await anna.ask(heard), null);
     assert.deepEqual(takenOn(anna), [OTHER_ID]);
   });
 
@@ -79,12 +85,10 @@ describe('hearing that a cubon is taken', () => {
     assert.equal(await anna.ask({ do: 'redeem', cubon: OTHER_ID }), null);
     assert.deepEqual(takenOn(anna), [ID]);
     const vera = await world.signedIn(VERA);
-    const back = await shared(boris, { id: ID, passed: 1 });
-    assert.equal(await vera.ask({ do: 'claim', claim: back }), null);
+    await handed(boris, vera, { id: ID, passed: 1 });
     assert.deepEqual(takenOn(anna), [ID]);
     assert.deepEqual(takenOn(boris), [ID]);
-    const again = await shared(vera, { id: ID, passed: 2 });
-    assert.equal(await boris.ask({ do: 'claim', claim: again }), null);
+    await handed(vera, boris, { id: ID, passed: 2 });
     assert.deepEqual(takenOn(boris), []);
     assert.deepEqual(takenOn(vera), [ID]);
   });
@@ -136,7 +140,7 @@ describe('following a cubon', () => {
     await vera.stand(DEEP);
     assert.equal(await followed(boris), 'gone');
     assert.equal(await followed(vera), 'gone');
-    assert.equal(await anna.ask({ do: 'heard', cubon: ID }), null);
+    assert.equal(await anna.ask(heard), null);
     assert.equal(await followed(anna), 'gone');
   });
 
@@ -148,9 +152,8 @@ describe('following a cubon', () => {
 
   it('leads nowhere while whoever took it is on the island', async () => {
     const { world, anna } = await granted();
-    const claim = await shared(anna);
     const boris = await world.signedIn(BORIS);
-    assert.equal(await boris.ask({ do: 'claim', claim }), null);
+    await handed(anna, boris);
     assert.equal(await followed(anna), 'gone');
   });
 });

@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { base64url, type Entry } from '@/cube/shared/backend-protocol';
+import type { Entry } from '@/cube/shared/backend-protocol';
 
-import { settled, stoodUp } from './fake-world';
+import { idOf, ME, settled, stoodUp, WELCOME_NEWS } from './fake-world';
 
-const idOf = (byte: number): string => base64url(new Uint8Array(32).fill(byte));
-const ME = { id: idOf(1), session: 'mine' };
 const YOU = idOf(2);
 
 const MOUNT = { at: { u: 1, v: 0.5 }, facing: { u: -1, v: 0 }, onPost: false };
@@ -24,14 +22,6 @@ const purse = (seq: number, balance: number): Entry => ({
   balance,
   matchboxes: [{ room: '9/1/1', matches: 2 }],
 });
-const WELCOME = {
-  news: 'welcome',
-  player: ME.id,
-  body: 'me',
-  session: 'renewed',
-  sins: 0,
-  taken: [],
-};
 const GIFT = { cubles: 100, isFirst: false };
 const TAX = { on: 'teleportation', price: 18 };
 const HERE = { room: '3/1/1', u: 0.5, v: 0.5, eyeAbove: 0.2, scale: 1, yaw: 0 };
@@ -43,7 +33,7 @@ async function welcomed() {
   const server = stood.server();
   server.open();
   const hello = server.said.at(-1);
-  server.tell({ ...WELCOME, gift: GIFT });
+  server.tell({ ...WELCOME_NEWS, gift: GIFT });
   server.tell({
     news: 'entries',
     entries: [sold(3, '3/1/1', ME.id), sold(4, '3/0/1', YOU), purse(5, 100)],
@@ -77,12 +67,12 @@ describe('the page’s end of the world', () => {
   it('knows where its player left, until a later welcome names nowhere', async () => {
     const { world, server } = await welcomed();
     assert.equal(world.told().left, null);
-    server.tell({ ...WELCOME, left: HERE, isHunted: true });
+    server.tell({ ...WELCOME_NEWS, left: HERE, isHunted: true });
     assert.deepEqual(world.told().left, HERE);
     assert.equal(world.told().isHunted, true);
-    server.tell({ ...WELCOME, isAshore: true });
+    server.tell({ ...WELCOME_NEWS, isAshore: true });
     assert.equal(world.told().left, 'ashore');
-    server.tell(WELCOME);
+    server.tell(WELCOME_NEWS);
     assert.equal(world.told().left, null);
     assert.equal(world.told().isHunted, false);
   });
@@ -124,7 +114,7 @@ describe('the page’s end of the world', () => {
   it('takes the first balance of a sign-in for no payment, whatever the build had', async () => {
     const { world, server } = stoodUp(ME, [purse(5, 300)]);
     server().open();
-    server().tell(WELCOME);
+    server().tell(WELCOME_NEWS);
     assert.equal(world.purse()?.balance, 300);
     server().tell({ news: 'entries', entries: [purse(9, 120)] });
     server().answer();
@@ -140,7 +130,7 @@ describe('the page’s end of the world', () => {
       stop();
       world.tend();
       latest().open();
-      latest().tell(WELCOME);
+      latest().tell(WELCOME_NEWS);
       if (entries.length > 0) latest().tell({ news: 'entries', entries });
       latest().answer();
       await settled();
@@ -155,7 +145,7 @@ describe('the page’s end of the world', () => {
     server.tell({ news: 'entries', entries: [purse(6, 51)] });
     signIn({ id: YOU, session: 'yours' });
     assert.equal(world.told().spent, null);
-    server.tell({ ...WELCOME, player: YOU, session: 'yours' });
+    server.tell({ ...WELCOME_NEWS, player: YOU, session: 'yours' });
     const yours = (seq: number, balance: number) => ({
       news: 'entries',
       entries: [{ ...purse(seq, balance), player: YOU }],
@@ -271,7 +261,7 @@ describe('the page’s end of the world', () => {
   it('signs out by a session turned away, and knows no purse', async () => {
     const { world, server, identity } = stoodUp(ME);
     server().open();
-    server().answer('signed-out');
+    server().answer({ denied: 'signed-out' });
     await settled();
     assert.equal(identity(), null);
     assert.equal(world.purse(), null);
@@ -288,9 +278,9 @@ describe('the page’s end of the world', () => {
       session: 'yours',
     });
     // A welcome still under way for the last one changes nothing.
-    server.tell({ ...WELCOME, session: 'late' });
+    server.tell({ ...WELCOME_NEWS, session: 'late' });
     assert.equal(world.purse(), null);
-    server.tell({ ...WELCOME, player: YOU, session: 'yours', sins: 2 });
+    server.tell({ ...WELCOME_NEWS, player: YOU, session: 'yours', sins: 2 });
     assert.equal(world.told().sins, 2);
     server.tell({ news: 'sins', sins: 1 });
     assert.equal(world.told().sins, 1);
