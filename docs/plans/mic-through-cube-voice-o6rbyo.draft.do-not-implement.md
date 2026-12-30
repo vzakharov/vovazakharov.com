@@ -40,7 +40,7 @@ them could change what is worth building next.
 Each is a recommendation taken until you say otherwise; the PR's questions carry
 the alternatives.
 
-1. **Hold to talk.** The mic is off until you hold **C**, or a button under the
+1. **Hold to talk.** The mic is off until you hold **R**, or a button under the
    right thumb on a touch screen. The browser asks for the mic on the first
    hold. Letting go stops the capture itself, so the browser's own mic light
    goes out.
@@ -136,6 +136,11 @@ preview.
   `shared/keeping`. A switch in the menu turns everybody's voices off. Whether a
   ban on an account needs anything more than it does today.
 - **Kept ideas** as cards on the cube's board (§ "Ideas kept for later").
+
+**What it waits for.** #357, #361, #362 and #363 change files this work shares:
+the privacy policy, the sound laws, the wire and the world's `hear`. The new
+slice and the new `talk.ts` are built first, and the edits to shared files are
+made once those four are on `main`. The board's cards come last.
 
 One PR in three bites, because no bite is fit to ship alone: voices without a
 mute should not reach strangers, and merging is deploying.

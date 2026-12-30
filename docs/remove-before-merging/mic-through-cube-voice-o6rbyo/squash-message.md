@@ -1,7 +1,7 @@
 Proposed squash body:
 
 ```
-Players in the cube can talk to each other. Whoever holds C, or a button
+Players in the cube can talk to each other. Whoever holds R, or a button
 on a touch screen, is heard by everyone near, but in the cube's own
 mouth: the page works out from the mic what the speaker's mouth is
 doing, sends those numbers alone, and each listener's page has the

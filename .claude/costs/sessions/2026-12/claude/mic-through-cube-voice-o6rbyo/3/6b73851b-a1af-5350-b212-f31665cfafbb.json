@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 153,
+    "inputTokens": 164,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 794158,
-    "cacheReadTokens": 17870567,
-    "outputTokens": 174247,
-    "thinkingTokens": 60599,
-    "responses": 76,
-    "costUsd": 13.412929400000003
+    "cacheWrite1hTokens": 807940,
+    "cacheReadTokens": 19679293,
+    "outputTokens": 178741,
+    "thinkingTokens": 61355,
+    "responses": 82,
+    "costUsd": 13.974854600000002
   },
   "estimate": {
     "at": "2026-12-30T17:30:39.427Z",
@@ -54,22 +54,24 @@
   "branch": "claude/mic-through-cube-voice-o6rbyo",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/relay take claude/mic-through-cube-voice-o6rbyo",
-  "prs": [],
+  "prs": [
+    368
+  ],
   "url": "https://claude.ai/code/session_01WLCZ11MG8VrpwUMPETiGBC",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T16:23:47.392Z",
-  "lastResponseAt": "2026-12-30T17:31:08.366Z",
+  "lastResponseAt": "2026-12-30T17:32:10.027Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 153,
+    "inputTokens": 164,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 794158,
-    "cacheReadTokens": 17870567,
-    "outputTokens": 174247,
-    "thinkingTokens": 60599,
-    "responses": 76,
-    "costUsd": 13.412929400000003
+    "cacheWrite1hTokens": 807940,
+    "cacheReadTokens": 19679293,
+    "outputTokens": 178741,
+    "thinkingTokens": 61355,
+    "responses": 82,
+    "costUsd": 13.974854600000002
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 153,
+      "inputTokens": 164,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 794158,
-      "cacheReadTokens": 17870567,
-      "outputTokens": 174247,
-      "thinkingTokens": 60599,
-      "responses": 76,
-      "costUsd": 13.412929400000003
+      "cacheWrite1hTokens": 807940,
+      "cacheReadTokens": 19679293,
+      "outputTokens": 178741,
+      "thinkingTokens": 61355,
+      "responses": 82,
+      "costUsd": 13.974854600000002
     }
   },
   "warnings": [],
