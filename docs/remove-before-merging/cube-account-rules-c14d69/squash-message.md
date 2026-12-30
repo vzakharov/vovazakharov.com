@@ -1,20 +1,24 @@
 Proposed squash body:
 
 ```
-The cube Worker's request router also decided what a player's public ID
-is made of, where a Google account's record is kept, and who may delete
-whose data. An app layer is for wiring, and these are rules about an
-account, but they sat in a single file, which `masd:clusters` cannot
-flag.
+A page still signed in as a player deleted earlier could delete the
+player who came after them on the same Google account: the deletion
+retired whichever key the account held by then, ended that player's
+sessions and removed their key from Drive, for good.
 
-They are now `admitted` and `retired` in `entities/account`, beside the
-record they read, and `answer.ts` keeps the routes, the headers and the
-status codes. IDs, record addresses and refusals are made as before. The
-rules are tested at the entity: what an ID is made of, each refusal,
-another account's session, an expired one, a deletion asked for twice.
+The account now retires only the key the session was opened with.
+`/forget` answers whether the account has been begun anew since, and the
+page then leaves the Drive folder be and says that the new player is
+untouched.
 
-The slice gains an `index.node-safe.ts` for them, since its `index.ts`
-loads the SQL migrations, which tests cannot read without a bundler.
+The rules that decide this moved out of the Worker's router: `admitted`
+and `retired` are in `entities/account`, beside the record they read and
+with tests of their own, and `answer.ts` keeps the routes, the headers
+and the status codes. IDs and record addresses are made as before.
+
+The `tax` rehearsal looks for the tag of a tax taken before the clock
+goes on, since on a slow runner the tag could be gone by the time it
+looked.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
