@@ -94,6 +94,9 @@ State checked at 21:18 UTC on 2026-12-30.
    make it relatively uniform (no need to pack it on in a rectangle, but spread
    it in a way that makes sense)", then "(in a new session)"
    - Agent: started that session (§ 6), which shows Vova pictures before any PR.
+13. **Vova**, on "May I tell Diagonal pathways to open a draft pull request with
+   the lamp fix?": "start a new one, that one's gone cold"
+   - Agent: started it, with leave to open the draft PR and none to merge (§ 6).
 
 ## 3. Intent
 
@@ -155,10 +158,10 @@ Worker is deployed and its Suite is green; its site went live at
   `session_01WLCZ113pA24Yo7e1yHYcCL`. Its board card `arcade-scores` changes.
 - **#357** — merged. Creatures preview feedback, `session_01WLCYzzW4wBfgL8BoQXNNg8`,
   has nothing left to do; archive it once Vova is happy with the live creatures.
-- **#363** cubons → `creatures` — attested at `675125515` with `85e8c3801` in it;
-  `cubon` and `cube` were cut off at 90 minutes and `rooms` failed. **Next**:
-  joining `main`, moving its base there, attesting again. Holds migration 0015.
-  **Needs Vova's word.** Cubons build and questions,
+- **#363** cubons → `main` — attested at `6094d7089` on `main`, vet green;
+  `cubon` and `cube` were cut off at 90 minutes and `rooms` failed. **Next to
+  merge**, once Vova says whether "Take me there" leads to who took the cubon
+  (Anna) or who has it now (Boris). Holds migration 0015. **Needs Vova's word.** Cubons build and questions,
   `session_01WLCYzxB7ce1YsBX97xnppS`.
 - **#361** sign-in says what you do is public — draft, 3 files in conflict,
   needs Vova's look. Cube creatures page review,
@@ -169,10 +172,11 @@ Worker is deployed and its Suite is green; its site went live at
 - **#366** one place for a lit mannequin's start — finalized at `6cb640f48`, a
   refactor that publishes nothing, clean with `creatures`. Mergeable any time.
   Diagonal pathways, `session_01WLCYzz3M6YUTYYxhYVMTGs`.
-- **The lighting fix for #349's slowdown** — the same session. On a rented RTX
+- **The lighting fix for #349's slowdown** — Lamp fix: draw the cube's light
+  faster, `session_01WLCYzy3JLJdiZbTb4W5uUr`, started 21:18, opens a draft PR,
+  `perf(vova):`, and overlaps neither #363 nor #366. On a rented RTX
   3080, ms per frame: 1.3 before #349, 2.1 now, 1.6 with the draft, the picture
-  byte for byte the same. Vova sees 50–55 fps live. It has asked Vova whether to
-  put the fix on a branch from `main` and open a draft PR. The draft is
+  byte for byte the same. Vova sees 50–55 fps live. The draft is
   `16376bfae1` on `claude/wizardly-hypatia-0wvm4u`, where `pack` and
   `arcade` passed, `refuge` failed ("The camera showed nothing") and `score` was
   cut off at 90 minutes: it draws faster but does not turn the rehearsals green.
