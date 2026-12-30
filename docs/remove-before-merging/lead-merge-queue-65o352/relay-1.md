@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 19:05 UTC on 2026-12-30.
+State checked at 20:06 UTC on 2026-12-30.
 
 ## 1. Standing constraints
 
@@ -127,15 +127,18 @@ and Suite are green.
 
 - **#367** Vova's three answers on #365: no gift limit, 300 messages in ten
   seconds, scores of any length kept — finalized
-  at `6fcf408ef`, waits for #357 to land; it takes `main` in once after that.
+  at `6fcf408ef`, then parked, so its head is past that; waits for #357 to land,
+  then takes `main` in and is finalized again. A message wakes its session.
   `fix(vova):`, publishes. **Needs Vova's word.** Cube one contract, part two,
   `session_01WLCZ113pA24Yo7e1yHYcCL`. Its board card `arcade-scores` changes.
-- **#357** `creatures` → `main` — draft, `c9bf6cc78`, on `d68d070a1`, clean with
-  #367; **next to land**, being finalized. **Needs Vova's word.** `main` fails
-  `pack` and `arcade` as well, so neither is the creatures' fault. `pack` had two
-  faults of its own, fixed on `creatures`; `arcade` fails on slow drawing and is
-  being replayed. Still slow → named in the attestation, and Vova decides.
-  Creatures preview feedback, `session_01WLCYzzW4wBfgL8BoQXNNg8`.
+- **#357** `creatures` → `main` — attested at `85e8c3801` on `d68d070a1`, ready,
+  linear, none awaiting an answer, board cards and squash text in place, **not
+  merged**. Four rehearsals are not green, all on slow drawing: `arcade`,
+  `refuge` and `cube` failed, `attack` was cut off at 90 minutes. `main` fails
+  `arcade`, `pack` and `refuge` too, and `cube` is playing there (52824826883).
+  By `finalize/merge.md` that stands an agent's merge down, so **Vova decides**:
+  the button on GitHub, or an explicit word to merge over those four. Creatures
+  preview feedback, `session_01WLCYzzW4wBfgL8BoQXNNg8`.
 - **#363** cubons → `creatures` — board cards in; told to run the rename script,
   joined `f95066606`, vet green on `b1b9575b8`, `drawing` playing; waits for #357. Cubons build and questions,
   `session_01WLCYzxB7ce1YsBX97xnppS`. Holds migration 0015.
@@ -152,8 +155,9 @@ and Suite are green.
   3080, ms per frame: 1.3 before #349, 2.1 now, 1.6 with the draft, the picture
   byte for byte the same. Vova sees 50–55 fps live. It has asked Vova whether to
   put the fix on a branch from `main` and open a draft PR. The draft is
-  `16376bfae1` on `claude/wizardly-hypatia-0wvm4u`, where `pack` passed and
-  `arcade` and `score` are playing (run 52813513394).
+  `16376bfae1` on `claude/wizardly-hypatia-0wvm4u`, where `pack` and
+  `arcade` passed, `refuge` failed ("The camera showed nothing") and `score` was
+  cut off at 90 minutes: it draws faster but does not turn the rehearsals green.
 - **#369** account rules into their entity, plus two fixes at Vova's ask, one of
   them stopping an old key from deleting the player who came after it — draft,
   `fix(vova)`, publishes; conflicts with `creatures` in
