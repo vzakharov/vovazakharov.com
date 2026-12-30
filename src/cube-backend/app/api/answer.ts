@@ -25,18 +25,16 @@ import {
   UnverifiedError,
   verifiedGoogleId,
 } from '@/cube-backend/shared/google';
-import { markOf, opened, sealed } from '@/cube-backend/shared/session';
+import {
+  markOf,
+  opened,
+  sealed,
+  type Serving,
+} from '@/cube-backend/shared/session';
 import { type Tending, tendingIn } from '@/cube-backend/shared/tending';
 import type { AskAccount } from '@/cube-backend/entities/account';
 
 import type { Forgotten } from '../live/asked';
-
-/** What every end of the Worker works with. */
-export type Serving = {
-  /** S, the key every ID and token is made under. */
-  secret: string;
-  log: Logger;
-};
 
 /**
  * What answering a request reads beyond the request itself, its `log` the

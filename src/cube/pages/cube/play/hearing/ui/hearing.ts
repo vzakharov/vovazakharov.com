@@ -50,35 +50,35 @@ import { FIRST_ROOM } from '../../../lens';
 import { rolledTraits } from '../../../maze';
 import { beingsHeard, type Body, reachOf, showersNear } from '../../../others';
 import { cryingNear } from '../../../pinned';
-import { type Telephone, telephone } from '../../telephone';
+import { telephone, type WithPhone } from '../../telephone';
 import { lastingHeard } from './lasting';
 
 /** What the ear hears: the body's own cues, and the rooms' sounds. */
-export type Hearing = CanDispose & {
-  phone: Telephone;
-  /** Where an arcade machine is heard. */
-  arcade: Ears;
-  footfall: (cue: SoundCue) => void;
-  /** Told every frame whether the page says a gift is in, which chimes once. */
-  gift: (isSaid: boolean) => void;
-  /** A frame's cues, of the body now at `at`, at `nowMs` since the epoch. */
-  body: (cues: readonly Cue[], at: Whereabouts, nowMs: number) => void;
-  /** A frame's share of the outside, for an eye at `at` at `nowMs` since the epoch. */
-  outside: (at: Whereabouts, nowMs: number) => void;
-  /**
-   * A frame's room sounds, for an ear at `pose` at `nowMs` since the epoch: the
-   * rooms' own, the beings' among `bodies`, and, seen or not, the showers', the
-   * cries of the drawings pinned up in `world`, what creatures are long at and
-   * the music they have on.
-   */
-  rooms: (
-    heard: readonly Heard[],
-    bodies: readonly Body[],
-    world: Altered,
-    pose: Pose,
-    nowMs: number,
-  ) => void;
-};
+export type Hearing = CanDispose &
+  WithPhone & {
+    /** Where an arcade machine is heard. */
+    arcade: Ears;
+    footfall: (cue: SoundCue) => void;
+    /** Told every frame whether the page says a gift is in, which chimes once. */
+    gift: (isSaid: boolean) => void;
+    /** A frame's cues, of the body now at `at`, at `nowMs` since the epoch. */
+    body: (cues: readonly Cue[], at: Whereabouts, nowMs: number) => void;
+    /** A frame's share of the outside, for an eye at `at` at `nowMs` since the epoch. */
+    outside: (at: Whereabouts, nowMs: number) => void;
+    /**
+     * A frame's room sounds, for an ear at `pose` at `nowMs` since the epoch: the
+     * rooms' own, the beings' among `bodies`, and, seen or not, the showers', the
+     * cries of the drawings pinned up in `world`, what creatures are long at and
+     * the music they have on.
+     */
+    rooms: (
+      heard: readonly Heard[],
+      bodies: readonly Body[],
+      world: Altered,
+      pose: Pose,
+      nowMs: number,
+    ) => void;
+  };
 
 /** The rate the voice is said at. */
 const VOICE_RATE = 32_000;

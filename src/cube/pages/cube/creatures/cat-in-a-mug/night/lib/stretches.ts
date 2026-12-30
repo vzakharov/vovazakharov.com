@@ -43,7 +43,7 @@ const FOLDS = { whole: 0.1, from: 0.2 };
 
 /** A room on its way as it goes about it: one stretch after another from its coming in, or out of its stall, to its going. */
 export type Round = {
-  stretches: readonly Stretch[];
+  course: readonly Stretch[];
   /** How far in its arm is, 0 to 1, at such a place: by a basin it would have its elbow in it. */
   foldedAt: (at: InRoom) => number;
 };
@@ -98,7 +98,7 @@ function roundIn(
     to - (leaves === null ? climbTakes : 0),
   );
   return {
-    stretches,
+    course: stretches,
     foldedAt: (place) => {
       const offs = basins.map((spot) => gapBetween(spot.at, place));
       return 1 - smoothstep(FOLDS.whole, FOLDS.from, Math.min(...offs, 1));
@@ -122,8 +122,8 @@ export const catsNight = eachNight((creature, night, stays) => {
 });
 
 /** The stretch of a round that `t` falls in. */
-export function stretchAt({ stretches }: Round, t: number): Stretch {
-  return begunBy(stretches, t);
+export function stretchAt({ course }: Round, t: number): Stretch {
+  return begunBy(course, t);
 }
 
 /** Where it stands at `t` of a stretch. */

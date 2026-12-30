@@ -5,6 +5,7 @@
  */
 
 export {
+  beforeSlants,
   cellMiddle,
   cellOf,
   CELLS,

@@ -1,17 +1,19 @@
 import type { Counted, Seeded } from '@/kernel/shared/typings';
 
 import { SURFACES } from '@/cube/shared/lib/surface';
+import type { WallWords } from '@/cube/entities/theme';
 import type { Floored, Placed, Quad, Room } from '@/cube/entities/world';
 
 import { offsetOf, VERTEX_WORDS } from './vertex';
 
 /**
  * What a face takes from the room it faces into: where that room stands in
- * the eye's frame, and the room's own word, flags, and place on its floor and
- * in its suite as the shader reads them.
+ * the eye's frame, and the room's own word, flags, walls, and place on its
+ * floor and in its suite as the shader reads them.
  */
 export type RoomLook = Placed &
-  Seeded & {
+  Seeded &
+  WallWords & {
     flags: number;
     cell: number;
   };
@@ -50,6 +52,8 @@ const AT = {
   kind: offsetOf('kind'),
   seed: offsetOf('seed'),
   flags: offsetOf('flags'),
+  walls: offsetOf('walls'),
+  around: offsetOf('around'),
   paint: offsetOf('paint'),
   cell: offsetOf('cell'),
 };
@@ -71,7 +75,15 @@ export function pack(
   let at = 0;
   for (const quad of sorted) {
     const { corners, normal, normals, printed, room, surface, paint } = quad;
-    const { origin, roomSide: side, seed, flags, cell } = lookOf(room);
+    const {
+      origin,
+      roomSide: side,
+      seed,
+      flags,
+      wallBits,
+      slantBits,
+      cell,
+    } = lookOf(room);
     const kind = SURFACES.indexOf(surface);
     const range = ranges.at(-1);
     const { n } = room;
@@ -97,6 +109,8 @@ export function pack(
       words[at + AT.kind] = kind;
       words[at + AT.seed] = seed;
       words[at + AT.flags] = flags;
+      words[at + AT.walls] = wallBits;
+      words[at + AT.around] = slantBits;
       words[at + AT.paint] = paint ?? 0;
       words[at + AT.cell] = cell;
       at += VERTEX_WORDS;

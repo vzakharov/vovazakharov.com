@@ -26,6 +26,7 @@ import {
   type Amid,
   DOUSING,
   endOf,
+  grounded,
   isWary,
   type Life,
   PACE,
@@ -245,9 +246,18 @@ export function chosen(
   at: Location,
   now: number,
 ): Life {
-  const going: Going = { ...amid, at, sets: now, ...gaitOf(life) };
+  const { senses } = amid;
   const { quarry, legs, home } = life;
-  const choice = choiceOf(life, going);
+  const going: Going = {
+    ...amid,
+    at: grounded(senses, at),
+    sets: now,
+    ...gaitOf(life),
+  };
+  const choice = choiceOf(
+    { ...life, quarry: quarry && grounded(senses, quarry) },
+    going,
+  );
   const { course, next, heading } = choice;
   const drift = rollsOf(home).drift.at({ leg: legs });
   return {

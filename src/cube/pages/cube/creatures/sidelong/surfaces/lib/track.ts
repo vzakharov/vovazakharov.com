@@ -1,6 +1,5 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
 import { shortTurn } from '@/cube/shared/lib/turn';
 import type { InRoom } from '@/cube/entities/world';
 
@@ -12,16 +11,8 @@ import {
   walkable,
 } from '../../../roam';
 import type { Bared } from './bared';
-import { beside, crossing } from './crossing';
-import {
-  type Face,
-  heightOver,
-  isWall,
-  type OnFace,
-  placeUnder,
-  PLANES,
-  pointOn,
-} from './faces';
+import { crossing, roomAbout } from './crossing';
+import { type Face, type OnFace, placeUnder, PLANES, pointOn } from './faces';
 import {
   carriedOn,
   faceUnder,
@@ -60,18 +51,11 @@ function clearOn(bared: Bared, faces: readonly Face[], strip: Strip) {
   return (at: InRoom): number => {
     const nth = faceUnder(strip, at);
     const [face, plane] = [faces[nth], strip[nth]];
-    if (face === undefined || plane === undefined) return 0;
-    const point = pointOn(plane, at);
-    const own = placeUnder(PLANES[face], point);
-    const down = isWall(face) ? CEILING_HEIGHT : 1;
-    if (own.u < 0 || own.u > 1 || own.v < 0 || own.v > down) return 0;
-    const crossed = new Set([faces[nth - 1], faces[nth + 1]]);
-    return Math.min(
-      bared.on(face)?.clearAt(own) ?? 0,
-      ...beside(face, bared)
-        .filter((next) => !crossed.has(next))
-        .map((next) => heightOver(PLANES[next], point)),
-    );
+    if (face === undefined || plane === undefined) return -1;
+    const own = placeUnder(PLANES[face], pointOn(plane, at));
+    const [last, next] = [faces[nth - 1], faces[nth + 1]];
+    const crossed = [last, next].filter((other) => other !== undefined);
+    return roomAbout(bared, { face, at: own }, new Set(crossed));
   };
 }
 

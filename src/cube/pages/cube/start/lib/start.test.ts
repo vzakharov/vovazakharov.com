@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { encodeAddress, planted } from '@/cube/entities/world';
+import { encodeAddress, isPast, planted, roomKey } from '@/cube/entities/world';
 
 import { startOf, startsItself } from './start';
 
@@ -28,6 +28,15 @@ describe('startOf', () => {
     assert.equal(start?.ashore, null);
     assert.equal(start.pose.n, 1);
     assert.ok(Math.abs(start.pose.u - 0.25) < 0.01);
+  });
+
+  it('resumes in front of a slanted wall that has closed over the place', async () => {
+    const room = { n: 7, x: 3n, y: 8n };
+    const at = { ...room, u: 0.9, v: 0.1, yaw: 0, elevation: 0 };
+    const fragment = await encodeAddress(planted, { hatch: null, fell: 1, at });
+    const { pose } = (await startOf(NO_QUERY, fragment)) ?? {};
+    assert.ok(pose !== undefined && isPast(at, 3) && !isPast(pose, 3));
+    assert.equal(roomKey(pose), roomKey(room));
   });
 
   it('leads nowhere from a fragment that spells nothing', async () => {

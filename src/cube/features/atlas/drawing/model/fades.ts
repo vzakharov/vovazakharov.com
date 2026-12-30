@@ -2,7 +2,8 @@ import type { Point, Square } from '@/scene/shared/lib/plane';
 
 import { type Step, STEPS } from '@/cube/entities/world';
 
-import { type Box, LIT_TO, reach } from './lit';
+import { LIT_TO, litWithin, reach } from './lit';
+import type { Box, LitShape } from './lit-shape';
 import { lesserOf, type Shown, type Way, type WithTrod } from './shown';
 
 /** Where light goes out: a point where it is still `whole` and the nearest where it is `gone`, and whether it goes out all round that one, rather than along the line. */
@@ -11,7 +12,7 @@ export type Dimming = Box &
 
 /** The light that goes out along one dark edge, a line of sides that are each `isDark`, and where. */
 export type Fade = {
-  lit: ReadonlyArray<WithTrod & Box>;
+  lit: ReadonlyArray<WithTrod & LitShape>;
   dimmed: readonly Dimming[];
 };
 
@@ -168,9 +169,11 @@ function fadeOf(
   const rim = (pixels: number) => pixels / square.side;
   const last = run.length - 1;
   const [first, final] = [ENDS[start.ends], ENDS[end.ends]];
-  const lit = ({ trod }: WithTrod, from: number, to: number) => ({
+  /** Light over a stretch of the edge, no nearer the slanted walls of the room `by` it than that room's own. */
+  const lit = ({ trod }: WithTrod, from: number, to: number, by?: Shown) => ({
     trod,
     ...over(square, step, [0, GONE], [from, to]),
+    within: by === undefined ? [] : litWithin(by),
   });
   const cut = [
     -first.cut - rim(first.rim),
@@ -189,8 +192,8 @@ function fadeOf(
   }
   return {
     lit: [
-      lit(start, -first.lit, 0),
-      ...run.map((room, i) => lit(room, i - WHOLE, i + WHOLE)),
+      lit(start, -first.lit, 0, run[0]),
+      ...run.map((room, i) => lit(room, i - WHOLE, i + WHOLE, room)),
       ...run
         .slice(1)
         .map((room, i) =>
@@ -200,7 +203,7 @@ function fadeOf(
             i + 1,
           ),
         ),
-      lit(end, last, last + final.lit),
+      lit(end, last, last + final.lit, run[last]),
     ],
     dimmed,
   };

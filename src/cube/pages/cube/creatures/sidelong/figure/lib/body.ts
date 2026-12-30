@@ -15,7 +15,6 @@ import {
 } from '@/cube/entities/world';
 
 import {
-  CORNERS,
   DRAWN_BODY,
   DRAWN_LEGS,
   type DrawnLeg,
@@ -23,6 +22,7 @@ import {
   type LegName,
   PEN_LINE,
   SACK,
+  SACK_CORNERS,
   STRINGS,
 } from './drawn';
 import { type Frame, inFrame } from './frame';
@@ -106,10 +106,10 @@ function sidesOf(undone: number): Record<'left' | 'right', Flat[]> {
     BOTTOM - (BOTTOM - y) * lerp(1, SLUMPED, undone),
   ];
   const opened = (side: 'left' | 'right', way: 1 | -1): Flat[] => {
-    const corner = SACK[side][CORNERS[side]] ?? SACK[side][0];
+    const corner = SACK[side][SACK_CORNERS[side]] ?? SACK[side][0];
     if (corner === undefined) throw new Error('A sack with no corner');
     const isPast = (nth: number) =>
-      side === 'left' ? nth < CORNERS.left : nth > CORNERS.right;
+      side === 'left' ? nth < SACK_CORNERS.left : nth > SACK_CORNERS.right;
     return SACK[side].map((point, nth) => {
       if (!isPast(nth)) return fallen(point);
       const far = Math.hypot(point[0] - corner[0], point[1] - corner[1]);

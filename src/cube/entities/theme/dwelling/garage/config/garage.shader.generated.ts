@@ -71,7 +71,8 @@ fn pegboard(s: Surf) -> Material {
   let bay = floor(along / 0.62);
   let w = vec2f(along - (bay + 0.5) * 0.62, y - 1.62);
   let roll = hashOf(wall, u32(bay) + 0x113u);
-  let away = toolAway(w, unitOf(roll));
+  let fits = fitsWall(s, along - w.x, 0.25);
+  let away = toolAway(w, select(1.0, unitOf(roll), fits));
   let kept = within(away, 0.004);
   let marker = band(away, 0.0, 0.007);
   let hook = within(length(w - vec2f(0.0, 0.31)) - 0.008, 0.003);

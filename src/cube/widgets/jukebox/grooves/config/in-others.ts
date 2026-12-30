@@ -1,11 +1,11 @@
-import { type Groove, STRAIGHT, SWUNG } from './groove';
+import { EVEN, type Groove, SWUNG } from './groove';
 
 /** What is danced to with any count of beats to its bar but four. */
 export const IN_OTHERS = {
   waltz: {
     metre: 'waltz',
     beat: { from: 0.4, to: 0.52 },
-    swing: STRAIGHT,
+    swing: EVEN,
     drums: { kick: 'x...........', brush: '....x...x...' },
     more: { triangle: 'x...........', tambourine: '....-...-...' },
     fill: { snare: '....x.x.x.xx' },
@@ -27,7 +27,7 @@ export const IN_OTHERS = {
   jig: {
     metre: 'jig',
     beat: { from: 0.48, to: 0.6 },
-    swing: STRAIGHT,
+    swing: EVEN,
     drums: { kick: 'X.....x.....', tambourine: 'x.-.-.x.-.-.' },
     more: { clap: '......x.....', shaker: '-.x.x.-.x.x.' },
     fill: { snare: '......x.x.xX', tom: 'x...x.......' },
@@ -38,7 +38,7 @@ export const IN_OTHERS = {
   'slow six': {
     metre: 'jig',
     beat: { from: 0.58, to: 0.68 },
-    swing: STRAIGHT,
+    swing: EVEN,
     drums: {
       kick: 'X.........x.',
       snare: '......X.....',
@@ -53,7 +53,7 @@ export const IN_OTHERS = {
   'bell six': {
     metre: 'jig',
     beat: { from: 0.5, to: 0.62 },
-    swing: STRAIGHT,
+    swing: EVEN,
     drums: {
       cowbell: 'x.x.xx.x.x.x',
       conga: '..x.x...x.x.',
@@ -68,7 +68,7 @@ export const IN_OTHERS = {
   habanera: {
     metre: 'tresillo',
     beat: { from: 0.6, to: 0.75 },
-    swing: STRAIGHT,
+    swing: EVEN,
     drums: { kick: 'X.....x.....x...', rim: '......-...x.x...' },
     more: { tambourine: '..x...x...x...x.', clap: '............x...' },
     fill: { snare: '......xxx.x.X.X.' },
@@ -79,7 +79,7 @@ export const IN_OTHERS = {
   seven: {
     metre: 'seven',
     beat: { from: 0.4, to: 0.5 },
-    swing: STRAIGHT,
+    swing: EVEN,
     drums: {
       kick: 'X...X...X.....',
       tambourine: '..x...x...x.x.',
@@ -94,7 +94,7 @@ export const IN_OTHERS = {
   five: {
     metre: 'five',
     beat: { from: 0.66, to: 0.78 },
-    swing: STRAIGHT,
+    swing: EVEN,
     drums: {
       ride: 'x...x.x...x.x...x...',
       kick: 'X...........x.......',

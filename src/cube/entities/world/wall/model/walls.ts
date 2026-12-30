@@ -1,20 +1,22 @@
 import { memo } from '@/dice/shared/lib/memo';
 
 import type { RolledMaze } from '../../maze';
-import { isRoom, roomKey } from '../../room';
+import { isRoom, type Room, roomKey, type Step } from '../../room';
+import type { Slanted } from './corner';
 import { isPassableEast, isPassableSouth } from './wall-kinds';
 
 /**
  * A floor's walls, asked one wall at a time. A wall touching a room outside
  * floor `n` — the floor's outer boundary, or anything past it — is closed, so
- * callers ask about any neighbour without bounds checks.
+ * callers ask about any neighbour without bounds checks. A floor whose walls
+ * are all straight may leave its `slants` out.
  */
 export type Walls = {
   /** The wall between `(x, y)` and `(x + 1, y)`. */
   isOpenEast: (n: number, x: bigint, y: bigint) => boolean;
   /** The wall between `(x, y)` and `(x, y + 1)`. */
   isOpenSouth: (n: number, x: bigint, y: bigint) => boolean;
-};
+} & Partial<Slanted>;
 
 type Predicate = typeof isPassableEast;
 type Wall = Walls['isOpenEast'];
@@ -35,4 +37,16 @@ export function mazeWalls(rolled: RolledMaze): Walls {
     isOpenSouth: (n, x, y) =>
       isRoom(n, x, y) && isRoom(n, x, y + 1n) && south(n, x, y),
   };
+}
+
+/** Whether the wall from `room` towards `[dx, dy]` is open. */
+export function opens(
+  walls: Walls,
+  { n, x, y }: Room,
+  [dx, dy]: Step,
+): boolean {
+  if (dx === 1) return walls.isOpenEast(n, x, y);
+  if (dx === -1) return walls.isOpenEast(n, x - 1n, y);
+  if (dy === 1) return walls.isOpenSouth(n, x, y);
+  return walls.isOpenSouth(n, x, y - 1n);
 }
