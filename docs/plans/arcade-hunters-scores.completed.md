@@ -66,10 +66,13 @@ Four hunters who close in from four sides are harder than four in one sprite, so
 the critic's verdicts are compared before and after on the same games. Where far
 fewer can be won, the hunters get slower, not dumber.
 
-**The version.** Old sentences play otherwise, so `LANGUAGE_VERSION` goes to
-2.0, and score tables are kept by its major part. The live ledger holds one
-table: two scores, on floor 13, in a game with hunters. So nothing is done to
-carry tables over; the list of 4 shows older scores too, like any other.
+**The version.** Old sentences still say the games they said, and only play
+otherwise, so `LANGUAGE_VERSION` goes to 1.2: "if a game just became smarter,
+it's a day as usual". Its major part, which score tables are kept by, is for
+sentences that say another game, and `version.test.ts` tells the two apart by
+the designs, a pack left aside. A table is of one sentence to the letter, so a
+machine whose game was tuned anew, as the one with the live ledger's two scores
+is, starts another; the old one stays in its player's list.
 
 ## 2. The address
 

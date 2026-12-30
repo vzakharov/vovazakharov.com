@@ -12,9 +12,11 @@ go round walls by the open ways, and two of a kind no longer settle in
 one spot, whomever they chase. Those who run from somebody go by the
 same code, so they part as well.
 
-Old sentences play otherwise for it, so the language is at version 2.0
-and score tables start afresh. The one table there was, of two scores,
-stays in the ledger and in its player's own list.
+Every old sentence still says the game it said, only with smarter
+hunters in it, so the language goes to 1.2 and score tables stay. The
+major part of its version, which the tables are kept by, is from now on
+for sentences that say another game; one that plays otherwise raises the
+minor part, which has browsers look for their machines' games again.
 
 The arcade moves to /cube/arcade, with nothing left at /arcade. Score
 tables are signed with the first consonant of each syllable of a

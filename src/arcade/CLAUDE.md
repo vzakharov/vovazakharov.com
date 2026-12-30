@@ -25,9 +25,9 @@ follows holds for all of it, and no checker catches a breach:
 - **All of a running world is in its one buffer.** The critic copies it
   thousands of times a second; anything kept beside it is a bug that shows as a
   planner that cheats or a demo that drifts.
-- **The language has a version, `LANGUAGE_VERSION`.** Under one major part an
-  old sentence plays as it always did; the minor part grows with the words and
-  with what machines come to hold. `version.test.ts` beside it tells which part
-  a change to the language or the engine needs. Raising the major part costs
-  players the games their recorded scores were won in, unless the old engine is
-  kept to play them.
+- **The language has a version, `LANGUAGE_VERSION`.** Its major part is raised
+  only when an old sentence says another game, and costs players every table of
+  scores. A game that merely goes otherwise, its hunters smarter, raises the
+  minor part, as do new words and other games for machines to hold: scores stay,
+  and browsers look for their games again. `version.test.ts` beside it tells
+  which part a change to the language or the engine needs.
