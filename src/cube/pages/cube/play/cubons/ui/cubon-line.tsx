@@ -24,7 +24,7 @@ export type CubonWorded = WithDenials & { copy: (typeof COPY)['cubon'] };
 export type CubonTelling = Clickable & WithOnShown & { said: CubonSaid };
 
 /**
- * A line about cubons over the walk, on paper of its own, which goes by itself.
+ * A line about cubons over the walk, on a card of its own, which goes by itself.
  * One that leads somewhere is pressed, or its key is, and an offer, which only
  * whoever signs in can take, is up for long enough to think about.
  */

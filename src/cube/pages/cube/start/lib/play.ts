@@ -59,7 +59,7 @@ export type InsideSet = Among &
 /** The door the body holds open, its leaf as it stands, if any. */
 type HeldOpen = { door?: Ajar | null };
 
-/** The sheet of paper in the hands, and what is drawn on it or, on one that is no player's own, printed. */
+/** The sheet of paper in the hands, and what is drawn or printed on it. */
 export type SheetInHands = HeldSheet & WithDrawing & Partial<WithPrinted>;
 
 /** What the body has in hand: the door it holds open, the flame it sees by, and its sheet of paper. */

@@ -35,7 +35,7 @@ const painted =
     return canvas;
   };
 
-/** The sheet `name` names, with `drawing` on it, as a print of itself. */
+/** The whole sheet of key `name`, with `drawing` on its face. */
 const jotted = (name: string, drawing: Drawing): Print => ({
   cut: WHOLE_SHEET,
   face: (context, sized) => {

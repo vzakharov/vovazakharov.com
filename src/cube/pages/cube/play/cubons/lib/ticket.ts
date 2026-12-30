@@ -60,7 +60,7 @@ const CARD = 'rgb(239 201 47 / 62%)';
 /** Lines of print, and the width of the nib they are in. */
 type Lettered = readonly [lines: readonly Polyline[], nib: number];
 
-/** `text` with its ink in the middle of the origin, across; a capital `cap` tall stands on it, `spaced` ems from the next. */
+/** `text` standing on the origin, its ink centred there: a capital is `cap` tall, and the nib `weight` of that. */
 function lettered(
   text: string,
   cap: number,
@@ -84,7 +84,7 @@ const TERMS = [
   ],
 );
 
-/** All the lettering on the ticket of number `number`, which is at both ends, read from outside. */
+/** All the lettering on the ticket of number `number`, which is at both ends, its head to the edge. */
 export function lettersOn(number: string): readonly Lettered[] {
   const cap = 26;
   const [lines, nib] = lettered(number, cap, 0.13, 0.2);
@@ -136,10 +136,7 @@ const cardOf =
 
 const tickets = memo<Print>(32);
 
-/**
- * The cubon of ID `cubon`: a cloakroom ticket, printed in black on card of one
- * colour, a number of its own at both ends.
- */
+/** The cubon of ID `cubon`, as the cloakroom ticket it is. */
 export const ticketOf = (cubon: string): Print =>
   tickets(cubon, () => {
     const card = cardOf(sheetKey(cubonPaper(cubon)));

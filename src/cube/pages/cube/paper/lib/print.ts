@@ -13,8 +13,8 @@ type Printing = Papering &
 /** Covers a canvas of so many pixels, corner to corner. */
 export type Paints = (context: Printing, sized: Sized) => void;
 
-/** A piece of paper no player draws on: how it is cut, and what is printed on either side of it. */
+/** A piece of paper: how it is cut, and what covers either side of it. */
 export type Print = { cut: Cut; face: Paints; back: Paints };
 
-/** What is printed on a sheet of paper; null for one of a player's own, to draw on. */
+/** What is printed on a piece of paper; null for a sheet to draw on. */
 export type WithPrinted = { printed: Print | null };

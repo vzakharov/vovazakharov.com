@@ -7,8 +7,8 @@
  *   themselves, to no effect; and then somebody not signed in does, turns up in
  *   a restroom, signs in there, and has the cubon in their hands, the first
  *   player hearing that it is taken. They redeem it, are taken nowhere, being
- *   there, and pin its sheet for nothing. The link, used up, says so,
- *   on the shore, where whoever has never been in the cube wakes.
+ *   there, and pin its sheet for nothing. The link, used up, says so on the
+ *   shore, where whoever has never been in the cube wakes.
  * - `redeemed`: a player granted one redeems it, and is brought to its restroom,
  *   the tax waived.
  * - `tapped`: a player on a phone is granted one, and taps the line that says so.
