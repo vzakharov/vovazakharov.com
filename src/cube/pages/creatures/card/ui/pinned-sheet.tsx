@@ -17,7 +17,8 @@ export type PinnedSheetProps = WithDrawingOf & WithWaking & { pinned: Pinned };
 /** A picture of the drawing a creature climbs out of, as the wall has it but for the pin; blank until the world has given it. */
 export function PinnedSheet({
   waking: { restroom },
-  // Every asking of the world makes another `pinned`, of the same drawing.
+  // Every asking of the world makes another `pinned` of the same drawing: an
+  // effect that depends on the object blanks the sheet each time.
   pinned: { pinnedAt, redrawn },
   drawingOf,
 }: PinnedSheetProps) {
