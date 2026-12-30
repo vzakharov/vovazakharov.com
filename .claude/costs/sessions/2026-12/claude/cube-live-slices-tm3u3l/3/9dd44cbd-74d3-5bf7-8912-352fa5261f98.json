@@ -1,23 +1,23 @@
 {
   "total": {
-    "inputTokens": 197,
+    "inputTokens": 219,
     "cacheWrite5mTokens": 228303,
-    "cacheWrite1hTokens": 472397,
-    "cacheReadTokens": 22460860,
-    "outputTokens": 96291,
-    "thinkingTokens": 33052,
-    "responses": 105,
-    "costUsd": 11.339471000000001
+    "cacheWrite1hTokens": 513666,
+    "cacheReadTokens": 25488421,
+    "outputTokens": 108821,
+    "thinkingTokens": 36039,
+    "responses": 116,
+    "costUsd": 12.525823200000003
   },
   "estimate": {
-    "at": "2026-12-30T04:23:59.681Z",
-    "subjectLine": "refactor: merge main's creature work into the cube cut and land it",
+    "at": "2026-12-30T07:11:15.579Z",
+    "subjectLine": "refactor: merge main's creature work into the cube cut and verify it",
     "parts": [
       {
-        "hours": 2.0,
+        "hours": 1.75,
         "grade": "senior",
         "role": "developer",
-        "comment": "main edited seven files this branch had moved or split, and git follows a rename but not a split, so each change is re-homed by hand by someone who can prove the behaviour is unchanged"
+        "comment": "main edited seven files this branch had moved or split, and git follows a rename but not a split, so each change is re-homed by hand by someone who can prove the behaviour is unchanged; the last sync and the landing are the next session's"
       },
       {
         "hours": 1.0,
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01WLCZ111CdkMZtpzfA8MsMy",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T04:17:56.960Z",
-  "lastResponseAt": "2026-12-30T06:15:05.793Z",
+  "lastResponseAt": "2026-12-30T07:12:14.075Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 154,
+    "inputTokens": 176,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 472397,
-    "cacheReadTokens": 18574055,
-    "outputTokens": 72166,
-    "thinkingTokens": 21499,
-    "responses": 82,
-    "costUsd": 8.937923
+    "cacheWrite1hTokens": 513666,
+    "cacheReadTokens": 21601616,
+    "outputTokens": 84696,
+    "thinkingTokens": 24486,
+    "responses": 93,
+    "costUsd": 10.124275200000001
   },
   "subagents": {
     "inputTokens": 43,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 197,
+      "inputTokens": 219,
       "cacheWrite5mTokens": 228303,
-      "cacheWrite1hTokens": 472397,
-      "cacheReadTokens": 22460860,
-      "outputTokens": 96291,
-      "thinkingTokens": 33052,
-      "responses": 105,
-      "costUsd": 11.339471000000001
+      "cacheWrite1hTokens": 513666,
+      "cacheReadTokens": 25488421,
+      "outputTokens": 108821,
+      "thinkingTokens": 36039,
+      "responses": 116,
+      "costUsd": 12.525823200000003
     }
   },
   "warnings": [],
@@ -125,7 +125,7 @@
           "Bash": 1
         },
         "estimatedTokens": 17388,
-        "estimatedUsd": 0.2151966
+        "estimatedUsd": 0.2534502
       },
       "billedUsd": null
     }
@@ -144,7 +144,7 @@
   },
   "threadPosts": {},
   "branchLines": {
-    ".md": 37,
+    ".md": 238,
     ".prettierignore": 0,
     ".ts": 371,
     ".sql": 0,
