@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { cx } from '@/kernel/shared/lib/class-names';
 import type { Clickable } from '@/kernel/shared/typings';
 
+import { GoogleMark } from '@/cube/widgets/account-window';
+
 import type { COPY } from '../../../copy';
 import type { WithDenials } from '../../../sale';
 import { keyed, type WithOnShown } from '../../prompts';
@@ -50,7 +52,8 @@ export function CubonLine({
     );
   }
   const pressed = ((): ReactNode => {
-    if (said.says !== 'sent') return keyed(copy.offered);
+    if (said.says !== 'sent')
+      return keyed(copy.offered, { google: <GoogleMark /> });
     const { count } = said;
     return count > 1 ? keyed(copy.sentMany, { count }) : keyed(copy.sent);
   })();

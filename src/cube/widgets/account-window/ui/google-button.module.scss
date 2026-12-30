@@ -1,5 +1,5 @@
 // Google's "Sign in with Google" button, dark theme, as its branding
-// guidelines draw it: every colour and the G's proportions are theirs to set,
+// guidelines draw it: every colour is theirs to set,
 // which is why they are literals here rather than the cube's own.
 .button {
   display: inline-flex;
@@ -26,26 +26,4 @@
     outline: 2px solid #a8c7fa;
     outline-offset: 2px;
   }
-}
-
-.g {
-  width: 20px;
-  height: 20px;
-  flex: none;
-}
-
-.red {
-  fill: #ea4335;
-}
-
-.blue {
-  fill: #4285f4;
-}
-
-.yellow {
-  fill: #fbbc05;
-}
-
-.green {
-  fill: #34a853;
 }

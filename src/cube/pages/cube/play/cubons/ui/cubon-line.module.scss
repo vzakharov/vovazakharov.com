@@ -15,6 +15,7 @@
     600 15px / 1.4 system-ui,
     sans-serif;
   text-align: center;
+  text-wrap: balance;
 
   // What nothing is pressed on is as wide as it is worded.
   &:not(:has(button)) {
@@ -31,6 +32,9 @@
     background: none;
     color: inherit;
     font: inherit;
+
+    // What pressing it does is on a line of its own.
+    white-space: pre-line;
     cursor: pointer;
     pointer-events: auto;
     touch-action: manipulation;

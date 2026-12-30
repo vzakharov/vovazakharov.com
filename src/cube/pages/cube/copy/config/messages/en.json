@@ -125,9 +125,9 @@
       "open": "Tap to open the door"
     },
     "cubon": {
-      "sent": "Somebody has sent you a cubon. It’s good for one drawing. Draw something you wouldn’t mind meeting. Tap to see it.",
-      "sentMany": "Somebody has sent you {count} cubons, each good for one drawing. Draw something you wouldn’t mind meeting. Tap to see one.",
-      "offered": "Somebody has sent you a cubon. It’s good for one drawing. Tap to sign in, and it’s yours."
+      "sent": "Somebody has sent you a cubon. It’s good for one drawing. Draw something you wouldn’t mind meeting.\nTap to see it",
+      "sentMany": "Somebody has sent you {count} cubons, each good for one drawing. Draw something you wouldn’t mind meeting.\nTap to see one",
+      "offered": "Somebody has sent you a cubon. It’s good for one drawing.\n{google} Tap to sign in"
     },
     "answers": {
       "yes": "Swallow",
@@ -257,9 +257,9 @@
     "full": "The sheet is full."
   },
   "cubon": {
-    "sent": "Somebody has sent you a cubon. It’s good for one drawing. Draw something you wouldn’t mind meeting. {C}",
-    "sentMany": "Somebody has sent you {count} cubons, each good for one drawing. Draw something you wouldn’t mind meeting. {C}",
-    "offered": "Somebody has sent you a cubon. It’s good for one drawing. Sign in, and it’s yours. {C}",
+    "sent": "Somebody has sent you a cubon. It’s good for one drawing. Draw something you wouldn’t mind meeting.\nClick {C} to see it",
+    "sentMany": "Somebody has sent you {count} cubons, each good for one drawing. Draw something you wouldn’t mind meeting.\nClick {C} to see one",
+    "offered": "Somebody has sent you a cubon. It’s good for one drawing.\n{google} Click {C} to sign in",
     "taken": "Somebody has taken your cubon.",
     "dead": "This link leads to no cubon.",
     "title": "A cubon",

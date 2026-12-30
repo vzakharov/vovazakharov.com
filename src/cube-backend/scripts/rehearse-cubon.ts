@@ -7,7 +7,8 @@
  *   themselves, to no effect; and then somebody not signed in does, turns up in
  *   a restroom, signs in there, and has the cubon in their hands, the first
  *   player hearing that it is taken. They redeem it, are taken nowhere, being
- *   there, and pin its sheet for nothing. The link, used up, says so.
+ *   there, and pin its sheet for nothing. The link, used up, says so,
+ *   on the shore, where whoever has never been in the cube wakes.
  * - `redeemed`: a player granted one redeems it, and is brought to its restroom,
  *   the tax waived.
  * - `tapped`: a player on a phone is granted one, and taps the line that says so.
@@ -165,7 +166,7 @@ async function passed({ player }: Rig): Promise<void> {
   say('somebody not signed in opens it');
   const stall = restroomOf(maze(planted), shared, NOBODYS);
   await taker.open(claiming, true);
-  await passes(taker, 'Sign in, and it’s yours');
+  await passes(taker, 'to sign in');
   await taker.shown();
   await shoot('offered', taker);
   await taker.press('KeyC');
