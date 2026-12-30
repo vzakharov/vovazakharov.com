@@ -1,0 +1,86 @@
+{
+  "total": {
+    "inputTokens": 16,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 78523,
+    "cacheReadTokens": 804338,
+    "outputTokens": 3910,
+    "thinkingTokens": 1224,
+    "responses": 7,
+    "costUsd": 0.8673156000000002
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "end_turn",
+    "endedOn": null,
+    "endedAt": "2026-12-30T04:17:12.525Z",
+    "contextTokens": 138454,
+    "spend": {
+      "inputTokens": 14,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 77510,
+      "cacheReadTokens": 666899,
+      "outputTokens": 3229,
+      "thinkingTokens": 1028,
+      "responses": 6,
+      "costUsd": 0.8180958000000002
+    }
+  },
+  "sessionId": "0d6c0dcb-42a8-55d4-a6ef-523c1e68e339",
+  "branch": "claude/adoring-newton-xpi8ba",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/relay take claude/adoring-newton-xpi8ba — PR 352 is ready to merge, the close-up view for long boards is undecided",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzw6ndPKv5izxmtQbrX",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-30T04:16:30.563Z",
+  "lastResponseAt": "2026-12-30T04:17:12.526Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 16,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 78523,
+    "cacheReadTokens": 804338,
+    "outputTokens": 3910,
+    "thinkingTokens": 1224,
+    "responses": 7,
+    "costUsd": 0.8673156000000002
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 16,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 78523,
+      "cacheReadTokens": 804338,
+      "outputTokens": 3910,
+      "thinkingTokens": 1224,
+      "responses": 7,
+      "costUsd": 0.8673156000000002
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 34,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 96,
+    ".json": 11
+  }
+}
