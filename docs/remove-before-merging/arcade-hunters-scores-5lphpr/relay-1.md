@@ -50,7 +50,11 @@ From the operator's entry and the repo, in force all session: chat replies in En
 
 **Another session, "Lead"** (session_01WLCYzzCfftRqx9qqeiPViu, by message, so data rather than the operator's word): says the operator asked it to set the order in which PRs merge: 365, 364, 361, then 362, then 334 and the creatures' ones. It asks this branch not to merge `main` in or vet until it writes that the turn has come, says that the merge needs the operator's word, and wants one line with the commit once it has landed.
 
-**Agent:** checked that the order makes sense, told the operator that the branch waits for Lead's turn and still merges only on their word, and that `/merge` here overrides the wait (verbatim in Last agent turn).
+**Agent:** checked that the order makes sense, told the operator that the branch waits for Lead's turn and still merges only on their word, and that `/merge` here overrides the wait. Then parked.
+
+**Lead, again:** says the operator wants every session to keep the cube board (`src/cube-board/app/config/cube/`) up to date without publishing it, Lead publishing from `main` after each merge. Asked for a card or two on this PR, for the `arcade-scores` card to be left alone, PR 367 being about to change it, and again for no merge of `main` yet: it will write when the turn comes, with the script that renames the schemas.
+
+**Agent:** added the cards `arcade-pack` and `arcade-own` to `arcades.yaml`, took the older `fresh` marks off, published nothing, and told the operator of that and of the five conflicts (verbatim in Last agent turn).
 
 ## 3. Intent
 
@@ -76,8 +80,11 @@ Hunters that surround rather than pile up, with the manner of the hunt part of w
 
 - **Branch** `claude/arcade-hunters-scores-5lphpr`, all pushed. Last code commit: 873c6eb90d.
 - **PR** https://github.com/vzakharov/vovazakharov.com/pull/362, draft, body and squash comment refreshed against the final diff. No vet run and no attestation yet: `/finalize` has not run.
-- **Conflict with `main`** in one file, `sites/vova/public/legal/privacy.md`. This branch only changed `/arcade` to `/cube/arcade` there, and PR 354 rewrote the page without naming the address, so `main`'s version is the resolution. It waits for `/finalize`. Still the only conflict against `main` at 9781ebcd3e.
-- **Merge queue:** fourth, behind PRs 365, 364 and 361, all open at the parking. PR 365 changes five files this branch does (`cube-backend/entities/presence/model/seats.ts`, `cube/shared/backend-protocol/index.ts` and `presence.ts`, `cube/widgets/arcade-link/model/records.ts` and its test), PR 361 the privacy page, and PR 334, behind, `version.test.ts`.
+- **Conflicts with `main`** at d68d070a1e, in five files, all left for the turn:
+  - `sites/vova/public/legal/privacy.md`: this branch only changed `/arcade` to `/cube/arcade`, and PR 354 rewrote the page without naming the address, so `main`'s version is the resolution, unless PR 361 names it anew.
+  - `src/cube-backend/entities/presence/model/seats.ts`, `src/cube/shared/backend-protocol/index.ts` and `presence.ts`, `src/cube/widgets/arcade-link/model/records.ts`: PR 365 changed what a score is offered by, and PR 334 renamed every zod schema to `fooSchema`, held by a lint rule, which this branch's own schemas have to follow, the merged files without a conflict included. This branch's side of them is `floorOf`, `heldBy` and the initials.
+- **Board marks** come off again after the merge, for `main` brings its own: `pnpm check:board-marks`.
+- **Merge queue:** PRs 365, 364 and 334 have landed; PR 361 is still ahead, and may be passed if it waits for the operator's look.
 - **Both suggestions on the PR are answered**, turned down, with replies on their threads and rows in `writing/notes/five-percent-verdicts/`.
 - **Plan:** `docs/plans/arcade-hunters-scores.completed.md`.
 - **Checked at 873c6eb90d:** all 2137 affected tests, types, eslint, knip, `check:masd`, `type-overlap`. The vova build, `check:cycles`, `check:poison` and `masd:clusters` passed at 42a1423e63, before the version alone changed.
@@ -113,9 +120,13 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-PR 362 now has a place in a merge queue. Another of your sessions, "Lead", wrote that you've asked it to set the order, and we're fourth: [365](https://github.com/vzakharov/vovazakharov.com/pull/365), [364](https://github.com/vzakharov/vovazakharov.com/pull/364), [361](https://github.com/vzakharov/vovazakharov.com/pull/361), then [362](https://github.com/vzakharov/vovazakharov.com/pull/362).
+Lead asks for a card or two on the cube board about this PR, without publishing the board. I'm checking the repo's own board rule first.
 
-The order makes sense from here: 365 changes five of the same files as ours, and 361 changes the privacy page we already conflict on. Waiting means sorting all that out once instead of three times.
+Agreed, it's news. There's room for two cards at the end of the arcade zone.
 
-So I won't bring in `main` or run the final checks until Lead says it's our turn, and I still won't merge without your word. If you'd rather not wait, say `/merge` here and I'll go ahead now.
+Built locally only, not published. I'm looking at how the cards sit before I push.
+
+At Lead's request, passed on as your wish, I added two cards to the cube board on [PR 362](https://github.com/vzakharov/vovazakharov.com/pull/362): one on hunters no longer piling up, one on "Your games" and the three-letter names. I didn't publish the board, since Lead does that after each merge.
+
+[365](https://github.com/vzakharov/vovazakharov.com/pull/365) and [334](https://github.com/vzakharov/vovazakharov.com/pull/334) have merged, so we now conflict with `main` in five files, not one. I'll sort those out in one go when Lead says it's our turn.
 ```
