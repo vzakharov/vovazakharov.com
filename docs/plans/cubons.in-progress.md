@@ -1,5 +1,3 @@
-> **Draft: do not implement.** This plan has not been approved yet.
-
 # Cubons
 
 A cubon is a gift good for one pinned drawing. The operator grants cubons with a

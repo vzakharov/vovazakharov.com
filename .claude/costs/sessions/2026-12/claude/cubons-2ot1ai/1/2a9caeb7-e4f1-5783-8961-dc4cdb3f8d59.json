@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 76,
+    "inputTokens": 83,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 676053,
-    "cacheReadTokens": 7886391,
-    "outputTokens": 65658,
-    "thinkingTokens": 36707,
-    "responses": 38,
-    "costUsd": 8.299166199999998
+    "cacheWrite1hTokens": 682012,
+    "cacheReadTokens": 8486594,
+    "outputTokens": 67636,
+    "thinkingTokens": 36980,
+    "responses": 41,
+    "costUsd": 8.506466799999998
   },
   "estimate": {
     "at": "2026-12-30T05:35:13.651Z",
@@ -60,22 +60,24 @@
   "branch": "claude/cubons-2ot1ai",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "how much did the initial creatures run (#357) cost across all subagents? I saw smth like 44 in API costs, which means a dollar-ish in subscription costs, so I w…",
-  "prs": [],
+  "prs": [
+    363
+  ],
   "url": "https://claude.ai/code/session_01WLCYzwyNvJAXozuDqLvzv5",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T04:58:24.144Z",
-  "lastResponseAt": "2026-12-30T05:41:34.422Z",
+  "lastResponseAt": "2026-12-30T05:41:59.858Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 76,
+    "inputTokens": 83,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 676053,
-    "cacheReadTokens": 7886391,
-    "outputTokens": 65658,
-    "thinkingTokens": 36707,
-    "responses": 38,
-    "costUsd": 8.299166199999998
+    "cacheWrite1hTokens": 682012,
+    "cacheReadTokens": 8486594,
+    "outputTokens": 67636,
+    "thinkingTokens": 36980,
+    "responses": 41,
+    "costUsd": 8.506466799999998
   },
   "subagents": {
     "inputTokens": 0,
@@ -89,14 +91,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 76,
+      "inputTokens": 83,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 676053,
-      "cacheReadTokens": 7886391,
-      "outputTokens": 65658,
-      "thinkingTokens": 36707,
-      "responses": 38,
-      "costUsd": 8.299166199999998
+      "cacheWrite1hTokens": 682012,
+      "cacheReadTokens": 8486594,
+      "outputTokens": 67636,
+      "thinkingTokens": 36980,
+      "responses": 41,
+      "costUsd": 8.506466799999998
     }
   },
   "warnings": [],
@@ -159,7 +161,7 @@
           "Read": 2
         },
         "estimatedTokens": 15502,
-        "estimatedUsd": 0.1271164
+        "estimatedUsd": 0.13641760000000003
       },
       "billedUsd": null
     }
@@ -174,7 +176,7 @@
   "threadPosts": {},
   "branchLines": {
     ".yml": -9,
-    ".md": 427,
+    ".md": 508,
     ".ts": 9180,
     ".json": 262,
     ".sql": 24,
