@@ -191,10 +191,9 @@ Worker is deployed and its Suite is green; its site went live at
 - **#366** the lighting fix for #349's slowdown, together with one place for a
   lit mannequin's start — Lamp fix: draw the cube's light faster,
   `session_01WLCYzy3JLJdiZbTb4W5uUr`, started 21:18 and took #366 over. The old
-  attestation (`6cb640f48`) goes stale with its first push. **#371** is the same
-  fix as a draft of its own, opened before it heard of the plan: it joins #366 and
-  closes once `refuge`'s blank camera is shown not to be the fix's doing; if it
-  is, #366 goes without it. Becomes
+  attestation (`6cb640f48`) is stale. Since 22:47 it carries `main` and the fix,
+  a draft being finalized; #371 is closed. The picture is the same as `main`'s in
+  21 views, and `rooms` and `refuge` passed with it. Becomes
   `perf(vova):`, publishes, overlaps nothing in #363. **Needs Vova's word.** On a rented RTX
   3080, ms per frame: 1.3 before #349, 2.1 now, 1.6 with the draft, the picture
   byte for byte the same. Vova sees 50–55 fps live. The draft is
