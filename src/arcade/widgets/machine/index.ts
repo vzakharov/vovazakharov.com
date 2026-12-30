@@ -4,13 +4,7 @@
  * The cabinet is drawn by whatever it stands in.
  */
 
-export {
-  type Cast,
-  type Held,
-  holdingOf,
-  titleSaid,
-  type Trouble,
-} from './holding';
+export { type Cast, type Held, holdingOf, titleSaid } from './holding';
 export { createMachines, type Machine, type Machines } from './machines';
 export {
   type Heard,

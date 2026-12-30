@@ -1,5 +1,5 @@
+import type { Trouble } from '@/arcade/entities/game';
 import type { Played } from '@/arcade/features/shelf';
-import type { Trouble } from '@/arcade/widgets/machine';
 
 import type { Unread } from '../../language';
 import type { Placed, WithNullableGame } from '../../row';

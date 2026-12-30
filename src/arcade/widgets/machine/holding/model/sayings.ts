@@ -1,10 +1,8 @@
 import { rollsOf } from '@/arcade/shared/rolls';
 import {
-  completeScript,
   type Designed,
-  designsOf,
   everyAct,
-  readScript,
+  gameSaid,
   type Words,
   wordsOf,
 } from '@/arcade/entities/game';
@@ -21,9 +19,9 @@ export const sayingsOf = (
 
 /** The title of the game `text` says, as its machine has it; null where it says none. It takes a frame or so to find. */
 export function titleSaid(text: string): string | null {
-  const reading = readScript(text);
-  const script = completeScript(reading);
-  if (reading.unknown.length > 0 || 'gene' in script) return null;
-  const [first] = designsOf(script) ?? [];
-  return first === undefined ? null : sayingOf(first, reading.number).title;
+  const said = gameSaid(text);
+  if (!('designs' in said)) return null;
+  const { number, designs } = said;
+  const [first] = designs;
+  return first === undefined ? null : sayingOf(first, number).title;
 }

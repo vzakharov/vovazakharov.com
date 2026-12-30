@@ -7,6 +7,7 @@ import {
   type Filming,
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
+  floorOf,
   type Location,
   type Movement,
   type Presence,
@@ -15,9 +16,6 @@ import {
 } from '@/cube/shared/backend-protocol';
 
 export type Send = (event: Presence | Seated) => void;
-
-/** The protocol has validated the decimal floor/x/y key. */
-export const floorOf = (key: string) => Number.parseInt(key, 10);
 
 /** How many rooms lie clear between two on one floor, along either axis. */
 const roomsClear = (a = '', b = ''): number =>

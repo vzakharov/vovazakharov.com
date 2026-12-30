@@ -30,6 +30,9 @@ export const ROOM_KEY = z.string().refine((key) => {
   return n <= 66 && BigInt(x ?? '') < across && BigInt(y ?? '') < across;
 });
 
+/** The floor of the room whose `ROOM_KEY` is `key`. */
+export const floorOf = (key: string): number => Number.parseInt(key, 10);
+
 const AXIS = z.number().gte(0).lt(1);
 export const LOCATION = z.object({
   room: ROOM_KEY,

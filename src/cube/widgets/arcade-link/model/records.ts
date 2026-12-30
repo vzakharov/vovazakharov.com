@@ -6,6 +6,7 @@ import { LANGUAGE_VERSION } from '@/arcade/entities/game';
 
 import {
   type Denial,
+  floorOf,
   initialsOf,
   LONGEST_PLAY,
   type Recorded,
@@ -33,12 +34,6 @@ const DENIED: Partial<Record<Denial, string>> = {
   'no-place': 'BETTER SCORES CAME FIRST',
 };
 const UNKEPT = 'THIS ONE CANNOT BE KEPT';
-
-/** The floor machine `id` is on; null for one at the arcade. */
-function floorOf(id: string): number | null {
-  const room = roomOfMachine(id);
-  return room === null ? null : Number(room.slice(0, room.indexOf('/')));
-}
 
 /** The scores players have put on arcade machines, read off what `world` has told, and the way to have it put others there. */
 export function recordsOf(world: WorldLink & WithTold) {
@@ -89,17 +84,17 @@ export function recordsOf(world: WorldLink & WithTold) {
     [...world.told().ledger.values()]
       .flatMap((entry) => {
         if (entry.about !== 'scores') return [];
-        const { machine, text, version, best } = entry;
+        const { machine, text, best } = entry;
         const nth = best.findIndex((one) => one.player === player);
         const row = best[nth];
         if (row === undefined) return [];
+        const room = roomOfMachine(machine);
         return {
           table: scoresAt(entry),
           text,
           ...pick(row, 'score'),
           outdoneBy: nth,
-          floor: floorOf(machine),
-          isOfOld: version.major !== LANGUAGE_VERSION.major,
+          floor: room === null ? null : floorOf(room),
         };
       })
       .toSorted(

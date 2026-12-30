@@ -7,10 +7,12 @@
 export {
   behindDoor,
   type Designed,
-  designsOf,
   doorsIn,
   doorsOf,
   everyAct,
+  gameSaid,
+  gameSurelySaid,
+  type Trouble,
 } from './model/designs';
 export { type Outcome, outcomeOf, type Replay } from './model/outcome';
 export { PASSING, type WithDoor } from './model/passage';

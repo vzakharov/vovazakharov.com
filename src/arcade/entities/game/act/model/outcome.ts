@@ -4,10 +4,10 @@ import type { Ticked } from '@/kernel/shared/typings';
 import type { WithScore } from '@/arcade/shared/scores';
 
 import { gameOf, TELL_NOBODY, type WithGame } from '../../engine';
-import { type Designed, designsOf } from './designs';
+import { type Designed, gameSaid } from './designs';
 import { playthroughOf } from './playthrough';
 import { pressesRead, type Replayable } from './presses';
-import { completeScript, readScript, spellScript } from './script';
+import { spellScript } from './script';
 
 /** An act nobody looks at. */
 export type Bare = WithGame & { inside: Bare | null };
@@ -35,13 +35,10 @@ const SLICE = 1000;
  */
 export function* outcomeOf(replay: Replay): Generator<void, Outcome | null> {
   const { text, seed, presses, ticks } = replay;
-  const reading = readScript(text);
-  if (reading.unknown.length > 0) return null;
-  const script = completeScript(reading);
-  if (!('acts' in script) || spellScript(script) !== text) return null;
-  const designs = designsOf(script);
-  if (designs === null) return null;
-  const play = playthroughOf({ acts: bareOf(designs), seed, hasCards: true });
+  const said = gameSaid(text);
+  if (!('designs' in said) || spellScript(said) !== text) return null;
+  const acts = bareOf(said.designs);
+  const play = playthroughOf({ acts, seed, hasCards: true });
   const next = pressesRead(presses);
   while (play.ticks() < ticks && !play.isLost()) {
     play.tick(next(), TELL_NOBODY);

@@ -1,4 +1,4 @@
-import type { Trouble } from '@/arcade/widgets/machine';
+import type { Trouble } from '@/arcade/entities/game';
 
 /** A sentence in the address that makes no game. */
 export type Unread = {

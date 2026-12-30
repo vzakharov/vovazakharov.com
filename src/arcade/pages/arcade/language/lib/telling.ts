@@ -5,9 +5,9 @@ import {
   type Genome,
   NOVICES,
   TICKS,
+  type Trouble,
   type Verdict,
 } from '@/arcade/entities/game';
-import type { Trouble } from '@/arcade/widgets/machine';
 
 import { GLOSSES } from '../config/glosses';
 

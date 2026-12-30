@@ -2,30 +2,20 @@ import { asError } from '@/kernel/shared/lib/error-class';
 
 import type { Stepped } from '@/arcade/shared/steps';
 import {
-  completeScript,
-  type Designed,
-  designsOf,
   everyAct,
   findFor,
   type Found,
+  gameSurelySaid,
   judge,
-  readScript,
   type Verdict,
 } from '@/arcade/entities/game';
 
 import type { Answer, Sought } from '../../asks';
 import { type Known, sayingsOf } from '../../holding';
 
-function designsIn(text: string): readonly Designed[] {
-  const script = completeScript(readScript(text));
-  const designs = 'gene' in script ? null : designsOf(script);
-  if (designs === null) throw new Error(`Says no game: ${text}`);
-  return designs;
-}
-
 function* judged(text: string): Stepped<Found> {
   const verdicts: Verdict[] = [];
-  for (const { design } of everyAct(designsIn(text))) {
+  for (const { design } of everyAct(gameSurelySaid(text).designs)) {
     verdicts.push(yield* judge(design));
   }
   return { text, verdicts };
@@ -33,8 +23,8 @@ function* judged(text: string): Stepped<Found> {
 
 /** `found` with what it says: words take a while to find, and are found here so that no page waits for them. */
 export function worded(found: Found): Known {
-  const { text } = found;
-  const sayings = sayingsOf(designsIn(text), readScript(text).number);
+  const { number, designs } = gameSurelySaid(found.text);
+  const sayings = sayingsOf(designs, number);
   return { ...found, sayings };
 }
 

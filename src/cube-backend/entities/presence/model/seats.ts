@@ -4,6 +4,7 @@ import {
   type AtMachine,
   type Coin,
   FIRST_SHARED_FLOOR,
+  floorOf,
   LONGEST_PLAY,
   MOST_AT_ONCE,
   type Movement,
@@ -13,7 +14,7 @@ import {
   type Seating,
 } from '@/cube/shared/backend-protocol';
 
-import { floorOf, type Rooms, type Send } from './rooms';
+import type { Rooms, Send } from './rooms';
 
 /** A play so far, whole: enough to have it over again. */
 type Kept = Coin & Pressed;

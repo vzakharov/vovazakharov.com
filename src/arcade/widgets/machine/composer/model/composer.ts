@@ -1,12 +1,7 @@
 import { asError } from '@/kernel/shared/lib/error-class';
 
 import { rollsOf } from '@/arcade/shared/rolls';
-import {
-  completeScript,
-  designsOf,
-  everyAct,
-  readScript,
-} from '@/arcade/entities/game';
+import { everyAct, gameSurelySaid } from '@/arcade/entities/game';
 import { type Composed, composedOf } from '@/arcade/features/sound';
 
 import type { Composition, SoundAsk, Sounded } from '../../asks';
@@ -16,11 +11,10 @@ import { stashOf } from '../../stash';
 const KEPT = 12;
 
 function soundsOf({ text, act, title }: Sounded): Composed {
-  const script = completeScript(readScript(text));
-  const designs = 'gene' in script ? null : designsOf(script);
-  const { design } = everyAct(designs ?? [])[act] ?? {};
-  if (design === undefined) throw new Error(`Says no such game: ${text}`);
-  const rolls = rollsOf(readScript(text).number).under('sound');
+  const { number, designs } = gameSurelySaid(text);
+  const { design } = everyAct(designs)[act] ?? {};
+  if (design === undefined) throw new Error(`Says no such act: ${text}`);
+  const rolls = rollsOf(number).under('sound');
   return composedOf({ design, rolls, name: title });
 }
 
