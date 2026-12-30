@@ -11,13 +11,13 @@ import type { Unclaimed } from './use-claim';
 
 /**
  * What there is to say of the player's cubons: that they were `sent` so many, or
- * `offered` one by a link; that somebody has `taken` one by a `claim`; or why they were
+ * `offered` one by a link; that somebody has `taken` the `cubon` of an ID; or why they were
  * `refused` one by a link, or the way to one that was taken.
  */
 export type CubonSaid =
   | { says: 'sent'; count: number }
   | { says: 'offered' }
-  | { says: 'taken'; claim: string }
+  | { says: 'taken'; cubon: string }
   | { says: 'refused'; why: Unclaimed };
 
 /** The words of a cubon, and why the world would not do what is asked of it. */
@@ -60,7 +60,7 @@ export function CubonLine({
   })();
   return (
     <output
-      key={said.says === 'taken' ? said.claim : said.says}
+      key={said.says === 'taken' ? said.cubon : said.says}
       className={line}
       onAnimationEnd={onShown}
     >

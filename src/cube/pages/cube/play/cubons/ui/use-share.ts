@@ -5,7 +5,6 @@ import { world } from '@/cube/widgets/session';
 
 import type { Refusal } from '../../../matches';
 import { cubonLink } from '../../../start';
-import { keptCubons } from './use-kept-cubons';
 
 /** How the sharing of a cubon goes: its link on the clipboard, or, where the browser lets nobody put it there, to be `shown`. */
 type Sharing =
@@ -25,11 +24,9 @@ const TEXT = 'text/plain';
 /** Has a link to `cubon` made and copied; called within a click, which is when a browser lets a page copy. */
 async function shared(cubon: Cubon): Promise<Sharing> {
   const answering = world.share(cubon);
-  const linking = answering.then(({ claim }) => {
-    if (claim === undefined) return null;
-    keptCubons.share(claim);
-    return cubonLink(claim, globalThis.location);
-  });
+  const linking = answering.then(({ claim }) =>
+    claim === undefined ? null : cubonLink(claim, globalThis.location),
+  );
   const made = linking.then((link) => {
     // Leaves what is on the clipboard there.
     if (link === null) throw new Error('There is no link to copy');

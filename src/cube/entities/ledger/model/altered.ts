@@ -1,14 +1,13 @@
-import {
-  type CarriedPen,
-  type CarriedSheet,
-  type Cubon,
-  doerOf,
-  type Entry,
-  type Hung,
-  type Ledger,
-  type Matchbox,
-  type Tended,
-  type WithSold,
+import type {
+  CarriedPen,
+  CarriedSheet,
+  Cubon,
+  Entry,
+  Hung,
+  Ledger,
+  Matchbox,
+  Tended,
+  WithSold,
 } from '@/cube/shared/backend-protocol';
 
 import { type Deeds, deedsIn } from './deeds';
@@ -166,17 +165,6 @@ export function cubonsIn(entry: Entry): string[] {
     ...hauntedSheets.flatMap(({ cubon }) => cubon ?? []),
   ];
 }
-
-/** `cubonsIn` all that `ledger` has of the player of public ID `player`. */
-export const cubonsWith = (
-  ledger: Ledger,
-  player: string,
-): ReadonlySet<string> =>
-  new Set(
-    [...ledger.values()]
-      .filter((entry) => doerOf(entry) === player)
-      .flatMap((entry) => cubonsIn(entry)),
-  );
 
 /** What `ledger` says the player of public ID `player` has. */
 export function purseOf(ledger: Ledger, player: string): Purse {

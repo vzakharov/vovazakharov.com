@@ -183,7 +183,7 @@ const going =
 export async function readied(
   order: Exclude<
     Errand,
-    { do: 'back' | 'share' | 'claim' | 'follow' | 'redeem' }
+    { do: 'back' | 'share' | 'claim' | 'follow' | 'heard' | 'redeem' }
   >,
   floor: Floor,
 ): Promise<Ready> {

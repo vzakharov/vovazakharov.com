@@ -256,8 +256,8 @@
     "full": "The sheet is full."
   },
   "cubon": {
-    "sent": "Somebody has sent you a cubon.\nIt’s good for one drawing.\nDraw something you wouldn’t mind\u00a0meeting.\nClick {C} to see it",
-    "sentMany": "Somebody has sent you {count} cubons,\neach good for one drawing.\nDraw something you wouldn’t mind\u00a0meeting.\nClick {C} to see one",
+    "sent": "Somebody has sent you a cubon.\nIt’s good for one drawing.\nDraw something you wouldn’t mind\u00a0meeting.\nPress {C} to see it",
+    "sentMany": "Somebody has sent you {count} cubons,\neach good for one drawing.\nDraw something you wouldn’t mind\u00a0meeting.\nPress {C} to see one",
     "offered": "Somebody has sent you a cubon.\nIt’s good for one drawing.\n{signIn} to use it",
     "signIn": "Sign in",
     "taken": "Somebody has taken your cubon.\n{follow}",

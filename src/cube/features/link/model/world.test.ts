@@ -30,6 +30,7 @@ const WELCOME = {
   body: 'me',
   session: 'renewed',
   sins: 0,
+  taken: [],
 };
 const GIFT = { cubles: 100, isFirst: false };
 const TAX = { on: 'teleportation', price: 18 };
@@ -216,20 +217,6 @@ describe('the page’s end of the world', () => {
     server.tell({ news: 'owed', owed: { ...owed, isWaived: true } });
     assert.equal(world.told().owed?.isWaived, true);
     assert.equal(world.owed(), null);
-  });
-
-  it('answers with the claim a share asked for, or why there is none', async () => {
-    const { world, server } = await welcomed();
-    const cubon = { id: '1f3a5c7e', passed: 0 };
-    const answered = async (more: object) => {
-      const sharing = world.share(cubon);
-      const { ask, ...asked } = server.said.at(-1) ?? {};
-      assert.deepEqual(asked, { do: 'share', cubon });
-      server.tell({ news: 'answer', ask, ...more });
-      return sharing;
-    };
-    assert.equal((await answered({ claim: 'a.b.c' })).claim, 'a.b.c');
-    assert.equal((await answered({ denied: 'no-cubon' })).denied, 'no-cubon');
   });
 
   it('answers each ask by its own number, with a denial or none', async () => {

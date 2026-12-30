@@ -11,7 +11,7 @@ import {
 
 import type { Place } from '@/cube-backend/entities/ledger';
 
-import { claiming, following, redeeming, sharing } from './cubons';
+import { claiming, following, hearing, redeeming, sharing } from './cubons';
 import { forgiven, owes, settled } from './dues';
 import type { Floor, Ready } from './floor';
 import { type Errand, readied } from './orders';
@@ -113,6 +113,7 @@ export async function readiedWhere(
   if (order.do === 'share') return sharing(order, floor, account);
   if (order.do === 'claim') return claiming(order, floor);
   if (order.do === 'follow') return following(order, floor);
+  if (order.do === 'heard') return hearing(order, floor);
   if (order.do === 'redeem') return redeeming(order, floor);
   const ready = await readied(order, floor);
   return (orderer) => {

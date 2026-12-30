@@ -1,20 +1,13 @@
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useMemo,
-  useState,
-} from 'react';
+import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 
 import type { Cubon } from '@/cube/shared/backend-protocol';
 import { useKeyPress } from '@/cube/shared/lib/key-press';
-import { cubonsWith } from '@/cube/entities/ledger';
 import { roomAt } from '@/cube/entities/world';
 import { useTold, world } from '@/cube/widgets/session';
 
 import { inStall, type Start } from '../../../start';
 import type { WithSignIn } from '../../reach';
-import { cubonNews } from '../lib/kept-cubons';
+import { cubonsUntold } from '../lib/kept-cubons';
 import type { CubonHeld } from './cubon-in-hand';
 import type { CubonSaid, CubonTelling } from './cubon-line';
 import { useClaim } from './use-claim';
@@ -63,26 +56,23 @@ export function useCubons({
   signIn,
   signedIn,
 }: Around) {
-  const { ledger, player, purse, isCaughtUp } = useTold();
+  const told = useTold();
+  const { purse, isCaughtUp } = told;
+  /** The first of those somebody has taken that there is to tell of, by its ID. */
+  const [gone = null] = told.taken;
   const cubons = purse?.cubons ?? NONE;
   const kept = useKeptCubons();
-  const still = useMemo(
-    () => cubonsWith(ledger, player ?? ''),
-    [ledger, player],
-  );
-  /** Null till the world has said what they have, or with nobody signed in. */
-  const news =
-    purse === null || !isCaughtUp ? null : cubonNews(cubons, kept, still);
+  /** None till the world has said what they have, or with nobody signed in. */
+  const sent = isCaughtUp ? cubonsUntold(cubons, kept) : NONE;
   /** The ID of the one that is out, and of one to be out once the player is free to hold it. */
   const [shown, setShown] = useState<string | null>(null);
   const [due, setDue] = useState<string | null>(null);
   const out = cubons.find(({ id }) => id === shown) ?? null;
-  const { isOffered, why, told } = useClaim((cubon) => {
+  const { isOffered, why, told: claimTold } = useClaim((cubon) => {
     signedIn();
     setDue(cubon);
   });
-  const claim = news?.taken ?? null;
-  const { why: lost, told: takenTold, follow } = useTaken(claim, goOn);
+  const { why: lost, told: takenTold, follow } = useTaken(gone, goOn);
   // Taken by whoever it was shared with, or redeemed: there is nothing to hold.
   if (shown !== null && out === null) setShown(null);
   if (due !== null && isFree && cubons.some(({ id }) => id === due)) {
@@ -107,7 +97,7 @@ export function useCubons({
   const close = useCallback((): void => {
     setShown(null);
   }, []);
-  const newest = news?.sent.at(-1) ?? cubons.at(-1);
+  const newest = sent.at(-1) ?? cubons.at(-1);
   const press = useCallback((): void => {
     if (isOut) close();
     else if (isFree && newest !== undefined) open(newest);
@@ -131,13 +121,13 @@ export function useCubons({
     if (!isIndoors) return null;
     if (isOffered) return { says: 'offered' };
     if (lost !== null) return { says: 'refused', why: lost };
-    if (news === null || due !== null) return null;
-    if (news.sent.length > 0) return { says: 'sent', count: news.sent.length };
-    return claim === null ? null : { says: 'taken', claim };
+    if (!isCaughtUp || due !== null) return null;
+    if (sent.length > 0) return { says: 'sent', count: sent.length };
+    return gone === null ? null : { says: 'taken', cubon: gone };
   })();
   const onShown = ((): (() => void) => {
     if (said?.says === 'sent') return tellAll;
-    return why === null && !isOffered ? takenTold : told;
+    return why === null && !isOffered ? takenTold : claimTold;
   })();
   const onClick = (): void => {
     if (said?.says === 'sent') press();

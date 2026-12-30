@@ -12,7 +12,7 @@ import {
 
 import {
   alteredBy,
-  cubonsWith,
+  cubonsIn,
   type Pinned,
   purseOf,
   UNALTERED,
@@ -164,9 +164,9 @@ describe('alteredBy', () => {
   });
 });
 
-describe('cubonsWith', () => {
-  it('is all a player can redeem, has a sheet for or has pinned a drawing with, and nobody else’s', () => {
-    const others: Entry = {
+describe('cubonsIn', () => {
+  it('is all a player can redeem or has a sheet for, and what a drawing was pinned with', () => {
+    const holder: Entry = {
       seq: 20,
       about: 'player',
       player: OTHER,
@@ -183,13 +183,12 @@ describe('cubonsWith', () => {
       reserved: 0,
       cubon: 'run-3',
     };
-    const ledger = overlaid(LEDGER, [others, pinned]);
+    assert.deepEqual(cubonsIn(holder), ['run-2', 'run-1']);
+    assert.deepEqual(cubonsIn(pinned), ['run-3']);
     assert.deepEqual(
-      cubonsWith(ledger, OTHER),
-      new Set(['run-1', 'run-2', 'run-3']),
+      ENTRIES.flatMap((entry) => cubonsIn(entry)),
+      [CUBON.id],
     );
-    assert.deepEqual(cubonsWith(ledger, ME), new Set([CUBON.id]));
-    assert.deepEqual(cubonsWith(ledger, 'n'.repeat(43)), new Set());
   });
 });
 

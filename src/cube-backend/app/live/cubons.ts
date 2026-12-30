@@ -1,5 +1,3 @@
-import { pick } from '@/kernel/shared/lib/collections';
-
 import {
   type CarriedSheet,
   type Claim,
@@ -67,6 +65,18 @@ function refusedTo({ cubons = [], hauntedSheets = [] }: Pocket): Denial | null {
   return hasCubonSheet(hauntedSheets) ? 'one-sheet' : null;
 }
 
+/** Tells every page of `account`'s which cubons are taken from it that it has yet to hear of. */
+function tellsTaken({ ledger, tell }: Floor, account: string): void {
+  tell(account, { news: 'taken', taken: ledger.takenFrom(account) });
+}
+
+/** Has `account` have no more to hear of the cubon of ID `cubon` being taken. */
+function heardOf(floor: Floor, account: string, cubon: string): void {
+  if (!floor.ledger.takenFrom(account).includes(cubon)) return;
+  floor.ledger.dropTaken(account, cubon);
+  tellsTaken(floor, account);
+}
+
 /**
  * Has the cubon of a claim be the claimer's in place of its giver's. Whoever
  * has signed in where the page already stood is free to go back to where they
@@ -90,32 +100,45 @@ export async function claiming(
     const { cubons = [] } = given;
     write({ ...given, cubons: cubons.filter((own) => !isSame(own, claim)) });
     write({ ...pocket, cubons: [{ id, passed: passed + 1 }] });
+    ledger.keepTaken(giver, id);
+    tellsTaken(floor, giver);
+    // One that has come back to whoever gave it away is taken from them no more.
+    heardOf(floor, account, id);
     if (was !== null && was.pose.room !== at?.pose.room)
       waived(floor, account, was, epochMs);
     return null;
   };
 }
 
-/**
- * Tells the giver of a claim, and nobody else, which room its cubon is in by
- * now: where whoever has it, or its sheet, was last seen in the cube, or where
- * its drawing hangs.
- */
-export async function following(
-  { claim: text }: About<'follow'>,
-  { ledger, seals, placeNow }: Floor,
-): Promise<Ready> {
-  const claim = await sealedIn(text, seals);
-  return ({ account }) => {
-    if (claim?.giver !== account) return 'gone';
-    const entry = ledger
-      .all()
-      .find((each) => cubonsIn(each).includes(claim.id));
-    if (entry?.about === 'drawing') return pick(entry, 'room');
-    const place = entry?.about === 'player' ? placeNow(entry.player) : null;
-    return place === null || place.ashore ? 'gone' : pick(place.pose, 'room');
-  };
+/** The key of the room the cubon of ID `cubon` is in by now: where whoever has it, or its sheet, was last seen in the cube, or where its drawing hangs; null for none. */
+function roomOf({ ledger, placeNow }: Floor, cubon: string): string | null {
+  const entry = ledger.all().find((each) => cubonsIn(each).includes(cubon));
+  if (entry?.about === 'drawing') return entry.room;
+  const place = entry?.about === 'player' ? placeNow(entry.player) : null;
+  return place === null || place.ashore ? null : place.pose.room;
 }
+
+/**
+ * Tells whoever a cubon was taken from, and nobody else, which room it is in by
+ * now. The privacy page promises whoever has it that this is told once.
+ */
+export const following =
+  ({ cubon }: About<'follow'>, floor: Floor): Ready =>
+  ({ account }) => {
+    if (!floor.ledger.takenFrom(account).includes(cubon)) return 'gone';
+    const room = roomOf(floor, cubon);
+    if (room === null) return 'gone';
+    heardOf(floor, account, cubon);
+    return { room };
+  };
+
+/** Has a player know that a cubon is taken from them, whichever of their pages said so. */
+export const hearing =
+  ({ cubon }: About<'heard'>, floor: Floor): Ready =>
+  ({ account }) => {
+    heardOf(floor, account, cubon);
+    return null;
+  };
 
 /**
  * Has a cubon become a sheet of paper, and its player stand in the stall of its

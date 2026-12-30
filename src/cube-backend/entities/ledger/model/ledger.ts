@@ -44,6 +44,7 @@ import {
   granted,
   place,
   retired,
+  taken,
   taxed,
   waiting,
 } from './table';
@@ -168,6 +169,26 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
       db.insert(granted).values({ cubon }).run();
     },
 
+    /** The IDs of the cubons others have taken from `account` that it has yet to hear of. */
+    takenFrom: (account: string): string[] =>
+      db
+        .select()
+        .from(taken)
+        .where(eq(taken.account, account))
+        .orderBy(asc(taken.cubon))
+        .all()
+        .map(({ cubon }) => cubon),
+
+    keepTaken: (account: string, cubon: string): void => {
+      db.insert(taken).values({ account, cubon }).onConflictDoNothing().run();
+    },
+
+    dropTaken: (account: string, cubon: string): void => {
+      db.delete(taken)
+        .where(and(eq(taken.account, account), eq(taken.cubon, cubon)))
+        .run();
+    },
+
     /** The best scores recorded in the game a machine holds, best first. */
     bestAt: (at: ScoredAt): readonly Recorded[] => {
       const held = standing(scoresAt(at));
@@ -197,7 +218,7 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
 
     /** Drops all that is kept of `account` beside the ledger's entries. */
     drop: (account: string): void => {
-      for (const table of [gift, taxed, place, waiting])
+      for (const table of [gift, taxed, place, waiting, taken])
         db.delete(table).where(eq(table.account, account)).run();
     },
 

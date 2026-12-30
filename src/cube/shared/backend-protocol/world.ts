@@ -16,7 +16,8 @@ import { BYTES_32, NUMBERED, type Unnumbered } from './wire';
  * one of theirs, in a restroom with `strokes` on it, under the `licence` they
  * have agreed to. `share` has a claim made on a `cubon` of theirs, which its
  * answer carries, and `claim` takes the cubon of another player's claim;
- * `follow` asks which room the cubon of a claim of their own is in by now.
+ * `follow` asks which room a cubon somebody has `taken` from them is in by
+ * now, which is told once, and `heard` says that they know it is taken.
  * `redeem` has a cubon of theirs be a sheet of paper, and them in a restroom
  * with it. `go` takes the player to a room of theirs, wherever they are, and
  * `back` to where they were before a tax still `owed`. `risen` says the player
@@ -48,7 +49,8 @@ export const COMMAND = z.discriminatedUnion('do', [
   }),
   NUMBERED.extend({ do: z.literal('share'), cubon: CUBON }),
   NUMBERED.extend({ do: z.literal('claim'), claim: z.string() }),
-  NUMBERED.extend({ do: z.literal('follow'), claim: z.string() }),
+  NUMBERED.extend({ do: z.literal('follow'), cubon: CUBON_ID }),
+  NUMBERED.extend({ do: z.literal('heard'), cubon: CUBON_ID }),
   NUMBERED.extend({ do: z.literal('redeem'), cubon: CUBON_ID }),
   NUMBERED.extend({ do: z.literal('go'), room: ROOM_KEY }),
   NUMBERED.extend({ do: z.literal('back') }),
@@ -158,6 +160,9 @@ export type Gift = z.infer<typeof GIFT>;
 /** How many a player set alight that have yet to kill them: a sin each, which a death by it atones for. */
 const SINS = z.object({ sins: z.number().int().nonnegative() });
 
+/** The IDs of the cubons others have taken from a player by their links, and they have yet to hear of. */
+const TAKEN = z.object({ taken: CUBON_ID.array() });
+
 /** Where somebody left: in the cube, or out on the island. */
 export const LAST_PLACE = z.union([LOCATION, z.literal('ashore')]);
 
@@ -178,8 +183,9 @@ export type Leaving = z.infer<typeof LEAVING>;
 /**
  * What the world tells a page, a body's `PRESENCE` aside. `welcome` says who
  * the session was good for. `entries` are everyone's but for players', which
- * go to that player alone, as do their `sins` whenever those change, any tax
- * they have paid, and the one they are `owed` for, null once it is not to be.
+ * go to that player alone, as do their `sins` and what is `taken` from them
+ * whenever those change, any tax they have paid, and the one they are `owed`
+ * for, null once it is not to be.
  */
 export const NEWS = z.discriminatedUnion('news', [
   z.object({
@@ -205,11 +211,13 @@ export const NEWS = z.discriminatedUnion('news', [
      * player who has had all of a month's.
      */
     giftsFrom: z.number().optional(),
+    ...TAKEN.shape,
     ...LEAVING.shape,
   }),
   z.object({ news: z.literal('entries'), entries: ENTRIES }),
   z.object({ news: z.literal('death'), death: DEATH }),
   SINS.extend({ news: z.literal('sins') }),
+  TAKEN.extend({ news: z.literal('taken') }),
   z.object({ news: z.literal('owed'), owed: OWED.nullable() }),
   TAXED.extend({ news: z.literal('taxed') }),
 ]);

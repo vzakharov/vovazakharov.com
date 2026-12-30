@@ -245,12 +245,10 @@ export class World {
   ): Promise<void> {
     const { secret, clock } = this.#parts;
     const at = clock();
+    const now = new Date(at);
     const bearer =
-      session === undefined
-        ? null
-        : await opened(secret, session, new Date(at));
-    const renewed =
-      bearer === null ? null : await sealed(secret, bearer, new Date(at));
+      session === undefined ? null : await opened(secret, session, now);
+    const renewed = bearer && (await sealed(secret, bearer, now));
     if (guest.closed) return;
     this.#part(guest);
     // Asked only now, with nothing left to wait for that a key could go in.
@@ -275,6 +273,7 @@ export class World {
         body: guest.id,
         session: renewed,
         sins: this.#beings.sins(account),
+        taken: this.#ledger.takenFrom(account),
         ...this.#commit(() => gifted(this.#floor, account, at)),
         ...leftBy(account, {
           ledger: this.#ledger,
