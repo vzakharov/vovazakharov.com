@@ -45,7 +45,7 @@ type TicketsProps = WithGames &
     scores: readonly OwnScore[];
   };
 
-/** A ticket for every table they are on, and for every game played here, which takes whoever holds it back to its machine. */
+/** A ticket for every table whoever is here is on, and for every game played here. */
 export function Tickets({ games, scores, visit }: TicketsProps) {
   return (
     <aside className={classes['tickets']} aria-label={YOURS} data-own>

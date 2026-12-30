@@ -29,7 +29,7 @@ export const syllablesOf = (name: string): string[] =>
     .replace(' ', '')
     .match(/[a-z]{1,3}(?=(?:[a-z]{3})*$)/g) ?? [];
 
-/** Slurs without their vowels, which borrow a `J` for their first letter, as the slurs among syllables do. */
+/** Slurs without their vowels, which borrow a `J` for their first letter, as `dahnencode` has its syllables do. */
 const SLURS = new Set(['FGT', 'KKK', 'NGG', 'NGR']);
 
 /**

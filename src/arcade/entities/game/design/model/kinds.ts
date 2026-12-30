@@ -161,9 +161,9 @@ export type Pack = {
   sides: readonly Side[];
   /** How many cells off those sides are. */
   standoff: number;
-  /** How near one forgets its side and goes straight for them. */
+  /** How near its prey one forgets its side and goes straight for it. */
   pounce: number;
-  /** The ticks they take their sides for, and those they then all go straight for them; null where they keep to their sides. */
+  /** The ticks they take their sides for, and those they then all go straight for their prey; null where they keep to their sides. */
   waves: { gather: number; rush: number } | null;
 };
 

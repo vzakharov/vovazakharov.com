@@ -45,7 +45,7 @@ const HUNTER = 3;
 const GAITS = ['cells', 'free'] as const;
 const PLANS = ['open', 'maze', 'rooms', 'pillars', 'blocks'] as const;
 
-/** One of every side but a corner, which they keep to. */
+/** A pack that keeps to its sides, one of them going straight for the player. */
 const STEADY: Pack = {
   sides: ['at', 'ahead', 'across', 'flank'],
   standoff: 6,
@@ -55,7 +55,7 @@ const STEADY: Pack = {
 
 const WAVES = { gather: 3 * TICKS, rush: 3 * TICKS };
 
-/** A pack for each side its first may come from; none but the first goes for whoever keeps still all the time. */
+/** A pack for each side its first may come from, in waves unless that one goes straight, or nobody would get to whoever keeps still. */
 const PACKS = SIDES.map(
   (side): Pack => ({
     ...STEADY,

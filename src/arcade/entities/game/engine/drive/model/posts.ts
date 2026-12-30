@@ -30,7 +30,7 @@ export function* fellowsOf(world: World, body: number): Generator<number> {
   }
 }
 
-/** Whether a pack is not taking its sides now, but going straight for what it is after. */
+/** Whether all of a pack go straight for what they are after now. */
 const isRushing = ({ waves }: Pack, world: World): boolean =>
   waves !== null &&
   whole(world, AT.tick) % (waves.gather + waves.rush) >= waves.gather;

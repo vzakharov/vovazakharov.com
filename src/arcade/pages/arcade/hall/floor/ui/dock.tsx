@@ -1,10 +1,7 @@
 import type { Beside, Visited } from '../../../visit';
 import classes from './dock.module.scss';
 
-type DockProps = Visited & {
-  /** Whether there is a ticket to be shown. */
-  hasTickets: boolean;
-};
+type DockProps = Visited & { hasTickets: boolean };
 
 /** What can be done in the hall without touching a machine. */
 export function Dock({ seen, visit, hasTickets }: DockProps) {

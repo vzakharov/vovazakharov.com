@@ -1,13 +1,13 @@
 /**
  * Has a player lose at an arcade machine in the browser, against the cube's
  * Worker on this machine, and put the score on it: the glass asks, one answer
- * has the cubles go, and the machine's table has it under their name. What the
- * ledger then says is held against the page's own presses, played over here.
- * In the cube they then play once more and get up in the middle, which the
- * glass has them wait with until it is answered. On `/cube/arcade` they lose at
- * the same game, whose table there is another, and find the score on it when
- * they open the page anew, signed in or out; signed in, both scores are listed
- * among their games.
+ * has the cubles go, and the machine's table has it under their initials. What
+ * the ledger then says is held against the page's own presses, played over
+ * here. In the cube they then play once more and get up in the middle, which
+ * the glass has them wait with until it is answered. On `/cube/arcade` they
+ * lose at the same game, whose table there is another, and find the score on it
+ * when they open the page anew, signed in or out; signed in, both scores are
+ * listed among their games.
  *
  *   pnpm rehearse:score                 # frames to tmp/cube/score/
  *   pnpm rehearse:score --out <dir>     # frames there instead

@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 537,
-    "cacheWrite5mTokens": 790696,
+    "inputTokens": 541,
+    "cacheWrite5mTokens": 802374,
     "cacheWrite1hTokens": 1520079,
-    "cacheReadTokens": 62203854,
-    "outputTokens": 320221,
-    "thinkingTokens": 105931,
-    "responses": 283,
-    "costUsd": 34.55728706999999
+    "cacheReadTokens": 63037180,
+    "outputTokens": 326468,
+    "thinkingTokens": 107677,
+    "responses": 286,
+    "costUsd": 34.90729826999999
   },
   "estimate": {
     "at": "2026-12-30T06:07:33.801Z",
@@ -73,7 +73,7 @@
   "url": "https://claude.ai/code/session_01WLCYzw6ndPKv5izxmtQbrX",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T04:16:30.563Z",
-  "lastResponseAt": "2026-12-30T06:33:52.224Z",
+  "lastResponseAt": "2026-12-30T06:35:44.969Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 12.882634599999994,
   "ownTurns": {
@@ -87,25 +87,25 @@
     "costUsd": 27.44973039999999
   },
   "subagents": {
-    "inputTokens": 125,
-    "cacheWrite5mTokens": 790696,
+    "inputTokens": 129,
+    "cacheWrite5mTokens": 802374,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 10235602,
-    "outputTokens": 75531,
-    "thinkingTokens": 33084,
-    "responses": 68,
-    "costUsd": 7.107556670000001
+    "cacheReadTokens": 11068928,
+    "outputTokens": 81778,
+    "thinkingTokens": 34830,
+    "responses": 71,
+    "costUsd": 7.457567870000001
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 531,
-      "cacheWrite5mTokens": 730314,
+      "inputTokens": 535,
+      "cacheWrite5mTokens": 741992,
       "cacheWrite1hTokens": 1520079,
-      "cacheReadTokens": 62154422,
-      "outputTokens": 315073,
-      "thinkingTokens": 104209,
-      "responses": 280,
-      "costUsd": 34.54667039999999
+      "cacheReadTokens": 62987748,
+      "outputTokens": 321320,
+      "thinkingTokens": 105955,
+      "responses": 283,
+      "costUsd": 34.896681599999994
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 6,
@@ -287,7 +287,7 @@
     ".md": 162,
     ".tsx": 102,
     ".json": 0,
-    ".ts": 1142,
+    ".ts": 1137,
     ".scss": 5,
     ".yaml": 0
   }

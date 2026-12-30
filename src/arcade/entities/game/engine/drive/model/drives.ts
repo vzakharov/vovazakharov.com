@@ -64,7 +64,7 @@ import {
 const QUARTER = HEADINGS / 4;
 const HALF = HEADINGS / 2;
 
-/** How many steps ahead of itself whoever vies looks, which is what cuts their corners. */
+/** How many steps ahead of itself whoever vies, or hunts round walls, looks, which is what cuts their corners. */
 const FORESIGHT = 3;
 
 /** How far they turn in a tick, in headings, as does whoever hunts round walls; and how far one who runs away. */
@@ -240,7 +240,6 @@ function driveFree(
     go(headingOf(-dy, dx) + Math.round(-lean) + HEADINGS);
     return;
   }
-  /** Goes as `going` has it, turning no more than `veers`. */
   const goBy = ({ way, isWedged }: Going, share: number, veers: number) => {
     const [dx, dy] = way;
     if (!isWedged) {

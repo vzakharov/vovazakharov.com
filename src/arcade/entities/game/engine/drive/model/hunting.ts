@@ -187,8 +187,13 @@ function pushOn(
   return { push: [px, py], isYielding };
 }
 
-/** How one who goes freely hunts just now: which way, with how much zeal, a share of its pace, and whether it is by a way round walls. */
-export type Hunting = Going & { zeal: number; isLed: boolean };
+/** How one who goes freely hunts just now. */
+export type Hunting = Going & {
+  /** The share of its pace it goes at. */
+  zeal: number;
+  /** Whether it goes round walls. */
+  isLed: boolean;
+};
 
 /** How `body`, going freely after `bent`, should go now, looking `far` steps ahead round walls. */
 export function huntFreely(
