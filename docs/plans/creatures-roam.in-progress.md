@@ -180,64 +180,66 @@ restroom until its own bite frees its act from it.
   [`gestured`](https://github.com/vzakharov/vovazakharov.com/pull/356#discussion_r5093707863)
   has its reply.
 
-The figures still carry their points as numbers of their own. Each takes them
-from its drawing in its own bite, with the climb, since there a drawn line is
-what peels off the paper and turns into the part.
+**2. The cat strolls, and so may the rest.**
+
+- **What a stroll is**: `strolls` among a creature's habits in `CREATURES`, null
+  for one that stays home, whose act `stayingHome` then plays as before. The
+  rooms are found in a worker (`pages/cube/strolls`); `cast` turns a night into
+  stays, and puts each creature on stage in the room it is in, with its doors.
+- **What a creature asks of a room** is in `creatures/roam`: a grid of its floor
+  clear of furniture, for whatever girth; ways over it at a speed; free places;
+  spots by a thing; the way through a doorway and the swing of its leaf.
+- **An act** is a pure function of the scene. `act` gives quads and short
+  sounds; `lasting` tells of long ones a few seconds ahead, and one player
+  (`play/hearing`) follows them from room to room.
+- **A cry of its own** is an entry in `voice/shut-in`; a drawing with none
+  heaves as they all did.
+- **The climb** goes line by line: `climbsLineByLine` in `acts.test-kit.ts`
+  holds that no part is on paper and off it at once.
+- Checked over 40 rolled restrooms and the rooms of their strolls, by
+  `nights.test-kit.ts`. Nobody has listened to the tap or to the mews yet.
+- **Not done**: a creature's code comes with the page, not once its home is in
+  reach. To be weighed when all three have theirs, in bite 4.
+
+The other two figures still carry their points as numbers of their own. Each
+takes them from its drawing in its own bite, with the climb, since there a drawn
+line is what peels off the paper and turns into the part.
 
 ## This bite
 
-**2. The cat, and the stroll itself.** The cat proves the shared half at its
-slow walk; the other two stay as they are, in their old restrooms.
-
-- **A night is a list of stays**, with no gap between them: home until it sets
-  out, the rooms of the timetable, home again until dawn. Each stay says by
-  which wall it is come into and left. The times at home are fixed, so that the
-  rest of the night is the stroll's, whatever the restroom looks like.
-- **What a creature does in which stay is rolled before any room is laid out**,
-  so that how full the mug is in one room never waits on the furniture of
-  another. Only the way it walks there is worked out from the room, and its pace
-  is fitted to the stay.
-- **The way across a room** goes over a grid of its floor, clear of all that
-  stands there and of the walls, for whatever girth is asked.
-- **The timetable is laid in a worker**, once a night for a creature in reach. A
-  creature whose night is not laid yet is not drawn.
-- **The creature opens doors itself**, by its own timetable, and the frame draws
-  whichever door is open the widest.
-- **The climb**: a line leaves the sheet at the second the code gives its part,
-  and the figure shows the part from that same second. The head swells out of
-  the paper and looks round, the paws take hold of the sheet's edge, and the mug
-  is hauled out after them.
-- **The cat away**: it offers its water, drinks what nobody wanted, naps, tries
-  to get out of the mug, looks round corners, and fills up at any restroom it
-  has an errand in.
-- **Sounds**: water rising in the mug, the pitch climbing as it fills; and in
-  the evening a mew from inside something ceramic, with knocks on the rim. Both
-  follow their source through walls, as the cries do today.
-- A creature's code loads once its home is in reach, so that the page does not
-  grow with every drawing.
-- `keepsTo` goes from the cat.
-
-Tests: the cat's nights in 40 rolled restrooms and the rooms of their strolls,
-clear of furniture and with no jump, over walls too; no part ever on paper and
-off it at once; the grid's ways; a door open whenever a body is in it.
-
-## Rest of the elephant
-
 **3. The dancing one.**
 
-- Out: the music starts in the empty stall; the feet hop off the sheet one at a
-  time, on the beat, and the big one dances out after them.
-- Away: it dances from room to room, a number in some of them. The title it
-  writes on the floor goes, and `title.ts` with it.
-- **The music is a jukebox**: song after song all night, each of a genre, a
-  mode, harmonies, a tempo and players rolled for it, and no two alike. The feet
-  keep each song's beat in place of their own fixed one. What a song is made of
-  comes from the arcade's composer (`scoreOf`) where that fits; its sound does
-  not, being a chip's, and is played on instruments of its own.
-- It comes from nowhere: no direction, no walls, louder the nearer it is, and in
-  the same bar for everybody.
-- In the evening: the night's first song, trying to start under the paper and
-  losing the beat.
+- **Songs are cut to the stays**: a stay is one song or a few, laid end to end,
+  the tempo eased so that whole bars fill it. So a door is where one song ends
+  and the next begins, and a number is as long as its song.
+- **A genre is rolled, not picked**: the groove of one style, the harmony of
+  another and the band of a third, with a tempo, a swing, a metre and a mode of
+  its own. A night has a few of them, a song each time a new one.
+- **No chip**: struck, plucked, blown and bowed instruments, worked out sample
+  by sample in a worker, in stereo, with a room round them. The composer's
+  harmony and tunes are the arcade's (`scoreOf`) where they fit.
+- **It comes from nowhere**: no direction, no walls, louder the nearer the
+  dancing one is, and in the same bar for everybody.
+- **The beat is the song's**: every step, number and stroke is told in its
+  beats, in place of 0.44 s for all.
+- **Out**: the music starts in the empty stall; the feet leave the sheet one at
+  a time, on the beat, then the big one, a part at a time, and dances its way
+  over the pan and out through the door of the stall.
+- **Away**: the feet lead and the big one follows, dancing all the way, under
+  the lintel with its trousers bent; a number on the free floor of each room.
+  The two that need a restroom, `shutIn` and `mirrors`, stay in the first and
+  the last of the night.
+- The words stay on the sheet, as the clue they are: `title.ts` goes.
+- **In the evening**: the night's first song trying to start under the paper,
+  and losing the beat.
+- `keepsTo` goes, and `when` of migration 0014 with it.
+
+Tests: songs that fill their stays to the bar, no two of a night alike, none
+silent or clipped; steps that land on the song's beat; the climb line by line;
+both of them clear of the furniture in every room of 40 nights, and with no
+jump.
+
+## Rest of the elephant
 
 **4. `sidelong`, and the way to them all.**
 
@@ -248,6 +250,9 @@ off it at once; the grid's ways; a door open whenever a body is in it.
   becomes every surface the room has, slanted walls
   ([vzakharov/vovazakharov.com#349](https://github.com/vzakharov/vovazakharov.com/pull/349))
   included.
+- **It greets itself in the mirror, still**: up on its toes at the basins,
+  leaning over until it falls off its feet. The operator is fond of it, so it
+  stays, and is done at whatever mirrors a night leads it past.
 - Sounds: many dry feet, on plaster or on tiles, and in the evening the same
   feet scrabbling at the paper. A cry is now cut off above 800 Hz, which would
   swallow them, so each creature's voice says how the paper muffles it.
