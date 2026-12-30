@@ -32,7 +32,7 @@ export type Rules = {
   lyingIn: (setting: Setting) => Find | null;
   /** What pen did. */
   penIn: (setting: Setting) => LyingPen | null;
-  /** Whether this is a world to try things in: cubles are given for the asking, and copies of other worlds' drawings hang. */
+  /** Whether this is a world to try things in: cubles are given for the asking. */
   isPreview: boolean;
 };
 

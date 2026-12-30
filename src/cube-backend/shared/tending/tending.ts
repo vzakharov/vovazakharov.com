@@ -1,10 +1,7 @@
 import { z } from 'zod';
 
-import { pick } from '@/kernel/shared/lib/collections';
-
 import {
   FATES,
-  hungDrawingSchema,
   roomKeySchema,
   strokesSchema,
 } from '@/cube/shared/backend-protocol';
@@ -25,31 +22,12 @@ const asItWasSchema = z.strictObject({
 });
 
 /**
- * A drawing that hangs in another world, `from` that world's name, for a copy of
- * it to hang: when it was pinned there, and all but whose it is.
- */
-const adoptedSchema = z.strictObject({
-  from: hungDrawingSchema.shape.from.unwrap(),
-  pinnedAt: hungDrawingSchema.shape.receipt.shape.at,
-  ...pick(hungDrawingSchema.shape, 'redrawn'),
-  strokes: strokesSchema,
-});
-
-export type Adopted = z.infer<typeof adoptedSchema>;
-
-/**
  * One thing to do to a drawing: give it a fate, or show other strokes in place
- * of its player's; or, in a preview, hang a copy of another world's in a
- * restroom with none, `seq` null, or with an earlier copy. Null takes any of
- * them back.
+ * of its player's. Null takes either back.
  */
 export const tendingSchema = z.union([
   asItWasSchema.extend({ fate: z.enum(FATES).nullable() }),
   asItWasSchema.extend({ strokes: strokesSchema.nullable() }),
-  asItWasSchema.extend({
-    seq: asItWasSchema.shape.seq.nullable(),
-    adopted: adoptedSchema.nullable(),
-  }),
 ]);
 
 export type Tending = z.infer<typeof tendingSchema>;

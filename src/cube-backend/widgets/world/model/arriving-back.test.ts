@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { type Room, roomKey } from '@/cube/entities/world';
+import {
+  isTaxWaived,
+  priceOf,
+  type Room,
+  roomKey,
+} from '@/cube/entities/world';
 
 import {
   ANNA,
@@ -105,6 +110,27 @@ describe('the time to go back before the tax is taken', () => {
     assert.equal(await anna.ask({ do: 'take', room: roomKey(FAR) }), null);
     assert.deepEqual(paidBy(anna), [TAX]);
     assert.equal(await anna.ask({ do: 'back' }), 'nothing-there');
+  });
+
+  it('ends for nothing with a purchase beside which it is not worth a word, and takes it with a cheaper one', async () => {
+    const buying = async (room: Room) => {
+      const world = standing();
+      const { anna, had } = await known(world);
+      await anna.arrive(room);
+      const lot = roomKey(room);
+      assert.equal(await anna.ask({ do: 'buy', room: lot }), null);
+      waited(world);
+      const price = priceOf('room', room.n);
+      const taken = had - (anna.balance() ?? 0) - price;
+      return { price, taken, owed: owedBy(anna) };
+    };
+    const dear = await buying({ n: 9, x: 49n, y: 40n });
+    assert.ok(isTaxWaived(dear.price));
+    assert.equal(dear.taken, 0);
+    assert.equal(dear.owed, null);
+    const cheap = await buying(FAR);
+    assert.ok(!isTaxWaived(cheap.price));
+    assert.equal(cheap.taken, TAX);
   });
 
   it('ends for nothing where what they do there leaves them short of the tax', async () => {

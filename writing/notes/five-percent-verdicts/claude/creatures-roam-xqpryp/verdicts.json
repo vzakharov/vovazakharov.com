@@ -1,0 +1,17 @@
+{
+  "pr": 358,
+  "verdicts": [
+    {
+      "comment": 5098311977,
+      "about": "Have the consent screen let a parent pin a child's drawing, and a child ask one",
+      "verdict": 0.1,
+      "why": "Turned down with the rest of the wording: \"Let's not overthink the license wording\". The screen stays as it is, with no word on age."
+    },
+    {
+      "comment": 5098311987,
+      "about": "Put the consent screen on main ahead of the creatures, as a PR of its own",
+      "verdict": 0.1,
+      "why": "\"I don't see what the other issue is\": the only drawings pinned so far are the operator's own, and any later one meets the screen once the creatures land."
+    }
+  ]
+}

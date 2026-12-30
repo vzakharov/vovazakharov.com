@@ -23,7 +23,7 @@ function isDrawnWith(pens: readonly CarriedPen[], strokes: Drawing): boolean {
  * only reserved, until the drawing comes alive.
  */
 export async function pinning(
-  { room: key, sheet, strokes }: Extract<Command, { do: 'pin' }>,
+  { room: key, sheet, strokes, licence }: Extract<Command, { do: 'pin' }>,
   floor: Floor,
 ): Promise<Ready> {
   const { ledger, altered, write } = floor;
@@ -45,7 +45,8 @@ export async function pinning(
     if (typeof receipt === 'string') return receipt;
     write({ ...ledger.pocketOf(account), hauntedSheets: others });
     ledger.keepDrawn(key, strokes);
-    write({ about: 'drawing', room: key, receipt, reserved: receipt.paid });
+    const reserved = receipt.paid;
+    write({ about: 'drawing', room: key, receipt, reserved, licence });
     return null;
   };
 }

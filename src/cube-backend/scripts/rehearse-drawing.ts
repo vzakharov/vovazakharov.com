@@ -4,9 +4,9 @@
  * 2, another off a deep floor and two sheets of paper that blow about there,
  * draws on one where they stand with both inks, looks at what they carry, on a
  * phone as well, carries it to a restroom and pins it in a stall, by a button
- * that says the tax still owed for turning up there; then another player comes
- * in, sees it hang, and sees it redrawn, hidden and shown again by the
- * operator's switch.
+ * that says nothing of the tax still owed for turning up there, and once they
+ * have agreed to what they give up by it; then another player comes in, sees it
+ * hang, and sees it redrawn, hidden and shown again by the operator's switch.
  *
  *   pnpm rehearse:drawing                 # frames to tmp/cube/drawing/
  *   pnpm rehearse:drawing --out <dir>     # frames there instead
@@ -271,8 +271,9 @@ await rehearsed(async (rig) => {
   await sized(false);
 
   // In the stall, by the place for it, a press brings out the sheet with the
-  // price under it, and the tax for turning up there from the lab, which falls
-  // due by a clock that goes only while the hands move.
+  // price under it, and no word of the tax for turning up there from the lab,
+  // which is owed all along and falls due by a clock that goes only while the
+  // hands move.
   await page.standAt(eyeBy(pen.room, pen.found.at, AT_HAND));
   await hurry(worldNow(), 0);
   await page.standAt(eyeAtSpot(0.2));
@@ -285,18 +286,29 @@ await rehearsed(async (rig) => {
   const pinning = `[...document.querySelectorAll('dialog[open] button')].find(({ textContent }) => textContent.includes('for good'))`;
   await once(
     async () =>
-      isSo(page, `${pinning}?.textContent.includes('+ tax') === true`),
-    'No tax was shown on the button that pins',
+      isSo(page, `${pinning}?.textContent.includes('+ tax') === false`),
+    'The button that pins never came up without a tax',
   );
+  assert.ok((await newsOf(page, 'owed')).at(-1)?.owed, 'no tax was owed');
   await page.drawn(2);
   await shoot('to-be-pinned');
-  await page.evaluate(`${pinning}.click()`, z.unknown());
-  await steppedTo(
-    rig,
-    page,
-    async () => (await newsOf(page, 'taxed')).length === 1,
-    'Pinning never took the tax',
+  // Declined, the sheet stays in the hands; agreed to, it goes up.
+  const answer = async (says: string): Promise<void> => {
+    await page.evaluate(`${pinning}.click()`, z.unknown());
+    await reads('Before it goes up');
+    await shoot(`consent-${says.split(' ', 1).join('').toLowerCase()}`);
+    await page.evaluate(
+      `[...document.querySelectorAll('dialog[aria-labelledby="pin-consent"] button')].find(({ textContent }) => textContent.startsWith('${says}')).click()`,
+      z.unknown(),
+    );
+  };
+  await answer('Not yet');
+  await page.drawn(2);
+  assert.ok(
+    await isSo(page, `document.querySelector('dialog[open] canvas') !== null`),
+    'the sheet went with the question',
   );
+  await answer('Give it away');
   await hurry(worldNow(), 1);
   await sheetIsAway();
   await page.drawn(4);

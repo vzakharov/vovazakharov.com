@@ -50,6 +50,9 @@ const facing = (over: Partial<Pose> = {}): Pose => ({
   ...over,
 });
 
+/** The door as somebody else has it, its leaf turned to `angle` into the east room. */
+const pushed = (angle: number) => ({ ...DOOR, toward: 1 as const, angle });
+
 const opened: OpenDoor = { ...DOOR, toward: 1, openFor: 0, shutAt: null };
 
 function played(
@@ -192,6 +195,71 @@ describe('play with a door', () => {
     const later = played(through, STILL, LEAF_SWING);
     assert.equal(later.door, null);
     assert.equal(played(later, { ...ahead, walk: -1 }, 2).pose.x, 2n);
+  });
+});
+
+describe('play with a door somebody else has open', () => {
+  const open: Ways = { ...doored, pushed: pushed(OPEN_ANGLE) };
+
+  it('goes through it with no press of the hand', () => {
+    assert.equal(played(standingAt(facing()), ahead, 1, open).pose.x, 2n);
+  });
+
+  it('goes through it while its leaf still swings at the body', () => {
+    let now = standingAt(facing());
+    for (let t = 0; t < 1; t += FRAME) {
+      const angle = OPEN_ANGLE * Math.min(1, t + FRAME);
+      const swinging = { ...pushed(angle), toward: -1 as const };
+      now = play(now, ahead, FRAME, { ...doored, pushed: swinging }, null);
+    }
+    assert.equal(now.pose.x, 2n);
+  });
+
+  it('takes no hold of it from afar, nor of a shut one', () => {
+    const afar = standingAt(facing({ u: 0.6 }));
+    assert.equal(played(afar, STILL, FRAME, open).door, null);
+    const shut: Ways = { ...doored, pushed: pushed(0) };
+    const at = played(standingAt(facing()), ahead, 1, shut);
+    assert.equal(at.door, null);
+    assert.equal(at.pose.x, 1n);
+  });
+
+  it('holds it from where its leaf stands once at it, and lets it shut behind', () => {
+    const half = { ...doored, pushed: pushed(OPEN_ANGLE / 2) };
+    const near = standingAt(facing({ u: 0.85 }));
+    const { door } = play(near, STILL, FRAME, half, null);
+    assert.ok(door !== null);
+    assert.ok(leafAngle(door) >= OPEN_ANGLE / 2 - NEAR);
+    // Whoever opened it is gone, and it has shut behind them.
+    const kept = played({ ...near, door }, STILL, 5);
+    assert.equal(kept.door?.shutAt, null);
+    const through = played(kept, ahead, 1);
+    assert.equal(through.pose.x, 2n);
+    assert.equal(played(through, STILL, 2 * LEAF_SWING).door, null);
+  });
+
+  it('leaves the one the body holds as it is, unless the other is wider', () => {
+    const held = { ...standingAt(facing({ u: 0.85 })), door: opened };
+    const wide = { ...held, door: { ...opened, openFor: 2 } };
+    const { door } = play(wide, STILL, 0, open, null);
+    assert.equal(door?.openFor, 2);
+    const widened = play(held, STILL, 0, open, null).door;
+    assert.ok(widened !== null);
+    assert.ok(Math.abs(leafAngle(widened) - OPEN_ANGLE) < NEAR);
+  });
+
+  it('is opened on by the hand from where its leaf stands, the way it swings', () => {
+    const ajar = { ...pushed(OPEN_ANGLE / 2), toward: -1 as const };
+    const { door } = play(
+      standingAt(facing({ u: 0.7 })),
+      use,
+      0,
+      { ...doored, pushed: ajar },
+      null,
+    );
+    assert.ok(door !== null);
+    assert.equal(door.toward, -1);
+    assert.ok(Math.abs(leafAngle(door) - OPEN_ANGLE / 2) < NEAR);
   });
 });
 

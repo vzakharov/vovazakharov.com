@@ -14,6 +14,7 @@ export { type Gap, gapsOf } from './model/areas';
 export { boughtFirst, type TurnOf, turnsIn } from './model/bought-first';
 export { type Shut, shutOf } from './model/chart';
 export {
+  beforeSlant,
   type Corner,
   CORNER_AT,
   cornerPoint,
@@ -99,11 +100,18 @@ export {
   wayThrough,
 } from './model/portal';
 export { doorwayMiddle, portalNear, portalsNear } from './model/portal-near';
-export { type Restroom, restroomsFrom } from './model/restroom';
+export {
+  type Restroom,
+  restroomIn,
+  restroomsFrom,
+  restroomSomewhere,
+} from './model/restroom';
 export { RESTROOM_SIGN } from './model/restroom-sign';
 export {
   DAY_HOURS,
   NIGHT,
+  nightLasting,
+  type OfNight,
   type RestroomPace,
   restroomPace,
   restroomTime,

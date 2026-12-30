@@ -2,9 +2,14 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import type { Location } from '@/cube/shared/backend-protocol';
-import { type Room, roomKey } from '@/cube/entities/world';
+import {
+  firstOf,
+  type Passing,
+  type Room,
+  roomKey,
+  route,
+} from '@/cube/entities/world';
 
-import { firstOf, type Passing, route } from '../../course';
 import {
   fidgeted,
   NOW,
