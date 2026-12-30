@@ -6,6 +6,18 @@
       "about": "Cut app/api too: what an account may do moves from answer.ts to entities/account",
       "verdict": 0.9,
       "why": "Taken without a change, in the session: “merge this one, then start a new task for 2&3”, this being half of item 2 there. No reason of the operator's own was given."
+    },
+    {
+      "comment": 5101099224,
+      "about": "A session of a retired key must not retire the key the account holds now",
+      "verdict": 0.9,
+      "why": "Taken in the session: “for the two other fixes, do them here as well”. The operator gave no reason. The server tells the page the account was begun anew, as proposed, and the window has a line for it."
+    },
+    {
+      "comment": 5096337452,
+      "about": "Look for the “tax paid” tag before the clock goes on, not after",
+      "verdict": 0.9,
+      "why": "Taken on #364 in the session: “for the two other fixes, do them here as well”, for both frames of the tag. The operator gave no reason."
     }
   ]
 }

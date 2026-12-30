@@ -34,8 +34,12 @@ export type SignInStep =
   | { at: 'busy' }
   | { at: 'refused'; reason: Refusal }
   | { at: 'mismatched' }
-  /** `player` is the public ID of whoever is deleted, for what else is kept under it to go too. */
-  | { at: 'erased'; player: string | null }
+  /**
+   * `player` is the public ID of whoever is deleted, for what else is kept
+   * under it to go too; `isBegunAnew`, where their Google account has another
+   * player by now, whom none of it touched.
+   */
+  | { at: 'erased'; player: string | null; isBegunAnew: boolean }
   | { at: 'failed'; message: string; intent: Intent };
 
 /**
@@ -248,23 +252,25 @@ async function admit({ pass, refresh }: Grant, key: string): Promise<void> {
 /**
  * Has the Worker forget `player`, then deletes all they keep, from their Drive
  * and from this browser, and signs them out. In that order, a failure at any
- * of it can be tried again whole.
+ * of it can be tried again whole. The Drive folder stays where the account has
+ * been begun anew, being the new player's.
  */
 async function erase(
   { pass: { bearer: token } }: Grant,
   player: Identity | null,
 ): Promise<void> {
-  if (!(await forgotten({ token, session: player?.session }))) {
+  const erasure = await forgotten({ token, session: player?.session });
+  if (erasure === null) {
     stepTo({ at: 'mismatched' });
     return;
   }
   await copy.shut();
-  await folder.erase(token);
+  if (!erasure.isBegunAnew) await folder.erase(token);
   // Made nobody's first, so that the page files nothing more under the player.
   await keeping.belongTo(null);
   const kept = player === null ? null : await keeping.all(player.id);
   if (player !== null && kept !== null) await keeping.drop(player.id, kept);
-  leave({ at: 'erased', player: player?.id ?? null });
+  leave({ at: 'erased', player: player?.id ?? null, ...erasure });
 }
 
 /**

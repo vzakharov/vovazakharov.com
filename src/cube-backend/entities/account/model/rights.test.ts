@@ -76,7 +76,7 @@ describe('retired', () => {
     const anna = await signedIn(ANNA, keyOf(1));
     assert.deepEqual(
       await retired(accounts, ANNA, await sessionOf(anna), NOW),
-      { marks: [anna.mark], account: anna.publicId },
+      { marks: [anna.mark], account: anna.publicId, isBegunAnew: false },
     );
     assert.equal(await admitted(accounts, ANNA, keyOf(1)), 'retired');
   });
@@ -86,6 +86,7 @@ describe('retired', () => {
     assert.deepEqual(await retired(accounts, ANNA, undefined, NOW), {
       marks: [mark],
       account: null,
+      isBegunAnew: false,
     });
   });
 
@@ -115,14 +116,35 @@ describe('retired', () => {
     assert.deepEqual([...records], held);
   });
 
-  it('answers again for a key already retired, and marks all it ever held', async () => {
-    const first = await signedIn(ANNA, keyOf(1));
-    const session = await sessionOf(first);
+  it('answers again for a key already retired, so a deletion can be finished', async () => {
+    const anna = await signedIn(ANNA, keyOf(1));
+    const session = await sessionOf(anna);
+    const first = await retired(accounts, ANNA, session, NOW);
+    assert.deepEqual(await retired(accounts, ANNA, session, NOW), first);
+  });
+
+  it('leaves the key of a player who began the account anew', async () => {
+    const old = await signedIn(ANNA, keyOf(1));
+    const session = await sessionOf(old);
     await retired(accounts, ANNA, session, NOW);
-    const second = await signedIn(ANNA, keyOf(2));
+    const fresh = await signedIn(ANNA, keyOf(2));
     assert.deepEqual(await retired(accounts, ANNA, session, NOW), {
-      marks: [first.mark, second.mark],
-      account: first.publicId,
+      marks: [old.mark],
+      account: old.publicId,
+      isBegunAnew: true,
+    });
+    assert.deepEqual(await signedIn(ANNA, keyOf(2)), fresh);
+  });
+
+  it('marks every key retired before, once the new player goes too', async () => {
+    const old = await signedIn(ANNA, keyOf(1));
+    await retired(accounts, ANNA, undefined, NOW);
+    const fresh = await signedIn(ANNA, keyOf(2));
+    const session = await sessionOf(fresh);
+    assert.deepEqual(await retired(accounts, ANNA, session, NOW), {
+      marks: [old.mark, fresh.mark],
+      account: fresh.publicId,
+      isBegunAnew: false,
     });
   });
 });

@@ -21,5 +21,6 @@
   "eraseWhy": "This deletes your cube key and everything you own or have made in the cube, but for drawings that have come alive: those stay, as nobody’s. It can’t be undone. Sign in with Google to go on.",
   "mismatched": "That isn’t the Google account you play the cube with, so nothing was deleted. Sign in with the one you play with.",
   "erased": "Your data is deleted.",
+  "erasedEarlier": "This player’s data is deleted. You have started over since, and your new player is untouched: sign in to go on as them.",
   "failed": "That didn’t work: {message}"
 }

@@ -1,6 +1,9 @@
+import type { z } from 'zod';
+
 import {
   base64urlBytes,
   digest,
+  type erasureSchema,
   type Refusal,
 } from '@/cube/shared/backend-protocol';
 
@@ -44,34 +47,45 @@ export async function admitted(
   };
 }
 
+/** What a deletion leaves of the account. */
+type Retired = z.infer<typeof erasureSchema> & {
+  /** The marks of every key the record has retired. */
+  marks: string[];
+};
+
 /**
- * Retires the key the record of `googleId` holds, and answers with what the
- * world is to forget: the marks of every key the record ever held, and the
- * player whose `session` it is. A session opened with no key of that account's
- * is refused before anything is retired: its player picked another account in
- * Google's window. One no longer good throws rather than pass for none: with
- * none, as for a player whose key is gone, the Google account alone is enough,
- * and nobody can say what in the world was theirs.
+ * Retires the key that `session` was opened with, and no other: an account
+ * begun anew since holds the key of another player, which stays. A session
+ * opened with no key of that account's is refused before anything is retired:
+ * its player picked another account in Google's window. One no longer good
+ * throws rather than pass for none: with none, as for a player whose key is
+ * gone, the Google account alone is enough to retire the key it holds, and
+ * nobody can say what in the world was theirs.
  */
 export async function retired(
   { ask, secret }: WithAccounts,
   googleId: string,
   session: string | undefined,
   now: Date,
-): Promise<Refusal | { marks: string[]; account: string | null }> {
-  const bearer =
-    session === undefined ? null : await opened(secret, session, now);
-  if (session !== undefined && bearer === null)
-    throw new UnverifiedError('The session is good no more');
+): Promise<Refusal | (Retired & { account: string | null })> {
   const address = await addressOf(secret, googleId);
-  const marksAfter = async (command: 'keys' | 'retire'): Promise<string[]> => {
-    const { keys } = await ask(address, { command });
-    return Promise.all(keys.map(async (hash) => markOf(secret, hash)));
+  const marksOf = async (hashes: readonly string[]): Promise<string[]> =>
+    Promise.all(hashes.map(async (hash) => markOf(secret, hash)));
+  const ended = async (hash?: string): Promise<Retired> => {
+    const after = await ask(address, { command: 'retire', hash });
+    return {
+      marks: await marksOf(after.retired),
+      isBegunAnew: after.current !== null,
+    };
   };
-  if (bearer !== null && !(await marksAfter('keys')).includes(bearer.mark))
-    return 'other';
-  return {
-    marks: await marksAfter('retire'),
-    account: bearer?.publicId ?? null,
-  };
+  if (session === undefined) return { ...(await ended()), account: null };
+  const bearer = await opened(secret, session, now);
+  if (bearer === null) throw new UnverifiedError('The session is good no more');
+  const held = await ask(address, { command: 'keys' });
+  const hashes = [held.current, ...held.retired].filter(
+    (hash) => hash !== null,
+  );
+  const hash = hashes[(await marksOf(hashes)).indexOf(bearer.mark)];
+  if (hash === undefined) return 'other';
+  return { ...(await ended(hash)), account: bearer.publicId };
 }

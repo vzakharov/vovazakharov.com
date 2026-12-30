@@ -36,11 +36,18 @@ export const FORGET_PATH = '/forget';
 
 /**
  * `POST /forget`: the Google account, and the session of the player whose data
- * is deleted, where the page has one.
+ * is deleted, where the page has one; answered with an `erasureSchema`, or a
+ * `refusalSchema` and a 403.
  */
 export const forgetRequestSchema = signedSchema.extend({
   session: z.string().optional(),
 });
+
+/**
+ * What a deletion leaves of the account: whether it has been begun anew since
+ * that player's key was retired, the key in its Drive being another player's.
+ */
+export const erasureSchema = z.object({ isBegunAnew: z.boolean() });
 
 export const SESSION_PATH = '/session';
 

@@ -96,6 +96,7 @@ export {
 export { shownId } from './shown-id';
 export {
   bytes32Schema,
+  erasureSchema,
   FORGET_PATH,
   forgetRequestSchema,
   GOOGLE_CLIENT_ID,

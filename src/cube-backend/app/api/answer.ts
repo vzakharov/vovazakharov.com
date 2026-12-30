@@ -7,6 +7,7 @@ import { errorFields, type Logger } from '@/backend/shared/log';
 import {
   DRAWING_PATH,
   drawingRoomOf,
+  type erasureSchema,
   FORGET_PATH,
   forgetRequestSchema,
   GOOGLE_PATH,
@@ -105,7 +106,7 @@ function refused(reason: Refusal, { log }: Answering): Response {
 }
 
 /**
- * `POST /forget`: retires the key of the token's Google account, ends every
+ * `POST /forget`: retires the key that `session` was opened with, ends every
  * session opened with it, and leaves nothing in the world of the player whose
  * `session` it is. Whether the account may is `retired`'s to say.
  */
@@ -114,8 +115,9 @@ async function forget(request: Request, context: Answering): Promise<Response> {
   const googleId = await verifiedGoogleId(body.token);
   const forgotten = await retired(context, googleId, body.session, context.now);
   if (typeof forgotten === 'string') return refused(forgotten, context);
-  await context.forget(forgotten);
-  return new Response(null, { status: 204 });
+  await context.forget(pick(forgotten, 'marks', 'account'));
+  const erasure: z.input<typeof erasureSchema> = pick(forgotten, 'isBegunAnew');
+  return Response.json(erasure);
 }
 
 /**
