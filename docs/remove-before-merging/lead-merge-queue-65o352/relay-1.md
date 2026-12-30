@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 18:03 UTC on 2026-12-30.
+State checked at 18:29 UTC on 2026-12-30.
 
 ## 1. Standing constraints
 
@@ -126,16 +126,18 @@ the session's cost row. `main` is at `d68d070a1` (#364). #334, #365 and #364 are
 and Suite are green.
 
 - **#367** Vova's three answers on #365: no gift limit, 300 messages in ten
-  seconds, scores of any length kept — ready, vet green, waits for its `score`
-  rehearsal, then for #357 to land; it takes `main` in once after that.
+  seconds, scores of any length kept — finalized
+  at `6fcf408ef`, waits for #357 to land; it takes `main` in once after that.
   `fix(vova):`, publishes. **Needs Vova's word.** Cube one contract, part two,
   `session_01WLCZ113pA24Yo7e1yHYcCL`. Its board card `arcade-scores` changes.
 - **#357** `creatures` → `main` — draft, `f95066606`, rebased onto `d68d070a1`,
-  vet green, clean with #367; **next to land**, told to finalize. Its `drawing`
-  rehearsal is still playing. **Needs Vova's word.** Creatures preview
+  vet green, clean with #367; **next to land**, being finalized. `pack` failed on it with
+  "The mannequin never burnt", unexplained: its session was asked to run `pack` on
+  `main` too. `score` may fail with "The page draws nothing", the slow drawing
+  since #349: one rerun, then Vova decides. **Needs Vova's word.** Creatures preview
   feedback, `session_01WLCYzzW4wBfgL8BoQXNNg8`.
 - **#363** cubons → `creatures` — board cards in; told to run the rename script,
-  join `f95066606` over `6ff8796d2`, vet and attest. Cubons build and questions,
+  joined `f95066606`, vet green on `b1b9575b8`, `drawing` playing; waits for #357. Cubons build and questions,
   `session_01WLCYzxB7ce1YsBX97xnppS`. Holds migration 0015.
 - **#361** sign-in says what you do is public — draft, 3 files in conflict,
   needs Vova's look. Cube creatures page review,
