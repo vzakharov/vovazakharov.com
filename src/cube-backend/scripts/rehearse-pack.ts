@@ -47,8 +47,8 @@ await rehearsed(async (rig) => {
   const { shoot, until } = stage;
   await hurry(FROM, 1);
   const { page } = await lit(stage, 0, MATCHES);
-  await ignited(stage, page, 1);
-  await ignited(stage, page, 2);
+  await ignited(stage, page);
+  await ignited(stage, page);
 
   const room = openestOn(FLOOR, 40);
   const seen = inSightOf(room, SIGHT);

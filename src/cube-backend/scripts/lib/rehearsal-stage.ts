@@ -3,13 +3,21 @@ import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
 
-import type { Pose } from '@/cube/entities/world';
+import { overlaid } from '@/cube/shared/backend-protocol';
+import { alteredBy } from '@/cube/entities/ledger';
+import { type Pose, roomKey } from '@/cube/entities/world';
 import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
 
 import { endOf, type Life } from '@/cube-backend/features/beings';
 
 import { framesIn, isSo, once } from './rehearsal-cues';
-import { beingSeenBy, entered, isOfBeing, newsOf } from './rehearsal-heard';
+import {
+  beingSeenBy,
+  entered,
+  entriesOf,
+  isOfBeing,
+  newsOf,
+} from './rehearsal-heard';
 import type { PlayerPage } from './rehearsal-page';
 import { eyeBy, eyeByBox, nthIn, settingsOf } from './rehearsal-places';
 import type { Clocked, Rig } from './rehearsal-rig';
@@ -68,17 +76,25 @@ export const isOffered = async (
 ): Promise<boolean> =>
   isSo(page, `document.body.innerText.includes('${what}')`);
 
-/** Has the player of `page` strike a match and light the `turn`th mannequin on the floor, which they stand `at`. */
+/** What has become of the mannequins somebody lit, as far as `page` has heard. */
+const mannequinsHeardOf = async (page: PlayerPage) =>
+  alteredBy(overlaid(new Map(), await entriesOf(page))).mannequins;
+
+/**
+ * Has the player of `page` strike a match and light a mannequin, the `turn`th
+ * on the floor of those not out by what they have heard; they stand `at` it.
+ */
 export async function ignited(
   { worldNow, shoot, until }: Stage,
   page: PlayerPage,
-  turn: number,
+  turn = 0,
 ): Promise<Pose> {
+  const heardOf = await mannequinsHeardOf(page);
   const mannequin = nthIn(
     settings,
     (setting) => {
       const [here, later] = [0, 90].map((seconds) =>
-        mannequinIn(setting, FLOOR, worldNow() / 1000 + seconds, new Map()),
+        mannequinIn(setting, FLOOR, worldNow() / 1000 + seconds, heardOf),
       );
       return here === null || here === undefined || later === null
         ? null
@@ -108,8 +124,10 @@ export async function ignited(
   );
   await shoot(page, 'the-mannequin');
   await page.press('Space');
+  // Of another burning already they may have heard long since.
   await once(
-    async () => (await beingSeenBy(page)) !== null,
+    async () =>
+      (await mannequinsHeardOf(page)).get(roomKey(mannequin.room)) === null,
     'The mannequin never burnt',
   );
   await until(worldNow() + 1500);
