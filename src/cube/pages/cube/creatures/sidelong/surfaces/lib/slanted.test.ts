@@ -2,13 +2,17 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
+import { sidesBy } from '@/cube/shared/lib/sides';
 import {
   beforeSlant,
+  type Corner,
   CORNERS,
   type Setting,
+  turnedCorner,
   WALL_HALF,
 } from '@/cube/entities/world';
 import { slantedWalls } from '@/cube/entities/world/index.test-only';
+import { SLANT_LONG } from '@/cube/features/decor';
 
 import { baredIn } from './bared';
 import { crossing, type FacePlace } from './crossing';
@@ -23,12 +27,12 @@ import { type Perch, pointOf } from './strip';
 import { trackOver } from './track';
 
 /** An empty room shut on two sides, with a slanted wall across the corner between them, that being `corner`. */
-const cutAcross = (corner: (typeof CORNERS)[number]): Setting => {
-  const isShut = (side: number): boolean =>
-    side === corner || side === (corner + 1) % 4;
+const cutAcross = (corner: Corner): Setting => {
+  const beside = turnedCorner(corner, 1);
+  const closed = sidesBy((side) => side === corner || side === beside);
   return {
     room: { n: 4, x: 3n, y: 5n },
-    ...slantedWalls([isShut(0), isShut(1), isShut(2), isShut(3)], corner),
+    ...slantedWalls(closed, corner),
     doors: [false, false, false, false],
     hole: null,
     grain: 0,
@@ -71,7 +75,7 @@ describe('the faces of a room with a slanted wall', () => {
         ) < 1e-9,
       );
       const { u } = placeUnder(plane, [0.5, 0.1, 0.5]);
-      assert.ok(Math.abs(u - Math.SQRT1_2 / 2) < 1e-9);
+      assert.ok(Math.abs(u - SLANT_LONG / 2) < 1e-9);
     }
   });
 
@@ -84,7 +88,7 @@ describe('the faces of a room with a slanted wall', () => {
       const places: FacePlace[] = [
         { face: last, at: { u: 0.2, v } },
         { face: next, at: { u: 0.8, v } },
-        { face: slanted, at: { u: Math.SQRT1_2 / 2, v } },
+        { face: slanted, at: { u: SLANT_LONG / 2, v } },
         { face: 'floor', at: { u: 0.5, v: 0.5 } },
         { face: 'ceiling', at: { u: 0.5, v: 0.5 } },
       ];

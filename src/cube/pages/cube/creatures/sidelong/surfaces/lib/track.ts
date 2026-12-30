@@ -46,7 +46,7 @@ const PAST_SILL = 0.2;
 
 export const isSill = (end: End): end is Sill => 'on' in end;
 
-/** How much room there is about a place of a strip: off what stands there, and off every edge the strip does not go over. */
+/** `roomAbout` for a place of a strip, the edges the strip goes over being the `crossed` ones. */
 function clearOn(bared: Bared, faces: readonly Face[], strip: Strip) {
   return (at: InRoom): number => {
     const nth = faceUnder(strip, at);

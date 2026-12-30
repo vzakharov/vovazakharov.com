@@ -16,6 +16,7 @@ import {
   equipped,
   type Floor,
   offPillars,
+  SLANT_LONG,
 } from '@/cube/features/decor';
 
 import {
@@ -57,7 +58,7 @@ function standing(
   wall: Face,
   { halves: [lefts, rights], cuts }: Setting,
 ): Ranged | null {
-  if (cuts[ACROSS.indexOf(wall)] === true) return { from: 0, to: Math.SQRT1_2 };
+  if (cuts[ACROSS.indexOf(wall)] === true) return { from: 0, to: SLANT_LONG };
   const side = ALONG.indexOf(wall);
   const [left, right] = [lefts[side] === true, rights[side] === true];
   return left || right ? { from: left ? 0 : 0.5, to: right ? 1 : 0.5 } : null;
@@ -104,7 +105,7 @@ function bare(face: Face, setting: Setting, along: Ranged | null): Floor {
     rowsDown: rowsOf(face),
     within: (at: InRoom) => {
       if (along === null) return offPillars(at);
-      // A wall is not gone over from but by the floor and the ceiling.
+      // A wall is left by the floor or the ceiling alone, so its ends bar the way.
       const inside = Math.min(at.u - along.from, along.to - at.u);
       return offPillars({ u: Math.max(0, inside), v: 0 });
     },

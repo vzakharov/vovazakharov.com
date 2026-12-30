@@ -1,10 +1,13 @@
 Proposed squash body:
 
 ```
-The first three creatures never left the restroom they were drawn in,
-and one of them left its sheet by sliding off it. They are now part of
-the maze: each climbs out in a way of its own, spends the night walking
-as far as it can be back from by dawn, and goes home.
+A player's drawing heaves and cries in its restroom all evening, and
+nothing got out of it yet. These are the first three that do: sidelong,
+whose neck is folded into a tied sack and who once a night gets the knot
+undone; the dancing one, whose feet the paper had no room for and who
+learns to dance from them; and a mug that holds its cat by the ear and
+looks for somebody thirsty. Each climbs out in a way of its own, spends
+the night in the maze, and is home by dawn.
 
 A night is a timetable of rooms, rolled anew every night from the maze,
 the creature's name and its restroom's clock, so everybody finds it in
@@ -12,10 +15,10 @@ the same room and nothing is stored. It is laid ahead, in a worker, by
 the mannequins' router, which `cube` and `cube-backend` now share. How a
 room is crossed is each creature's own: the cat walks, the dancing one
 dances to a jukebox that plays from no place at all, no two songs alike,
-and sidelong runs over walls and ceilings. Words on a drawing are a clue
-to its creature, which no longer writes them out. `/cube/creatures`
-leads to the very room each one is in, and a door that anybody has open
-now lets a player through.
+and sidelong runs over walls and ceilings. `/cube/creatures` leads to
+the very room each one is in, a door that anybody has open now lets a
+player through, and `pnpm creature:cube` shows whoever makes a creature
+its night, filmed or sketched.
 
 A creature's strokes are in the code beside it, each line leaving the
 sheet with the part of the body it draws, and the ledger says only which

@@ -113,7 +113,7 @@ export const STRAIGHT: Slants = {
   isBare: () => false,
 };
 
-/** How far in front of the slanted wall across `corner` a point of a room is, in room sides: less than nothing past it. */
+/** How far in front of the slanted wall across `corner` a point of a room is, in room sides, from the middle of its thickness: less than nothing past that. */
 export function beforeSlant({ u, v }: InRoom, corner: Corner): number {
   const at = CORNER_AT[corner];
   return (Math.abs(u - at.u) + Math.abs(v - at.v) - 0.5) / Math.SQRT2;
