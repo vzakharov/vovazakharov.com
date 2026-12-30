@@ -45,7 +45,6 @@ export const CREATURES: readonly Creature[] = [
     ...DANCING_ONE_HABITS,
     restroom: '22/35/64',
     pinnedAt: 1_798_190_598_944,
-    keepsTo: '22/35/64',
     whatItIs:
       'A big one in bell-bottoms whom the paper ended before the feet of, and the feet, drawn over its head instead, which dance the night away without it while it tries to learn how, and once a night let it.',
   },
