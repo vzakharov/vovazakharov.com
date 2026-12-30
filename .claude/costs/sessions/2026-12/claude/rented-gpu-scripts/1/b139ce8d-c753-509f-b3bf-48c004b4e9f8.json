@@ -1,0 +1,105 @@
+{
+  "total": {
+    "inputTokens": 39,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 261994,
+    "cacheReadTokens": 4916605,
+    "outputTokens": 29644,
+    "thinkingTokens": 9542,
+    "responses": 21,
+    "costUsd": 3.6723089999999994
+  },
+  "estimate": {
+    "at": "2026-12-30T18:20:13.082Z",
+    "subjectLine": "docs: plan GPU-heavy scripts on a rented vast.ai card",
+    "parts": [
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "architect",
+        "comment": "Weighing where the browser, the script and the keys each live, and how spending is bounded, takes someone who has designed paid, unattended infrastructure"
+      },
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "Which runs a real card changes, and how frame timing must be held to mean anything, needs GPU profiling experience"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-30T18:12:46.549Z",
+    "contextTokens": 148315,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 47938,
+      "cacheReadTokens": 281883,
+      "outputTokens": 1534,
+      "thinkingTokens": 121,
+      "responses": 3,
+      "costUsd": 0.4705926
+    }
+  },
+  "sessionId": "b139ce8d-c753-509f-b3bf-48c004b4e9f8",
+  "branch": "claude/rented-gpu-scripts",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "Let the repo's GPU-heavy scripts run on a rented vast.ai card when one is available and there is enough credit, and fall back to today's software renderer when …",
+  "prs": [
+    370
+  ],
+  "url": "https://claude.ai/code/session_01WLCYzyUHkpia9V1CjvTShm",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-30T18:12:20.828Z",
+  "lastResponseAt": "2026-12-30T18:21:07.194Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 39,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 261994,
+    "cacheReadTokens": 4916605,
+    "outputTokens": 29644,
+    "thinkingTokens": 9542,
+    "responses": 21,
+    "costUsd": 3.6723089999999994
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 39,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 261994,
+      "cacheReadTokens": 4916605,
+      "outputTokens": 29644,
+      "thinkingTokens": 9542,
+      "responses": 21,
+      "costUsd": 3.6723089999999994
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 214
+  }
+}
