@@ -6,7 +6,8 @@
 
 export { mannequinCries } from './cries';
 export { lineFor } from './lines';
-export { cryOf } from './shut-in';
+export { cryOf, type ShutIn } from './shut-in';
 export { type Moment, type Speaker, utter, voiceOf, wavOf } from './speaking';
+export { steered } from './straining';
 export { callFor, calling } from './telephone';
 export { type Heaving, heavingAt } from './undecided';

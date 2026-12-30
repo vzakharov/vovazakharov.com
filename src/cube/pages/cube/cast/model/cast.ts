@@ -28,14 +28,20 @@ import {
 } from '@/cube/features/creatures';
 import type { RoomSound } from '@/cube/features/happenings';
 import { LAWS } from '@/cube/features/sound';
+import { cryOf, type ShutIn } from '@/cube/features/voice';
+import type { Song, Tuned } from '@/cube/widgets/jukebox';
 
 import {
   catInAMug,
   type CreatureAct,
   type Cried,
+  type CryOfNight,
+  dancedTo,
+  dancersCry,
   dancingOne,
   type LastingAct,
   type NightScene,
+  type OutAllNight,
   sidelong,
   soundingAt,
   stayingHome,
@@ -45,14 +51,24 @@ import {
   thresholdOf,
 } from '../../creatures';
 import { rolledTraits } from '../../maze';
+import { bandAt } from './band';
 
-/** What a creature does with its night, and what of that goes on being heard. */
-type Part = { act: CreatureAct; lasting?: LastingAct };
+/**
+ * What a creature does with its night, what of that goes on being heard, and
+ * what music there is to it; and what it cries with of the evening before, where
+ * that is not `voice`'s to say.
+ */
+type Part = {
+  act: CreatureAct;
+  lasting?: LastingAct;
+  songs?: (out: OutAllNight) => readonly Song[];
+  cry?: CryOfNight;
+};
 
 /** Each one's part, by its `name`. */
 const CAST: ReadonlyMap<string, Part> = new Map([
   ['sidelong', { act: stayingHome(sidelong) }],
-  ['dancing-one', { act: dancingOne }],
+  ['dancing-one', { act: dancingOne, songs: dancedTo, cry: dancersCry }],
   ['cat-in-a-mug', { act: catInAMug, lasting: tapHeard }],
 ]);
 
@@ -181,6 +197,35 @@ export function creaturesOut(
   }
   return { quads, heard };
 }
+
+const ownCry = (creature: Creature | null): CryOfNight | undefined =>
+  creature === null ? undefined : partOf(creature).cry;
+
+/** What `creature`, null for whoever is none yet, cries with in its paper on the evening of `night`; null while that is still being made. */
+export function cryBefore(
+  creature: Creature | null,
+  night: number,
+): ShutIn | null {
+  const own = ownCry(creature);
+  return own === undefined ? cryOf(creature?.name ?? null) : own.soon(night);
+}
+
+/** The same, never null, for whoever can wait for it. */
+export const cryTaken = (creature: Creature | null, night: number): ShutIn =>
+  ownCry(creature)?.atOnce(night) ?? cryOf(creature?.name ?? null);
+
+/** Music that goes with creatures on `ear`'s floor, each where whoever it is for is by then. */
+export const bandsOut = (
+  { n }: Room,
+  now: Now,
+): Array<Tuned & ReturnType<typeof bandAt>> =>
+  abroad(now).flatMap((out) => {
+    const { songs } = partOf(out.creature);
+    const { stays, sinceDusk: second } = out;
+    const band = songs === undefined ? null : bandAt(stays, second);
+    if (songs === undefined || band?.room.n !== n) return [];
+    return [{ ...band, songs: songs(out), second }];
+  });
 
 /** Room sides past which nothing a creature is long at is heard. */
 const HEARD_WITHIN = 1 + LAWS.water.carries;

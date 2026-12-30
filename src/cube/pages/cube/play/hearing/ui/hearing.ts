@@ -23,7 +23,10 @@ import {
   createSoundscape,
   type Ears,
   heardFrom,
+  LAWS,
   type LetGo,
+  levelAt,
+  placedFrom,
   type SoundCue,
   SOUNDING_ISLAND,
 } from '@/cube/features/sound';
@@ -34,11 +37,17 @@ import {
   utter,
   voiceOf,
 } from '@/cube/features/voice';
+import { createJukebox } from '@/cube/widgets/jukebox';
 
-import { creaturesLasting, type Heard } from '../../../cast';
+import {
+  bandsOut,
+  creaturesLasting,
+  cryBefore,
+  type Heard,
+} from '../../../cast';
 import { FIRST_ROOM } from '../../../lens';
 import { rolledTraits } from '../../../maze';
-import { beingsHeard, type Body, showersNear } from '../../../others';
+import { beingsHeard, type Body, reachOf, showersNear } from '../../../others';
 import { cryingNear } from '../../../pinned';
 import { strolled } from '../../../strolls';
 import { type Telephone, telephone } from '../../telephone';
@@ -59,7 +68,8 @@ export type Hearing = CanDispose & {
   /**
    * A frame's room sounds, for an ear at `pose` at `nowMs` since the epoch: the
    * rooms' own, the beings' among `bodies`, and, seen or not, the showers', the
-   * cries of the drawings pinned up in `world` and what creatures are long at.
+   * cries of the drawings pinned up in `world`, what creatures are long at and
+   * the music they have on.
    */
   rooms: (
     heard: readonly Heard[],
@@ -131,6 +141,23 @@ function soundOf(cue: Cue, place: Sound): SoundCue | null {
   return { kind: cue.cue };
 }
 
+/** The music an ear at `pose` hears of all there is at an instant: the loudest of it, from no side, through whatever walls are between; null in silence. */
+function musicHeard(pose: Pose, now: Parameters<typeof bandsOut>[1]) {
+  const [loudest] = bandsOut(pose, now)
+    .map(({ songs, second, ...band }) => {
+      const reach = reachOf(plantedWalls, pose, band);
+      const loudness = levelAt(LAWS.music, reach);
+      return {
+        songs,
+        second,
+        loudness,
+        ...pick(placedFrom(reach), 'dulledAt'),
+      };
+    })
+    .toSorted((one, other) => other.loudness - one.loudness);
+  return loudest !== undefined && loudest.loudness > 0 ? loudest : null;
+}
+
 /** `room` as it stands, but for its hole, which neither a shower nor a phone asks for. */
 const settingAt = (room: Room): Setting =>
   settingOf(plantedWalls, rolledTraits, room, null);
@@ -149,7 +176,8 @@ export function hear(
   const scape = createSoundscape();
   const following = bodiesHeard(scape, mannequinCries(VOICE_RATE));
   const showers = showersNear(settingAt);
-  const crying = cryingNear(settingAt);
+  const crying = cryingNear(settingAt, cryBefore);
+  const jukebox = createJukebox(scape);
   const lasting = lastingHeard(scape, VOICE_RATE);
   /** What stops the last ring heard from each room. */
   const rings = new Map<string, LetGo>();
@@ -226,6 +254,7 @@ export function hear(
       if (isOutside(at)) {
         phone.stop();
         lasting.stop();
+        jukebox.hear(null);
         following.hear({ ...NO_BODIES, struckAt }, nowMs);
       }
       const tick = performance.now();
@@ -260,13 +289,14 @@ export function hear(
         );
         if (cue === 'ring' && letGo !== null) rings.set(roomKey(room), letGo);
       }
-      const instant = { world, epochMs: nowMs };
+      const instant = { world, epochMs: nowMs, strolled };
       const told = scape.isHeard()
         ? [
             ...crying(pose, world.drawings, instant),
-            ...creaturesLasting(pose, settingAt, { ...instant, strolled }),
+            ...creaturesLasting(pose, settingAt, instant),
           ]
         : [];
+      jukebox.hear(musicHeard(pose, instant));
       lasting.hear(told, pose, now);
       following.hear(
         {
@@ -284,6 +314,7 @@ export function hear(
     dispose: () => {
       phone.stop();
       lasting.stop();
+      jukebox.dispose();
       following.dispose();
       canvas.removeEventListener('pointerdown', unlock);
       globalThis.removeEventListener('keydown', unlock);

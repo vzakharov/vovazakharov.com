@@ -2,15 +2,18 @@ import type { CanDispose } from '@/kernel/shared/typings';
 
 import type { Loud } from '@/sound/shared/signal';
 
-import { bufferOf, type Ears } from '@/cube/features/sound';
+import { bufferOf, type Dulled, type Ears } from '@/cube/features/sound';
 
 import type { WithSongs } from '../../songs';
-import { createTapeMaker, type Stereo } from '../../tape';
+import { type Stereo, tapeMade } from '../../tape';
 import { type Piece, PIECE_LASTS, wantedAt } from '../lib/pieces';
 import { hall } from '../lib/room';
 
-/** What plays: a night's songs, how many seconds into it it is, and how loud it is where it is heard. */
-export type Music = Loud & WithSongs & { second: number };
+/** A night's songs, and how many seconds into it it is. */
+export type Tuned = WithSongs & { second: number };
+
+/** What plays, and how loud and how dull it is where it is heard. */
+type Music = Loud & Dulled & Tuned;
 
 type Jukebox = CanDispose & {
   /** A frame's music, null for none; the same second of it wherever it is heard from. A frame may call this. */
@@ -36,10 +39,13 @@ const SOON = 0.03;
 
 type Speaker = NonNullable<ReturnType<Ears['speaker']>>;
 
-/** What music goes through on its way to `speaker`. */
-function deskAt({ context, out }: Speaker): GainNode {
-  const level = new GainNode(context, { gain: 0 });
-  level.connect(out);
+/** What music goes through on its way to a speaker: the walls between, then the room it is heard in. */
+type Desk = { fader: GainNode; walls: BiquadFilterNode };
+
+function deskAt({ context, out }: Speaker): Desk {
+  const fader = new GainNode(context, { gain: 0 });
+  const walls = new BiquadFilterNode(context, { type: 'lowpass', Q: 0 });
+  fader.connect(walls).connect(out);
   const over = new BiquadFilterNode(context, {
     type: 'highpass',
     frequency: HALL_OVER,
@@ -51,8 +57,8 @@ function deskAt({ context, out }: Speaker): GainNode {
     disableNormalization: true,
   });
   const returned = new GainNode(context, { gain: HALL });
-  level.connect(over).connect(room).connect(returned).connect(out);
-  return level;
+  walls.connect(over).connect(room).connect(returned).connect(out);
+  return { fader, walls };
 }
 
 /** What is sounding, by its piece, and for each song the second of the context that its night began at, by the clock it was begun by. */
@@ -69,8 +75,7 @@ type Playing = {
 export function createJukebox({ speaker }: Ears): Jukebox {
   const made = new Map<string, Stereo>();
   const asked = new Set<string>();
-  const tapeOf = createTapeMaker();
-  let desk: GainNode | null = null;
+  let desk: Desk | null = null;
   let playing: Playing | null = null;
   let quietSince: number | null = null;
 
@@ -78,7 +83,7 @@ export function createJukebox({ speaker }: Ears): Jukebox {
     const { key, tune, nthPiece } = piece;
     const count = PIECE_LASTS * rate;
     const fromSample = nthPiece * count;
-    made.set(key, await tapeOf({ key, song: tune, rate, fromSample, count }));
+    made.set(key, await tapeMade({ key, song: tune, rate, fromSample, count }));
     asked.delete(key);
   };
 
@@ -89,8 +94,8 @@ export function createJukebox({ speaker }: Ears): Jukebox {
 
   const sound = (
     { context }: Speaker,
-    level: GainNode,
-    { songs, second }: Music,
+    fader: GainNode,
+    { songs, second }: Tuned,
   ): void => {
     const rate = context.sampleRate;
     const wanted = wantedAt(songs, second);
@@ -116,7 +121,7 @@ export function createJukebox({ speaker }: Ears): Jukebox {
       dusks.set(tune.number, began);
       const buffer = bufferOf(context, samples, rate);
       const source = new AudioBufferSourceNode(context, { buffer });
-      source.connect(level);
+      source.connect(fader);
       const due = Math.round((began + opensAt) * rate) / rate;
       const soon = context.currentTime + SOON;
       if (due >= soon) source.start(due);
@@ -136,11 +141,13 @@ export function createJukebox({ speaker }: Ears): Jukebox {
       const { context } = through;
       const now = context.currentTime;
       desk ??= deskAt(through);
+      const { fader, walls } = desk;
       const loud = music === null ? 0 : music.loudness * LEVEL;
-      desk.gain.setTargetAtTime(loud, now, EASES_IN);
+      fader.gain.setTargetAtTime(loud, now, EASES_IN);
       if (music !== null) {
         quietSince = null;
-        sound(through, desk, music);
+        walls.frequency.setTargetAtTime(music.dulledAt, now, EASES_IN);
+        sound(through, fader, music);
         return;
       }
       if (playing === null) return;
@@ -149,7 +156,7 @@ export function createJukebox({ speaker }: Ears): Jukebox {
     },
     dispose: () => {
       stop();
-      desk?.disconnect();
+      desk?.walls.disconnect();
       made.clear();
     },
   };

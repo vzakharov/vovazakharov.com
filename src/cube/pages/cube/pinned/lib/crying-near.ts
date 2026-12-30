@@ -7,7 +7,7 @@ import {
   roomKey,
   type Setting,
 } from '@/cube/entities/world';
-import { madeOf } from '@/cube/features/creatures';
+import { type Creature, madeOf } from '@/cube/features/creatures';
 import {
   type PacedRoom,
   pinSpotIn,
@@ -15,7 +15,7 @@ import {
 } from '@/cube/features/decor';
 import type { Lasting, Resounding } from '@/cube/features/happenings';
 import { LAWS } from '@/cube/features/sound';
-import { cryOf } from '@/cube/features/voice';
+import type { ShutIn } from '@/cube/features/voice';
 
 import { around } from '../../others';
 import { cryAt } from './cry';
@@ -30,11 +30,10 @@ type Cry = Lasting<'cry'> & InRoomOf;
  */
 const THROUGH_PAPER = { undecided: 800, made: 1700 };
 
-/** A drawing that cries by night, in what voice, where it hangs and by what clock. */
+/** A drawing that cries by night, whose it is, where it hangs and by what clock. */
 type Crier = PacedRoom &
   Resounding<'cry'> & {
-    voiced: ReturnType<typeof cryOf>;
-    isMade: boolean;
+    creature: Creature | null;
   };
 
 /** The cries given or about to be about an ear in `ear`'s room, by the `drawings` pinned up. */
@@ -48,9 +47,13 @@ export type CryingNear = (
  * Finds the cries by `settingAt`, a room as it stands. They are looked for as
  * far as one is heard, seen or not: a restroom's door is mostly shut, and a cry
  * comes through it to everybody who stands outside. One a creature was made of
- * cries of an evening alone: by night what cried is out.
+ * cries of an evening alone: by night what cried is out. What with is
+ * `cryBefore`'s, null for as long as that is not to be had.
  */
-export function cryingNear(settingAt: (room: Room) => Setting): CryingNear {
+export function cryingNear(
+  settingAt: (room: Room) => Setting,
+  cryBefore: (creature: Creature | null, night: number) => ShutIn | null,
+): CryingNear {
   let looked: { from: string; drawings: Altered['drawings'] } | null = null;
   let criers: Crier[] = [];
   const crierIn = (room: Room, pinned: Pinned | undefined): Crier[] => {
@@ -63,17 +66,16 @@ export function cryingNear(settingAt: (room: Room) => Setting): CryingNear {
     const id = sheetId(roomKey(room), pinned);
     const { pace } = clock;
     const creature = madeOf(pinned);
-    const isMade = creature !== null;
     return [
       {
         id,
         room,
         pace,
-        isMade,
+        creature,
         cue: 'cry',
         source: [u, spot.hungAt, v],
-        voiced: cryOf(creature?.name ?? null),
-        muffledAt: isMade ? THROUGH_PAPER.made : THROUGH_PAPER.undecided,
+        muffledAt:
+          creature === null ? THROUGH_PAPER.undecided : THROUGH_PAPER.made,
       },
     ];
   };
@@ -87,14 +89,17 @@ export function cryingNear(settingAt: (room: Room) => Setting): CryingNear {
         crierIn(room, drawings.get(key)),
       );
     }
-    return criers.flatMap(({ pace, isMade, voiced, ...crier }) => {
+    return criers.flatMap(({ pace, creature, ...crier }) => {
       const cry = cryAt(crier.id, pace, at);
       if (cry === null) return [];
       const { voice, ...given } = cry;
       const begins = { epochMs: given.sinceEpoch * 1000 };
-      const isOut = isMade && restroomTime(pace, begins).untilNight === 0;
-      const made = (rate: number) => voiced(voice, given.seconds, rate);
-      return isOut ? [] : [{ ...crier, ...given, made }];
+      const { untilNight, night } = restroomTime(pace, begins);
+      if (creature !== null && untilNight === 0) return [];
+      const cried = cryBefore(creature, night);
+      if (cried === null) return [];
+      const made = (rate: number) => cried(voice, given.seconds, rate);
+      return [{ ...crier, ...given, made }];
     });
   };
 }

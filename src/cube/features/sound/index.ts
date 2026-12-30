@@ -8,6 +8,7 @@ export { type Beds, bedsOf, rendered } from './beds';
 export {
   type Bearings,
   bodiesHeard,
+  type Dulled,
   type Follower,
   type Following,
   type Gaited,

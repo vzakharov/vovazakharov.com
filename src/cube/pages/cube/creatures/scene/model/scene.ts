@@ -7,9 +7,10 @@ import {
   type Lasting,
   NOTHING,
 } from '@/cube/features/happenings';
+import type { ShutIn } from '@/cube/features/voice';
 
 /** Told of the spot a creature's sheet hangs at. */
-export type OnSheet = { spot: PinSpot };
+type OnSheet = { spot: PinSpot };
 
 /** The same, and of the pan under it. */
 export type OverPan = OnSheet & { pan: Fitted['pan'] };
@@ -21,7 +22,10 @@ export type SheetThere = InSetting & OnSheet;
 type OutAt = Outing & AtEpoch;
 
 /** The same, and where it is all night. */
-export type NightScene = OutAt & Settings & { stays: readonly Stay[] };
+export type OutAllNight = OutAt & { stays: readonly Stay[] };
+
+/** The same, and the rooms there are to see it in. */
+export type NightScene = OutAllNight & Settings;
 
 /**
  * What a creature shows and sounds like at an instant of its night, each quad in
@@ -35,6 +39,14 @@ export type CreatureAct = (scene: NightScene) => Happening;
 export type LastingAct = (
   scene: NightScene,
 ) => ReadonlyArray<Lasting<'water'> & InRoomOf>;
+
+/** What a creature cries with in its paper on the evening of a night, where that is another every night. */
+export type CryOfNight = {
+  /** Made off the page's own thread: null until it is there, which the first call begins. Browser only. */
+  soon: (night: number) => ShutIn | null;
+  /** Made at the cost of whatever waits for it, which is for scripts. */
+  atOnce: (night: number) => ShutIn;
+};
 
 /** The restroom a creature's sheet hangs in, null where that is too far off to be drawn. */
 export function atHome({ stays, settingOf }: NightScene): SheetThere | null {

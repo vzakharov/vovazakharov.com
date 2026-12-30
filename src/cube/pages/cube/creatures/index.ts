@@ -4,13 +4,15 @@
  */
 
 export { catInAMug, tapHeard } from './cat-in-a-mug';
-export { dancingOne } from './dancing-one';
+export { dancedTo, dancersCry, dancingOne } from './dancing-one';
 export { swingsOf, swung, thresholdOf } from './roam';
 export {
   type CreatureAct,
   type Cried,
+  type CryOfNight,
   type LastingAct,
   type NightScene,
+  type OutAllNight,
   soundingAt,
   stayingHome,
 } from './scene';

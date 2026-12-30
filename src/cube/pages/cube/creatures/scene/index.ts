@@ -6,11 +6,12 @@
 export {
   atHome,
   type CreatureAct,
+  type CryOfNight,
   type HomeAct,
   type HomeScene,
   type LastingAct,
   type NightScene,
-  type OnSheet,
+  type OutAllNight,
   type OverPan,
   stayingHome,
 } from './model/scene';

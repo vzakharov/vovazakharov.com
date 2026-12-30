@@ -1,1 +1,1 @@
-export { createJukebox, type Music } from './ui/jukebox';
+export { createJukebox, type Tuned } from './ui/jukebox';

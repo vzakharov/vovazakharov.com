@@ -24,7 +24,13 @@ import {
 } from '@/cube/features/creatures';
 
 import { inside, rolled, seconds } from '../../creatures/index.test-only';
-import { creaturesLasting, creaturesOut, doorsAjar, type Heard } from './cast';
+import {
+  bandsOut,
+  creaturesLasting,
+  creaturesOut,
+  doorsAjar,
+  type Heard,
+} from './cast';
 
 /** One night of `creature` out of its own restroom, its stroll found, and what a page is shown of it `since` seconds after dusk. */
 async function nightOut(creature: Creature) {
@@ -107,6 +113,25 @@ await Promise.all(
         for (const { room, from, to } of stays) {
           const { quads } = creaturesOut(known, now((from + to) / 2));
           assert.ok(quads.some((quad) => roomKey(quad.room) === roomKey(room)));
+        }
+      });
+
+      await it('has music on all night or never, wherever it goes, on its own floor alone', () => {
+        const [home] = stays;
+        assert.ok(home);
+        const below = { ...home.room, n: home.room.n + 1 };
+        const isDanced = creature.name === 'dancing-one';
+        for (const since of instants) {
+          const bands = bandsOut(home.room, now(since));
+          const isNight = since >= 0 && since < lasts;
+          assert.equal(bands.length, isDanced && isNight ? 1 : 0);
+          for (const { room, second, songs } of bands) {
+            assert.deepEqual(room, stayAt(stays, second).room);
+            assert.ok(
+              songs.some(({ from, to }) => second >= from && second <= to),
+            );
+          }
+          assert.deepEqual(bandsOut(below, now(since)), []);
         }
       });
 

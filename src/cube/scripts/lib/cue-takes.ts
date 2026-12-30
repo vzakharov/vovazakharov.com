@@ -10,7 +10,8 @@ import {
   voicedOf,
   whole,
 } from '@/cube/features/sound';
-import { cryOf, lineFor, utter, voiceOf } from '@/cube/features/voice';
+import { lineFor, utter, voiceOf } from '@/cube/features/voice';
+import { cryTaken } from '@/cube/pages/cube/index.node-safe';
 
 const RATE = 48_000;
 /** The rate voices are made at. */
@@ -55,11 +56,12 @@ const CUES: ReadonlyArray<readonly [string, SoundCue]> = [
 
 /** The cries of a drawing nobody knows, and of each creature shut in its own, each a little longer than the last. */
 const cries = (): Take[] =>
-  [null, ...CREATURES.map(({ name }) => name)].flatMap((name) =>
-    Array.from({ length: name === null ? 6 : 3 }, (_, nth) => {
-      const { samples } = whole(cryOf(name)(nth, 2.5 + nth, VOICE_RATE));
+  [null, ...CREATURES].flatMap((creature) =>
+    Array.from({ length: creature === null ? 6 : 3 }, (_, nth) => {
+      const cry = cryTaken(creature, nth + 1);
+      const { samples } = whole(cry(nth, 2.5 + nth, VOICE_RATE));
       return {
-        name: `cry-${name === null ? '' : `${name}-`}${String(nth + 1)}`,
+        name: `cry-${creature === null ? '' : `${creature.name}-`}${String(nth + 1)}`,
         samples,
         takenAt: VOICE_RATE,
       };

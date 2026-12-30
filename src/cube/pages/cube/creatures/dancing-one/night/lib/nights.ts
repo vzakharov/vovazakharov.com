@@ -33,7 +33,7 @@ function slotsOf(stays: readonly Stay[]) {
 }
 
 /** The songs of the night whose `stays` those are. */
-export const songsIn = (night: number, stays: readonly Stay[]): Song[] =>
+const songsIn = (night: number, stays: readonly Stay[]): Song[] =>
   songsOf(slotsOf(stays), String(night));
 
 const nights = new WeakMap<readonly Stay[], Night>();

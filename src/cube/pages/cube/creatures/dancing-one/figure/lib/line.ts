@@ -65,7 +65,7 @@ export const inkedRound = (
 ): Quad[] => inked(drafting, [...points, ...points.slice(0, 1)], pen);
 
 /** The face through four `corners`, seen from the side away from `inside`; nothing where they make none. */
-export function faceOff(
+function faceOff(
   { room, place }: Placed,
   corners: readonly [Vec3, Vec3, Vec3, Vec3],
   inside: Vec3,

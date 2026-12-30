@@ -6,11 +6,13 @@ import type { Quad } from '@/cube/entities/world';
 import { stayAt } from '@/cube/features/creatures';
 import { fittedIn } from '@/cube/features/decor';
 import { NOTHING, type RoomSound, shown } from '@/cube/features/happenings';
+import type { Song } from '@/cube/widgets/jukebox';
 
 import {
   atHome,
   type CreatureAct,
   type NightScene,
+  type OutAllNight,
   secondOf,
   soundingAt,
 } from '../../../scene';
@@ -133,6 +135,13 @@ function aboutIn(scene: NightScene, whole: Night) {
   }
   return shown(quads, struckNow(struck, scene));
 }
+
+/** The songs they dance to in a night, wherever that is. */
+export const dancedTo = ({
+  creature,
+  night,
+  stays,
+}: OutAllNight): readonly Song[] => nightOf(creature, night, stays).songs;
 
 /**
  * The Dancing One: one who cannot, its feet having been drawn over its head for

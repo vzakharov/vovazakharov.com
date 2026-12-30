@@ -4,7 +4,7 @@
  * clock. Where the music comes from and who dances to it is the page's.
  */
 
-export { createJukebox, type Music } from './player';
+export { createJukebox, type Tuned } from './player';
 export {
   beatsOf,
   type Song,
@@ -12,4 +12,4 @@ export {
   type WithBeats,
   type WithSongs,
 } from './songs';
-export { tapeOf } from './tape';
+export { type Stereo, tapeMade, tapeOf } from './tape';

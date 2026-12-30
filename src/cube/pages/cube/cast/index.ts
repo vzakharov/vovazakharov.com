@@ -4,8 +4,11 @@
  */
 
 export {
+  bandsOut,
   creaturesLasting,
   creaturesOut,
+  cryBefore,
+  cryTaken,
   doorsAjar,
   type Heard,
 } from './model/cast';

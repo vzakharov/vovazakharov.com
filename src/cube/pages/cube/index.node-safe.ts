@@ -4,7 +4,7 @@
  * drawn at a set pose and instant.
  */
 
-export { creaturesOut } from './cast';
+export { creaturesOut, cryTaken } from './cast';
 export { shaderOf } from './floor';
 export {
   absorbedAfter,

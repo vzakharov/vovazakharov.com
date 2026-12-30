@@ -8,7 +8,8 @@ const KEPT = 2;
 export function tapesKept(): (song: Song, rate: number) => Tape {
   const kept = new Map<string, Tape>();
   return (song, rate) => {
-    const key = `${song.number}/${String(rate)}`;
+    const { number, from, to } = song;
+    const key = [number, from, to, rate].join('/');
     const tape = kept.get(key) ?? tapeOf(song, rate);
     kept.delete(key);
     kept.set(key, tape);

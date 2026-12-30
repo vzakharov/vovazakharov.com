@@ -16,6 +16,7 @@ import {
   whenItSays,
 } from '@/cube/entities/world';
 import { pinSpotIn, restroomClockIn } from '@/cube/features/decor';
+import { cryOf } from '@/cube/features/voice';
 
 import { cryingNear } from './crying-near';
 
@@ -23,6 +24,7 @@ const rolled = maze(planted);
 const walls = mazeDoored(rolled);
 const settingAt = (room: Room) =>
   settingOf(walls, traits(planted.seed), room, null);
+const cryBefore = () => cryOf(null);
 
 const [found] = restroomsFrom(rolled, { n: 10, x: 40n, y: 40n }, 1);
 if (found === undefined) throw new Error('No restroom where one was');
@@ -40,7 +42,7 @@ const off = (rooms: number): Room => ({
 
 /** Every cry an ear in `ear` is told of, asked for every five seconds of the night's first ten minutes, but for what makes it. */
 function criesOf(ear: Room, pinned: Pinned) {
-  const crying = cryingNear(settingAt);
+  const crying = cryingNear(settingAt, cryBefore);
   const drawings = new Map([[roomKey(ROOM), pinned]]);
   return Array.from({ length: 120 }, (_, nth) =>
     crying(ear, drawings, { epochMs: NIGHT + nth * 5000 }),
@@ -73,7 +75,7 @@ await test('one taken off the wall is silent', () => {
 });
 
 await test('one pinned, or hidden, while the ear stays put is heard, or not, at once', () => {
-  const crying = cryingNear(settingAt);
+  const crying = cryingNear(settingAt, cryBefore);
   const nights = Array.from({ length: 24 }, (_, nth) => NIGHT + nth * 5000);
   const heard = (drawings: ReadonlyMap<string, Pinned>): number =>
     nights.flatMap((epochMs) => crying(ROOM, drawings, { epochMs })).length;

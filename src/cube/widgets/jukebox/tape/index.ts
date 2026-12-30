@@ -5,4 +5,4 @@
  */
 
 export { type Stereo, tapeOf } from './model/tape';
-export { createTapeMaker } from './ui/tape-maker';
+export { tapeMade } from './ui/tape-maker';

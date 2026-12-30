@@ -12,5 +12,5 @@ export {
   roundIn,
   type Walk,
 } from './lib/rounds';
-export { asBoth, type Both } from './lib/sizes';
+export type { Both } from './lib/sizes';
 export { dancedAt } from './lib/staging';
