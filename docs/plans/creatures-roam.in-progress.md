@@ -157,34 +157,34 @@ else of the review goes into the runbook.
 ## Eaten so far
 
 **1. The drawings are in the code, the homes in the ledger.** The three still do
-what they did, where they did it: `keepsTo` in `CREATURES` holds each to its old
-restroom until its own bite frees its act from it.
+what they did, where they did it, until each one's own bite.
 
-- **Drawings**: `happenings/creatures/config/<name>.ts`, each line by the part
-  of the body it draws, in the order drawn. `drawings:waiting` writes that file
-  for a new one, lines numbered, beside its picture.
+- **Drawings**: `features/creatures/config/<name>.ts`, each line by the part of
+  the body it draws, in the order drawn. `drawings:waiting` writes that file for
+  a new one, lines numbered, beside its picture.
 - **Whose drawing it is**: `creature` in a `drawing` entry, and `madeOf` goes by
   that alone. The page draws such a sheet from the code with no request, and the
   server answers `GET /drawing` from it.
 - **Hanging**: `comesAlive`, as the world wakes. `homeOf` rolls the restroom,
-  any floor from 10 down. Migration 0014 takes the previews' three sheets down.
-  **Bump its `when` in `_journal.json` whenever a `keepsTo` goes**, so that the
-  previews run it again and the creature moves; no other world has run it yet.
+  any floor from 10 down, or on its `homeFloor` where a creature has one: only
+  `sidelong` does, since the floor it was rolled drew it all in pixels.
+  Migration 0014 takes the previews' three sheets down. **Its `when` in
+  `_journal.json` is renewed whenever a home changes**, so that the previews run
+  it again; no other world has run it yet.
 - **Consent**: `PinConsent`, `PIN_LICENCE`, and the licence on the order and on
   the entry. The screen's words and the privacy page's are the operator's to
   approve.
 - **Gone**: `adopt:drawings`, `artifact:wake`, `hangsIn`, `from`, `adopted`.
 - **Ahead of bite 2**: the router in `entities/world/route`, and the timetable,
-  `happenings/creatures/model/stroll.ts`, which nothing calls yet.
+  `features/creatures/model/stroll.ts`.
 - `mixing` makes the blends of six modules, and the comment on
   [`gestured`](https://github.com/vzakharov/vovazakharov.com/pull/356#discussion_r5093707863)
   has its reply.
 
 **2. The cat strolls, and so may the rest.**
 
-- **What a stroll is**: `strolls` among a creature's habits in `CREATURES`, null
-  for one that stays home, whose act `stayingHome` then plays as before. The
-  rooms are found in a worker (`pages/cube/strolls`); `cast` turns a night into
+- **What a stroll is**: `strolls` among a creature's habits in `CREATURES`. The
+  rooms are found in a worker (`widgets/strolls`); `cast` turns a night into
   stays, and puts each creature on stage in the room it is in, with its doors.
 - **What a creature asks of a room** is in `creatures/roam`: a grid of its floor
   clear of furniture, for whatever girth; ways over it at a speed; free places;
@@ -197,70 +197,47 @@ restroom until its own bite frees its act from it.
 - **The climb** goes line by line: `climbsLineByLine` in `acts.test-kit.ts`
   holds that no part is on paper and off it at once.
 - Checked over 40 rolled restrooms and the rooms of their strolls, by
-  `nights.test-kit.ts`. Nobody has listened to the tap or to the mews yet.
-- **Not done**: a creature's code comes with the page, not once its home is in
-  reach. To be weighed when all three have theirs, in bite 4.
+  `nights.test-kit.ts`.
 
-The other two figures still carry their points as numbers of their own. Each
-takes them from its drawing in its own bite, with the climb, since there a drawn
-line is what peels off the paper and turns into the part.
+**3. The dancing one dances through the maze, to a jukebox.**
 
-## This bite
+- **The jukebox** (`widgets/jukebox`) rolls a night's songs from its number: one
+  of 26 grooves, metal, trap and phonk among them, a harmony, a mode, a band and
+  a form, no two of a night alike. Tunes are the arcade's composer's; what plays
+  them is synthesised with bodies, breath and a hall, in a worker, ahead of when
+  it is due, in step with the world's clock.
+- **It comes from nowhere** anybody can see, clear in the room of the two and
+  duller through every wall between.
+- **Every step, knock and hop is on the beat** of the song that plays.
+- **The knocking at the stall door opens every night**; the operator is fond of
+  it.
+- The title is gone from its act and stays on its sheet, as the clue it is. Of
+  an evening it cries with the start of the night's first song, trying and
+  failing.
 
-**3. The dancing one.**
+**4. `sidelong` runs on every surface, and there is a way to them all.**
 
-- **Songs are cut to the stays**: a stay is one song or a few, laid end to end,
-  the tempo eased so that whole bars fill it. So a door is where one song ends
-  and the next begins, and a number is as long as its song.
-- **A genre is rolled, not picked**: the groove of one style, the harmony of
-  another and the band of a third, with a tempo, a swing, a metre and a mode of
-  its own. A night has a few of them, a song each time a new one.
-- **No chip**: struck, plucked, blown and bowed instruments, worked out sample
-  by sample in a worker, in stereo, with a room round them. The composer's
-  harmony and tunes are the arcade's (`scoreOf`) where they fit.
-- **It comes from nowhere**: no direction, no walls, louder the nearer the
-  dancing one is, and in the same bar for everybody.
-- **The beat is the song's**: every step, number and stroke is told in its
-  beats, in place of 0.44 s for all.
-- **Out**: the music starts in the empty stall; the feet leave the sheet one at
-  a time, on the beat, then the big one, a part at a time, and dances its way
-  over the pan and out through the door of the stall.
-- **Away**: the feet lead and the big one follows, dancing all the way, under
-  the lintel with its trousers bent; a number on the free floor of each room.
-- **The knocking at the stall opens every night**, right after they are out: the
-  small one shuts itself in, the big one knocks. The operator is fond of it, so
-  whoever comes to watch is sure to see it. The mirrors are for the way home,
-  and both are done in any restroom a stroll leads through.
-- The words stay on the sheet, as the clue they are: `title.ts` goes.
-- **In the evening**: the night's first song trying to start under the paper,
-  and losing the beat.
-- `keepsTo` goes, and `when` of migration 0014 with it.
+- **A way is one flat strip** over the edges it crosses, floor, walls and
+  ceiling, by whatever face is cheapest, so its gait is worked out once and
+  folded back into the room.
+- **It greets itself in the mirror every night**, first thing; a test pins it,
+  as the operator is fond of it.
+- **`/cube/creatures` leads to the room a creature is in now**, or comes to
+  next, to a place out of its way.
+- **A door somebody else has open is a way through** for a player: one in the
+  doorway holds it as their own (`caughtAt`), and a leaf swinging at them goes
+  past them.
+- **All three's code comes with the page**: some 33 KB minified each, near 11 KB
+  as sent, beside 1.2 MB of the rest. Worth loading apart once there are many.
 
-Tests: songs that fill their stays to the bar, no two of a night alike, none
-silent or clipped; steps that land on the song's beat; the climb line by line;
-both of them clear of the furniture in every room of 40 nights, and with no
-jump.
+## Left
 
-## Rest of the elephant
-
-**4. `sidelong`, and the way to them all.**
-
-- Out: headfirst over the top edge of the sheet, straight onto the wall and up.
-- Away: fast, over floor, walls and ceiling. An open side has no lintel, so it
-  runs on along the ceiling into the next room; at a door it comes down. Its
-  ground is today the floor and the north wall unrolled into one sheet, and
-  becomes every surface the room has, slanted walls
+- The quality passes, the cards on the cube board, and the pull request's text.
+- The words of the pinning screen and of the privacy page are the operator's to
+  approve.
+- Slanted walls
   ([vzakharov/vovazakharov.com#349](https://github.com/vzakharov/vovazakharov.com/pull/349))
-  included.
-- **It greets itself in the mirror, still**: up on its toes at the basins,
-  leaning over until it falls off its feet. The operator is fond of it, so it
-  stays, and is done at whatever mirrors a night leads it past.
-- Sounds: many dry feet, on plaster or on tiles, and in the evening the same
-  feet scrabbling at the paper. A cry is now cut off above 800 Hz, which would
-  swallow them, so each creature's voice says how the paper muffles it.
-- The link to a creature on `/cube/creatures`
-  ([vzakharov/vovazakharov.com#354](https://github.com/vzakharov/vovazakharov.com/pull/354))
-  leads to the room it is in, and to its sheet while it is on it.
+  are on no floor of this branch, so `sidelong` knows none.
 
 ## DRY notes
 
@@ -283,10 +260,7 @@ jump.
 ## Other branches
 
 [vzakharov/vovazakharov.com#354](https://github.com/vzakharov/vovazakharov.com/pull/354)
-is about to land on `main` and moves files this branch changes. Once it does,
-`main` is merged into `creatures` and `creatures` into this branch. Its page
-finds a creature by restroom and moment, and has to go by the entry's `creature`
-from then on.
+has landed on `main`, and reached this branch through `creatures`.
 
 [vzakharov/vovazakharov.com#351](https://github.com/vzakharov/vovazakharov.com/pull/351)
 moves server files this branch changes, and already conflicts with `main`, so it
