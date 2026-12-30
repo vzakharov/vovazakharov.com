@@ -70,7 +70,12 @@ export {
   wayThrough,
 } from './model/portal';
 export { doorwayMiddle, portalNear, portalsNear } from './model/portal-near';
-export { type Restroom, restroomsFrom } from './model/restroom';
+export {
+  type Restroom,
+  restroomsFrom,
+  restroomSomewhere,
+  type Somewhere,
+} from './model/restroom';
 export { RESTROOM_SIGN } from './model/restroom-sign';
 export {
   DAY_HOURS,

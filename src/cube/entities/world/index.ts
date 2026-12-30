@@ -25,13 +25,10 @@ export {
   type WhichHand,
 } from './hand';
 export {
-  type Arm,
   CELL_SIDE,
-  cellsAt,
   DEEPEST_FLOOR,
   depthOf,
   distinctSquares,
-  type Edge,
   type GridSquare,
   hasPortals,
   jumpOdds,
@@ -148,6 +145,14 @@ export {
   type WithQuads,
 } from './room';
 export {
+  firstOf,
+  likelyRooms,
+  type Passing,
+  roomBefore,
+  roomsTo,
+  route,
+} from './route';
+export {
   BOX_IN_MATCHES,
   burningAt,
   capAt,
@@ -190,7 +195,6 @@ export {
 export {
   type Address,
   type Ajar,
-  alongOf,
   type Beyond,
   beyondOf,
   carried,
@@ -227,7 +231,6 @@ export {
   mazeDoored,
   NIGHT,
   type OfNight,
-  OPENINGS,
   opens,
   parent,
   pastDoorway,
@@ -242,6 +245,7 @@ export {
   type RestroomPace,
   restroomPace,
   restroomsFrom,
+  restroomSomewhere,
   restroomTime,
   ringsFrom,
   roomBeyond,
@@ -256,10 +260,7 @@ export {
   type View,
   type Walls,
   wallsAround,
-  type Way,
-  wayAcross,
   wayThrough,
-  wayWithin,
   whenItSays,
   withBelow,
   withOpen,

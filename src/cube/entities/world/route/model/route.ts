@@ -1,23 +1,23 @@
 import { memo } from '@/dice/shared/lib/memo';
 
 import {
-  alongOf,
   type Arm,
-  type Cell,
   CELL_SIDE,
   cellsAt,
   type Edge,
+  type RolledMaze,
+} from '../../maze';
+import { type Cell, type Room, roomKey } from '../../room';
+import {
+  alongOf,
   type Facing,
   fromOtherSide,
   OPENINGS,
-  type RolledMaze,
-  type Room,
   roomBeyond,
-  roomKey,
   type Way,
   wayAcross,
   wayWithin,
-} from '@/cube/entities/world';
+} from '../../wall';
 
 /** A step through a wall into the room beyond it, `hasLeaf` where a leaf opens on the way. */
 export type Passing = Facing & { hasLeaf: boolean };
@@ -66,7 +66,7 @@ function levelHolding(a: Cell, b: Cell): number {
 }
 
 /** Room sides between two rooms, east and south added up. */
-export const between = (a: Cell, b: Cell): number =>
+export const sidesBetween = (a: Cell, b: Cell): number =>
   Math.abs(Number(a.x - b.x)) + Math.abs(Number(a.y - b.y));
 
 /** The room `passing` is gone through from. */
@@ -80,7 +80,7 @@ export const roomBefore = (passing: Facing): Room =>
  */
 type Place = { region: Cell; about: Cell; room: () => Cell };
 
-const placeOf = (region: Cell, room: Cell): Place => ({
+const knownPlace = (region: Cell, room: Cell): Place => ({
   region,
   about: room,
   room: () => room,
@@ -128,8 +128,8 @@ function crossingsOf(
       const passing = passingBy(way);
       return [
         {
-          before: placeOf(way.cells[0], roomBefore(passing)),
-          beyond: placeOf(way.cells[1], roomBeyond(passing)),
+          before: knownPlace(way.cells[0], roomBefore(passing)),
+          beyond: knownPlace(way.cells[1], roomBeyond(passing)),
           passing: () => passing,
         },
       ];
@@ -199,13 +199,14 @@ function crossed(
       chains = chains.flatMap((chain) =>
         ways.map((crossing) => ({
           crossings: [...chain.crossings, crossing],
-          crowed: chain.crowed + between(chain.at.about, crossing.before.about),
+          crowed:
+            chain.crowed + sidesBetween(chain.at.about, crossing.before.about),
           at: crossing.beyond,
         })),
       );
     }
     for (const chain of chains) {
-      const crowed = chain.crowed + between(chain.at.about, to.about);
+      const crowed = chain.crowed + sidesBetween(chain.at.about, to.about);
       if (best === null || crowed < best.crowed) best = { ...chain, crowed };
     }
   }
@@ -237,7 +238,7 @@ function* walk(
 }
 
 const placeIn = (rolled: RolledMaze, n: number, { x, y }: Cell): Place =>
-  placeOf(rolled.ownerOf(n, { x, y }), { x, y });
+  knownPlace(rolled.ownerOf(n, { x, y }), { x, y });
 
 /**
  * The walk from `from` to `to`, two rooms of floor `n`, wall by wall. A floor
@@ -289,7 +290,7 @@ export function firstOf(steps: Iterable<Passing>, most: number): Stretch {
 }
 
 /** Walks counted, by their maze, ends and `most`: while a being and its quarry stand still, every look asks for the same one. */
-const counted = memo<number>();
+const walksCounted = memo<number>();
 
 /**
  * How many rooms the walk from `from` to `to` takes; `Infinity` for more than
@@ -301,7 +302,7 @@ export const roomsTo = (
   to: Cell,
   most: number,
 ): number =>
-  counted([rolled.number, roomKey(from), to.x, to.y, most].join('/'), () =>
+  walksCounted([rolled.number, roomKey(from), to.x, to.y, most].join('/'), () =>
     walkedTo(
       rolled,
       from.n,
@@ -333,7 +334,7 @@ function walkedTo(
     ...crossings.map(({ before }) => before),
     to,
   ].entries()) {
-    const crow = between(at.about, next.about);
+    const crow = sidesBetween(at.about, next.about);
     const walked = walkedTo(rolled, n, at, next, crow + spare);
     if (walked === Infinity) return Infinity;
     rooms += walked;

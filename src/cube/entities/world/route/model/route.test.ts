@@ -1,16 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import {
-  eastKind,
-  maze,
-  planted,
-  type Room,
-  roomBeyond,
-  roomKey,
-} from '@/cube/entities/world';
-
-import { between, firstOf, roomBefore, route } from './route';
+import { maze } from '../../maze';
+import { type Room, roomKey } from '../../room';
+import { eastKind, planted, roomBeyond } from '../../wall';
+import { firstOf, roomBefore, route, sidesBetween } from './route';
 
 const rolled = maze(planted);
 
@@ -53,7 +47,7 @@ describe('route', () => {
     let [walked, straight] = [0, 0];
     for (const [from, to] of pairs(13, 40, 60)) {
       walked += [...route(rolled, 13, from, to)].length;
-      straight += between(from, to);
+      straight += sidesBetween(from, to);
     }
     assert.ok(walked / straight < 5, `${walked / straight} rooms a room`);
   });

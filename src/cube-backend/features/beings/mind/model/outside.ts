@@ -1,5 +1,12 @@
 import type { Location } from '@/cube/shared/backend-protocol';
-import { type InRoom, type Room, roomAt, roomKey } from '@/cube/entities/world';
+import {
+  type InRoom,
+  type Passing,
+  type Room,
+  roomAt,
+  roomBefore,
+  roomKey,
+} from '@/cube/entities/world';
 
 import {
   type Course,
@@ -9,8 +16,6 @@ import {
   headingTo,
   type Met,
   outward,
-  type Passing,
-  roomBefore,
   standing,
   STANDS_BY,
   wayBack,
