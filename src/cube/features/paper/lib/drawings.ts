@@ -14,6 +14,8 @@ export type DrawnThere = PinnedThere & WithDrawing;
 /** What is drawn on the sheet `pinned` in the restroom of key `room`; null while the page has not got it yet. */
 export type DrawingOf = (room: string, pinned: Pinned) => Drawing | null;
 
+export type WithDrawingOf = { drawingOf: DrawingOf };
+
 /**
  * What this page's player has just pinned and no wall shows yet, by the key of
  * its restroom: theirs is on the page already, and hangs with no word from the

@@ -1,0 +1,68 @@
+body:has(.page) {
+  margin: 0;
+}
+
+// A restroom's tiled wall, under a band of darker tiles. The page's other
+// stylesheets take their colours from here.
+.page {
+  --wall: #17393d;
+  --grout: #112d30;
+  --band: #7d2436;
+  --ink: #eef3ea;
+  --dim: #a9c2bd;
+  --paper: #f4efdf;
+  --pen: #23211c;
+  --faint: #6b655a;
+  --out: #c3222f;
+  --stirs: #e5a58f;
+
+  min-height: 100dvh;
+  overflow-x: clip;
+  background:
+    repeating-linear-gradient(90deg, var(--grout) 0 2px, transparent 2px 56px),
+    repeating-linear-gradient(var(--grout) 0 2px, transparent 2px 56px),
+    var(--wall);
+  color: var(--ink);
+  color-scheme: dark;
+  font-size: 17px;
+  line-height: 1.5;
+
+  > header {
+    padding-top: 28px;
+    border-top: 56px solid var(--band);
+
+    p {
+      color: var(--dim);
+    }
+
+    a {
+      color: inherit;
+    }
+  }
+
+  h1 {
+    margin-bottom: 6px;
+    font-size: clamp(32px, 5vw, 50px);
+    font-weight: 500;
+    line-height: 1.05;
+  }
+}
+
+// Of no weight, so a part's own style wins whichever sheet loads first.
+:where(.page) * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+:where(.page p, .page h1, .page h2) {
+  max-width: 62ch;
+  margin: 0;
+}
+
+:where(.page > *) {
+  padding: clamp(24px, 4vw, 48px) max(16px, 4vw, 50% - 590px);
+}
+
+:where(.page > section > p:only-child) {
+  font-size: 20px;
+}
