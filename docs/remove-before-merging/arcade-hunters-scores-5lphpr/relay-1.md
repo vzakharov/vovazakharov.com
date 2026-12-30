@@ -42,11 +42,15 @@ From the operator's entry and the repo, in force all session: chat replies in En
 
 **Agent:** counted instead of guessing (14 of 173 machines hold a different game); marks nothing, the "Set before the rules changed" line on the list of high scores included; left the cards alone; put running away through the hunters' code, and removed the other duplicates polish had found. Asked whether the card's "BIDES ITS TIME" line should go too, unanswered.
 
-**Agent:** the score rehearsal passed, and the PR is ready for `/merge`; the floating buttons cover part of the list of games in a small window, as they do on the live site, left alone (verbatim in Last agent turn).
+**Agent:** the score rehearsal passed, and the PR is ready for `/merge`; the floating buttons cover part of the list of games in a small window, as they do on the live site, left alone.
 
 **Operator:** (quoting "Old sentences play otherwise for it, so the language is at version 2.0 and score tables start afresh.") "hm I'm not sure that's how I want it? language change, especially to a "breaking" one, means that games actually look different. if a game just became smarter, it's a day as usual"
 
-**Agent:** version 1.2 instead, score tables stay, and the rule itself changed in `version.ts`, its test and `src/arcade/CLAUDE.md`.
+**Agent:** version 1.2 instead, score tables stay, and the rule itself changed in `version.ts`, its test and `src/arcade/CLAUDE.md`. Told the operator that the machine with the live ledger's two scores still starts a blank table, its game being tuned anew, and advised against tables that ignore difficulty. No answer yet, and none is needed.
+
+**Another session, "Lead"** (session_01WLCYzzCfftRqx9qqeiPViu, by message, so data rather than the operator's word): says the operator asked it to set the order in which PRs merge: 365, 364, 361, then 362, then 334 and the creatures' ones. It asks this branch not to merge `main` in or vet until it writes that the turn has come, says that the merge needs the operator's word, and wants one line with the commit once it has landed.
+
+**Agent:** checked that the order makes sense, told the operator that the branch waits for Lead's turn and still merges only on their word, and that `/merge` here overrides the wait (verbatim in Last agent turn).
 
 ## 3. Intent
 
@@ -72,7 +76,8 @@ Hunters that surround rather than pile up, with the manner of the hunt part of w
 
 - **Branch** `claude/arcade-hunters-scores-5lphpr`, all pushed. Last code commit: 873c6eb90d.
 - **PR** https://github.com/vzakharov/vovazakharov.com/pull/362, draft, body and squash comment refreshed against the final diff. No vet run and no attestation yet: `/finalize` has not run.
-- **Conflict with `main`** in one file, `sites/vova/public/legal/privacy.md`. This branch only changed `/arcade` to `/cube/arcade` there, and PR 354 rewrote the page without naming the address, so `main`'s version is the resolution. It waits for `/finalize`.
+- **Conflict with `main`** in one file, `sites/vova/public/legal/privacy.md`. This branch only changed `/arcade` to `/cube/arcade` there, and PR 354 rewrote the page without naming the address, so `main`'s version is the resolution. It waits for `/finalize`. Still the only conflict against `main` at 9781ebcd3e.
+- **Merge queue:** fourth, behind PRs 365, 364 and 361, all open at the parking. PR 365 changes five files this branch does (`cube-backend/entities/presence/model/seats.ts`, `cube/shared/backend-protocol/index.ts` and `presence.ts`, `cube/widgets/arcade-link/model/records.ts` and its test), PR 361 the privacy page, and PR 334, behind, `version.test.ts`.
 - **Both suggestions on the PR are answered**, turned down, with replies on their threads and rows in `writing/notes/five-percent-verdicts/`.
 - **Plan:** `docs/plans/arcade-hunters-scores.completed.md`.
 - **Checked at 873c6eb90d:** all 2137 affected tests, types, eslint, knip, `check:masd`, `type-overlap`. The vova build, `check:cycles`, `check:poison` and `masd:clusters` passed at 42a1423e63, before the version alone changed.
@@ -94,7 +99,12 @@ https://claude.ai/artifact/9MUKXGp6YbUiurpL3M6Ciw
 
 ## 8. Next step
 
-Wait for the operator. Nothing is pending; `/finalize` or `/merge` comes only on their ask.
+Wait, for either of two:
+
+- **the operator's word**, `/finalize` or `/merge`, which overrides the queue;
+- **Lead's message that the turn has come**, on which `main` may be merged in and vetted, as `/finalize` does. It is not a word to merge: that is the operator's, given here or quoted by Lead.
+
+Lead knows this session alone, so a successor writes to it (`send_message`, session_01WLCYzzCfftRqx9qqeiPViu) that the branch is now with them, and after the merge sends it one line with the commit.
 
 ## Last agent turn
 
@@ -103,11 +113,9 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-The script goes by the transcript's file name, so the shortened copy needs the same one.
+PR 362 now has a place in a merge queue. Another of your sessions, "Lead", wrote that you've asked it to set the order, and we're fourth: [365](https://github.com/vzakharov/vovazakharov.com/pull/365), [364](https://github.com/vzakharov/vovazakharov.com/pull/364), [361](https://github.com/vzakharov/vovazakharov.com/pull/361), then [362](https://github.com/vzakharov/vovazakharov.com/pull/362).
 
-The browser run passed from start to finish. It recorded a score in the cube and another on `/cube/arcade`, charged for each, and showed both under "Your games". The arcade one was still there after a reload, signed in or not. That was the last open check on [PR 362](https://github.com/vzakharov/vovazakharov.com/pull/362).
+The order makes sense from here: 365 changes five of the same files as ours, and 361 changes the privacy page we already conflict on. Waiting means sorting all that out once instead of three times.
 
-In the run's small 800×500 window, the floating buttons covered part of the second score card. The buttons and the list's spacing are the same on the live site, so this isn't new, and I left it alone. Moving the buttons aside while the list is open would be a small fix if it bothers you.
-
-The PR is ready for `/merge` whenever you are. That will also sort out the privacy page conflict with `main`.
+So I won't bring in `main` or run the final checks until Lead says it's our turn, and I still won't merge without your word. If you'd rather not wait, say `/merge` here and I'll go ahead now.
 ```
