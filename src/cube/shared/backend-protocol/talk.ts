@@ -10,16 +10,17 @@ export const TALK = {
   highs: 4,
   /** How many ways of being loud a sign has. */
   louds: 3,
+  /** The longest one press of the key may go on, in frames: an hour. */
+  longest: 360_000,
 } as const;
-
-/** The longest one press of the key may go on, in frames: an hour. */
-const LONGEST = 60 * 60 * TALK.frames;
 
 /** The most signs one message carries. */
 export const MOST_SIGNS = 24;
 
 /** A moment of a press, in frames since the key went down. */
-const momentSchema = z.object({ at: z.number().int().min(0).max(LONGEST) });
+const momentSchema = z.object({
+  at: z.number().int().min(0).max(TALK.longest),
+});
 
 /** One sign as it is written: which one, and how high and how loud it sits. It lasts until the next one begins. */
 const writtenSchema = momentSchema.extend({
@@ -52,8 +53,8 @@ export type Talking = z.infer<typeof talkingSchema>;
 const talkerSchema = z.object({ id: z.string() });
 
 /**
- * What a page is told of somebody else's. Whoever leaves with the key down is
- * hushed by the world.
+ * What a page is told of somebody else's. Whoever signs out with the key down
+ * is hushed by the world; the talk of a body that goes ends with the body.
  */
 export const talkedSchema = z.discriminatedUnion('talk', [
   signedSchema.extend(talkerSchema.shape),
