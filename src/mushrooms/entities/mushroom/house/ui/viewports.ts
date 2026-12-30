@@ -1,7 +1,9 @@
 /**
- * The screens and visits the layout sweeps run over, one list for every
- * sweep so a screen added here is tried by all of them. Only tests and
- * `src/mushrooms/scripts/sweep-mushrooms.ts` read it.
+ * The screens and visits the game is tried on. A check of the layout alone
+ * costs milliseconds and runs on every one of `VIEWPORTS`; one that grows
+ * forests over many visits, or plays visits out, costs seconds a screen and
+ * runs on `OPPOSITE_SCREENS`. Only tests and
+ * `src/mushrooms/scripts/sweep-mushrooms.ts` read this.
  */
 
 import { meadowCamera } from './meadow-camera';
@@ -18,6 +20,11 @@ export const VIEWPORTS = [
 
 /** A screen of `VIEWPORTS`, by name. */
 export type Screen = (typeof VIEWPORTS)[number][0];
+
+/** The two of `VIEWPORTS` least alike: a roomy one held sideways, and the narrowest, held upright. */
+export const OPPOSITE_SCREENS = VIEWPORTS.filter(
+  (screen) => screen[0] === 'tablet' || screen[0] === 'small phone',
+);
 
 /** Each of `VIEWPORTS` as named, then the same screen turned a quarter. */
 export const EITHER_WAY = VIEWPORTS.flatMap(([name, width, height]) => [

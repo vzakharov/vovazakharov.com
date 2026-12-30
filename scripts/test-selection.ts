@@ -17,7 +17,8 @@
  *   through its own imports, as a script the test spawns; a glob is not;
  * - **it can read files and does not say which**. It then always runs, so a
  *   forgotten declaration costs time rather than a missed break;
- * - **what every test stands on changed** — `GROUND` and the selection itself.
+ * - **what every test stands on changed** (`isGround` in
+ *   `scripts/lib/test-reach.ts`), or the dependencies in `package.json`.
  *   `--ignore-ground` leaves this one out.
  *
  * The picked tests go to stdout, and why each was picked to stderr. A declared
@@ -25,34 +26,20 @@
  * declaration off.
  */
 
-import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import ts from 'typescript';
 import { z } from 'zod';
 
 import {
-  importCandidates,
-  parseModule,
-  resolveImport,
-} from './lib/import-graph.ts';
-import { globPattern, readsFiles, readsOf } from './lib/test-reads.ts';
-
-/** A change to any of these can break any test, whatever it imports. */
-const GROUND = [
-  /^pnpm-lock\.yaml$/,
-  /^\.npmrc$/,
-  /^(?:sites\/[^/]+\/)?tsconfig[^/]*\.json$/,
-  /^\.github\/workflows\/vet\.yml$/,
-  /^\.github\/actions\/setup-toolchain\//,
-  /^scripts\/(?:vet-test|test-changed|lib\/test-files)\.sh$/,
-  /^src\/kernel\/scripts\/lib\/changed-files\.sh$/,
-];
-
-/** This file, whose imports count as the ground too. */
-const SELECTION = 'scripts/test-selection.ts';
-
-const CODE = /\.[cm]?[jt]sx?$/;
+  CODE,
+  isGround,
+  MAX_BUFFER,
+  reachOf,
+  silentReader,
+  tree,
+} from './lib/test-reach.ts';
 
 const {
   values: { base, 'ignore-ground': ignoreGround },
@@ -65,18 +52,6 @@ const {
   },
 });
 if (base === undefined) throw new Error('--base names no commit to read');
-
-const MAX_BUFFER = 256 * 1024 * 1024;
-
-const tree = new Set(
-  execFileSync(
-    'git',
-    ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
-    { encoding: 'utf8', maxBuffer: MAX_BUFFER },
-  )
-    .split('\0')
-    .filter((file) => file !== '' && existsSync(file)),
-);
 
 /** The file as the branch found it, or nothing where it was not there. */
 function before(file: string): string | undefined {
@@ -106,97 +81,14 @@ function sameCode(file: string): boolean {
 const changed = readFileSync(0, 'utf8').split('\n').filter(Boolean);
 const changedCode = new Set(changed.filter((file) => !sameCode(file)));
 
-type Edges = {
-  /** Every path that would answer one of the file's imports, there or not. */
-  answers: string[];
-  /** The paths that do. */
-  loads: string[];
-};
-
-const edges = new Map<string, Edges>();
-
-/**
- * A file's imports, the paths each would try and not find included: a file
- * added at one of those can take the import over.
- */
-function edgesOf(file: string): Edges {
-  const cached = edges.get(file);
-  if (cached !== undefined) return cached;
-  const result: Edges = { answers: [], loads: [] };
-  if (CODE.test(file)) {
-    for (const specifier of parseModule(file).specifiers) {
-      const target = resolveImport(file, specifier);
-      if (target === undefined) continue;
-      const answers = [
-        ...importCandidates(target),
-        `${target}.js`,
-        `${target}.mjs`,
-      ];
-      const loaded = answers.find((answer) => tree.has(answer));
-      result.answers.push(...answers);
-      if (loaded !== undefined) result.loads.push(loaded);
-    }
-  }
-  edges.set(file, result);
-  return result;
-}
-
-/** `file` and everything it loads, through any number of imports. */
-function importedBy(file: string): Set<string> {
-  const reached = new Set([file]);
-  for (const at of reached) {
-    for (const load of edgesOf(at).loads) reached.add(load);
-  }
-  return reached;
-}
-
-/** What the file declares it reads, each name checked to match something. */
-function checkedReads(file: string): { paths: string[]; globs: RegExp[] } {
-  const reads = CODE.test(file) ? readsOf(file) : undefined;
-  if (reads === undefined) return { paths: [], globs: [] };
-  const { paths } = reads;
-  const globs = reads.globs.map((glob) => globPattern(glob));
-  const stale = [
-    ...paths.filter((name) => !tree.has(name)),
-    ...reads.globs.filter(
-      (_, n) => !tree.values().some((f) => globs[n]?.test(f)),
-    ),
-  ];
-  if (stale.length > 0) {
-    throw new Error(`${file}: test-reads matches no file: ${stale.join(' ')}`);
-  }
-  return { paths, globs };
-}
-
-/** The changed path that `test` reaches, by an import or a declaration. */
-function changeReached(imported: ReadonlySet<string>): string | undefined {
-  const reached = new Set(imported);
-  for (const file of reached) {
-    if (changedCode.has(file)) return file;
-    const { answers, loads } = edgesOf(file);
-    const { paths, globs } = checkedReads(file);
-    const hit =
-      answers.find((answer) => changedCode.has(answer)) ??
-      changed.find(
-        (name) => paths.includes(name) || globs.some((glob) => glob.test(name)),
-      );
-    if (hit !== undefined) return hit;
-    for (const next of [...loads, ...paths]) reached.add(next);
-  }
-  return undefined;
-}
-
 /** Why `test` runs, or nothing when the branch cannot affect it. */
 function reasonFor(test: string): string | undefined {
-  const imported = importedBy(test);
-  // Ahead of any early answer, so a stale name fails every run.
-  for (const file of imported) checkedReads(file);
-  const hit = changeReached(imported);
-  if (hit !== undefined || readsOf(test) !== undefined) return hit;
-  const silent = [...imported].find(
-    (file) =>
-      CODE.test(file) && readsFiles(file) && readsOf(file) === undefined,
-  );
+  const { code, reads } = reachOf(test);
+  const hit =
+    changedCode.values().find((file) => code.has(file)) ??
+    changed.find((file) => reads(file));
+  if (hit !== undefined) return hit;
+  const silent = silentReader(test);
   return silent === undefined
     ? undefined
     : `undeclared: ${silent} can read files and has no test-reads`;
@@ -211,7 +103,6 @@ function dependencies(text: string): string {
 }
 
 function groundChanged(): string | undefined {
-  const selection = tree.has(SELECTION) ? importedBy(SELECTION) : new Set();
   return [...changedCode].find((file) => {
     if (file === 'package.json') {
       const old = before(file);
@@ -221,7 +112,7 @@ function groundChanged(): string | undefined {
         dependencies(old) !== dependencies(readFileSync(file, 'utf8'))
       );
     }
-    return selection.has(file) || GROUND.some((ground) => ground.test(file));
+    return isGround(file);
   });
 }
 

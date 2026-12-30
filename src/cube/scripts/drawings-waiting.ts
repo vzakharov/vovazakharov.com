@@ -16,7 +16,7 @@ import {
   entriesSchema,
   LEDGER_PATH,
 } from '@/cube/shared/backend-protocol';
-import { CREATURES } from '@/cube/features/happenings';
+import { CREATURES } from '@/cube/features/creatures';
 
 import { waitingIn } from './lib/drawings-waiting';
 import { painted } from './lib/painted';
@@ -45,7 +45,7 @@ const sheets = await Promise.all(
     drawing: await shownIn(BACKEND, room),
   })),
 );
-const pictures = await painted(sheets, { type: 'image/png', pixels: 1.6 });
+const pictures = await painted(sheets);
 
 fs.mkdirSync(PICTURES, { recursive: true });
 say(`Waiting in the ${ASKED_WORLD} world: ${String(waiting.length)}`);

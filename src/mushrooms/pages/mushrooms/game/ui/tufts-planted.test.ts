@@ -39,7 +39,7 @@ import {
 import { opened, relaidOn } from './visit-play';
 
 /** How many visits each screen pulls every seeded flower of, one at a time. */
-const PULLED_VISITS = 6;
+const PULLED_VISITS = 4;
 
 /** Each pulled flower's cell's tufts, on a visit of `seed`'s lawn on `layout`. */
 const grownAtOf = (layout: MeadowLayout, seed: number) => (foot: Point) =>

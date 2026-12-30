@@ -60,15 +60,16 @@ record" holds the three rules this file keeps.
 - **The ledger also prices hand-fed Codex usage, ahead of the source**:
   `.claude/costs/import_codex.py` with `.claude/costs/test_import_codex.py` and
   `.claude/rules/costs-codex-import.md`; OpenAI rates in
-  `.claude/costs/prices.json`; the 30-minute and 12-hour cache-write rates and
-  token counts in `.claude/costs/lib/tally.py`, read per provider by
-  `.claude/costs/lib/prices.py`; `append_row`'s `reconcile` hook in
-  `.claude/costs/lib/ledger_branch.py`; and `.claude/costs/lib/checks.py`, with
-  `.claude/costs/test_checks.py`, skipping `codex-` rows in the Claude Code
-  total check. `.claude/costs/report.py`'s header says "the models' API rates"
-  where the source says Claude's. Claude rows stay byte-identical, so a source
-  edit to these files is merged around the additions rather than ported over
-  them.
+  `.claude/costs/prices.json`, whose Claude rates are kept current here too, so
+  a source edit there is read for a model this table lacks; the 30-minute and
+  12-hour cache-write rates and token counts in `.claude/costs/lib/tally.py`,
+  read per provider by `.claude/costs/lib/prices.py`; `append_row`'s `reconcile`
+  hook in `.claude/costs/lib/ledger_branch.py`; and
+  `.claude/costs/lib/checks.py`, with `.claude/costs/test_checks.py`, skipping
+  `codex-` rows in the Claude Code total check. `.claude/costs/report.py`'s
+  header says "the models' API rates" where the source says Claude's. Claude
+  rows stay byte-identical, so a source edit to these files is merged around the
+  additions rather than ported over them.
 - **Issues are filed by hand here**, `/propose-issue` being declined below, so
   every source passage that hands filing to it says the mechanics instead:
   `.claude/skills/go/SKILL.md` (the parent first where it does not exist),
@@ -198,6 +199,8 @@ record" holds the three rules this file keeps.
   comments" for the footer, whose rule here is that it signs alone.
 - **`scripts/staged.sh` and `scripts/check-skill-catalog.sh`** — `resolve` takes
   many paths at once, so the check scans every staged file through its copy.
+- **`scripts/run-parallel.sh`** — repeats a passing check's `::warning` lines,
+  so a check that needed its second try is heard; a candidate to carry upstream.
 - **`scripts/session-qa.py`** — a dump's part also stays under this repo's
   400-line limit, with `--spare-lines` for what the caller adds to it.
 - **`.claude/voice/operators/vzakharov.md`** — the same operator's entry, kept
@@ -283,11 +286,11 @@ record" holds the three rules this file keeps.
   here by name, as these are: `scripts/test_authorship.py`,
   `scripts/test_checkpoint_review.py`, `scripts/test_claude_md_size.py`,
   `scripts/test_dispatch.py`, `scripts/test_export_awaiting.py`,
-  `scripts/test_export_render.py`, `scripts/test_extract_session_images.py`,
-  `scripts/test_file_tools_nudge.py`, `scripts/test_finalize_bash_gate.py`,
-  `scripts/test_find_repo.py`, `scripts/test_floor.py`,
-  `scripts/test_go_delegation.py`, `scripts/test_markdown_tables.py`,
-  `scripts/test_markdown_wrap.py`, `scripts/test_multi_repo_hooks.py`,
-  `scripts/test_muthur_sync.py`, `scripts/test_relay_last_reply.py`,
-  `scripts/test_session_qa.py`, `scripts/test_staged.py`,
-  `scripts/test_sticky_comment_nudge.py`.
+  `scripts/test_export_followed.py`, `scripts/test_export_render.py`,
+  `scripts/test_extract_session_images.py`, `scripts/test_file_tools_nudge.py`,
+  `scripts/test_finalize_bash_gate.py`, `scripts/test_find_repo.py`,
+  `scripts/test_floor.py`, `scripts/test_go_delegation.py`,
+  `scripts/test_markdown_tables.py`, `scripts/test_markdown_wrap.py`,
+  `scripts/test_multi_repo_hooks.py`, `scripts/test_muthur_sync.py`,
+  `scripts/test_relay_last_reply.py`, `scripts/test_session_qa.py`,
+  `scripts/test_staged.py`, `scripts/test_sticky_comment_nudge.py`.

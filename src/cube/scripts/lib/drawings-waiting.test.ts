@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { base64url, type Entry } from '@/cube/shared/backend-protocol';
-import type { Creature } from '@/cube/features/happenings';
+import type { Creature } from '@/cube/features/creatures';
 
 import { waitingIn } from './drawings-waiting';
 

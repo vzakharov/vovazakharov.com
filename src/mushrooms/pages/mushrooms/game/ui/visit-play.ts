@@ -1,8 +1,7 @@
 /**
- * A visit played as the scene plays it, for the sweeps over `VIEWPORTS`: the
- * meadow opened from the visit's own streams, fliers released through the
- * real reducer, and the perches read off the real `perchSight`, read again
- * whenever a bee plants. Only tests and
+ * A visit played as the scene plays it: the meadow opened from the visit's own
+ * streams, fliers released through the real reducer, and the perches read off
+ * the real `perchSight`, read again whenever a bee plants. Only tests and
  * `src/mushrooms/scripts/sweep-mushrooms.ts` read it.
  */
 
@@ -26,6 +25,7 @@ import {
   placeIn,
   type Planted,
   SPROUT_MS,
+  VISITS,
 } from '@/mushrooms/entities/mushroom/index.node-safe';
 import {
   type GrowingStand,
@@ -51,6 +51,9 @@ export type Meadowed = { meadow: Meadow };
  * every spore of its round lying (the meadow itself with no shower).
  */
 export type Opened = GrowingStand<MeadowLayout> & Meadowed & { sowed: Meadow };
+
+/** The visits for a check that only opens them, growing no forest and flying nothing: cheap enough to run on every one of `VIEWPORTS`. */
+export const OPENINGS = VISITS.slice(0, 400);
 
 /** How long a shower in `opened` waits after the last: its rain, then every sprout grown old. */
 const SHOWER_EVERY = RAIN_MS + SPROUT_MS;

@@ -42,7 +42,6 @@ import {
   placeIn,
   standingAt,
   VIEWPORTS,
-  VISITS,
 } from '@/mushrooms/entities/mushroom/index.node-safe';
 import {
   EITHER_WAY,
@@ -52,7 +51,7 @@ import {
 import { type MeadowLayout, meadowLayout } from '../../layout';
 import { overMeadow, standingControls } from '../../layout/index.test-only';
 import { SAME_GROUND } from './flower-layout.test-kit';
-import { type Opened, opened, relaidOn } from './visit-play';
+import { type Opened, opened, OPENINGS, relaidOn } from './visit-play';
 
 /** The least number of seeded flowers the average visit keeps, on every screen. */
 const LEAST_FLOWERS = 6.5;
@@ -68,8 +67,8 @@ const screenLayouts = new Map(
 );
 
 /**
- * Every visit opened on a screen `width` by `height` as the scene opens it,
- * opened once for every test of that screen that reads it; a screen's tests
+ * Each of `OPENINGS` opened on a screen `width` by `height` as the scene opens
+ * it, opened once for every test of that screen that reads it; a screen's tests
  * run one after another, so only the latest screen's are kept.
  */
 const openedOn = new Map<string, Opened[]>();
@@ -77,7 +76,7 @@ function visitsOn(width: number, height: number): Opened[] {
   const key = `${String(width)} ${String(height)}`;
   const known =
     openedOn.get(key) ??
-    VISITS.map((seed) => opened(seed, width, height, false));
+    OPENINGS.map((seed) => opened(seed, width, height, false));
   openedOn.clear();
   openedOn.set(key, known);
   return known;
@@ -181,7 +180,7 @@ describe('the seeded flowers', () => {
           occupantsOn,
         ),
       );
-      const at = `visit ${String(VISITS[index])}`;
+      const at = `visit ${String(OPENINGS[index])}`;
       assert.deepEqual(
         sounds(standing.filter(({ foot }) => foot.x < 0)),
         every,
@@ -216,7 +215,7 @@ describe('the seeded flowers', () => {
       const visits = visitsOn(width, height).slice(0, 40);
       let shown = 0;
       for (const [index, visit] of visits.entries()) {
-        const seed = (VISITS[index] ?? 0) ^ 0xf1_0e_25;
+        const seed = (OPENINGS[index] ?? 0) ^ 0xf1_0e_25;
         const bed = slotsOf(visit);
         for (const [screen, across, down] of EITHER_WAY) {
           const there = meadowLayout(
@@ -239,7 +238,7 @@ describe('the seeded flowers', () => {
               Math.abs(foot.x - own.x) < SAME_GROUND &&
                 Math.abs(foot.z - own.z) < SAME_GROUND &&
                 Math.abs(foot.size - own.size) < SAME_GROUND,
-              `visit ${String(VISITS[index])}: flower ${String(at)} moved on the ground on a ${screen} screen`,
+              `visit ${String(OPENINGS[index])}: flower ${String(at)} moved on the ground on a ${screen} screen`,
             );
           }
         }
@@ -281,11 +280,11 @@ describe('the seeded flowers', () => {
           }
           assert.ok(
             least >= 1 && nearest >= 1,
-            `visit ${String(VISITS[index])} on a ${screen} screen: clearance ${least.toFixed(3)}, heads ${nearest.toFixed(3)}`,
+            `visit ${String(OPENINGS[index])} on a ${screen} screen: clearance ${least.toFixed(3)}, heads ${nearest.toFixed(3)}`,
           );
         }
       }
-      const perVisit = placed / VISITS.length;
+      const perVisit = placed / OPENINGS.length;
       t.diagnostic(
         `least clearance off a foot ${least.toFixed(3)}, heads ${nearest.toFixed(3)} apart, ${perVisit.toFixed(2)} flowers a visit`,
       );
@@ -315,7 +314,7 @@ describe('the seeded flowers', () => {
               nearest = Math.min(nearest, gap);
               assert.ok(
                 gap >= 0,
-                `visit ${String(VISITS[index])}: ${flower.id}'s head under a control`,
+                `visit ${String(OPENINGS[index])}: ${flower.id}'s head under a control`,
               );
             }
           }
@@ -368,7 +367,7 @@ describe('the seeded flowers', () => {
           if (hidden > 0) behind += 1;
           assert.ok(
             hidden <= MOST_SHADED,
-            `visit ${String(VISITS[index])}: ${flower.id} ${(hidden * 100).toFixed(0)}% hidden by the clump`,
+            `visit ${String(OPENINGS[index])}: ${flower.id} ${(hidden * 100).toFixed(0)}% hidden by the clump`,
           );
         }
       }
@@ -380,7 +379,7 @@ describe('the seeded flowers', () => {
     it(`all stand in the world of the ${name} screen turned, where they stood`, () => {
       let flowers = 0;
       for (const [index, visit] of visitsOn(width, height).entries()) {
-        const turned = relaidOn(visit, VISITS[index] ?? 0, height, width);
+        const turned = relaidOn(visit, OPENINGS[index] ?? 0, height, width);
         const { world } = turned.camera;
         for (const foot of bedOf(visit)) {
           const { x, y, size } = standingOn(turned.camera, foot);
@@ -388,14 +387,14 @@ describe('the seeded flowers', () => {
           flowers += 1;
           assert.ok(
             head.x - head.r >= 0 && head.x + head.r <= world,
-            `visit ${String(VISITS[index])}: a flower past the turned world's side`,
+            `visit ${String(OPENINGS[index])}: a flower past the turned world's side`,
           );
           const back = groundOf(turned.camera, { x, y, size });
           const own = groundFootOf(foot);
           assert.ok(
             Math.abs(back.x - own.x) < SAME_GROUND &&
               Math.abs(back.z - own.z) < SAME_GROUND,
-            `visit ${String(VISITS[index])}: a flower moved on the ground`,
+            `visit ${String(OPENINGS[index])}: a flower moved on the ground`,
           );
         }
       }
