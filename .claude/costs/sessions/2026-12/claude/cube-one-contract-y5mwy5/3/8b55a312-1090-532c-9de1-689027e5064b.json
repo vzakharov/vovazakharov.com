@@ -1,0 +1,130 @@
+{
+  "total": {
+    "inputTokens": 82,
+    "cacheWrite5mTokens": 271640,
+    "cacheWrite1hTokens": 364785,
+    "cacheReadTokens": 9613003,
+    "outputTokens": 72656,
+    "thinkingTokens": 22009,
+    "responses": 48,
+    "costUsd": 7.652528599999999
+  },
+  "estimate": {
+    "at": "2026-12-30T09:16:44.775Z",
+    "subjectLine": "refactor: give what the cube's page and server share one home",
+    "parts": [
+      {
+        "hours": 4.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "Four bounded moves into an existing contract, with tests that hold both sides to it across several slices."
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-30T09:16:48.446Z",
+    "contextTokens": 151894,
+    "spend": {
+      "inputTokens": 9,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 69255,
+      "cacheReadTokens": 530823,
+      "outputTokens": 2431,
+      "thinkingTokens": 288,
+      "responses": 5,
+      "costUsd": 0.7088606000000001
+    }
+  },
+  "sessionId": "8b55a312-1090-532c-9de1-689027e5064b",
+  "branch": "claude/cube-one-contract-y5mwy5",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/relay take claude/cube-one-contract-y5mwy5",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzyoHFSTqybXYXsW1JF",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-30T09:16:17.538Z",
+  "lastResponseAt": "2026-12-30T09:31:52.241Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 69,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 364785,
+    "cacheReadTokens": 8458482,
+    "outputTokens": 58774,
+    "thinkingTokens": 15371,
+    "responses": 39,
+    "costUsd": 5.7857324000000006
+  },
+  "subagents": {
+    "inputTokens": 13,
+    "cacheWrite5mTokens": 271640,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 1154521,
+    "outputTokens": 13882,
+    "thinkingTokens": 6638,
+    "responses": 9,
+    "costUsd": 1.8667962000000002
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 82,
+      "cacheWrite5mTokens": 271640,
+      "cacheWrite1hTokens": 364785,
+      "cacheReadTokens": 9613003,
+      "outputTokens": 72656,
+      "thinkingTokens": 22009,
+      "responses": 48,
+      "costUsd": 7.652528599999999
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-30T09:25:42.247Z",
+      "trigger": "auto",
+      "compactedFrom": 349552,
+      "summaryChars": 14317,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/cube/shared/backend-protocol/seat.ts",
+        "endedAt": "2026-12-30T09:25:44.536Z",
+        "contextTokens": 112017,
+        "spend": {
+          "inputTokens": 0,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 0,
+          "cacheReadTokens": 0,
+          "outputTokens": 0,
+          "thinkingTokens": 0,
+          "responses": 0,
+          "costUsd": 0.0
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 24,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 291,
+    ".ts": 326,
+    ".json": 0,
+    ".tsx": 3
+  }
+}
