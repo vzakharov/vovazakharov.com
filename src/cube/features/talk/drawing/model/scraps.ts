@@ -2,8 +2,7 @@ import { smooth } from '@/scene/shared/lib/ease';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
-import { BUBBLE, rimAt } from './line';
-import type { Spot, Stroke } from './page';
+import { BUBBLE, rimAt, type Spot, type Stroke } from '../../line';
 
 /** How many slices the bubble is torn into, each of them in two. */
 const SLICES = 11;
@@ -14,11 +13,11 @@ const Tear = roll.over(
     cut: roll.uniform(0, 0.6),
     /** How far out along the cut before the slice it is torn across. */
     across: roll.uniform(0.42, 0.62),
-    flies: roll.over(
+    flown: roll.over(
       roll.key({ part: roll.int }),
       roll.struct({
-        far: roll.uniform(0.35, 0.85),
-        spin: roll.uniform(-3.5, 3.5),
+        flies: roll.uniform(0.35, 0.85),
+        wheels: roll.uniform(-3.5, 3.5),
         tumble: roll.uniform(5, 14),
       }),
     ),
@@ -40,8 +39,8 @@ type Torn = {
 /** A piece the bubble is torn into. */
 type Piece = Torn & {
   /** How far it flies, in heads, how far round it turns and how fast it tumbles. */
-  far: number;
-  spin: number;
+  flies: number;
+  wheels: number;
   tumble: number;
 };
 
@@ -60,7 +59,7 @@ function torn(): Piece[] {
   const cutAt = (slice: number): number =>
     ((slice + rolled.at({ slice: slice % SLICES }).cut) / SLICES) * TAU;
   return Array.from({ length: SLICES }, (_, slice) => {
-    const { across, flies } = rolled.at({ slice });
+    const { across, flown } = rolled.at({ slice });
     const [from, to] = [cutAt(slice), cutAt(slice + 1)];
     const rim = Array.from({ length: 7 }, (_unused, i) =>
       rimAt(from + ((to - from) * i) / 6),
@@ -80,7 +79,7 @@ function torn(): Piece[] {
         middle,
         shape: shape.map((spot) => about(spot)),
         rim: isRim ? rim.map((spot) => about(spot)) : [],
-        ...flies.at({ part }),
+        ...flown.at({ part }),
       };
     });
   }).flat();
@@ -91,9 +90,9 @@ let pieces: Piece[] | null = null;
 /** A scrap of the bubble in the air. */
 export type Scrap = Torn & {
   /** How large it still is, 1 as it was torn off. */
-  size: number;
+  remains: number;
   /** How far it has turned on the page and how far it has tumbled about its own upright, in radians. */
-  turned: number;
+  wheeled: number;
   tumbled: number;
 };
 
@@ -102,19 +101,19 @@ export function scrapsAt(share: number): Scrap[] {
   if (share >= 1) return [];
   pieces ??= torn();
   const out = 1 - (1 - share) ** 2.6;
-  const size = 1 - smooth((share - 0.35) / 0.65);
-  if (size < 0.03) return [];
-  return pieces.map(({ middle: [x, y], shape, rim, far, spin, tumble }) => {
+  const remains = 1 - smooth((share - 0.35) / 0.65);
+  if (remains < 0.03) return [];
+  return pieces.map(({ middle: [x, y], shape, rim, flies, wheels, tumble }) => {
     const off = Math.hypot(x, y * 1.4) || 1;
     return {
       shape,
       rim,
       middle: [
-        x + (x / off) * far * out,
-        y + ((y * 1.4) / off) * far * out * 0.8 + 0.35 * share ** 2,
+        x + (x / off) * flies * out,
+        y + ((y * 1.4) / off) * flies * out * 0.8 + 0.35 * share ** 2,
       ],
-      size,
-      turned: spin * out,
+      remains,
+      wheeled: wheels * out,
       tumbled: share * tumble,
     };
   });
@@ -135,8 +134,8 @@ export function bangAt(share: number): Stroke[] {
     const far = 1.2 + 1.1 * share + 0.1 * (i % 2);
     return {
       points: [at(1.02 + 0.9 * share), at(far)],
-      thick: 0.03 * (1 - share),
-      dark: 1,
+      nib: 0.03 * (1 - share),
+      hides: 1,
     };
   });
 }

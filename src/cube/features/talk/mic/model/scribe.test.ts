@@ -7,9 +7,9 @@ import {
   type Written,
 } from '@/cube/shared/backend-protocol';
 
-import { HEARD_AT } from '../../listening';
 import { toneOf } from '../../listening/index.test-only';
 import { signOf } from '../../signs';
+import { HEARD_AT } from '../../spectrum';
 import { scribe } from './scribe';
 
 /** Three vowels a third of a second long, a hush between them. */
@@ -29,7 +29,7 @@ const PIECE = HEARD_AT / 100;
 
 /** What a press of `samples` is written as, message by message. */
 function pressed(written: ReturnType<typeof scribe>, samples = SENTENCE) {
-  const said: Talking[] = [...written({ part: 'begin', rate: HEARD_AT })];
+  const said: Talking[] = [...written({ part: 'begin', sampleRate: HEARD_AT })];
   for (let from = 0; from < samples.length; from += PIECE) {
     const piece = samples.slice(from, from + PIECE);
     said.push(...written({ part: 'sound', samples: piece }));

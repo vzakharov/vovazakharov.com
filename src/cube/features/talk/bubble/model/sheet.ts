@@ -7,30 +7,33 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 
-import { type Aside, middleAt, type Scrap, type Spot } from '../../drawing';
+import { type Aside, middleAt, type Scrap } from '../../drawing';
+import type { Spot } from '../../line';
 import { CROWN, HEAD_WIDE, rightward, type Talker } from './talker';
 
+/** What is flat in a room, and the way whoever reads it is, a way of length 1. */
+export type Flat = InRoomOf & { outward: Vec3 };
+
 /** A flat sheet in a room with a page on it. */
-export type Sheet = InRoomOf & {
+export type Sheet = Flat & {
   /** Where the page's `[0, 0]` is. */
-  origin: Vec3;
-  /** The ways its `x` and its `y` run, and the way whoever reads it is, each of length 1. */
+  pinnedAt: Vec3;
+  /** The ways its `x` and its `y` run, each of length 1. */
   across: Vec3;
   down: Vec3;
-  facing: Vec3;
   /** The head its page is measured by, in room sides. */
-  head: number;
+  headWide: number;
 };
 
 /** Where `spot` of the page on `sheet` is, `forth` heads before it. */
 export const spotOn = (
-  { origin, across, down, facing, head }: Sheet,
+  { pinnedAt, across, down, outward, headWide }: Sheet,
   [x, y]: Spot,
   forth: number,
 ): Vec3 =>
   plus(
-    plus(origin, times(across, x * head)),
-    plus(times(down, y * head), times(facing, forth * head)),
+    plus(pinnedAt, times(across, x * headWide)),
+    plus(times(down, y * headWide), times(outward, forth * headWide)),
   );
 
 /** The sheet a bubble hung `aside` of `talker` is drawn on, from the full bubble's middle. */
@@ -38,30 +41,30 @@ export function sheetBy(talker: Talker, aside: Aside): Sheet {
   const { room, at: feet, yaw, scale } = talker;
   const crowned: Sheet = {
     room,
-    origin: plus(feet, times(UP, CROWN * scale)),
+    pinnedAt: plus(feet, times(UP, CROWN * scale)),
     across: rightward(yaw),
     down: times(UP, -1),
-    facing: forward(yaw),
-    head: HEAD_WIDE * scale,
+    outward: forward(yaw),
+    headWide: HEAD_WIDE * scale,
   };
-  return { ...crowned, origin: spotOn(crowned, middleAt(aside), 0) };
+  return { ...crowned, pinnedAt: spotOn(crowned, middleAt(aside), 0) };
 }
 
 /** The sheet of `scrap`, torn off `sheet`: turned as it has turned on the page, and tumbled about its own upright. */
 export function sheetOf(
   sheet: Sheet,
-  { middle, size, turned, tumbled }: Scrap,
+  { middle, remains, wheeled, tumbled }: Scrap,
 ): Sheet {
-  const { across, down, facing, head } = sheet;
+  const { across, down, outward, headWide } = sheet;
   const mixed = (a: Vec3, b: Vec3, angle: number): Vec3 =>
     plus(times(a, Math.cos(angle)), times(b, Math.sin(angle)));
-  const level = mixed(across, down, turned);
+  const level = mixed(across, down, wheeled);
   return {
     ...sheet,
-    origin: spotOn(sheet, middle, 0),
-    across: mixed(level, facing, tumbled),
-    down: mixed(down, times(across, -1), turned),
-    facing: mixed(facing, times(level, -1), tumbled),
-    head: head * size,
+    pinnedAt: spotOn(sheet, middle, 0),
+    across: mixed(level, outward, tumbled),
+    down: mixed(down, times(across, -1), wheeled),
+    outward: mixed(outward, times(level, -1), tumbled),
+    headWide: headWide * remains,
   };
 }

@@ -1,13 +1,7 @@
-import {
-  DOORWAY_DEEP,
-  type Facing,
-  isBeyond,
-  parent,
-  pastDoorway,
-  type Quad,
-  roomKey,
-  type Sight,
-} from '@/cube/entities/world';
+import { type Quad, roomKey } from '../../room';
+import { DOORWAY_DEEP, type Facing } from './door';
+import { isBeyond, pastDoorway } from './portal';
+import { parent, type Sight } from './rooms';
 
 /** How far past a wall's face a quad still counts as the wall's own, in room sides. */
 const WALL_SLACK = 1e-4;

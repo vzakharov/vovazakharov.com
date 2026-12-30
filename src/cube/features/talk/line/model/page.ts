@@ -4,12 +4,14 @@
  */
 export type Spot = readonly [x: number, y: number];
 
+/** What is drawn with a nib so many heads wide. */
+export type WithNib = { nib: number };
+
 /** A line of ink through `points` of some space, or a dot where there is one of them. */
-export type Inkline<P> = {
+export type Inkline<P> = WithNib & {
   points: readonly P[];
-  thick: number;
   /** How much of what is under it the ink hides, 0 to 1. */
-  dark: number;
+  hides: number;
 };
 
 /** Ink on the page. */

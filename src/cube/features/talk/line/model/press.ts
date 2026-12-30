@@ -9,7 +9,7 @@ import { isRest } from './shape';
 /** One press of the key as a page is told of it, and when it shows what it was told. */
 export type Press = {
   /** When its first frame is shown, in seconds of the page's own clock. */
-  began: number;
+  shownFrom: number;
   /** The signs of it that may still be in sight, in order. */
   signs: readonly Written[];
   /** The frame of its first sound; null where there has been none. */
@@ -38,7 +38,8 @@ const LASTS = 5;
 const secondsOf = (frame: number): number => frame / TALK.frames;
 
 /** The moment `press` shows at `now`, in seconds since the key went down. */
-export const momentOf = ({ began }: Press, now: number): number => now - began;
+export const momentOf = ({ shownFrom }: Press, now: number): number =>
+  now - shownFrom;
 
 /** The moment the key was let go; never, while it is held. */
 export const releasedAt = ({ hushed }: Press): number =>
@@ -63,7 +64,7 @@ function further(press: Press, told: readonly Written[], now: number): Press {
       : Math.max(0, momentOf(press, now) - secondsOf(first.at));
   return {
     ...press,
-    began: press.began + late,
+    shownFrom: press.shownFrom + late,
     signs: inSight([...press.signs, ...told], momentOf(press, now) - late),
     spoke: press.spoke ?? told.find((one) => !isRest(one))?.at ?? null,
   };
@@ -84,7 +85,7 @@ export function talkAfter(talk: Talk, said: Talking, now: number): Talk {
   if (isHeld) return [...kept.slice(0, -1), further(last, said.signs, now)];
   const newest = said.signs.at(-1);
   const begun = {
-    began: now + BEHIND - secondsOf(newest?.at ?? 0),
+    shownFrom: now + BEHIND - secondsOf(newest?.at ?? 0),
     signs: [],
     spoke: null,
     hushed: null,

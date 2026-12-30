@@ -1,4 +1,4 @@
-import type { CanDispose } from '@/kernel/shared/typings';
+import type { CanDispose, SampleRated } from '@/kernel/shared/typings';
 
 /** What the tap is called on the audio thread. */
 const TAP = 'cube-mic-tap';
@@ -37,7 +37,7 @@ const WANTED = {
 } as const satisfies MediaStreamConstraints;
 
 /** A microphone that is open, until it is shut and the browser's light for it goes out. */
-type Open = { rate: number; shut: () => void };
+type Open = SampleRated & { shut: () => void };
 
 /** The way sound gets from the microphone to this page. */
 export type Tap = CanDispose & {
@@ -55,20 +55,20 @@ type Hears = {
 };
 
 /** What the microphone is heard through. */
-type Tapped = { context: AudioContext; node: AudioWorkletNode };
+type Tapped = { audio: AudioContext; node: AudioWorkletNode };
 
 /** Makes it, `onSound` hearing whatever comes to it. */
 async function tapped(onSound: Hears['onSound']): Promise<Tapped> {
-  const context = new AudioContext();
+  const audio = new AudioContext();
   const address = URL.createObjectURL(
     new Blob([TAP_MODULE], { type: 'text/javascript' }),
   );
   try {
-    await context.audioWorklet.addModule(address);
+    await audio.audioWorklet.addModule(address);
   } finally {
     URL.revokeObjectURL(address);
   }
-  const node = new AudioWorkletNode(context, TAP, {
+  const node = new AudioWorkletNode(audio, TAP, {
     channelCount: 1,
     channelCountMode: 'explicit',
   });
@@ -80,8 +80,8 @@ async function tapped(onSound: Hears['onSound']): Promise<Tapped> {
   );
   node.port.start();
   // It gives out silence; what leads nowhere is not run by every browser.
-  node.connect(context.destination);
-  return { context, node };
+  node.connect(audio.destination);
+  return { audio, node };
 }
 
 export function tap({ onSound, onLost }: Hears): Tap {
@@ -90,7 +90,7 @@ export function tap({ onSound, onLost }: Hears): Tap {
 
   /** Has the microphone's `stream` heard, until it is shut. */
   const heard = async (
-    { context, node }: Tapped,
+    { audio, node }: Tapped,
     stream: MediaStream,
   ): Promise<Open> => {
     const tracks = stream.getTracks();
@@ -101,16 +101,17 @@ export function tap({ onSound, onLost }: Hears): Tap {
       }
     };
     try {
-      await context.resume();
-      const source = context.createMediaStreamSource(stream);
+      await audio.resume();
+      const source = audio.createMediaStreamSource(stream);
       source.connect(node);
       for (const track of tracks) track.addEventListener('ended', onLost);
+      const { sampleRate } = audio;
       return {
-        rate: context.sampleRate,
+        sampleRate,
         shut: () => {
           stop();
           source.disconnect();
-          context.suspend().catch(reportError);
+          audio.suspend().catch(reportError);
         },
       };
     } catch (error) {
@@ -135,7 +136,7 @@ export function tap({ onSound, onLost }: Hears): Tap {
       return heard(made, stream);
     },
     dispose: () => {
-      ready?.then(async ({ context }) => context.close()).catch(reportError);
+      ready?.then(async ({ audio }) => audio.close()).catch(reportError);
     },
   };
 }

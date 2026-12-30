@@ -1,5 +1,7 @@
 /// <reference types="@webgpu/types" />
 
+import type { Counted } from '@/kernel/shared/typings';
+
 import {
   type Placed,
   plus,
@@ -11,7 +13,7 @@ import {
 import type { Inked } from '@/cube/features/talk';
 
 /** Lines of ink as the GPU takes them: one piece after another, `count` in all. */
-export type Ink = { data: Float32Array<ArrayBuffer>; count: number };
+export type Ink = Counted & { data: Float32Array<ArrayBuffer> };
 
 /** Floats of a piece: its two ends, the way its sheet faces, and its pen. */
 const PIECE_FLOATS = 12;
@@ -46,17 +48,17 @@ export function packInk(
   const places = new Map<string, Placed>();
   let at = 0;
   for (const line of lines) {
-    const { points, facing, thick, dark, isOneSided, room } = line;
+    const { points, outward, nib, hides, isOneSided, room } = line;
     const key = roomKey(room);
     const place = places.get(key) ?? placedIn(room);
     places.set(key, place);
-    const pen = [(thick / 2) * place.roomSide, dark, isOneSided ? 1 : 0];
+    const pen = [(nib / 2) * place.roomSide, hides, isOneSided ? 1 : 0];
     for (let i = 0; i < piecesOf(line); i += 1) {
       const from = points[i];
       const to = points[i + 1] ?? from;
       if (from === undefined || to === undefined) break;
       data.set(
-        [...putIn(place, from), ...putIn(place, to), ...facing, ...pen],
+        [...putIn(place, from), ...putIn(place, to), ...outward, ...pen],
         at,
       );
       at += PIECE_FLOATS;

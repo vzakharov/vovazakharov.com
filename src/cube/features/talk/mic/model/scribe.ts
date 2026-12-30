@@ -1,12 +1,13 @@
 import { TALK, type Talking } from '@/cube/shared/backend-protocol';
 
-import { HEARD_AT, HEARD_HOP, listening, slowing } from '../../listening';
+import { listening } from '../../listening';
+import { HEARD_AT, HEARD_HOP, slowing } from '../../spectrum';
 import { writing } from '../../writing';
 
 /** What a page hands to whoever writes for it, over one press of the key. */
 export type Dictated =
-  /** The microphone is open, at `rate` samples a second. */
-  | { part: 'begin'; rate: number }
+  /** The microphone is open, at so many samples a second. */
+  | { part: 'begin'; sampleRate: number }
   | { part: 'sound'; samples: Float32Array }
   | { part: 'end' };
 
@@ -48,7 +49,7 @@ export function scribe(): (dictated: Dictated) => Talking[] {
   return (dictated) => {
     switch (dictated.part) {
       case 'begin': {
-        slow = slowing(dictated.rate);
+        slow = slowing(dictated.sampleRate);
         listener.begin();
         writer.begin();
         gathered = [];

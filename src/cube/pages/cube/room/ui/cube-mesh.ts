@@ -26,6 +26,7 @@ import {
   matchQuads,
   maze,
   mazeDoored,
+  pastWall,
   penQuads,
   placed,
   planted,
@@ -37,6 +38,7 @@ import {
   roomKey,
   type Setting,
   sight,
+  sightBeyond,
   type Sign,
   signPost,
   signsSeen,
@@ -87,7 +89,6 @@ import {
   type WithBoards,
 } from '../../mesh';
 import type { Rooms } from '../../others';
-import { pastWall, sightBeyond } from '../lib/past-portal';
 import { roomLooks } from '../lib/room-look';
 
 type LookOf = (room: Room) => RoomLook;

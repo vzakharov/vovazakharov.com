@@ -2,19 +2,21 @@ import { clamp01, lerp, ramp, smooth } from '@/scene/shared/lib/ease';
 
 import { TALK } from '@/cube/shared/backend-protocol';
 
-import { type Grain, grainOf } from './grains';
-import type { Line } from './line';
-import type { Spot, Stroke } from './page';
-import { type Press, releasedAt } from './press';
 import {
   EM,
   isRest,
   isStop,
+  type Line,
+  type Press,
+  releasedAt,
   type Shape,
   shapeOf,
+  type Spot,
   stopOf,
+  type Stroke,
   traceOf,
-} from './shape';
+} from '../../line';
+import { type Grain, grainOf } from './grains';
 
 /** How fast the line runs, in heads a second: a sound of the middling length is then about as wide as its sign was drawn. */
 export const SPEED = 1.85;
@@ -40,11 +42,11 @@ const DOTTED = 0.015;
 
 /** One sign of a press and its two ends, in heads along the line from the pen. */
 export type Part = {
-  at: number;
+  beginsAt: number;
   /** The end nearer the pen: 0 while it is still being said. */
   inner: number;
   outer: number;
-  shapes: ReadonlyArray<{ shape: Shape; dark: number }>;
+  shapes: ReadonlyArray<{ shape: Shape; hides: number }>;
 };
 
 /** What `press` has put on the line by `moment`, newest first, from its first sound on. */
@@ -63,16 +65,16 @@ export function partsOf(press: Press, moment: number): Part[] {
     const [inner, outer] = [SPEED * (now - to), SPEED * (now - from)];
     const long = outer - inner;
     if (!isRest(one)) {
-      const shapes = [{ shape: shapeOf(one, long), dark: 1 }];
-      return [{ at, inner, outer, shapes }];
+      const shapes = [{ shape: shapeOf(one, long), hides: 1 }];
+      return [{ beginsAt: at, inner, outer, shapes }];
     }
-    const trace = { shape: traceOf(long, inner > 0), dark: FAINT };
+    const trace = { shape: traceOf(long, inner > 0), hides: FAINT };
     // A stop is struck as it gives, and only then: until the next sound it and a pause are the same.
     const isStruck = inner > 0 && next !== undefined && isStop(next - at);
     const shapes = isStruck
-      ? [trace, { shape: stopOf(long), dark: 1 }]
+      ? [trace, { shape: stopOf(long), hides: 1 }]
       : [trace];
-    return [{ at, inner, outer, shapes }];
+    return [{ beginsAt: at, inner, outer, shapes }];
   });
   return parts.toReversed();
 }
@@ -98,16 +100,16 @@ function mote(
   [x, y]: Spot,
   [ax, ay]: Spot,
   gone: number,
-  { turn, far }: Grain,
+  { turn, roams }: Grain,
   size: number,
 ): Stroke[] {
   if (gone >= 1) return [];
-  const drift = gone ** 1.4 * (0.05 + 0.16 * far);
+  const drift = gone ** 1.4 * (0.05 + 0.16 * roams);
   const spot: Spot = [
     x + Math.cos(turn) * gone * 0.06 + ax * drift,
     y + Math.sin(turn) * gone * 0.06 + ay * drift - gone ** 2 * 0.06,
   ];
-  return [{ points: [spot], thick: size * (1 - gone) ** 0.7, dark: 1 }];
+  return [{ points: [spot], nib: size * (1 - gone) ** 0.7, hides: 1 }];
 }
 
 /** The runs of `stroke` that the line holds, each point a place of the page beside how far along it is. */
@@ -132,12 +134,12 @@ export function unrolled(line: Line, press: Press, moment: number): Stroke[] {
   const loose = Math.max(0, moment - releasedAt(press));
   const apart = ramp(loose, HANGS, HANGS + FADES);
   if (apart === 1) return [];
-  const { left } = line;
+  const { runsTo } = line;
   /** Let go of, a stroke gives way to its own dots. */
   const whole = clamp01((HANGS - loose) / 0.08);
   const out: Stroke[] = [];
-  for (const { at, inner, outer, shapes } of partsOf(press, moment)) {
-    if (inner > left + FALL) break;
+  for (const { beginsAt, inner, outer, shapes } of partsOf(press, moment)) {
+    if (inner > runsTo + FALL) break;
     const put = ([u, v]: Spot): { spot: Spot; s: number } => {
       const s = Math.max(0, outer - u);
       const { spot, turn } = line.at(s);
@@ -150,9 +152,9 @@ export function unrolled(line: Line, press: Press, moment: number): Stroke[] {
     };
     const letGo = (point: Spot, nth: number, size: number): Stroke[] => {
       const { spot, s } = put(point);
-      const grain = grainOf(at * 13 + nth);
-      const gone = Math.max(ramp(s, left, left + FALL), apart);
-      const late = grain.late * 0.28;
+      const grain = grainOf(beginsAt * 13 + nth);
+      const gone = Math.max(ramp(s, runsTo, runsTo + FALL), apart);
+      const late = grain.lingers * 0.28;
       return mote(
         spot,
         line.away(spot),
@@ -161,24 +163,24 @@ export function unrolled(line: Line, press: Press, moment: number): Stroke[] {
         size,
       );
     };
-    for (const { shape, dark } of shapes) {
-      const thick = shape.thick * lerp(0.5, 1, smooth(outer / 0.15));
+    for (const { shape, hides } of shapes) {
+      const nib = shape.nib * lerp(0.5, 1, smooth(outer / 0.15));
       if (whole > 0) {
         for (const stroke of shape.strokes) {
           for (const points of heldOf(
             stroke.map((point) => put(point)),
-            left,
+            runsTo,
           )) {
-            out.push({ points, thick, dark: dark * whole });
+            out.push({ points, nib, hides: hides * whole });
           }
         }
       }
-      if (loose > 0 || outer > left) {
+      if (loose > 0 || outer > runsTo) {
         const dots = shape.strokes.flatMap((stroke) => dotted(stroke));
         for (const [nth, dot] of dots.entries()) {
-          if (loose === 0 && outer - dot[0] <= left) continue;
-          for (const one of letGo(dot, nth, thick)) {
-            out.push({ ...one, dark });
+          if (loose === 0 && outer - dot[0] <= runsTo) continue;
+          for (const one of letGo(dot, nth, nib)) {
+            out.push({ ...one, hides });
           }
         }
       }

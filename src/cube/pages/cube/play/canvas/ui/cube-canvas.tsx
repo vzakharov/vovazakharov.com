@@ -33,6 +33,7 @@ import { SaleOffer, useOffer } from '../../offer';
 import { Hint } from '../../prompts';
 import { useInventory, type Walk } from '../../reach';
 import { useSheet } from '../../sheets';
+import { Talk } from '../../talk';
 import { walk } from '../../walk';
 import { CornerButtons } from './corner-buttons';
 import classes from './cube.module.scss';
@@ -273,6 +274,14 @@ export function CubeCanvas({
           />
         )}
         <FrameRate {...timed} />
+        <Talk
+          {...{ floor, isHeld }}
+          isSignedIn={viewer !== null}
+          isFree={isPlaying}
+          hasButton={touch && !isSeated}
+          copy={hints.talk}
+          onGuest={openAccount}
+        />
         {isSeated ? (
           touch && <ArcadeTouch copy={tapped.arcade} sitting={sceneRef} />
         ) : (

@@ -17,8 +17,8 @@ export type MicTrouble = 'refused' | 'missing' | 'early';
 type Hears = {
   /** Hears what is said as it is written, a hush last. */
   onSaid: (said: Talking) => void;
-  /** Hears that the microphone is open, and what is said now is heard. */
-  onOpen: () => void;
+  /** Hears whether the microphone is open, and what is said is heard, as that changes. */
+  onOpen: (isOpen: boolean) => void;
   onTrouble: (trouble: MicTrouble) => void;
 };
 
@@ -27,7 +27,7 @@ export type Mic = CanDispose & {
   /** The key is down. */
   hold: () => void;
   /** It is let go: the microphone is shut there and then. */
-  letGo: () => void;
+  letUp: () => void;
 };
 
 const troubleOf = (error: unknown): MicTrouble =>
@@ -85,6 +85,7 @@ export function openMic({ onSaid, onOpen, onTrouble }: Hears): Mic {
     shut();
     shut = null;
     dictate({ part: 'end' });
+    onOpen(false);
   }
 
   const open = async (hold: object): Promise<void> => {
@@ -96,8 +97,8 @@ export function openMic({ onSaid, onOpen, onTrouble }: Hears): Mic {
       return;
     }
     ({ shut } = opened);
-    dictate({ part: 'begin', ...pick(opened, 'rate') });
-    onOpen();
+    dictate({ part: 'begin', ...pick(opened, 'sampleRate') });
+    onOpen(true);
   };
 
   return {
@@ -111,7 +112,7 @@ export function openMic({ onSaid, onOpen, onTrouble }: Hears): Mic {
         onTrouble(troubleOf(error));
       });
     },
-    letGo,
+    letUp: letGo,
     dispose: () => {
       letGo();
       mic.dispose();

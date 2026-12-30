@@ -1,9 +1,14 @@
 import type { Curve } from '@/sound/shared/speech';
 
-import { nearestIn, spaced } from './arithmetic';
+import {
+  HEARD_AT,
+  loudness,
+  nearestIn,
+  spaced,
+  spectraWhole,
+} from '../../spectrum';
 import { ringing } from './bands';
 import { type Mouth, mouths, RINGING_WIDTHS, steadily } from './mouths';
-import { HEARD_AT, loudness, spectraWhole } from './spectrum';
 import { SAID_AT, toneOf } from './tone';
 
 /** Samples about a frame its loudness is read off. */
@@ -21,7 +26,7 @@ const LOW = Array.from({ length: 24 }, (_, i) => 100 + i * 145);
 const HIGH = 4500;
 
 /** How loud each shape of the mouth is with the voice at 1, under `PARTED_AT` and over it. */
-type Sung = { low: number; high: number };
+export type Sung = { lower: number; upper: number };
 
 /** How loud what the cube's mouth makes is, by the ear that hears speech. */
 export type Levels = {
@@ -44,7 +49,7 @@ const octavesOff = (a: number, b: number): number => Math.abs(Math.log2(a / b));
 
 function heard(): Levels {
   const plain = hearing({ voicing: 1 });
-  const flatly = { low: plain(60, PARTED_AT), high: plain(PARTED_AT, 8000) };
+  const flatly = { lower: plain(60, PARTED_AT), upper: plain(PARTED_AT, 8000) };
   // A shape against the plain one, by its resonances alone.
   const [first, second, third] = RINGING_WIDTHS;
   const rung = new Map<string, Float64Array>();
@@ -66,9 +71,9 @@ function heard(): Levels {
       ring(f3, third * damp),
     ];
     const at = (i: number) => (one[i] ?? 0) * (two[i] ?? 0) * (three[i] ?? 0);
-    let low = 0;
-    for (const [i, hertz] of LOW.entries()) low += (100 / hertz) ** 2 * at(i);
-    return { low, high: at(LOW.length) };
+    let lower = 0;
+    for (const [i, hertz] of LOW.entries()) lower += (100 / hertz) ** 2 * at(i);
+    return { lower, upper: at(LOW.length) };
   };
   const known = through({ f1: 500, f2: 1500, f3: 2500, damp: 1 });
   const hisses = CENTRES.map((hissCentre) =>
@@ -77,11 +82,11 @@ function heard(): Levels {
     ),
   );
   return {
-    sung: mouths().shapes.map(({ mouth }) => {
-      const { low, high } = through(mouth);
+    sung: mouths().known.map(({ mouth }) => {
+      const { lower, upper } = through(mouth);
       return {
-        low: flatly.low * Math.sqrt(low / known.low),
-        high: flatly.high * Math.sqrt(high / known.high),
+        lower: flatly.lower * Math.sqrt(lower / known.lower),
+        upper: flatly.upper * Math.sqrt(upper / known.upper),
       };
     }),
     hissed: (centre, spread) =>

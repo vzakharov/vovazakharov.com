@@ -1,16 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { BUBBLE, type Press, type Spot } from '../../line';
 import { REST } from '../../signs';
 import { type Bubble, bubbleAt, middleAt } from './bubble';
-import { BUBBLE } from './line';
-import type { Spot } from './page';
-import type { Press } from './press';
 
 const VOWEL = 2;
 
 const press = (hushed: number | null): Press => ({
-  began: 0,
+  shownFrom: 0,
   signs: [
     { sign: REST, at: 0, high: 0, loud: 1 },
     { sign: VOWEL, at: 30, high: 0, loud: 1 },
@@ -21,7 +19,7 @@ const press = (hushed: number | null): Press => ({
 });
 
 const at = (moment: number, hushed: number | null = null): Bubble | null =>
-  bubbleAt(press(hushed), moment, { aside: 1 });
+  bubbleAt(press(hushed), moment, { toSide: 1 });
 
 const wideOf = (edge: readonly Spot[]): number => {
   const xs = edge.map(([x]) => x);
@@ -70,12 +68,12 @@ describe('a bubble', () => {
 
   it('was never there where nothing was said', () => {
     const silent = { ...press(100), signs: [], spoke: null };
-    assert.equal(bubbleAt(silent, 0.5, { aside: 1 }), null);
+    assert.equal(bubbleAt(silent, 0.5, { toSide: 1 }), null);
   });
 
   it('is faced one way all over, on either side of the head', () => {
-    for (const aside of [1, 0.4, 0, -1]) {
-      const board = bubbleAt(press(null), 3, { aside })?.board;
+    for (const toSide of [1, 0.4, 0, -1]) {
+      const board = bubbleAt(press(null), 3, { toSide })?.board;
       assert.ok(board);
       assert.ok(around(board.edge) < 0);
       for (const face of board.faces) assert.ok(around(face) > -1e-9);
@@ -84,9 +82,9 @@ describe('a bubble', () => {
 
   it('is on the other side of the head in a mirror, and swings over the crown', () => {
     const [right, over, left] = [
-      middleAt({ aside: 1 }),
-      middleAt({ aside: 0 }),
-      middleAt({ aside: -1 }),
+      middleAt({ toSide: 1 }),
+      middleAt({ toSide: 0 }),
+      middleAt({ toSide: -1 }),
     ];
     assert.deepEqual(right, [-left[0], left[1]]);
     assert.ok(over[1] < right[1] - 0.3);

@@ -16,9 +16,9 @@
   user-select: none;
 }
 
-// With a matchbox in the hands, under them.
+// With a matchbox in the hands, under them, over the player's own talk.
 .hintLow {
-  bottom: 5%;
+  bottom: max(5%, 52px);
 }
 
 // Before a machine, gone by itself.

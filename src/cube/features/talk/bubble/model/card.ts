@@ -4,35 +4,28 @@ import { lerp } from '@/scene/shared/lib/ease';
 
 import {
   cross,
-  type InRoomOf,
   minus,
   plus,
   type Quad,
   times,
   unit,
   type Vec3,
+  type WithQuads,
 } from '@/cube/entities/world';
 
-import type {
-  Board,
-  Corners,
-  Inkline,
-  Scrap,
-  Spot,
-  Stroke,
-} from '../../drawing';
-import { type Sheet, sheetOf, spotOn } from './sheet';
+import type { Board, Corners, Scrap } from '../../drawing';
+import type { Inkline, Spot, Stroke } from '../../line';
+import { type Flat, type Sheet, sheetOf, spotOn } from './sheet';
 
 /** A line of ink in the air of a room, and the way the sheet it is on faces. */
-export type Inked = InRoomOf &
+export type Inked = Flat &
   Inkline<Vec3> & {
-    facing: Vec3;
     /** Whether only an eye the sheet faces sees it; other ink is seen from behind too, where nothing hides it. */
     isOneSided: boolean;
   };
 
 /** What a thing is drawn in: faces lit as any others are, and ink. */
-export type Drawn = { quads: Quad[]; ink: Inked[] };
+export type Drawn = WithQuads & { ink: Inked[] };
 
 /** How thick the board is, and how far off its faces the ink on them lies, in heads. */
 const THICK = 0.07;
@@ -51,8 +44,8 @@ const HOLLOW = 0x4a_32_1c;
 const RIDGE = 0.085;
 
 /** What the ridges and the fold show as from behind. */
-const RIDGED = { thick: RIDGE / 2, dark: 0.14 } as const;
-const FOLDED = { thick: 0.014, dark: 0.4 } as const;
+const RIDGED = { nib: RIDGE / 2, hides: 0.14 } as const;
+const FOLDED = { nib: 0.014, hides: 0.4 } as const;
 
 /** Where on the way round the board somebody once folded it, from and to. */
 const FOLD = [0.36, 0.7] as const;
@@ -71,10 +64,10 @@ export const inkedOn = (
   { points, ...pen }: Stroke,
   { forth = WET, isOneSided = false } = {},
 ): Inked => ({
-  ...pick(sheet, 'room', 'facing'),
+  ...pick(sheet, 'room', 'outward'),
   ...pen,
   points: points.map((spot) => spotOn(sheet, spot, forth)),
-  thick: pen.thick * sheet.head,
+  nib: pen.nib * sheet.headWide,
   isOneSided,
 });
 
@@ -92,7 +85,7 @@ const facedOf = (
     spotOn(sheet, c, forth),
     spotOn(sheet, d, forth),
   ],
-  normal: sheet.facing,
+  normal: sheet.outward,
   surface: 'paper',
   paint,
 });
@@ -129,17 +122,17 @@ function turnsBetween(from: number, to: number): number[] {
 
 /** The board's edge from `a` to `b`, clockwise round it: plain from `isAfar`, and otherwise with the wave in it. */
 function edged(sheet: Sheet, a: Spot, b: Spot, isAfar: boolean): Quad[] {
-  const { room, facing, head } = sheet;
+  const { room, outward, headWide } = sheet;
   const along = minus(spotOn(sheet, b, 0), spotOn(sheet, a, 0));
-  if (Math.hypot(...along) < 1e-4 * head) return [];
-  const normal = unit(cross(facing, along));
+  if (Math.hypot(...along) < 1e-4 * headWide) return [];
+  const normal = unit(cross(outward, along));
   const strip = (
     [from, fromBack, fromFront]: readonly [Spot, number, number],
     [to, toBack, toFront]: readonly [Spot, number, number],
     paint: number,
     proud = 0,
   ): Quad => {
-    const out = times(normal, proud * head);
+    const out = times(normal, proud * headWide);
     const put = (spot: Spot, forth: number): Vec3 =>
       plus(spotOn(sheet, spot, forth), out);
     return {
@@ -255,7 +248,7 @@ export function scrapOf(sheet: Sheet, scrap: Scrap, outline: number): Drawn {
       quads.push(face, behind(face, BROWN));
     }
   }
-  const line = { points: rim, thick: outline, dark: 1 };
+  const line = { points: rim, nib: outline, hides: 1 };
   return {
     quads,
     ink:

@@ -1,7 +1,9 @@
+import type { Ranged } from '@/kernel/shared/typings';
+
 import type { TALK, Written } from '@/cube/shared/backend-protocol';
 
 import { REST, type Sign, signOf, type Wave } from '../../signs';
-import type { Spot } from './page';
+import type { Spot, WithNib } from './page';
 
 /** A sign's em, in heads, where the line is written full size. */
 export const EM = 0.285;
@@ -10,18 +12,17 @@ export const EM = 0.285;
  * What a sign is drawn as on a line lying straight: each point its way along
  * from where the sign begins, in heads, and its height over the line, in ems.
  */
-export type Shape = {
+export type Shape = WithNib & {
   strokes: ReadonlyArray<readonly Spot[]>;
   /** Dots by themselves, which breath is made of. */
   specks: readonly Spot[];
-  thick: number;
 };
 
 /** How large a sign is drawn by how loud it is, and how thick, in ems. */
 const LOUD = [
-  { size: 0.72, thick: 0.05 },
-  { size: 0.88, thick: 0.065 },
-  { size: 1.08, thick: 0.09 },
+  { em: 0.72, nib: 0.05 },
+  { em: 0.88, nib: 0.065 },
+  { em: 1.08, nib: 0.09 },
 ] as const satisfies { length: (typeof TALK)['louds'] };
 
 /** How far up one step of a voice's height moves a sign, in ems. */
@@ -33,7 +34,7 @@ const FINE = 0.012;
 /** Anything shorter than this, in heads, is not there to be seen. */
 const LEAST = 0.025;
 
-const INKLESS: Shape = { strokes: [], specks: [], thick: 0 };
+const INKLESS: Shape = { strokes: [], specks: [], nib: 0 };
 
 /** How a mouth's lips part from its corner on, by how far on it is, 0 to 1. */
 const PARTS = {
@@ -52,29 +53,31 @@ const CORNER = Array.from(
 );
 
 /** What of the line a sign takes: from where to where, how high it sits and how large it is. */
-type Room = { from: number; to: number; up: number; size: number };
+type Room = Ranged & { sits: number; em: number };
 
 /** A mouth held as long as its sound: only a round one grows into a tube. */
 function mouthed(
   { corner, lips, parted }: Extract<Sign, { kind: 'mouth' }>,
-  { from, to, up, size }: Room,
+  { from, to, sits, em }: Room,
 ): Spot[] {
   const long = to - from;
   const reach = Math.min(
     long / 2,
-    Math.max(lips * size * EM, corner === 'round' ? 0 : long * 0.36),
+    Math.max(lips * em * EM, corner === 'round' ? 0 : long * 0.36),
   );
-  const tall = Math.min(WIDEST, parted * size);
+  const tall = Math.min(WIDEST, parted * em);
   const part = PARTS[corner];
   const held = Math.max(0, Math.floor((long - 2 * reach) / FINE));
   const lip = (side: 1 | -1): Spot[] => [
-    ...CORNER.map((x): Spot => [from + reach * x, up + side * tall * part(x)]),
+    ...CORNER.map(
+      (x): Spot => [from + reach * x, sits + side * tall * part(x)],
+    ),
     ...Array.from(
       { length: held },
-      (_, i): Spot => [from + reach + (i + 1) * FINE, up + side * tall],
+      (_, i): Spot => [from + reach + (i + 1) * FINE, sits + side * tall],
     ),
     ...CORNER.toReversed().map(
-      (x): Spot => [to - reach * x, up + side * tall * part(x)],
+      (x): Spot => [to - reach * x, sits + side * tall * part(x)],
     ),
   ];
   return [...lip(1), ...lip(-1).toReversed()];
@@ -82,7 +85,7 @@ function mouthed(
 
 /** A line whose height at each place is `heightAt`, looked at every `step` heads. */
 function curved(
-  { from, to, up }: Room,
+  { from, to, sits }: Room,
   step: number,
   heightAt: (along: number) => number,
 ): Spot[] {
@@ -90,7 +93,7 @@ function curved(
   const steps = Math.ceil(long / step);
   return Array.from({ length: steps + 1 }, (_, i): Spot => {
     const along = Math.min(long, i * step);
-    return [from + along, up + heightAt(along)];
+    return [from + along, sits + heightAt(along)];
   });
 }
 
@@ -98,25 +101,25 @@ function curved(
 const toothAt = (i: number): number => (i % 2 === 0 ? -1 : 1);
 
 /** Teeth of `wave`, each corner of them a point, so that they stay sharp. */
-function jagged({ from, to, up, size }: Room, { wide, tall }: Wave): Spot[] {
-  const half = (wide * EM) / 2;
+function jagged({ from, to, sits, em }: Room, { ripple, crest }: Wave): Spot[] {
+  const half = (ripple * EM) / 2;
   const long = to - from;
   const whole = Math.ceil(long / half);
   const rest = long / half - (whole - 1);
   return Array.from({ length: whole + 1 }, (_, i): Spot => {
     const at = i < whole ? toothAt(i) : toothAt(i - 1) * (1 - 2 * rest);
-    return [Math.min(to, from + i * half), up + at * tall * size];
+    return [Math.min(to, from + i * half), sits + at * crest * em];
   });
 }
 
 /** Breath: specks over the line and under it by turns. */
-function specked({ from, to, up, size }: Room): Spot[] {
+function specked({ from, to, sits, em }: Room): Spot[] {
   const count = Math.max(0, Math.ceil((to - from - FINE) / (3 * FINE)));
   return Array.from(
     { length: count },
     (_, i): Spot => [
       from + FINE + i * 3 * FINE,
-      up + (i % 2 === 0 ? -0.1 : 0.1) * size,
+      sits + (i % 2 === 0 ? -0.1 : 0.1) * em,
     ],
   );
 }
@@ -131,34 +134,34 @@ const LIFTED = 0.06;
 export function shapeOf(written: Written, long: number): Shape {
   const sign = signOf(written.sign);
   if (sign.kind === 'rest' || long < LEAST) return INKLESS;
-  const { size, thick } = LOUD[written.loud] ?? LOUD[1];
-  const drawn = thick * EM;
+  const { em, nib } = LOUD[written.loud] ?? LOUD[1];
+  const drawn = nib * EM;
   const gap = Math.min(FINE, long * 0.15);
-  const room = { from: gap, to: long - gap, up: written.high * STEP, size };
+  const room = { from: gap, to: long - gap, sits: written.high * STEP, em };
   if (sign.kind === 'mouth') {
     const isShut = sign.corner !== 'round' && sign.open < 0.1;
     return {
       strokes: [mouthed(sign, room)],
       specks: [],
-      thick: isShut ? drawn * 0.8 : drawn,
+      nib: isShut ? drawn * 0.8 : drawn,
     };
   }
   const { kind, wave } = sign;
   if (wave === null) {
-    return { strokes: [], specks: specked(room), thick: drawn };
+    return { strokes: [], specks: specked(room), nib: drawn };
   }
   if (kind === 'hum') {
-    const turn = (2 * Math.PI) / (wave.wide * EM);
+    const turn = (2 * Math.PI) / (wave.ripple * EM);
     const hum = curved(
       room,
       FINE / 2,
-      (along) => wave.tall * size * Math.sin(along * turn),
+      (along) => wave.crest * em * Math.sin(along * turn),
     );
-    return { strokes: [hum], specks: [], thick: drawn };
+    return { strokes: [hum], specks: [], nib: drawn };
   }
-  const isFine = wave.wide < 0.2;
+  const isFine = wave.ripple < 0.2;
   const isBuzz = kind === 'buzz';
-  const lifted = { ...room, up: room.up + (isBuzz ? LIFTED : 0) };
+  const lifted = { ...room, sits: room.sits + (isBuzz ? LIFTED : 0) };
   const teeth = jagged(lifted, wave);
   const voice = curved(
     room,
@@ -168,7 +171,7 @@ export function shapeOf(written: Written, long: number): Shape {
   return {
     strokes: isBuzz ? [teeth, voice] : [teeth],
     specks: [],
-    thick: drawn * (isFine ? 0.55 : 0.85),
+    nib: drawn * (isFine ? 0.55 : 0.85),
   };
 }
 
@@ -185,7 +188,7 @@ export function traceOf(long: number, isOver: boolean): Shape {
     { length: steps + 1 },
     (_, i): Spot => [Math.min(to, gap + i * FINE), 0],
   );
-  return { strokes: [flat], specks: [], thick: TRACE };
+  return { strokes: [flat], specks: [], nib: TRACE };
 }
 
 /** The upright stroke at the end of a stop `long` heads long. */
@@ -199,7 +202,7 @@ export function stopOf(long: number): Shape {
       ],
     ],
     specks: [],
-    thick: STRUCK,
+    nib: STRUCK,
   };
 }
 

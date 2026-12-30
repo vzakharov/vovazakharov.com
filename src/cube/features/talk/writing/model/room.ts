@@ -1,15 +1,16 @@
-import { type Heard, percentile, spaced } from '../../listening';
+import type { Heard } from '../../listening';
+import { percentile, spaced } from '../../spectrum';
 
-/** What a speaker's signs are told against: how far their own mouth and voice go. */
-export type Room = {
+/** How loud a voice and a hiss are, in decibels over 1. */
+export type Loudnesses = { voiced: number; hissed: number };
+
+/** What a speaker's signs are told against: how far their own mouth goes, and how loud they are when loud. */
+export type Room = Loudnesses & {
   /** The logarithms of their first resonance, shut and open, and of their second, back and front. */
   open: readonly [number, number];
   front: readonly [number, number];
-  /** How loud their voice and their hisses are when loud, in decibelsOf. */
-  voice: number;
-  hiss: number;
   /** The middle of their pitch, in semitones. */
-  middle: number;
+  midPitch: number;
 };
 
 /** Frames of voice, and of hiss, a room is learnt from: the last ones there were. */
@@ -70,9 +71,9 @@ export function learning(): (frame: Heard) => Room {
     return {
       open: rangeOf(f1.values()),
       front: rangeOf(f2.values()),
-      voice: decibelsOf(percentileOr(voices.values(), 0.9, 1)),
-      hiss: decibelsOf(percentileOr(hisses.values(), 0.8, 0.3)),
-      middle: percentileOr(pitches.values(), 0.4, 0),
+      voiced: decibelsOf(percentileOr(voices.values(), 0.9, 1)),
+      hissed: decibelsOf(percentileOr(hisses.values(), 0.8, 0.3)),
+      midPitch: percentileOr(pitches.values(), 0.4, 0),
     };
   };
   let room = looked();

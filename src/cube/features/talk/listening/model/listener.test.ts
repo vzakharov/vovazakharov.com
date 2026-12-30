@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { median } from './arithmetic';
+import { HEARD_HOP, median } from '../../spectrum';
 import { type Heard, listening, TOLD_AFTER } from './listener';
-import { HEARD_HOP } from './spectrum';
 import { PLAIN_THROAT, toneOf } from './tone';
 
 /** Frames past those a sound begins with. */

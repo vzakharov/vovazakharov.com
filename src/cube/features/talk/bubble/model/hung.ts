@@ -1,4 +1,5 @@
-import { bubbleAt, momentOf, OUTLINE, type Talk } from '../../drawing';
+import { bubbleAt, OUTLINE } from '../../drawing';
+import { momentOf, type Talk } from '../../line';
 import { cardOf, type Drawn, inkedOn, scrapOf } from './card';
 import { sheetBy } from './sheet';
 import { asideOf, type Talker } from './talker';

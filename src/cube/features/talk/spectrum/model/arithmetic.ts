@@ -19,21 +19,24 @@ export const spaced = (low: number, high: number, count: number): number[] =>
     (_, i) => low * (high / low) ** (i / (count - 1)),
   );
 
-/** How a running quantile learns: `share` of what it sees is to lie under it, and `slow` is the least it moves by. */
-type Learning = { share: number; slow: number };
+/** How a running quantile learns: which one it is, 0 to 1, and the least it moves by. */
+type Learning = { quantile: number; crawl: number };
 
 /**
  * A quantile of what it is shown so far, for values that differ by a few units
  * at most, as logarithms do: quick to move at first, then slow.
  */
-export function tracked({ share, slow }: Learning): (value: number) => number {
+export function tracked({
+  quantile,
+  crawl,
+}: Learning): (value: number) => number {
   let at: number | null = null;
   let seen = 0;
   return (value) => {
     at ??= value;
-    const step = Math.max(slow, 3 / (1 + seen / 8));
+    const step = Math.max(crawl, 3 / (1 + seen / 8));
     seen += 1;
-    at += step * (value > at ? share : share - 1);
+    at += step * (value > at ? quantile : quantile - 1);
     return at;
   };
 }

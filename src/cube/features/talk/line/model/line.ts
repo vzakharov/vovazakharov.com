@@ -1,14 +1,12 @@
+import type { Turned } from '@/kernel/shared/typings';
+
 import { clamp01, lerp, smooth } from '@/scene/shared/lib/ease';
 
 import type { Spot } from './page';
 import { EM } from './shape';
 
-/** A place on a line of writing. */
-type Place = {
-  spot: Spot;
-  /** How the line runs there, in radians: at 0, its signs' tops are up. */
-  turn: number;
-};
+/** A place on a line of writing, and how the line runs there, in radians: at 0, its signs' tops are up. */
+type Place = Turned & { spot: Spot };
 
 /** What signs are written along, from the pen on, its lengths in heads. */
 export type Line = {
@@ -17,7 +15,7 @@ export type Line = {
   /** How large an em is there. */
   emAt: (s: number) => number;
   /** How far along the line is on nothing any more, and comes apart. */
-  left: number;
+  runsTo: number;
   /** Which way what is let go of at a spot drifts, a way of length 1. */
   away: (spot: Spot) => Spot;
 };
@@ -29,7 +27,7 @@ const emAt = (s: number): number => EM * lerp(0.3, 1, smooth(s / 0.26));
 export const straight = (long: number): Line => ({
   at: (s) => ({ spot: [-s, 0], turn: 0 }),
   emAt,
-  left: long,
+  runsTo: long,
   away: () => [-1, 0],
 });
 
@@ -146,7 +144,7 @@ function unwound(): Spiral {
       };
     },
     emAt,
-    left: left ?? long,
+    runsTo: left ?? long,
     away: ([x, y]) => {
       const off = Math.hypot(x, y * 1.7);
       return off === 0 ? [0, -1] : [x / off, (y * 1.7) / off];

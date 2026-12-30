@@ -2,7 +2,7 @@ import { fft } from '@/kernel/shared/lib/fft';
 
 import { filterOf } from '@/sound/shared/signal';
 
-import { hanning, HEARD_AT, type Reading, signalOf } from './spectrum';
+import { hanning, HEARD_AT, type Reading, signalOf } from '../../spectrum';
 
 /** The lowest and highest voices heard, in hertz. */
 const LOWEST = 65;
@@ -25,7 +25,7 @@ const LEVEL = [0.5412, 1.3066] as const;
 const EDGE = 900;
 
 /** A voice's pitch at a moment, and how far it repeats itself, 1 being a perfect tone. */
-export type Pitched = { hertz: number; periodic: number };
+export type Pitched = { cycles: number; periodic: number };
 
 /** Reads the pitch of a sound at a place in it, by how it repeats itself. */
 export function pitching(): (sample: Reading, middle: number) => Pitched {
@@ -65,13 +65,14 @@ export function pitching(): (sample: Reading, middle: number) => Pitched {
     im.fill(0);
     for (const [i, v] of low.entries()) re[i] = (v - mean) * (window[i] ?? 0);
     repeated();
-    let [best, hertz, periodic] = [Number.NEGATIVE_INFINITY, 0, 0];
+    let [best, cycles, periodic] = [Number.NEGATIVE_INFINITY, 0, 0];
     for (let lag = shortest; lag < longest; lag += 1) {
       const like = (re[lag] ?? 0) / ((re[0] ?? 0) + 1e-9) / (own[lag] ?? 1);
       // Short lags win ties, or every voice drops an octave.
       const score = like - 0.08 * Math.log2(lag / shortest);
-      if (score > best) [best, hertz, periodic] = [score, HEARD_AT / lag, like];
+      if (score > best)
+        [best, cycles, periodic] = [score, HEARD_AT / lag, like];
     }
-    return { hertz, periodic };
+    return { cycles, periodic };
   };
 }

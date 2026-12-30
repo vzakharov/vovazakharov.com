@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { type Press, spiralled, straight, type Stroke } from '../../line';
 import { REST } from '../../signs';
-import { spiralled, straight } from './line';
-import type { Stroke } from './page';
-import type { Press } from './press';
 import { partsOf, SPEED, unrolled } from './unrolled';
 
 const [VOWEL, OTHER] = [2, 4];
@@ -14,7 +12,7 @@ const pressed = (
   told: ReadonlyArray<readonly [sign: number, at: number]>,
   hushed: number | null = null,
 ): Press => ({
-  began: 0,
+  shownFrom: 0,
   signs: told.map(([sign, at]) => ({ sign, at, high: 0, loud: 1 })),
   spoke: told.find(([sign]) => sign !== REST)?.[1] ?? null,
   hushed,
@@ -67,14 +65,14 @@ describe('the ink on it', () => {
   const lineOf = spiralled();
 
   it('holds together for as long as the line holds it', () => {
-    const inside = 0.95 * (lineOf.left / SPEED);
+    const inside = 0.95 * (lineOf.runsTo / SPEED);
     const ink = unrolled(lineOf, pressed([[VOWEL, 0]]), inside);
     assert.ok(ink.length > 0);
     assert.ok(!ink.some((stroke) => isDot(stroke)));
   });
 
   it('comes apart into dots past that', () => {
-    const past = 1.2 * (lineOf.left / SPEED);
+    const past = 1.2 * (lineOf.runsTo / SPEED);
     const ink = unrolled(lineOf, pressed([[VOWEL, 0]]), past);
     assert.ok(ink.some((stroke) => isDot(stroke)));
     assert.ok(ink.some((stroke) => !isDot(stroke)));
@@ -97,7 +95,7 @@ describe('the ink on it', () => {
       ]),
       1,
     );
-    const darks = quiet.map(({ dark }) => dark);
+    const darks = quiet.map(({ hides }) => hides);
     assert.ok(Math.min(...darks) < 0.6 && Math.max(...darks) === 1);
   });
 });

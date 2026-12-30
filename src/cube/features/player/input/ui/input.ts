@@ -2,6 +2,7 @@ import { asError } from '@/kernel/shared/lib/error-class';
 import type { CanDispose } from '@/kernel/shared/typings';
 
 import { keeping } from '@/cube/shared/keeping';
+import { isTextField } from '@/cube/shared/lib/text-field';
 
 import { type Input, type Said, STILL } from '../../body';
 import { pressedShift, WALKING } from '../model/pace';
@@ -86,17 +87,6 @@ export function slotOf(code: string, typed: readonly string[]): number | null {
 
 /** The keys that, held, give the body the pace it does not stand at. */
 const SHIFTS = new Set(['ShiftLeft', 'ShiftRight']);
-
-/** Whether keys typed at `target` are text, not a move. */
-const isTextField = (target: EventTarget | null): boolean =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable ||
-    target instanceof HTMLTextAreaElement ||
-    target instanceof HTMLSelectElement ||
-    (target instanceof HTMLInputElement &&
-      !['button', 'checkbox', 'radio', 'range', 'reset', 'submit'].includes(
-        target.type,
-      )));
 
 /** What a button on screen presses in place of a key. */
 export type Pressing = {

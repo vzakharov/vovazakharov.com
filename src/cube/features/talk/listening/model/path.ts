@@ -26,7 +26,7 @@ const farFrom = ({ logs: to }: Shape, { logs: from }: Shape): number =>
 type Step = {
   picks: readonly Shape[];
   back: Int32Array;
-  end: number;
+  endsIn: number;
   isVoiced: boolean;
 };
 
@@ -45,7 +45,7 @@ const shapeAt = (shapes: readonly Shape[], place: number): Shape => {
 };
 
 export function pathOf(): Path {
-  const { shapes, corners, nearest } = mouths();
+  const { known, corners, nearest } = mouths();
   const steps: Array<Step & { places: Int32Array }> = [];
   let costs = new Float64Array(corners);
   return {
@@ -53,7 +53,7 @@ export function pathOf(): Path {
       const places = new Int32Array(corners);
       const misses = new Float64Array(corners);
       nearest(now, places, misses);
-      const picks = Array.from(places, (place) => shapeAt(shapes, place));
+      const picks = Array.from(places, (place) => shapeAt(known, place));
       const back = new Int32Array(corners);
       const next = Float64Array.from(misses);
       const before = steps.at(-1);
@@ -73,7 +73,7 @@ export function pathOf(): Path {
       }
       const least = Math.min(...next);
       costs = next.map((cost) => cost - least);
-      steps.push({ picks, places, back, end: costs.indexOf(0), isVoiced });
+      steps.push({ picks, places, back, endsIn: costs.indexOf(0), isVoiced });
       if (steps.length > PATH_AHEAD + 1) steps.shift();
       return picks[misses.indexOf(Math.min(...misses))]?.bands ?? now;
     },
@@ -81,10 +81,10 @@ export function pathOf(): Path {
       const [first] = steps;
       const newest = steps.at(-1);
       if (steps.length <= PATH_AHEAD || newest === undefined) return null;
-      let at = newest.end;
+      let at = newest.endsIn;
       for (const step of steps.slice(1).toReversed()) at = step.back[at] ?? 0;
       const shape = first?.places[at] ?? 0;
-      const { mouth } = shapeAt(shapes, shape);
+      const { mouth } = shapeAt(known, shape);
       return { shape, mouth };
     },
   };

@@ -2,18 +2,26 @@ import { clamp } from '@/scene/shared/lib/ease';
 
 import type { Curve } from '@/sound/shared/speech';
 
-import { median, tracked } from './arithmetic';
-import { BAND_COUNT, bandsOf, leaning, levelled, WIDE_LOOK } from './bands';
-import { BRIEF_LOOK, levels, PARTED_AT } from './levels';
-import { type Path, PATH_AHEAD, pathOf } from './path';
-import { PITCH_AHEAD, PITCH_BEHIND, type Pitched, pitching } from './pitch';
 import {
   HEARD_HOP,
   hissOf,
   loudness,
+  median,
   type Reading,
   spectraLive,
-} from './spectrum';
+  tracked,
+} from '../../spectrum';
+import {
+  BAND_COUNT,
+  type Banded,
+  bandsOf,
+  leaning,
+  levelled,
+  WIDE_LOOK,
+} from './bands';
+import { BRIEF_LOOK, levels, PARTED_AT, type Sung } from './levels';
+import { type Path, PATH_AHEAD, pathOf } from './path';
+import { PITCH_AHEAD, PITCH_BEHIND, type Pitched, pitching } from './pitch';
 import { PLAIN_THROAT } from './tone';
 
 /** What speech is heard as, a frame at a time: the curves the cube's mouth is steered by, breath and crackle aside. */
@@ -26,17 +34,16 @@ const AROUND = 2;
 export const TOLD_AFTER = AROUND + PATH_AHEAD;
 
 /** What is measured of one frame by itself. */
-type Measured = Pitched & {
-  bands: Float64Array;
-  low: number;
-  high: number;
-  noise: number;
-  lowVoice: number;
-  isLoud: boolean;
-  isSounding: boolean;
-  centre: number;
-  spread: number;
-};
+type Measured = Pitched &
+  Sung &
+  Banded & {
+    noisiness: number;
+    lowVoice: number;
+    isLoud: boolean;
+    isSounding: boolean;
+    hissCentre: number;
+    hissSpread: number;
+  };
 
 /** How far under a voice's loudest another sound still counts as one. */
 const HUSHED = 0.03;
@@ -68,8 +75,8 @@ function speaker() {
   const wide = spectraLive(WIDE_LOOK);
   const brief = spectraLive(BRIEF_LOOK);
   const pitch = pitching();
-  const top = tracked({ share: 0.95, slow: 0.02 });
-  const level = tracked({ share: 0.95, slow: 0.02 });
+  const top = tracked({ quantile: 0.95, crawl: 0.02 });
+  const level = tracked({ quantile: 0.95, crawl: 0.02 });
   /** How the room and the microphone lean on what is heard. */
   const lean: Float64Array = new Float64Array(BAND_COUNT);
   let leanings = 0;
@@ -84,22 +91,22 @@ function speaker() {
       const between = (from: number, to: number) =>
         loudness(spectrum, BRIEF_LOOK, from, to);
       const whole = between(60, 8000);
-      const [low, high] = [between(60, 1000), between(PARTED_AT, 8000)];
+      const [lower, upper] = [between(60, 1000), between(PARTED_AT, 8000)];
       const isLoud = whole > HUSHED * Math.exp(top(Math.log(whole + 1e-9)));
-      const { hertz, periodic } = pitch(sample, middle);
-      const { centre, spread } = hissOf(spectrum);
+      const { cycles, periodic } = pitch(sample, middle);
+      const { centre: hissCentre, spread } = hissOf(spectrum);
       return {
         bands,
-        low,
-        high,
-        noise: between(1000, 8000),
+        lower,
+        upper,
+        noisiness: between(1000, 8000),
         lowVoice: between(60, PARTED_AT),
         isLoud,
-        hertz,
+        cycles,
         periodic,
-        isSounding: isLoud && periodic > PERIODIC && low > LOWLY * high,
-        centre,
-        spread: clamp(spread, ...SPREAD),
+        isSounding: isLoud && periodic > PERIODIC && lower > LOWLY * upper,
+        hissCentre,
+        hissSpread: clamp(spread, ...SPREAD),
       };
     },
     /** A frame's bands as they left the mouth, by all that has been learnt of the room. */
@@ -122,8 +129,16 @@ function speaker() {
       isVoiced: boolean,
     ): Heard => {
       const { sung, hissed } = levels();
-      const { low: lowSung = 1, high: highSung = 1 } = sung[shape] ?? {};
-      const { low, high, noise, lowVoice, isLoud, centre, spread } = frame;
+      const { lower: lowSung = 1, upper: highSung = 1 } = sung[shape] ?? {};
+      const {
+        lower,
+        upper,
+        noisiness,
+        lowVoice,
+        isLoud,
+        hissCentre,
+        hissSpread,
+      } = frame;
       const voicing = isVoiced ? lowVoice / (lowSung + 1e-6) : 0;
       if (isVoiced) {
         semitones = 12 * Math.log2(median(pitches) / PLAIN_THROAT.hertz);
@@ -134,17 +149,18 @@ function speaker() {
       if (isLoud && voice !== null) {
         // What the voice's own high part does not account for is hiss.
         const left = Math.sqrt(
-          Math.max(0, high ** 2 - (voicing * highSung) ** 2),
+          Math.max(0, upper ** 2 - (voicing * highSung) ** 2),
         );
-        const mixed = left > 0.5 * low ? left : 0.3 * left;
-        const much = isVoiced ? mixed : noise;
-        hiss = (much / (hissed(centre, spread) + 1e-6)) * scale * HISSED;
+        const mixed = left > 0.5 * lower ? left : 0.3 * left;
+        const much = isVoiced ? mixed : noisiness;
+        hiss =
+          (much / (hissed(hissCentre, hissSpread) + 1e-6)) * scale * HISSED;
       }
       return {
         ...mouth,
         semitones,
-        hissCentre: centre,
-        hissWidth: spread,
+        hissCentre,
+        hissWidth: hissSpread,
         voicing: Math.min(TOP.voicing, voicing * scale),
         hiss: Math.min(TOP.hiss, hiss),
       };
@@ -176,10 +192,14 @@ function reel() {
 /** The most samples to be added at once, a piece longer than that being cut. */
 const PIECE = KEPT - PITCH_AHEAD - PITCH_BEHIND - 2 * HEARD_HOP;
 
-/** Somebody listened to as they speak. */
-export type Listener = {
+/** What takes a player's speech in, a stretch at a time. */
+export type CanBegin = {
   /** Begins a new stretch of speech, keeping what is known of whoever speaks. */
   begin: () => void;
+};
+
+/** Somebody listened to as they speak. */
+export type Listener = CanBegin & {
   /**
    * The next samples of it, `HEARD_AT` a second, answered with the frames that
    * can be told by now: each `TOLD_AFTER` frames and `PITCH_AHEAD` samples late.
@@ -231,7 +251,7 @@ export function listening(): Listener {
     );
     const pitches = about
       .filter(({ isVoiced }) => isVoiced)
-      .map(({ hertz }) => hertz);
+      .map(({ cycles }) => cycles);
     if (frames.length > TOLD_AFTER + AROUND) frames.shift();
     return told(frame, pitches, settled, frame.isVoiced);
   };

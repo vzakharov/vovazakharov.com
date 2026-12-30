@@ -2,8 +2,9 @@ import { clamp } from '@/scene/shared/lib/ease';
 
 import { TALK, type Written } from '@/cube/shared/backend-protocol';
 
-import { type Heard, median, nearestIn, percentile } from '../../listening';
+import type { CanBegin, Heard } from '../../listening';
 import { signOf, SIGNS } from '../../signs';
+import { median, nearestIn, percentile } from '../../spectrum';
 import { costOf, type Seen, seenIn } from './cost';
 import { learning } from './room';
 
@@ -27,8 +28,8 @@ function judged(sign: number, at: number, seen: readonly Seen[]): Written {
   const { kind } = signOf(sign);
   if (kind === 'rest') return { sign, at, high: 0, loud: 0 };
   const isToned = kind !== 'hiss';
-  const level = seen.map(({ voice, hiss }) => (isToned ? voice : hiss));
-  const high = isToned ? median(seen.map((frame) => frame.high)) : 0;
+  const level = seen.map(({ voiced, hissed }) => (isToned ? voiced : hissed));
+  const high = isToned ? median(seen.map((frame) => frame.overMid)) : 0;
   return {
     sign,
     at,
@@ -38,7 +39,7 @@ function judged(sign: number, at: number, seen: readonly Seen[]): Written {
 }
 
 /** A sign being held: which, since when, and what was seen of it until it is told. */
-type Held = { sign: number; at: number; seen: Seen[]; isTold: boolean };
+type Held = { sign: number; heldFrom: number; seen: Seen[]; isTold: boolean };
 
 /** A press of the key being written: the cheapest signs for what was heard, a new one costing `FRESH`. */
 function press() {
@@ -69,9 +70,9 @@ function press() {
     const out: Written[] = [];
     if (held?.sign !== sign) {
       if (held !== null && !held.isTold) {
-        out.push(judged(held.sign, held.at, held.seen));
+        out.push(judged(held.sign, held.heldFrom, held.seen));
       }
-      held = { sign, at: settled, seen: [], isTold: false };
+      held = { sign, heldFrom: settled, seen: [], isTold: false };
     }
     settled += 1;
     held.seen.push(first.seen);
@@ -80,7 +81,10 @@ function press() {
       const more = signs.slice(1).findIndex((other) => other !== sign);
       const ahead = open.slice(0, more === -1 ? open.length : more);
       out.push(
-        judged(sign, held.at, [...held.seen, ...ahead.map(({ seen }) => seen)]),
+        judged(sign, held.heldFrom, [
+          ...held.seen,
+          ...ahead.map(({ seen }) => seen),
+        ]),
       );
       held = { ...held, seen: [], isTold: true };
     }
@@ -104,7 +108,7 @@ function press() {
     end: (): Written[] => {
       const out = open.flatMap(() => settle());
       if (held !== null && !held.isTold) {
-        out.push(judged(held.sign, held.at, held.seen));
+        out.push(judged(held.sign, held.heldFrom, held.seen));
       }
       return out;
     },
@@ -112,9 +116,7 @@ function press() {
 }
 
 /** Somebody's speech being written. */
-export type Writer = {
-  /** Begins a new press of the key, keeping what is known of whoever speaks. */
-  begin: () => void;
+export type Writer = CanBegin & {
   /** The next frames heard, answered with the signs that can be told by now, `SIGN_AHEAD + JUDGED` frames late at most. */
   write: (frames: readonly Heard[]) => Written[];
   /** The last of the press. */

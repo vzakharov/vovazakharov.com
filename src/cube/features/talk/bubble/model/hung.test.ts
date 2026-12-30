@@ -9,7 +9,7 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 
-import type { Talk } from '../../drawing';
+import type { Talk } from '../../line';
 import { talkDrawn } from './hung';
 import { asideOf, type Talker } from './talker';
 
@@ -17,7 +17,7 @@ const WHITE = 0xfd_fc_f7;
 
 const talk = (hushed: number | null): Talk => [
   {
-    began: 0,
+    shownFrom: 0,
     signs: [{ sign: 2, at: 0, high: 0, loud: 1 }],
     spoke: 0,
     hushed,
@@ -87,9 +87,9 @@ describe('a bubble in a room', () => {
 describe('the side a bubble hangs on', () => {
   it('is the right one, unless a wall is there and the left is free', () => {
     // Whoever faces east has the south wall, at 1, on their right.
-    assert.equal(asideOf(at(0.5, 0.5, 0)).aside, 1);
-    assert.equal(asideOf(at(0.5, 0.94, 0)).aside, -1);
-    assert.equal(asideOf(at(0.5, 0.06, 0)).aside, 1);
+    assert.equal(asideOf(at(0.5, 0.5, 0)).toSide, 1);
+    assert.equal(asideOf(at(0.5, 0.94, 0)).toSide, -1);
+    assert.equal(asideOf(at(0.5, 0.06, 0)).toSide, 1);
   });
 
   it('never leaps as they walk along and turn', () => {
@@ -104,7 +104,7 @@ describe('the side a bubble hangs on', () => {
           asideOf(at(x, 0.93, yaw)),
           asideOf(at(x + walked, 0.93, yaw + turned)),
         ];
-        assert.ok(Math.abs(was.aside - is.aside) < 0.15);
+        assert.ok(Math.abs(was.toSide - is.toSide) < 0.15);
       }
     }
   });

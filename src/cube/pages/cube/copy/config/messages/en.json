@@ -83,7 +83,23 @@
   "door": {
     "open": "Press {E} to open the door"
   },
+  "talk": {
+    "notes": {
+      "how": "Hold {R} to talk: players near you see it in signs",
+      "early": "The microphone is ready. Hold {R} while you talk",
+      "refused": "Your browser keeps the microphone from this page. Allow it to talk",
+      "missing": "No microphone is heard",
+      "high": "Players meet from floor {floor} down. Up here nobody sees you talk",
+      "away": "The world is out of reach. Try again in a moment"
+    },
+    "button": "Hold to talk",
+    "own": "What you say, in signs"
+  },
   "tapped": {
+    "talk": {
+      "how": "Hold the microphone button to talk: players near you see it in signs",
+      "early": "The microphone is ready. Hold the button while you talk"
+    },
     "ways": {
       "wake": "Tap anywhere",
       "climb": "Tap to climb the ladder",

@@ -1,6 +1,7 @@
-import { median, spaced } from './arithmetic';
+import { median, spaced, spectraWhole } from '../../spectrum';
 import {
   BAND_COUNT,
+  type Banded,
   bandsOf,
   levelled,
   ringingOver,
@@ -8,18 +9,16 @@ import {
   SHARES,
   WIDE_LOOK,
 } from './bands';
-import { spectraWhole } from './spectrum';
 import { SAID_AT, toneOf } from './tone';
 
 /** A shape of the mouth: its three resonances in hertz, and how damped the upper two are. */
-export type Mouth = { f1: number; f2: number; f3: number; damp: number };
+export type Mouth = Record<'f1' | 'f2' | 'f3' | 'damp', number>;
 
 /** A mouth, and what it takes to find it by its sound. */
-export type Shape = {
+export type Shape = Banded & {
   mouth: Mouth;
   /** The logarithms of the mouth's own numbers, by which one is far from another. */
   logs: readonly [number, number, number, number];
-  bands: Float64Array;
 };
 
 /** How damped the upper two resonances may be: open, half shut, and through the nose. */
@@ -112,7 +111,7 @@ function everyShape(): Shape[] {
 
 /** Every shape the mouth can take, laid out to be searched. */
 export type Mouths = {
-  shapes: readonly Shape[];
+  known: readonly Shape[];
   /** How many corners of the mouth there are. */
   corners: number;
   /**
@@ -127,17 +126,17 @@ export type Mouths = {
 };
 
 function laidOut(): Mouths {
-  const shapes = everyShape();
+  const known = everyShape();
   const names = [
-    ...new Set(shapes.map(({ mouth }) => mouthCornerOf(mouth))),
+    ...new Set(known.map(({ mouth }) => mouthCornerOf(mouth))),
   ].toSorted((a, b) => a - b);
-  const corner = Uint8Array.from(shapes, ({ mouth }) =>
+  const corner = Uint8Array.from(known, ({ mouth }) =>
     names.indexOf(mouthCornerOf(mouth)),
   );
   // The search runs over thousands of shapes a frame, so they lie end to end.
-  const heavy = new Float64Array(shapes.length * BAND_COUNT);
-  const own = new Float64Array(shapes.length);
-  for (const [s, { bands }] of shapes.entries()) {
+  const heavy = new Float64Array(known.length * BAND_COUNT);
+  const own = new Float64Array(known.length);
+  for (const [s, { bands }] of known.entries()) {
     for (const [b, db] of bands.entries()) {
       const share = SHARES[b] ?? 0;
       heavy[s * BAND_COUNT + b] = db * share;
@@ -145,7 +144,7 @@ function laidOut(): Mouths {
     }
   }
   return {
-    shapes,
+    known,
     corners: names.length,
     nearest: (heard, picks, misses) => {
       let mine = 0;

@@ -61,7 +61,7 @@ export function spectraLive(
 ): (sample: Reading, middle: number) => Float64Array {
   const read = windowed(n);
   const always = Array.from({ length: BINS }, () =>
-    tracked({ share: 0.15, slow: 0.1 }),
+    tracked({ quantile: 0.15, crawl: 0.1 }),
   );
   return (sample, middle) =>
     read(sample, middle).map((power, k) => {

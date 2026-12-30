@@ -1,18 +1,12 @@
 import { clamp01 } from '@/scene/shared/lib/ease';
 import type { Scaling } from '@/scene/shared/lib/plane';
 
-import {
-  forward,
-  type Heading,
-  type InRoomOf,
-  type Located,
-  type Vec3,
-} from '@/cube/entities/world';
+import { forward, type Lying, type Vec3 } from '@/cube/entities/world';
 
 import type { Aside } from '../../drawing';
 
 /** Somebody who talks: where their feet are in their room, which way they face and how large they are. */
-export type Talker = InRoomOf & Located & Heading & Scaling;
+export type Talker = Lying & Scaling;
 
 /**
  * How high over its feet the crown of a body's head is, and what a page counts
@@ -45,5 +39,5 @@ export function asideOf({ at: [x, , z], yaw, scale }: Talker): Aside {
   const swing = SWING * scale;
   const fits = clamp01(1 + (onRight - REACH * scale) / swing);
   const isFreer = clamp01(0.5 + (onRight - onLeft) / swing);
-  return { aside: 2 * Math.max(fits, isFreer) - 1 };
+  return { toSide: 2 * Math.max(fits, isFreer) - 1 };
 }

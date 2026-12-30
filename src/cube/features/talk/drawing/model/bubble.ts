@@ -1,17 +1,25 @@
 import { clamp, clamp01, lerp, smooth } from '@/scene/shared/lib/ease';
 
-import { BUBBLE, LAST_TURN, rimAt, rimUnder, spiralled } from './line';
-import type { Spot, Stroke } from './page';
-import { type Press, releasedAt } from './press';
+import { SPEED, spokenFor, unrolled } from '../../ink';
+import {
+  BUBBLE,
+  LAST_TURN,
+  type Press,
+  releasedAt,
+  rimAt,
+  rimUnder,
+  spiralled,
+  type Spot,
+  type Stroke,
+} from '../../line';
 import { bangAt, type Scrap, scrapsAt } from './scraps';
-import { SPEED, spokenFor, unrolled } from './unrolled';
 
 /**
  * Where a bubble hangs: at 1 to the left of the head as the page has it, which
  * is the talker's right, at -1 to the other side of it, and over the crown
  * halfway between.
  */
-export type Aside = { aside: number };
+export type Aside = { toSide: number };
 
 /** How far to the side of the head a bubble's middle is, and how far over the crown, in heads. */
 const [OFF, OVER] = [0.98, 0.385];
@@ -20,9 +28,9 @@ const [OFF, OVER] = [0.98, 0.385];
 const LIFTED = 0.43;
 
 /** The middle of the full bubble `aside`, from the middle of the crown. */
-export const middleAt = ({ aside }: Aside): Spot => [
-  -OFF * aside,
-  -OVER - LIFTED * (1 - aside ** 2),
+export const middleAt = ({ toSide }: Aside): Spot => [
+  -OFF * toSide,
+  -OVER - LIFTED * (1 - toSide ** 2),
 ];
 
 /** How thick the line round a bubble is, in heads. */
@@ -58,7 +66,7 @@ const TAIL = {
   tip: [0.2, 0.735],
 } as const;
 
-const tipAt = ({ aside }: Aside): Spot => [TAIL.tip[0] * aside, TAIL.tip[1]];
+const tipAt = ({ toSide }: Aside): Spot => [TAIL.tip[0] * toSide, TAIL.tip[1]];
 
 /** How finely the rim and each side of the tail are cut. */
 const RIM_STEPS = 24;
@@ -66,7 +74,7 @@ const TAIL_STEPS = 8;
 
 /** The tail's two sides from root to tip, the page's left one first. */
 function tailSides(where: Aside): readonly [Spot[], Spot[]] {
-  const share = (where.aside + 1) / 2;
+  const share = (where.toSide + 1) / 2;
   const foot = BUBBLE.tall / 2;
   const [[leftBend, leftLow], [rightBend, rightLow]] = TAIL.bends;
   const [left, right] = TAIL.roots;
@@ -154,7 +162,7 @@ const LEAST = 0.42;
 export function bubbleAt(
   press: Press,
   moment: number,
-  { aside }: Aside,
+  { toSide }: Aside,
 ): Bubble | null {
   const end = releasedAt(press);
   const since = spokenFor(press, Math.min(moment, end));
@@ -162,7 +170,7 @@ export function bubbleAt(
   const spiral = spiralled();
   const loose = Math.max(0, moment - end);
   // As big as the line on it needs, however long that is.
-  const out = spiral.outTo(Math.min(SPEED * since, spiral.left));
+  const out = spiral.outTo(Math.min(SPEED * since, spiral.runsTo));
   const grown = clamp(
     out + lerp(0.3, 1 - LAST_TURN, clamp01(out / LAST_TURN)),
     LEAST,
@@ -171,7 +179,7 @@ export function bubbleAt(
   // It comes up a little too far, as a thing blown does.
   const up = clamp01((since + loose) / COMES) - 1;
   const born = 1 + 2.7 * up ** 3 + 1.7 * up ** 2;
-  const [tx, ty] = tipAt({ aside });
+  const [tx, ty] = tipAt({ toSide });
   /** A spot of the full bubble on one of `size`, which its tail's tip holds. */
   const held =
     (size: number) =>
@@ -187,15 +195,15 @@ export function bubbleAt(
   if (loose === 0) {
     const swells = 1 + 0.08 * smooth((moment - end + SWELLS) / SWELLS);
     const put = held(grown * born * swells);
-    const { edge, faces } = boardOf({ aside });
+    const { edge, faces } = boardOf({ toSide });
     const cut = edge.map((spot) => put(spot));
     const [first = [0, 0]] = cut;
     return {
       ink,
       rim: {
         points: [...cut, first],
-        thick: OUTLINE * Math.min(1, born),
-        dark: 1,
+        nib: OUTLINE * Math.min(1, born),
+        hides: 1,
       },
       board: {
         edge: cut,
@@ -207,20 +215,20 @@ export function bubbleAt(
   const put = held(grown);
   const share = loose / FLIES;
   const bang = bangAt(share).map(
-    ({ points, thick, dark }): Stroke => ({
+    ({ points, nib, hides }): Stroke => ({
       points: points.map((spot) => put(spot)),
-      thick: thick * grown,
-      dark,
+      nib: nib * grown,
+      hides,
     }),
   );
   return {
     ink: [...ink, ...bang],
     rim: null,
     board: null,
-    scraps: scrapsAt(share).map(({ middle, size, ...scrap }) => ({
+    scraps: scrapsAt(share).map(({ middle, remains, ...scrap }) => ({
       ...scrap,
       middle: put(middle),
-      size: size * grown,
+      remains: remains * grown,
     })),
   };
 }

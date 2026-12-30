@@ -1,5 +1,7 @@
-import { spaced } from './arithmetic';
-import { binsIn, HEARD_AT } from './spectrum';
+import { binsIn, HEARD_AT, spaced } from '../../spectrum';
+
+/** What is known by how loud each of `BAND_COUNT` bands of it is. */
+export type Banded = { bands: Float64Array };
 
 /** Where one band ends and the next begins, in hertz. */
 const BAND_EDGES = [

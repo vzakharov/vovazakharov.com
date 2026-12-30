@@ -7,7 +7,7 @@ import {
 
 import { TALK } from '@/cube/shared/backend-protocol';
 
-import { slowing } from './slowing';
+import { slowing } from '../../spectrum';
 
 /** The throat speech is heard against: the cube's own, plain. */
 export const PLAIN_THROAT: Voice = {

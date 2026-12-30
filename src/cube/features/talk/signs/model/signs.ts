@@ -32,8 +32,8 @@ export type Sign =
       wave: Wave | null;
     };
 
-/** One hump or tooth and its fall, `wide` along the line and `tall` either side of it. */
-export type Wave = { wide: number; tall: number };
+/** One hump or tooth and its fall, `ripple` along the line and `crest` either side of it. */
+export type Wave = { ripple: number; crest: number };
 
 const [LITTLE, HALF, FULL] = [0.08, 0.5, 0.95];
 
@@ -63,8 +63,8 @@ const front = (open: number, parted: number): Sign => ({
 });
 
 const [COARSE, FINE]: readonly [Wave, Wave] = [
-  { wide: 0.23, tall: 0.15 },
-  { wide: 0.116, tall: 0.11 },
+  { ripple: 0.23, crest: 0.15 },
+  { ripple: 0.116, crest: 0.11 },
 ];
 
 /** Every sign, by the number it goes by on the wire, each beside a word it is heard in. */
@@ -84,8 +84,8 @@ export const SIGNS: readonly Sign[] = [
   middle(FULL, 0.26, 0.29),
   front(FULL, 0.28),
   // "m", "n".
-  { kind: 'hum', front: 0.2, wave: { wide: 0.34, tall: 0.15 } },
-  { kind: 'hum', front: 0.75, wave: { wide: 0.23, tall: 0.12 } },
+  { kind: 'hum', front: 0.2, wave: { ripple: 0.34, crest: 0.15 } },
+  { kind: 'hum', front: 0.75, wave: { ripple: 0.23, crest: 0.12 } },
   // "h", "sh", "s".
   { kind: 'hiss', hertz: 1500, wave: null },
   { kind: 'hiss', hertz: 3000, wave: COARSE },
