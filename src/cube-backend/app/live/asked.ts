@@ -20,7 +20,7 @@ import {
   GRANT_REFUSALS,
   type Granting,
   type GrantRefusal,
-} from '@/cube-backend/shared/cubons';
+} from '@/cube-backend/shared/cubon-seals';
 import type { Tending } from '@/cube-backend/shared/tending';
 
 /** What the Worker's `WORLD` is where the world is one to try things in. */

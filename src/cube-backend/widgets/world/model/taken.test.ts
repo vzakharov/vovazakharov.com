@@ -3,6 +3,8 @@ import { describe, it } from 'node:test';
 
 import { restroomsFrom, roomKey } from '@/cube/entities/world';
 
+import { rolled } from '@/cube-backend/features/orders';
+
 import {
   ANNA,
   BORIS,
@@ -16,7 +18,6 @@ import {
   THERE_KEY,
   VERA,
 } from './cubons.test-kit';
-import { rolled } from './floor';
 import { DEEP, type Page } from './world.test-kit';
 
 const heard = { do: 'heard', cubon: ID } as const;

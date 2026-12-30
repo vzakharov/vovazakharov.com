@@ -8,7 +8,7 @@ import {
 } from '@/cube/shared/backend-protocol';
 
 import { signed } from '@/cube-backend/shared/crypto';
-import { type Granting, signedGrant } from '@/cube-backend/shared/cubons';
+import { type Granting, signedGrant } from '@/cube-backend/shared/cubon-seals';
 import { signedTending } from '@/cube-backend/shared/tending';
 
 import { GOOD_CLAIM, keyOf, NOW, SECRET, worker } from './answer.test-kit';

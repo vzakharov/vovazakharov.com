@@ -25,13 +25,12 @@ import { CREATURES } from '@/cube/features/creatures';
 import { lyingIn, penLyingIn, welcomeIn } from '@/cube/features/decor';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
-import { GRANTING } from '@/cube-backend/shared/cubons';
+import { GRANTING } from '@/cube-backend/shared/cubon-seals';
 import { TENDING } from '@/cube-backend/shared/tending';
 import { sensed } from '@/cube-backend/features/beings';
 import { beingsIn } from '@/cube-backend/features/beings/index.no-browser';
 import { migrations, World } from '@/cube-backend/widgets/world';
 
-<<<<<<< HEAD
 import {
   FORGOTTEN,
   FORGOTTEN_PATH,
@@ -39,10 +38,6 @@ import {
   PREVIEW,
   TENDED_PATH,
 } from './asked';
-import migrations from './migrations/migrations';
-=======
-import { FORGOTTEN, FORGOTTEN_PATH, PREVIEW, TENDED_PATH } from './asked';
->>>>>>> c6e68c15e18db4554aee53ef1a4bc6c8d938a998
 import { admit } from './socket';
 import { waker } from './waker';
 

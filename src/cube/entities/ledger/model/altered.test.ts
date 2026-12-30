@@ -195,12 +195,8 @@ describe('purseOf', () => {
       matchboxes: [{ room: '9/1/2', matches: 3 }],
       pens: [PEN],
       sheets: [SHEET],
-<<<<<<< HEAD
       cubons: [CUBON],
-      holdings: new Map([['9/1/2', MOUNT]]),
-=======
       holdings: new Set(['9/1/2']),
->>>>>>> c6e68c15e18db4554aee53ef1a4bc6c8d938a998
       deeds: new Map([
         ['3/0/1', [{ about: 'drawing' }]],
         ['4/1/1', [{ about: 'drawing' }]],
@@ -220,12 +216,8 @@ describe('purseOf', () => {
       matchboxes: [],
       pens: [],
       sheets: [],
-<<<<<<< HEAD
       cubons: [],
-      holdings: new Map(),
-=======
       holdings: new Set(),
->>>>>>> c6e68c15e18db4554aee53ef1a4bc6c8d938a998
       deeds: new Map(),
     });
   });

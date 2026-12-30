@@ -7,25 +7,19 @@ import type {
   Seated,
 } from '@/cube/shared/backend-protocol';
 
-<<<<<<< HEAD:src/cube-backend/app/live/players.ts
+import type { WithAfter } from '@/cube-backend/shared/sql';
 import type {
   Place,
-  ServerLedger,
+  WithLedger,
   WithPlace,
 } from '@/cube-backend/entities/ledger';
-=======
-import type { WithAfter } from '@/cube-backend/shared/sql';
-import type { WithLedger, WithPlace } from '@/cube-backend/entities/ledger';
->>>>>>> c6e68c15e18db4554aee53ef1a4bc6c8d938a998:src/cube-backend/widgets/world/model/players.ts
 import type { Seats } from '@/cube-backend/entities/presence';
 import type { Beings } from '@/cube-backend/features/beings';
-import type { Floor, WithClock } from '@/cube-backend/features/orders';
-
-/**
- * Where somebody is, and, where they signed in with their page already there,
- * `was`: where they had been before that, null once they walk on.
- */
-export type WithPast = WithPlace & { was: Place | null };
+import type {
+  Placing,
+  WithClock,
+  WithPast,
+} from '@/cube-backend/features/orders';
 
 /** One socket. */
 type Line = WithId & {
@@ -58,7 +52,6 @@ export type Player = WithPlace & {
   dead: boolean;
 };
 
-<<<<<<< HEAD:src/cube-backend/app/live/players.ts
 /** Whoever is on a socket just opened, and has yet to say anything. */
 export const stranger = (line: Line): Guest => ({
   ...line,
@@ -79,14 +72,6 @@ export const newcomer = (dead: boolean): Player => ({
   dead,
 });
 
-/** The world's own ledger. */
-export type WithLedger = { ledger: ServerLedger };
-
-/** The world's time, in milliseconds since the epoch. */
-export type WithClock = { clock: () => number };
-
-=======
->>>>>>> c6e68c15e18db4554aee53ef1a4bc6c8d938a998:src/cube-backend/widgets/world/model/players.ts
 /** Everybody who has a page open, by public ID. */
 type Present = { players: ReadonlyMap<string, Player> };
 
@@ -117,23 +102,10 @@ export function leftBy(account: string, world: Finding): Leaving {
     : { left: place.pose, isHunted: world.beings.isHunted(account) };
 }
 
-<<<<<<< HEAD:src/cube-backend/app/live/players.ts
-/** Where players are, and how one gets to be elsewhere. */
-export type Placing = {
-  placeNow: (account: string) => Place | null;
-  /** Has a player be at a pose they came to by no way that could be followed there. */
-  carry: (account: string, pose: Location) => void;
-};
-
 export const placingIn = (world: Knowing): Placing => ({
   placeNow: (account) => placeOf(account, world),
   carry: (account, pose) => {
     const { ledger, beings, players, clock, after } = world;
-=======
-export const carrying =
-  ({ ledger, beings, players, clock, after }: Knowing): Floor['carry'] =>
-  (account, pose) => {
->>>>>>> c6e68c15e18db4554aee53ef1a4bc6c8d938a998:src/cube-backend/widgets/world/model/players.ts
     const at = { pose, ashore: false };
     ledger.keepPlace(account, at);
     beings.whereabouts(account, pose, clock(), false);

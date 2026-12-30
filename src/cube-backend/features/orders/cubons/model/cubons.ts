@@ -4,27 +4,25 @@ import {
   type Claimable,
   claimIn,
   claimText,
+  type Command,
   type Cubon,
   type Denial,
 } from '@/cube/shared/backend-protocol';
 import { cubonsIn, isTakenIn } from '@/cube/entities/ledger';
 import { roomKey } from '@/cube/entities/world';
-import { restroomOf } from '@/cube/features/cubons';
-import { arrivedInStall, pinSpotIn } from '@/cube/features/decor';
 
 import type {
   Granting,
   GrantRefusal,
   Seals,
-} from '@/cube-backend/shared/cubons';
+} from '@/cube-backend/shared/cubon-seals';
+import type { Commits } from '@/cube-backend/shared/sql';
 import type { Pocket } from '@/cube-backend/entities/ledger';
 
-import type { Commits } from './commits';
-import { settled, waived } from './dues';
-import { type Floor, type Ready, rolled, settingAt } from './floor';
-import type { Order } from './orders';
+import { type Floor, type Ready, settingAt } from '../../floor';
+import { settled, waived } from '../../taxes';
 
-type About<Do extends Order['do']> = Extract<Order, { do: Do }>;
+type About<Do extends Command['do']> = Extract<Command, { do: Do }>;
 
 /** The beat a cubon's sheet has: long before any sheet blew into a room. */
 const NO_BEAT = 0;
@@ -147,12 +145,10 @@ export async function redeeming(
   { cubon: id }: About<'redeem'>,
   floor: Floor,
 ): Promise<Ready> {
-  const { ledger, altered, write, carry } = floor;
-  const room = restroomOf(rolled, id, isTakenIn(altered()));
+  const { ledger, altered, write, carry, restroomOf, stallIn } = floor;
+  const room = restroomOf(id, isTakenIn(altered()));
   const key = roomKey(room);
-  const spot = pinSpotIn(await settingAt(room));
-  if (spot === null) throw new Error(`${key} is no restroom`);
-  const pose = arrivedInStall(room, spot);
+  const pose = stallIn(await settingAt(room));
   return ({ account, at, epochMs }) => {
     const { cubons = [], hauntedSheets = [] } = ledger.pocketOf(account);
     const others = cubons.filter((own) => own.id !== id);
@@ -170,8 +166,7 @@ export async function redeeming(
     });
     const left = at ?? ledger.placeOf(account);
     if (left?.pose.room === key) return null;
-    const { u, v, yaw, eyeAbove, scale } = pose;
-    carry(account, { room: key, u, v, yaw, eyeAbove, scale });
+    carry(account, pose);
     if (left !== null) waived(floor, account, left, epochMs);
     return null;
   };

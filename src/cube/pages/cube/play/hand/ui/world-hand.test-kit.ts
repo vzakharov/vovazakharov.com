@@ -135,12 +135,8 @@ export const holding = (
     })),
     pens: [],
     sheets: [],
-<<<<<<< HEAD
     cubons: [],
-    holdings: new Map(),
-=======
     holdings: new Set(),
->>>>>>> c6e68c15e18db4554aee53ef1a4bc6c8d938a998
     deeds: new Map(),
   }),
 });

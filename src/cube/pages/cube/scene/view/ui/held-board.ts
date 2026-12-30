@@ -1,10 +1,10 @@
 import type { Drawing } from '@/cube/shared/backend-protocol';
 import {
-  type Cut,
   type Facet,
   looseKey,
   SHEET_SIZE,
   sheetBack,
+  type SheetCut,
   WHOLE_SHEET,
 } from '@/cube/entities/world';
 import {
@@ -25,7 +25,7 @@ const WIDTH = 840;
 
 /** What `paint` draws on paper `cut` so, whole; the smaller levels are that one halved. */
 const painted =
-  ({ tall }: Cut, paint: Paints) =>
+  ({ tall }: SheetCut, paint: Paints) =>
   (): OffscreenCanvas => {
     const sized = { width: WIDTH, height: (WIDTH * tall) / SHEET_SIZE.wide };
     const canvas = new OffscreenCanvas(sized.width, sized.height);

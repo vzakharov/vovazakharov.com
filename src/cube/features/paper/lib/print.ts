@@ -1,6 +1,6 @@
 import type { Sized } from '@/kernel/shared/typings';
 
-import type { Cut } from '@/cube/entities/world';
+import type { SheetCut } from '@/cube/entities/world';
 
 import type { Inking } from './ink';
 import type { Papering } from './sheet-paper';
@@ -14,7 +14,7 @@ type Printing = Papering &
 export type Paints = (context: Printing, sized: Sized) => void;
 
 /** A piece of paper: how it is cut, and what covers either side of it. */
-export type Print = { cut: Cut; face: Paints; back: Paints };
+export type Print = { cut: SheetCut; face: Paints; back: Paints };
 
 /** What is printed on a piece of paper; null for a sheet to draw on. */
 export type WithPrinted = { printed: Print | null };

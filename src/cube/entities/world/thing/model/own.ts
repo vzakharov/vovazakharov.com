@@ -2,7 +2,7 @@ import type { CarriedPen, Sheet } from '@/cube/shared/backend-protocol';
 
 import { type Lying, roomAt } from '../../room';
 import type { LyingPen } from './pen';
-import type { Cut, LooseSheet } from './sheet';
+import type { LooseSheet, SheetCut } from './sheet';
 
 /** Where a player's own thing from the room of key `room` is, out of their pocket: it lies nowhere. */
 const lyingNowhere = (room: string): Lying => ({
@@ -12,7 +12,10 @@ const lyingNowhere = (room: string): Lying => ({
 });
 
 /** A player's own `sheet`, out of their pocket: a whole one, if not `cut`. */
-export const ownSheet = ({ room, beat }: Sheet, cut?: Cut): LooseSheet => ({
+export const ownSheet = (
+  { room, beat }: Sheet,
+  cut?: SheetCut,
+): LooseSheet => ({
   ...lyingNowhere(room),
   as: 'haunted-sheet',
   beat,

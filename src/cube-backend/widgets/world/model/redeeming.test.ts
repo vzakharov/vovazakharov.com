@@ -4,6 +4,8 @@ import { describe, it } from 'node:test';
 import { TAX_WAITS } from '@/cube/shared/backend-protocol';
 import { restroomsFrom, roomKey } from '@/cube/entities/world';
 
+import { rolled } from '@/cube-backend/features/orders';
+
 import { FAR, known, LEFT, paidBy, TAX, waited } from './arriving.test-kit';
 import {
   ANNA,
@@ -18,8 +20,7 @@ import {
   THERE,
   THERE_KEY,
 } from './cubons.test-kit';
-import { rolled } from './floor';
-import { DOT, hungIn, ONE } from './jotting.test-kit';
+import { DOT, hungIn, ONE } from './drawings.test-kit';
 import { DEEP, NOON, standing, within } from './world.test-kit';
 
 const redeem = { do: 'redeem', cubon: ID } as const;

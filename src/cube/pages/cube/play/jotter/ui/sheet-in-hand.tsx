@@ -11,7 +11,6 @@ import { useTold } from '@/cube/widgets/session';
 import { TaxToo, type WithAndTax, type WithDenials } from '../../../sale';
 import { agreement, PinConsent } from '../../consent';
 import { PaperButton } from '../../held-paper';
-import { Jotter } from '../../jotter';
 import type { WithJotterCopy } from '../../pens';
 import {
   jottedOn,
@@ -21,6 +20,7 @@ import {
   useJotted,
 } from '../../sheets';
 import { pilesOf } from '../../sheets/index.node-safe';
+import { Jotter } from './jotter';
 import classes from './sheet-in-hand.module.scss';
 
 type SheetInHandProps = WithAndTax &

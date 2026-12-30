@@ -26,7 +26,7 @@ import {
   grantIn,
   type Granting,
   type GrantRefusal,
-} from '@/cube-backend/shared/cubons';
+} from '@/cube-backend/shared/cubon-seals';
 import {
   granted,
   UnverifiedError,

@@ -8,7 +8,7 @@ import {
   shownId,
 } from '@/cube/shared/backend-protocol';
 
-import { type Granting, signedGrant } from '@/cube-backend/shared/cubons';
+import { type Granting, signedGrant } from '@/cube-backend/shared/cubon-seals';
 
 import { sent } from './signed-request';
 

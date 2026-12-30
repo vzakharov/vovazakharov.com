@@ -7,10 +7,13 @@ import { useTold, world } from '@/cube/widgets/session';
 
 import { inStall, type Start } from '../../../start';
 import type { WithSignIn } from '../../reach';
+import {
+  type CubonHeld,
+  type CubonSaid,
+  type CubonTelling,
+  useClaim,
+} from '../../ticket';
 import { cubonsUntold } from '../lib/kept-cubons';
-import type { CubonHeld } from './cubon-in-hand';
-import type { CubonSaid, CubonTelling } from './cubon-line';
-import { useClaim } from './use-claim';
 import { keptCubons, useKeptCubons } from './use-kept-cubons';
 import { useTaken } from './use-taken';
 
@@ -68,7 +71,11 @@ export function useCubons({
   const [shown, setShown] = useState<string | null>(null);
   const [due, setDue] = useState<string | null>(null);
   const out = cubons.find(({ id }) => id === shown) ?? null;
-  const { isOffered, why, told: claimTold } = useClaim((cubon) => {
+  const {
+    isOffered,
+    why,
+    told: claimTold,
+  } = useClaim((cubon) => {
     signedIn();
     setDue(cubon);
   });

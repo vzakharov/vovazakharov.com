@@ -1,11 +1,11 @@
 import {
   blended,
-  type Cut,
   dot,
   minus,
   plus,
   SHEET_SIZE,
   SHEET_TACK,
+  type SheetCut,
   type ThingAt,
   times,
   turnedAbout,
@@ -35,7 +35,7 @@ const upTo = (most: number, value: number): number =>
   Math.min(most, Math.max(-most, value));
 
 /** How far up its own length from its middle a sheet `cut` so and `turned` so far over is held: always low, as the eye has it. */
-const heldUp = (turned: number, { tall }: Cut): number =>
+const heldUp = (turned: number, { tall }: SheetCut): number =>
   -LOW * tall * Math.cos(2 * Math.PI * turned);
 
 /** Where a hand at a sheet's right edge, or its left, has one `cut` so that is `shown`, `turned` so far over. */

@@ -14,7 +14,7 @@ import { sheetKey } from '@/cube/entities/world';
 
 import type { COPY } from '../../../copy';
 import { matchesIn, type WithBoxOut } from '../../../matches';
-import { CUBON_KEY, CubonLook } from '../../cubons';
+import { CUBON_KEY } from '../../cubons';
 import { PenIcon } from '../../pens';
 import type { Carried } from '../../reach';
 import { type Jotting, SHEET_KEY, SheetPile, useJotted } from '../../sheets';
@@ -24,6 +24,7 @@ import {
   sheetOnTop,
   type WithPiles,
 } from '../../sheets/index.node-safe';
+import { CubonLook } from '../../ticket';
 import classes from './inventory.module.scss';
 import { InventoryTabs, type OwnedKind } from './inventory-tabs';
 import { MatchboxAlbum, matchesWorded, type Ordering } from './matchbox-album';

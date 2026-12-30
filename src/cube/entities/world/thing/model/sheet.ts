@@ -24,19 +24,20 @@ export const SHEET_TACK = { down: 0.055, radius: 0.026 } as const;
  * How a piece of paper as wide as a sheet is cut: how tall it is, and the
  * radius of the round notch each corner of it has, in the same room sides.
  */
-export type Cut = WithTall & { notch: number };
+export type SheetCut = WithTall & { notch: number };
 
 /** A whole sheet, its corners square. */
-export const WHOLE_SHEET: Cut = { tall: SHEET_SIZE.long, notch: 0 };
+export const WHOLE_SHEET: SheetCut = { tall: SHEET_SIZE.long, notch: 0 };
 
 /** A ticket: a sheet cut in half across, a bite out of each corner. */
-export const TICKET: Cut = {
+export const TICKET: SheetCut = {
   tall: SHEET_SIZE.long / 2,
   notch: SHEET_SIZE.wide / 15,
 };
 
 /** A sheet of paper loose in a room, and the beat it is there in: a whole one, if not `cut`. */
-export type LooseSheet = Lying & Counted & { as: 'haunted-sheet'; cut?: Cut };
+export type LooseSheet = Lying &
+  Counted & { as: 'haunted-sheet'; cut?: SheetCut };
 
 /** A key naming one sheet of paper: no other is of its room and its beat. */
 export const sheetKey = ({ room, beat }: Sheet): string =>
@@ -54,7 +55,7 @@ const ROUNDING = 8;
 type Across = readonly [share: number, wide: number];
 
 /** The lines across a piece of paper `cut` so, from its foot up, that its strips lie between. */
-function linesAcross({ tall, notch }: Cut, isBent: boolean): Across[] {
+function linesAcross({ tall, notch }: SheetCut, isBent: boolean): Across[] {
   const [from, strips] = [notch / tall, isBent ? STRIPS : 1];
   const straight = Array.from(
     { length: strips + 1 },

@@ -25,14 +25,14 @@ import {
   startOfVisit,
   useVisit,
 } from '../../../start';
-import { CubonInHand, CubonLine } from '../../cubons';
 import { Inventory } from '../../inventory';
+import { SheetInHand } from '../../jotter';
 import { HungLines } from '../../lines';
 import { MatchCount } from '../../matchboxes';
 import { SaleOffer } from '../../offer';
-import { SheetInHand } from '../../pinning';
 import { Hint } from '../../prompts';
 import type { Walk } from '../../reach';
+import { CubonInHand, CubonLine } from '../../ticket';
 import { useVeil, Veil } from '../../veil';
 import { walk } from '../../walk';
 import { useHold, useWindows, type WithMenu } from '../../windows';

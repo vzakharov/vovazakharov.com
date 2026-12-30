@@ -9,7 +9,7 @@ import {
   shownId,
 } from '@/cube/shared/backend-protocol';
 
-import { sealsUnder } from '@/cube-backend/shared/cubons';
+import { sealsUnder } from '@/cube-backend/shared/cubon-seals';
 import { opened, sealed } from '@/cube-backend/shared/session';
 import { type Commits, commitsIn } from '@/cube-backend/shared/sql';
 import type { Tending } from '@/cube-backend/shared/tending';
@@ -22,7 +22,9 @@ import {
 import { Rooms, Seats } from '@/cube-backend/entities/presence';
 import type { Beings } from '@/cube-backend/features/beings';
 import {
+  type Answered,
   arrived,
+  cubonsOn,
   type Floor,
   isKept,
   type Order,
@@ -33,18 +35,8 @@ import {
 } from '@/cube-backend/features/orders';
 
 import { comesAlive, drawnThere } from './alive';
-<<<<<<< HEAD:src/cube-backend/app/live/world.ts
-import { arrived, isKept, readiedWhere } from './arriving';
-import { chronicleIn } from './chronicle';
-import { type Commits, commitsIn } from './commits';
-import { cubonsOn } from './cubons';
-import { owedBy, settledBy } from './dues';
-import { type Figures, figuresIn } from './figures';
-import type { Answered, Floor } from './floor';
-=======
 import { chronicleIn, type Tell } from './chronicle';
 import { type Figures, figuresIn } from './figures';
->>>>>>> c6e68c15e18db4554aee53ef1a4bc6c8d938a998:src/cube-backend/widgets/world/model/world.ts
 import { forgets } from './forgetting';
 import { SAID, type WorldParts } from './parts';
 import {
@@ -56,6 +48,7 @@ import {
   stranger,
 } from './players';
 import { reachIn } from './reaching';
+import { REDEEMABLE } from './redeemable';
 import { stirringOver } from './stirring';
 import { tends } from './tending';
 
@@ -107,6 +100,7 @@ export class World {
       ...pick(parts, 'lyingIn', 'penIn', 'isPreview'),
       ...pick(chronicle, 'altered', 'write'),
       ...stirringOver(this.#beings),
+      ...REDEEMABLE,
       ledger,
       struck: new Map(),
       owed: new Map(),
@@ -267,12 +261,10 @@ export class World {
     const account = isGood ? bearer.publicId : null;
     guest.mark = isGood ? bearer.mark : null;
     const death = account === null ? null : this.#enter(guest, account);
-    guest.was =
-      account === null || guest.at === null
-        ? null
-        : this.#floor.placeNow(account);
+    const isHere = account !== null && guest.at !== null;
+    guest.was = isHere ? this.#floor.placeNow(account) : null;
     // Whoever already stands somewhere is seen there, and not where they left too.
-    if (account !== null && guest.at !== null) this.#figures.drop(account);
+    if (isHere) this.#figures.drop(account);
     guest.body.wear(account === null ? null : shownId(account));
     // A death that waited comes first, so nothing is seen before it.
     if (death !== null) guest.send({ news: 'death', death });
@@ -388,13 +380,8 @@ export class World {
     }
     const ready = await (order.do === 'record'
       ? this.#record({ asker: orderer, atPlay: body.playing() })
-<<<<<<< HEAD:src/cube-backend/app/live/world.ts
-      : readiedWhere(order, this.#floor, orderer));
+      : readied(order, this.#floor, orderer));
     const { account, closed } = guest;
-=======
-      : readied(order, this.#floor));
-    const { account, at, closed } = guest;
->>>>>>> c6e68c15e18db4554aee53ef1a4bc6c8d938a998:src/cube-backend/widgets/world/model/world.ts
     if (closed || account === null) return;
     const epochMs = this.#parts.clock();
     const answer = this.#commit(() =>

@@ -4,15 +4,11 @@ import {
   NOBODYS_ID,
   thingOf,
 } from '@/cube/shared/backend-protocol';
-<<<<<<< HEAD:src/cube-backend/app/live/alive.ts
-import { isPinnedThere, isTakenIn } from '@/cube/entities/ledger';
-=======
 import {
-  type Altered,
   isPinnedThere,
+  isTakenIn,
   type WithAltered,
 } from '@/cube/entities/ledger';
->>>>>>> c6e68c15e18db4554aee53ef1a4bc6c8d938a998:src/cube-backend/widgets/world/model/alive.ts
 import { roomKey } from '@/cube/entities/world';
 import {
   asDrawing,

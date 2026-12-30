@@ -8,7 +8,8 @@ import {
 import { type Room, roomKey } from '@/cube/entities/world';
 import { pensOf, restroomOf } from '@/cube/features/cubons';
 
-import { rolled } from './floor';
+import { rolled } from '@/cube-backend/features/orders';
+
 import { DEEP, idOf, type Page, standing } from './world.test-kit';
 
 export const ANNA = idOf(1);

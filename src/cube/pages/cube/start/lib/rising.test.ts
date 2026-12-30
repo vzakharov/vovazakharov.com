@@ -56,12 +56,8 @@ const purse = (...rooms: string[]): Purse => ({
   matchboxes: [],
   pens: [],
   sheets: [],
-<<<<<<< HEAD
   cubons: [],
-  holdings: new Map(rooms.map((key) => [key, MOUNT])),
-=======
   holdings: new Set(rooms),
->>>>>>> c6e68c15e18db4554aee53ef1a4bc6c8d938a998
   deeds: new Map(),
 });
 

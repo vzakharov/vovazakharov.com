@@ -34,12 +34,12 @@ export {
   taxOf,
 } from './model/price';
 export {
-  type Cut,
   looseKey,
   type LooseSheet,
   SHEET_SIZE,
   SHEET_TACK,
   sheetBack,
+  type SheetCut,
   sheetFacets,
   sheetKey,
   TICKET,

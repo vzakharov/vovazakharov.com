@@ -61,21 +61,12 @@ export const carriedTo = (room: Room): Start => ({
   ashore: null,
 });
 
-<<<<<<< HEAD
 /** A walk that starts in `room` as one from its address does, which the world may tax. */
 export const arrivingIn = (room: Room): Start => ({
   ...carriedTo(room),
   isArrival: true,
 });
 
-/** A walk that starts in the player's own `room`, before the `board` that says so. */
-const homeTo = (room: Room, board: SignMount): Start => ({
-  ...carriedTo(room),
-  pose: arrivedHome(room, board),
-});
-
-=======
->>>>>>> c6e68c15e18db4554aee53ef1a4bc6c8d938a998
 /** Where a page opened by somebody dead starts: where they died, which no URL is to keep. */
 export function fallenAt(death: Death): Start {
   const pose = walkable(eyeOf(death.pose));

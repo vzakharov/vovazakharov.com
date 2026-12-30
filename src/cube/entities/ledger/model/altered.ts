@@ -183,12 +183,8 @@ export function purseOf(ledger: Ledger, player: string): Purse {
     matchboxes: own?.matchboxes ?? [],
     pens: own?.pens ?? [],
     sheets: own?.hauntedSheets ?? [],
-<<<<<<< HEAD
     cubons: own?.cubons ?? [],
-    holdings: new Map(
-=======
     holdings: new Set(
->>>>>>> c6e68c15e18db4554aee53ef1a4bc6c8d938a998
       entries
         .filter(isAbout('room'))
         .filter(({ owner }) => owner === player)

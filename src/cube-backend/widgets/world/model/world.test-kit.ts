@@ -32,7 +32,7 @@ import {
   showerIn,
 } from '@/cube/features/happenings';
 
-import type { Granting } from '@/cube-backend/shared/cubons';
+import type { Granting } from '@/cube-backend/shared/cubon-seals';
 import { type Bearer, sealed } from '@/cube-backend/shared/session';
 import {
   migratedDb,

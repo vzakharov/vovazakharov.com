@@ -3,7 +3,7 @@ import { recorder } from '@/backend/shared/log/index.test-only';
 
 import { base64url, SESSION } from '@/cube/shared/backend-protocol';
 
-import type { Granting, GrantRefusal } from '@/cube-backend/shared/cubons';
+import type { Granting, GrantRefusal } from '@/cube-backend/shared/cubon-seals';
 import { GOOD_TOKEN as token } from '@/cube-backend/shared/google/index.test-only';
 import type { Tending } from '@/cube-backend/shared/tending';
 import type { AskAccount } from '@/cube-backend/entities/account';
