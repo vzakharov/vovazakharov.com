@@ -20,9 +20,10 @@ operator reads the code, plays them on a preview and merges them, or does not. A
 run lands on `creatures`, and never merges anything into `main`.
 
 1. **Bring `creatures` up to `main`**, which this file is your leave to push to:
-   `/sync-branch creatures` while its pull request is open. With none open, what
-   it held was merged or turned down, and it starts over from `main`, whatever
-   is there.
+   while its pull request is open, rebase it and push with a lease, so that it
+   is always `main` and plain commits on top, with no merge among them. With
+   none open, what it held was merged or turned down, and it starts over from
+   `main`, whatever is there.
 2. **Branch off it**, or finish the branch of a run that was cut short, whose
    pull request into `creatures` is still open.
 3. **`pnpm drawings:waiting`** has the drawings nothing has been made of, each
@@ -35,7 +36,8 @@ run lands on `creatures`, and never merges anything into `main`.
    that falls short waits for the next run. You alone have seen them all, so
    what any of them have to do with each other is yours to add.
 6. **Land them**: a card for each on the cube board, `/polish`, `/pr` into
-   `creatures`, `creatures` brought up to `main` again, vet, squash-merge.
+   `creatures`, vet, squash-merge; then `creatures` brought up to `main` again,
+   and vet on what that made of it.
 7. **Publish `creatures`** to the preview slot `.claude/skills/preview/SKILL.md`
    picks. Every creature's drawing hangs there by itself.
 8. **Open `/cube/creatures` on that slot**: every creature has a card there,

@@ -8,10 +8,9 @@ to follow it, by hand or on a nightly schedule, writes the creature for each new
 drawing and brings them all to one pull request, to be played on a preview and
 then merged.
 
-The clocks, the twitching and the cries are on the site. The runbook,
-`src/cube/features/creatures/RUNBOOK.md`, has had its first run, on
-the drawings of `preview`: its creatures are on the branch `creatures`, to be
-played and merged or not.
+The clocks, the twitching and the cries are on the site, and so are the first
+three creatures: the runbook, `src/cube/features/creatures/RUNBOOK.md`, had its
+first run on the drawings of `preview`.
 
 ## The ask, verbatim
 
@@ -178,7 +177,12 @@ kill. Besides:
 
 ## Eaten so far
 
-Everything of the above that needs no creature.
+- **The first three creatures**, `pages/cube/creatures`, one sub-slice each, and
+  what they have in common: a night's rooms, in `features/creatures`; the way
+  about any room, in `roam`; what a creature's code is given of an instant and
+  answers with, in `scene`.
+
+And everything of the above that needs no creature:
 
 - **Where restrooms are**, `entities/world/wall/model/restroom.ts`: a dead end
   is one by a roll of its own, one in a hundred on every floor. `restroomsFrom`
@@ -186,7 +190,7 @@ Everything of the above that needs no creature.
   roll's path is one that turns no room anybody owns into a restroom, and
   migration 0013 takes the drawings pinned before it to the nearest new one.
 - **The time of a restroom**, `restroomPace` and `restroomTime`, read by the
-  wall, the paper and the server, and by the creatures when there are any.
+  wall, the paper, the server and the creatures.
 - **The clock on the wall**, `decor/clock` for its looks and `restroomClockIn`
   for where it hangs. Its hands are among what moves by itself, so they turn
   through an open door and a portal too.
@@ -237,17 +241,14 @@ plan sits under `docs/plans/` again.
 
 ## Rest of the elephant
 
-1. **Try the runbook out on a preview's drawings.** It has to be on `main`
-   first, where a fresh session finds it. That session has read nothing of this
-   one, and its whole prompt is "Follow
-   `src/cube/features/creatures/RUNBOOK.md` on `preview`". What it
-   gets wrong is fixed in the runbook. What of its creatures reaches the live
-   site is the operator's to say at the pull request from `creatures`.
-2. **The first night on the live site**, once somebody has pinned a drawing
-   there: the same line without the slot.
-3. **The schedule**, when a night holds up: a scheduled task, after the ledger's
-   nightly copy at 03:23 UTC, with that line as its whole prompt and a fresh
-   session each time.
+1. **The first run on the live site's drawings**, once somebody has pinned one
+   there: a fresh session that has read nothing of the earlier ones, its whole
+   prompt being "Follow `src/cube/features/creatures/RUNBOOK.md`". What it gets
+   wrong is fixed in the runbook. What of its creatures reaches the live site is
+   the operator's to say at the pull request from `creatures`.
+2. **The schedule**, when such a run holds up: a scheduled task, after the
+   ledger's nightly copy at 03:23 UTC, with that line as its whole prompt and a
+   fresh session each time.
 
 ### Beside the elephant
 
@@ -260,8 +261,8 @@ plan sits under `docs/plans/` again.
 ## DRY notes
 
 - **Reused as it is**: `drawSheet` and `drawInk` for the wall, the twitching and
-  every picture of a drawing outside the game; `/polish`, `/pr`, `/sync-branch`
-  and `/preview` for a run's landing.
+  every picture of a drawing outside the game; `/polish`, `/pr` and `/preview`
+  for a run's landing.
 - **Shared, with one home**: the restroom's time in `entities/world`, read by
   the wall, the paper, the creatures, the server and the page of their nights;
   `cube/scripts/lib/painted.ts` for a drawing's picture.

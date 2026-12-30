@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 2463,
-    "cacheWrite5mTokens": 2879016,
-    "cacheWrite1hTokens": 12399254,
-    "cacheReadTokens": 294865102,
-    "outputTokens": 2025182,
-    "thinkingTokens": 763264,
-    "responses": 1186,
-    "costUsd": 213.07562439999998
+    "inputTokens": 2483,
+    "cacheWrite5mTokens": 2918365,
+    "cacheWrite1hTokens": 12428153,
+    "cacheReadTokens": 297002007,
+    "outputTokens": 2039340,
+    "thinkingTokens": 769901,
+    "responses": 1194,
+    "costUsd": 214.21418239999997
   },
   "estimate": {
     "at": "2026-12-30T14:28:22.714Z",
@@ -64,7 +64,7 @@
   },
   "sessionId": "4ed207c6-bcef-5e91-b4e8-0a3de6f8b7e0",
   "branch": "creatures",
-  "cwd": "/home/user/vovazakharov.com/tmp/wt",
+  "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/relay take creatures — three creatures are on preview slot 3 and in draft #357, waiting for Vova to play them okay, first: this is hella fun. first thought as …",
   "prs": [
     357,
@@ -73,39 +73,39 @@
   "url": "https://claude.ai/code/session_01WLCYzzW4wBfgL8BoQXNNg8",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T03:34:14.660Z",
-  "lastResponseAt": "2026-12-30T18:11:17.009Z",
+  "lastResponseAt": "2026-12-30T18:13:36.790Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 219.4357228000001,
   "ownTurns": {
-    "inputTokens": 2167,
+    "inputTokens": 2177,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 12399254,
-    "cacheReadTokens": 267782487,
-    "outputTokens": 1809334,
-    "thinkingTokens": 694312,
-    "responses": 1050,
-    "costUsd": 188.94587739999986
+    "cacheWrite1hTokens": 12428153,
+    "cacheReadTokens": 269084614,
+    "outputTokens": 1816361,
+    "thinkingTokens": 696759,
+    "responses": 1054,
+    "costUsd": 189.57807479999985
   },
   "subagents": {
-    "inputTokens": 296,
-    "cacheWrite5mTokens": 2879016,
+    "inputTokens": 306,
+    "cacheWrite5mTokens": 2918365,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 27082615,
-    "outputTokens": 215848,
-    "thinkingTokens": 68952,
-    "responses": 136,
-    "costUsd": 24.129747000000005
+    "cacheReadTokens": 27917393,
+    "outputTokens": 222979,
+    "thinkingTokens": 73142,
+    "responses": 140,
+    "costUsd": 24.636107600000003
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 2463,
-      "cacheWrite5mTokens": 2879016,
-      "cacheWrite1hTokens": 12399254,
-      "cacheReadTokens": 294865102,
-      "outputTokens": 2025182,
-      "thinkingTokens": 763264,
-      "responses": 1186,
-      "costUsd": 213.07562439999998
+      "inputTokens": 2483,
+      "cacheWrite5mTokens": 2918365,
+      "cacheWrite1hTokens": 12428153,
+      "cacheReadTokens": 297002007,
+      "outputTokens": 2039340,
+      "thinkingTokens": 769901,
+      "responses": 1194,
+      "costUsd": 214.21418239999997
     }
   },
   "warnings": [],
@@ -1420,7 +1420,7 @@
           "Bash": 1
         },
         "estimatedTokens": 12060,
-        "estimatedUsd": 0.1113132
+        "estimatedUsd": 0.12096119999999998
       },
       "billedUsd": null
     }
@@ -1435,9 +1435,9 @@
   "threadPosts": {},
   "branchLines": {
     ".yml": -9,
-    ".md": 410,
+    ".md": 409,
     ".json": 290,
-    ".ts": 21142,
+    ".ts": 21140,
     ".sql": 24,
     ".js": 2,
     ".yaml": 26,
