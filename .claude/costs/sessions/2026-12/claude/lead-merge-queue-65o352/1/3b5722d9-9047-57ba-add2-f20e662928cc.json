@@ -1,23 +1,23 @@
 {
   "total": {
-    "inputTokens": 106,
+    "inputTokens": 124,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 427217,
-    "cacheReadTokens": 12932465,
-    "outputTokens": 50158,
-    "thinkingTokens": 16989,
-    "responses": 56,
-    "costUsd": 7.0078130000000005
+    "cacheWrite1hTokens": 466910,
+    "cacheReadTokens": 14716921,
+    "outputTokens": 60994,
+    "thinkingTokens": 18693,
+    "responses": 64,
+    "costUsd": 7.8990402
   },
   "estimate": {
-    "at": "2026-12-30T10:13:45.698Z",
+    "at": "2026-12-30T15:48:47.402Z",
     "subjectLine": "chore: lead the open sessions and dispatch the order merges land in",
     "parts": [
       {
-        "hours": 4.0,
+        "hours": 3.0,
         "grade": "senior",
         "role": "producer",
-        "comment": "Nine parallel sessions and eight open PRs that collide in the cube's code need one person to read each one's state, order the landings, brief every owner and keep the queue moving as main advances."
+        "comment": "Nine parallel sessions and eight open PRs that collide in the cube's code: reading each one's state, ordering the landings, briefing every owner, and tracing a failing rehearsal on main to the frame cost #349 added."
       }
     ],
     "comment": null
@@ -46,18 +46,18 @@
   "url": "https://claude.ai/code/session_01WLCYzzCfftRqx9qqeiPViu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T10:11:54.817Z",
-  "lastResponseAt": "2026-12-30T14:52:55.495Z",
+  "lastResponseAt": "2026-12-30T15:49:44.235Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 106,
+    "inputTokens": 124,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 427217,
-    "cacheReadTokens": 12932465,
-    "outputTokens": 50158,
-    "thinkingTokens": 16989,
-    "responses": 56,
-    "costUsd": 7.0078130000000005
+    "cacheWrite1hTokens": 466910,
+    "cacheReadTokens": 14716921,
+    "outputTokens": 60994,
+    "thinkingTokens": 18693,
+    "responses": 64,
+    "costUsd": 7.8990402
   },
   "subagents": {
     "inputTokens": 0,
@@ -71,14 +71,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 106,
+      "inputTokens": 124,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 427217,
-      "cacheReadTokens": 12932465,
-      "outputTokens": 50158,
-      "thinkingTokens": 16989,
-      "responses": 56,
-      "costUsd": 7.0078130000000005
+      "cacheWrite1hTokens": 466910,
+      "cacheReadTokens": 14716921,
+      "outputTokens": 60994,
+      "thinkingTokens": 18693,
+      "responses": 64,
+      "costUsd": 7.8990402
     }
   },
   "warnings": [],
@@ -110,7 +110,7 @@
           "Bash": 1
         },
         "estimatedTokens": 255,
-        "estimatedUsd": 0.002652
+        "estimatedUsd": 0.00306
       },
       "billedUsd": null
     }
@@ -124,6 +124,6 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 4
+    ".md": 202
   }
 }
