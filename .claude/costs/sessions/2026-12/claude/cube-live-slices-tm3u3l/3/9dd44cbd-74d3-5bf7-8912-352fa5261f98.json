@@ -1,0 +1,154 @@
+{
+  "total": {
+    "inputTokens": 217,
+    "cacheWrite5mTokens": 228303,
+    "cacheWrite1hTokens": 512734,
+    "cacheReadTokens": 25194719,
+    "outputTokens": 108490,
+    "thinkingTokens": 36039,
+    "responses": 115,
+    "costUsd": 12.452998800000003
+  },
+  "estimate": {
+    "at": "2026-12-30T07:11:15.579Z",
+    "subjectLine": "refactor: merge main's creature work into the cube cut and verify it",
+    "parts": [
+      {
+        "hours": 1.75,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "main edited seven files this branch had moved or split, and git follows a rename but not a split, so each change is re-homed by hand by someone who can prove the behaviour is unchanged; the last sync and the landing are the next session's"
+      },
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "architect",
+        "comment": "two rules main added read another app's entity and fit no slot the plan foresaw; where they go is a call about layers"
+      },
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "reading the browser rehearsals' results and shots on the merged code"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-30T04:18:17.078Z",
+    "contextTokens": 125473,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 60434,
+      "cacheReadTokens": 279264,
+      "outputTokens": 1807,
+      "thinkingTokens": 128,
+      "responses": 3,
+      "costUsd": 0.5754968
+    }
+  },
+  "sessionId": "9dd44cbd-74d3-5bf7-8912-352fa5261f98",
+  "branch": "claude/cube-live-slices-tm3u3l",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/merge claude/cube-live-slices-tm3u3l",
+  "prs": [
+    351
+  ],
+  "url": "https://claude.ai/code/session_01WLCZ111CdkMZtpzfA8MsMy",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-30T04:17:56.960Z",
+  "lastResponseAt": "2026-12-30T07:12:06.939Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 174,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 512734,
+    "cacheReadTokens": 21307914,
+    "outputTokens": 84365,
+    "thinkingTokens": 24486,
+    "responses": 92,
+    "costUsd": 10.051450800000001
+  },
+  "subagents": {
+    "inputTokens": 43,
+    "cacheWrite5mTokens": 228303,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 3886805,
+    "outputTokens": 24125,
+    "thinkingTokens": 11553,
+    "responses": 23,
+    "costUsd": 2.401548
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 217,
+      "cacheWrite5mTokens": 228303,
+      "cacheWrite1hTokens": 512734,
+      "cacheReadTokens": 25194719,
+      "outputTokens": 108490,
+      "thinkingTokens": 36039,
+      "responses": 115,
+      "costUsd": 12.452998800000003
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-30T05:00:17.762Z",
+      "trigger": "auto",
+      "compactedFrom": 355323,
+      "summaryChars": 13295,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-30T05:01:01.980Z",
+        "contextTokens": 154693,
+        "spend": {
+          "inputTokens": 6,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 87623,
+          "cacheReadTokens": 350041,
+          "outputTokens": 3169,
+          "thinkingTokens": 1536,
+          "responses": 3,
+          "costUsd": 0.8343962
+        }
+      },
+      "rereads": {
+        "calls": 6,
+        "byTool": {
+          "Read": 5,
+          "Bash": 1
+        },
+        "estimatedTokens": 17388,
+        "estimatedUsd": 0.24997260000000004
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 65,
+    "review": 96,
+    "threads": 0
+  },
+  "reviewPosts": {
+    "PRR_kwDOQXZBKM8AAAABhh6Spg": 9,
+    "PRR_kwDOQXZBKM8AAAABhrrkPg": 9,
+    "PRRC_kwDOQXZBKM8AAAABL0yohQ": 60,
+    "PRRC_kwDOQXZBKM8AAAABL0zuew": 18
+  },
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 37,
+    ".prettierignore": 0,
+    ".ts": 371,
+    ".sql": 0,
+    ".json": 0,
+    ".js": 0
+  }
+}
