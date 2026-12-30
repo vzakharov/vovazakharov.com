@@ -5,10 +5,21 @@ import type { Loud } from '@/sound/shared/signal';
 import type { RoomCue } from '@/cube/shared/lib/acoustics';
 import type { Vec3 } from '@/cube/entities/world';
 
-import type { Reach } from './body';
-import type { Held } from './ground';
-import type { Bearing } from './head';
-import type { Doing } from './night';
+import type { Bearing, Held, Reach } from '../../figure';
+
+/** What it does standing in one place. */
+export type Doing =
+  | 'gaze'
+  | 'tap'
+  | 'doze'
+  | 'drowse'
+  | 'mirror'
+  | 'shut-door'
+  | 'mop'
+  | 'knot'
+  | 'undo'
+  | 'admire'
+  | 'retie';
 
 /** How it holds itself: what differs from standing there as it is drawn. */
 export type Manner = Partial<
@@ -155,7 +166,7 @@ const shutDoor = ({ secondsIn: t, secondsLong: lasts }: Instant): Manner => {
   );
   const waits = held(t, lasts - 3.2, lasts - 0.4, 0.8);
   return {
-    forwardsBy: 0.016 * near,
+    forwardsBy: 0.045 * near,
     left: { target: [330, 830, 420 + 210 * rap], by: near },
     bowedBy: 0.08 * near + 1.12 * down,
     raisedBy: -0.02 * down,
@@ -294,7 +305,7 @@ const admire = ({ secondsIn: t, secondsLong: lasts }: Instant): Manner => {
 /** When it begins to pull the sack to, as a share of the tying. */
 const DRAWN = 0.36;
 
-/** In goes the head again,and the ends of the sack are pulled together over it. */
+/** In goes the head again, and the ends of the sack are pulled together over it. */
 const retie = ({ secondsIn: t, secondsLong: lasts }: Instant): Manner => {
   const tied = 0.62 * lasts;
   const by = held(t, 0.3 * lasts, lasts - 0.6, 1.6);
@@ -309,10 +320,6 @@ const retie = ({ secondsIn: t, secondsLong: lasts }: Instant): Manner => {
   };
 };
 
-const linger = ({ secondsIn: t, secondsLong: lasts }: Instant): Manner => ({
-  faceTurn: 0.3 * held(t, 0, lasts) * wave(t, 6),
-});
-
 const DOINGS: Readonly<Record<Doing, (instant: Instant) => Manner>> = {
   gaze,
   tap,
@@ -325,7 +332,6 @@ const DOINGS: Readonly<Record<Doing, (instant: Instant) => Manner>> = {
   undo,
   admire,
   retie,
-  linger,
 };
 
 export const mannerOf = (doing: Doing, instant: Instant): Manner =>

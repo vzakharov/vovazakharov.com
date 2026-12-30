@@ -2,15 +2,11 @@ import type { AtEpoch } from '@/cube/shared/lib/clock';
 import type { InRoomOf, InSetting, Settings } from '@/cube/entities/world';
 import type { Outing, Stay } from '@/cube/features/creatures';
 import { type Fitted, type PinSpot, pinSpotIn } from '@/cube/features/decor';
-import {
-  type Happening,
-  type Lasting,
-  NOTHING,
-} from '@/cube/features/happenings';
+import type { Happening, Lasting } from '@/cube/features/happenings';
 import type { ShutIn } from '@/cube/features/voice';
 
 /** Told of the spot a creature's sheet hangs at. */
-type OnSheet = { spot: PinSpot };
+export type OnSheet = { spot: PinSpot };
 
 /** The same, and of the pan under it. */
 export type OverPan = OnSheet & { pan: Fitted['pan'] };
@@ -55,14 +51,3 @@ export function atHome({ stays, settingOf }: NightScene): SheetThere | null {
   const spot = setting === null ? null : pinSpotIn(setting);
   return setting === null || spot === null ? null : { setting, spot };
 }
-
-/** An instant of the night of one that never leaves its restroom. */
-export type HomeScene = OutAt & SheetThere;
-export type HomeAct = (scene: HomeScene) => Happening;
-
-export const stayingHome =
-  (act: HomeAct): CreatureAct =>
-  (scene) => {
-    const home = atHome(scene);
-    return home === null ? NOTHING : act({ ...scene, ...home });
-  };

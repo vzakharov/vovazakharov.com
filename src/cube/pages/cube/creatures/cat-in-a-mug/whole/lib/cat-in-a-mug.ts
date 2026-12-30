@@ -13,8 +13,8 @@ import {
 } from '../../../scene';
 import { bodyOf, hung } from '../../figure';
 import {
+  catsNight,
   type Night,
-  nightOf,
   type Round,
   stallSpotIn,
   stretchAt,
@@ -93,7 +93,7 @@ function shownIn(
  */
 export const catInAMug: CreatureAct = (scene) => {
   const { creature, night, stays, sinceDusk: since, settingOf } = scene;
-  const whole = nightOf(creature, night, stays);
+  const whole = catsNight(creature, night, stays);
   const drips = drippedIn(whole, scene);
   const stay = stayAt(stays, since);
   const setting = settingOf(stay.room);

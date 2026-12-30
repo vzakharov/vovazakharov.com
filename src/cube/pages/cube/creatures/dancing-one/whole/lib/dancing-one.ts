@@ -18,7 +18,7 @@ import {
 } from '../../../scene';
 import { climbing } from '../../climb';
 import { type Body, bodyQuads, type Feet, feetQuads } from '../../figure';
-import { type Night, nightOf, partAt } from '../../night';
+import { dancersNight, type Night, partAt } from '../../night';
 import { diceOf, type Struck, TAP_EVERY } from '../../numbers';
 import { dancedAt, homeIn, placedIn } from '../../round';
 import { bodyAfoot, feetAfoot } from './gait';
@@ -84,7 +84,7 @@ const ON_THE_WAY = 90_000;
 /** What of them is in the room each is in by then, the feet first through every door. */
 function aboutIn(scene: NightScene, whole: Night) {
   const { stays, sinceDusk: t, night, settingOf } = scene;
-  const { beats, lags, goneAbout } = whole;
+  const { beats, lags, roundOf } = whole;
   const now = { sinceDusk: t, beats };
   const throws = diceOf(night, ON_THE_WAY);
   /** The part of the stay one of them is on, who is so many seconds behind. */
@@ -92,7 +92,7 @@ function aboutIn(scene: NightScene, whole: Night) {
     const stay = stayAt(stays, t - behind);
     const setting = settingOf(stay.room);
     if (setting === null) return null;
-    const round = goneAbout(stay, setting);
+    const round = roundOf(stay, setting);
     return { setting, round, part: partAt(round, t) };
   };
   const quads: Quad[] = [];
@@ -141,7 +141,7 @@ export const dancedTo = ({
   creature,
   night,
   stays,
-}: OutAllNight): readonly Song[] => nightOf(creature, night, stays).songs;
+}: OutAllNight): readonly Song[] => dancersNight(creature, night, stays).songs;
 
 /**
  * The Dancing One: one who cannot, its feet having been drawn over its head for
@@ -150,7 +150,7 @@ export const dancedTo = ({
 export const dancingOne: CreatureAct = (scene) => {
   const { creature, night, stays, climbedFor } = scene;
   if (climbedFor <= 0) return NOTHING;
-  const whole = nightOf(creature, night, stays);
+  const whole = dancersNight(creature, night, stays);
   return climbedFor < creature.climbTakes
     ? climbedIn(scene, whole)
     : aboutIn(scene, whole);

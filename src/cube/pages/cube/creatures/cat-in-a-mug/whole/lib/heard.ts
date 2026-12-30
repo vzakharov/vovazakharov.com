@@ -3,7 +3,7 @@ import { type Running, tapLasts, tapRunning } from '@/cube/features/sound';
 
 import { type Cried, type LastingAct, secondOf } from '../../../scene';
 import { soundsOf } from '../../acts';
-import { FILLING, nightOf, type Round, stretchAt } from '../../night';
+import { catsNight, FILLING, type Round, stretchAt } from '../../night';
 import { CLIMB_SOUNDS } from './climb';
 
 /** Everything it is heard doing in a room, by when. */
@@ -43,7 +43,7 @@ const TAP_RATE = 22_050;
 /** The tap it is filling the mug at, or is about to: water into a basin, and over that into the mug. */
 export const tapHeard: LastingAct = (scene) => {
   const { creature, night, stays, sinceDusk: since, settingOf } = scene;
-  const { planned, roundOf } = nightOf(creature, night, stays);
+  const { planned, roundOf } = catsNight(creature, night, stays);
   return planned.flatMap(({ during: stay, deeds }) => {
     const { room } = stay;
     return deeds.flatMap(({ does, from, inOrder }) => {

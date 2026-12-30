@@ -30,8 +30,9 @@ const rolled = maze(planted);
 const walls = mazeDoored(rolled);
 const rolledTraits = traits(planted.seed);
 
-const roams = CREATURES.find(({ strolls }) => strolls !== null);
-if (roams === undefined) throw new Error('Nobody strolls');
+/** One that goes everywhere on the floor. */
+const roams = CREATURES.find(({ name }) => name === 'cat-in-a-mug');
+if (roams === undefined) throw new Error('No cat');
 const night = {
   night: 3,
   hangsIn: homeOf(rolled, roams, () => false),

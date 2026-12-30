@@ -15,7 +15,7 @@ import {
   soundsOnce,
 } from '../../../scene/index.test-only';
 import { CAT_PENS, MUG_PENS } from '../../figure';
-import { nightOf, stretchAt } from '../../night';
+import { catsNight, stretchAt } from '../../night';
 import { catInAMug } from './cat-in-a-mug';
 
 /** Its own faces, the water left out. */
@@ -63,7 +63,7 @@ await describe('the cat in a mug', async () => {
       const { creature, night, nightLasts, stays, inside } = acted.night;
       const instants = seconds(27 + nth / 3, nightLasts - 27, 26.3);
       frames += instants.length;
-      const { roundOf } = nightOf(creature, night, stays);
+      const { roundOf } = catsNight(creature, night, stays);
       for (const { since, hits } of runsInto(acted, instants)) {
         const stay = stayAt(stays, since);
         const { does } = stretchAt(

@@ -44,7 +44,6 @@ import {
   type OutAllNight,
   sidelong,
   soundingAt,
-  stayingHome,
   swingsOf,
   swung,
   tapHeard,
@@ -67,7 +66,7 @@ type Part = {
 
 /** Each one's part, by its `name`. */
 const CAST: ReadonlyMap<string, Part> = new Map([
-  ['sidelong', { act: stayingHome(sidelong) }],
+  ['sidelong', { act: sidelong }],
   ['dancing-one', { act: dancingOne, songs: dancedTo, cry: dancersCry }],
   ['cat-in-a-mug', { act: catInAMug, lasting: tapHeard }],
 ]);

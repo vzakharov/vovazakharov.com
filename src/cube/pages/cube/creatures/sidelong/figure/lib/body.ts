@@ -25,11 +25,12 @@ import {
   SACK,
   STRINGS,
 } from './drawn';
-import { type Frame, inFrame } from './ground';
+import { type Frame, inFrame } from './frame';
 import { headOf, type Mien } from './head';
 import {
   barePaper,
   leaf,
+  type OffPaper,
   type Page,
   paired,
   penLine,
@@ -46,7 +47,9 @@ export const HIP_HEIGHT = (FOOT_OF_IT[1] - DRAWN_BODY.to[1]) * PIXEL_OUT;
 /** How much thicker than drawn a line is as a leg, and the nib's own thickness on the paper. */
 const THICKER = 2.5;
 
-/** The legs it walks on, and the two that never reach the ground. */
+/** The two legs that never reach the ground, and those it walks on. */
+const ARMS = ['left-arm', 'right-arm'] as const satisfies readonly LegName[];
+type ArmName = (typeof ARMS)[number];
 const WALKING_LEGS = [
   'left-side',
   'right-under',
@@ -61,19 +64,27 @@ export type Foot = Located & { toe: Vec3; up?: Vec3 };
 /** Where one of the two short legs is held: at `to`, in the picture's pixels, `by` of the way there from where it is drawn. */
 export type Reach = { target: Vec3; by: number };
 
+/** Its size, 1 once it is out, and its depth, 0 being as flat as the paper. */
+export type Grown = { bigness: number; solidity: number };
+
 /** It as far as it has come off the paper, on its feet. */
-export type Footed = {
-  /** Its size, 1 once it is out, and its depth, 0 being as flat as the paper. */
-  bigness: number;
-  solidity: number;
-  feet: Readonly<Record<WalkingLeg, Foot>>;
+export type Footed = Grown & { feet: Readonly<Record<WalkingLeg, Foot>> };
+
+/** What it is made of, by when each comes off its sheet: the string's ends by either side of the sack, and those by the other with that itself. */
+export type Part = 'strings' | 'sack' | 'head' | 'trunk' | LegName;
+
+/** It as it comes off its sheet: some of its parts are out of the paper, and of those not every point. */
+export type Peeling = OffPaper & {
+  hasLeft: (part: Part) => boolean;
+  /** Where a point of the picture is by now, by where it would be were it all `out`. */
+  comeTo: (point: Vec3, out: Vec3) => Vec3;
 };
 
 /** All there is to see of it at an instant. */
 export type Shape = InRoomOf &
   Footed & {
     body: Frame;
-    arms: Readonly<Record<'left-arm' | 'right-arm', Reach>>;
+    arms: Readonly<Record<ArmName, Reach>>;
     mien: Mien;
     /** How far the sack is undone, from tied to hanging open round its shoulders. */
     undone: number;
@@ -125,11 +136,36 @@ const HOOPS = [
 /** The middle of the sack, about which its hoops shrink. */
 const HEART: Flat = [560, 520];
 
-/** The sack it wears: a hood of bare paper, its opening the line as drawn, tied over the crown with the ends left on. */
-function sackOf(
+/** The ends of the string by one `side` of the sack, drawn out of where that side ends once it is `undone` so far. */
+function stringsOf(
   page: Page,
-  { undone, puffed: breath, fluttering: flutter }: Shape,
+  side: 'left' | 'right',
+  { undone, fluttering: flutter }: Shape,
 ): Quad[] {
+  const end = (line: readonly Flat[]) =>
+    side === 'left' ? line[0] : line.at(-1);
+  const [ends, drawn] = [end(sidesOf(undone)[side]), end(SACK[side])];
+  if (ends === undefined || drawn === undefined) return [];
+  return STRINGS[side].flatMap((string, nth) => {
+    const root = string[0] ?? drawn;
+    const sway = flutter * (nth - 1 + (side === 'left' ? 0.5 : -0.5));
+    const [cos, sin] = [Math.cos(sway), Math.sin(sway)];
+    return penLine(
+      page,
+      string.map(([x, y], along): Vec3 => {
+        const [dx, dy] = [x - root[0], y - root[1]];
+        return [
+          root[0] + (ends[0] - drawn[0]) + dx * cos - dy * sin,
+          root[1] + (ends[1] - drawn[1]) + dx * sin + dy * cos,
+          110 + along * (nth - 1) * 45,
+        ];
+      }),
+    );
+  });
+}
+
+/** The sack it wears: a hood of bare paper, its opening the line as drawn, tied over the crown. */
+function sackOf(page: Page, { undone, puffed: breath }: Shape): Quad[] {
   const { left, right } = sidesOf(undone);
   const outline = [...left, ...right];
   const heartDown = BOTTOM - (BOTTOM - HEART[1]) * lerp(1, SLUMPED, undone);
@@ -152,37 +188,18 @@ function sackOf(
     return joined.flatMap(([[a, c], [b, d]]) => leaf(page, [a, b, d, c]));
   };
   const heart: Vec3 = [HEART[0], heartDown + 30, -205];
-  const strings = (['left', 'right'] as const).flatMap((side) =>
-    STRINGS[side].map((string, nth) => {
-      const ends = side === 'left' ? left[0] : right.at(-1);
-      const drawn = side === 'left' ? SACK.left[0] : SACK.right.at(-1);
-      if (ends === undefined || drawn === undefined) return [];
-      const root = string[0] ?? drawn;
-      const sway = flutter * (nth - 1 + (side === 'left' ? 0.5 : -0.5));
-      const [cos, sin] = [Math.cos(sway), Math.sin(sway)];
-      return string.map(([x, y], along): Vec3 => {
-        const [dx, dy] = [x - root[0], y - root[1]];
-        return [
-          root[0] + (ends[0] - drawn[0]) + dx * cos - dy * sin,
-          root[1] + (ends[1] - drawn[1]) + dx * sin + dy * cos,
-          110 + along * (nth - 1) * 45,
-        ];
-      });
-    }),
-  );
   return [
     ...strip(front, waist),
     ...strip(waist, back),
     ...ringed(back).flatMap(([a, b]) => [
-      barePaper(page, [a, b, heart, heart]),
-      barePaper(page, [b, a, heart, heart]),
+      ...barePaper(page, [a, b, heart, heart]),
+      ...barePaper(page, [b, a, heart, heart]),
     ]),
     ...penLine(page, front),
     ...(undone > 0.02
       ? []
       : penLine(page, [...front.slice(-1), ...front.slice(0, 1)])),
     ...penLine(page, [...back, ...back.slice(0, 1)]),
-    ...strings.flatMap((string) => penLine(page, string)),
   ];
 }
 
@@ -201,8 +218,8 @@ function trunkOf(page: Page): Quad[] {
   return [
     ...ringed(
       foot.map((corner, nth) => [corner, top[nth] ?? corner] as const),
-    ).map(([[p, s], [q, r]]) => barePaper(page, [p, q, r, s])),
-    barePaper(page, [d, c, b, a]),
+    ).flatMap(([[p, s], [q, r]]) => barePaper(page, [p, q, r, s])),
+    ...barePaper(page, [d, c, b, a]),
     ...foot.flatMap((corner, nth) =>
       penLine(page, [top[nth] ?? corner, corner]),
     ),
@@ -233,41 +250,62 @@ function legOf(page: Page, name: LegName, { at, toe, up }: Foot): Quad[] {
   return penned(page, [...points, plus(at, toe)]);
 }
 
+/** The point of its picture it would have in the room were all of it out of the paper, `body` being the frame it is held in. */
+const outAt = (
+  body: Frame,
+  { bigness: scale, solidity: deep }: Grown,
+  [right, down, z]: Vec3,
+): Vec3 =>
+  inFrame(body, [
+    (right - FOOT_OF_IT[0]) * PIXEL_OUT * scale,
+    (FOOT_OF_IT[1] - down) * PIXEL_OUT * scale,
+    z * PIXEL_OUT * scale * deep,
+  ]);
+
 /** Its picture's page once it is held in the frame `body`. */
-const pageOf = ({
-  room,
-  body,
-  bigness: scale,
-  solidity: deep,
-}: Shape): Page => ({
-  room,
-  at: ([right, down, z]) =>
-    inFrame(body, [
-      (right - FOOT_OF_IT[0]) * PIXEL_OUT * scale,
-      (FOOT_OF_IT[1] - down) * PIXEL_OUT * scale,
-      z * PIXEL_OUT * scale * deep,
-    ]),
-  nib: PEN_LINE * PIXEL_OUT * scale * lerp(1, THICKER, clamp01(deep)),
-  ...pick(body, 'facewards'),
+const pageOf = (shape: Shape, peeling: Peeling | null): Page => ({
+  ...pick(shape, 'room'),
+  at: (point) => {
+    const out = outAt(shape.body, shape, point);
+    return peeling === null ? out : peeling.comeTo(point, out);
+  },
+  isOff: (point) => peeling === null || peeling.isOff(point),
+  nib:
+    PEN_LINE *
+    PIXEL_OUT *
+    shape.bigness *
+    lerp(1, THICKER, clamp01(shape.solidity)),
+  ...pick(shape.body, 'facewards'),
 });
 
-/** Everything there is of it, as quads. */
-export function drawnOut(shape: Shape): Quad[] {
-  const page = pageOf(shape);
-  const arms = (['left-arm', 'right-arm'] as const).flatMap((name) => {
-    const { target: to, by } = shape.arms[name];
-    const ankle = legEnd(DRAWN_LEGS[name]);
-    const held = blended(ankle, to, by);
-    const [x, y] = DRAWN_LEGS[name].toe;
-    const tip: Vec3 = [held[0] + x - ankle[0], held[1] + y - ankle[1], held[2]];
-    const at = page.at(held);
-    return legOf(page, name, { at, toe: minus(page.at(tip), at) });
-  });
+/** One of the two legs that never reach the ground, where it is held. */
+function armOf(page: Page, name: ArmName, { target: to, by }: Reach): Quad[] {
+  const ankle = legEnd(DRAWN_LEGS[name]);
+  const held = blended(ankle, to, by);
+  const [x, y] = DRAWN_LEGS[name].toe;
+  const tip: Vec3 = [held[0] + x - ankle[0], held[1] + y - ankle[1], held[2]];
+  const at = page.at(held);
+  return legOf(page, name, { at, toe: minus(page.at(tip), at) });
+}
+
+/** Everything there is of it, as quads, or of it all what is out while it is `peeling` off its sheet. */
+export function drawnOut(shape: Shape, peeling: Peeling | null = null): Quad[] {
+  const page = pageOf(shape, peeling);
+  const out = (part: Part, drawn: () => Quad[]): Quad[] =>
+    peeling === null || peeling.hasLeft(part) ? drawn() : [];
   return [
-    ...sackOf(page, shape),
-    ...headOf(page, shape.mien),
-    ...trunkOf(page),
-    ...arms,
-    ...WALKING_LEGS.flatMap((name) => legOf(page, name, shape.feet[name])),
+    ...out('strings', () => stringsOf(page, 'left', shape)),
+    ...out('sack', () => [
+      ...sackOf(page, shape),
+      ...stringsOf(page, 'right', shape),
+    ]),
+    ...out('head', () => headOf(page, shape.mien)),
+    ...out('trunk', () => trunkOf(page)),
+    ...ARMS.flatMap((name) =>
+      out(name, () => armOf(page, name, shape.arms[name])),
+    ),
+    ...WALKING_LEGS.flatMap((name) =>
+      out(name, () => legOf(page, name, shape.feet[name])),
+    ),
   ];
 }

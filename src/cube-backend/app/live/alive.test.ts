@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { NOBODYS_ID } from '@/cube/shared/backend-protocol';
-import { roomKey } from '@/cube/entities/world';
+import { priceOf, roomKey } from '@/cube/entities/world';
 import { asDrawing, type Creature, homeOf } from '@/cube/features/creatures';
 
 import { rolled } from './floor';
@@ -12,8 +12,11 @@ import {
   DOT,
   DRAWING,
   HERE,
+  holder,
   hungIn,
+  littered,
   PEN,
+  pin,
   pinned,
 } from './jotting.test-kit';
 import { standing } from './world.test-kit';
@@ -28,7 +31,8 @@ const ONE: Creature = {
   restroom: HERE,
   pinnedAt: 5000,
 };
-const HOME = roomKey(homeOf(rolled, ONE, () => false));
+const homeRoom = homeOf(rolled, ONE, () => false);
+const HOME = roomKey(homeRoom);
 
 /** A world awake with `creatures`. */
 function awake(...creatures: Creature[]) {
@@ -66,12 +70,17 @@ describe('the drawing of a creature nobody pinned here', () => {
     assert.deepEqual(hungIn(world), hung);
   });
 
-  it('hangs elsewhere where its home is taken', () => {
-    const other = { ...ONE, name: 'other' };
-    const taken = { ...ONE, keepsTo: HOME, name: 'taken' };
-    const rooms = hungIn(awake(taken, ONE, other)).map(({ room }) => room);
-    assert.equal(rooms.length, new Set(rooms).size);
-    assert.equal(rooms[0], HOME);
+  it('hangs elsewhere where its home is taken', async () => {
+    const world = littered();
+    const anna = await holder(world, ANNA, priceOf('drawing', homeRoom.n));
+    await anna.stand(homeRoom);
+    assert.equal(await anna.ask({ ...pin, room: HOME }), null);
+    world.made.creatures = [ONE, { ...ONE, name: 'other' }];
+    world.restart();
+    const hung = hungIn(world);
+    assert.equal(hung.length, 3);
+    assert.equal(new Set(hung.map(({ room }) => room)).size, 3);
+    assert.deepEqual(world.drawnIn(HOME), DRAWING);
   });
 
   it('comes down with the creature', () => {

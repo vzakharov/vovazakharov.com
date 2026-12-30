@@ -2,7 +2,7 @@ import { clamp, lerp } from '@/scene/shared/lib/ease';
 
 import type { Heading, InRoom } from '@/cube/entities/world';
 
-import { cellMiddle, cellOf, CELLS, type Floor } from './floor';
+import { cellMiddle, cellOf, CELLS, type Floor, type Measured } from './floor';
 
 /** How much dearer a step is hard against a thing, and right through one: dear enough to go round the whole room for, and no more, so that there is always a way. */
 const SQUEEZING = 12;
@@ -30,13 +30,12 @@ const midCell = (cell: number): InRoom => ({
   v: cellMiddle(Math.floor(cell / CELLS)),
 });
 
-/** What a step onto each cell costs somebody of such a `girth`, in cells of open floor. */
-const costsOf = ({ clear }: Floor, girth: number): Float64Array =>
-  Float64Array.from(clear, (away) => {
-    if (away >= girth) return 1;
-    const tight = 1 - away / girth;
-    return 1 + SQUEEZING * tight + (away <= 0 ? CLIMBING_OVER : 0);
-  });
+/** What a step costs somebody of such a `girth` a place so far `away` from anything, in cells of open floor. */
+export function costOf(away: number, girth: number): number {
+  if (away >= girth) return 1;
+  const tight = 1 - away / girth;
+  return 1 + SQUEEZING * tight + (away <= 0 ? CLIMBING_OVER : 0);
+}
 
 /**
  * The cheapest way from every cell to `to`, as the cell to go on to from each:
@@ -75,7 +74,7 @@ function onwards(costs: Float64Array, to: number): Int32Array {
 }
 
 /** The least room there is on the straight way from `a` to `b`. */
-function tightest({ clearAt }: Floor, a: InRoom, b: InRoom): number {
+function tightest({ clearAt }: Measured, a: InRoom, b: InRoom): number {
   const steps = Math.ceil(Math.hypot(b.u - a.u, b.v - a.v) * CELLS * 1.5) + 1;
   let least = Infinity;
   for (let step = 0; step <= steps; step += 1) {
@@ -99,7 +98,8 @@ export function wayOver(
   b: InRoom,
   girth: number,
 ): InRoom[] {
-  const next = onwards(costsOf(floor, girth), cellUnder(b));
+  const costs = Float64Array.from(floor.clear, (away) => costOf(away, girth));
+  const next = onwards(costs, cellUnder(b));
   const walked: InRoom[] = [a];
   for (
     let cell = next[cellUnder(a)] ?? -1;
@@ -109,7 +109,16 @@ export function wayOver(
     walked.push(midCell(cell));
   }
   walked.push(b);
-  const corners: InRoom[] = [a];
+  return straightened(floor, walked, girth);
+}
+
+/** The way from one to the next of `walked`, all of its corners cut that somebody of such a `girth` has room to cut. */
+export function straightened(
+  floor: Measured,
+  walked: readonly InRoom[],
+  girth: number,
+): InRoom[] {
+  const corners = walked.slice(0, 1);
   for (let from = 0; from < walked.length - 1; ) {
     const here = walked[from];
     if (here === undefined) break;

@@ -175,8 +175,14 @@ export function headOf(page: Page, mien: Mien): Quad[] {
       rim.map((edge, nth) => [edge, inner[nth] ?? edge] as const),
     ).flatMap(([[a, c], [b, d]]) =>
       way_ === 1
-        ? [barePaper(page, [a, b, d, c]), barePaper(page, [c, d, top, top])]
-        : [barePaper(page, [b, a, c, d]), barePaper(page, [d, c, top, top])],
+        ? [
+            ...barePaper(page, [a, b, d, c]),
+            ...barePaper(page, [c, d, top, top]),
+          ]
+        : [
+            ...barePaper(page, [b, a, c, d]),
+            ...barePaper(page, [d, c, top, top]),
+          ],
     );
   };
   const open = ([up, across]: Flat): Flat => [
@@ -205,10 +211,10 @@ export function headOf(page: Page, mien: Mien): Quad[] {
     ...sides.slice(1).flatMap((to, nth) => {
       const from = sides[nth] ?? to;
       return [
-        barePaper(page, [from.left, from.fore, to.fore, to.left]),
-        barePaper(page, [from.fore, from.right, to.right, to.fore]),
-        barePaper(page, [from.right, from.hind, to.hind, to.right]),
-        barePaper(page, [from.hind, from.left, to.left, to.hind]),
+        ...barePaper(page, [from.left, from.fore, to.fore, to.left]),
+        ...barePaper(page, [from.fore, from.right, to.right, to.fore]),
+        ...barePaper(page, [from.right, from.hind, to.hind, to.right]),
+        ...barePaper(page, [from.hind, from.left, to.left, to.hind]),
       ];
     }),
     ...penLine(

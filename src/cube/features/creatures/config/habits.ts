@@ -1,23 +1,45 @@
-import type { Drawn } from '../model/drawn';
 import type { Habits } from '../model/habits';
 import type { CAT_IN_A_MUG } from './cat-in-a-mug';
 import type { DANCING_ONE } from './dancing-one';
-import { SIDELONG } from './sidelong';
+import type { SIDELONG } from './sidelong';
 
-/** The lines of a drawing leaving it one by one over the seconds its climb takes, the last drawn first. */
-const lastFirst = (lines: Drawn, climbTakes: number): Habits['leaves'] => {
-  const names = Object.keys(lines).toReversed();
-  return Object.fromEntries(
-    names.map((name, nth) => [name, (climbTakes * (nth + 1)) / names.length]),
-  );
-};
+/** When sidelong's sack is out of the paper, and the head in that, and whatever hangs from its body. */
+const SACK_OUT = 3;
+const HEAD_IN_SACK = 5;
+const TRUNK_OUT = 8;
 
-/** What `sidelong` is like. */
-export const SIDELONG_HABITS: Habits = {
-  climbTakes: 24,
-  leaves: lastFirst(SIDELONG, 24),
-  strolls: null,
-};
+/** What `sidelong` is like: quick, and as much at home on a wall or a ceiling as on a floor. */
+export const SIDELONG_HABITS = {
+  climbTakes: 23,
+  leaves: {
+    'right-fingers': 1.5,
+    'right-hand': SACK_OUT,
+    'left-hand': SACK_OUT,
+    face: HEAD_IN_SACK,
+    eye: HEAD_IN_SACK,
+    'eye-lid': HEAD_IN_SACK,
+    'other-eye': HEAD_IN_SACK,
+    lips: HEAD_IN_SACK,
+    teeth: HEAD_IN_SACK,
+    'neck-behind': HEAD_IN_SACK,
+    'neck-before': HEAD_IN_SACK,
+    'left-side': TRUNK_OUT,
+    'right-side': TRUNK_OUT,
+    belly: TRUNK_OUT,
+    navel: TRUNK_OUT,
+    'left-arm': TRUNK_OUT,
+    'right-arm': TRUNK_OUT,
+    'left-under': 10.5,
+    'right-under': 10.5,
+  } satisfies Record<keyof typeof SIDELONG, number>,
+  strolls: {
+    speed: 0.16,
+    trails: 0,
+    stays: { from: 40, to: 90 },
+    before: 90,
+    after: 150,
+  },
+} satisfies Habits;
 
 /** When the big one's face is out of the paper, all of it at once. */
 const FACE = 28;

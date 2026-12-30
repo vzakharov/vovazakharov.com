@@ -15,7 +15,7 @@ import {
   seconds,
   soundsOnce,
 } from '../../../scene/index.test-only';
-import { nightOf } from '../../night';
+import { dancersNight } from '../../night';
 import type { NumberName } from '../../numbers';
 import { dancingOne } from './dancing-one';
 
@@ -25,10 +25,10 @@ const nights = (await nightsOut('dancing-one', 8)).map(
 
 /** The night of an act as it is danced, and what is danced in each of its rooms. */
 function dancedIn({ night: { creature, night, stays, inside } }: Acted) {
-  const danced = nightOf(creature, night, stays);
+  const danced = dancersNight(creature, night, stays);
   const numbers = stays.map((stay) =>
     danced
-      .goneAbout(stay, inside(stay.room))
+      .roundOf(stay, inside(stay.room))
       .bill.flatMap((part): NumberName[] =>
         part.does === 'number' ? [part.danced.name] : [],
       ),

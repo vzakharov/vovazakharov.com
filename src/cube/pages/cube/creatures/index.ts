@@ -14,6 +14,5 @@ export {
   type NightScene,
   type OutAllNight,
   soundingAt,
-  stayingHome,
 } from './scene';
 export { sidelong } from './sidelong';

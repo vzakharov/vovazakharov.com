@@ -4,4 +4,4 @@
  * what beat, is `round`'s.
  */
 
-export { type Night, nightOf, partAt } from './lib/nights';
+export { dancersNight, type Night, partAt } from './lib/nights';

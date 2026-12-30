@@ -34,8 +34,11 @@ type Leg = Timed & { at: (share: number) => Stepped };
 /** A way from one end to another in the time there is, as one stands `t` seconds into it. */
 export type Going = { at: (t: number) => Stepped };
 
-/** A way as it is before it is gone: the seconds one in no hurry `wants` for it, and it gone in however many there are. */
-type Routed = { wants: number; goneIn: (lasts: number) => Going };
+/** Told of the seconds one in no hurry would like for it. */
+export type Wanting = { wants: number };
+
+/** A way as it is before it is gone, and it gone in however many seconds there are. */
+type Routed = Wanting & { goneIn: (lasts: number) => Going };
 
 const LEAST_TAKES = 1.5;
 /** Seconds a radian of turning on the spot takes. */

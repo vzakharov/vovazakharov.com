@@ -1,4 +1,3 @@
-import type { Setting } from '@/cube/entities/world';
 import type { Creature, Stay } from '@/cube/features/creatures';
 import { pinSpotIn } from '@/cube/features/decor';
 import {
@@ -9,16 +8,12 @@ import {
   type WithSongs,
 } from '@/cube/widgets/jukebox';
 
+import { eachNight, type WithRounds } from '../../../scene';
 import { homeIn, type Pace, type Part, type Round, roundIn } from '../../round';
 import { programme } from './programme';
 
-/** One night of them: its songs, the beats they dance to, and each room of it as it is gone about once somebody sees that room. */
-export type Night = Pace &
-  WithSongs &
-  WithBeats & {
-    /** `setting` is the room of `stay`, which is one no slab has a hole in: found once, whoever has that room. */
-    goneAbout: (stay: Stay, setting: Setting) => Round;
-  };
+/** One night of them: its songs, the beats they dance to, and each room of it as it is gone about. */
+export type Night = Pace & WithSongs & WithBeats & WithRounds<Round>;
 
 /** The way they go where they never go anywhere. */
 const AT_HOME = { speed: 0.07, trails: 0 };
@@ -36,54 +31,37 @@ function slotsOf(stays: readonly Stay[]) {
 const songsIn = (night: number, stays: readonly Stay[]): Song[] =>
   songsOf(slotsOf(stays), String(night));
 
-const nights = new WeakMap<readonly Stay[], Night>();
-
-/** The night whose `stays` these are, the same one for as long as they are asked about. */
-export function nightOf(
-  { climbTakes, strolls }: Creature,
-  night: number,
-  stays: readonly Stay[],
-): Night {
-  const known = nights.get(stays);
-  if (known !== undefined) return known;
-  const songs = songsIn(night, stays);
-  const beats = beatsOf(songs);
-  const would = programme(night, stays);
-  const { speed, trails } = strolls ?? AT_HOME;
-  const pace = { speed, lags: trails / speed };
-  const lasts = stays.at(-1)?.to ?? 1;
-  const rounds = new Map<Stay, Round>();
-  const made: Night = {
-    ...pace,
-    songs,
-    beats,
-    goneAbout: (stay, setting) => {
-      const found = rounds.get(stay);
-      if (found !== undefined) return found;
-      const nthOfNight = stays.indexOf(stay);
-      if (nthOfNight === -1) throw new Error('A stay of another night');
-      const spot = pinSpotIn(setting);
-      const round = roundIn(
-        {
-          visit: stay,
-          setting,
-          night,
-          nthOfNight,
-          would: would[nthOfNight] ?? [],
-          nightSpent: stay.from / lasts,
-          beats,
-          home: spot === null ? null : homeIn(setting, spot),
-          climbTakes,
-        },
-        pace,
-      );
-      rounds.set(stay, round);
-      return round;
-    },
-  };
-  nights.set(stays, made);
-  return made;
-}
+export const dancersNight = eachNight(
+  ({ climbTakes, strolls }: Creature, night, stays) => {
+    const songs = songsIn(night, stays);
+    const beats = beatsOf(songs);
+    const would = programme(night, stays);
+    const { speed, trails } = strolls ?? AT_HOME;
+    const pace: Pace = { speed, lags: trails / speed };
+    const lasts = stays.at(-1)?.to ?? 1;
+    return [
+      { ...pace, songs, beats },
+      (setting, nth): Round => {
+        const [visit, spot] = [stays[nth], pinSpotIn(setting)];
+        if (visit === undefined) throw new Error('A stay of another night');
+        return roundIn(
+          {
+            visit,
+            setting,
+            night,
+            nthOfNight: nth,
+            would: would[nth] ?? [],
+            nightSpent: visit.from / lasts,
+            beats,
+            home: spot === null ? null : homeIn(setting, spot),
+            climbTakes,
+          },
+          pace,
+        );
+      },
+    ];
+  },
+);
 
 /** The part of a round that `t` falls in. */
 export function partAt({ bill }: Round, t: number): Part {

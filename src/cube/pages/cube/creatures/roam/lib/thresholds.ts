@@ -16,11 +16,15 @@ import {
 } from '@/cube/entities/world';
 import type { Trailing } from '@/cube/features/creatures';
 
-/** Where one steps over a wall's line into a room, or out of it. */
-export type Threshold = {
+/** Where a wall's line is stepped over. */
+export type Crossed = {
   /** On the line itself, and straight before it, clear of whatever swings there. */
   on: InRoom;
   inside: InRoom;
+};
+
+/** Where one steps over a wall's line into a room, or out of it. */
+export type Threshold = Crossed & {
   /** The unit direction from the one to the other, into the room. */
   inwards: InRoom;
 };

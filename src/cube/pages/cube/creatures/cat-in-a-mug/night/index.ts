@@ -13,8 +13,8 @@ export {
 } from './lib/doings';
 export { BASIN_OFF, type Errand } from './lib/spots';
 export {
+  catsNight,
   type Night,
-  nightOf,
   type Round,
   stallSpotIn,
   stoodAt,

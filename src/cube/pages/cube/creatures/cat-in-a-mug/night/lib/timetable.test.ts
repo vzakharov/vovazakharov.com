@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { nightsOut } from '../../../scene/index.test-only';
 import { fullIn } from './doings';
-import { nightOf } from './stretches';
+import { catsNight } from './stretches';
 import { timetableOf } from './timetable';
 
 const nights = await nightsOut('cat-in-a-mug', 10);
@@ -11,7 +11,7 @@ const nights = await nightsOut('cat-in-a-mug', 10);
 await describe('a night of the cat in the mug', async () => {
   await it('goes from its paper back to it without a gap, a room at a time', () => {
     for (const { creature, night, nightLasts, stays, inside } of nights) {
-      const { planned, roundOf } = nightOf(creature, night, stays);
+      const { planned, roundOf } = catsNight(creature, night, stays);
       let now = creature.climbTakes;
       for (const { during: stay } of planned) {
         for (const { from, to } of roundOf(stay, inside(stay.room)).stretches) {

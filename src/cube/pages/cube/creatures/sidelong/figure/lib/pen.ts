@@ -9,13 +9,16 @@ import {
 import { bar, panel } from '@/cube/features/happenings';
 
 import { PEN_INKS } from './drawn';
-import type { Fronted } from './ground';
+import type { Fronted } from './frame';
 
 /** A pen in the room, `nib` the thickness of its line there, held square to what it draws on. */
 type Pen = InRoomOf & Fronted & { nib: number };
 
+/** Tells whether a point of the picture is off the sheet it was drawn on. */
+export type OffPaper = { isOff: (point: Vec3) => boolean };
+
 /** What it is drawn on: `at` puts a point of the picture, right, down and towards you in its pixels, into the room. */
-export type Page = Pen & { at: (point: Vec3) => Vec3 };
+export type Page = Pen & OffPaper & { at: (point: Vec3) => Vec3 };
 
 type Ink = keyof typeof PEN_INKS;
 
@@ -53,21 +56,29 @@ export const penLine = (
     ink,
   );
 
-/** Bare paper between four points of the picture, seen from where they go counter-clockwise. */
+/** Bare paper between four points of the picture, seen from where they go counter-clockwise: none where all of them still lie on the sheet, whose own that is. */
 export const barePaper = (
-  { room, at }: Page,
-  [a, b, c, d]: readonly [Vec3, Vec3, Vec3, Vec3],
-): Quad =>
-  panel(room, [at(a), at(b), at(c), at(d)], {
-    stuff: 'paper',
-    tint: PEN_INKS.bare,
-  });
+  { room, at, isOff }: Page,
+  corners: readonly [Vec3, Vec3, Vec3, Vec3],
+): Quad[] => {
+  if (!corners.some((corner) => isOff(corner))) return [];
+  const [a, b, c, d] = corners;
+  return [
+    panel(room, [at(a), at(b), at(c), at(d)], {
+      stuff: 'paper',
+      tint: PEN_INKS.bare,
+    }),
+  ];
+};
 
 /** Bare paper seen from both its sides. */
 export const leaf = (
   page: Page,
   [a, b, c, d]: readonly [Vec3, Vec3, Vec3, Vec3],
-): Quad[] => [barePaper(page, [a, b, c, d]), barePaper(page, [d, c, b, a])];
+): Quad[] => [
+  ...barePaper(page, [a, b, c, d]),
+  ...barePaper(page, [d, c, b, a]),
+];
 
 /** Each of `items` beside the one after it, the last beside the first. */
 export const ringed = <T>(items: readonly T[]): Array<readonly [T, T]> =>

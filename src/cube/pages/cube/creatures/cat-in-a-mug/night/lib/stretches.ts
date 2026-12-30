@@ -3,7 +3,7 @@ import type { Ranged } from '@/kernel/shared/typings';
 import { smoothstep } from '@/scene/shared/lib/ease';
 
 import type { InRoom, Setting } from '@/cube/entities/world';
-import type { Creature, Stay } from '@/cube/features/creatures';
+import type { Creature } from '@/cube/features/creatures';
 import { fittedIn, pinSpotIn } from '@/cube/features/decor';
 
 import {
@@ -15,6 +15,7 @@ import {
   type Stepped,
   thresholdOf,
 } from '../../../roam';
+import { eachNight, type WithRounds } from '../../../scene';
 import { type Filled, fullIn } from './doings';
 import { besideStall, type Errand, errandIn, SIZE } from './spots';
 import { type Planned, timetableOf } from './timetable';
@@ -106,40 +107,20 @@ function roundIn(
   };
 }
 
-/** One night of it: all it means to do, and each room of it as it is gone about once somebody sees that room. */
-export type Night = {
-  planned: readonly Planned[];
-  /** `setting` is the room of `stay`, which is one no slab has a hole in: found once, whoever has that room. */
-  roundOf: (stay: Stay, setting: Setting) => Round;
-};
+/** One night of it: all it means to do, and each room of it as it is gone about. */
+export type Night = WithRounds<Round> & { planned: readonly Planned[] };
 
-const nights = new WeakMap<readonly Stay[], Night>();
-
-/** The night whose `stays` these are, the same one for as long as they are asked about. */
-export function nightOf(
-  creature: Creature,
-  night: number,
-  stays: readonly Stay[],
-): Night {
-  const known = nights.get(stays);
-  if (known !== undefined) return known;
+export const catsNight = eachNight((creature, night, stays) => {
   const planned = timetableOf(night, stays, creature);
-  const rounds = new Map<Stay, Round>();
-  const made: Night = {
-    planned,
-    roundOf: (stay, setting) => {
-      const found = rounds.get(stay);
-      if (found !== undefined) return found;
-      const plan = planned.find((one) => one.during === stay);
-      if (plan === undefined) throw new Error('A stay of another night');
-      const round = roundIn(setting, plan, creature, night);
-      rounds.set(stay, round);
-      return round;
+  return [
+    { planned },
+    (setting, nth): Round => {
+      const plan = planned[nth];
+      if (plan === undefined) throw new Error('A stay with no plan');
+      return roundIn(setting, plan, creature, night);
     },
-  };
-  nights.set(stays, made);
-  return made;
-}
+  ];
+});
 
 /** The stretch of a round that `t` falls in. */
 export function stretchAt({ stretches }: Round, t: number): Stretch {

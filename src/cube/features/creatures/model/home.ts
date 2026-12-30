@@ -7,12 +7,8 @@ import {
   restroomSomewhere,
   type RolledMaze,
   type Room,
-  roomAt,
   roomKey,
 } from '@/cube/entities/world';
-
-/** Whatever has a home of its own: `keepsTo` is the one restroom it knows its way about, for as long as it knows only one. */
-export type Homed = Named & { keepsTo?: string };
 
 /** The highest floor a creature may live on: a higher one has hardly a restroom to choose from. */
 const HIGHEST = 10;
@@ -34,10 +30,9 @@ const Homes = roll.over(
  */
 export function homeOf(
   rolled: RolledMaze,
-  { name, keepsTo }: Homed,
+  { name }: Named,
   isTaken: (restroom: string) => boolean,
 ): Room {
-  if (keepsTo !== undefined && !isTaken(keepsTo)) return roomAt(keepsTo);
   const homes = rollWith(Homes, (path) =>
     pathHash('0')(`cube/creatures/${name}/home/${path}`),
   );
