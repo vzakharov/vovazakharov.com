@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 19:45 UTC on 2026-12-31.
+State checked at 19:58 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -264,8 +264,8 @@ Suite green.
 - **#361** says before sign-in that what you do is public, and takes back promises
   on the live site that don't hold — third in Vova's order, so next after #368.
   `main` at `4c73b80c3` is in it, pushed at `46faf707bb`, quality passes done; at
-  the front since 19:45 and told to finalize; `attack`, `score` and `refuge` only on a
-  card, if Vova allows it. Its wording was shown to Vova at 17:55: the
+  the front since 19:45 and told to finalize; head `b36bffdf28` has `30418260c` in
+  it; vet and four rehearsals (run 53028092303) running, no card needed. Its wording was shown to Vova at 17:55: the
   sign-in line ("even if not under your name"; the lead would say "though not under
   your name"), the deletion window, "Your drawings" without Claude, Anthropic and the
   restrooms. One optional proposal is Vova's: say where a cubon's link is copied that
@@ -315,9 +315,9 @@ Suite green.
   proposal, `docs:`, publishes nothing, touches no cube code, so it fits any gap.
   Cloudflare PR deployments and infrastructure,
   `session_01WLCYzzDbVVowyLXVvm6gjk`, which the lead has not written to.
-- **#368** talk — merged as `30418260c` on Vova's word; deploy 53027583165 and Suite
-  53027583288 watched. Archive Mic through Cube Voice,
-  `session_01WLCYzz1HpKF2oJxZUr3B2U`, once it is live. Left open by it,
+- **#368** talk — merged as `30418260c` on Vova's word; live since 19:53, Suite green.
+  Mic through Cube Voice, `session_01WLCYzz1HpKF2oJxZUr3B2U`, archived: anything Vova
+  finds with a real microphone or headphones goes to a new session. Left open by it,
   none urgent: the board's picture `talk-near.webp` shows strangers muted by default,
   which no longer holds (`pnpm talk:cube --only heard` retakes it, with a new
   caption; also the optional proposal on #368) — lead: with #374, which is about the
