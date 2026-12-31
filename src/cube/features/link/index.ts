@@ -1,7 +1,7 @@
 /**
- * The page's line to the world all players share: what the server has told it,
- * what it asks, and the connection kept up between them. The messages
- * themselves are `backend-protocol`'s; who is signed in is `account`'s.
+ * The page's line to the world all players share: what the server tells it,
+ * what it asks, the connection kept up, and an echo only this page meets. The
+ * messages are `backend-protocol`'s; who is signed in is `account`'s.
  */
 
 export { NOBODY_SIGNED_IN } from './lib/nobody';

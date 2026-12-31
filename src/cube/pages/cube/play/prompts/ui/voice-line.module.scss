@@ -1,8 +1,8 @@
 @use '../../../sale/ui/lines';
 
-// Over a bubble, where it is told of one: never past an edge of the screen or
-// over the floor's number, since what is over a thing close by is out of view.
-// Told of none, over the line that says what the hand would do.
+// Over a bubble, where it is told of one, but clear of the screen's edges and of
+// the floor's number, which a bubble close by would have it past. Told of none,
+// over the line that says what the hand would do.
 .line {
   @include lines.hung-line;
 

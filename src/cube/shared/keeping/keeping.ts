@@ -49,7 +49,12 @@ export type Keeping = {
   isOn: (name: SwitchName) => boolean | null;
   /** Sets the switch `name`, or puts it back to its default given null, which is kept and dated like any setting: with nothing kept, an older one in the player's Drive would come back. */
   set: (name: SwitchName, on: boolean | null) => void;
-  /** Whether the voice of `player`, by the name on their badge, is on: everybody's is, but for those the page's player turned off, and nobody's by the switch `voices` or until it is read who those are. */
+  /**
+   * Whether the voice of `player`, by the name on their badge, is on.
+   * Everybody's is but those the page's player has turned off; nobody's is
+   * while the switch `voices` is off, or before the browser has said whose
+   * those are.
+   */
   hears: (player: string) => boolean;
   /** Turns the voice of `player` on or off. */
   hear: (player: string, on: boolean) => void;
@@ -72,7 +77,7 @@ export function openKeeping(onError: (error: unknown) => void): Keeping {
   const opening = Promise.withResolvers<IDBDatabase | undefined>();
   const switches = new Map<SwitchName, Kept['switches'][number]>();
   const voices = new Map<string, Kept['voices'][number]>();
-  /** Whether it is read whose voices the page's player has off, as far as the browser would say. */
+  /** Whether the browser has said whose voices the page's player has off, or has failed to. */
   let isRead = false;
   const listeners = new Set<(event: KeepingEvent) => void>();
   const tell = (event: KeepingEvent): void => {

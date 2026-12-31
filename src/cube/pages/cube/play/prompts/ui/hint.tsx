@@ -11,7 +11,7 @@ import classes from './hint.module.scss';
 import { keyed } from './keyed';
 import { type MatchesCopy, matchesLine } from './matches-line';
 
-/** What the player is at, as the line goes by it. */
+/** What the player is doing, which settles what the line says and where. */
 export type Hinted = WithCubles &
   WithLine & {
     pill: PillPrompt | null;

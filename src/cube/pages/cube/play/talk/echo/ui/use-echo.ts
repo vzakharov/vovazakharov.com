@@ -30,8 +30,8 @@ function echo(isHere?: unknown): string | undefined {
 
 /**
  * The console's `cube.echo()`, which has somebody stand before the player and
- * say back whatever they say, and answers with their name; asked again, they come over to where the player is by then.
- * `cube.echo(false)` sends them away.
+ * say back whatever they say, and answers with their name; asked again, has them
+ * come over to the player. `cube.echo(false)` sends them away.
  */
 export function useEcho(): void {
   useEffect(() => {
