@@ -21,6 +21,7 @@ export {
 } from './ground';
 export { SLANT_LONG } from './place';
 export {
+  arrivedInStall,
   type Basin,
   clockHandQuads,
   type Fitted,

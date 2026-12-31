@@ -78,6 +78,7 @@ export const handOver = (
       jot: () => {
         assert.fail('had a sheet out');
       },
+      toPin: () => link.purse?.()?.sheets.at(-1) ?? null,
       drawn: () => assert.fail('looked at a sheet'),
       hang: () => {
         assert.fail('hung a drawing');
@@ -86,8 +87,12 @@ export const handOver = (
     },
   );
 
-/** What a hand at `aim` shows, asks and lets through, over what `link` says. */
-export function handAt(link: Partial<WorldLink>, aim: Aim) {
+/** What a hand at `aim`, `player`'s, shows, asks and lets through, over what `link` says. */
+export function handAt(
+  link: Partial<WorldLink>,
+  aim: Aim,
+  player: Player = PLAYER,
+) {
   const shown: Array<MatchesPrompt | null> = [];
   let asked = 0;
   const jotted: Room[] = [];
@@ -103,13 +108,13 @@ export function handAt(link: Partial<WorldLink>, aim: Aim) {
     },
   });
   const line = () => {
-    hand.follow(PLAYER, { aim, target: null });
+    hand.follow(player, { aim, target: null });
     return shown.at(-1)?.line;
   };
   return {
     line,
     tag: () => shown.at(-1)?.tag,
-    press: () => hand.press(aim, PLAYER),
+    press: () => hand.press(aim, player),
     asked: () => asked,
     jotted,
   };
@@ -130,6 +135,7 @@ export const holding = (
     })),
     pens: [],
     sheets: [],
+    cubons: [],
     holdings: new Set(),
     deeds: new Map(),
   }),

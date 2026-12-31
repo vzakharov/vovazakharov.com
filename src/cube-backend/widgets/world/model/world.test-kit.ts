@@ -33,6 +33,7 @@ import {
   showerIn,
 } from '@/cube/features/happenings';
 
+import type { Granting } from '@/cube-backend/shared/cubon-seals';
 import { type Bearer, sealed } from '@/cube-backend/shared/session';
 import {
   migratedDb,
@@ -165,6 +166,7 @@ function pageOn(join: World['join']) {
     matchboxes: () => purse()?.matchboxes,
     pens: () => purse()?.pens,
     sheets: () => purse()?.hauntedSheets,
+    cubons: () => purse()?.cubons,
   };
 }
 
@@ -306,6 +308,8 @@ export function standing({
     /** All `GET /drawing` answers with for the restroom of key `room`. */
     drawnIn: (room: string) => world.drawnIn(room),
     tend: (tending: Tending) => world.tend(tending),
+    grant: (granting: Granting) => world.cubons.grant(granting),
+    claimable: async (claim: string) => world.cubons.claimable(claim),
     /** Every row its SQL holds in `table`. */
     kept: (table: string) => db.all(sql.raw(`SELECT * FROM ${table}`)),
     /** Ends the sessions of whoever `ids` are, as deleting their keys does. */

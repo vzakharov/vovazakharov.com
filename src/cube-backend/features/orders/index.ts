@@ -1,10 +1,20 @@
 /**
  * What a signed-in player may order done in the world, checked, paid for and
- * carried out in one synchronous run. What a mannequin does once it is set
- * alight is `beings`'; a day's gift and undoing what a player did, `ledger`'s.
+ * carried out in one synchronous run, and the granting of cubons. What a lit
+ * mannequin does is `beings`'; a day's gift and undoing a player, `ledger`'s.
  */
 
-export { type Floor, rolled, type Rules, type Stirring } from './floor';
+export { cubonsOn } from './cubons';
+export {
+  type Answered,
+  type Floor,
+  type Placing,
+  type Redeemable,
+  rolled,
+  type Rules,
+  type Stirring,
+  type WithPast,
+} from './floor';
 export { type Order, readied } from './order';
 export { recordingOn, type WithClock } from './scores';
 export { arrived, isKept, owedBy, settledBy } from './taxes';

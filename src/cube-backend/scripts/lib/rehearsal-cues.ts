@@ -70,3 +70,11 @@ export const isSo = async (
   page: PlayerPage,
   expression: string,
 ): Promise<boolean> => page.evaluate(expression, z.boolean());
+
+/** Resolves once `page` has `line` somewhere on it. */
+export const reads = async (page: PlayerPage, line: string): Promise<void> =>
+  once(
+    async () =>
+      isSo(page, `document.body.innerText.includes(${JSON.stringify(line)})`),
+    `Nothing says “${line}”`,
+  );

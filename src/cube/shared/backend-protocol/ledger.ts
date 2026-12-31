@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { LISTED, type WithScore } from '@/arcade/shared/scores';
 
 import { base64url } from './base64url';
+import { cubonIdSchema, cubonSchema } from './cubon';
 import { PIN_LICENCE, tendedSchema, withInkSchema } from './drawing';
 import { roomKeySchema } from './presence';
 import { machineSchema, seedSchema, sentenceSchema } from './seat';
@@ -94,6 +95,18 @@ export const sheetSchema = z.object({ room: roomKeySchema, beat: beatSchema });
 
 export type Sheet = z.infer<typeof sheetSchema>;
 
+/**
+ * A sheet of paper a player carries. One a cubon was redeemed for has that
+ * `cubon`: it is drawn on with the pens the cubon came with, and pinned for
+ * nothing. It is known by the restroom its player was brought to and no beat of
+ * that room's.
+ */
+const carriedSheetSchema = sheetSchema.extend({
+  cubon: cubonIdSchema.optional(),
+});
+
+export type CarriedSheet = z.infer<typeof carriedSheetSchema>;
+
 /** A pen a player carries, known by the room it was found in. */
 const carriedPenSchema = withInkSchema.extend({ room: roomKeySchema });
 
@@ -104,7 +117,8 @@ export type CarriedPen = z.infer<typeof carriedPenSchema>;
  * the cubles paid for it are only `reserved`: all of them until a creature climbs
  * out of it, and none from then on. A creature's, its lines being in the code,
  * hangs as nobody's once its player's data is gone, or where no player pinned
- * it. One pinned before its player was asked for a `licence` has none.
+ * it. One pinned before its player was asked for a `licence` has none. One
+ * pinned for nothing has the `cubon` that paid for it.
  */
 const hungDrawingSchema = ofRoomSchema.extend({
   ...tendedSchema.shape,
@@ -112,6 +126,7 @@ const hungDrawingSchema = ofRoomSchema.extend({
   receipt: receiptSchema,
   reserved: cublesSchema,
   licence: z.literal(PIN_LICENCE).optional(),
+  cubon: cubonIdSchema.optional(),
 });
 
 export type Hung = z.infer<typeof hungDrawingSchema>;
@@ -123,11 +138,12 @@ export type Hung = z.infer<typeof hungDrawingSchema>;
  * lingering act of that `beat`; the last `haunted-sheet` picked up in a room,
  * and the beat it lay there in; a room's `pen`, once taken; a `drawing`, as
  * `Hung` has it; a `player`'s balance, their matchboxes, in the order
- * they found or refilled them, their pens and their haunted sheets, in the order
- * they found them; the best `scores` recorded at an arcade machine in one game,
- * for another the machine comes to hold has its own, each under the public ID of
- * the player who won it; or a thing `undone`, as it was before anybody changed
- * it, `thing` being what `thingOf` answers for the entry it replaces.
+ * they found or refilled them, their pens, their haunted sheets and their
+ * cubons, in the order they came by them; the best `scores` recorded at an
+ * arcade machine in one game, for another the machine comes to hold has its own,
+ * each under the public ID of the player who won it; or a thing `undone`, as it
+ * was before anybody changed it, `thing` being what `thingOf` answers for the
+ * entry it replaces.
  *
  * Every entry is published in the repository, so there is one for each thing
  * players change and none for what leaves the world as it was: a trip, a
@@ -156,7 +172,8 @@ export const entrySchema = z.discriminatedUnion('about', [
     balance: cublesSchema,
     matchboxes: z.array(carriedBoxSchema),
     pens: z.array(carriedPenSchema).optional(),
-    hauntedSheets: z.array(sheetSchema).optional(),
+    hauntedSheets: z.array(carriedSheetSchema).optional(),
+    cubons: z.array(cubonSchema).optional(),
   }),
   writtenSchema.extend({
     ...scoredSchema.shape,
