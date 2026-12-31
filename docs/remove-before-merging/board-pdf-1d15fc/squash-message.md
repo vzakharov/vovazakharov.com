@@ -1,8 +1,8 @@
 Proposed squash body:
 
 ```
-Vova wants the cube board as a file he can open anywhere rather than a
-claude.ai page that exists once per account and has to be republished.
+Vova asked for the cube board as a file, in place of a claude.ai page
+that exists once per account and has to be republished on each change.
 A full-size PNG of it came to 87 MB, so the file is a PDF.
 
 `pnpm board pdf <board.yaml>` builds a board and prints it whole on one
