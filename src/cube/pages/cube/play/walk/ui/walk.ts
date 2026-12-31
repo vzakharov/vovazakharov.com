@@ -37,6 +37,7 @@ import {
   writeCheat,
 } from '../../../start';
 import { worldHand } from '../../hand';
+import { hear } from '../../hearing';
 import {
   type Hooks,
   pillPromptOf,
@@ -46,14 +47,16 @@ import {
   walkDeath,
 } from '../../reach';
 import { walkSheet } from '../../sheets/index.node-safe';
+<<<<<<< HEAD
 import { voiceLine, voicesHeard } from '../../voices';
+=======
+import { NO_PHONE } from '../../telephone';
+>>>>>>> origin/main
 import { NOBODYS_LOTS } from '../lib/nobodys-lots';
 import { atHand } from './at-hand';
-import { hear } from './hearing';
 import { runTold } from './run-told';
 import { scripted } from './scripted';
 import { sleeper } from './sleeper';
-import { NO_PHONE } from './telephone';
 import { walkOutside } from './walk-outside';
 
 /**
@@ -91,6 +94,7 @@ export function walk(
     laid,
     setSheetHeld,
     drawnOn,
+    toPin,
     spend,
     ...deathly
   }: Hooks,
@@ -113,7 +117,7 @@ export function walk(
     if (document.pointerLockElement === canvas) document.exitPointerLock();
   };
   const link = play ? NOBODY_SIGNED_IN : world;
-  const sheet = walkSheet(link, { laid, setSheetHeld, drawnOn, spend });
+  const sheet = walkSheet(link, { laid, setSheetHeld, drawnOn, toPin, spend });
   const hand = worldHand(link, {
     ...sheet.hanging,
     show: setMatches,
@@ -194,7 +198,6 @@ export function walk(
       ladderGone: abroad.ladderGone(),
       taken: takenOf(inside),
       door: swingingOf(door),
-      pushed: others?.ajar(now()) ?? null,
       handLight: glowOf(inside),
     };
     return pose.n === 1 ? { ...shown, lens } : shown;
@@ -286,7 +289,7 @@ export function walk(
                 ...sheet.heard(was, known),
               },
               seconds,
-              ways,
+              { ...ways, ...pick(known, 'pushed') },
               here,
               around,
             );
@@ -330,6 +333,7 @@ export function walk(
       hearing?.outside(abroad.eye() ?? at, nowMs);
       const near = others?.bodies() ?? [];
       hearing?.gift(world.told().gift !== null);
+<<<<<<< HEAD
       const { drawings } = link.altered();
       const { pose: ear } = player;
       voices?.hear(near, ear);
@@ -337,6 +341,10 @@ export function walk(
       line.show(bubbles, [ear, eye], nowMs / 1000, aspect());
       if (!abroad.isOut()) {
         hearing?.rooms(heard, near, drawings, ear, nowMs);
+=======
+      if (!abroad.isOut()) {
+        hearing?.rooms(heard, near, link.altered(), player.pose, nowMs);
+>>>>>>> origin/main
       }
     },
     now,

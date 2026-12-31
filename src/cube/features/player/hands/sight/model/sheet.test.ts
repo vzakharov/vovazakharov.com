@@ -9,6 +9,7 @@ import {
   minus,
   plus,
   type ThingAt,
+  TICKET,
   times,
   UP,
   type Vec3,
@@ -146,6 +147,18 @@ describe('a sheet just taken', () => {
       // On its way up from the floor it goes no faster than it would have.
       assert.ok(busiest([looking, ...on]) <= busiest(played), `from ${from}`);
     }
+  });
+});
+
+describe('a ticket held open', () => {
+  it('is by its edges in both hands, where the page has it', () => {
+    const ticket: Spread = { ...spread, sheet: { ...LYING, cut: TICKET } };
+    const up = lastOf(through(beside, 0.6, { spread: ticket }));
+    const [left, right] = gripped(up);
+    assert.ok(left < 0.005 && right < 0.005, `${left} and ${right}`);
+    const [whole, half] = [seenBy(open), seenBy(up)];
+    assert.ok(whole && half);
+    assert.ok(Math.hypot(...minus(whole.middle, half.middle)) < 1e-6);
   });
 });
 

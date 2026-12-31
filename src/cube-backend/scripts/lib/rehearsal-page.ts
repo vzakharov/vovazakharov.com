@@ -35,7 +35,12 @@ export const anyId = (): string =>
 /** Known to this run's own Worker alone, so nothing it seals opens anywhere else. */
 export const SECRET = anyId();
 
-export const STARTS_IN_MS = 180_000;
+/**
+ * How long a server is given to answer, or a page to draw what it is to. On a
+ * machine with no GPU, a room new to one page can take minutes to compile while
+ * another page draws.
+ */
+export const STARTS_IN_MS = 600_000;
 
 /** The pages' size. A small one draws the faster on a machine with no GPU. */
 const VIEWPORT = { width: 800, height: 500 };

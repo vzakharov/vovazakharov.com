@@ -10,5 +10,7 @@ export {
   owedBy,
   settled,
   settledBy,
+  stayed,
+  waived,
 } from './model/arriving';
 export { isKept } from './model/straying';

@@ -7,12 +7,14 @@
 export {
   type Altered,
   alteredBy,
+  cubonsIn,
   drawnWhen,
   type Emptied,
   type Held,
   type Holdings,
   type InWorld,
   isPinnedThere,
+  isTakenIn,
   type Meddled,
   type Pinned,
   type PinnedThere,
@@ -20,5 +22,6 @@ export {
   purseOf,
   UNALTERED,
   type WithAltered,
+  type WorldAt,
 } from './model/altered';
 export type { Deed, Deeds, GameAt, WithDeeds } from './model/deeds';

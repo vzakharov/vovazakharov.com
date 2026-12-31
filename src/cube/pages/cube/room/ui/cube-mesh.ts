@@ -37,6 +37,11 @@ import {
   type Room,
   roomKey,
   type Setting,
+<<<<<<< HEAD
+=======
+  type Settings,
+  type Sight,
+>>>>>>> origin/main
   sight,
   sightBeyond,
   type Sign,
@@ -101,9 +106,6 @@ const walls = mazeDoored(rolled);
  * has not resolved it yet, and the slanted walls that say which room one is in.
  */
 export type WithSigns = Slanted & { signOf: (room: Room) => Sign | null };
-
-/** The setting of each room drawn, null where the scene has not resolved it yet. */
-export type Settings = { settingOf: (room: Room) => Setting | null };
 
 /**
  * What the rooms drawn hold for the hand, each null where a room has none or

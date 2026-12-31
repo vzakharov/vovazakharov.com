@@ -6,6 +6,8 @@ import { errorFields, type Logger } from '@/backend/shared/log';
 
 import {
   base64urlBytes,
+  claimOf,
+  CUBON_PATH,
   digest,
   DRAWING_PATH,
   drawingRoomOf,
@@ -24,6 +26,11 @@ import {
 } from '@/cube/shared/backend-protocol';
 
 import { keyed } from '@/cube-backend/shared/crypto';
+import {
+  grantIn,
+  type Granting,
+  type GrantRefusal,
+} from '@/cube-backend/shared/cubon-seals';
 import {
   granted,
   UnverifiedError,
@@ -54,6 +61,10 @@ export type Answering = Serving & {
   drawn: (room: string) => Promise<string>;
   /** Has the world do something to a drawing; false where it is not as it was then. */
   tend: (tending: Tending) => Promise<boolean>;
+  /** Whether a claim on a cubon still gets anybody it, by the claim's text, as the JSON `claimableSchema` reads. */
+  claimable: (claim: string) => Promise<string>;
+  /** Has the world give a player cubons, or says why it would not. */
+  grant: (granting: Granting) => Promise<GrantRefusal | null>;
   /** Has the world forget a player who deleted their data. */
   forget: (forgotten: Forgotten) => Promise<void>;
   /** Empties the world of all that was done in it; null where it is no preview's. */
@@ -61,7 +72,8 @@ export type Answering = Serving & {
   now: Date;
 };
 
-const tendRequestSchema = z.object({ token: z.string() });
+/** Something signed for the server to do. */
+const signedRequestSchema = z.object({ token: z.string() });
 
 /** The pages that may call the Worker from a browser. */
 export const ORIGINS = new Set([
@@ -196,31 +208,60 @@ const drawing = async (
   context: Answering,
 ): Promise<Response> => asJson(await context.drawn(drawingRoomOf(url)));
 
+/** `GET /cubon`: whether a claim still gets anybody its cubon, for whoever has just opened a link. */
+const cubon = async ({ url }: Request, context: Answering): Promise<Response> =>
+  asJson(await context.claimable(claimOf(url)));
+
+/** What `request` was signed to have done, as `read` has it. */
+async function signedIn<Said>(
+  read: (secret: string, token: string, now: Date) => Promise<Said | null>,
+  request: Request,
+  { secret, now }: Answering,
+): Promise<Said> {
+  const { token } = signedRequestSchema.parse(await request.json());
+  const said = await read(secret, token, now);
+  if (said === null) throw new UnverifiedError('Not signed, or too late');
+  return said;
+}
+
+const GRANT_ERRORS: Readonly<Record<GrantRefusal, string>> = {
+  stranger: 'Nobody of this public ID has signed in',
+  twice: 'A cubon of these has been granted before',
+};
+
+/** `POST /cubon`: gives a player the cubons that `token`, a `signedGrant`, says, or a 409 and none. */
+async function grant(request: Request, context: Answering): Promise<Response> {
+  const granting = await signedIn(grantIn, request, context);
+  const refusal = await context.grant(granting);
+  context.log.info('granted', { count: granting.cubons.length, refusal });
+  return refusal === null
+    ? new Response(null, { status: 204 })
+    : Response.json({ error: GRANT_ERRORS[refusal] }, { status: 409 });
+}
+
 /** What the log says of `tending`, which is none of the strokes. */
 function toldOf(tending: Tending) {
   if ('fate' in tending) return pick(tending, 'room', 'fate');
-  if ('strokes' in tending) {
-    const { room, strokes } = tending;
-    return { room, isRedrawn: strokes !== null };
-  }
-  const { room, adopted } = tending;
-  return { room, from: adopted?.from ?? null };
+  const { room, strokes } = tending;
+  return { room, isRedrawn: strokes !== null };
 }
 
 /**
  * `POST /drawing`: does to a drawing what `token`, a `signedTending`, says. A
- * 409 where it was changed since that was signed, or has been done already.
+ * 409 where it was changed since that was signed, or has been done already, and
+ * where the code has its strokes.
  */
 async function tend(request: Request, context: Answering): Promise<Response> {
-  const { token } = tendRequestSchema.parse(await request.json());
-  const tending = await tendingIn(context.secret, token, context.now);
-  if (tending === null) throw new UnverifiedError('Not signed, or too late');
+  const tending = await signedIn(tendingIn, request, context);
   const isDone = await context.tend(tending);
   context.log.info('tended', { ...toldOf(tending), isDone });
   return isDone
     ? new Response(null, { status: 204 })
     : Response.json(
-        { error: 'The drawing is not as it was when this was signed' },
+        {
+          error:
+            'The drawing is not as it was when this was signed, or its strokes are in the code',
+        },
         { status: 409 },
       );
 }
@@ -247,6 +288,8 @@ const ROUTES: Record<
   [`GET ${LEDGER_PATH}`]: ledger,
   [`GET ${DRAWING_PATH}`]: drawing,
   [`POST ${DRAWING_PATH}`]: tend,
+  [`GET ${CUBON_PATH}`]: cubon,
+  [`POST ${CUBON_PATH}`]: grant,
   [`POST ${RESET_PATH}`]: reset,
 };
 

@@ -1,6 +1,9 @@
 import { type Memo, memo } from '@/dice/shared/lib/memo';
+import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
-import { isPassable, type RolledMaze } from '../../maze';
+import { roomsAcross } from '@/cube/shared/lib/room-shape';
+
+import { drawBelow, isPassable, type RolledMaze } from '../../maze';
 import { portalAt } from '../../portal';
 import {
   type DoorWall,
@@ -96,6 +99,55 @@ export function restroomsFrom(
     }
   }
   return found;
+}
+
+/** A place on a floor, as two rolls of `roll.wide()`, whatever the floor's size. */
+type Somewhere = { across: bigint; down: bigint };
+
+/**
+ * The restroom nearest south of `somewhere` on floor `n`: any part of the floor
+ * is as likely as another. Null where the floor ends before there is one.
+ */
+export function restroomSomewhere(
+  rolled: RolledMaze,
+  n: number,
+  { across, down }: Somewhere,
+): Restroom | null {
+  const wide = roomsAcross(n);
+  const from = { n, x: drawBelow(across, wide), y: drawBelow(down, wide) };
+  return restroomsFrom(rolled, from, 1)[0] ?? null;
+}
+
+/**
+ * A restroom on one of `floors`, each as likely as another: the one the dice
+ * under `path` say, the same in every world of the maze, and the next one
+ * rolled where that `isTaken`, by its key. Finding one walks a floor's rooms by
+ * the hundred, so whoever asks keeps the answer.
+ */
+export function restroomRolled(
+  rolled: RolledMaze,
+  path: string,
+  floors: readonly number[],
+  isTaken: (restroom: string) => boolean,
+): Room {
+  const rolls = rollWith(
+    roll.over(
+      roll.key({ nth: roll.int }),
+      roll.struct({
+        floor: roll.pick(floors.length),
+        across: roll.wide(),
+        down: roll.wide(),
+      }),
+    ),
+    (each) => pathHash('0')(`${path}/${each}`),
+  );
+  for (let nth = 0; ; nth += 1) {
+    const { floor, ...somewhere } = rolls.at({ nth });
+    const n = floors[floor];
+    if (n === undefined) throw new RangeError('No floors to roll among');
+    const found = restroomSomewhere(rolled, n, somewhere);
+    if (found !== null && !isTaken(roomKey(found.room))) return found.room;
+  }
 }
 
 /**

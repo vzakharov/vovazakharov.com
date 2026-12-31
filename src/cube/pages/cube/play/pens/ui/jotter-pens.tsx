@@ -1,5 +1,4 @@
-import type { CarriedPen } from '@/cube/shared/backend-protocol';
-import type { Held } from '@/cube/entities/ledger';
+import type { Inked } from '@/cube/shared/backend-protocol';
 
 import type { COPY } from '../../../copy';
 import { JotterRow } from './jotter-row';
@@ -7,19 +6,19 @@ import { PenIcon } from './pen-icon';
 
 export type WithJotterCopy = { copy: (typeof COPY)['jotter'] };
 
-/** The pens a player carries, and the words to name them by. */
-export type WithNamedPens = WithJotterCopy & { pens: Held['pens'] };
+/** The pens a sheet can be drawn on with, and the words to name them by. */
+export type WithNamedPens = WithJotterCopy & { pens: readonly Inked[] };
 
 type JotterPensProps = WithNamedPens & {
   /** Where the row is laid. */
   className: string;
-  /** The one of `pens` that draws. */
-  inUse: CarriedPen;
-  /** Hears which is taken, by the room it was found in. */
-  onTake: (room: string) => void;
+  /** Which of `pens` draws, the first being 0. */
+  inUse: number;
+  /** Hears which is taken. */
+  onTake: (nth: number) => void;
 };
 
-/** The pens a player carries, in the order found, to take one of. */
+/** `pens` in a row, in their own order, to take one of. */
 export function JotterPens({
   pens,
   className,
@@ -31,15 +30,17 @@ export function JotterPens({
     <JotterRow
       {...{ className }}
       label={copy.pens}
-      choices={pens.map(({ room, ...inked }, i) => ({
-        key: room,
-        called: copy.pen[inked.kind]
+      choices={pens.map(({ kind, ink }, i) => ({
+        key: String(i),
+        called: copy.pen[kind]
           .replace('{nth}', String(i + 1))
           .replace('{all}', String(pens.length)),
-        look: <PenIcon {...inked} isInUse={room === inUse.room} />,
+        look: <PenIcon {...{ kind, ink }} isInUse={i === inUse} />,
       }))}
-      inUse={inUse.room}
-      onChoose={onTake}
+      inUse={String(inUse)}
+      onChoose={(key) => {
+        onTake(Number(key));
+      }}
     />
   );
 }

@@ -69,16 +69,27 @@ export const strokesSchema = z
 export type Drawing = z.infer<typeof strokesSchema>;
 
 /**
+ * The licence whoever pins a drawing has agreed to, by its SPDX name: they give
+ * up every right to it, and nobody has to name them, which nobody could.
+ */
+export const PIN_LICENCE = 'CC0-1.0';
+
+/**
  * What may be done to a drawing that hangs, short of undoing its purchase:
  * `hidden`, a note that it has gone out hangs in its place, till it is shown
  * again.
  */
 export const FATES = ['hidden'] as const;
 
-/** What has been done to a pinned drawing since, if anything: its `fate`, and when its strokes were last changed, in milliseconds since the epoch. */
+/**
+ * What has become of a pinned drawing since, if anything: its `fate`, when its
+ * strokes were last changed, in milliseconds since the epoch, and the `creature`
+ * that climbs out of it, by the name it goes by in the code.
+ */
 export const tendedSchema = z.object({
   fate: z.enum(FATES).optional(),
   redrawn: z.number().int().positive().optional(),
+  creature: z.string().min(1).optional(),
 });
 
 export type Tended = z.infer<typeof tendedSchema>;

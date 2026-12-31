@@ -8,7 +8,7 @@ import {
   seatingSchema,
   talkingSchema,
 } from '@/cube/shared/backend-protocol';
-import type { PinnedThere } from '@/cube/entities/ledger';
+import type { Creature } from '@/cube/features/creatures';
 
 import type { Serving } from '@/cube-backend/shared/session';
 import type { WithDb } from '@/cube-backend/shared/sql';
@@ -32,8 +32,7 @@ export type WorldParts = Rules &
   WithDb &
   WithClock & {
     beings: (reach: Reach) => Beings;
-    /** Every creature made, by the drawing it climbs out of. */
-    creatures: readonly PinnedThere[];
+    creatures: readonly Creature[];
     /** Has `call` run at an instant, or never, in place of what was asked before. */
     wake: (at: number | null, call: () => void) => void;
   };

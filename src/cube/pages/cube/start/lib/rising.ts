@@ -61,6 +61,12 @@ export const carriedTo = (room: Room): Start => ({
   ashore: null,
 });
 
+/** A walk that starts in `room` as one from its address does, which the world may tax. */
+export const arrivingIn = (room: Room): Start => ({
+  ...carriedTo(room),
+  isArrival: true,
+});
+
 /** Where a page opened by somebody dead starts: where they died, which no URL is to keep. */
 export function fallenAt(death: Death): Start {
   const pose = walkable(eyeOf(death.pose));

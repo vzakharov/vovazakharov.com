@@ -1,7 +1,7 @@
 // How far a point is from the walls it stands before: the halves of the
 // straight ones round its square, and the slanted ones across its corners.
 
-import super::core::{Surf, ROOM, inRoom, toSides, cornerToward, wayToward, standsAt, isCutAt};
+import super::core::{Surf, ROOM, inRoom, toSides, cornerToward, wayToward, standsAt, isCutAt, cutCorner, halvesAt, NO_CORNER};
 
 /// Farther than any wall of the room, where there is none.
 const NO_WALL = 9.0;
@@ -75,22 +75,26 @@ fn toHalves(s: Surf, side: u32, first: bool, second: bool) -> f32 {
 /// runs along no wall.
 fn toWalls(s: Surf, facing: vec2f) -> vec2f {
   var near = vec2f(NO_WALL);
-  for (var side = 0u; side < 4u; side++) {
+  let cut = cutCorner(s, s.square);
+  let isOwn = all(s.square == vec2i(0));
+  for (var side = 0u; side < 4u && isOwn; side++) {
+    let halves = halvesAt(s, side & 1u, u32(side < 2u), 0);
     // A slanted wall's face has 0.71 of each, and runs along no straight one.
-    if (abs(select(facing.x, facing.y, (side & 1u) == 1u)) > 0.72) {
+    if
+      (halves == 0u || abs(
+        select(facing.x, facing.y, (side & 1u) == 1u),
+      ) > 0.72)
+    {
       continue;
     }
-    let first = halfStands(s, side, 0u);
-    let second = halfStands(s, side, 1u);
+    let first = (halves & 1u) != 0u && cornerAt(side, 0u) != cut;
+    let second = (halves & 2u) != 0u && cornerAt(side, 1u) != cut;
     if (first || second) {
       near.x = min(near.x, toHalves(s, side, first, second));
     }
   }
-  for (var corner = 0u; corner < 4u; corner++) {
-    let along = abs(dot(facing, vec2f(wayToward(corner))));
-    if (along < 1.2 && slantStands(s, corner)) {
-      near.y = min(near.y, toSlant(s, s.square, corner));
-    }
+  if (cut != NO_CORNER && abs(dot(facing, vec2f(wayToward(cut)))) < 1.2) {
+    near.y = toSlant(s, s.square, cut);
   }
   return near;
 }
@@ -102,15 +106,16 @@ fn toNearestWall(s: Surf) -> f32 {
   return min(near.x, near.y);
 }
 
+/// Metres from the point to the nearest edge of its square, wall or not.
+fn toEdge(s: Surf) -> f32 {
+  let away = toSides(s);
+  return min(min(away.x, away.y), min(away.z, away.w));
+}
+
 /// Metres from the point to the nearest edge of its square, wall or not, a
 /// slanted wall across it among them.
 fn toNearestSide(s: Surf) -> f32 {
-  let away = toSides(s);
-  return
-    min(
-      min(min(away.x, away.y), min(away.z, away.w)),
-      toWalls(s, vec2f(0.0)).y,
-    );
+  return min(toEdge(s), toWalls(s, vec2f(0.0)).y);
 }
 
 /// Metres from a floor's or a ceiling's point to the nearest wall that ends on
@@ -129,6 +134,9 @@ fn toWallBeside(s: Surf) -> f32 {
   var near = NO_WALL;
   if (standsAt(s, 0u, line.x, past.y) || standsAt(s, 1u, line.y, past.x)) {
     near = length(s.p.xz - edges);
+  }
+  if (s.around == 0u) {
+    return near;
   }
   for (var axis = 0u; axis < 2u; axis++) {
     if (standsAt(s, axis, line[axis], within[1u - axis])) {

@@ -5,16 +5,24 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import {
   type CarriedPen,
+  type Cubon,
   type Entry,
   overlaid,
 } from '@/cube/shared/backend-protocol';
 
-import { alteredBy, type Pinned, purseOf, UNALTERED } from './altered';
+import {
+  alteredBy,
+  cubonsIn,
+  type Pinned,
+  purseOf,
+  UNALTERED,
+} from './altered';
 
 const ME = 'm'.repeat(43);
 const OTHER = 'o'.repeat(43);
 const SHEET = { room: '20/9/9', beat: 77 };
 const PEN: CarriedPen = { room: '20/5/5', kind: 'ballpoint', ink: 0x80_10_20 };
+const CUBON: Cubon = { id: 'run-0', passed: 2 };
 
 /** A table of scores with one of each of `players` on it. */
 const scoresOn = (machine: string, ...players: string[]): Entry => ({
@@ -31,6 +39,7 @@ const untouched = (pinnedAt: number): Pinned => ({
   pinnedAt,
   fate: undefined,
   redrawn: undefined,
+  creature: undefined,
 });
 
 const ENTRIES: readonly Entry[] = [
@@ -47,6 +56,7 @@ const ENTRIES: readonly Entry[] = [
     matchboxes: [{ room: '9/1/2', matches: 3 }],
     pens: [PEN],
     hauntedSheets: [SHEET],
+    cubons: [CUBON],
   },
   {
     seq: 7,
@@ -83,6 +93,7 @@ const ENTRIES: readonly Entry[] = [
     room: '4/2/1',
     receipt: { by: ME, paid: 9, at: 9 },
     reserved: 0,
+    creature: 'somebody',
   },
   {
     seq: 12,
@@ -113,8 +124,8 @@ describe('alteredBy', () => {
       drawings: new Map([
         ['3/0/1', untouched(6)],
         ['3/1/1', untouched(7)],
-        ['4/1/1', { pinnedAt: 8, fate: 'hidden', redrawn: 80 }],
-        ['4/2/1', untouched(9)],
+        ['4/1/1', { ...untouched(8), fate: 'hidden', redrawn: 80 }],
+        ['4/2/1', { ...untouched(9), creature: 'somebody' }],
       ]),
     });
   });
@@ -148,6 +159,34 @@ describe('alteredBy', () => {
   });
 });
 
+describe('cubonsIn', () => {
+  it('is all a player can redeem or has a sheet for, and what a drawing was pinned with', () => {
+    const holder: Entry = {
+      seq: 20,
+      about: 'player',
+      player: OTHER,
+      balance: 0,
+      matchboxes: [],
+      hauntedSheets: [SHEET, { ...SHEET, beat: 78, cubon: 'run-1' }],
+      cubons: [{ id: 'run-2', passed: 1 }],
+    };
+    const pinned: Entry = {
+      seq: 21,
+      about: 'drawing',
+      room: '20/1/1',
+      receipt: { by: OTHER, paid: 0, at: 9 },
+      reserved: 0,
+      cubon: 'run-3',
+    };
+    assert.deepEqual(cubonsIn(holder), ['run-2', 'run-1']);
+    assert.deepEqual(cubonsIn(pinned), ['run-3']);
+    assert.deepEqual(
+      ENTRIES.flatMap((entry) => cubonsIn(entry)),
+      [CUBON.id],
+    );
+  });
+});
+
 describe('purseOf', () => {
   it('is that player’s cubles, those their drawings still hold, things, rooms and what they left in others', () => {
     assert.deepEqual(purseOf(LEDGER, ME), {
@@ -156,6 +195,7 @@ describe('purseOf', () => {
       matchboxes: [{ room: '9/1/2', matches: 3 }],
       pens: [PEN],
       sheets: [SHEET],
+      cubons: [CUBON],
       holdings: new Set(['9/1/2']),
       deeds: new Map([
         ['3/0/1', [{ about: 'drawing' }]],
@@ -176,6 +216,7 @@ describe('purseOf', () => {
       matchboxes: [],
       pens: [],
       sheets: [],
+      cubons: [],
       holdings: new Set(),
       deeds: new Map(),
     });

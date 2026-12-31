@@ -18,7 +18,6 @@ import {
   type Seating,
   type Talking,
 } from '@/cube/shared/backend-protocol';
-import type { PinnedThere } from '@/cube/entities/ledger';
 import {
   type Gifted,
   type InRoom,
@@ -27,12 +26,14 @@ import {
   type Room,
   roomKey,
 } from '@/cube/entities/world';
+import type { Creature } from '@/cube/features/creatures';
 import {
   mannequinIn,
   SHOWER_FLOOR,
   showerIn,
 } from '@/cube/features/happenings';
 
+import type { Granting } from '@/cube-backend/shared/cubon-seals';
 import { type Bearer, sealed } from '@/cube-backend/shared/session';
 import {
   migratedDb,
@@ -177,6 +178,7 @@ function pageOn(join: World['join']) {
     matchboxes: () => purse()?.matchboxes,
     pens: () => purse()?.pens,
     sheets: () => purse()?.hauntedSheets,
+    cubons: () => purse()?.cubons,
   };
 }
 
@@ -235,7 +237,7 @@ type Standing = {
 };
 
 /** A world's `creatures`, which a test gives it before it wakes again. */
-type Made = { creatures: readonly PinnedThere[] };
+type Made = { creatures: readonly Creature[] };
 
 /**
  * A world over SQL in memory, its clock at noon until moved, a find in
@@ -318,6 +320,8 @@ export function standing({
     /** All `GET /drawing` answers with for the restroom of key `room`. */
     drawnIn: (room: string) => world.drawnIn(room),
     tend: (tending: Tending) => world.tend(tending),
+    grant: (granting: Granting) => world.cubons.grant(granting),
+    claimable: async (claim: string) => world.cubons.claimable(claim),
     /** Every row its SQL holds in `table`. */
     kept: (table: string) => db.all(sql.raw(`SELECT * FROM ${table}`)),
     /** Ends the sessions of whoever `ids` are, as deleting their keys does. */

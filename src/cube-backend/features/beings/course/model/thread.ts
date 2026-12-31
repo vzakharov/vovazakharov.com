@@ -4,13 +4,13 @@ import type { Location } from '@/cube/shared/backend-protocol';
 import {
   DOORWAY_CLEAR,
   type InRoom,
+  type Passing,
   type Room,
   roomAt,
   roomBeyond,
 } from '@/cube/entities/world';
 
 import { type Course, type Mark, type Point, pointIn } from './course';
-import type { Passing } from './route';
 
 /** The middle of a door's way through, along its wall. */
 export const DOOR_MIDDLE = (DOORWAY_CLEAR.from + DOORWAY_CLEAR.to) / 2;

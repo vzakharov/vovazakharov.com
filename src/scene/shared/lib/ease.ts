@@ -13,6 +13,10 @@ export const smooth = (t: number): number => {
   return held * held * (3 - 2 * held);
 };
 
+/** The `t` of `[0, 1]` that `smooth` eases to `eased`. */
+export const unsmooth = (eased: number): number =>
+  0.5 - Math.sin(Math.asin(1 - 2 * clamp01(eased)) / 3);
+
 export const lerp = (a: number, b: number, share: number): number =>
   a + (b - a) * share;
 

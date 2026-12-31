@@ -6,6 +6,20 @@
 
 export { base64url, base64urlBytes, digest, random32 } from './base64url';
 export {
+  type Claim,
+  type Claimable,
+  claimableSchema,
+  claimIn,
+  claimOf,
+  claimPathOf,
+  claimText,
+  type Cubon,
+  CUBON_PATH,
+  cubonIdSchema,
+  type Shared,
+  type Taken,
+} from './cubon';
+export {
   type Drawing,
   DRAWING_PATH,
   drawingPathOf,
@@ -16,6 +30,7 @@ export {
   MOST_JOTTED,
   PEN_KINDS,
   type PenKind,
+  PIN_LICENCE,
   pointsIn,
   type Stroke,
   strokesSchema,
@@ -23,12 +38,12 @@ export {
 } from './drawing';
 export {
   type CarriedPen,
+  type CarriedSheet,
   doerOf,
   entriesSchema,
   type Entry,
   entrySchema,
   type Hung,
-  hungDrawingSchema,
   isOfScores,
   type Ledger,
   LEDGER_PATH,

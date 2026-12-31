@@ -66,10 +66,13 @@ export type Scripted = {
   carry: (carried: Carried) => void;
 };
 
-/** What a press of the hand has the page do, past what a prompt shows. */
-export type Handed = {
+export type WithSignIn = {
   /** Hears a press that takes an account, by a player without one. */
   signIn: () => void;
+};
+
+/** What a press of the hand has the page do, past what a prompt shows. */
+export type Handed = WithSignIn & {
   /**
    * Has the player's sheet of paper put before them, by the place for a drawing
    * in the restroom `pinIn`, to jot on and to pin there.

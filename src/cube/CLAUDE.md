@@ -14,10 +14,12 @@ catches a breach of any of them:
   lettering of signs, posters and badges, which a canvas draws because WebGPU
   draws no text, and with it the ID photo on a badge. **A player's own drawing
   is theirs, not ours**: it is kept as the strokes their pens made, never as an
-  image, and drawn anew from them on every page. The one exception is one that
-  is obscene or leads to a real person, by a phone number, an address, an email
-  or a social media account, which hangs with other strokes in place of theirs,
-  put there by `pnpm tend:drawing`; what is only crude hangs as it is.
+  image, and drawn anew from them on every page. Those of one a creature climbs
+  out of are in the code, line for line, as the creature is. The one exception
+  is a drawing that is obscene or leads to a real person, by a phone number, an
+  address, an email or a social media account, which hangs with other strokes in
+  place of theirs, put there by `pnpm tend:drawing`; what is only crude hangs as
+  it is.
 - **The same thing looks and sounds identical to two players at one point at one
   moment, on any machine.** The world's state is a pure function of place, the
   shared clock — a wave arrives for everyone at once — and the ledger, what
@@ -32,9 +34,10 @@ catches a breach of any of them:
   the world — a footprint, a moved object, a ball kicked across a floor — except
   by purchase: a room, matches, a pen or a sheet of paper taken, a drawing
   pinned, a mannequin set alight for the fine, a score kept on an arcade
-  machine. What a player's body does is theirs alone (their pose, their hands,
-  what they swallowed); the world is as it was for whoever comes next. Whatever
-  is sold is a `Payable` with its base price in
+  machine. A cubon pays for one drawing in place of cubles; it is a gift, put in
+  a player's pocket by `pnpm grant:cubon`. What a player's body does is theirs
+  alone (their pose, their hands, what they swallowed); the world is as it was
+  for whoever comes next. Whatever is sold is a `Payable` with its base price in
   `entities/world/thing/model/price.ts`, dearer the higher the floor; what costs
   the same on every floor is a tax, on getting somewhere, never on a thing, with
   its rate in the same file. A score is the one thing sold at one price
@@ -52,4 +55,5 @@ and a purchase's receipt says who paid, how much and when. A signed-in player's
 badge tells whoever sees their body the name `shownId` makes of their public ID,
 and with it their entries. What else would tell on a player — where they stand,
 a death that waits for them, what a being is up to — stays in the server's own
-tables and never becomes an entry.
+tables and never becomes an entry; of where they stand, whoever passed a cubon
+on last is told, once and only after it is redeemed, the one room it is in.

@@ -5,7 +5,27 @@
  */
 
 export {
+  beforeSlants,
+  cellMiddle,
+  cellOf,
+  CELLS,
+  cellUnder,
+  cleared,
+  type Elbowed,
+  type Floor,
+  freePlace,
+  groundIn,
+  type Measured,
+  offPillars,
+  reaching,
+} from './ground';
+export { SLANT_LONG } from './place';
+export {
+  arrivedInStall,
+  type Basin,
   clockHandQuads,
+  type Fitted,
+  fittedIn,
   isInStall,
   type PacedRoom,
   pinnedFacets,

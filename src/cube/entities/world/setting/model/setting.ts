@@ -53,6 +53,9 @@ export const squareWalls = (closed: Sides): WallsIn => ({
   bare: NONE,
 });
 
+/** A room, and whether it is a restroom, fitted, tiled and lit as one whatever its floor is. */
+export type AnyRoom = InRoomOf & { isRestroom: boolean };
+
 /**
  * What a room offers whatever is set in it: its walls, which a thing may stand
  * against, and its open sides, which stay clear to walk through; the hole in
@@ -62,10 +65,8 @@ export const squareWalls = (closed: Sides): WallsIn => ({
  * from the north-west corner of its floor, the ceiling at `CEILING_HEIGHT` — and
  * `inPlace` stands them in the eye's.
  */
-export type Setting = InRoomOf &
+export type Setting = AnyRoom &
   WallsIn & {
-    /** Whether it is a restroom, fitted, tiled and lit as one whatever its floor is. */
-    isRestroom: boolean;
     /**
      * Which of its closed sides hold a door, whose doorway and the swing of
      * whose leaf stay clear.
@@ -76,6 +77,9 @@ export type Setting = InRoomOf &
     /** The word to roll what stands in the room from. */
     grain: number;
   };
+
+/** The setting of each room there is to be drawn, null for one too far off, or not resolved yet. */
+export type Settings = { settingOf: (room: Room) => Setting | null };
 
 /** A thing of one room, with all the room offers it. */
 export type InSetting = { setting: Setting };

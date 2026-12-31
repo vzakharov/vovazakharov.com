@@ -4,5 +4,10 @@
  */
 
 export { air, hum, impulse, ROOM_LEVELS } from './model/tone';
+<<<<<<< HEAD
 export type { Ears, Emitter, Outlet } from './ui/follower';
+=======
+export { bufferOf } from './ui/buffer';
+export type { Ears, Outlet } from './ui/follower';
+>>>>>>> origin/main
 export { createSoundscape } from './ui/soundscape';

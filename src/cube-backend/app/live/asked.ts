@@ -10,11 +10,17 @@ import { rayHeaders } from '@/backend/shared/log';
 
 import {
   bytes32Schema,
+  claimPathOf,
   drawingPathOf,
   LEDGER_PATH,
   RESET_PATH,
 } from '@/cube/shared/backend-protocol';
 
+import {
+  GRANT_REFUSALS,
+  type Granting,
+  type GrantRefusal,
+} from '@/cube-backend/shared/cubon-seals';
 import type { Tending } from '@/cube-backend/shared/tending';
 
 /** What the Worker's `WORLD` is where the world is one to try things in. */
@@ -25,6 +31,9 @@ export const FORGOTTEN_PATH = '/forgotten';
 
 /** Where it is told a `Tending` whose signature is good, and answers whether it did it. */
 export const TENDED_PATH = '/tended';
+
+/** Where it is told a `Granting` whose signature is good, and answers why it did not do it, null where it did. */
+export const GRANTED_PATH = '/granted';
 
 /** The marks of the cube keys retired, and whose they were, null where nobody can say. */
 export const forgottenSchema = z.object({
@@ -56,6 +65,15 @@ async function asked(
   return response;
 }
 
+/** What it answers at `path` once told `what`. */
+const told = async (
+  namespace: DurableObjectNamespace,
+  ray: string | null,
+  path: string,
+  what: object,
+): Promise<WorkerResponse> =>
+  asked(namespace, ray, path, { method: 'POST', body: JSON.stringify(what) });
+
 /** The whole ledger of the world of `namespace`, as the JSON `entriesSchema` reads. */
 export const ledgerOf =
   (namespace: DurableObjectNamespace, ray: string | null) =>
@@ -75,21 +93,32 @@ export const drawnIn =
 export const tendsIn =
   (namespace: DurableObjectNamespace, ray: string | null) =>
   async (tending: Tending): Promise<boolean> => {
-    const answer = await asked(namespace, ray, TENDED_PATH, {
-      method: 'POST',
-      body: JSON.stringify(tending),
-    });
+    const answer = await told(namespace, ray, TENDED_PATH, tending);
     return z.boolean().parse(await answer.json());
+  };
+
+/** Whether a claim on a cubon of the world of `namespace` gets anybody it, by the claim's text, as the JSON `claimableSchema` reads. */
+export const claimableIn =
+  (namespace: DurableObjectNamespace, ray: string | null) =>
+  async (claim: string): Promise<string> =>
+    (await asked(namespace, ray, claimPathOf(claim))).text();
+
+/** Has the world of `namespace` give a player cubons, or says why not. */
+export const grantsIn =
+  (namespace: DurableObjectNamespace, ray: string | null) =>
+  async (granting: Granting): Promise<GrantRefusal | null> => {
+    const answer = await told(namespace, ray, GRANTED_PATH, granting);
+    return z
+      .enum(GRANT_REFUSALS)
+      .nullable()
+      .parse(await answer.json());
   };
 
 /** Has the world of `namespace` forget a player, as `World.forget` does. */
 export const forgetsIn =
   (namespace: DurableObjectNamespace, ray: string | null) =>
   async (forgotten: Forgotten): Promise<void> => {
-    await asked(namespace, ray, FORGOTTEN_PATH, {
-      method: 'POST',
-      body: JSON.stringify(forgotten),
-    });
+    await told(namespace, ray, FORGOTTEN_PATH, forgotten);
   };
 
 /** Empties the world of `namespace`, a preview's. */
