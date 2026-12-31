@@ -114,6 +114,9 @@ function hopscotched(into: number, towards: number): Partial<Limbs> {
 /** How far through a leap a passage of two is: from its second beat on, and from its fourth. */
 const leapt = (into: number): number => arc(into < 2 ? into - 1 : into - 3);
 
+/** How far out a kick is, 0 to 1: one to every beat. */
+const kicked = (into: number): number => arc(into - Math.floor(into)) ** 2;
+
 /** A passage in either's manner, `into` its beats: at both its ends one is as one was. */
 function movesOf(
   { does, towards }: Passage,
@@ -169,9 +172,9 @@ function movesOf(
       };
     }
     case 'kick': {
-      const out = arc(phase) ** 2;
-      const kicked = footed(steps, { ahead: 78 * out, up: 84 * out });
-      return { ...still, held: sized(kicked) };
+      const out = kicked(into);
+      const flung = footed(steps, { ahead: 78 * out, up: 84 * out });
+      return { ...still, held: sized(flung) };
     }
     case 'sideways': {
       const aside = during(into, [0, 0.9, 3.1, PASSAGE]);
@@ -198,14 +201,13 @@ function movesOf(
 /** A passage as the feet dance it. */
 export function feetIn(passage: Passage, into: number): Moves<Feet> {
   const { held, ...moves } = movesOf(passage, into, MANNERS.feet);
-  const out = arc(into - Math.floor(into)) ** 2;
   const { does } = passage;
   return {
     ...moves,
     held: {
       ...held,
       dip: does === 'spin' ? 26 * during(into, [0, 0.5, 0.6, 1.2]) : 0,
-      bow: does === 'kick' ? -0.12 * out : 0,
+      bow: does === 'kick' ? -0.12 * kicked(into) : 0,
     },
   };
 }
@@ -247,7 +249,7 @@ function effortOf(does: Passage['does'], into: number) {
       };
     }
     case 'kick': {
-      return { ...none, flung: 0.25 * arc(phase) ** 2 };
+      return { ...none, flung: 0.25 * kicked(into) };
     }
     case 'sideways': {
       return { ...none, flung: 0.35 * steady };
@@ -295,37 +297,39 @@ export function bodyIn(
 /** The beats of a passage something lands on, and how loud that is. */
 type Landings = ReadonlyArray<readonly [beat: number, loudness: number]>;
 
-const [STEP, HOP, THUD] = [0.7 * LOUD, 0.4 * LOUD, 1.4 * LOUD];
+/** How loud a step of a way is, in a passage or not. */
+export const FOOTFALL = 0.7 * LOUD;
+const [HOP, THUD] = [0.4 * LOUD, 1.4 * LOUD];
 
 const LANDINGS: Partial<Record<Passage['does'], Landings>> = {
   // A step and a hop to every beat.
   skip: Array.from({ length: 2 * PASSAGE }, (_, half) => [
     half / 2,
-    half % 2 === 0 ? STEP : HOP,
+    half % 2 === 0 ? FOOTFALL : HOP,
   ]),
   hopscotch: [
-    [0, STEP],
+    [0, FOOTFALL],
     [1, LOUD],
     [2, THUD],
     [3, LOUD],
   ],
   spin: [
-    [0, STEP],
+    [0, FOOTFALL],
     [1, HOP],
     [2, THUD],
     [3, THUD],
   ],
   leap: [
-    [0, STEP],
-    [1, STEP],
+    [0, FOOTFALL],
+    [1, FOOTFALL],
     [2, THUD],
-    [3, STEP],
+    [3, FOOTFALL],
   ],
 };
 
 const EVERY_BEAT: Landings = Array.from({ length: PASSAGE }, (_, beat) => [
   beat,
-  STEP,
+  FOOTFALL,
 ]);
 
 export const landingsIn = ({ does }: Passage): Landings =>

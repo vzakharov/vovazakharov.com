@@ -1,3 +1,5 @@
+import { keptIn } from '@/kernel/shared/cache';
+
 import type { InRoom, OfNight } from '@/cube/entities/world';
 import type { IntoNight, Lasting } from '@/cube/features/creatures';
 import type { Floor } from '@/cube/features/decor';
@@ -7,6 +9,9 @@ import { movedBy } from '../../../roam';
 import type { Thrown } from '../../numbers';
 import type { Both, Walk } from '../../round';
 import { PASSAGE, passageOf, type Shown } from './passages';
+
+/** One of the two. */
+export type Which = keyof Both<unknown>;
 
 /** A second of a night, and what beat of its music that is. */
 export type OnBeat = IntoNight & WithBeats;
@@ -45,14 +50,18 @@ const CLEAR = 1.5;
 /** A passage, and the beat it opens on. */
 export type Opened = { passage: Shown; begunOn: number };
 
+/** The beat either begins the `nth` passage of a night on. */
+const beginsOn = (which: Which, nth: number): number =>
+  PASSAGE * nth + LATE[which];
+
 /** Which passage either is in on a beat of a way: none where there is no room for one, or no time before the way is over. */
 export function passagesOf(
-  which: keyof Both<unknown>,
+  which: Which,
   { walk, now: { beats }, night, floor }: Afoot,
 ): (beat: number) => Opened | null {
-  const isFree = (who: keyof Both<unknown>, nth: number): boolean => {
+  const isFree = (who: Which, nth: number): boolean => {
     const { from, to, going } = walk.goes[who];
-    const begunOn = PASSAGE * nth + LATE[who];
+    const begunOn = beginsOn(who, nth);
     return (
       beats.of(begunOn - CLEAR) >= from &&
       beats.of(begunOn + PASSAGE + CLEAR) <= to &&
@@ -62,18 +71,12 @@ export function passagesOf(
     );
   };
   const known = new Map<number, Opened | null>();
-  return (beat) => {
-    const nth = Math.floor((beat - LATE[which]) / PASSAGE);
-    let opened = known.get(nth);
-    if (opened === undefined) {
+  return (beat) =>
+    keptIn(known, Math.floor((beat - LATE[which]) / PASSAGE), (nth) => {
       const passage = passageOf({ night, nth });
       // It has nothing to copy where they danced none.
       const isDanced =
         passage.does !== 'strut' && isFree('feet', nth) && isFree(which, nth);
-      const begunOn = PASSAGE * nth + LATE[which];
-      opened = isDanced ? { passage, begunOn } : null;
-      known.set(nth, opened);
-    }
-    return opened;
-  };
+      return isDanced ? { passage, begunOn: beginsOn(which, nth) } : null;
+    });
 }

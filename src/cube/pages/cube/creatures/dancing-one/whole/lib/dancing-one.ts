@@ -19,7 +19,8 @@ import { climbing } from '../../climb';
 import { type Body, bodyQuads, type Feet, feetQuads } from '../../figure';
 import { dancersNight, type Night, partAt } from '../../night';
 import { diceOf, type Struck, TAP_EVERY } from '../../numbers';
-import { dancedAt, homeIn, placedIn } from '../../round';
+import { dancedAt, homeIn, placedIn, type Round, type Walk } from '../../round';
+import type { Afoot } from './afoot';
 import { bodyAfoot, feetAfoot } from './gait';
 
 const blinks = rollWith(
@@ -84,12 +85,15 @@ function aboutIn(scene: NightScene, whole: Night) {
   const { stays, sinceDusk: t, untilDawn, night, settingOf } = scene;
   const { beats, lags, roundOf } = whole;
   const now = { sinceDusk: t, beats };
-  const gone = {
+  /** What either goes a way of theirs by, which is the big one's floor for both. */
+  const afoot = (walk: Walk, { floors }: Round): Afoot => ({
+    walk,
     now,
     night,
     nightLasts: t + untilDawn,
+    floor: floors.body,
     throws: diceOf(night, ON_THE_WAY),
-  };
+  });
   /** The part of the stay one of them is on, who is so many seconds behind. */
   const at = (behind: number) => {
     const stay = stayAt(stays, t - behind);
@@ -113,8 +117,7 @@ function aboutIn(scene: NightScene, whole: Night) {
     const number = danced(led);
     let feet: Feet;
     if (part.does === 'walk') {
-      const { body: floor } = round.floors;
-      ({ feet, struck } = feetAfoot({ ...gone, walk: part, floor }));
+      ({ feet, struck } = feetAfoot(afoot(part, round)));
     } else {
       if (number === null) throw new Error('A number of nothing');
       ({ feet } = number);
@@ -130,8 +133,7 @@ function aboutIn(scene: NightScene, whole: Night) {
     const number = danced(follows);
     let body: Body;
     if (part.does === 'walk') {
-      const { body: floor } = round.floors;
-      body = bodyAfoot({ ...gone, walk: part, floor });
+      body = bodyAfoot(afoot(part, round));
     } else {
       if (number === null) throw new Error('A number of nothing');
       ({ body } = number);

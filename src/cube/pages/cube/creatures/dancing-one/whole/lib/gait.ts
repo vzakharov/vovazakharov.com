@@ -23,7 +23,6 @@ import {
   dancing,
   type Dice,
   floorOf,
-  LOUD,
   type Stepped,
   stepsOn,
   type Struck,
@@ -37,10 +36,12 @@ import {
   type Opened,
   passagesOf,
   roomAbout,
+  type Which,
 } from './afoot';
 import {
   bodyIn,
   feetIn,
+  FOOTFALL,
   isMuddled,
   landingsIn,
   type Moves,
@@ -154,12 +155,12 @@ function flourish(throws: Dice, beat: number): Stepped | null {
 /** What a foot does on a `beat` it is not going anywhere on. */
 const marking = (throws: Dice, beat: number): Stepped => throws.step(beat);
 
-/** Where either is on its way at an instant, turned as it dances, and how its feet are off their places, null where it goes nowhere. */
-function onTheWay(
-  which: keyof Both<unknown>,
+/** Where either is on its way at an instant, turned as it dances, what the passage it is in then does to it, and how its feet are off their places, null where it goes nowhere. */
+function onTheWay<Moved extends Turned>(
+  which: Which,
   { walk, now }: Afoot,
-  movesOn: (beat: number) => Turned | null,
-): { mark: Mark; limbs: Partial<Limbs> | null } {
+  movesOn: (beat: number) => Moved | null,
+): { mark: Mark; moves: Moved | null; limbs: Partial<Limbs> | null } {
   const { from, going } = walk.goes[which];
   const at = (second: number): Standing => {
     const { u, v, yaw } = going.at(second - from);
@@ -167,9 +168,11 @@ function onTheWay(
     return { u, v, yaw: yaw + turnedBy };
   };
   const limbs = stepping(at, now, GAITS_OF[which]);
-  const { carried = 0 } = movesOn(now.beats.at(now.sinceDusk)) ?? {};
+  const moves = movesOn(now.beats.at(now.sinceDusk));
+  const { carried = 0 } = moves ?? {};
   return {
     mark: at(now.sinceDusk),
+    moves,
     limbs: limbs && strided(limbs, 1 - carried),
   };
 }
@@ -184,7 +187,7 @@ function heard(
   if (opened === null) {
     const nth = Math.floor(beat);
     const isSilent = isStill && marking(throws, nth - 1).does === 'rest';
-    return isSilent ? [] : [{ lands: nth, loudness: LOUD * 0.7 }];
+    return isSilent ? [] : [{ lands: nth, loudness: FOOTFALL }];
   }
   const { passage, begunOn } = opened;
   return landingsIn(passage)
@@ -202,8 +205,7 @@ export function feetAfoot(afoot: Afoot): { feet: Feet; struck: Struck[] } {
     const opened = passages(beat);
     return opened && feetIn(opened.passage, beat - opened.begunOn);
   };
-  const { mark, limbs } = onTheWay('feet', afoot, movesOn);
-  const moves = movesOn(beats.at(t));
+  const { mark, moves, limbs } = onTheWay('feet', afoot, movesOn);
   const danced =
     moves?.held ??
     dancing(
@@ -274,8 +276,7 @@ export function bodyAfoot(afoot: Afoot): Body {
     const muddled = isMuddled(passage, beats.of(begunOn) / nightLasts);
     return bodyIn(passage, beat - begunOn, muddled);
   };
-  const { mark, limbs } = onTheWay('body', afoot, movesOn);
-  const moves = movesOn(beats.at(t));
+  const { mark, moves, limbs } = onTheWay('body', afoot, movesOn);
   const danced =
     moves?.held ??
     dancing(

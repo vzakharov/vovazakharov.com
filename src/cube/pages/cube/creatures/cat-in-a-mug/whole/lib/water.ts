@@ -1,9 +1,10 @@
+import { keptIn } from '@/kernel/shared/cache';
+
 import { lerp, ramp } from '@/scene/shared/lib/ease';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import {
-  type InRoom,
   plus,
   type Quad,
   type Room,
@@ -14,6 +15,7 @@ import {
 import type { Basin, Fitted } from '@/cube/features/decor';
 import { bar, block, heading, panel } from '@/cube/features/happenings';
 
+import { movedBy } from '../../../roam';
 import { offSheet } from '../../../scene';
 import { BLOWS, SHAKES } from '../../acts';
 import { MUG_WATER } from '../../figure';
@@ -190,25 +192,22 @@ type Drip = { fell: number; lies: Vec3; spans: number; dries: number };
 const drips = new WeakMap<Stretch, readonly Drip[]>();
 
 /** Every drop it lets fall on a walk with the mug full, worked out once for all the frames they lie there. */
-function dripsOf(walk: Stretch): readonly Drip[] {
-  const known = drips.get(walk);
-  if (known !== undefined) return known;
-  const count = Math.floor((walk.to - walk.from) / DRIPS_EVERY);
-  const fallen = Array.from({ length: count }, (_, drip): Drip => {
-    const fell = walk.from + (drip + 0.5) * DRIPS_EVERY;
-    const drop = 1000 * Math.round(walk.from) + drip;
-    const { way, size, after } = shapes.at({ drop });
-    const { u, v }: InRoom = stoodAt(walk, fell);
-    return {
-      fell,
-      lies: [u + 0.05 * Math.cos(way), 0.0013, v + 0.05 * Math.sin(way)],
-      spans: 0.0052 * size,
-      dries: DRIES * (0.6 + 0.4 * after),
-    };
+const dripsOf = (walk: Stretch): readonly Drip[] =>
+  keptIn(drips, walk, () => {
+    const count = Math.floor((walk.to - walk.from) / DRIPS_EVERY);
+    return Array.from({ length: count }, (_, drip): Drip => {
+      const fell = walk.from + (drip + 0.5) * DRIPS_EVERY;
+      const drop = 1000 * Math.round(walk.from) + drip;
+      const { way, size, after } = shapes.at({ drop });
+      const { u, v } = movedBy(stoodAt(walk, fell), 0.05, way);
+      return {
+        fell,
+        lies: [u, 0.0013, v],
+        spans: 0.0052 * size,
+        dries: DRIES * (0.6 + 0.4 * after),
+      };
+    });
   });
-  drips.set(walk, fallen);
-  return fallen;
-}
 
 /** The drops it has let fall on a walk by `t` of the night, drying in the order they fell. */
 const trail = (room: Room, walk: Stretch, t: number): Quad[] =>
