@@ -155,27 +155,64 @@ const mouthOf = (setting: Setting): Mouth =>
     ? whistling(setting)
     : resonant(setting.voice.source, setting);
 
-/** Takes what stands still out of `samples`, in place, its loudest at `PEAK`. */
-export function settled(samples: Float32Array, sampleRate: number): void {
+/** Takes what stands still out of a sound, a sample at a time. */
+export function stirring(sampleRate: number): (sample: number) => number {
   const keep = 1 - (2 * Math.PI * 40) / sampleRate;
   let last = 0;
   let out = 0;
-  for (const [n, sample] of samples.entries()) {
+  return (sample) => {
     out = sample - last + keep * out;
     last = sample;
-    samples[n] = out;
-  }
+    return out;
+  };
+}
+
+/** Takes what stands still out of `samples`, in place, its loudest at `PEAK`. */
+export function settled(samples: Float32Array, sampleRate: number): void {
+  const stirred = stirring(sampleRate);
+  for (const [n, sample] of samples.entries()) samples[n] = stirred(sample);
   levelled(samples, Number.POSITIVE_INFINITY, PEAK);
 }
 
+/** What a curve is `at` so many frames into what is said. */
+type Read = (curve: Curve, at: number) => number;
+
 const reader =
-  (track: Track) =>
-  (curve: Curve, at: number): number => {
+  (track: Track): Read =>
+  (curve, at) => {
     const frame = Math.min(track.ticks - 1, Math.floor(at));
     const values = track.curves[curve];
     const low = values[frame] ?? 0;
     return low + ((values[frame + 1] ?? low) - low) * (at - frame);
   };
+
+/**
+ * `voice`'s mouth, sounded a sample at a time by the curves it is given to
+ * `read` and how far `at` into them it is; `grain` names the noise in it.
+ */
+export function sounding(
+  voice: Voice,
+  sampleRate: number,
+  grain: string,
+): (read: Read, at: number) => number {
+  const words = pathHash(String(voice.seed));
+  const noiseOf = (path: string) => noise(words(`voice/${path}/${grain}`));
+  const random = noiseOf('utter');
+  const crackle = crackling(sampleRate, noiseOf('crackle'));
+  const mouth = mouthOf({ voice, sampling: sampleRate, random });
+  let shaped = -1;
+  return (read, at) => {
+    const frame = Math.floor(at);
+    if (frame !== shaped) {
+      mouth.shape((curve) => read(curve, frame), frame * FRAME_SECONDS);
+      shaped = frame;
+    }
+    return (
+      mouth.sound(read('voicing', at), read('breath', at), read('hiss', at)) +
+      crackle(read('crackle', at))
+    );
+  };
+}
 
 /**
  * `track` through `voice`'s mouth, exactly as loud as its curves have it:
@@ -191,13 +228,8 @@ export function mouthed(
   const samples = new Float32Array(
     Math.round(track.ticks * FRAME_SECONDS * sampleRate),
   );
-  const words = pathHash(String(voice.seed));
-  const noiseOf = (path: string) => noise(words(`voice/${path}/${grain}`));
-  const random = noiseOf('utter');
-  const crackle = crackling(sampleRate, noiseOf('crackle'));
-  const mouth = mouthOf({ voice, sampling: sampleRate, random });
+  const sound = sounding(voice, sampleRate, grain);
   const perFrame = FRAME_SECONDS * sampleRate;
-  let shaped = -1;
   let done = 0;
   return {
     rate: sampleRate,
@@ -205,18 +237,7 @@ export function mouthed(
     render: (count) => {
       const upTo = Math.min(samples.length, done + count);
       for (; done < upTo; done += 1) {
-        const at = done / perFrame;
-        const frame = Math.floor(at);
-        if (frame !== shaped) {
-          mouth.shape((curve) => read(curve, frame), frame * FRAME_SECONDS);
-          shaped = frame;
-        }
-        samples[done] =
-          mouth.sound(
-            read('voicing', at),
-            read('breath', at),
-            read('hiss', at),
-          ) + crackle(read('crackle', at));
+        samples[done] = sound(read, done / perFrame);
       }
       return done === samples.length;
     },

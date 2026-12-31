@@ -4,6 +4,7 @@
  * buzzer or a whistle.
  */
 
+export { endless, type Moment } from './endless';
 export { sounded, spelt } from './letters';
 export { type Line, PAUSE, type Tune, type Uttered } from './line';
 export { CONSONANTS, isPhone, isVowel, type Phone, VOWELS } from './phone';
