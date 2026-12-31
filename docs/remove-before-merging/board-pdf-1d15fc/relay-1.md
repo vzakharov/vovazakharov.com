@@ -33,7 +33,8 @@ The opening message came from the lead, not from Vova: `/task` with two jobs. (1
 **Vova:** "Not the first one, take the oldest untouched preview"
 
 - Agent: published to slot 2, https://preview2.vovazakharov.com/cube/board, and asked whether it stays open and is smooth on the iPhone.
-- The session parked, then the lead reported #368 merged (players talk, a new `talk.yaml` zone), said #361 lands next and #374 comes after Vova's answers, when it will say so. Agent: printed the board from `main` at 30418260c, sent the light PDF (11.3 MB), and asked about the iPhone again. (verbatim in Last agent turn)
+- The session parked, then the lead reported #368 merged (players talk, a new `talk.yaml` zone), said #361 lands next and #374 comes after Vova's answers, when it will say so. Agent: printed the board from `main` at 30418260c, sent the light PDF (11.3 MB), and asked about the iPhone again.
+- The session parked, then the lead reported #361 merged (new start menu and restroom note pictures) and asked for the `talk-near.webp` retake below. Agent: printed the board from `main` at b0f9706ca, sent the light PDF (11.3 MB), and asked about the iPhone again. (verbatim in Last agent turn)
 
 ## Intent
 
@@ -90,5 +91,5 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-Players can talk now, and the board has a new zone about it: the fresh light PDF is above (11.3 MB), printed cleanly. The preview page still shows the board as of cubons, and I'd still like to hear how it behaves on your iPhone.
+A small board update this time: the fresh light PDF is above (11.3 MB), with new pictures of the start menu and the restroom's note. The only thing holding up the hosted page is your iPhone: does https://preview2.vovazakharov.com/cube/board stay open, and is it smooth?
 ```
