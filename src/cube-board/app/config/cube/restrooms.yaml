@@ -1,8 +1,13 @@
 items:
   - id: z-restrooms
     type: zone
+<<<<<<< HEAD
     updated: [2026-12-26T19:03:00.000Z, agent:cube]
     box: [10450, 8210, 3306, 2900, purple]
+=======
+    updated: [2026-12-30T17:25:00.000Z, agent:cube]
+    box: [10450, 8210, 3306, 3480, purple]
+>>>>>>> origin/main
     icon: 🚽
     text: 'Restrooms, and drawings pinned in their stalls. At night, by the restroom’s clock, some of the drawings climb out'
   - id: restroom-img-first-pen
@@ -49,10 +54,15 @@ items:
     text: 'The idea: pin a drawing inside a restroom stall, and overnight it becomes something that happens in the cube. Vova had it from a Soviet horror story for kids, where the Queen of Spades comes for you if you put her card in the toilet'
   - id: restroom-price
     type: sticky
+<<<<<<< HEAD
     updated: [2026-12-25T08:00:05.000Z, agent:cube]
+=======
+    updated: [2026-12-30T17:25:01.000Z, agent:cube]
+    fresh: true
+>>>>>>> origin/main
     box: [10888, 8840, 380, orange]
     icon: 📌
-    text: 'Pinning costs 999 cubles, and it’s for good. They’re held back rather than spent, until the drawing is alive'
+    text: 'Pinning costs 499 cubles on the deep floors, half of what it used to, and it’s for good. They’re held back rather than spent, until the drawing is alive'
   - id: restroom-places
     type: sticky
     updated: [2026-12-28T23:00:00.000Z, agent:cube]
@@ -164,28 +174,75 @@ items:
   - id: restroom-img-roam
     type: image
     updated: [2026-12-30T12:35:00.000Z, agent:cube]
+<<<<<<< HEAD
     fresh: true
+=======
+>>>>>>> origin/main
     box: [12446, 10600, 626]
     src: images/restroom-roam.webp
     text: 'Creatures leave their restrooms now: every night each sets off through the maze by some new way, and it’s home by morning. The cat plods, the dancing one dances, and this one takes to walls and ceilings, “given its insectial vibes,” said Vova'
   - id: restroom-jukebox
     type: sticky
     updated: [2026-12-30T12:35:01.000Z, agent:cube]
+<<<<<<< HEAD
     fresh: true
+=======
+>>>>>>> origin/main
     box: [13102, 10600, 380, pink]
     icon: 📻
     text: 'The dancing one brings its own music, though nobody is seen playing it. Vova wanted “a jukebox with a different song every time”, so the songs are made up as they go, from disco to doom, and every step lands on the beat'
   - id: restroom-meet
     type: sticky
     updated: [2026-12-30T12:35:02.000Z, agent:cube]
+<<<<<<< HEAD
     fresh: true
+=======
+>>>>>>> origin/main
     box: [13102, 10850, 380, blue]
     icon: 👋
     text: 'The maze is far too big to bump into anybody by luck, so the page with all the creatures has a button that takes you to the room each one is in right now. And if one opens a door before you, you can slip through after it'
   - id: restroom-consent
     type: sticky
     updated: [2026-12-30T12:35:03.000Z, agent:cube]
+<<<<<<< HEAD
     fresh: true
+=======
+>>>>>>> origin/main
     box: [12856, 10130, 380, green]
     icon: 🤝
     text: 'What you pin may come alive, and then it’s part of the game’s code, which is public. So before a drawing goes up, you’re asked to give it away. “Let’s start with the most lenient possible,” said Vova, so it’s for everybody, for anything, with no name on it'
+  - id: restroom-img-cubon
+    type: image
+    updated: [2026-12-30T17:25:02.000Z, agent:cube]
+    fresh: true
+    box: [10478, 11120, 626]
+    src: images/restroom-cubon.webp
+    text: 'A cubon: a gift good for one drawing, pinned for free. Vova picked the cloakroom ticket out of five designs, and said, “I don’t think we need to put colors on it.” The pens beside it come with it, and work on its own sheet of paper only'
+  - id: restroom-img-cubon-offer
+    type: image
+    updated: [2026-12-30T17:25:03.000Z, agent:cube]
+    fresh: true
+    box: [11134, 11120, 626]
+    src: images/restroom-cubon-offer.webp
+    text: 'Share a cubon, and you get a link. Whoever opens it gets the cubon, and if they aren’t signed in yet, they wake up in a restroom stall and are asked to. Opening your own link does nothing, or else, said Vova, “they might click it just to test, and redeem it instantly”'
+  - id: restroom-img-cubon-waived
+    type: image
+    updated: [2026-12-30T17:25:04.000Z, agent:cube]
+    fresh: true
+    box: [11790, 11120, 626]
+    src: images/restroom-cubon-waived.webp
+    text: 'Redeem it, and you’re in a restroom with a wall to pin to, free of the usual tax. “The tax label should strike through the price and say ‘waived’ over it,” said Vova. You can still go back to where you were'
+  - id: restroom-cubon-why
+    type: sticky
+    updated: [2026-12-30T17:25:05.000Z, agent:cube]
+    fresh: true
+    box: [12446, 11120, 380, yellow]
+    icon: 🎁
+    text: 'Why give drawings away? The daily gifts of cubles never take anybody past 400, and the cheapest wall is 499. So for now, on the live site, a cubon is the only way to pin anything'
+  - id: restroom-cubon-taken
+    type: sticky
+    updated: [2026-12-31T08:06:31.000Z, agent:cube]
+    fresh: true
+    box: [12856, 11120, 380, pink]
+    icon: 🫴
+    text: 'When somebody takes your cubon, you’re told, and told again once they redeem it, even if you come back days later on another device. “We know where they are, yes?” said Vova. So the second time there’s a button that takes you there, once, and for the usual tax. Going there, he said, is “to see how they draw a creature and hang it, and maybe help them”'

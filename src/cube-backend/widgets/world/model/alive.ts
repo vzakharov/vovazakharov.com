@@ -5,8 +5,8 @@ import {
   thingOf,
 } from '@/cube/shared/backend-protocol';
 import {
-  type Altered,
   isPinnedThere,
+  isTakenIn,
   type WithAltered,
 } from '@/cube/entities/ledger';
 import { roomKey } from '@/cube/entities/world';
@@ -19,12 +19,6 @@ import {
 
 import type { OpenLedger, ServerLedger } from '@/cube-backend/entities/ledger';
 import { rolled } from '@/cube-backend/features/orders';
-
-/** Whether the restroom of a key is somebody's by now, or has a drawing. */
-const isTakenIn =
-  ({ sold, drawings }: Altered) =>
-  (key: string): boolean =>
-    sold.has(key) || drawings.has(key);
 
 /**
  * Has the drawing of every one of `creatures` hang, each in one restroom: where

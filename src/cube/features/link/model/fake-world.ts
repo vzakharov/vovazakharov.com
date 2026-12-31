@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import {
+  base64url,
   type Entry,
   newsSchema,
   overlaid,
@@ -9,6 +10,21 @@ import {
 import type { Identity } from '@/cube/entities/player';
 
 import { openWorld } from './world';
+
+export const idOf = (byte: number): string =>
+  base64url(new Uint8Array(32).fill(byte));
+
+export const ME = { id: idOf(1), session: 'mine' };
+
+/** How the server welcomes `ME`, with nothing to tell them. */
+export const WELCOME_NEWS = {
+  news: 'welcome',
+  player: ME.id,
+  body: 'me',
+  session: 'renewed',
+  sins: 0,
+  taken: [],
+};
 
 const saidSchema = z.looseObject({ ask: z.number().optional() });
 
@@ -53,10 +69,11 @@ class FakeSocket extends EventTarget {
     this.#hear(JSON.stringify(news));
   }
 
-  /** Answers what the page said last. */
-  answer(denied?: string): void {
-    const { ask } = this.said.at(-1) ?? {};
-    this.tell(newsSchema.parse({ news: 'answer', ask, denied }));
+  /** Answers what the page said last, with `more` where there is any, and says what that was. */
+  answer(more: object = {}): object {
+    const { ask, ...said } = this.said.at(-1) ?? {};
+    this.tell(newsSchema.parse({ news: 'answer', ask, ...more }));
+    return said;
   }
 }
 

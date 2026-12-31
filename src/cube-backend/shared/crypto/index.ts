@@ -4,5 +4,6 @@
  * good for another. The token players carry is `session`'s.
  */
 
-export { keyed } from './keyed';
+export { isKeyed, keyed } from './keyed';
 export { claimsIn, signed } from './signed';
+export { tellingOf } from './telling';

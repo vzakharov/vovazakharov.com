@@ -145,7 +145,14 @@ export function holdOf(
   halfAcross: number,
 ): Hold {
   if (find.as === 'haunted-sheet') {
-    return sheetHeld(view, scale, halfAcross, held?.at ?? null, looked);
+    return sheetHeld(
+      view,
+      scale,
+      halfAcross,
+      held?.at ?? null,
+      looked,
+      find.cut,
+    );
   }
   if (find.as === 'pen') return penHeld(find, view, scale);
   return find.as === 'matches'

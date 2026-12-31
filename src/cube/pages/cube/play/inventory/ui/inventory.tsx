@@ -7,12 +7,14 @@ import { Button, MantineProvider, Modal, Stack, Text } from '@mantine/core';
 import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 
+import type { Cubon } from '@/cube/shared/backend-protocol';
 import { Cubles, type CublesDialog } from '@/cube/entities/cuble';
 import type { Held } from '@/cube/entities/ledger';
 import { sheetKey } from '@/cube/entities/world';
 
 import type { COPY } from '../../../copy';
 import { matchesIn, type WithBoxOut } from '../../../matches';
+import { CUBON_KEY } from '../../cubons';
 import { PenIcon } from '../../pens';
 import type { Carried } from '../../reach';
 import { type Jotting, SHEET_KEY, SheetPile, useJotted } from '../../sheets';
@@ -22,6 +24,7 @@ import {
   sheetOnTop,
   type WithPiles,
 } from '../../sheets/index.node-safe';
+import { CubonLook } from '../../ticket';
 import classes from './inventory.module.scss';
 import { InventoryTabs, type OwnedKind } from './inventory-tabs';
 import { MatchboxAlbum, matchesWorded, type Ordering } from './matchbox-album';
@@ -30,16 +33,20 @@ import { Sins, type WithSins } from './sins';
 /** What the things are shown by, and what is done with them. */
 type Showing = WithBoxOut &
   Ordering &
-  Jotting & { copy: (typeof COPY)['inventory'] };
+  Jotting & {
+    copy: (typeof COPY)['inventory'];
+    /** Has `cubon` in the player's hands. */
+    onCubon: (cubon: Cubon) => void;
+  };
 
 /** The player's sheets in piles, and which of those the key has out. */
 type Piled = WithPiles & { first: Pile | undefined };
 
-/** `held` by what it is for: lighting with, and drawing with and on. */
+/** `held` by what it is for: lighting with, drawing with and on, and drawing for nothing. */
 const ownedKinds = (
-  { matchboxes, sheets, pens }: Held,
+  { matchboxes, sheets, pens, cubons }: Held,
   { piles, first }: Piled,
-  { out, copy, onOrder, onJot }: Showing,
+  { out, copy, onOrder, onJot, onCubon }: Showing,
 ): OwnedKind[] => [
   {
     key: 'matchboxes',
@@ -88,6 +95,32 @@ const ownedKinds = (
               }}
             >
               {copy.drawing.view}
+            </Button>
+          </div>
+        ))}
+      </div>
+    ),
+  },
+  {
+    key: 'cubons',
+    ...pick(copy.cubon, 'title'),
+    owned: cubons.length,
+    children: (
+      <div className={classes['things']}>
+        {cubons.map((cubon) => (
+          <div key={cubon.id} className={classes['thing']}>
+            <CubonLook {...{ cubon }} />
+            <Button
+              size="xs"
+              variant="default"
+              onClick={() => {
+                onCubon(cubon);
+              }}
+            >
+              {copy.cubon.view}
+              {cubon === cubons.at(-1) && (
+                <kbd className={classes['key']}>{CUBON_KEY}</kbd>
+              )}
             </Button>
           </div>
         ))}

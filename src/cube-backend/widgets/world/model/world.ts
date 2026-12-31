@@ -3,13 +3,13 @@ import { pick } from '@/kernel/shared/lib/collections';
 import {
   type Command,
   type Death,
-  type Denial,
   type Drawing,
   type Entry,
   type Movement,
   shownId,
 } from '@/cube/shared/backend-protocol';
 
+import { sealsUnder } from '@/cube-backend/shared/cubon-seals';
 import { opened, sealed } from '@/cube-backend/shared/session';
 import { type Commits, commitsIn } from '@/cube-backend/shared/sql';
 import type { Tending } from '@/cube-backend/shared/tending';
@@ -22,7 +22,9 @@ import {
 import { Rooms, Seats } from '@/cube-backend/entities/presence';
 import type { Beings } from '@/cube-backend/features/beings';
 import {
+  type Answered,
   arrived,
+  cubonsOn,
   type Floor,
   followingOf,
   isKept,
@@ -38,8 +40,16 @@ import { chronicleIn, type Tell } from './chronicle';
 import { type Figures, figuresIn } from './figures';
 import { forgets } from './forgetting';
 import { saidSchema, type WorldParts } from './parts';
-import { carrying, type Guest, leftBy, type Player } from './players';
+import {
+  type Guest,
+  leftBy,
+  newcomer,
+  placingIn,
+  type Player,
+  stranger,
+} from './players';
 import { reachIn } from './reaching';
+import { REDEEMABLE } from './redeemable';
 import { stirringOver } from './stirring';
 import { tends } from './tending';
 
@@ -61,6 +71,7 @@ export class World {
   readonly #guests = new Set<Guest>();
   readonly #players = new Map<string, Player>();
   readonly #figures: Figures;
+  readonly cubons: ReturnType<typeof cubonsOn>;
 
   constructor(parts: WorldParts) {
     this.#parts = parts;
@@ -90,15 +101,17 @@ export class World {
       ...pick(parts, 'lyingIn', 'penIn', 'isPreview'),
       ...pick(chronicle, 'altered', 'write'),
       ...stirringOver(this.#beings),
+      ...REDEEMABLE,
       ledger,
       struck: new Map(),
       owed: new Map(),
+      seals: sealsUnder(parts.secret),
       tell: (account, news) => {
         after(() => {
           this.#tell(account, news);
         });
       },
-      carry: carrying({
+      ...placingIn({
         ...pick(parts, 'clock'),
         after,
         ledger,
@@ -106,7 +119,12 @@ export class World {
         players: this.#players,
       }),
     };
+<<<<<<< HEAD
     this.#record = recordingOn(this.#floor);
+=======
+    this.#record = recordingOn(this.#floor, parts);
+    this.cubons = cubonsOn(this.#floor, commit);
+>>>>>>> origin/main
     commit(() => {
       comesAlive(this.#floor, parts.creatures);
     });
@@ -116,17 +134,8 @@ export class World {
   /** Has a socket join the world; `hear` takes one message at a time, in order. */
   join(send: Guest['send'], leave: Guest['leave']) {
     const id = crypto.randomUUID();
-    const guest: Guest = {
-      id,
-      send,
-      leave,
-      body: this.#seats.join(id, send),
-      greeted: false,
-      account: null,
-      mark: null,
-      at: null,
-      closed: false,
-    };
+    const body = this.#seats.join(id, send);
+    const guest = stranger({ id, send, leave, body });
     this.#guests.add(guest);
     return {
       hear: async (text: string): Promise<void> => {
@@ -246,12 +255,10 @@ export class World {
   ): Promise<void> {
     const { secret, clock } = this.#parts;
     const at = clock();
+    const now = new Date(at);
     const bearer =
-      session === undefined
-        ? null
-        : await opened(secret, session, new Date(at));
-    const renewed =
-      bearer === null ? null : await sealed(secret, bearer, new Date(at));
+      session === undefined ? null : await opened(secret, session, now);
+    const renewed = bearer && (await sealed(secret, bearer, now));
     if (guest.closed) return;
     this.#part(guest);
     // Asked only now, with nothing left to wait for that a key could go in.
@@ -259,8 +266,10 @@ export class World {
     const account = isGood ? bearer.publicId : null;
     guest.mark = isGood ? bearer.mark : null;
     const death = account === null ? null : this.#enter(guest, account);
+    const isHere = account !== null && guest.at !== null;
+    guest.was = isHere ? this.#floor.placeNow(account) : null;
     // Whoever already stands somewhere is seen there, and not where they left too.
-    if (account !== null && guest.at !== null) this.#figures.drop(account);
+    if (isHere) this.#figures.drop(account);
     guest.body.wear(account === null ? null : shownId(account));
     // A death that waited comes first, so nothing is seen before it.
     if (death !== null) guest.send({ news: 'death', death });
@@ -272,6 +281,7 @@ export class World {
         body: guest.id,
         session: renewed,
         sins: this.#beings.sins(account),
+        taken: this.#ledger.takenFrom(account),
         ...this.#commit(() => gifted(this.#floor, account, at)),
         ...leftBy(account, {
           ledger: this.#ledger,
@@ -292,20 +302,15 @@ export class World {
     );
   }
 
-  #answer({ send }: Guest, ask: number, denied: Denial | null): void {
-    send({ news: 'answer', ask, ...(denied !== null && { denied }) });
+  #answer({ send }: Guest, ask: number, answer: Answered): void {
+    const said = typeof answer === 'string' ? { denied: answer } : answer;
+    send({ news: 'answer', ask, ...said });
   }
 
   /** Has `guest` be `account`'s, and answers with the death that waits for it. */
   #enter(guest: Guest, account: string): Death | null {
     const death = this.#ledger.deathOf(account);
-    const player = this.#players.get(account) ?? {
-      guests: new Set<Guest>(),
-      mover: null,
-      at: null,
-      keptAt: 0,
-      dead: death !== null,
-    };
+    const player = this.#players.get(account) ?? newcomer(death !== null);
     this.#players.set(account, player);
     player.guests.add(guest);
     guest.account = account;
@@ -351,8 +356,9 @@ export class World {
     const at = { pose, ashore };
     const crossed = before?.pose.room !== pose.room;
     guest.at = at;
+    if (crossed) guest.was = null;
     if (account !== null && player !== undefined) {
-      const was = player.at ?? this.#ledger.placeOf(account);
+      const was = this.#floor.placeNow(account);
       player.at = at;
       player.mover = guest;
       const now = this.#parts.clock();
@@ -379,18 +385,20 @@ export class World {
     }
     const ready = await (order.do === 'record'
       ? this.#record({ asker: orderer, atPlay: body.playing() })
-      : readied(order, this.#floor));
-    const { account, at, closed } = guest;
+      : readied(order, this.#floor, orderer));
+    const { account, closed } = guest;
     if (closed || account === null) return;
-    const denied = this.#commit(() =>
+    const epochMs = this.#parts.clock();
+    const answer = this.#commit(() =>
       order.do !== 'risen' && this.#ledger.deathOf(account) !== null
         ? 'dead'
-        : ready({ account, at, epochMs: this.#parts.clock() }),
+        : ready({ ...pick(guest, 'at', 'was'), account, epochMs }),
     );
+    const denied = typeof answer === 'string' ? answer : null;
     this.#parts.log.info('ordered', { ...pick(order, 'do'), denied });
     const player = this.#players.get(account);
     if (order.do === 'risen' && player !== undefined) player.dead = false;
-    this.#answer(guest, order.ask, denied);
+    this.#answer(guest, order.ask, answer);
     // A fire lit, a room bought, a match struck: each is news to a being.
     if (denied === null) this.tick();
   }

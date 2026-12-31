@@ -8,9 +8,14 @@ import type {
 } from '@/cube/shared/backend-protocol';
 
 import type { WithAfter } from '@/cube-backend/shared/sql';
-import type { WithLedger, WithPlace } from '@/cube-backend/entities/ledger';
+import type {
+  Place,
+  WithLedger,
+  WithPlace,
+} from '@/cube-backend/entities/ledger';
 import type { Seats } from '@/cube-backend/entities/presence';
 import type { Beings } from '@/cube-backend/features/beings';
+<<<<<<< HEAD
 import type { Floor, Followed } from '@/cube-backend/features/orders';
 
 import type { WithClock } from './parts';
@@ -23,6 +28,26 @@ export type Guest = WithPlace &
     leave: () => void;
     /** Its body, told of by its `id`, and what that does at an arcade machine. */
     body: ReturnType<Seats<Followed>['join']>;
+=======
+import type {
+  Placing,
+  WithClock,
+  WithPast,
+} from '@/cube-backend/features/orders';
+
+/** One socket. */
+type Line = WithId & {
+  send: (event: News | Presence | Seated) => void;
+  /** Closes its socket, once the world is done with it. */
+  leave: () => void;
+  /** Its body, told of by its `id`, and what that does at an arcade machine. */
+  body: ReturnType<Seats['join']>;
+};
+
+/** One socket and whoever is on it: `account` null while nobody is signed in. */
+export type Guest = Line &
+  WithPast & {
+>>>>>>> origin/main
     /** Whether it said hello, and so is told what changes. */
     greeted: boolean;
     account: string | null;
@@ -42,6 +67,26 @@ export type Player = WithPlace & {
   dead: boolean;
 };
 
+/** Whoever is on a socket just opened, and has yet to say anything. */
+export const stranger = (line: Line): Guest => ({
+  ...line,
+  greeted: false,
+  account: null,
+  mark: null,
+  at: null,
+  was: null,
+  closed: false,
+});
+
+/** A player none of whose pages has said where they are. */
+export const newcomer = (dead: boolean): Player => ({
+  guests: new Set(),
+  mover: null,
+  at: null,
+  keptAt: 0,
+  dead,
+});
+
 /** Everybody who has a page open, by public ID. */
 type Present = { players: ReadonlyMap<string, Player> };
 
@@ -54,24 +99,28 @@ type Finding = WithLedger & Present & { beings: Beings };
 /** What of the world has to be told where one now is. */
 type Knowing = Finding & WithClock & WithAfter;
 
+/** Where `account` stands, or stood when it was last anywhere; null for one who has never been. */
+const placeOf = (
+  account: string,
+  { ledger, players }: WithLedger & Present,
+): Place | null => players.get(account)?.at ?? ledger.placeOf(account);
+
 /**
  * Where `account` left, or stands now where another page of its has it
  * walking, and whether a being hunts it.
  */
-export function leftBy(
-  account: string,
-  { ledger, beings, players }: Finding,
-): Leaving {
-  const place = players.get(account)?.at ?? ledger.placeOf(account);
+export function leftBy(account: string, world: Finding): Leaving {
+  const place = placeOf(account, world);
   if (place === null) return {};
   return place.ashore
     ? { isAshore: true }
-    : { left: place.pose, isHunted: beings.isHunted(account) };
+    : { left: place.pose, isHunted: world.beings.isHunted(account) };
 }
 
-export const carrying =
-  ({ ledger, beings, players, clock, after }: Knowing): Floor['carry'] =>
-  (account, pose) => {
+export const placingIn = (world: Knowing): Placing => ({
+  placeNow: (account) => placeOf(account, world),
+  carry: (account, pose) => {
+    const { ledger, beings, players, clock, after } = world;
     const at = { pose, ashore: false };
     ledger.keepPlace(account, at);
     beings.whereabouts(account, pose, clock(), false);
@@ -83,4 +132,5 @@ export const carrying =
         if (guest.at !== null) guest.at = at;
       }
     });
-  };
+  },
+});

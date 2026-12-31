@@ -1,7 +1,7 @@
 # What is drawn in a restroom crawls out of the paper
 
 Part II of the cube's restrooms. Part I lets a player pick up a haunted sheet,
-draw on it and pin it in a stall for 999 cubles, which stay reserved. This part
+draw on it and pin it in a stall for cubles, which stay reserved. This part
 gives every restroom a clock that runs too fast, gives the thing on the paper
 that clock's nights to be out in, and adds a runbook: a session told in one line
 to follow it, by hand or on a nightly schedule, writes the creature for each new
@@ -171,7 +171,8 @@ kill. Besides:
   leaves the wall for its player's inventory, marked "retired", with a note to
   the player about that very creature, kept in the repository, so that none is
   retired without one being written. A gift of about 100 cubles goes with it;
-  the 999 are written off by then, as for any creature that has lived.
+  what the pinning cost is written off by then, as for any creature that has
+  lived.
 - **The reserved cubles are written off by the server itself**, as it wakes with
   that creature's code in its bundle: no session needs a credential for it.
 

@@ -1,4 +1,10 @@
-import type { Denial, Location, News } from '@/cube/shared/backend-protocol';
+import type {
+  CarriedSheet,
+  Denial,
+  Inked,
+  Location,
+  News,
+} from '@/cube/shared/backend-protocol';
 import type { AtEpoch, Counted } from '@/cube/shared/lib/clock';
 import type { Meddled, WithAltered } from '@/cube/entities/ledger';
 import {
@@ -17,14 +23,26 @@ import {
   traits,
 } from '@/cube/entities/world';
 
+import type { Seals } from '@/cube-backend/shared/cubon-seals';
 import type {
   OpenLedger,
   Place,
   WithPlace,
 } from '@/cube-backend/entities/ledger';
 
-/** A tax that falls due at `epochMs`: whether the next `climbs` for it, and where its player may go back to instead. */
-export type Due = AtEpoch & { levy: Levy; climbs: boolean; back: Place };
+/**
+ * A tax on turning up somewhere: whether the next `climbs` for it, where its
+ * player may go back to instead, and whether it `isWaived`, never to be taken.
+ */
+export type Tax = {
+  levy: Levy;
+  climbs: boolean;
+  back: Place;
+  isWaived?: boolean;
+};
+
+/** A tax that falls due at `epochMs`. */
+export type Due = Tax & AtEpoch;
 
 /** What holds in this world whatever players do. */
 export type Rules = {
@@ -58,33 +76,61 @@ export type Stirring = {
   ) => ((account: string) => void) | null;
 };
 
+/** What a cubon comes to, as an order meets with it. */
+export type Redeemable = {
+  /** What a sheet is drawn on with, by whoever carries `pens`. */
+  pensFor: (sheet: CarriedSheet, pens: readonly Inked[]) => readonly Inked[];
+  /** What it costs to pin a sheet up on floor `n`; null where it may not be. */
+  pinPriceOf: (sheet: CarriedSheet, n: number) => number | null;
+  /** The restroom whoever redeems the cubon of ID `cubon` is brought to, one that is not taken, by its key. */
+  restroomOf: (cubon: string, isTaken: (restroom: string) => boolean) => Room;
+  /** Where in the restroom of `setting` they stand then. */
+  stallIn: (setting: Setting) => Location;
+};
+
+/** Where players are, and how one gets to be elsewhere. */
+export type Placing = {
+  placeNow: (account: string) => Place | null;
+  /** Has a player be at a pose they came to by no way that could be followed there. */
+  carry: (account: string, pose: Location) => void;
+};
+
 /** The world as an order finds it, and what it may do there. */
 export type Floor = Rules &
   Stirring &
+  Redeemable &
+  Placing &
   WithAltered &
   OpenLedger & {
     /** Tells every page of a player's once what is being done has held. */
     tell: (account: string, news: News) => void;
-    /** Has a player be at a pose they came to by no way that could be followed there. */
-    carry: (account: string, pose: Location) => void;
     /** The match each account struck last: the box it came out of, and when. */
     struck: Map<string, AtEpoch & { box: string }>;
     /** What each account is to pay for where it has turned up. */
     owed: Map<string, Due>;
+    seals: Seals;
   };
 
 /** How long past its end a thing still counts, in seconds, to allow for the wire. */
 export const WIRE_S = 5;
 
+/**
+ * Where somebody is, and, where they signed in with their page already there,
+ * `was`: where they had been before that, null once they walk on.
+ */
+export type WithPast = WithPlace & { was: Place | null };
+
 /** Who gives an order, from where, and when in milliseconds since the epoch. */
-export type Orderer = WithPlace & AtEpoch & { account: string };
+export type Orderer = WithPast & AtEpoch & { account: string };
+
+/** What an order comes to: null once done, or what it had made for whoever gave it; denied, it has changed nothing. */
+export type Answered = Denial | { claim: string } | { room: string } | null;
 
 /**
  * An order with all that must be hashed for it known, so that checking it and
  * carrying it out is one synchronous run, which no other order comes between.
- * Null once done; denied, it has changed nothing.
  */
-export type Ready = (orderer: Orderer) => Denial | null;
+export type Ready = (orderer: Orderer) => Answered;
 
 export const rolled = maze(planted);
 export const doored = mazeDoored(rolled);
