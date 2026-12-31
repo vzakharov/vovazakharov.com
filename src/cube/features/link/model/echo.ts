@@ -10,8 +10,8 @@ import {
 
 import { heardBy, type World } from './world';
 
-/** The echo's presence id, which its name, its looks and its voice are rolled from. */
-const ID = 'echo';
+/** The echo's presence id, which its name, its looks and its voice are rolled from; long enough for a first name and a surname. */
+const ID = 'echoecho';
 
 /** Milliseconds from the end of what is said to the beginning of the same said back. */
 const WAITS = 800;
