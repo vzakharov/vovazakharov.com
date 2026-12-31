@@ -121,20 +121,26 @@ await rehearsed(async (rig) => {
   await other.leave();
   assert.deepEqual(await newsOf(page, 'death'), []);
 
-  // The match out, a step at it sets it off. A frame counts for a tenth of a
-  // second at most, so drawn this slowly the page's match outlasts the world's.
+  // The match out, it comes back to stand by them. A frame counts for a tenth
+  // of a second at most, so drawn slowly the page's match outlasts the world's.
   await once(
     async () => !(await isOffered(page, 'to throw it away')),
     'The match never went out',
   );
   await until(struck + 11_500);
+  assert.ok(await onTo(rig, isStandingBy));
+  await minuteOn(rig, [page]);
+  assert.deepEqual(await newsOf(page, 'death'), []);
+
+  // And a step at it sets it off.
+  const stepped = worldNow();
   await page.hold('KeyW');
   await once(
     async () => (await beingSeenBy(page))?.being.state === 'lunging',
     'It never lunged',
   );
   say(
-    `it lunged ${((worldNow() - struck) / 1000).toFixed(1)} s after it backed off`,
+    `it lunged ${((worldNow() - stepped) / 1000).toFixed(1)} s after the step`,
   );
   await page.release('KeyW');
   await shoot(page, 'the-match-out');
