@@ -57,12 +57,8 @@ import {
   type RestroomClock,
 } from '@/cube/features/decor';
 import type { Badge, NearPortals, StoodIn } from '@/cube/features/happenings';
-<<<<<<< HEAD
 import { labelOf, plantedTraits } from '@/cube/features/player';
-=======
-import { labelOf } from '@/cube/features/player';
 import type { Inked } from '@/cube/features/talk';
->>>>>>> origin/main
 
 import {
   badgeBoards,
