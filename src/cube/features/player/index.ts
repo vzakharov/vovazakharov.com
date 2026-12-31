@@ -57,7 +57,7 @@ export {
   labelWelcome,
   sheetOf,
 } from './hands';
-export { bindInput, type Press, type Pressing } from './input';
+export { bindInput, isTextField, type Press, type Pressing } from './input';
 export {
   type Aim,
   aimFor,

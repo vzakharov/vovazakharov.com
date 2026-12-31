@@ -1,4 +1,4 @@
-import { isTextField } from './text-field';
+import { isTextField } from '@/cube/features/player';
 
 /** What hears of a key, or of anything else, being held. */
 export type HandlesHold = { onDown: () => void; onUp: () => void };

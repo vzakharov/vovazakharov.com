@@ -1,4 +1,4 @@
-import { fft, ifft } from '@/kernel/shared/lib/fft';
+import { fft, ifft } from '@/scene/shared/lib/fft';
 
 import {
   cellArea,

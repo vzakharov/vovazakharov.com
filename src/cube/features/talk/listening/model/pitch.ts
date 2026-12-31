@@ -1,4 +1,4 @@
-import { fft } from '@/kernel/shared/lib/fft';
+import { fft } from '@/scene/shared/lib/fft';
 
 import { filterOf } from '@/sound/shared/signal';
 

@@ -1,4 +1,4 @@
-import { type Complex, fft } from '@/kernel/shared/lib/fft';
+import { type Complex, fft } from '@/scene/shared/lib/fft';
 
 import { TALK } from '@/cube/shared/backend-protocol';
 

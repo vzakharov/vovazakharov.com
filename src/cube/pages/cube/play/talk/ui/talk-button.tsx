@@ -2,8 +2,7 @@ import { Mic } from 'lucide-react';
 
 import { cx } from '@/kernel/shared/lib/class-names';
 
-import type { HandlesHold } from '@/cube/shared/lib/key-hold';
-
+import type { HandlesHold } from './key-hold';
 import type { MicShown } from './own-line';
 import classes from './talk.module.scss';
 

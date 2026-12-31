@@ -7,12 +7,12 @@ import {
 } from 'react';
 
 import { FIRST_SHARED_FLOOR } from '@/cube/shared/backend-protocol';
-import { bindHold } from '@/cube/shared/lib/key-hold';
 import { type Mic, openMic } from '@/cube/features/talk';
 import { world } from '@/cube/widgets/session';
 
 import type { COPY } from '../../../copy';
 import { keyed } from '../../prompts';
+import { bindHold } from './key-hold';
 import { OwnLine } from './own-line';
 import classes from './talk.module.scss';
 import { TalkButton } from './talk-button';
