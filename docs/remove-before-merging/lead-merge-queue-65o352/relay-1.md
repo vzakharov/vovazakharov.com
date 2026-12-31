@@ -224,7 +224,8 @@ Suite green.
   the dance, and their word.** Creatures preview feedback,
   `session_01WLCYzzW4wBfgL8BoQXNNg8`, the session that landed #357.
 - **#363** cubons — merged as `4873539ca`, live, migration 0015 applied. The
-  workflow `cube-cubon.yml` granted some at 15:01, and Vova has tried them. Vova is asked whether to fix one gap: a
+  workflow `cube-cubon.yml` ran at 15:01; whether anybody has
+  passed or redeemed one live isn't known here. Vova is asked whether to fix one gap: a
   friend out on the island makes "Take me there" say "There's no telling where it
   is now" and spends the trip. (2) Cubons build and questions,
   `session_01WLCYzyeK1B75LbmcBeELVN`, its context four fifths full: archive it
