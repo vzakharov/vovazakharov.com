@@ -1,6 +1,6 @@
 ---
 description: What vovazakharov.com and the cube keep about you, why, and how to have it deleted.
-date: 2026-12-30
+date: 2026-12-31
 author: vova
 ---
 
@@ -24,13 +24,15 @@ If a drawing is obscene, or gives away how to reach a real person, I may change 
 
 ## When you talk
 
-Signed in, you can talk to the players near you while you hold a key or a button, and your microphone is open only for as long as you hold it. Your browser asks you before the first time. The sound never leaves your browser: the page writes it down there in signs of the cube’s own, which say how each sound is made, how high it is and how loud. Only the signs go to the cube’s server. It passes them on to the players near you, and stores none of them.
+Signed in, you can talk to the players near you while you hold a key or a button, and your microphone is open only for as long as you hold it. Your browser asks you before the first time. The sound never leaves your browser: the page writes it down there in signs of the cube’s own, which say how each sound is made, how high it is and how loud. The signs go to the cube’s server, which passes them on to the players near you.
 
-The signs are no recording, but they follow what you say closely enough that somebody patient could make out some of it, and whoever sees them can keep a video of their screen. So talk there as you would in a public place.
+Any of those players can turn your voice on. While somebody has it on, the page also sends numbers that say what your mouth does a hundred times a second. The server passes them to those players alone, and their pages say it over in a voice made by the cube. A green loudspeaker by your own signs shows you that somebody has your voice on, though not who. The server stores neither the numbers nor the signs.
+
+Whoever has your voice on will understand much of what you say. Somebody patient could make out some of it from the signs alone. And anybody can keep a video of their screen. So talk there as you would in a public place.
 
 ## Signing in with Google
 
-When you sign in, the cube asks Google for one permission, `drive.appdata`: a hidden folder in your Google Drive that only the cube can open. It keeps a random key it made for you there, and a copy of your map and settings. It cannot see your own files, your mail, your contacts or your password.
+When you sign in, the cube asks Google for one permission, `drive.appdata`: a hidden folder in your Google Drive that only the cube can open. It keeps a random key it made for you there, and a copy of your map and settings, whose voices you turned on among them. It cannot see your own files, your mail, your contacts or your password.
 
 The cube’s server also learns your Google account’s ID, a number, and makes your player ID from it and your key. It is not told your name or email address, and it stores neither the number nor the tokens Google gives out for the folder, which are kept in your browser. To recognize you the next time, it keeps a code made from the number, fingerprints of your keys, and whether the account is banned.
 
