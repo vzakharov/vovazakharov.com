@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { type Press, spiralled, straight, type Stroke } from '../../line';
-import { REST } from '../../signs';
-import { partsOf, SPEED, unrolled } from './unrolled';
+import { SILENT_SIGN } from '../../signs';
+import { partsOf, unrolled, UNROLLS_AT } from './unrolled';
 
 const [VOWEL, OTHER] = [2, 4];
 
@@ -14,7 +14,7 @@ const pressed = (
 ): Press => ({
   shownFrom: 0,
   signs: told.map(([sign, at]) => ({ sign, at, high: 0, loud: 1 })),
-  spoke: told.find(([sign]) => sign !== REST)?.[1] ?? null,
+  spoke: told.find(([sign]) => sign !== SILENT_SIGN)?.[1] ?? null,
   hushed,
 });
 
@@ -29,7 +29,7 @@ const runTo = (press: Press, moment: number): number =>
 describe('the line talk is written on', () => {
   const said = pressed([
     [VOWEL, 0],
-    [REST, 24],
+    [SILENT_SIGN, 24],
     [OTHER, 60],
     [VOWEL, 71],
   ]);
@@ -39,23 +39,23 @@ describe('the line talk is written on', () => {
     const lasted = [0.29, 0.11, 0.36, 0.24];
     assert.equal(longs.length, lasted.length);
     for (const [i, long] of longs.entries())
-      near(long, SPEED * (lasted[i] ?? 0));
+      near(long, UNROLLS_AT * (lasted[i] ?? 0));
   });
 
   it('runs at one speed through sounds and silences', () => {
     for (let moment = 0.1; moment < 1.2; moment += 0.05) {
-      near(runTo(said, moment + 0.05) - runTo(said, moment), SPEED * 0.05);
+      near(runTo(said, moment + 0.05) - runTo(said, moment), UNROLLS_AT * 0.05);
     }
   });
 
   it('stops soon after the key is let go', () => {
     const over = pressed([[VOWEL, 0]], 50);
-    assert.ok(runTo(over, 1.2) < SPEED * 0.65);
+    assert.ok(runTo(over, 1.2) < UNROLLS_AT * 0.65);
     assert.ok(runTo(over, 1.2) - runTo(over, 0.9) < 0.01);
   });
 
   it('has nothing on it before the first sound', () => {
-    assert.deepEqual(unrolled(straight(2), pressed([[REST, 0]]), 3), []);
+    assert.deepEqual(unrolled(straight(2), pressed([[SILENT_SIGN, 0]]), 3), []);
   });
 });
 
@@ -65,14 +65,14 @@ describe('the ink on it', () => {
   const lineOf = spiralled();
 
   it('holds together for as long as the line holds it', () => {
-    const inside = 0.95 * (lineOf.runsTo / SPEED);
+    const inside = 0.95 * (lineOf.runsTo / UNROLLS_AT);
     const ink = unrolled(lineOf, pressed([[VOWEL, 0]]), inside);
     assert.ok(ink.length > 0);
     assert.ok(!ink.some((stroke) => isDot(stroke)));
   });
 
   it('comes apart into dots past that', () => {
-    const past = 1.2 * (lineOf.runsTo / SPEED);
+    const past = 1.2 * (lineOf.runsTo / UNROLLS_AT);
     const ink = unrolled(lineOf, pressed([[VOWEL, 0]]), past);
     assert.ok(ink.some((stroke) => isDot(stroke)));
     assert.ok(ink.some((stroke) => !isDot(stroke)));
@@ -91,7 +91,7 @@ describe('the ink on it', () => {
       straight(9),
       pressed([
         [VOWEL, 0],
-        [REST, 20],
+        [SILENT_SIGN, 20],
       ]),
       1,
     );

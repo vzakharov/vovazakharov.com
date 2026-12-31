@@ -6,8 +6,7 @@ import type { MatchesPrompt } from '../../../matches';
 import type { OnScreen } from '../../../others';
 import type { QualityWay } from '../../../scene';
 import { standOver } from '../../prompts';
-import type { PillPrompt, Walk, Way } from '../../reach';
-import type { VoiceTold } from '../../voices';
+import type { PillPrompt, VoiceTold, Walk, Way } from '../../reach';
 
 /**
  * What a press would do where the body stands, as the page shows it, and

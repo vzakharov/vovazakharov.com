@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import type { Talking } from '@/cube/shared/backend-protocol';
 
-import { REST } from '../../signs';
+import { SILENT_SIGN } from '../../signs';
 import { lastOf, momentOf, releasedAt, type Talk, talkAfter } from './press';
 
 const [VOWEL, NOW] = [2, 100];
@@ -35,7 +35,7 @@ describe('what somebody says', () => {
   });
 
   it('is one press until the key is let go, and another after', () => {
-    const held = after([0, signs([VOWEL, 0])], [0.2, signs([REST, 20])]);
+    const held = after([0, signs([VOWEL, 0])], [0.2, signs([SILENT_SIGN, 20])]);
     assert.equal(held.length, 1);
     assert.equal(held[0]?.signs.length, 2);
     const again = after(
@@ -50,14 +50,20 @@ describe('what somebody says', () => {
   });
 
   it('begins with its first sound, not with the key', () => {
-    const [silent] = after([0, signs([REST, 0])]);
+    const [silent] = after([0, signs([SILENT_SIGN, 0])]);
     assert.equal(silent?.spoke, null);
-    const [spoken] = after([0, signs([REST, 0])], [0.5, signs([VOWEL, 48])]);
+    const [spoken] = after(
+      [0, signs([SILENT_SIGN, 0])],
+      [0.5, signs([VOWEL, 48])],
+    );
     assert.equal(spoken?.spoke, 48);
   });
 
   it('waits for a sign that comes late, and shows it from its beginning', () => {
-    const [press] = after([0, signs([VOWEL, 0])], [1, signs([REST, 30])]);
+    const [press] = after(
+      [0, signs([VOWEL, 0])],
+      [1, signs([SILENT_SIGN, 30])],
+    );
     assert.ok(press !== undefined);
     assert.ok(momentOf(press, NOW + 1) <= 0.3 + 1e-9);
   });

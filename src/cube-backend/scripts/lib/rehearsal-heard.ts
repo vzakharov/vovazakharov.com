@@ -1,6 +1,7 @@
 /** What a page of the rehearsal has heard from the world. */
 import type {
   Entry,
+  Heard,
   Location,
   News,
   Presence,
@@ -8,7 +9,7 @@ import type {
 import type { Living } from '@/cube/features/sound';
 
 import { once } from './rehearsal-cues';
-import type { Heard, PlayerPage } from './rehearsal-page';
+import type { PlayerPage } from './rehearsal-page';
 
 /** All `page` has heard of one kind of news. */
 export async function newsOf<Kind extends News['news']>(

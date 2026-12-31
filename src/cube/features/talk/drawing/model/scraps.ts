@@ -2,7 +2,7 @@ import { smooth } from '@/scene/shared/lib/ease';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
-import { BUBBLE, rimAt, type Spot, type Stroke } from '../../line';
+import { BUBBLE, bubbleRimAt, type Spot, type Stroke } from '../../line';
 
 /** How many slices the bubble is torn into, each of them in two. */
 const SLICES = 11;
@@ -63,7 +63,7 @@ function torn(): Piece[] {
     const { across, flown } = rolled.at({ slice });
     const [from, to] = [cutAt(slice), cutAt(slice + 1)];
     const rim = Array.from({ length: 7 }, (_unused, i) =>
-      rimAt(from + ((to - from) * i) / 6),
+      bubbleRimAt(from + ((to - from) * i) / 6),
     );
     const next = rolled.at({ slice: (slice + 1) % SLICES }).across;
     const [first = [0, 0], last = [0, 0]] = [rim[0], rim.at(-1)];
@@ -138,7 +138,7 @@ export function bangAt(share: number): Stroke[] {
     const far = 1.2 + 1.1 * share + 0.1 * (i % 2);
     return {
       points: [at(1.02 + 0.9 * share), at(far)],
-      nib: 0.03 * (1 - share),
+      strokeWide: 0.03 * (1 - share),
       hides: 1,
     };
   });

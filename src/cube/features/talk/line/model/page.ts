@@ -5,7 +5,7 @@
 export type Spot = readonly [x: number, y: number];
 
 /** What is drawn with a nib so many heads wide. */
-export type WithNib = { nib: number };
+export type WithNib = { strokeWide: number };
 
 /** A line of ink through `points` of some space, or a dot where there is one of them. */
 export type Inkline<P> = WithNib & {

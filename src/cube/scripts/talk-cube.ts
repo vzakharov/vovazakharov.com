@@ -15,7 +15,7 @@ import path from 'node:path';
 
 import { FIRST_SHARED_FLOOR } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
-import type { Heading, InRoom, Pose, Room } from '@/cube/entities/world';
+import type { Pose, Room } from '@/cube/entities/world';
 import { IDLING, someoneAt } from '@/cube/features/happenings';
 import { scribe, type Talk, talkAfter, talkDrawn } from '@/cube/features/talk';
 import { lineFor, utter, voiceOf } from '@/cube/features/voice';
@@ -74,15 +74,14 @@ function heardOn(n: number): Told {
 }
 
 /** Where whoever talks stands, and the way they face. */
-type Stand = InRoom & Heading;
-const MIDST: Stand = { u: 0.6, v: 0.52, yaw: Math.PI };
+const MIDST = { u: 0.6, v: 0.52, yaw: Math.PI };
 /** With the wall to the south at their right shoulder. */
-const WALLED: Stand = { u: 0.6, v: 0.91, yaw: 0 };
+const WALLED: typeof MIDST = { u: 0.6, v: 0.91, yaw: 0 };
 
 /** An eye `away` from the head of whoever stands at `stand`, `round` from before them, looking at the head and its bubble. */
 function eyeOn(
   room: Room,
-  { u, v, yaw }: Stand,
+  { u, v, yaw }: typeof MIDST,
   away: number,
   round: number,
 ): Pose {
@@ -116,7 +115,7 @@ const VIEWS = [
   away: number;
   round: number;
   at: number;
-  stand?: Stand;
+  stand?: typeof MIDST;
   isHeard?: boolean;
 }>;
 
@@ -144,7 +143,7 @@ function roomOn(n: number): Room {
 /** Whoever talks at `stand` as `told` has it at `at`, seen by `eye`, whose page `isHeard` says hears them. */
 function staged(
   room: Room,
-  { u, v, yaw }: Stand,
+  { u, v, yaw }: typeof MIDST,
   talk: Talk,
   at: number,
   eye: Pose,

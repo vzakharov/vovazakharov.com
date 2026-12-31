@@ -1,1 +1,7 @@
-export { REST, type Sign, signOf, SIGNS, type Wave } from './model/signs';
+export {
+  type Sign,
+  signOf,
+  SIGNS,
+  SILENT_SIGN,
+  type Wave,
+} from './model/signs';

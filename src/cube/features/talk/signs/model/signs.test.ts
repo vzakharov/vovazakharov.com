@@ -3,11 +3,11 @@ import { describe, it } from 'node:test';
 
 import { TALK } from '@/cube/shared/backend-protocol';
 
-import { REST, SIGNS } from './signs';
+import { SIGNS, SILENT_SIGN } from './signs';
 
 describe('signs', () => {
   it('there are as many signs as the wire has numbers for, silence the first', () => {
     assert.equal(SIGNS.length, TALK.signs);
-    assert.equal(SIGNS[REST]?.kind, 'rest');
+    assert.equal(SIGNS[SILENT_SIGN]?.kind, 'rest');
   });
 });

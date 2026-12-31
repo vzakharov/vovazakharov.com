@@ -7,10 +7,10 @@
 export {
   type Aside,
   type Board,
+  BUBBLE_OUTLINE,
   bubbleAt,
   type Corners,
   middleAt,
-  OUTLINE,
 } from './model/bubble';
 export { CARD_WHITE, figureOf, LOUDSPEAKER } from './model/loudspeaker';
 export type { Loose, Scrap } from './model/scraps';

@@ -4,4 +4,4 @@
  * is `drawing`'s.
  */
 
-export { SPEED, spokenFor, unrolled } from './model/unrolled';
+export { spokenFor, unrolled, UNROLLS_AT } from './model/unrolled';

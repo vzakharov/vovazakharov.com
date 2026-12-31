@@ -200,10 +200,10 @@ tap on the line that says who talks.
 - **The loudspeaker** is one figure (`talk/drawing`), drawn on the bubble's
   shoulder in the room, and on the page beside the player's own signs and in the
   short form of the line.
-- **Whom X mutes** is `play/voices`': whose name the line has, for how long, and
+- **Whom X mutes** is `play/reach`'s: whose name the line has, for how long, and
   what it says after a press. After three readings in full it is only the name,
   the loudspeaker and X. The line and its key are `play/prompts`', and a tap is
-  told from a hold in `play/holding`.
+  told from a hold in the player's `input`.
 - **Wireless headphones keep their sound.** Bluetooth has no room for a
   microphone beside good sound, so opening theirs turns the whole page into a
   phone call. Where they are the system's choice and the computer has a
@@ -214,7 +214,7 @@ tap on the line that says who talks.
   seconds, and with all of it the words ran together: speech clarity at talking
   distance there goes from 0.80 to 0.97 by the reckoning of the speech
   transmission index, noise left out.
-- **The sound** (`play/voices/ui/voices.ts`) comes out of the talker's mouth
+- **The sound** (`play/hearing/ui/voices.ts`) comes out of the talker's mouth
   through an outlet of its own, under `LAWS.voice`. Saying 80 ms of somebody
   takes the page 0.7 ms on the cloud container's CPU.
 - **`pnpm rehearse:talk`** mutes the talker, undoes it, mutes everybody, and
@@ -264,12 +264,13 @@ live alone, should you want them sooner: nobody hears a stranger by them.
 - **The signs' table is one constant** holding each sign's mouth, sound and
   drawing. The cutter, the reader and the board derive from it, so a new sign is
   one row.
-- **Two wire schemas, not one**: what a page says has no speaker, what it is
-  told has one. They share their fields through one base, as `seat.ts` does.
+- **The messages of each direction are listed once**, in the protocol's
+  `socket.ts`: the page, the server and the rehearsal read and type them by it.
+  Talk as a page is told of it is talk as another says it, and an `id`.
 - **One loudspeaker drawing for all three places**: the bubble's, the one by
   your own signs and the one in the short line.
 - **One hold for both keys**: R and X, and their buttons on a touch screen, go
-  down and come up by `play/holding`.
+  down and come up by the player's `input`.
 
 ## Ideas kept for later
 

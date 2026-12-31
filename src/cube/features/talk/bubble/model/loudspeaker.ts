@@ -2,11 +2,11 @@ import type { Quad } from '@/cube/entities/world';
 
 import {
   type Board,
+  BUBBLE_OUTLINE,
   type Corners,
   figureOf,
   type Loose,
   LOUDSPEAKER,
-  OUTLINE,
 } from '../../drawing';
 import type { Spot } from '../../line';
 import {
@@ -147,7 +147,11 @@ export function loudspeakerIn(
   const [first = [0, 0]] = board.edge;
   const { body, lines, linesThick, paints } = figureOf(isOn);
   const drawnOn = CARD_THICK / 2 + CARD_CLEAR;
-  const rim = { points: [...board.edge, first], nib: 0.9 * OUTLINE, hides: 1 };
+  const rim = {
+    points: [...board.edge, first],
+    strokeWide: 0.9 * BUBBLE_OUTLINE,
+    hides: 1,
+  };
   return {
     quads: [
       ...cardOf(disc, board, true, paints.disc).quads,

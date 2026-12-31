@@ -1,6 +1,6 @@
 import { plus, times, UP, type Vec3 } from '@/cube/entities/world';
 
-import { bubbleAt, LOUDSPEAKER, OUTLINE } from '../../drawing';
+import { BUBBLE_OUTLINE, bubbleAt, LOUDSPEAKER } from '../../drawing';
 import { BUBBLE, momentOf, type Talk } from '../../line';
 import { cardOf, type Drawn, inkedOn, scrapOf } from './card';
 import { loudspeakerIn } from './loudspeaker';
@@ -31,7 +31,7 @@ export function talkDrawn(
     if (bubble === null) continue;
     const { board, rim, ink, scraps, loudspeaker } = bubble;
     if (board !== null) add(cardOf(sheet, board, isAfar));
-    for (const scrap of scraps) add(scrapOf(sheet, scrap, OUTLINE));
+    for (const scrap of scraps) add(scrapOf(sheet, scrap, BUBBLE_OUTLINE));
     if (rim !== null) drawn.ink.push(inkedOn(sheet, rim, { isOneSided: true }));
     drawn.ink.push(...ink.map((stroke) => inkedOn(sheet, stroke)));
     if (loudspeaker !== null) {

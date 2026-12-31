@@ -1,12 +1,12 @@
 import { clamp, clamp01, lerp, smooth } from '@/scene/shared/lib/ease';
 
-import { SPEED, spokenFor, unrolled } from '../../ink';
+import { spokenFor, unrolled, UNROLLS_AT } from '../../ink';
 import {
   BUBBLE,
+  bubbleRimAt,
   LAST_TURN,
   type Press,
   releasedAt,
-  rimAt,
   rimUnder,
   spiralled,
   type Spot,
@@ -35,7 +35,7 @@ export const middleAt = ({ toSide }: Aside): Spot => [
 ];
 
 /** How thick the line round a bubble is, in heads. */
-export const OUTLINE = 0.026;
+export const BUBBLE_OUTLINE = 0.026;
 
 /** Four corners of a face, counterclockwise as the page is read. */
 export type Corners = readonly [Spot, Spot, Spot, Spot];
@@ -83,7 +83,7 @@ function tailSides(where: Aside): readonly [Spot[], Spot[]] {
   const [left, right] = TAIL.roots;
   const tip = tipAt(where);
   const side = (root: number, bend: Spot): Spot[] => {
-    const from = rimAt(rimUnder(root));
+    const from = bubbleRimAt(rimUnder(root));
     return Array.from({ length: TAIL_STEPS + 1 }, (_, i): Spot => {
       const t = i / TAIL_STEPS;
       const [a, b, c] = [(1 - t) ** 2, 2 * t * (1 - t), t ** 2];
@@ -111,7 +111,7 @@ function boardOf(where: Aside): Board {
   const [left, right] = tailSides(where);
   const quarter = Math.PI / 2;
   const slices = Array.from({ length: RIM_STEPS + 1 }, (_, i) =>
-    rimAt(-quarter + (i / RIM_STEPS) * Math.PI),
+    bubbleRimAt(-quarter + (i / RIM_STEPS) * Math.PI),
   );
   const faces: Corners[] = slices.slice(1).map(([x, y], i) => {
     const [px, py] = slices[i] ?? [x, y];
@@ -136,7 +136,7 @@ function boardOf(where: Aside): Board {
   const under = ([x, y]: Spot): boolean =>
     y > 0 && x > rootLeft[0] && x < rootRight[0];
   const rim = Array.from({ length: 2 * RIM_STEPS }, (_, i) =>
-    rimAt(quarter + (i / RIM_STEPS) * Math.PI),
+    bubbleRimAt(quarter + (i / RIM_STEPS) * Math.PI),
   );
   // Clockwise from the foot: up the page's left, over the top and down its right.
   const edge = [
@@ -173,7 +173,7 @@ export function bubbleAt(
   const spiral = spiralled();
   const loose = Math.max(0, moment - end);
   // As big as the line on it needs, however long that is.
-  const out = spiral.outTo(Math.min(SPEED * since, spiral.runsTo));
+  const out = spiral.outTo(Math.min(UNROLLS_AT * since, spiral.runsTo));
   const grown = clamp(
     out + lerp(0.3, 1 - LAST_TURN, clamp01(out / LAST_TURN)),
     LEAST,
@@ -206,7 +206,7 @@ export function bubbleAt(
       ink,
       rim: {
         points: [...cut, first],
-        nib: OUTLINE * Math.min(1, born),
+        strokeWide: BUBBLE_OUTLINE * Math.min(1, born),
         hides: 1,
       },
       board: {
@@ -220,9 +220,9 @@ export function bubbleAt(
   const put = held(grown);
   const share = loose / FLIES;
   const bang = bangAt(share).map(
-    ({ points, nib, hides }): Stroke => ({
+    ({ points, strokeWide, hides }): Stroke => ({
       points: points.map((spot) => put(spot)),
-      nib: nib * grown,
+      strokeWide: strokeWide * grown,
       hides,
     }),
   );

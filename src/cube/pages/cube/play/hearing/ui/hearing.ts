@@ -50,8 +50,8 @@ import { FIRST_ROOM } from '../../../lens';
 import { rolledTraits } from '../../../maze';
 import { beingsHeard, type Body, reachOf, showersNear } from '../../../others';
 import { cryingNear } from '../../../pinned';
-import { telephone, type WithPhone } from '../../telephone';
 import { lastingHeard } from './lasting';
+import { telephone, type WithPhone } from './telephone';
 
 /** What the ear hears: the body's own cues, and the rooms' sounds. */
 export type Hearing = CanDispose &

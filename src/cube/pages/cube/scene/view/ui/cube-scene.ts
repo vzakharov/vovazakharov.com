@@ -199,7 +199,6 @@ export function mountCube(
     const instant = now();
     const clock = clockAt(instant);
     const known = { epochMs: instant, portalNear: search.near };
-    const leaf = mesh.leaf(door);
     const told = arcade.frame({
       frame: built.pose,
       seenFrom: at,
@@ -213,7 +212,7 @@ export function mountCube(
       clock,
       world: worldNow(),
       offHook: offHook(),
-      among: [...moving, ...told, ...leaf, ...(staged.moving ?? [])],
+      among: [...moving, ...told, ...mesh.leaf(door), ...(staged.moving ?? [])],
       walkers: walkers?.quads ?? [],
       badges: walkers?.badges ?? [],
       ink: [...(walkers?.ink ?? []), ...(staged.ink ?? [])],

@@ -37,18 +37,17 @@ import {
   writeCheat,
 } from '../../../start';
 import { worldHand } from '../../hand';
-import { hear } from '../../hearing';
+import { hear, NO_PHONE, voicesHeard } from '../../hearing';
 import {
   type Hooks,
   pillPromptOf,
   reaching,
   signedBy,
+  voiceLine,
   type Walk,
   walkDeath,
 } from '../../reach';
 import { walkSheet } from '../../sheets/index.node-safe';
-import { NO_PHONE } from '../../telephone';
-import { voiceLine, voicesHeard } from '../../voices';
 import { NOBODYS_LOTS } from '../lib/nobodys-lots';
 import { atHand } from './at-hand';
 import { runTold } from './run-told';

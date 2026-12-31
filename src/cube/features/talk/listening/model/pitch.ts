@@ -24,8 +24,8 @@ const LEVEL = [0.5412, 1.3066] as const;
 /** Hertz past which the voice's pitch is not looked for. */
 const EDGE = 900;
 
-/** A voice's pitch at a moment, and how far it repeats itself, 1 being a perfect tone. */
-export type Pitched = { cycles: number; periodic: number };
+/** A voice's pitch at a moment, in cycles `perSecond`, and how far it repeats itself, 1 being a perfect tone. */
+export type Pitched = { perSecond: number; periodic: number };
 
 /** Reads the pitch of a sound at a place in it, by how it repeats itself. */
 export function pitching(): (sample: Reading, middle: number) => Pitched {
@@ -65,14 +65,14 @@ export function pitching(): (sample: Reading, middle: number) => Pitched {
     im.fill(0);
     for (const [i, v] of low.entries()) re[i] = (v - mean) * (window[i] ?? 0);
     repeated();
-    let [best, cycles, periodic] = [Number.NEGATIVE_INFINITY, 0, 0];
+    let [best, perSecond, periodic] = [Number.NEGATIVE_INFINITY, 0, 0];
     for (let lag = shortest; lag < longest; lag += 1) {
       const like = (re[lag] ?? 0) / ((re[0] ?? 0) + 1e-9) / (own[lag] ?? 1);
       // Short lags win ties, or every voice drops an octave.
       const score = like - 0.08 * Math.log2(lag / shortest);
       if (score > best)
-        [best, cycles, periodic] = [score, HEARD_AT / lag, like];
+        [best, perSecond, periodic] = [score, HEARD_AT / lag, like];
     }
-    return { cycles, periodic };
+    return { perSecond, periodic };
   };
 }

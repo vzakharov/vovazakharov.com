@@ -7,7 +7,7 @@ export const PATH_AHEAD = 5;
 const STIFF = 8;
 
 /** The same where one of the two frames has no voice in it. */
-const LOOSE = 0.25;
+const VOICELESS = 0.25;
 
 /** How much a miss counts in a frame with no voice, whose shape is mostly guessed. */
 const UNVOICED = 0.1;
@@ -58,7 +58,7 @@ export function pathOf(): Path {
       const next = Float64Array.from(misses);
       const before = steps.at(-1);
       if (before !== undefined) {
-        const stiff = STIFF * (isVoiced && before.isVoiced ? 1 : LOOSE);
+        const stiff = STIFF * (isVoiced && before.isVoiced ? 1 : VOICELESS);
         for (const [j, to] of picks.entries()) {
           let best = Number.POSITIVE_INFINITY;
           for (const [k, from] of before.picks.entries()) {

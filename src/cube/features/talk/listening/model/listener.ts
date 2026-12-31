@@ -94,7 +94,7 @@ function speaker() {
       const lower = between(60, 1000);
       const upper = between(...READ_BETWEEN.high);
       const isLoud = whole > HUSHED * Math.exp(top(Math.log(whole + 1e-9)));
-      const { cycles, periodic } = pitch(sample, middle);
+      const { perSecond, periodic } = pitch(sample, middle);
       const { centre: hissCentre, spread } = hissOf(spectrum);
       return {
         bands,
@@ -103,7 +103,7 @@ function speaker() {
         noisiness: between(...READ_BETWEEN.hiss),
         lowVoice: between(...READ_BETWEEN.low),
         isLoud,
-        cycles,
+        perSecond,
         periodic,
         isSounding: isLoud && periodic > PERIODIC && lower > LOWLY * upper,
         hissCentre,
@@ -252,7 +252,7 @@ export function listening(): Listener {
     );
     const pitches = about
       .filter(({ isVoiced }) => isVoiced)
-      .map(({ cycles }) => cycles);
+      .map(({ perSecond }) => perSecond);
     if (frames.length > TOLD_AFTER + AROUND) frames.shift();
     return told(frame, pitches, settled, frame.isVoiced);
   };

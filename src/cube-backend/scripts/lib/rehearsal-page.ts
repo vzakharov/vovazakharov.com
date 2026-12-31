@@ -6,14 +6,11 @@ import { z } from 'zod';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import {
-  audienceSchema,
   base64url,
-  newsSchema,
-  presenceSchema,
-  seatedSchema,
+  type Heard,
+  heardSchema,
   type Seating,
   seatingSchema,
-  talkedSchema,
 } from '@/cube/shared/backend-protocol';
 import { encodeAddress, planted, type Pose } from '@/cube/entities/world';
 
@@ -53,18 +50,6 @@ const DRAWN_BYTES = 8000;
 
 /** Where a browser keeps who is signed in, as the cube's account feature names it. */
 const IDENTITY_KEY = 'cube.player';
-
-const heardSchema = z.array(
-  z.union([
-    newsSchema,
-    seatedSchema,
-    talkedSchema,
-    audienceSchema,
-    presenceSchema,
-  ]),
-);
-/** What a page hears of the world. */
-export type Heard = z.infer<typeof heardSchema>[number];
 
 const satSchema = z.array(seatingSchema);
 
@@ -205,7 +190,7 @@ export function playerPage(
     },
     /** All the page has heard since it opened. */
     heard: async (): Promise<Heard[]> =>
-      tab.evaluate('window.told', heardSchema),
+      tab.evaluate('window.told', heardSchema.array()),
     /** All the page has said of what its player does at arcade machines since it opened. */
     sat: async (): Promise<Seating[]> => tab.evaluate('window.sat', satSchema),
     shoot: async (file: string): Promise<void> => {

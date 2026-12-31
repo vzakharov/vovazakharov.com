@@ -7,7 +7,7 @@ import {
   standsOn,
 } from '@/cube/entities/world';
 
-import { visitorAt } from '../../../others';
+import { visitorAt } from '../../../../others';
 
 /** How far off somebody stands to be talked to, in room sides of a whole body's, the best first. */
 const AWAY = [0.3, 0.24, 0.18];

@@ -48,11 +48,11 @@ export function packInk(
   const places = new Map<string, Placed>();
   let at = 0;
   for (const line of lines) {
-    const { points, outward, nib, hides, isOneSided, room } = line;
+    const { points, outward, strokeWide, hides, isOneSided, room } = line;
     const key = roomKey(room);
     const place = places.get(key) ?? placedIn(room);
     places.set(key, place);
-    const pen = [(nib / 2) * place.roomSide, hides, isOneSided ? 1 : 0];
+    const pen = [(strokeWide / 2) * place.roomSide, hides, isOneSided ? 1 : 0];
     for (let i = 0; i < piecesOf(line); i += 1) {
       const from = points[i];
       const to = points[i + 1] ?? from;

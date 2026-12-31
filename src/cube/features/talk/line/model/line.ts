@@ -6,7 +6,7 @@ import type { Spot } from './page';
 import { EM } from './shape';
 
 /** A place on a line of writing, and how the line runs there, in radians: at 0, its signs' tops are up. */
-type Place = Turned & { spot: Spot };
+type Place = Turned & { point: Spot };
 
 /** What signs are written along, from the pen on, its lengths in heads. */
 export type Line = {
@@ -25,7 +25,7 @@ const emAt = (s: number): number => EM * lerp(0.3, 1, smooth(s / 0.26));
 
 /** A line running straight to the left, `long` heads of it before it comes apart. */
 export const straight = (long: number): Line => ({
-  at: (s) => ({ spot: [-s, 0], turn: 0 }),
+  at: (s) => ({ point: [-s, 0], turn: 0 }),
   emAt,
   runsTo: long,
   away: () => [-1, 0],
@@ -41,7 +41,7 @@ const boxedOut = (side: number): number =>
   Math.sign(side) * Math.abs(side) ** SQUARED;
 
 /** The point of the full bubble's rim at `angle`, clockwise from its right. */
-export const rimAt = (angle: number): Spot => [
+export const bubbleRimAt = (angle: number): Spot => [
   (BUBBLE.wide / 2) * boxedOut(Math.cos(angle)),
   (BUBBLE.tall / 2) * boxedOut(Math.sin(angle)),
 ];
@@ -104,7 +104,9 @@ function unwound(): Spiral {
   const spots: Spot[] = [];
   /** How long the line is up to each of them. */
   const longs: number[] = [];
-  const rim = Array.from({ length: 360 }, (_, i) => rimAt((i / 360) * TAU));
+  const rim = Array.from({ length: 360 }, (_, i) =>
+    bubbleRimAt((i / 360) * TAU),
+  );
   let long = 0;
   let left: number | null = null;
   for (let i = 0; i <= CUTS; i += 1) {
@@ -139,7 +141,7 @@ function unwound(): Spiral {
         spots[step + 1] ?? [0, 0],
       ];
       return {
-        spot: [lerp(ax, bx, share), lerp(ay, by, share)],
+        point: [lerp(ax, bx, share), lerp(ay, by, share)],
         turn: Math.atan2(ay - by, ax - bx),
       };
     },

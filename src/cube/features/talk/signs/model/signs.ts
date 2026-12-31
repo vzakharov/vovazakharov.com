@@ -96,7 +96,7 @@ export const SIGNS: readonly Sign[] = [
 ];
 
 /** The number silence goes by. */
-export const REST = 0;
+export const SILENT_SIGN = 0;
 
 /** The sign that goes by `sign`. */
 export function signOf(sign: number): Sign {

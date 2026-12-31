@@ -8,13 +8,13 @@ import {
 } from 'react';
 
 import { FIRST_SHARED_FLOOR } from '@/cube/shared/backend-protocol';
+import { bindHold } from '@/cube/features/player';
 import { type Mic, openMic } from '@/cube/features/talk';
 import { world } from '@/cube/widgets/session';
 
-import type { COPY } from '../../../copy';
-import { bindHold } from '../../holding';
-import { keyed } from '../../prompts';
-import type { WithHold } from '../../reach';
+import type { COPY } from '../../../../copy';
+import { keyed } from '../../../prompts';
+import type { WithFree, WithHold } from '../../../reach';
 import { OwnLine } from './own-line';
 import classes from './talk.module.scss';
 import { TalkButton } from './talk-button';
@@ -26,18 +26,17 @@ const TALK_KEY = 'KeyR';
 /** What the player is told of talking, one thing at a time. */
 type Note = keyof (typeof COPY)['talk']['notes'];
 
-type TalkProps = WithHold & {
-  isSignedIn: boolean;
-  /** The floor the eye stands on, null off all of them. */
-  floor: number | null;
-  /** Whether the body answers the controls, with nothing over the walk. */
-  isFree: boolean;
-  /** Whether there is a button to hold in place of the key. */
-  hasButton: boolean;
-  copy: (typeof COPY)['talk'];
-  /** Asks a guest who would talk to sign in. */
-  onGuest: () => void;
-};
+type TalkProps = WithHold &
+  WithFree & {
+    isSignedIn: boolean;
+    /** The floor the eye stands on, null off all of them. */
+    floor: number | null;
+    /** Whether there is a button to hold in place of the key. */
+    hasButton: boolean;
+    copy: (typeof COPY)['talk'];
+    /** Asks a guest who would talk to sign in. */
+    onGuest: () => void;
+  };
 
 /**
  * Lets the player talk to those near them while they hold a key or, on a touch

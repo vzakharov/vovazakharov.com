@@ -1,7 +1,7 @@
 /**
- * The player's own talk: the key and the button that open the microphone, what
- * is said back to them of it, and their own signs along the bottom of the view.
- * What others say hangs in the rooms, which is `scene`'s, and is `voices`'.
+ * The player's own talk, and an echo to say it back. What others say is
+ * `scene`'s to see and `hearing`'s to hear.
  */
 
-export { Talk } from './ui/talk';
+export { useEcho } from './echo';
+export { Talk } from './own';

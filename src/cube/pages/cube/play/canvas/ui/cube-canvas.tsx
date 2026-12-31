@@ -25,14 +25,13 @@ import {
   startOfVisit,
   useVisit,
 } from '../../../start';
-import { useEcho } from '../../echo';
 import { Inventory } from '../../inventory';
 import { SheetInHand } from '../../jotter';
 import { HungLines } from '../../lines';
 import { MatchCount } from '../../matchboxes';
 import { SaleOffer } from '../../offer';
 import type { Walk } from '../../reach';
-import { Talk } from '../../talk';
+import { Talk, useEcho } from '../../talk';
 import { CubonInHand, CubonLine } from '../../ticket';
 import { useVeil, Veil } from '../../veil';
 import { walk } from '../../walk';
@@ -326,7 +325,7 @@ export function CubeCanvas({
           line={prompt?.line ?? null}
           {...{ isHandsUp, isSeated, hints, sceneRef, isHeld }}
           {...pick(offerCopy, 'cubles')}
-          isOffered={sale.offer !== null}
+          isSaleOpen={sale.offer !== null}
         />
         {touch && !toldControls && free && (
           <TouchControls

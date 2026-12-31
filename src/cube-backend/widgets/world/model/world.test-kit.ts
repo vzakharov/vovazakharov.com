@@ -12,6 +12,7 @@ import {
   type Death,
   type Denial,
   FIRST_GIFT,
+  type Heard,
   type Inked,
   type News,
   type Presence,
@@ -40,7 +41,6 @@ import {
   type Old,
 } from '@/cube-backend/shared/sql/index.test-only';
 import type { Tending } from '@/cube-backend/shared/tending';
-import type { Shown } from '@/cube-backend/entities/presence';
 import { type Beings, type Lit, sensed } from '@/cube-backend/features/beings';
 import {
   beingsIn,
@@ -102,7 +102,7 @@ export const light = { do: 'light', room: BOX, box: BOX } as const;
  * way to `ask` for something and hear what came of it.
  */
 function pageOn(join: World['join']) {
-  const told: Array<News | Shown> = [];
+  const told: Heard[] = [];
   let isOpen = true;
   const guest = join(
     (event) => {

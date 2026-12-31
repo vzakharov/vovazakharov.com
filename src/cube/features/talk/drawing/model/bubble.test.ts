@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { BUBBLE, type Press, type Spot } from '../../line';
-import { REST } from '../../signs';
+import { SILENT_SIGN } from '../../signs';
 import { type Bubble, bubbleAt, middleAt } from './bubble';
 
 const VOWEL = 2;
@@ -10,9 +10,9 @@ const VOWEL = 2;
 const press = (hushed: number | null): Press => ({
   shownFrom: 0,
   signs: [
-    { sign: REST, at: 0, high: 0, loud: 1 },
+    { sign: SILENT_SIGN, at: 0, high: 0, loud: 1 },
     { sign: VOWEL, at: 30, high: 0, loud: 1 },
-    { sign: REST, at: 60, high: 0, loud: 1 },
+    { sign: SILENT_SIGN, at: 60, high: 0, loud: 1 },
   ],
   spoke: 30,
   hushed,

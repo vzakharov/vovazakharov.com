@@ -24,7 +24,7 @@ const BROUGHT = 60;
 const SENDS = 4;
 
 /** A voice this loud, its loudest being 1, and a hiss this loud and this far over the voice, are learnt from. */
-const LOUD = { voice: 0.05, hiss: 0.02, over: 0.3 } as const;
+const LEARNT_OVER = { voice: 0.05, hiss: 0.02, over: 0.3 } as const;
 
 export const decibelsOf = (value: number): number =>
   20 * Math.log10(Math.max(value, 1e-4));
@@ -79,8 +79,9 @@ export function learning(): (frame: Heard) => Room {
   let room = looked();
   return (frame) => {
     const { f1: first, f2: second, voicing, hiss, semitones } = frame;
-    const isVoiced = voicing > LOUD.voice;
-    const isHissing = hiss > LOUD.hiss && hiss > voicing * LOUD.over;
+    const isVoiced = voicing > LEARNT_OVER.voice;
+    const isHissing =
+      hiss > LEARNT_OVER.hiss && hiss > voicing * LEARNT_OVER.over;
     if (isVoiced) {
       f1.add(first);
       f2.add(second);

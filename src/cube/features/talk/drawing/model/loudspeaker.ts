@@ -32,7 +32,7 @@ const BODY = [
   ],
 ] as const;
 
-const CROSS = [
+const MUTED_CROSS = [
   [
     [17, -9],
     [35, 9],
@@ -74,7 +74,7 @@ export function figureOf(isOn: boolean): Figure {
     paints: isOn ? ON : OFF,
     linesThick: 6 * PART,
     body: BODY.map(([a, b, c, d]) => [put(a), put(b), put(c), put(d)]),
-    lines: (isOn ? [waveOf(0), waveOf(1)] : CROSS).map((line) =>
+    lines: (isOn ? [waveOf(0), waveOf(1)] : MUTED_CROSS).map((line) =>
       line.map((spot) => put(spot)),
     ),
   };

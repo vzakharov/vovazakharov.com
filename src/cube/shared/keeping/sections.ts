@@ -75,7 +75,7 @@ export const keptCopySchema = settingsSchema.extend({
 export type Kept = z.infer<typeof keptCopySchema>;
 
 /** What is kept of somebody new. */
-export const NOTHING_KEPT: Kept = { seen: [], switches: [], voices: [] };
+export const EMPTY_KEPT: Kept = { seen: [], switches: [], voices: [] };
 
 /** The fields each section's rows are told apart by, whoever they belong to. */
 export const SECTION_KEYS = {

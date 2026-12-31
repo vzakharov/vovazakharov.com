@@ -6,8 +6,8 @@ import { pack } from '@/cube/shared/console';
 import type { Kept } from '@/cube/shared/keeping';
 import {
   ANNA,
+  EMPTY_KEPT,
   freshBrowser,
-  NOTHING_KEPT,
   pageOf,
   room,
   roomsOf,
@@ -86,7 +86,7 @@ describe('opening a player’s Drive', () => {
     google.folder.set(
       'local-kept.json',
       await inDrive({
-        ...NOTHING_KEPT,
+        ...EMPTY_KEPT,
         seen: [room(1), room(2)],
         voices: [{ player: 'Foc Muqwib', on: false, at: 1 }],
       }),
@@ -104,7 +104,7 @@ describe('opening a player’s Drive', () => {
   it('writes nothing where Drive has it all', async () => {
     google.folder.set(
       'local-kept.json',
-      await inDrive({ ...NOTHING_KEPT, seen: [room(1)] }),
+      await inDrive({ ...EMPTY_KEPT, seen: [room(1)] }),
     );
     const { copy } = await annasPage([1]);
     copy.open(ANNA, opener);
@@ -113,7 +113,7 @@ describe('opening a player’s Drive', () => {
   });
 
   it('leaves a copy it cannot read as it is, saying Drive is behind', async () => {
-    const newer = await pack({ ...NOTHING_KEPT, rooms: [] });
+    const newer = await pack({ ...EMPTY_KEPT, rooms: [] });
     google.folder.set('local-kept.json', JSON.stringify({ kept: newer }));
     const { keeping, copy, states } = await annasPage([1]);
     copy.open(ANNA, opener);
@@ -134,7 +134,7 @@ describe('opening a player’s Drive', () => {
 
   it('writes and takes nothing where the account began anew on another device', async () => {
     putKey(google, NEW_KEY);
-    const anew = await inDrive({ ...NOTHING_KEPT, seen: [room(9)] });
+    const anew = await inDrive({ ...EMPTY_KEPT, seen: [room(9)] });
     google.folder.set('local-kept.json', anew);
     const { keeping, copy, states } = await annasPage([1]);
     copy.open(ANNA, opener);
@@ -221,7 +221,7 @@ describe('writing what changes', () => {
     await copy.shut();
     google.folder.set(
       'local-kept.json',
-      await inDrive({ ...NOTHING_KEPT, seen: [room(1), room(7)] }),
+      await inDrive({ ...EMPTY_KEPT, seen: [room(1), room(7)] }),
     );
     await keeping.see([room(2)]);
     copy.open(ANNA, opener);
@@ -238,7 +238,7 @@ describe('signing out', () => {
     await keeping.see([room(2)]);
     await copy.leave();
     assert.deepEqual(await roomsInDrive(google), [1, 2]);
-    assert.deepEqual(await keeping.all(ANNA), NOTHING_KEPT);
+    assert.deepEqual(await keeping.all(ANNA), EMPTY_KEPT);
   });
 
   it('leaves them filed under the player where Drive did not take them', async () => {

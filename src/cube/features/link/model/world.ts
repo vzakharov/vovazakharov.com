@@ -1,28 +1,22 @@
-import { z } from 'zod';
-
 import { pick } from '@/kernel/shared/lib/collections';
 
 import {
   type Asked,
-  audienceSchema,
   commandSchema,
   type Cubon,
   type Denial,
   type Filming,
+  heardSchema,
   type Hearing,
   type Ledger,
   type Location,
   type Movement,
   type News,
-  newsSchema,
   type Presence,
-  presenceSchema,
   type Seated,
-  seatedSchema,
   type Seating,
   type Taken,
   type Talked,
-  talkedSchema,
   type Talking,
   unsounded,
 } from '@/cube/shared/backend-protocol';
@@ -38,15 +32,6 @@ import {
 } from '../lib/told';
 import type { WorldLink } from './world-link';
 import { worldSocket } from './world-socket';
-
-/** What the server says over the socket. */
-const heardSchema = z.union([
-  newsSchema,
-  seatedSchema,
-  talkedSchema,
-  audienceSchema,
-  presenceSchema,
-]);
 
 /** Whoever is signed in on this page, and what becomes of their session. */
 type Account = {

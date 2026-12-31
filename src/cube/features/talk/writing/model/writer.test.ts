@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import type { Written } from '@/cube/shared/backend-protocol';
 
 import type { Heard } from '../../listening';
-import { REST, signOf } from '../../signs';
+import { signOf, SILENT_SIGN } from '../../signs';
 import { writing } from './writer';
 
 const STILL: Heard = {
@@ -75,8 +75,8 @@ describe('writer', () => {
       [0, 20, 32, 52, 60, 80, 95],
     );
     const [ee, ah] = [
-      signOf(signs[2]?.sign ?? REST),
-      signOf(signs[4]?.sign ?? REST),
+      signOf(signs[2]?.sign ?? SILENT_SIGN),
+      signOf(signs[4]?.sign ?? SILENT_SIGN),
     ];
     assert.ok(ee.kind === 'mouth' && ah.kind === 'mouth');
     assert.ok(ee.open < ah.open && ee.front > ah.front);

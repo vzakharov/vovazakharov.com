@@ -1,12 +1,11 @@
 import { type Ref, useEffect, useState } from 'react';
 
+import { bindHold, heldBy, tapOrHold } from '@/cube/features/player';
 import { Loudspeaker } from '@/cube/features/talk';
 
 import type { COPY } from '../../../copy';
 import type { OnScreen } from '../../../others';
-import { bindHold, heldBy, tapOrHold } from '../../holding';
-import type { WithWalk } from '../../reach';
-import type { Turned, VoiceTold } from '../../voices';
+import type { Turned, VoiceTold, WithWalk } from '../../reach';
 import { keyed } from './keyed';
 import classes from './voice-line.module.scss';
 

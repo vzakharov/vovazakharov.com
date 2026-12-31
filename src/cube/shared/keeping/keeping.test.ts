@@ -14,7 +14,7 @@ import {
   roomsOf,
 } from './fake-browser';
 import { openKeeping } from './keeping';
-import { type Kept, newTo, NOTHING_KEPT, taking } from './sections';
+import { EMPTY_KEPT, type Kept, newTo, taking } from './sections';
 
 beforeEach(() => {
   freshBrowser();
@@ -99,7 +99,7 @@ describe('merging another copy in', () => {
     page.set('run', false);
     mock.timers.reset();
     const merged = await mergeKept(ANNA, {
-      ...NOTHING_KEPT,
+      ...EMPTY_KEPT,
       seen: [room(1), room(2)],
       switches: [
         { name: 'map', on: true, at: 999 },
@@ -122,7 +122,7 @@ describe('merging another copy in', () => {
     page.hear('Lor Tadwen', true);
     mock.timers.reset();
     const merged = await mergeKept(ANNA, {
-      ...NOTHING_KEPT,
+      ...EMPTY_KEPT,
       voices: [
         { player: 'Foc Muqwib', on: false, at: 999 },
         { player: 'Lor Tadwen', on: false, at: 1001 },
@@ -174,7 +174,7 @@ describe('merging another copy in', () => {
     page.set('run', true);
     mock.timers.reset();
     const merged = await mergeKept(ANNA, {
-      ...NOTHING_KEPT,
+      ...EMPTY_KEPT,
       switches: [
         { name: 'map', on: null, at: 1001 },
         { name: 'run', on: null, at: 999 },

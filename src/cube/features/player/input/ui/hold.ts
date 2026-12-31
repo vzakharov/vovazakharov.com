@@ -1,6 +1,6 @@
 import type { DOMAttributes } from 'react';
 
-import { isTextField } from '@/cube/features/player';
+import { isTextField } from './input';
 
 /** What hears of a key, or of anything else, being held. */
 export type HandlesHold = { onDown: () => void; onUp: () => void };

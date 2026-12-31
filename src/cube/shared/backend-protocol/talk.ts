@@ -71,18 +71,12 @@ export const talkingSchema = z.discriminatedUnion('talk', [
 
 export type Talking = z.infer<typeof talkingSchema>;
 
-/** The presence id of whoever talks. */
-const talkerSchema = z.object({ id: z.string() });
-
 /**
- * What a page is told of somebody else's, the `sound` only where it hears them.
- * Whoever signs out with the key down is hushed by the world; the talk of a
- * body that goes ends with the body.
+ * What a page is told of somebody else's, by their presence `id`, the `sound`
+ * only where it hears them. Whoever signs out with the key down is hushed by
+ * the world; the talk of a body that goes ends with the body.
  */
-export const talkedSchema = z.discriminatedUnion('talk', [
-  signedSchema.extend(talkerSchema.shape),
-  hushedSchema.extend(talkerSchema.shape),
-]);
+export const talkedSchema = talkingSchema.and(z.object({ id: z.string() }));
 
 export type Talked = z.infer<typeof talkedSchema>;
 

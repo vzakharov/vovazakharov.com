@@ -2,7 +2,7 @@ import type { Ranged } from '@/kernel/shared/typings';
 
 import type { TALK, Written } from '@/cube/shared/backend-protocol';
 
-import { REST, type Sign, signOf, type Wave } from '../../signs';
+import { type Sign, signOf, SILENT_SIGN, type Wave } from '../../signs';
 import type { Spot, WithNib } from './page';
 
 /** A sign's em, in heads, where the line is written full size. */
@@ -19,10 +19,10 @@ export type Shape = WithNib & {
 };
 
 /** How large a sign is drawn by how loud it is, and how thick, in ems. */
-const LOUD = [
-  { em: 0.72, nib: 0.05 },
-  { em: 0.88, nib: 0.065 },
-  { em: 1.08, nib: 0.09 },
+const DRAWN_BY_LOUD = [
+  { em: 0.72, strokeWide: 0.05 },
+  { em: 0.88, strokeWide: 0.065 },
+  { em: 1.08, strokeWide: 0.09 },
 ] as const satisfies { length: (typeof TALK)['louds'] };
 
 /** How far up one step of a voice's height moves a sign, in ems. */
@@ -34,7 +34,7 @@ const FINE = 0.012;
 /** Anything shorter than this, in heads, is not there to be seen. */
 const LEAST = 0.025;
 
-const INKLESS: Shape = { strokes: [], specks: [], nib: 0 };
+const INKLESS: Shape = { strokes: [], specks: [], strokeWide: 0 };
 
 /** How a mouth's lips part from its corner on, by how far on it is, 0 to 1. */
 const PARTS = {
@@ -134,8 +134,8 @@ const LIFTED = 0.06;
 export function shapeOf(written: Written, long: number): Shape {
   const sign = signOf(written.sign);
   if (sign.kind === 'rest' || long < LEAST) return INKLESS;
-  const { em, nib } = LOUD[written.loud] ?? LOUD[1];
-  const drawn = nib * EM;
+  const { em, strokeWide } = DRAWN_BY_LOUD[written.loud] ?? DRAWN_BY_LOUD[1];
+  const drawn = strokeWide * EM;
   const gap = Math.min(FINE, long * 0.15);
   const room = { from: gap, to: long - gap, sits: written.high * STEP, em };
   if (sign.kind === 'mouth') {
@@ -143,12 +143,12 @@ export function shapeOf(written: Written, long: number): Shape {
     return {
       strokes: [mouthed(sign, room)],
       specks: [],
-      nib: isShut ? drawn * 0.8 : drawn,
+      strokeWide: isShut ? drawn * 0.8 : drawn,
     };
   }
   const { kind, wave } = sign;
   if (wave === null) {
-    return { strokes: [], specks: specked(room), nib: drawn };
+    return { strokes: [], specks: specked(room), strokeWide: drawn };
   }
   if (kind === 'hum') {
     const turn = (2 * Math.PI) / (wave.ripple * EM);
@@ -157,7 +157,7 @@ export function shapeOf(written: Written, long: number): Shape {
       FINE / 2,
       (along) => wave.crest * em * Math.sin(along * turn),
     );
-    return { strokes: [hum], specks: [], nib: drawn };
+    return { strokes: [hum], specks: [], strokeWide: drawn };
   }
   const isFine = wave.ripple < 0.2;
   const isBuzz = kind === 'buzz';
@@ -171,7 +171,7 @@ export function shapeOf(written: Written, long: number): Shape {
   return {
     strokes: isBuzz ? [teeth, voice] : [teeth],
     specks: [],
-    nib: drawn * (isFine ? 0.55 : 0.85),
+    strokeWide: drawn * (isFine ? 0.55 : 0.85),
   };
 }
 
@@ -191,7 +191,7 @@ export function traceOf(long: number, isOver: boolean): Shape {
     { length: steps + 1 },
     (_, i): Spot => [Math.min(to, gap + i * FINE), 0],
   );
-  return { strokes: [flat], specks: [], nib: TRACE };
+  return { strokes: [flat], specks: [], strokeWide: TRACE };
 }
 
 /** The upright stroke at the end of a stop `long` heads long. */
@@ -205,7 +205,7 @@ export function stopOf(long: number): Shape {
       ],
     ],
     specks: [],
-    nib: STRUCK,
+    strokeWide: STRUCK,
   };
 }
 
@@ -219,4 +219,4 @@ const SNAPPED = 3;
 export const isStop = (frames: number): boolean =>
   frames >= SNAPPED && frames < SPACED;
 
-export const isRest = ({ sign }: Written): boolean => sign === REST;
+export const isRest = ({ sign }: Written): boolean => sign === SILENT_SIGN;

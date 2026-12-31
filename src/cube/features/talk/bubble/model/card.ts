@@ -42,14 +42,14 @@ const WET = CARD_THICK / 2 + CARD_CLEAR;
 /** The board from behind, its two outer sheets seen from the edge, the wave glued between them, and the dark behind that. */
 const BROWN = 0xb9_8e_5b;
 const WAVE = 0xcd_a3_6e;
-const HOLLOW = 0x4a_32_1c;
+const HOLLOW_BOARD = 0x4a_32_1c;
 
 /** How far apart the board's ridges lie, in heads. They run level, so that its upright edges show the wave. */
 const RIDGE = 0.085;
 
 /** What the ridges and the fold show as from behind. */
-const RIDGED = { nib: RIDGE / 2, hides: 0.14 } as const;
-const FOLDED = { nib: 0.014, hides: 0.4 } as const;
+const RIDGED = { strokeWide: RIDGE / 2, hides: 0.14 } as const;
+const FOLDED = { strokeWide: 0.014, hides: 0.4 } as const;
 
 /** Where on the way round the board somebody once folded it, from and to. */
 const FOLD = [0.36, 0.7] as const;
@@ -71,7 +71,7 @@ export const inkedOn = (
   ...pick(sheet, 'room', 'outward'),
   ...pen,
   points: points.map((spot) => spotOn(sheet, spot, forth)),
-  nib: pen.nib * sheet.headWide,
+  strokeWide: pen.strokeWide * sheet.headWide,
   isOneSided,
 });
 
@@ -176,7 +176,7 @@ function edged(sheet: Sheet, a: Spot, b: Spot, isAfar: boolean): Quad[] {
   }
   return [
     plain(-half, -inner, BROWN),
-    plain(-inner, inner, HOLLOW),
+    plain(-inner, inner, HOLLOW_BOARD),
     plain(inner, half, BROWN),
     ...waves,
   ];
@@ -255,7 +255,7 @@ export function scrapOf(sheet: Sheet, scrap: Scrap, outline: number): Drawn {
       quads.push(face, fromBehind(face, BROWN));
     }
   }
-  const line = { points: rim, nib: outline, hides: 1 };
+  const line = { points: rim, strokeWide: outline, hides: 1 };
   return {
     quads,
     ink:

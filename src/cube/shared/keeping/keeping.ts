@@ -11,9 +11,9 @@ import {
   UNOWNED,
 } from './database';
 import {
+  EMPTY_KEPT,
   type Kept,
   newTo,
-  NOTHING_KEPT,
   type Seen,
   type Settings,
   type SwitchName,
@@ -83,11 +83,11 @@ export function openKeeping(onError: (error: unknown) => void): Keeping {
   const show = (settings: Settings): void => {
     const gained = newTo(
       {
-        ...NOTHING_KEPT,
+        ...EMPTY_KEPT,
         switches: [...switches.values()],
         voices: [...voices.values()],
       },
-      { ...NOTHING_KEPT, ...settings },
+      { ...EMPTY_KEPT, ...settings },
     );
     for (const row of gained.switches) switches.set(row.name, row);
     for (const row of gained.voices) voices.set(row.player, row);
@@ -162,12 +162,12 @@ export function openKeeping(onError: (error: unknown) => void): Keeping {
       if (database === undefined || whose === null) return [];
       return (await readAll(database, whose)).seen;
     },
-    see: async (seen) => write({ ...NOTHING_KEPT, seen: [...seen] }),
+    see: async (seen) => write({ ...EMPTY_KEPT, seen: [...seen] }),
     isOn: (name) => switches.get(name)?.on ?? null,
     set: (name, on) => {
       const row = { name, on, at: Date.now() };
       switches.set(name, row);
-      write({ ...NOTHING_KEPT, switches: [row] }).catch(onError);
+      write({ ...EMPTY_KEPT, switches: [row] }).catch(onError);
     },
     hears: (player) =>
       isRead &&
@@ -176,7 +176,7 @@ export function openKeeping(onError: (error: unknown) => void): Keeping {
     hear: (player, on) => {
       const row = { player, on, at: Date.now() };
       voices.set(player, row);
-      write({ ...NOTHING_KEPT, voices: [row] }).catch(onError);
+      write({ ...EMPTY_KEPT, voices: [row] }).catch(onError);
     },
     all: async (owner) => {
       const database = await opening.promise;

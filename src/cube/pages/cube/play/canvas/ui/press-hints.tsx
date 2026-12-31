@@ -10,7 +10,7 @@ type PressHintsProps = Hinted &
   ReturnType<typeof useReach>['reached'] & {
     hints: ReturnType<typeof hintsWorded>;
     /** Whether a room's offer is open, which says itself what there is to press. */
-    isOffered: boolean;
+    isSaleOpen: boolean;
   };
 
 /** The lines that say what a press does: of the hand, and to another player's voice. */
@@ -19,7 +19,7 @@ export function PressHints({
   voice,
   voiceRef,
   hints,
-  isOffered,
+  isSaleOpen,
   sceneRef,
   isHeld,
   ...hinted
@@ -37,11 +37,11 @@ export function PressHints({
           if (!isHeld()) sceneRef.current?.order('away');
         }}
       >
-        {isOffered ? '' : pressHint(hints, pressing)}
+        {isSaleOpen ? '' : pressHint(hints, pressing)}
       </Hint>
       <VoiceLine
         ref={voiceRef}
-        told={isOffered ? null : voice}
+        told={isSaleOpen ? null : voice}
         copy={hints.voices}
         {...{ sceneRef, isHeld }}
       />

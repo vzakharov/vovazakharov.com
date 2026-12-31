@@ -75,7 +75,6 @@ export {
   type Body,
   CLEANS_FOR,
   type Filming,
-  filmingSchema,
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
   type Location,
@@ -85,7 +84,6 @@ export {
   POSES_FOR,
   type Presence,
   PRESENCE_SOCKET,
-  presenceSchema,
   type Pushed,
   roomKeySchema,
   SCREAM_CARRIES,
@@ -110,19 +108,23 @@ export {
 } from './seat';
 export { shownId } from './shown-id';
 export {
+  type Heard,
+  heardSchema,
+  type Said,
+  saidSchema,
+  type Shown,
+} from './socket';
+export {
   type Audience,
-  audienceSchema,
   FRAME_CHARACTERS,
   framesOf,
   type Hearing,
-  hearingSchema,
   MOST_FRAMES,
   MOST_HEARD,
   MOST_SIGNS,
   type Sounded,
   TALK,
   type Talked,
-  talkedSchema,
   type Talking,
   talkingSchema,
   unsounded,

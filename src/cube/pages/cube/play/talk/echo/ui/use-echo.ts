@@ -5,7 +5,7 @@ import { installConsole } from '@/cube/shared/console';
 import { plantedWalls } from '@/cube/features/player';
 import { world } from '@/cube/widgets/session';
 
-import { visitorAt } from '../../../others';
+import { visitorAt } from '../../../../others';
 import { before } from '../lib/before';
 
 /** `cube.echo()` and `cube.echo(false)`. */

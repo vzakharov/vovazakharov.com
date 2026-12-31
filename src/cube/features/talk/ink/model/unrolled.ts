@@ -19,7 +19,7 @@ import {
 import { type Grain, grainOf } from './grains';
 
 /** How fast the line runs, in heads a second: a sound of the middling length is then about as wide as its sign was drawn. */
-export const SPEED = 1.85;
+export const UNROLLS_AT = 1.85;
 
 /** How long the line takes to stop once the key is let go, in seconds. */
 const COASTS = 0.12;
@@ -62,7 +62,7 @@ export function partsOf(press: Press, moment: number): Part[] {
     if (at < spoke || from > Math.min(moment, end)) return [];
     const next = signs[i + 1]?.at;
     const to = Math.min(end, now, (next ?? Infinity) / TALK.frames);
-    const [inner, outer] = [SPEED * (now - to), SPEED * (now - from)];
+    const [inner, outer] = [UNROLLS_AT * (now - to), UNROLLS_AT * (now - from)];
     const long = outer - inner;
     if (!isRest(one)) {
       const shapes = [{ shape: shapeOf(one, long), hides: 1 }];
@@ -109,7 +109,7 @@ function mote(
     x + Math.cos(turn) * gone * 0.06 + ax * drift,
     y + Math.sin(turn) * gone * 0.06 + ay * drift - gone ** 2 * 0.06,
   ];
-  return [{ points: [spot], nib: size * (1 - gone) ** 0.7, hides: 1 }];
+  return [{ points: [spot], strokeWide: size * (1 - gone) ** 0.7, hides: 1 }];
 }
 
 /** The runs of `stroke` that the line holds, each point a place of the page beside how far along it is. */
@@ -142,9 +142,9 @@ export function unrolled(line: Line, press: Press, moment: number): Stroke[] {
     if (inner > runsTo + FALL) break;
     const put = ([u, v]: Spot): { spot: Spot; s: number } => {
       const s = Math.max(0, outer - u);
-      const { spot, turn } = line.at(s);
+      const { point, turn } = line.at(s);
       const high = v * line.emAt(s);
-      const [x, y] = spot;
+      const [x, y] = point;
       return {
         spot: [x + Math.sin(turn) * high, y - Math.cos(turn) * high],
         s,
@@ -164,14 +164,14 @@ export function unrolled(line: Line, press: Press, moment: number): Stroke[] {
       );
     };
     for (const { shape, hides } of shapes) {
-      const nib = shape.nib * lerp(0.5, 1, smooth(outer / 0.15));
+      const strokeWide = shape.strokeWide * lerp(0.5, 1, smooth(outer / 0.15));
       if (whole > 0) {
         for (const stroke of shape.strokes) {
           for (const points of heldOf(
             stroke.map((point) => put(point)),
             runsTo,
           )) {
-            out.push({ points, nib, hides: hides * whole });
+            out.push({ points, strokeWide, hides: hides * whole });
           }
         }
       }
@@ -179,7 +179,7 @@ export function unrolled(line: Line, press: Press, moment: number): Stroke[] {
         const dots = shape.strokes.flatMap((stroke) => dotted(stroke));
         for (const [nth, dot] of dots.entries()) {
           if (loose === 0 && outer - dot[0] <= runsTo) continue;
-          for (const one of letGo(dot, nth, nib)) {
+          for (const one of letGo(dot, nth, strokeWide)) {
             out.push({ ...one, hides });
           }
         }

@@ -9,10 +9,11 @@ import type { Leaving } from '../../../arcade';
 import type { BoxHooks, MatchesPrompt, WithBoxOut } from '../../../matches';
 import type { CubeScene } from '../../../scene';
 import type { SheetHooks } from '../../sheets/index.node-safe';
-import type { SaysVoice, Turned } from '../../voices';
+import type { Turned } from '../lib/naming';
 import type { PillPrompt } from './pill-prompt';
 import type { ReachHooks } from './reaching';
 import type { WithHeld } from './use-inventory';
+import type { SaysVoice } from './voice-line';
 import type { Deathly } from './walk-death';
 
 /**
@@ -51,6 +52,12 @@ export type Walk = CubeScene &
 
 /** What must know whether a dialog stops the walk at this moment. */
 export type WithHold = { isHeld: () => boolean };
+
+/** Of what the player does with their hands free, and not otherwise. */
+export type WithFree = {
+  /** Whether the body answers the controls, with nothing over the walk. */
+  isFree: boolean;
+};
 
 /** What has the walk do something, unless a dialog stops it. */
 export type WithWalk = WithHold & { sceneRef: RefObject<Walk | null> };

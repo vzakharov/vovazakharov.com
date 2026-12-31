@@ -6,6 +6,7 @@ import {
   type Drawing,
   type Entry,
   type Movement,
+  saidSchema,
   shownId,
 } from '@/cube/shared/backend-protocol';
 
@@ -22,7 +23,6 @@ import {
 import { Rooms, Seats } from '@/cube-backend/entities/presence';
 import type { Beings } from '@/cube-backend/features/beings';
 import {
-  type Answered,
   arrived,
   cubonsOn,
   type Floor,
@@ -38,13 +38,14 @@ import { comesAlive, drawnThere } from './alive';
 import { chronicleIn, type Tell } from './chronicle';
 import { type Figures, figuresIn } from './figures';
 import { forgets } from './forgetting';
-import { saidSchema, type WorldParts } from './parts';
+import type { WorldParts } from './parts';
 import {
   type Guest,
   leftBy,
   newcomer,
   placingIn,
   type Player,
+  reply,
   stranger,
 } from './players';
 import { reachIn } from './reaching';
@@ -144,7 +145,7 @@ export class World {
         else if ('talk' in said) guest.body.talk(said, this.#parts.clock());
         else if (!('do' in said)) {
           this.#move(guest, said);
-          if (said.ask !== undefined) this.#answer(guest, said.ask, null);
+          if (said.ask !== undefined) reply(guest, said.ask, null);
         } else if (said.do === 'hello') await this.#hello(guest, said);
         else await this.#order(guest, said);
       },
@@ -292,16 +293,11 @@ export class World {
     const entries = this.#ledger.toldTo(account, since);
     if (entries.length > 0) guest.send({ news: 'entries', entries });
     guest.greeted = true;
-    this.#answer(
+    reply(
       guest,
       ask,
       session !== undefined && account === null ? 'signed-out' : null,
     );
-  }
-
-  #answer({ send }: Guest, ask: number, answer: Answered): void {
-    const said = typeof answer === 'string' ? { denied: answer } : answer;
-    send({ news: 'answer', ask, ...said });
   }
 
   /** Has `guest` be `account`'s, and answers with the death that waits for it. */
@@ -377,7 +373,7 @@ export class World {
   async #order(guest: Guest, order: Order): Promise<void> {
     const { account: orderer, body } = guest;
     if (orderer === null) {
-      this.#answer(guest, order.ask, 'signed-out');
+      reply(guest, order.ask, 'signed-out');
       return;
     }
     const ready = await (order.do === 'record'
@@ -395,7 +391,7 @@ export class World {
     this.#parts.log.info('ordered', { ...pick(order, 'do'), denied });
     const player = this.#players.get(account);
     if (order.do === 'risen' && player !== undefined) player.dead = false;
-    this.#answer(guest, order.ask, answer);
+    reply(guest, order.ask, answer);
     // A fire lit, a room bought, a match struck: each is news to a being.
     if (denied === null) this.tick();
   }

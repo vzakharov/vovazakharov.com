@@ -17,7 +17,7 @@ const HEAD_PIXELS = 84;
 const PEN_ROOM = 52;
 
 /** How much of the line's far end is left for its signs to come apart over, in pixels. */
-const LOOSE = 44;
+const FRAYED = 44;
 
 const secondsNow = (): number => performance.now() / 1000;
 
@@ -31,7 +31,7 @@ function drawn(canvas: HTMLCanvasElement, talk: Talk, now: number): void {
   canvas.width = Math.round(wide * dense);
   canvas.height = Math.round(tall * dense);
   if (talk.length === 0) return;
-  const line = straight((wide - PEN_ROOM - LOOSE) / HEAD_PIXELS);
+  const line = straight((wide - PEN_ROOM - FRAYED) / HEAD_PIXELS);
   context.scale(dense, dense);
   context.translate(wide - PEN_ROOM, tall / 2);
   context.scale(HEAD_PIXELS, HEAD_PIXELS);
@@ -40,11 +40,11 @@ function drawn(canvas: HTMLCanvasElement, talk: Talk, now: number): void {
   context.lineJoin = 'round';
   for (const press of talk) {
     const strokes = unrolled(line, press, momentOf(press, now));
-    for (const { points, nib, hides } of strokes) {
+    for (const { points, strokeWide, hides } of strokes) {
       const [first, ...rest] = points;
       if (first === undefined) continue;
       context.globalAlpha = hides;
-      context.lineWidth = nib;
+      context.lineWidth = strokeWide;
       context.beginPath();
       context.moveTo(...first);
       // A line to where it already is: a dot.

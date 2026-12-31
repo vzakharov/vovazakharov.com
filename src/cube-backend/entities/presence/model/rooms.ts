@@ -2,7 +2,6 @@ import { pick } from '@/kernel/shared/lib/collections';
 import type { WithId } from '@/kernel/shared/typings';
 
 import {
-  type Audience,
   type Badged,
   type Body,
   type Filming,
@@ -14,6 +13,7 @@ import {
   type Presence,
   SCREAM_CARRIES,
   type Seated,
+  type Shown,
   type Talked,
   type Talking,
   unsounded,
@@ -21,9 +21,6 @@ import {
 
 import { audiences } from './audiences';
 import { talkOf } from './talking';
-
-/** What a page is told of players' and beings' bodies. */
-export type Shown = Presence | Seated | Talked | Audience;
 
 export type Send = (event: Shown) => void;
 

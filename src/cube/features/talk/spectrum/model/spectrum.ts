@@ -11,15 +11,15 @@ export const HEARD_AT = 16_000;
 export const HEARD_HOP = HEARD_AT / TALK.frames;
 
 /** Samples the transform takes, and the bins it gives that differ. */
-const SIZE = 1024;
-const BINS = SIZE / 2 + 1;
+const TAKEN = 1024;
+const BINS = TAKEN / 2 + 1;
 
 /** The part of the spectrum bin `k` holds, by its middle, in hertz. */
-const hertzOf = (k: number): number => (k * HEARD_AT) / SIZE;
+const hertzOf = (k: number): number => (k * HEARD_AT) / TAKEN;
 
 export const signalOf = (): Complex => ({
-  re: new Float64Array(SIZE),
-  im: new Float64Array(SIZE),
+  re: new Float64Array(TAKEN),
+  im: new Float64Array(TAKEN),
 });
 
 export const hanning = (n: number): Float64Array =>

@@ -6,7 +6,7 @@ import { roomAt } from '@/cube/entities/world';
 import { useTold, world } from '@/cube/widgets/session';
 
 import { inStall, type Start } from '../../../start';
-import type { WithSignIn } from '../../reach';
+import type { WithFree, WithSignIn } from '../../reach';
 import {
   type CubonHeld,
   type CubonSaid,
@@ -24,11 +24,9 @@ const KEY = `Key${CUBON_KEY}`;
 const NONE: readonly Cubon[] = [];
 
 /** The walk a cubon is brought out over. */
-export type OverWalk = {
+export type OverWalk = WithFree & {
   /** Has the walk go on from `start`. */
   goOn: (start: Start) => void;
-  /** Whether the body answers the controls, with nothing in the way of what is brought out. */
-  isFree: boolean;
   isIndoors: boolean;
 };
 

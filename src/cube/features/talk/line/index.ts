@@ -6,9 +6,9 @@
 
 export {
   BUBBLE,
+  bubbleRimAt,
   LAST_TURN,
   type Line,
-  rimAt,
   rimUnder,
   spiralled,
   straight,
