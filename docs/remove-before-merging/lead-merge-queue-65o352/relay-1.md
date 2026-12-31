@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 17:50 UTC on 2026-12-31.
+State checked at 19:35 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -307,15 +307,13 @@ Suite green.
   proposal, `docs:`, publishes nothing, touches no cube code, so it fits any gap.
   Cloudflare PR deployments and infrastructure,
   `session_01WLCYzzDbVVowyLXVvm6gjk`, which the lead has not written to.
-- **#368** talk — at the front: Vova tried it on the preview and told its session to
-  finalize. `main` at `2905072e1` is merged in, head `53d50254a`, vet
-  green, marked ready; not attested. Of its rehearsals `refuge` failed at 16:40 with
-  "The camera showed nothing" and plays again since 17:11 (run 53005990788);
-  `attack` and `score` were cancelled at the job's 90 minutes in run 52996427198;
-  the rest passed. Head `5f51313a6` at 18:44, vet green, `main` at `4c73b80c3` in it. `rehearse:talk`
-  can't play on a card: its microphone is a file the rented machine doesn't get. It reports the attested head. No migration; a new board zone
-  `talk.yaml`; a privacy section of its own. `feat(vova)`, publishes. **Needs Vova's
-  word to merge.** Mic through Cube Voice, `session_01WLCYzz1HpKF2oJxZUr3B2U`.
+- **#368** talk — at the front, attested at `dfdd1f1e3c`, `main` `4c73b80c3` in it,
+  gate walked at 19:33: vet green, all eleven rehearsals passed (`attack`, `score`
+  and `refuge` on the card, 6 to 8 minutes each), nothing awaiting an answer, squash
+  check passed. No migration; a new board zone `talk.yaml`. `feat(vova)`, publishes.
+  **Vova was asked for the word at 19:35.** Not tried there: a real microphone,
+  wireless headphones, a real phone. Mic through Cube Voice,
+  `session_01WLCYzz1HpKF2oJxZUr3B2U`.
 
 Outside the queue: 🔄 muthur → vovazakharov.com,
 `session_01WLCYzzMUFhBtGViRV1Hvv9`, waits on the `/five-percent` question.
@@ -364,8 +362,6 @@ of an older `main`, holding nothing unpushed.
 - **Before every merge**, look whether the PR's board files say what it changes.
 - **#368** → when its session reports the attested head, ask Vova for the word,
   walk the gate, merge; then message the PDF session, since the board changes.
-- **The card** → #368's session reports `refuge`, `attack` and `score`; once they
-  pass, it attests its head and the lead asks Vova for the word.
 - **#361** → tell its session when #368 and #370 are on `main`; once attested, show Vova the
   wording and ask for the word.
 - **Then #372 and #374**, held until those are in so they needn't take `main` in again.
