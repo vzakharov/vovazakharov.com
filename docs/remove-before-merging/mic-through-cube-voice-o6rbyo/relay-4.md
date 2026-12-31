@@ -1,4 +1,4 @@
-# Relay 4: talking and hearing built and on the preview, waiting for the operator's ears
+# Relay 4: everybody heard until muted by X, on the preview, waiting for the operator's ears
 
 This repository is public, so what came from the operator's private material is left out here. The sessions' transcripts (see Pointers) have it. `relay-1.md` to `relay-3.md` beside this file cover the sessions before; their Next steps are done.
 
@@ -41,44 +41,54 @@ One loosening, in the operator's words about the newer recording, `hello_cube.m4
 
 10. **Operator:** "to be clear -- the echo command doesn't just play _me_ back, it plays what others would hear if I spoke (via our weird desynthesizer/synthesizer), right?"
 
-    **Agent:** Yes: the page keeps the signs and the mouth's movements it would send and says them by the same cube mouth; only the breath's chance differs, and nothing goes through the server. The hint hangs over the first bubble, "Press E to unmute them" or "to mute them", and is on the preview. Asked about the click again (verbatim in Last agent turn).
+    **Agent:** Yes: the page keeps the signs and the mouth's movements it would send and says them by the same cube mouth; only the breath's chance differs, and nothing goes through the server.
 
-The operator has not written since message 10. The session was parked by the keepalive's last wake.
+11. **Operator:** "I’m still not sure if this mechanic is adequate. Imagine someone speaking from afar, say even across a wall, and you don’t want to hear them. How about any time someone speaks, we show like someone’s speaking, press this to mute them (I also think it should be something rather than E because E is basically for using). Let’s consider various scenarios and discuss options before going for any."
+
+    **Agent:** Three options, B recommended: everybody is heard from the start, a line names whoever talks and X mutes them. Asked three things: does everyone start on, do voices still come through walls, muffled, and is X the key, held for everyone (verbatim in Last agent turn).
+
+12. **Operator:** "Ok for all"
+
+13. **Operator**, while it was being built, having tried the preview as it then was: "okay tried it now; from laptop mic it was ok if it's hard to discern anything (especially on echo-ey floors like 20 [42 is better in contrats]), but with my airpods here's a problem: once you start speaking, it switches from full audio mode to some headset-like. I experienced it in the past with variuos apps: if you're on zoom, there's no way to hear music (in the background) normally, it all starts playing like from a phone. do you know what I mean?"
+
+    **Agent:** Built B and put it on the preview. For the AirPods, the page now asks for the computer's own microphone where the system's choice is a wireless one; the very first hold still opens the headphones', and a phone gives no such choice. For the echo, a voice has half of what any other sound has.
 
 ## Intent
 
-Players in the cube talk to those near them in the cube's own voice, as weird as possible and hopefully still intelligible, and everybody near sees the talk in signs in a small comic bubble. Nobody hears a stranger they did not ask for. All of it is built, and the operator is trying it alone on the preview by `cube.echo()`, noticing what a player would: that is where messages 7 to 9 come from.
+Players in the cube talk to those near them in the cube's own voice, as weird as possible and hopefully still intelligible, and everybody near sees the talk in signs in a small comic bubble. Everybody near is heard until muted, and muting has to work on somebody who cannot be seen. All of it is built, and the operator is trying it alone on the preview by `cube.echo()`, noticing what a player would.
 
 ## Decisions
 
 The plan's § "Decisions in force" and what it says is eaten state them; only what they do not say is here.
 
-- **The echo is on by `keeping.hearUnasked`**, a default the page holds and never writes down, rather than by a kept row written at each summons, which would undo the player's own mute.
-- **"The first bubble" is the first of a visit**, not of a player's life: no storage, and a reminder each time. The next has the line too where the first was gone in under three seconds.
-- **While the line hangs over a bubble it is not at the foot of the screen as well.**
-- **"Unmute them", for the operator's "unmute"**: "them" keeps it from being read as one's own microphone. It replaced "hear them" at the foot of the screen and on touch screens as well.
+- **Everybody starts on**, against the earlier "nobody hears a stranger unasked", which the operator reversed by message 12. E does nothing to voices any more, and a click on the bubble was dropped with it.
+- **The line shrinks after three readings in full**, and "a reading" is two seconds of it.
+- **On the first hold the page does not swap the microphone midway**: a browser tells no names before it has been let hear, and opening a second one would have Firefox ask its user twice.
+- **A phone's own microphone is never asked for by name**: on Android that moves the sound to the loudspeaker.
+- **Half the echo was reckoned, not heard**: by the speech transmission index, talking distance on floor 20 goes from 0.80 to 0.97.
 
 ## Errors and dead ends
 
 - **The operator does not see messages sent mid-turn in full.** Every full answer goes in the turn's final message.
 - **A file the cube's page loads must not be edited while a rehearsal or a dev server runs from the same tree**: the page reloads and the rehearsal hangs, holding ports 3000 and 8787. It happened again this session; `TaskStop` on that task freed them.
-- **The rehearsal's delay counted the room's music for the voice** and once told of 5.7 seconds. It now counts only what is at the voice's own rate: 280 and 279 ms.
+- **The rehearsal's delay counted the room's music for the voice** and once told of 5.7 seconds. It now counts only what is at the voice's own rate: 270 and 272 ms this time.
 - **Screenshots of the preview come out white** without the repository's own flags: `launch([...WEBGPU_FLAGS])` from `@/scene/scripts/lib/cdp`.
+- **A stylesheet is compiled by nothing but a page or a build**: stylelint passed one Sass refused, and the rehearsal found it.
 - **Shell reads and writes of files are refused by a hook here:** use `Read`/`Edit`/`Write`, or `BATCH_EDIT=1` in front of a deliberate batch.
 - **The squash comment** goes only through `scripts/pr-comment.sh squash --update-only 368 <file>`, as a command of its own from the root.
 
 ## State
 
-- **Branch:** `claude/mic-through-cube-voice-o6rbyo`, pushed; the last commit of work is `71a325e6d3`.
-- **PR:** the [draft PR 368](https://github.com/vzakharov/vovazakharov.com/pull/368), its title, body and squash proposal brought to what is built. It conflicts with `main` in more than a dozen files, the cube's canvas, walk and hints among them; `/finalize` merges `main` in, and it was not done here.
-- **Its one open thread**, about the teaching hint, is question 2 of message 3: https://github.com/vzakharov/vovazakharov.com/pull/368#discussion_r5107892474. It is answered there once the operator decides.
+- **Branch:** `claude/mic-through-cube-voice-o6rbyo`, pushed; the last commit of work is `4fbe9494c4`.
+- **PR:** the [draft PR 368](https://github.com/vzakharov/vovazakharov.com/pull/368), its title, body, QA list and squash proposal brought to what is built. It conflicts with `main` in more than a dozen files, the cube's canvas, walk and hints among them; `/finalize` merges `main` in, and it was not done here.
+- **Its one open thread**, about the teaching hint, is answered: the hint now says that players near you hear you.
 - **Plan:** `docs/plans/mic-through-cube-voice-o6rbyo.completed.md`.
-- **Checks passed on the last code:** types, eslint on the changed files, 273 tests of the talk and the pages round it, knip, type overlap, `check:masd`, `masd:clusters`, `check:cycles`, `check:poison`, and `pnpm rehearse:talk` from start to finish; `lint:fsd` and the line limit just before it. `./scripts/vet.sh` and the whole suite have not been run.
-- **Preview:** slot 1, https://preview.vovazakharov.com, built from `a0aeab4186`; the one commit since changes only the rehearsal. Seen there: the echo comes, and the line for the hint is on the page. Talking there needs a sign-in and was not tried. Never tried by an agent: a real microphone, a real phone, anybody's ears.
+- **Checks passed on the last code:** types, eslint on the changed files, 344 tests of the talk, the kept choices and the pages round them, knip, type overlap, `check:masd`, `masd:clusters`, `check:cycles`, `check:poison`, `lint:fsd`, `lint:css`, the line limit, and `pnpm rehearse:talk` from start to finish. `./scripts/vet.sh` and the whole suite have not been run, nor `/polish` on the two last commits of work; `/finalize` runs both.
+- **Preview:** slot 1, https://preview.vovazakharov.com, built from `4fbe9494c4`. Seen there: the privacy page's new words, and the echo comes. Talking there needs a sign-in and was not tried by an agent; nor was a real microphone, AirPods, or a real phone.
 - **Release:** https://github.com/vzakharov/vovazakharov.com/releases/tag/cube-talk-1, public, a prerelease holding `tape.mp4`.
 - **The PRs that land first** (the lead session's order, information and not the operator's orders): 367, then 361 and 362, then 369, then this one. All four are open.
-- **Human-hour estimate:** booked on this session, for hearing, the echo and the hint: 10 h senior audio-engineer, 18 h senior gameplay-programmer, 9 h senior developer, 1 h senior copywriter. The signs are booked on the session before.
-- **Running or waiting:** nothing. The comment watch below was stopped for the park.
+- **Human-hour estimate:** booked on this session, for hearing, muting and the echo: 11 h senior audio-engineer, 24 h senior gameplay-programmer, 10 h senior developer, 2 h senior game-designer, 1 h senior copywriter. The signs are booked on the session before.
+- **Running or waiting:** the comment watch below.
 
 ### Watches
 
@@ -86,27 +96,25 @@ https://claude.ai/artifact/MD3HPtbvg2dEYHCx4Ax3xQ
 
 ## Pointers
 
-- **`src/cube/features/talk`** is the talking and `src/cube/pages/cube/play/walk/ui/voices.ts` the hearing; the plan says what each part is.
+- **`src/cube/features/talk`** is the talking and `src/cube/pages/cube/play/voices` the hearing and whom X mutes; the plan says what each part is.
 - **The echo:** `src/cube/features/link/model/echo.ts` and `src/cube/pages/cube/play/echo/`.
-- **The hint over a bubble:** `play/walk/ui/bubble-told.ts` says which bubble, `others/lib/bubbles.ts` where on the screen, `play/prompts/ui/hint-over.tsx` draws it, all under `src/cube/pages/cube/`.
-- **What a click does:** `src/cube/features/player/input/ui/input.ts`, `onClick`: it takes the mouse for the game, and does nothing once it has it. E's own answer is `turnVoice` in `play/walk/ui/at-hand.ts`.
-- **`pnpm rehearse:talk --out <dir>`** (some 6 minutes, ports 3000 and 8787) shoots the hint before and after E.
+- **The line about a talker:** `play/voices/lib/naming.ts` says whom it names and what it says, `others/lib/bubbles.ts` where on the screen, `play/prompts/ui/voice-line.tsx` draws it and holds the key, all under `src/cube/pages/cube/`.
+- **Which microphone:** `src/cube/features/talk/mic/model/which-mic.ts`.
+- **`pnpm rehearse:talk --out <dir>`** (some 6 minutes, ports 3000 and 8787) shoots the line before and after X.
 - **To publish the preview again**, about 7 minutes and a minute or more for GitHub Pages: `gh api -X POST repos/vzakharov/vovazakharov.com/actions/workflows/386332325/dispatches -f ref=claude/mic-through-cube-voice-o6rbyo -f 'inputs[site]=vova' -f 'inputs[slot]=1'`.
 - **The lead session:** `session_01WLCYzzCfftRqx9qqeiPViu`.
 - **The transcripts:** this session, https://claude.ai/code/session_01WLCYzz1HpKF2oJxZUr3B2U; before it, https://claude.ai/code/session_01WLCZ11MG8VrpwUMPETiGBC, and those `relay-3.md` names.
 
 ## Next step
 
-Wait for the operator. Their last requests, "there should be some hint above the first bubble you see, saying press [E] to unmute (or mute, if unmuted)" and the question about the echo, are done and answered.
+Wait for the operator, who has yet to try X, the AirPods and floor 20 on the preview as it is now. What they say comes first.
 
-Four things were put to them and not answered; none is to be acted on without their word:
+Two things were put to them and not answered; neither is to be acted on without their word:
 
-- whether a click does what E does while a bubble is looked at (recommended: yes);
-- the teaching hint's words, for the keyboard and the phone, and with it the review thread;
 - merging the twice-described messages between page and server into one, after `main` is merged in;
 - whether the public release with the film stays.
 
-What they say once they have tried the voice by ear comes first. Landing is `/finalize`, on their word and after the PRs that land first.
+Landing is `/finalize`, on their word and after the PRs that land first.
 
 ## Last agent turn
 
@@ -115,44 +123,40 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-I'll see how the bubble is drawn and what can carry words over it.
+Reading how it works today before comparing options: what you can turn off, from where, and which keys are free.
 
-The hint will move from the bottom line to right above the first bubble, following it on screen. Writing it now.
+You're right, and there's a real hole: **you can only mute someone while you can see their bubble.** Turn somebody on once and they stay on through walls and on later visits. If they're behind a wall, all you can do is go and find them, which is a lot of walking to ask for quiet.
 
-The canvas file has gone over the 400-line limit, so the two hint lines move into a component of their own.
+A stranger behind a wall is silent today, because everyone starts off. "Someone's speaking, press this to mute" only makes sense if everyone starts **on**, so that's the real decision.
 
-All clean. Now the two-player rehearsal in a real browser: it shoots the bubble before and after E, which is exactly where the hint should be.
+- **A, today:** strangers start off; look at the bubble and press E.
+- **B, yours:** everyone starts on. A line names whoever is talking, and a key mutes them from anywhere.
+- **C:** B, but walls stop voices completely.
 
-The hook wants the log read another way; relaunching, and updating the texts meanwhile (the page does not load them).
+| Scenario | A | B | C |
+|---|---|---|---|
+| Stranger talks to your face | silent until you act; first word lost | heard at once | heard at once |
+| Stranger behind a wall | silent | muffled, one press ends it | silent |
+| Friend wanders off, still talking | **can't be muted** | one press | fades at the wall |
+| Someone talks behind your back | easy to miss | the line tells you | the line tells you |
+| A pest | never heard | heard once, then muted for good | same as B |
+| Five people at once | only those you chose | noisy, one press each | noisy, only in your room |
 
-Checking that against the code rather than from memory.
+**I'd go with B.** With A, most players will never find out that the cube talks. Walls already do much of C's work: one wall leaves about a quarter of the loudness, two about a twentieth. A muffled voice next door is also too good to lose in a maze.
 
-The hint works, with E flipping "unmute" to "mute". Gates once more on the final code, then commit and publish.
+**How B would work**
+- **Key: X.** It's free, near WASD, and matches the crossed-out loudspeaker. On a phone you tap the line itself.
+- **Who it mutes:** whoever the line names. That's the person you're looking at, otherwise the loudest. The name stays put for a moment, so it can't change under your finger.
+- **Wording:** I'd use the name, since "someone" is no help when two people talk: "Czupqob is talking. X to mute".
+- **Where:** over the bubble if you can see it, otherwise at the bottom of the screen.
+- **Undo:** "Czupqob muted. X to undo" for a few seconds. After that, look at their bubble and press X.
+- **No nagging:** muted people never bring the line up. After your first few, it shrinks to the name, a loudspeaker and X.
+- **Crowds:** hold X to mute everyone, and hold it again to bring them back.
 
-While that runs on a quiet machine, I'm reading what "held back" would mean for a real player.
+B reverses your earlier rule that nobody hears a stranger unasked. The privacy page would also have to say that players near you hear you unless they mute you.
 
-The run before had not let go of its ports yet. Again:
-
-The preview has the new build and the echo answers, but my probe didn't find the new line on the page. Looking closer.
-
-It's there, empty until a bubble comes; my first probe just looked before the walk had loaded. Last thing: the corrected measurement.
-
-The ports are still held, so an earlier run of mine is probably stuck. Looking at which.
-
-279 ms, the voice alone. Recording that and pushing.
-
-**Yes, the echo plays what others would hear, never your recording.** Your page turns your speech into the same signs and mouth movements it sends to other players, and drops the sound. The echo keeps those and plays them back through the same cube mouth.
-
-Two things differ from a real listener:
-- **Breath noise:** the random hiss in the voice is rolled per speaker, so the echo's differs slightly from yours. The mouth itself is the same for everyone.
-- **Network:** nothing goes through the server, so you won't hear late or lost messages.
-
-**The hint now hangs right above the first bubble you see**, and it's on the [preview](https://preview.vovazakharov.com/cube?cheated_to=8); reload the page. I checked it with two players on this machine, but haven't tried it by talking on the preview itself.
-- **Wording:** it says "Press E to unmute them", then "Press E to mute them" once they're on. On a touch screen it says "Tap to…". I took your "unmute" over my "hear" because it matches the crossed-out loudspeaker. I kept "them" so nobody thinks it's about their own microphone.
-- **With the echo:** you'll see "mute" first, since its voice starts on.
-- **When it shows:** it follows the first bubble around the screen for as long as that bubble is up. If you had under 3 seconds to read it, the next bubble gets it too. After that, the line goes back to the bottom of the screen until you reload.
-
-**Voice delay:** my test briefly claimed 5.7 seconds from mouth to ear, because it was counting the disco's music as speech. I fixed the test, and the real figure is 0.28 seconds between two pages on one machine.
-
-Still open from before: should a click while you're looking at a bubble do the same as E? I'd still say yes.
+**Your call on three things:**
+1. Does everyone start on? I'd say yes: only signed-in players can talk, and a mute is permanent.
+2. Do voices still come through walls, muffled? I'd say yes.
+3. Is X the key, with hold for everyone? I'd say yes to both. It would also replace my idea of clicking the bubble.
 ```
