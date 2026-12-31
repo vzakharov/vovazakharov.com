@@ -4,7 +4,7 @@ items:
     updated: [2026-12-31T09:20:00.000Z, agent:cube]
     box: [12810, 5320, 1870, 1430, green]
     icon: 🗯️
-    text: 'Talking to other players, in signs and in the cube’s mouth'
+    text: 'Talking to other players, in signs and in the cube’s voice'
   - id: talk-img-near
     type: image
     updated: [2026-12-31T09:20:01.000Z, agent:cube]
