@@ -106,7 +106,8 @@ function press() {
       return open.length > SIGN_AHEAD ? settle() : [];
     },
     end: (): Written[] => {
-      const out = open.flatMap(() => settle());
+      const out: Written[] = [];
+      while (open.length > 0) out.push(...settle());
       if (held !== null && !held.isTold) {
         out.push(judged(held.sign, held.heldFrom, held.seen));
       }

@@ -108,6 +108,14 @@ describe('writer', () => {
     assert.deepEqual(writer.end(), []);
   });
 
+  it('a sound that begins as the key goes up is written still', () => {
+    for (const frames of [1, 2, 3, 4]) {
+      const signs = written([...held('ah', 30), ...held('ss', frames)]);
+      assert.deepEqual(kinds(signs), ['mouth', 'hiss 5000']);
+      assert.equal(signs[1]?.at, 30);
+    }
+  });
+
   it('a press starts from nothing said', () => {
     const writer = writing();
     written(held('ah', 40), writer);
