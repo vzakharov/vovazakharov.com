@@ -25,11 +25,7 @@ items:
     text: 'Who a player is: Google proves the account, and a random cube key waits in the player’s own Drive app folder. The player’s ID is a keyed hash of the two, made by the server and never stored beside the Google account, so the server cannot say whose rooms are whose'
   - id: a-one-key
     type: sticky
-<<<<<<< HEAD
     updated: [2026-12-30T18:20:00.000Z, agent:cube]
-=======
-    updated: [2026-12-25T22:45:00.000Z, agent:cube]
->>>>>>> origin/main
     box: [10888, 7310, 380, purple]
     icon: 🧷
     text: 'One account, one key: the first key offered is registered, every later sign-in must offer it, and a retired one is refused. No second accounts. “Delete my data” retires the key, takes the cube’s files out of Drive and undoes what the ID did to the world: its rooms go back on sale, and its scores come off the arcade machines. Asked for from a page still signed in as a player deleted earlier, it leaves the new player alone'
@@ -65,12 +61,8 @@ items:
     text: 'Anyone can meet other players from floor 7 onward, even when everyone is signed out. On floor 6 the first hint of another player is a footstep from below.'
   - id: a-start-menu
     type: image
-<<<<<<< HEAD
-    updated: [2026-12-11T15:30:10.000Z, agent:cube]
-=======
     updated: [2026-12-31T19:49:00.000Z, agent:cube]
     fresh: true
->>>>>>> origin/main
     box: [12118, 6960, 960]
     src: images/accounts-start-menu.webp
     text: 'The start menu signed out: Play, the one-click sign-in, About, and the privacy policy. Before you sign in, it tells you that everything you do in the cube while signed in is public. The account window says so too, in the cube and in the arcade'

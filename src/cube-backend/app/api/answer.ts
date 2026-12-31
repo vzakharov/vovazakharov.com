@@ -5,13 +5,8 @@ import { pick } from '@/kernel/shared/lib/collections';
 import { errorFields, type Logger } from '@/backend/shared/log';
 
 import {
-<<<<<<< HEAD
-=======
-  base64urlBytes,
   claimOf,
   CUBON_PATH,
-  digest,
->>>>>>> origin/main
   DRAWING_PATH,
   drawingRoomOf,
   type erasureSchema,
