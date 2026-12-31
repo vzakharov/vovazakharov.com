@@ -91,23 +91,22 @@ const passes = async (page: PlayerPage, line: string): Promise<void> =>
     `Nothing said “${line}”`,
   );
 
+/** The button that redeems the cubon in the hands, as page source; undefined there while none is out. */
+const REDEEM_BUTTON = `[...document.querySelectorAll('dialog[open] button')].find(({ textContent }) => textContent === 'Redeem')`;
+
 /** Resolves once `page` has a cubon out, up in the hands. */
 const isOut = async (page: PlayerPage): Promise<void> =>
   once(
-    async () =>
-      isSo(
-        page,
-        `[...document.querySelectorAll('dialog[open] button')].some(({ textContent }) => textContent === 'Redeem')`,
-      ),
+    async () => isSo(page, `${REDEEM_BUTTON} !== undefined`),
     'The cubon never came out',
   );
 
-/** Whether a click in the middle of the cubon's button to redeem it, in `page`, is that button's. */
+/** Whether a click in the middle of `REDEEM_BUTTON`, in `page`, is that button's. */
 const isInReach = async (page: PlayerPage): Promise<boolean> =>
   isSo(
     page,
     `(() => {
-      const button = [...document.querySelectorAll('dialog[open] button')].find(({ textContent }) => textContent === 'Redeem');
+      const button = ${REDEEM_BUTTON};
       const { x, y, width, height } = button.getBoundingClientRect();
       return button.contains(document.elementFromPoint(x + width / 2, y + height / 2));
     })()`,
