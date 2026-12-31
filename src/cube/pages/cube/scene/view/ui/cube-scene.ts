@@ -372,12 +372,10 @@ export function mountCube(
     here: () => {
       const outdoors = stagedEye !== null || hooked !== null;
       if (outdoors || built === null) return null;
-      const across = acrossOf(canvas.width / canvas.height);
-      const reach = FAR * pose.scale;
       return {
         pose,
-        across,
-        reach,
+        across: acrossOf(canvas.width / canvas.height),
+        reach: FAR * pose.scale,
         opened: ownDoor,
         epochMs: now(),
         walkers: others?.positions,
