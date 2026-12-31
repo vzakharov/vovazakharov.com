@@ -6,22 +6,22 @@ only by opening the privacy page, and that page promised more than it
 could keep: that nobody can tell whose player ID is whose. Anybody who
 says one thing about themselves in the cube can be matched to it.
 
-The start menu and the account window, the arcade's included, now say
-so before anyone signs in, with a link to the privacy page that opens
-beside the game. The page says what does hold: nothing public leads
-from an ID to a person, and the ID can't be worked back to one, but
-what players tell about themselves can lead others to it. Its part on
-drawings asks only that nobody draw what they wouldn't want seen. The
-window that deletes a player's data says that old copies of the public
-list stay, but that without the deleted key nobody can tell which ID was
-theirs, unless they gave it away themselves. The note a player finds
-where their drawing is hidden is down to its first two lines, "gon out,
-backson".
+The start menu and the account window, the arcade's included, now say so
+before anyone signs in, with a link to the privacy page that opens
+beside the game. The page says what does hold: nothing public leads from
+an ID to a person, and the ID can't be worked back to one, but what
+players tell about themselves can lead others to it. Its part on
+drawings says what giving one away means, and no longer who makes the
+creatures or in which rooms a drawing may hang. The window that deletes
+a player's data says that old copies of the public list stay, but that
+without the deleted key nobody can tell which ID was theirs, unless they
+gave it away themselves. The note a player finds where their drawing is
+hidden is down to its first two lines, "gon out, backson".
 
 The creatures page and the cube had each written out how to paint a
-sheet with its drawing, fit a canvas to the screen, ask the cube's
-server and stand somebody before a drawing in a restroom. Each of
-those has one home now, which the cube's scripts use too.
+sheet with its drawing, fit a canvas to the screen and lay out a room of
+the maze. Each of those has one home now, which the cube's scripts use
+too.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
