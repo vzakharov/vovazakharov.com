@@ -45,7 +45,7 @@ export function bubblesUp(
 /** How far off a small bubble's middle an eye may look and still look at it, in radians. */
 const ABOUT = 0.1;
 
-/** How many times as far from its middle as a bubble reaches its talker's face is, and some: who looks them in the face looks at it. */
+/** How far off a bubble's middle an eye may look and still look at it, in the bubble's own reaches: enough to take in its talker's face. */
 const FACED = 1.7;
 
 /**

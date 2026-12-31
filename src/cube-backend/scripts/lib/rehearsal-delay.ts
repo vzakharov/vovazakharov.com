@@ -32,8 +32,8 @@ const SPOKEN = `(() => {
 /**
  * Page source that has `window.sounded` hold each stretch of talk the page
  * sounds: the frame of the press it begins at, when word of it `came`, and when
- * it is to be heard `from`. It is sounded as word of it comes, the last there
- * is.
+ * it is to be heard `from`. A page sounds a stretch as word of it comes, so the
+ * last it was told is that stretch's own.
  */
 const SOUNDED = `(() => {
   const start = AudioBufferSourceNode.prototype.start;

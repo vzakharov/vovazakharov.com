@@ -19,8 +19,8 @@ type OwnLineProps = MicShown & {
 
 /**
  * What the player says, in signs, as those near them see it: written at the
- * right by a pen that shows while the microphone is open, beside the
- * loudspeaker of whoever hears it.
+ * right by a pen that shows while the microphone is open, beside a loudspeaker
+ * that is on while anybody hears it.
  */
 export const OwnLine = ({ ref, label, isOpen, heard }: OwnLineProps) => (
   <div className={classes['line']}>

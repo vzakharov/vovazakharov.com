@@ -133,8 +133,8 @@ function tapeOn(sheet: Sheet, [x, y]: Spot): Quad[] {
 type Hanging = Record<'isOn' | 'isAfar' | 'isBoard', boolean>;
 
 /**
- * The loudspeaker at `place` of the page on `sheet`, `isOn` or not; the tape
- * that holds it on shows while there `isBoard`, and nobody sees it from afar.
+ * The loudspeaker at `place` of the page on `sheet`, `isOn` or crossed out, with
+ * the tape that holds it where there `isBoard` to be taped to, but not `isAfar`.
  */
 export function loudspeakerIn(
   sheet: Sheet,

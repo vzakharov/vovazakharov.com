@@ -13,9 +13,10 @@ type Press = { openedAt: number; lastSign: number; sounded: number };
 
 /**
  * One player's talk, passed on by `tell` as far as time allows for it: each
- * sign and sound after the last, and none from later than now. What is not so is passed
- * over; and as a press runs ahead for good where its beginning was held up on
- * the way, it ends there, what follows being another.
+ * sign and sound after the last, and none from later than now. What goes back
+ * is passed over. What runs ahead ends the press, and the next message begins
+ * another: a press whose first message was held up on the way counts from too
+ * late, and would run ahead to its end.
  */
 export function talkOf(id: string, tell: (event: Talked) => void) {
   let press: Press | null = null;

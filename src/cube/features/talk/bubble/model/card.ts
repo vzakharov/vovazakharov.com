@@ -219,7 +219,7 @@ function creasesOf(edge: readonly Spot[]): Stroke[] {
     : [...ridges, { ...FOLDED, points: [from, to] }];
 }
 
-/** `board` standing on `sheet`: `paint` before, cardboard behind and all round, of a make nobody could tell from `isAfar`. */
+/** `board` standing on `sheet`: `paint` before, cardboard behind and all round, with neither wave nor ridges where it `isAfar`. */
 export function cardOf(
   sheet: Sheet,
   { edge, faces }: Board,

@@ -57,7 +57,6 @@ const waveOf = (nth: number): Spot[] =>
     ];
   });
 
-/** What a loudspeaker is painted in: its disc, and the body and the lines of the figure on it. */
 type Paints = Record<'disc' | 'body' | 'lines', number>;
 
 /** What is drawn on a loudspeaker's disc, about its middle. */

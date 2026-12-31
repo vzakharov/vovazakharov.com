@@ -81,7 +81,7 @@ export function voicesHeard(
       voices.get(id)?.mouth.end();
       return;
     }
-    // One no longer on: what was on its way as it was turned off.
+    // Sound of somebody not on was on its way as they were turned off.
     if (talked.sound === undefined || !on.has(id)) return;
     const voice = voices.get(id) ?? begun(id);
     if (voice === null) return;

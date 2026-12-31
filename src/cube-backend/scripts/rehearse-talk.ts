@@ -1,10 +1,10 @@
 /**
  * Has one player talk to another in the browser, against the cube's Worker on
- * this machine: the first holds the key with the cube's own announcement for a
- * microphone, and the other, before them, sees it written in the bubble beside
- * their head; turns their voice on, and hears it, how long after it is said
- * being printed; sees what is left once the key is let go; and, having come
- * back behind them, hears them still and turns them off.
+ * this machine. The first holds the key with the cube's own announcement for a
+ * microphone. The other, before them, sees it written in the bubble beside
+ * their head, turns their voice on and hears it, and sees what is left once the
+ * key is let go; then comes back behind them, hears them still and turns them
+ * off. How long the voice takes from mouth to ear is printed.
  *
  *   pnpm rehearse:talk                 # frames to tmp/cube/talk/
  *   pnpm rehearse:talk --out <dir>     # frames there instead

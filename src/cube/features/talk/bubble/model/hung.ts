@@ -10,8 +10,8 @@ import { asideOf, type Talker } from './talker';
 /**
  * What `talker` is heard to say of `talk` at `now`, in seconds of the page's
  * own clock: the card beside their head, what is written on it, and its
- * loudspeaker, on where whoever sees it hears them. From `isAfar`, nobody could
- * tell the make of any of it.
+ * loudspeaker, drawn as on where `isHeard` by whoever looks. Seen `isAfar`, all
+ * of it is made of less.
  */
 export function talkDrawn(
   talk: Talk,

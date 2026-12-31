@@ -26,7 +26,7 @@ If a drawing is obscene, or gives away how to reach a real person, I may change 
 
 Signed in, you can talk to the players near you while you hold a key or a button, and your microphone is open only for as long as you hold it. Your browser asks you before the first time. The sound never leaves your browser: the page writes it down there in signs of the cube’s own, which say how each sound is made, how high it is and how loud. The signs go to the cube’s server, which passes them on to the players near you.
 
-Any of those players can turn your voice on. While somebody has it on, the page also sends numbers that say what your mouth does a hundred times a second. The server passes them to those players alone, and their pages say it over in a voice made by the cube. A green loudspeaker by your own signs shows you that somebody has your voice on, though not who. The server stores neither the numbers nor the signs.
+Any of those players can turn your voice on. While somebody has it on, the page also sends numbers that say, a hundred times a second, what your mouth is doing. The server passes them to those players alone, and their pages say it over in a voice made by the cube. A green loudspeaker by your own signs shows you that somebody has your voice on, though not who. The server stores neither the numbers nor the signs.
 
 Whoever has your voice on will understand much of what you say. Somebody patient could make out some of it from the signs alone. And anybody can keep a video of their screen. So talk there as you would in a public place.
 
