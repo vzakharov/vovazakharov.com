@@ -43,9 +43,20 @@ async function sheetOf(
   return sheetSchema.parse(JSON.parse(said));
 }
 
+/** What the page's `detailSchema` reads: how much of the pictures a PDF keeps, all of it where unsaid. */
+export type Detail = { density?: string; quality?: string };
+
+/** The detail of a PDF to look at on a phone: a picture is sharp at the board's own size and softens past it. */
+export const LIGHT: Detail = { density: '1.5', quality: '60' };
+
 /** Prints the board built in `out` to one page at `pdf`; resolves to its size, and its scale where reduced, in words. */
-export async function printPdf(out: string, pdf: string): Promise<string> {
+export async function printPdf(
+  out: string,
+  pdf: string,
+  detail: Detail,
+): Promise<string> {
   const url = pathToFileURL(path.join(out, 'local.html'));
+  url.search = new URLSearchParams(detail).toString();
   url.hash = 'print';
   // The page reads its pictures' pixels, which a `file:` page may not do unasked.
   const browser = await launch(['--allow-file-access-from-files']);
@@ -62,6 +73,8 @@ export async function printPdf(out: string, pdf: string): Promise<string> {
     const { data } = z.object({ data: z.string() }).parse(
       await tab.send('Page.printToPDF', {
         printBackground: true,
+        // A megabyte of structure for a screen reader, which a pannable sheet has little use for.
+        generateTaggedPDF: false,
         paperWidth: width / PX_PER_INCH,
         paperHeight: height / PX_PER_INCH,
         marginTop: 0,

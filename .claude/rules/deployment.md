@@ -38,9 +38,14 @@ Three things follow:
   defaulting to `all`; naming one is what lets an unmerged branch publish that
   site alone, and an id the field does not know fails the run rather than
   falling through to every site.
-- **The gate matches subjects only**, in either scoped or breaking form
-  (`feat(cv):`, `fix!:`), and deploys when _any_ commit in the push qualifies —
-  so a `feat:` never gets stranded behind a `docs:` commit pushed alongside it.
+- **A push that changes `src/cube-board` or `src/board` publishes vova whatever
+  its subject**, since `vovazakharov.com/cube/board` serves the cube board as
+  `main` has it. `pnpm board:host` writes that page into the export after the
+  build, so `next dev` does not have it.
+- **Otherwise the gate matches subjects only**, in either scoped or breaking
+  form (`feat(cv):`, `fix!:`), and deploys when _any_ commit in the push
+  qualifies — so a `feat:` never gets stranded behind a `docs:` commit pushed
+  alongside it.
 - **A scope that names no site publishes every site**, as an unscoped subject
   does: a change to the shared `src/` may reach every site, so that is the safe
   default, and naming a site is the narrowing —

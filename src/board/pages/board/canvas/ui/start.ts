@@ -7,6 +7,7 @@ import * as z from 'zod';
 
 import { itemSchema } from '@/board/entities/item';
 
+import { layOutSheet } from '../../sheet/index.ts';
 import { type Capabilities, connect } from '../api/runtime.ts';
 import { byId, required } from '../lib/dom.ts';
 import { createLift } from '../lib/lift.ts';
@@ -14,10 +15,9 @@ import type { Board } from '../model/board.ts';
 import { createStore } from '../model/store.ts';
 import { wireControls } from './controls.ts';
 import { wireGestures } from './gestures.ts';
-import { layOutSheet } from './print.ts';
 import { showStatus } from './status.ts';
 import { render } from './view.ts';
-import { fit } from './viewport.ts';
+import { applyCamera, fit } from './viewport.ts';
 
 /** The address of the page laid out for a PDF, `lib/print-pdf.ts`'s to open. */
 const PRINT = '#print';
@@ -96,8 +96,10 @@ type Live = Capabilities & {
   allowed: boolean | null;
 };
 
-async function live(): Promise<Live> {
+/** `undefined` where the page is not on claude.ai, which has nothing to go live with. */
+async function live(): Promise<Live | undefined> {
   const capabilities = await connect();
+  if (capabilities === undefined) return undefined;
   const { user } = capabilities;
   return {
     ...capabilities,
@@ -139,9 +141,13 @@ export async function startBoard(): Promise<void> {
   wireControls(board);
   await drawBaked(board);
   if (location.hash === PRINT) {
-    await layOutSheet(board);
+    await layOutSheet([board.world, board.lines.ink], (camera) => {
+      board.camera = camera;
+      applyCamera(board);
+    });
     return;
   }
   document.body.dataset['ready'] = 'true';
-  goLive(board, await live());
+  const found = await live();
+  if (found !== undefined) goLive(board, found);
 }

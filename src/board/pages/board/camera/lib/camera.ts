@@ -9,7 +9,8 @@ import type { Point, Zoomed } from '@/scene/shared/lib/plane';
 
 export type Rect = Point & Sized;
 
-const MIN_ZOOM = 0.05;
+/** Low enough that `fitTo` shows a board of 20,000 pixels whole on a phone. */
+const MIN_ZOOM = 0.01;
 const MAX_ZOOM = 3;
 
 const clampZoom = (zoom: number): number =>

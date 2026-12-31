@@ -106,6 +106,7 @@
     "hide-and-seek:told": "tsx src/hide-and-seek/scripts/told-round.ts",
     "artifact:tsim": "scripts/in-site.sh vova tsx --conditions=react-server src/tsim-demo/scripts/build-tsim-artifact.ts",
     "board": "tsx src/board/scripts/board.ts",
+    "board:host": "pnpm board host src/cube-board/app/config/cube.yaml sites/vova/out/cube/board",
     "contribution": "tsx scripts/contribution/contribution.ts",
     "origami": "tsx src/origami/scripts/fold-model.ts",
     "origami:steps": "tsx src/origami/scripts/fold-steps.ts"

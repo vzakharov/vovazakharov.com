@@ -61,10 +61,10 @@ export type Authoring = { user: User | null; assets: Assets | null };
 
 export type Capabilities = Authoring & { db: Db | null };
 
-/** Every capability this view can run; all `null` outside claude.ai. */
-export async function connect(): Promise<Capabilities> {
+/** Every capability this view can run; `undefined` outside claude.ai. */
+export async function connect(): Promise<Capabilities | undefined> {
   const runtime: unknown = Reflect.get(globalThis, 'claude');
-  if (!isRuntime(runtime)) return { db: null, user: null, assets: null };
+  if (!isRuntime(runtime)) return undefined;
   const [db, user, assets] = await Promise.all(
     ['db', 'user', 'assets'].map(async (name) => runtime.use(name)),
   );

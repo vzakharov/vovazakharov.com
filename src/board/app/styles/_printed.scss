@@ -8,3 +8,9 @@ body.printed {
 body.printed .item::before {
   box-shadow: none;
 }
+
+/* A repeating gradient goes into a PDF as a picture of its tile, a single one
+   as a gradient. */
+body.printed .sticky {
+  background-repeat: no-repeat;
+}
