@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 21:30 UTC on 2026-12-31.
+State checked at 22:10 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -274,9 +274,9 @@ Suite green.
   is now" and spends the trip. (2) Cubons build and questions,
   `session_01WLCYzyeK1B75LbmcBeELVN`, its context four fifths full: archive it
   once Vova has answered, and give the fix to a new session.
-- **#361** the sign-in wording — merged as `b0f9706ca` on Vova's word; deploy
-  53045302233 and Suite 53045302150 watched. Cube creatures page review,
-  `session_01WLCYzvx3mz8FqEtArmR5Vy`: archive once it is live, nothing unpushed there.
+- **#361** the sign-in wording — merged as `b0f9706ca` on Vova's word; live since
+  22:08, Suite green. Cube creatures page review, `session_01WLCYzvx3mz8FqEtArmR5Vy`,
+  archived.
   Open for Vova, none urgent: show the public line to signed-in players too, and "Your
   cube name is …" (discussion_r5094663139; lead: yes, or those who play already never
   see it); where a cubon's link is copied, that it carries your player ID
