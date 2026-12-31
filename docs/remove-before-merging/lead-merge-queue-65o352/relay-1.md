@@ -255,15 +255,15 @@ Suite green.
   `session_01WLCYzyeK1B75LbmcBeELVN`, its context four fifths full: archive it
   once Vova has answered, and give the fix to a new session.
 - **#361** says before sign-in that what you do is public, and takes back promises
-  on the live site that don't hold ("an ID nobody can trace back to you", a name
-  that "says nothing of you", a deletion that leaves the public list's old copies
-  unmentioned) — third, behind #368 and #370, on Vova's word. Told to
-  take `main` in (15 files in conflict; the rename and layout scripts first) and
-  hold the finalize until both are in, and to send the final wording for Vova to
-  read, which can come earlier. The merge
-  keeps #357's CC0 paragraph and drops Claude, Anthropic and the restrooms from
-  "Your drawings", as Vova asked on #354. `feat(vova)`, publishes. **Needs Vova's
-  word.** Cube creatures page review, `session_01WLCYzvx3mz8FqEtArmR5Vy`.
+  on the live site that don't hold — third in Vova's order, so next after #368.
+  `main` at `4c73b80c3` is in it, pushed at `46faf707bb`, quality passes done; the
+  finalize waits until #368 is in. Its wording was shown to Vova at 17:55: the
+  sign-in line ("even if not under your name"; the lead would say "though not under
+  your name"), the deletion window, "Your drawings" without Claude, Anthropic and the
+  restrooms. One optional proposal is Vova's: say where a cubon's link is copied that
+  it carries your player ID (discussion_r5111453366). `feat(vova)`, publishes.
+  **Needs Vova's word.** Cube creatures page review,
+  `session_01WLCYzvx3mz8FqEtArmR5Vy`.
 - **#362** arcade hunters, move to `/cube/arcade` — draft, 5 files in conflict.
   Arcade oversize boards, `session_01WLCYzw6ndPKv5izxmtQbrX`. Both this and #361
   change the privacy page.
