@@ -123,8 +123,9 @@ And from the cube's own rules:
    mouth, so that a late message does not stop it.
 5. **Send the numbers** every 100 ms, only while the world says that somebody
    hears: ten frames at a byte a number, as base64url, about 1.5 KB a second.
-   They go to those listeners alone. Ten messages a second fit under the
-   socket's limit of 30 beside the ten a walking body sends.
+   They go to those listeners alone. They ride in the signs' own messages: a
+   walking body sends ten a second and its signs twelve, and ten more would pass
+   the socket's limit of thirty.
 6. **Say**: an endless mouth on the listener's page, made a chunk at a time and
    placed at the speaker's mouth every frame, as an arcade machine's music is.
    It holds about 100 ms back to ride out late messages, and fades to silence
