@@ -86,9 +86,9 @@ const TRIES = 12;
 /**
  * Publishes the Worker that will hold a rental's lease, and answers how to ask
  * it. For a while after a deploy some requests still reach the version before
- * it, which refuses the new token without looking at the lease, or find nothing
- * where there was none: `lease` asks those again, POST included, and no other
- * failure.
+ * it, which refuses the new token without looking at the lease, or, under a name
+ * just published, no Worker at all: `lease` asks those again, POST included, and
+ * no other failure.
  */
 export async function leaseWorker<Lease extends { deadline?: number }>(
   io: Runtime,

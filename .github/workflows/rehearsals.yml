@@ -3,8 +3,7 @@ run-name: Rehearsals · ${{ inputs.only || 'all' }}
 
 # The cube's rehearsals, each on a runner of its own: with no GPU one takes up to
 # an hour, and any two would want the same ports. Dispatched by hand, since what
-# they are for is their shots, which somebody has to look at. Those too slow for
-# a runner are left to a rented card; .claude/rules/rehearsals.md says which.
+# they are for is their shots, which somebody has to look at.
 on:
   workflow_dispatch:
     inputs:
@@ -18,6 +17,7 @@ permissions:
 
 env:
   # Too slow to draw without a card: `pnpm on:gpu rehearse:<name>` plays them.
+  # .claude/rules/rehearsals.md says when one joins.
   SLOW: attack cube refuge rooms score
 
 jobs:
