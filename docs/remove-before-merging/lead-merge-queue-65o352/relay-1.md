@@ -302,10 +302,11 @@ Suite green.
   session's `rooms` ("A rental already exists") and went on in software; told at 22:55
   to cancel it and play attack, score and refuge on the card, one after another.
 - **#377** the card's rule for slow rehearsals (`chore:`, draft, Rented GPU scripts
-  review, `session_01WLCYzwCwxs3suAX8DQewp6`) — vet green on `d310dddd3`; `rooms` and
-  `cube` each finished a run through the card's workflow. Told at 22:55 that a slow
-  rehearsal should wait for a taken card, not fall back to software. **Needs Vova's
-  word** once attested.
+  review, `session_01WLCYzwCwxs3suAX8DQewp6`) — vet green on `d310dddd3`; on the card
+  `cube` passed in 12.6 min, `rooms` in 3.5. A run that finds the card taken waits its
+  turn, which works only once merged, since card runs use `main`'s workflow: worth
+  landing early. No more card runs to make; an outside read of the diff is under way,
+  then the attested head. **Needs Vova's word.**
 - **#374** the cube board served at `vovazakharov.com/cube/board`, and boards
   printed as a PDF — draft, not finalized, parked by its session at 16:38. A
   `feat(vova)`, publishes, and makes any merge that changes the board publish vova
