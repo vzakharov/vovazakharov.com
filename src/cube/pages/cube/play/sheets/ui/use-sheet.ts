@@ -105,11 +105,19 @@ export function useSheet(
     hold(false);
     setSheet((was) => was && { ...was, isLeaving: true });
   }, [hold]);
-  const out = sheet?.isLeaving === true && how !== 'up' ? null : sheet;
+  // Forgotten for good, since `how` tells of a cubon too: one put away and only
+  // hidden would be back over the next cubon to be up in the hands.
+  if (sheet?.isLeaving === true && how !== 'up') setSheet(null);
   const toggle = useCallback((): void => {
-    if (out?.isLeaving === false) onClose();
+    if (sheet?.isLeaving === false) onClose();
     else if (hasSheet && !isHeld()) jot(null);
-  }, [out, hasSheet, isHeld, jot, onClose]);
+  }, [sheet, hasSheet, isHeld, jot, onClose]);
   useKeyPress(KEY, toggle);
-  return { hasSheet, out, shown: { how, lay, onSwap, onClose }, hooks, jot };
+  return {
+    hasSheet,
+    out: sheet,
+    shown: { how, lay, onSwap, onClose },
+    hooks,
+    jot,
+  };
 }
