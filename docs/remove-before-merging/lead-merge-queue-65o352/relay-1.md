@@ -317,7 +317,14 @@ Suite green.
   `session_01WLCYzzDbVVowyLXVvm6gjk`, which the lead has not written to.
 - **#368** talk — merged as `30418260c` on Vova's word; deploy 53027583165 and Suite
   53027583288 watched. Archive Mic through Cube Voice,
-  `session_01WLCYzz1HpKF2oJxZUr3B2U`, once it is live.
+  `session_01WLCYzz1HpKF2oJxZUr3B2U`, once it is live. Left open by it,
+  none urgent: the board's picture `talk-near.webp` shows strangers muted by default,
+  which no longer holds (`pnpm talk:cube --only heard` retakes it, with a new
+  caption; also the optional proposal on #368) — lead: with #374, which is about the
+  board and waits anyway; three small repeats in the code, to merge when next touched;
+  moving the page's `others` part down to widgets, offered to Vova. A red `refuge` in
+  software is most likely the camera's ten-minute limit. If talking misbehaves, look
+  first whether the cube's Worker is from the same commit as the page.
 
 Outside the queue: 🔄 muthur → vovazakharov.com,
 `session_01WLCYzzMUFhBtGViRV1Hvv9`, waits on the `/five-percent` question.
