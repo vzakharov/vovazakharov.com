@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 964,
+    "inputTokens": 972,
     "cacheWrite5mTokens": 210322,
-    "cacheWrite1hTokens": 2953240,
-    "cacheReadTokens": 124388345,
-    "outputTokens": 414956,
-    "thinkingTokens": 104089,
-    "responses": 503,
-    "costUsd": 57.85817500000001
+    "cacheWrite1hTokens": 2964757,
+    "cacheReadTokens": 125127716,
+    "outputTokens": 419959,
+    "thinkingTokens": 104760,
+    "responses": 507,
+    "costUsd": 58.198277200000014
   },
   "estimate": {
     "at": "2026-12-30T15:48:47.402Z",
@@ -48,18 +48,18 @@
   "url": "https://claude.ai/code/session_01WLCYzzCfftRqx9qqeiPViu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T10:11:54.817Z",
-  "lastResponseAt": "2026-12-31T17:36:09.231Z",
+  "lastResponseAt": "2026-12-31T17:40:35.618Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 62.10424920000005,
   "ownTurns": {
-    "inputTokens": 930,
+    "inputTokens": 938,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 2953240,
-    "cacheReadTokens": 121765442,
-    "outputTokens": 393564,
-    "thinkingTokens": 95845,
-    "responses": 486,
-    "costUsd": 55.8540084
+    "cacheWrite1hTokens": 2964757,
+    "cacheReadTokens": 122504813,
+    "outputTokens": 398567,
+    "thinkingTokens": 96516,
+    "responses": 490,
+    "costUsd": 56.1941106
   },
   "subagents": {
     "inputTokens": 34,
@@ -73,14 +73,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 964,
+      "inputTokens": 972,
       "cacheWrite5mTokens": 210322,
-      "cacheWrite1hTokens": 2953240,
-      "cacheReadTokens": 124388345,
-      "outputTokens": 414956,
-      "thinkingTokens": 104089,
-      "responses": 503,
-      "costUsd": 57.85817500000001
+      "cacheWrite1hTokens": 2964757,
+      "cacheReadTokens": 125127716,
+      "outputTokens": 419959,
+      "thinkingTokens": 104760,
+      "responses": 507,
+      "costUsd": 58.198277200000014
     }
   },
   "warnings": [],
@@ -363,7 +363,7 @@
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 540,
+    "chat": 541,
     "review": 0,
     "threads": 0
   },
@@ -372,6 +372,6 @@
   "branchLines": {
     ".cjs": 57,
     ".py": 45,
-    ".md": 380
+    ".md": 382
   }
 }
