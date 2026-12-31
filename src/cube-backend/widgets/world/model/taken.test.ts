@@ -24,6 +24,7 @@ const TAKEN = { cubon: ID, isRedeemed: false };
 const OTHER_TAKEN = { cubon: OTHER_ID, isRedeemed: false };
 const REDEEMED = { cubon: ID, isRedeemed: true };
 
+const redeem = { do: 'redeem', cubon: ID } as const;
 const heard = { do: 'heard', ...TAKEN } as const;
 const heardRedeemed = { do: 'heard', ...REDEEMED } as const;
 
@@ -55,7 +56,7 @@ async function taken(...cubons: string[]) {
 /** That world once Boris has redeemed it. */
 async function redeemed() {
   const at = await taken();
-  assert.equal(await at.boris.ask({ do: 'redeem', cubon: ID }), null);
+  assert.equal(await at.boris.ask(redeem), null);
   return at;
 }
 
@@ -114,7 +115,7 @@ describe('hearing that a cubon is taken', () => {
     for (const page of [anna, phone, await world.signedIn(ANNA)])
       assert.deepEqual(takenOn(page), []);
     assert.deepEqual(takenOn(boris), [TAKEN]);
-    assert.equal(await vera.ask({ do: 'redeem', cubon: ID }), null);
+    assert.equal(await vera.ask(redeem), null);
     for (const page of [anna, phone]) assert.deepEqual(takenOn(page), []);
     assert.deepEqual(takenOn(boris), [REDEEMED]);
     assert.equal(await followed(anna), 'gone');
@@ -144,7 +145,7 @@ describe('hearing that a taken cubon is redeemed', () => {
     const { world, anna, boris } = await taken();
     const phone = await world.signedIn(ANNA);
     assert.equal(await anna.ask(heard), null);
-    assert.equal(await boris.ask({ do: 'redeem', cubon: ID }), null);
+    assert.equal(await boris.ask(redeem), null);
     world.restart();
     for (const page of [anna, phone, await world.signedIn(ANNA)])
       assert.deepEqual(takenOn(page), [REDEEMED]);
@@ -189,7 +190,7 @@ describe('following a cubon', () => {
     const { anna, boris } = await taken();
     assert.equal(await followed(anna), 'gone');
     assert.deepEqual(takenOn(anna), [TAKEN]);
-    assert.equal(await boris.ask({ do: 'redeem', cubon: ID }), null);
+    assert.equal(await boris.ask(redeem), null);
     assert.equal(await followed(anna), THERE_KEY);
   });
 

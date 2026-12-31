@@ -53,12 +53,6 @@ export function CubonLine({
     if (said.says !== 'refused') return null;
     return said.why === 'dead' ? copy.dead : denials[said.why];
   })();
-  if (plain !== null)
-    return (
-      <output key={key} className={line} onAnimationEnd={onShown}>
-        {plain}
-      </output>
-    );
   const pressed = ((): ReactNode => {
     if (said.says === 'offered')
       return keyed(copy.offered, { signIn: <Capped>{copy.signIn}</Capped> });
@@ -70,9 +64,11 @@ export function CubonLine({
   })();
   return (
     <output key={key} className={line} onAnimationEnd={onShown}>
-      <button type="button" {...{ onClick }}>
-        {pressed}
-      </button>
+      {plain ?? (
+        <button type="button" {...{ onClick }}>
+          {pressed}
+        </button>
+      )}
     </output>
   );
 }
