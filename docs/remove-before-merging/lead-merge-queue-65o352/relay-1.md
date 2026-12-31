@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 11:03 UTC on 2026-12-31.
+State checked at 12:04 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -159,8 +159,9 @@ yourself, archive the old and start a new (relay take) on 2"
     - Agent: none that minute, #363 closest; asked for the word on #367 and #372.
       Then answered notifications: gave #363 the go and asked whether to fix its
       island case; told #367 it is next and the PDF session what to print; put the
-      new #375 between #367 and #368; walked #367's gate and asked "May I merge
-      pull request 367 to the live site now?" (verbatim in Last agent turn)
+      new #375 between #367 and #368; walked #367's gate and
+      asked for its word; parked at 11:03; passed on that #367's session has parked
+      too, asking again for the word (verbatim in Last agent turn)
 
 ## 3. Intent
 
@@ -262,7 +263,7 @@ the session's cost row. `main` is at `4873539ca` (#363). #334, #365, #364, #357,
   `session_01WLCYzzDbVVowyLXVvm6gjk`, which the lead has not written to.
 - **#368** talk — draft, signs in a bubble and hearing both built, on the R key,
   since cubons hold C; on `preview` (slot 1), Vova trying it with the session, which
-  is still adding to it at 10:58. Conflicts with `main` in 12 files. Must land
+  is still adding to it at 11:50. Conflicts with `main` in 12 files. Must land
   after #367: a talking page sends about 220 messages in ten seconds, over
   today's limit and under #367's 300. No migration; a new board zone `talk.yaml`;
   a privacy section of its own. Takes `main` in at its `/finalize`. Mic through Cube Voice, `session_01WLCYzz1HpKF2oJxZUr3B2U`,
@@ -338,7 +339,7 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-[Cube one contract, part two](https://claude.ai/code/session_01WLCZ113pA24Yo7e1yHYcCL) ([#367](https://github.com/vzakharov/vovazakharov.com/pull/367)) is ready. I went through the merge checks myself and everything is green, so it only needs your word.
+[Cube one contract, part two](https://claude.ai/code/session_01WLCZ113pA24Yo7e1yHYcCL) ([#367](https://github.com/vzakharov/vovazakharov.com/pull/367)) has parked too. Its code hasn't changed: once you say yes, I'll pass that on, and its session will clear away its parking note and merge.
 
-May I merge pull request 367 to the live site now?
+May I have pull request 367 merged to the live site?
 ```
