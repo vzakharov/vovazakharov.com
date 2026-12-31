@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 15:54 UTC on 2026-12-31.
+State checked at 16:49 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -161,8 +161,19 @@ yourself, archive the old and start a new (relay take) on 2"
       Then answered notifications: gave #363 the go and asked whether to fix its
       island case; told #367 it is next and the PDF session what to print; put the
       new #375 between #367 and #368; walked #367's gate and
-      asked for its word; parked at 11:03; passed on that #367's session has parked
-      too, asking again for the word (verbatim in Last agent turn)
+      asked for its word; parked at 11:03; parked again at 12:04. At
+      15:25 #376 landed on Vova's word to the cubons' session; had #367 take it in,
+      walked its gate again and asked "May I merge pull request 367 to the live site
+      now?"
+
+20. **Vova**: "Okay"
+    - Agent: merged #367 as `86322fa26`; asked "May I have pull request 375
+      finalized and merged to the live site?"
+21. **Vova**: "Yup"
+    - Agent: had #375 finalized, merged it as `2905072e1`; archived #367's session;
+      asked for the word on #372 and a preview of #374's board for the iPhone. Then,
+      Vova having told #368's session to finalize, put #368 first and asked for the
+      word to merge it once its checks pass (verbatim in Last agent turn)
 
 ## 3. Intent
 
@@ -241,13 +252,14 @@ Suite green.
   proposal there waits for Vova. Cube: account rules into their entity, and the
   slow attack rehearsal, `session_01WLCZ113SaQ32mPgWeL9frh`.
 - **#374** the cube board served at `vovazakharov.com/cube/board`, and boards
-  printed as a PDF — draft, not finalized, parked by its session at 10:10. It grew
-  with Vova there: now a `feat(vova)`, publishes, and makes any merge that changes
-  the board publish vova whatever its subject says; it retires the cube board's
-  artifact. No conflict with #367, #375 or #372. **Needs Vova's word**, an answer on
-  a preview for the iPhone (asked there; 226 pictures may be too many for Safari)
-  and one on the island board's artifact (lead: retire it too). Cube board: one PDF
-  instead of the artifact, `session_01WLCYzweqwbPX7YHr7s6tQJ`.
+  printed as a PDF — draft, not finalized, parked by its session at 16:38. A
+  `feat(vova)`, publishes, and makes any merge that changes the board publish vova
+  whatever its subject says; it retires the cube board's artifact. On
+  https://preview2.vovazakharov.com/cube/board since then, at Vova's ask there.
+  **Waits for Vova**: whether the iPhone copes with it, whether the island board's
+  artifact goes too (lead: yes), whether to delete the two old cube artifacts, then
+  the word to merge. Cube board: one PDF instead of the artifact,
+  `session_01WLCYzweqwbPX7YHr7s6tQJ`.
 - **The layout's recipe** for the branches that also change the board (#363, #361,
   #362, #367, #369) is in #373's description: tell each at its turn. `main` just
   before the layout is `23d235f0d`.
@@ -262,8 +274,9 @@ Suite green.
   Cloudflare PR deployments and infrastructure,
   `session_01WLCYzzDbVVowyLXVvm6gjk`, which the lead has not written to.
 - **#368** talk — at the front: Vova tried it on the preview and told its session to
-  finalize. `main` at `2905072e1` is merged in, vet and a two-browser rehearsal
-  running at 15:54. It reports the attested head. No migration; a new board zone
+  finalize. `main` at `2905072e1` is merged in, head `53d50254a`, vet
+  green, marked ready; all rehearsals running since 16:07, up to 90 minutes; not
+  attested yet. It reports the attested head. No migration; a new board zone
   `talk.yaml`; a privacy section of its own. `feat(vova)`, publishes. **Needs Vova's
   word to merge.** Mic through Cube Voice, `session_01WLCYzz1HpKF2oJxZUr3B2U`.
 
@@ -290,7 +303,7 @@ Estimate: this session 3 h, senior, producer. The remainder for the successor:
   comment wake is off, and it is being retired, so it needs no watch.
 
 Nothing of this session's is running. `tmp/wt-m` in its container is a worktree
-of `main` at `4873539ca`, holding nothing unpushed.
+of an older `main`, holding nothing unpushed.
 
 ## 7. Pointers
 
@@ -315,8 +328,8 @@ of `main` at `4873539ca`, holding nothing unpushed.
 - **#368** → when its session reports the attested head, ask Vova for the word,
   walk the gate, merge; then message the PDF session, since the board changes.
 - **Then #372 and #374**, held until #368 is in so it needn't take `main` in again.
-  Vova is asked whether to finalize and merge #372, and to put #374's board on a
-  preview slot for the iPhone. Neither conflicts with `main`.
+  Vova is asked whether to finalize and merge #372; #374 waits for Vova to try the
+  board on the iPhone. Neither conflicts with `main`.
 - **The cubons' island case** → on Vova's yes, a new session; publishes.
 - **The sidelong's link** → on Vova's yes, a session of its own or the creatures
   one; publishes.
@@ -335,7 +348,7 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-[Cube one contract, part two](https://claude.ai/code/session_01WLCZ113pA24Yo7e1yHYcCL) ([#367](https://github.com/vzakharov/vovazakharov.com/pull/367)) has parked too. Its code hasn't changed: once you say yes, I'll pass that on, and its session will clear away its parking note and merge.
+[Mic through Cube Voice](https://claude.ai/code/session_01WLCYzz1HpKF2oJxZUr3B2U) ([#368](https://github.com/vzakharov/vovazakharov.com/pull/368)) is finalizing, as you told it to, and it already has the newest `main`. I'm holding everything else until it lands, so it doesn't have to catch up twice.
 
-May I have pull request 367 merged to the live site?
+Once its checks pass, may I merge pull request 368, the talking players, to the live site?
 ```
