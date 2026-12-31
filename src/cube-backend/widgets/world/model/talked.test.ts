@@ -55,13 +55,30 @@ describe('talk', () => {
     await anna.say({ talk: 'signs', signs: signsAt(0) });
     await anna.say({ talk: 'signs', signs: signsAt(5, 4) });
     await anna.say({ talk: 'signs', signs: signsAt(0) });
-    await anna.say({ talk: 'signs', signs: signsAt(1000) });
     assert.equal(other.talk().length, 1);
     clock.now += 10_000;
     await anna.say({ talk: 'signs', signs: signsAt(1000) });
     assert.equal(other.talk().length, 2);
     await anna.say({ talk: 'hush', at: 2 });
     assert.deepEqual(other.talk().at(-1), { id, talk: 'hush', at: 1000 });
+  });
+
+  it('goes on as another press where its beginning was held up on the way', async () => {
+    const { anna, other, id, clock } = await met();
+    await anna.say({ talk: 'signs', signs: signsAt(0) });
+    await anna.say({ talk: 'signs', signs: signsAt(400) });
+    clock.now += 100;
+    await anna.say({ talk: 'signs', signs: signsAt(410) });
+    clock.now += 100;
+    await anna.say({ talk: 'signs', signs: signsAt(420) });
+    await anna.say({ talk: 'hush', at: 425 });
+    assert.deepEqual(other.talk(), [
+      { id, talk: 'signs', signs: signsAt(0) },
+      { id, talk: 'hush', at: 0 },
+      { id, talk: 'signs', signs: signsAt(410) },
+      { id, talk: 'signs', signs: signsAt(420) },
+      { id, talk: 'hush', at: 425 },
+    ]);
   });
 
   it('is refused outright where one message carries too much of it', async () => {

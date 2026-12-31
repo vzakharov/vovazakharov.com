@@ -13,7 +13,8 @@ type Press = { openedAt: number; lastSign: number };
 /**
  * One player's talk, passed on by `tell` as far as time allows for it: each
  * sign after the last, and none from later than now. What is not so is passed
- * over.
+ * over; and as a press runs ahead for good where its beginning was held up on
+ * the way, it ends there, what follows being another.
  */
 export function talkOf(id: string, tell: (event: Talked) => void) {
   let press: Press | null = null;
@@ -26,6 +27,9 @@ export function talkOf(id: string, tell: (event: Talked) => void) {
     if (press === null) return;
     press = null;
     tell({ id, talk: 'hush', at });
+  };
+  const stop = (): void => {
+    if (press !== null) hush(press.lastSign);
   };
 
   return {
@@ -46,16 +50,18 @@ export function talkOf(id: string, tell: (event: Talked) => void) {
       };
       let { lastSign } = begun;
       for (const { at } of signs) {
-        if (at <= lastSign || at > latest(begun, now)) return;
+        if (at <= lastSign) return;
+        if (at > latest(begun, now)) {
+          stop();
+          return;
+        }
         lastSign = at;
       }
       press = { ...begun, lastSign };
       tell({ id, talk: 'signs', signs });
     },
     /** Ends a press its page is not to go on with. */
-    stop: (): void => {
-      if (press !== null) hush(press.lastSign);
-    },
+    stop,
     /** Forgets a press nobody is left to hear the end of. */
     drop: (): void => {
       press = null;
