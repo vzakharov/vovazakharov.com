@@ -8,9 +8,9 @@ to follow it, by hand or on a nightly schedule, writes the creature for each new
 drawing and brings them all to one pull request, to be played on a preview and
 then merged.
 
-The clocks, the twitching and the cries are on the site, and the runbook is
-drafted: `src/cube/features/creatures/RUNBOOK.md`. Trying it out, and
-the creatures, are what is left.
+The clocks, the twitching and the cries are on the site, and so are the first
+three creatures: the runbook, `src/cube/features/creatures/RUNBOOK.md`, had its
+first run on the drawings of `preview`.
 
 ## The ask, verbatim
 
@@ -127,12 +127,13 @@ out on. Tests and rehearsals draw scribbles of their own.
   is and comes muffled, from behind the sheet. With every heave the lines jerk,
   the paper bulges and the lamps falter, the more the harder the voice strains,
   and all of it rests while the voice gasps for breath. The pin holds.
-- **At nightfall it leaves the paper**, still to come. The lines go off the
-  sheet one after another as the creature climbs out of them, and the sheet
-  hangs blank until it is back, before dawn. Night is eight hours of that clock,
-  15 to 48 minutes.
-- **While it is out it is somewhere near its restroom**, still to come, and
-  everybody finds the same thing going on there.
+- **At nightfall it leaves the paper**, which is an act in itself: each line
+  goes with the part of the body it draws, and the sheet hangs blank until the
+  creature is back, before dawn. Night is eight hours of that clock, 15 to 48
+  minutes.
+- **While it is out it strolls the maze**, to other rooms every night and as far
+  as the night lets it get home from, and everybody meets the same thing going
+  on in the same room.
 - **A drawing nobody has made a creature of yet** heaves and cries all the
   same, all night, and does not get out. Whoever pinned it finds out within the
   hour that something is in there.
@@ -143,9 +144,14 @@ The runbook holds what a run does, what a creature has to be and whom it may
 kill. Besides:
 
 - **The restroom's clock is what wakes a creature, and nothing else is.** No
-  ledger entry says `alive`, and no one flips one after a deploy: a page that
-  carries the creature's code lets it out at night, and an older page shows the
-  drawing.
+  one flips a switch after a deploy: a page that carries the creature's code
+  lets it out at night, and an older page shows the drawing.
+- **What is drawn is in the code, and where it hangs is in the ledger**, whose
+  `drawing` entry names the `creature`. The server hangs what is missing as it
+  wakes, in every world: a drawing pinned in that very world stays where it is,
+  and any other goes to a restroom rolled by the creature's name, as nobody's.
+- **A drawing is pinned under CC0**, which a screen asks for and the entry says.
+  Only those may go into a public repository, so only of those is anything made.
 - **Hidden is a word in the ledger**: the `drawing` entry's `fate`. Open pages
   hear it as they hear a purchase, with no build and no deploy, and taking it
   back is the same write. It is a pause and never an end: "we're fixing it
@@ -159,9 +165,6 @@ kill. Besides:
   drawing stays on the wall as nobody's, as its creature stays in the code:
   neither says whose it was. One no creature climbs out of goes with everything
   else.
-- **A preview hangs copies** of the drawings its creatures climb out of,
-  whichever world those are from, with no maker told. A copy is hung and taken
-  down by the build that publishes to the slot, and by nothing else.
 - **A creature that ruins the game is worked on until it does not, and retired
   only where that fails**, still to come: nothing in the ledger says `retired`
   yet, and the first creature retired brings the word with it. Its drawing
@@ -174,7 +177,12 @@ kill. Besides:
 
 ## Eaten so far
 
-Everything of the above that needs no creature.
+- **The first three creatures**, `pages/cube/creatures`, one sub-slice each, and
+  what they have in common: a night's rooms, in `features/creatures`; the way
+  about any room, in `roam`; what a creature's code is given of an instant and
+  answers with, in `scene`.
+
+And everything of the above that needs no creature:
 
 - **Where restrooms are**, `entities/world/wall/model/restroom.ts`: a dead end
   is one by a roll of its own, one in a hundred on every floor. `restroomsFrom`
@@ -182,16 +190,15 @@ Everything of the above that needs no creature.
   roll's path is one that turns no room anybody owns into a restroom, and
   migration 0013 takes the drawings pinned before it to the nearest new one.
 - **The time of a restroom**, `restroomPace` and `restroomTime`, read by the
-  wall, the paper and the server, and by the creatures when there are any.
+  wall, the paper, the server and the creatures.
 - **The clock on the wall**, `decor/clock` for its looks and `restroomClockIn`
   for where it hangs. Its hands are among what moves by itself, so they turn
   through an open door and a portal too.
 - **The paper**, `pages/cube/pinned`: `strainingAt` is how hard a drawing's cry
   strains at an instant, and all that is seen of it goes by that: `twitchAt`,
   which frame its sheet shows; `bulgeAt`, how far the paper is off the wall;
-  `lampsLeft`, what light the room has. There is also `firstOf`, the drawing
-  with only its first strokes left. **Nothing in the game calls `firstOf` yet**;
-  the creature climbing out is what will.
+  `lampsLeft`, what light the room has. While a creature climbs out, `leavingAt`
+  has the sheet show the lines that are still on it.
 - **Its voice**, `voice/undecided`, and `cryAt` in `pages/cube/pinned` for when
   it is heard: 2.5 to 7.5 seconds of slow heaves out of a throat whose size,
   pitch, vowel and faults are rolled and turn over each heave, with up to four
@@ -208,14 +215,12 @@ Everything of the above that needs no creature.
   that one request changes it once; `pnpm tend:drawing` sends it to a world by
   name, and the workflow `cube-drawing.yml` runs that, from the default branch
   only. A full sheet of 4,000 points fits in what a workflow can be given.
-- **The coming alive**, `widgets/world/model/alive.ts` on the server: what is
-  reserved goes to 0 for each drawing `CREATURES` names. The ledger's
-  `undoing.ts` keeps such a drawing when its player's data goes.
-- **The copies**, `pnpm adopt:drawings`: the last step of `preview.yml`, over the
-  same switch. An entry with `from` is a copy, and says of which world.
+- **The coming alive**, `widgets/world/model/alive.ts` on the server: the drawing
+  of each of `CREATURES` hangs, and what is reserved for one goes to 0. The
+  ledger's `undoing.ts` keeps such a drawing when its player's data goes.
 - **The page `/cube/creatures`**, on the live site and every slot: “When the
   drawings wake”, the creatures by their drawings, their nights in the reader's
-  own time, and a link into each one's stall.
+  own time, and a link to where each one is.
 - **The privacy page** says what becomes of a drawing, its player's deletion
   included, before there is a creature, and `src/cube/CLAUDE.md` has the one
   exception to a player's drawing being theirs.
@@ -224,8 +229,7 @@ Everything of the above that needs no creature.
   staging. `pnpm sound:cube --only cues` renders six cries to listen to.
 - **The runbook, and `pnpm drawings:waiting`**, which opens every run: what
   nothing has been made of in a world, each drawing as a picture painted the way
-  the wall's is. `CREATURES`, beside the runbook, is the list it checks against,
-  empty so far.
+  the wall's is. `CREATURES`, beside the runbook, is the list it checks against.
 
 **To restart**: `/shelve take drawn-creatures`. An earlier wording of this plan
 goes into more detail on the game code, which it has built before any creature:
@@ -237,18 +241,14 @@ plan sits under `docs/plans/` again.
 
 ## Rest of the elephant
 
-1. **Try the runbook out on a preview's drawings.** It has to be on `main`
-   first, where a fresh session finds it. That session has read nothing of this
-   one, and its whole prompt is "Follow
-   `src/cube/features/creatures/RUNBOOK.md` on `preview`". What it
-   gets wrong is fixed in the runbook. What of its creatures reaches the live
-   site, where their drawings do not hang, is the operator's to say at the pull
-   request from `creatures`.
-2. **The first night on the live site**, once somebody has pinned a drawing
-   there: the same line without the slot.
-3. **The schedule**, when a night holds up: a scheduled task, after the ledger's
-   nightly copy at 03:23 UTC, with that line as its whole prompt and a fresh
-   session each time.
+1. **The first run on the live site's drawings**, once somebody has pinned one
+   there: a fresh session that has read nothing of the earlier ones, its whole
+   prompt being "Follow `src/cube/features/creatures/RUNBOOK.md`". What it gets
+   wrong is fixed in the runbook. What of its creatures reaches the live site is
+   the operator's to say at the pull request from `creatures`.
+2. **The schedule**, when such a run holds up: a scheduled task, after the
+   ledger's nightly copy at 03:23 UTC, with that line as its whole prompt and a
+   fresh session each time.
 
 ### Beside the elephant
 
@@ -261,14 +261,11 @@ plan sits under `docs/plans/` again.
 ## DRY notes
 
 - **Reused as it is**: `drawSheet` and `drawInk` for the wall, the twitching and
-  every picture of a drawing outside the game; `/polish`, `/pr`, `/sync-branch`
-  and `/preview` for a run's landing.
+  every picture of a drawing outside the game; `/polish`, `/pr` and `/preview`
+  for a run's landing.
 - **Shared, with one home**: the restroom's time in `entities/world`, read by
   the wall, the paper, the creatures, the server and the page of their nights;
-  `PinnedThere` and `isPinnedThere` in `entities/ledger`, by which a drawing and
-  its creature know each other; `cube/scripts/lib/painted.ts` for a drawing's
-  picture; `POST /drawing`, one switch for the operator's hand and for the
-  copies.
+  `cube/scripts/lib/painted.ts` for a drawing's picture.
 - **No shared code ahead of the first creature.** What creatures have in common
   is cut out of the first one and proved by the second; cut before either, it
   would be a guess that every creature then has to fit.

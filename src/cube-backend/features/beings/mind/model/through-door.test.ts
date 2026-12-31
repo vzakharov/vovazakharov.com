@@ -5,17 +5,11 @@ import {
   type Facing,
   portalsNear,
   type Room,
+  roomBefore,
   roomKey,
 } from '@/cube/entities/world';
 
-import {
-  distance,
-  endOf,
-  PACE,
-  roomBefore,
-  sampled,
-  sensed,
-} from '../../course';
+import { distance, endOf, PACE, sampled, sensed } from '../../course';
 import { throughDoor } from './through-door';
 
 const senses = sensed(() => null, 13);

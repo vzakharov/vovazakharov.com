@@ -162,17 +162,14 @@ const drawing = async (
 /** What the log says of `tending`, which is none of the strokes. */
 function toldOf(tending: Tending) {
   if ('fate' in tending) return pick(tending, 'room', 'fate');
-  if ('strokes' in tending) {
-    const { room, strokes } = tending;
-    return { room, isRedrawn: strokes !== null };
-  }
-  const { room, adopted } = tending;
-  return { room, from: adopted?.from ?? null };
+  const { room, strokes } = tending;
+  return { room, isRedrawn: strokes !== null };
 }
 
 /**
  * `POST /drawing`: does to a drawing what `token`, a `signedTending`, says. A
- * 409 where it was changed since that was signed, or has been done already.
+ * 409 where it was changed since that was signed, or has been done already, and
+ * where the code has its strokes.
  */
 async function tend(request: Request, context: Answering): Promise<Response> {
   const { token } = tendRequestSchema.parse(await request.json());
@@ -183,7 +180,10 @@ async function tend(request: Request, context: Answering): Promise<Response> {
   return isDone
     ? new Response(null, { status: 204 })
     : Response.json(
-        { error: 'The drawing is not as it was when this was signed' },
+        {
+          error:
+            'The drawing is not as it was when this was signed, or its strokes are in the code',
+        },
         { status: 409 },
       );
 }

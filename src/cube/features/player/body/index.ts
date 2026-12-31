@@ -10,14 +10,17 @@ export { type Cue, type Cued, NO_CUES } from './model/cue';
 export {
   ajarOf,
   carriedThrough,
+  caughtAt,
   doorAfter,
   doorsFaced,
   doorwayAt,
   isCarried,
   type OpenDoor,
+  pressedOpen,
   stillHeld,
   swingingOf,
   type Ways,
+  type WithPushed,
 } from './model/door';
 export { LOOKED_OVER_BY } from './model/drawer';
 export { rise } from './model/ease';

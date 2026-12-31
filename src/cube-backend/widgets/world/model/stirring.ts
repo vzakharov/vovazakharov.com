@@ -1,9 +1,7 @@
-import { EYE_HEIGHT } from '@/cube/shared/lib/body';
-import { portalNear, roomKey } from '@/cube/entities/world';
+import { portalNear } from '@/cube/entities/world';
 import {
   lightableIn,
-  mannequinFeet,
-  mannequinYaw,
+  mannequinLocation,
   POINTS_WITHIN,
   sheetIn,
 } from '@/cube/features/happenings';
@@ -23,15 +21,7 @@ const lightableTo =
       if (standing === null) return null;
       return (account) => {
         const { beat, chance } = standing;
-        const [u, , v] = mannequinFeet(setting, chance);
-        const feet = {
-          room: roomKey(room),
-          u,
-          v,
-          eyeAbove: EYE_HEIGHT,
-          scale: 1,
-          yaw: mannequinYaw(setting, chance, portal),
-        };
+        const feet = mannequinLocation(setting, chance, portal);
         ignite({ room, beat, feet, by: account }, epochMs);
       };
     };

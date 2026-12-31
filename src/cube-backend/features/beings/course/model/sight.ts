@@ -1,10 +1,9 @@
 import type { Location } from '@/cube/shared/backend-protocol';
-import { roomAt } from '@/cube/entities/world';
+import { firstOf, roomAt, route } from '@/cube/entities/world';
 
 import { type Course, pointIn, runsFor, standing } from './course';
 import { grounded, isAcrossGap } from './ground';
 import { LUNGE } from './pace';
-import { firstOf, route } from './route';
 import type { Senses } from './senses';
 import { distance, type Gait, threaded } from './thread';
 

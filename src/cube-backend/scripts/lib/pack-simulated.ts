@@ -10,10 +10,13 @@
 import { type Location, MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
 import { BODY_RADIUS, WALK_SPEED } from '@/cube/shared/lib/body';
 import {
+  firstOf,
   isRoom,
   type Room,
   roomAt,
+  roomBefore,
   roomKey,
+  route,
   stepped,
   STEPS,
 } from '@/cube/entities/world';
@@ -23,11 +26,8 @@ import {
   beingsOf,
   distance,
   endOf,
-  firstOf,
   headingTo,
   type Life,
-  roomBefore,
-  route,
   sampled,
 } from '@/cube-backend/features/beings';
 import {

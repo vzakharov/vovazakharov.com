@@ -2,12 +2,13 @@ import type { Pose, Quad } from '@/cube/entities/world';
 import type { Badge } from '@/cube/features/happenings';
 import type { DrawingOf, WithHung } from '@/cube/features/paper';
 
+import type { Heard } from '../../cast';
 import type { Lamplit } from '../../lens';
 import { floorsIn, type Scenery } from '../../mesh';
 import type { Stage } from '../../painter';
 import { openSheets } from '../../pinned';
 import type { Mesh, Meshed } from './cube-mesh';
-import { type Bearing, goingOn, type Heard, type Moment } from './going-on';
+import { type Bearing, goingOn, type Moment } from './going-on';
 
 /** A mesh uploaded to a stage, and the floors whose shaders are prepared for it. */
 export type Played = Meshed & { lenses: ReadonlySet<number> };

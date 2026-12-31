@@ -38,12 +38,17 @@ export type SignInStep =
   | { at: 'busy' }
   | { at: 'refused'; reason: Refusal }
   | { at: 'mismatched' }
+<<<<<<< HEAD
   /**
    * `player` is the public ID of whoever is deleted, for what else is kept
    * under it to go too; `isBegunAnew`, where their Google account has another
    * player by now, whom none of it touched.
    */
   | ({ at: 'erased'; player: string | null } & Erasure)
+=======
+  /** `player` is the public ID of whoever is deleted, which `onErased` tells of. */
+  | { at: 'erased'; player: string | null }
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   | { at: 'failed'; message: string; intent: Intent };
 
 /**
@@ -101,6 +106,14 @@ export function subscribe(listener: () => void): () => void {
   return () => {
     listeners.delete(listener);
   };
+}
+
+/** Tells `hear` the public ID of a player whose data is deleted on this page, for what else is kept under it to go too; it may do so more than once. */
+export function onErased(hear: (player: string) => void): void {
+  subscribe(() => {
+    const { step } = held;
+    if (step.at === 'erased' && step.player !== null) hear(step.player);
+  });
 }
 
 /** Makes `next` what is held, keeps it where this browser keeps anything. */
