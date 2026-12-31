@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 09:16 UTC on 2026-12-31.
+State checked at 10:06 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -211,9 +211,9 @@ the session's cost row. `main` is at `4873539ca` (#363). #334, #365, #364, #357,
 #366, #373 and #363 are in, each deploy and Suite green.
 
 - **#367** Vova's three answers on #365: no gift limit, 300 messages in ten
-  seconds, scores of any length kept — told at 09:15 that it is next: the
-  layout's script, `main` (conflicts in the world's `players.ts` and `world.ts`,
-  `arcades.yaml`, `slants.yaml`), finalize, report, no merge.
+  seconds, scores of any length kept — finalized at `4c975438a` on `main`
+  `4873539ca`; the lead walked the gate at 10:06 and it passes, vet and the
+  `score` rehearsal green, so it merges the moment Vova says so.
   `fix(vova):`, publishes. **Needs Vova's word.** Cube one contract, part two,
   `session_01WLCZ113pA24Yo7e1yHYcCL`. Its board card `arcade-scores` changes.
 - **#375** the dancing one dances through the maze, a lighter cat — draft since
@@ -314,8 +314,8 @@ of `main` at `813af31f2`, holding nothing unpushed.
 - **After every merge to `main`** that changes `src/cube-board` or `src/board`,
   message the PDF session, `session_01WLCYzweqwbPX7YHr7s6tQJ`.
 - **Before every merge**, look whether the PR's board files say what it changes.
-- **#367** → when its session reports it attested, walk the gate and merge it if
-  Vova has given the word.
+- **#367** → merge it on Vova's word, after checking that `main` and the head
+  haven't moved; then the deploy and Suite, its session, and the PDF session.
 - **The sidelong's link** → on Vova's yes, a session of its own or the creatures
   one; publishes.
 - **#361 or #362**, whichever Vova has looked at, then the other; #334's rename
