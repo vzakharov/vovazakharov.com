@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 17:40 UTC on 2026-12-31.
+State checked at 17:50 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -185,6 +185,10 @@ yourself, archive the old and start a new (relay take) on 2"
     - Agent: put #370 second and #361 third. Found #370 already attested and #368
       held up by a failed rehearsal, so asked to merge #370 at once, ahead of #368,
       and to play #368's `refuge` rehearsal on a rented card.
+25. **Vova**: "Okay"
+    - Agent: merged #370 as `4c73b80c3`; `pnpm on:gpu check` found an RTX 3080 at
+      $0.116 an hour; told #368's session to take `main` in, so the one approved paid
+      run can start.
 
 ## 3. Intent
 
@@ -281,16 +285,12 @@ Suite green.
 - **The layout's recipe** for the branches that also change the board (#363, #361,
   #362, #367, #369) is in #373's description: tell each at its turn. `main` just
   before the layout is `23d235f0d`.
-- **#370** GPU-heavy scripts on a rented vast.ai card, in software when there is
-  none — second in Vova's order, and first to be ready: attested at `a1df68366`,
-  `main` `2905072e1` in it, vet green, squash check passed, nothing awaiting an
-  answer. A `chore:`, publishes nothing, merges cleanly with #368. **Needs Vova's
-  word to merge.** Its workflow has never run, as GitHub starts it only from `main`:
-  after the merge `pnpm on:gpu check` first (rents nothing), then a paid run, under
-  $0.50 an hour and half an hour at most, **only on Vova's go-ahead**. One card at a
-  time, so rehearsals play one after another there. #368 has to add `rehearse:talk`
-  to `src/rental/scripts/lib/scripts.ts` to have it played on a card. Rented GPU
-  scripts review, `session_01WLCYzwCwxs3suAX8DQewp6`.
+- **#370** rented GPU scripts — merged as `4c73b80c3` on Vova's word, publishes
+  nothing. **Vova approved one paid run**: `pnpm on:gpu rehearse:refuge` from #368's
+  pushed head once it has `main` in it, started by the lead. Any further run needs a
+  new go-ahead, though `src/rental/README.md` lets an agent start one unasked. Half
+  an hour at most a run, one card at a time. Rented GPU scripts review,
+  `session_01WLCYzwCwxs3suAX8DQewp6`: stays open until that run has gone through.
 - **#372** DNS work goes to the host the nameservers name — draft with a squash
   proposal, `docs:`, publishes nothing, touches no cube code, so it fits any gap.
   Cloudflare PR deployments and infrastructure,
@@ -299,7 +299,9 @@ Suite green.
   finalize. `main` at `2905072e1` is merged in, head `53d50254a`, vet
   green, marked ready; not attested. Of its rehearsals `refuge` failed at 16:40 with
   "The camera showed nothing" and plays again since 17:11 (run 53005990788);
-  `attack` and `score` are still playing in run 52996427198; the rest passed. It reports the attested head. No migration; a new board zone
+  `attack` and `score` were cancelled at the job's 90 minutes in run 52996427198;
+  the rest passed. Told to take `main` in, add `rehearse:talk` to the card's list and
+  send the SHA. It reports the attested head. No migration; a new board zone
   `talk.yaml`; a privacy section of its own. `feat(vova)`, publishes. **Needs Vova's
   word to merge.** Mic through Cube Voice, `session_01WLCYzz1HpKF2oJxZUr3B2U`.
 
@@ -350,8 +352,8 @@ of an older `main`, holding nothing unpushed.
 - **Before every merge**, look whether the PR's board files say what it changes.
 - **#368** → when its session reports the attested head, ask Vova for the word,
   walk the gate, merge; then message the PDF session, since the board changes.
-- **#370** → on Vova's word, merge; tell #368's and #361's sessions; `check`; then the
-  paid run if Vova allowed it.
+- **The paid run** → on #368's SHA, in `tmp/wt-m` detached there; read `renderer.json`
+  first, and check that the clean-up step confirmed the machine gone.
 - **#361** → tell its session when #368 and #370 are on `main`; once attested, show Vova the
   wording and ask for the word.
 - **Then #372 and #374**, held until those are in so they needn't take `main` in again.
