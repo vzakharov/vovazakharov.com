@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 17:10 UTC on 2026-12-31.
+State checked at 17:40 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -181,6 +181,10 @@ yourself, archive the old and start a new (relay take) on 2"
     some essential stuff in it?"
     - Agent: yes, it corrects promises the live site makes; moved #361 to second and
       told its session to catch up and finalize.
+24. **Vova**: "No, not second, the gpu one should be, otherwise we waste hours waiting"
+    - Agent: put #370 second and #361 third. Found #370 already attested and #368
+      held up by a failed rehearsal, so asked to merge #370 at once, ahead of #368,
+      and to play #368's `refuge` rehearsal on a rented card.
 
 ## 3. Intent
 
@@ -249,9 +253,10 @@ Suite green.
 - **#361** says before sign-in that what you do is public, and takes back promises
   on the live site that don't hold ("an ID nobody can trace back to you", a name
   that "says nothing of you", a deletion that leaves the public list's old copies
-  unmentioned) — second, behind #368, since Vova asked after it at 17:05. Told to
+  unmentioned) — third, behind #368 and #370, on Vova's word. Told to
   take `main` in (15 files in conflict; the rename and layout scripts first) and
-  finalize, no merge, then to send the final wording for Vova to read. The merge
+  hold the finalize until both are in, and to send the final wording for Vova to
+  read, which can come earlier. The merge
   keeps #357's CC0 paragraph and drops Claude, Anthropic and the restrooms from
   "Your drawings", as Vova asked on #354. `feat(vova)`, publishes. **Needs Vova's
   word.** Cube creatures page review, `session_01WLCYzvx3mz8FqEtArmR5Vy`.
@@ -277,20 +282,24 @@ Suite green.
   #362, #367, #369) is in #373's description: tell each at its turn. `main` just
   before the layout is `23d235f0d`.
 - **#370** GPU-heavy scripts on a rented vast.ai card, in software when there is
-  none — built, a draft with a squash proposal, parked by its session at 22:50.
-  Its body states no spending limit beyond the Vast credit, under $0.50 an hour
-  and half an hour a run; no real rental tried, and none may start without
-  Vova's go-ahead. A `chore:`, publishes nothing. Rented GPU scripts review,
-  `session_01WLCYzwCwxs3suAX8DQewp6`, which Vova started at 17:01; the session that
-  built it is archived.
+  none — second in Vova's order, and first to be ready: attested at `a1df68366`,
+  `main` `2905072e1` in it, vet green, squash check passed, nothing awaiting an
+  answer. A `chore:`, publishes nothing, merges cleanly with #368. **Needs Vova's
+  word to merge.** Its workflow has never run, as GitHub starts it only from `main`:
+  after the merge `pnpm on:gpu check` first (rents nothing), then a paid run, under
+  $0.50 an hour and half an hour at most, **only on Vova's go-ahead**. One card at a
+  time, so rehearsals play one after another there. #368 has to add `rehearse:talk`
+  to `src/rental/scripts/lib/scripts.ts` to have it played on a card. Rented GPU
+  scripts review, `session_01WLCYzwCwxs3suAX8DQewp6`.
 - **#372** DNS work goes to the host the nameservers name — draft with a squash
   proposal, `docs:`, publishes nothing, touches no cube code, so it fits any gap.
   Cloudflare PR deployments and infrastructure,
   `session_01WLCYzzDbVVowyLXVvm6gjk`, which the lead has not written to.
 - **#368** talk — at the front: Vova tried it on the preview and told its session to
   finalize. `main` at `2905072e1` is merged in, head `53d50254a`, vet
-  green, marked ready; all rehearsals running since 16:07, up to 90 minutes; not
-  attested yet. It reports the attested head. No migration; a new board zone
+  green, marked ready; not attested. Of its rehearsals `refuge` failed at 16:40 with
+  "The camera showed nothing" and plays again since 17:11 (run 53005990788);
+  `attack` and `score` are still playing in run 52996427198; the rest passed. It reports the attested head. No migration; a new board zone
   `talk.yaml`; a privacy section of its own. `feat(vova)`, publishes. **Needs Vova's
   word to merge.** Mic through Cube Voice, `session_01WLCYzz1HpKF2oJxZUr3B2U`.
 
@@ -341,7 +350,9 @@ of an older `main`, holding nothing unpushed.
 - **Before every merge**, look whether the PR's board files say what it changes.
 - **#368** → when its session reports the attested head, ask Vova for the word,
   walk the gate, merge; then message the PDF session, since the board changes.
-- **#361** → tell its session when #368 is on `main`; once attested, show Vova the
+- **#370** → on Vova's word, merge; tell #368's and #361's sessions; `check`; then the
+  paid run if Vova allowed it.
+- **#361** → tell its session when #368 and #370 are on `main`; once attested, show Vova the
   wording and ask for the word.
 - **Then #372 and #374**, held until those are in so they needn't take `main` in again.
   Vova is asked whether to finalize and merge #372; #374 waits for Vova to try the
