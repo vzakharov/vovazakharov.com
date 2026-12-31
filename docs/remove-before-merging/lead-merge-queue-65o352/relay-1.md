@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 15:35 UTC on 2026-12-31.
+State checked at 15:44 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -206,7 +206,7 @@ each session when its turn comes, and spots collisions early.
 ## 6. State
 
 This branch: `claude/lead-merge-queue-65o352`, no PR. It holds this file and
-the session's cost row. `main` is at `86322fa26` (#367). #376, a
+the session's cost row. `main` is at `2905072e1` (#375), on top of #367. #376, a
 put-away sheet no longer coming back over a cubon, landed before it on Vova's
 word to the cubons' session. #334, #365, #364, #357, #366, #373 and #363 are in too, each deploy and
 Suite green.
@@ -216,13 +216,11 @@ Suite green.
   session, Cube one contract, part two, archived. On the board its rewritten `arcade-scores` card is taller, and the picture
   under it covers its bottom edge: for whoever next edits `arcades.yaml`, #362
   probably.
-- **#375** the dancing one dances through the maze, a lighter cat — draft, vet
-  green, squash proposal posted, on preview slot 3, parked by its session at 10:51;
-  not finalized. No conflict with #367, #374 or #372. Goes after #367 and before
-  #368, or first if Vova says so. `feat(vova)`, publishes. **Vova's word given at 15:35:
-  "Yup" to "May I have pull request 375 finalized and merged to the live site?"**;
-  its session is finalizing, the lead merges. Creatures preview feedback,
-  `session_01WLCYzzW4wBfgL8BoQXNNg8`, the session that landed #357.
+- **#375** the dancing one dances through the maze, a lighter cat — merged as
+  `2905072e1` on Vova's "Yup", its deploy and Suite running. Creatures preview
+  feedback, `session_01WLCYzzW4wBfgL8BoQXNNg8`: two optional ideas open on the PR,
+  nobody has watched the dance in motion but maybe Vova; archive it once Vova is
+  happy with it.
 - **#363** cubons — merged as `4873539ca`, live, migration 0015 applied. The
   workflow `cube-cubon.yml` ran at 15:01; whether anybody has
   passed or redeemed one live isn't known here. Vova is asked whether to fix one gap: a
@@ -316,7 +314,6 @@ of `main` at `4873539ca`, holding nothing unpushed.
 - **After every merge to `main`** that changes `src/cube-board` or `src/board`,
   until #374 lands, message the PDF session, `session_01WLCYzweqwbPX7YHr7s6tQJ`.
 - **Before every merge**, look whether the PR's board files say what it changes.
-- **#375** → when its session reports the attested head, walk the gate and merge.
 - **Then #374 and #372** in the order Vova clears them: they conflict neither with
   `main` nor with each other, each needs its `/finalize` and Vova's word. Then
   **#368**, whose session takes `main` in at its turn.
