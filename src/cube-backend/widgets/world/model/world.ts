@@ -26,6 +26,7 @@ import {
   arrived,
   cubonsOn,
   type Floor,
+  followingOf,
   isKept,
   type Order,
   owedBy,
@@ -40,6 +41,7 @@ import { type Figures, figuresIn } from './figures';
 import { forgets } from './forgetting';
 import type { WorldParts } from './parts';
 import {
+  answers,
   type Guest,
   leftBy,
   newcomer,
@@ -63,7 +65,7 @@ export class World {
   readonly #commit: Commits['commit'];
   readonly #after: Commits['after'];
   readonly #rooms = new Rooms();
-  readonly #seats = new Seats(this.#rooms);
+  readonly #seats = new Seats(this.#rooms, followingOf());
   readonly #ledger: ServerLedger;
   readonly #beings: Beings;
   readonly #floor: Floor;
@@ -119,7 +121,7 @@ export class World {
         players: this.#players,
       }),
     };
-    this.#record = recordingOn(this.#floor, parts);
+    this.#record = recordingOn(this.#floor);
     this.cubons = cubonsOn(this.#floor, commit);
     commit(() => {
       comesAlive(this.#floor, parts.creatures);
@@ -145,7 +147,11 @@ export class World {
         else if ('talk' in said) guest.body.talk(said, this.#parts.clock());
         else if (!('do' in said)) {
           this.#move(guest, said);
+<<<<<<< HEAD
           if (said.ask !== undefined) reply(guest, said.ask, null);
+=======
+          if (said.ask !== undefined) answers(guest, said.ask, null);
+>>>>>>> origin/main
         } else if (said.do === 'hello') await this.#hello(guest, said);
         else await this.#order(guest, said);
       },
@@ -293,7 +299,11 @@ export class World {
     const entries = this.#ledger.toldTo(account, since);
     if (entries.length > 0) guest.send({ news: 'entries', entries });
     guest.greeted = true;
+<<<<<<< HEAD
     reply(
+=======
+    answers(
+>>>>>>> origin/main
       guest,
       ask,
       session !== undefined && account === null ? 'signed-out' : null,
@@ -373,7 +383,11 @@ export class World {
   async #order(guest: Guest, order: Order): Promise<void> {
     const { account: orderer, body } = guest;
     if (orderer === null) {
+<<<<<<< HEAD
       reply(guest, order.ask, 'signed-out');
+=======
+      answers(guest, order.ask, 'signed-out');
+>>>>>>> origin/main
       return;
     }
     const ready = await (order.do === 'record'
@@ -391,7 +405,11 @@ export class World {
     this.#parts.log.info('ordered', { ...pick(order, 'do'), denied });
     const player = this.#players.get(account);
     if (order.do === 'risen' && player !== undefined) player.dead = false;
+<<<<<<< HEAD
     reply(guest, order.ask, answer);
+=======
+    answers(guest, order.ask, answer);
+>>>>>>> origin/main
     // A fire lit, a room bought, a match struck: each is news to a being.
     if (denied === null) this.tick();
   }

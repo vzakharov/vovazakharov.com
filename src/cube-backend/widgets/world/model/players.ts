@@ -12,10 +12,15 @@ import type { Seats } from '@/cube-backend/entities/presence';
 import type { Beings } from '@/cube-backend/features/beings';
 import type {
   Answered,
+<<<<<<< HEAD
+=======
+  Followed,
+>>>>>>> origin/main
   Placing,
-  WithClock,
   WithPast,
 } from '@/cube-backend/features/orders';
+
+import type { WithClock } from './parts';
 
 /** One socket. */
 type Line = WithId & {
@@ -23,7 +28,7 @@ type Line = WithId & {
   /** Closes its socket, once the world is done with it. */
   leave: () => void;
   /** Its body, told of by its `id`, and what that does at an arcade machine. */
-  body: ReturnType<Seats['join']>;
+  body: ReturnType<Seats<Followed>['join']>;
 };
 
 /** One socket and whoever is on it: `account` null while nobody is signed in. */
@@ -59,8 +64,13 @@ export const stranger = (line: Line): Guest => ({
   closed: false,
 });
 
+<<<<<<< HEAD
 /** Tells `guest` what came of what their page asked by the number `ask`. */
 export function reply({ send }: Guest, ask: number, answer: Answered): void {
+=======
+/** Tells `guest` how what it asked for as `ask` came out. */
+export function answers({ send }: Guest, ask: number, answer: Answered): void {
+>>>>>>> origin/main
   const said = typeof answer === 'string' ? { denied: answer } : answer;
   send({ news: 'answer', ask, ...said });
 }

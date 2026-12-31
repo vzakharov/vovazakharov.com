@@ -50,6 +50,8 @@ import { settingAt } from '@/cube-backend/features/orders/index.test-only';
 
 import { World } from './world';
 
+const nothing = (): void => undefined;
+
 const SECRET = 'a-secret-of-at-least-thirty-two-characters';
 export const NOON = Date.UTC(2026, 11, 23, 12);
 
@@ -104,7 +106,7 @@ export const light = { do: 'light', room: BOX, box: BOX } as const;
 function pageOn(join: World['join']) {
   const told: Heard[] = [];
   let isOpen = true;
-  const guest = join(
+  const { hear: heardBy, close } = join(
     (event) => {
       told.push(event);
     },
@@ -112,6 +114,14 @@ function pageOn(join: World['join']) {
       isOpen = false;
     },
   );
+  let heard = Promise.resolve();
+  /** Says `text` once all that was said before it has been acted on, as a socket does. */
+  const hear = async (text: string): Promise<void> => {
+    const acted = heard.then(async () => heardBy(text));
+    heard = acted.catch(nothing);
+    return acted;
+  };
+  const guest = { hear, close };
   /** The news of one kind it was told, in order. */
   const news = <Kind extends News['news']>(kind: Kind) =>
     told.filter(
@@ -209,8 +219,6 @@ export const BOX_OF_TWO: Left = { as: 'matchbox', matches: 2 };
 
 /** The beings of the world itself, for a `Standing` to be `inhabited` by. */
 export const living = beingsIn(sensed(showerIn, SHOWER_FLOOR));
-
-const nothing = (): void => undefined;
 
 /** Beings that do nothing and hunt nobody. */
 export const IDLE: Beings = {

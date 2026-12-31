@@ -22,7 +22,7 @@ export type Watching<At extends WithId> = CanDispose & {
 const WINDING = 4;
 
 type Theirs = {
-  /** What the play is thrown from; null while they only sit there. */
+  /** What the play is thrown from; null while they only sit there, or where its beginning was not told. */
   coin: Coin | null;
   /** What was pressed before there was a game here to press it in. */
   early: Pressed;
@@ -62,7 +62,12 @@ export function watchingOf<At extends WithId>(
     era = epoch();
     letAllGo();
   };
-  const press = ({ fed, early }: Theirs, { presses, until }: Pressed): void => {
+  const press = (
+    { coin, fed, early }: Theirs,
+    { presses, until }: Pressed,
+  ): void => {
+    // Told no beginning, a page can run none of it, and need not keep it.
+    if (coin === null) return;
     if (fed !== null) {
       fed.feed(presses, until);
       return;

@@ -18,7 +18,6 @@ import path from 'node:path';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { finished } from '@/arcade/shared/steps';
 import { type Outcome, outcomeOf, type Replay } from '@/arcade/entities/game';
 
 import {
@@ -76,7 +75,7 @@ async function lastPlay(page: PlayerPage): Promise<Replay | null> {
 /** What the play `page` has told the world of last has come to. */
 async function lastOutcome(page: PlayerPage): Promise<Outcome | null> {
   const replay = await lastPlay(page);
-  return replay && finished(outcomeOf(replay));
+  return replay && outcomeOf(replay);
 }
 
 /** How the player is done with a play that has come to something, `ends` ending one that goes on. */
