@@ -7,11 +7,12 @@
 export { beingsHeard, mouthReach, showersNear } from './lib/bodies-near';
 export {
   type Bubble,
-  bubbleSeen,
   bubblesUp,
   type OnScreen,
   overBubble,
+  type Talker,
   talkerOf,
+  talkersNear,
 } from './lib/bubbles';
 export {
   clearedFor,

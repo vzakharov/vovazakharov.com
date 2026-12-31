@@ -5,16 +5,9 @@
  */
 
 export { bubbleOf, type Inked, talkDrawn } from './bubble';
-export { figureOf, LOUDSPEAKER } from './drawing';
+export { Loudspeaker } from './drawing';
 export { unrolled } from './ink';
-export {
-  lastOf,
-  momentOf,
-  type Spot,
-  straight,
-  type Talk,
-  talkAfter,
-} from './line';
+export { lastOf, momentOf, straight, type Talk, talkAfter } from './line';
 export { SAID_AT } from './listening';
 export { type Mic, openMic } from './mic';
 export { type Saying, saying } from './saying';

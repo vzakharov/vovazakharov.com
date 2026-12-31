@@ -25,7 +25,6 @@ import {
 
 import { openArcade } from '../../../arcade';
 import { halfAcrossOf } from '../../../lens';
-import { type Bubble, overBubble } from '../../../others';
 import type { Selling } from '../../../room';
 import { mountCube, visitors } from '../../../scene';
 import {
@@ -47,15 +46,14 @@ import {
   walkDeath,
 } from '../../reach';
 import { walkSheet } from '../../sheets/index.node-safe';
+import { voiceLine, voicesHeard } from '../../voices';
 import { NOBODYS_LOTS } from '../lib/nobodys-lots';
 import { atHand } from './at-hand';
-import { bubbleTold } from './bubble-told';
 import { hear } from './hearing';
 import { runTold } from './run-told';
 import { scripted } from './scripted';
 import { sleeper } from './sleeper';
 import { NO_PHONE } from './telephone';
-import { voicesHeard } from './voices';
 import { walkOutside } from './walk-outside';
 
 /**
@@ -76,6 +74,7 @@ export function walk(
     setInReach,
     setDoor,
     setWay,
+    setVoice,
     setPill,
     setMatches,
     setHandsUp,
@@ -106,6 +105,7 @@ export function walk(
   const phone = hearing?.phone ?? NO_PHONE;
   const others = hearing === null ? null : visitors(world, hearing.footfall);
   const voices = hearing && voicesHeard(world, hearing.ears, keeping.hears);
+  const line = voiceLine(keeping, setVoice);
   if (isArrival === true) others?.arrive(start);
   const holedHere = plantedHoled(setFailure);
   /** Frees the pointer, so the mouse can reach a dialog's buttons. */
@@ -132,6 +132,8 @@ export function walk(
   const island = outOfPlace({ ashore, isUntold }, world.told, deathly.rise);
   // The pose is the scene's; the rest of the player rides along with it.
   let player: Player = standingAt(start);
+  /** Where they look from, which at a machine is before its glass. */
+  let eye = start;
   const tellRun = runTold();
 
   const { reach, unreach, offer } = reaching(
@@ -208,12 +210,7 @@ export function walk(
   };
 
   const arcade = openArcade(hearing?.ears ?? null, hearing && world);
-  const bubbles = (): Bubble[] => others?.bubbles() ?? [];
-  const { aroundAt, isFree, aimAt, bubbleFor, wayOf, turnVoice } = atHand(
-    { hand, phone, arcade, bubbles },
-    now,
-  );
-  const saidOver = bubbleTold();
+  const { aroundAt, isFree, aimAt } = atHand({ hand, phone, arcade }, now);
   const scene = mountCube(canvas, {
     arcade,
     others,
@@ -255,6 +252,7 @@ export function walk(
               setWay('leave');
               // Both hands are at the machine, whatever the page lays out.
               sheet.rest();
+              eye = seated;
               const body = bodyAt(player, seconds);
               return { ...body, pose: seated, moving: [] };
             }
@@ -273,9 +271,7 @@ export function walk(
               return indoorsAt(player, seconds);
             }
             const use =
-              pressed &&
-              !turnVoice(was, faced) &&
-              (!isStanding(player) || hand.press(faced, was));
+              pressed && (!isStanding(player) || hand.press(faced, was));
             const fire =
               controls.fire &&
               (!isStanding(player) || hand.fire(targetOf(was, around), was));
@@ -299,6 +295,7 @@ export function walk(
             if (carried && follow === null) pushCheat(player.pose.n);
             player = abroad.held(player, controls);
             const { pose: moved, cues, match, found } = player;
+            eye = moved;
             hearing?.body(cues, moved, now());
             const standing = isStanding(player);
             if (controls.goTo === moved.n && moved.n !== pose.n) {
@@ -319,11 +316,10 @@ export function walk(
             setFree(true);
             const tellsRun = tellRun(moved.n, input.shifted(), seconds);
             // The canvas lets a sign's and a pill's hints take the place first.
-            const seen = bubbleFor(player, aim);
-            const under = saidOver(seen, bubbles(), seconds);
             setWay(
-              wayOf(player, aim) ?? (tellsRun ? 'run' : null),
-              under && overBubble(moved, under, aspect()),
+              phone.way(aim) ??
+                (isFree(player, aim) ? arcade.offers(moved) : null) ??
+                (tellsRun ? 'run' : null),
             );
             follow?.(moved, standing, seconds, carried);
             return indoorsAt(player, seconds);
@@ -335,9 +331,12 @@ export function walk(
       const near = others?.bodies() ?? [];
       hearing?.gift(world.told().gift !== null);
       const { drawings } = link.altered();
-      voices?.hear(near, player.pose);
+      const { pose: ear } = player;
+      voices?.hear(near, ear);
+      const bubbles = others?.bubbles() ?? [];
+      line.show(bubbles, [ear, eye], nowMs / 1000, aspect());
       if (!abroad.isOut()) {
-        hearing?.rooms(heard, near, drawings, player.pose, nowMs);
+        hearing?.rooms(heard, near, drawings, ear, nowMs);
       }
     },
     now,
@@ -367,6 +366,7 @@ export function walk(
     press: (what) => {
       input?.press(what);
     },
+    turnVoice: line.turn,
     ...pick(hand, 'order'),
     ...pick(sheet, 'pin'),
     ...pick(arcade, 'getUp', 'hold'),

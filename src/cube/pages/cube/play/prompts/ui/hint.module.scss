@@ -1,35 +1,19 @@
 @use '../../../../../../../styles/passing';
 @use '../../../sale/ui/lines';
 
-// A line that lets pointers through.
-%hint {
+// The sign's hint, under the crosshair's place, letting pointers through.
+.hint {
   @include lines.line;
 
   position: fixed;
+  bottom: 18%;
+  left: 50%;
   width: max-content;
   max-width: calc(100vw - 32px);
+  transform: translateX(-50%);
   font-size: 15px;
   pointer-events: none;
   user-select: none;
-}
-
-// The sign's hint, under the crosshair's place.
-.hint {
-  @extend %hint;
-
-  bottom: 18%;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-// The same over what it is about, but never past an edge of the screen or over
-// the floor's number: of a thing close by, what is over it is out of view.
-.hintOver {
-  @extend %hint;
-
-  top: max(var(--down), 96px);
-  left: clamp(25%, var(--across), 75%);
-  transform: translate(-50%, -100%) translateY(-8px);
 }
 
 // With a matchbox in the hands, under them, over the player's own talk.

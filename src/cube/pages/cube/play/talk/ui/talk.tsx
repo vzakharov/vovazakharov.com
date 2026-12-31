@@ -12,9 +12,9 @@ import { type Mic, openMic } from '@/cube/features/talk';
 import { world } from '@/cube/widgets/session';
 
 import type { COPY } from '../../../copy';
+import { bindHold } from '../../holding';
 import { keyed } from '../../prompts';
 import type { WithHold } from '../../reach';
-import { bindHold } from './key-hold';
 import { OwnLine } from './own-line';
 import classes from './talk.module.scss';
 import { TalkButton } from './talk-button';

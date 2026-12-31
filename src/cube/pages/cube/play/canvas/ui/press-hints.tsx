@@ -1,25 +1,23 @@
-import type { RefObject } from 'react';
-
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { Hint, type Hinted, HintOver } from '../../prompts';
-import type { Walk, WithHold } from '../../reach';
-import { type hintsWorded, pressHint, wayHint } from './hints-worded';
+import { Hint, type Hinted, VoiceLine } from '../../prompts';
+import type { WithWalk } from '../../reach';
+import { type hintsWorded, pressHint } from './hints-worded';
 import type { useReach } from './use-reach';
 
 type PressHintsProps = Hinted &
-  WithHold &
+  WithWalk &
   ReturnType<typeof useReach>['reached'] & {
     hints: ReturnType<typeof hintsWorded>;
     /** Whether a room's offer is open, which says itself what there is to press. */
     isOffered: boolean;
-    sceneRef: RefObject<Walk | null>;
   };
 
-/** The lines that say what a press does, under the view and over what it is about. */
+/** The lines that say what a press does: of the hand, and to another player's voice. */
 export function PressHints({
   pressing,
-  overRef,
+  voice,
+  voiceRef,
   hints,
   isOffered,
   sceneRef,
@@ -41,9 +39,12 @@ export function PressHints({
       >
         {isOffered ? '' : pressHint(hints, pressing)}
       </Hint>
-      <HintOver ref={overRef}>
-        {isOffered ? '' : wayHint(hints, pressing.wayOver)}
-      </HintOver>
+      <VoiceLine
+        ref={voiceRef}
+        told={isOffered ? null : voice}
+        copy={hints.voices}
+        {...{ sceneRef, isHeld }}
+      />
     </>
   );
 }

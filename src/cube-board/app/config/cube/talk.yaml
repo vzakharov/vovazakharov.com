@@ -11,7 +11,7 @@ items:
     fresh: true
     box: [12838, 5430, 890]
     src: images/talk-near.webp
-    text: 'Somebody talks to you. Each sign is drawn as its sound is made, and lasts as long. The loudspeaker on the bubble’s corner is crossed out: you don’t hear them yet'
+    text: 'Somebody talks to you. Each sign is drawn as its sound is made, and lasts as long. The loudspeaker on the bubble’s corner is crossed out: you have muted them'
   - id: talk-img-back
     type: image
     updated: [2026-12-31T09:20:02.000Z, agent:cube]
@@ -32,21 +32,21 @@ items:
     fresh: true
     box: [13290, 6110, 420, blue]
     icon: 🔊
-    text: 'Look at somebody’s bubble and press E, and you hear them, in the cube’s voice and not in theirs: “in the weirdest way possible (hopefully still intelligible)”. The cube remembers whom you have on'
+    text: 'You hear whoever talks near you, in the cube’s voice and not in theirs: “in the weirdest way possible (hopefully still intelligible)”. A line says who it is, and X mutes them. The cube remembers whom you muted'
   - id: talk-audience
     type: sticky
     updated: [2026-12-31T09:20:05.000Z, agent:cube]
     fresh: true
     box: [13742, 6110, 420, yellow]
     icon: 🟢
-    text: 'Your own signs run along the bottom of your screen with the same loudspeaker beside them. It turns green while somebody has you on, and doesn’t say who'
+    text: 'Your own signs run along the bottom of your screen with the same loudspeaker beside them. It turns green while somebody hears you, and doesn’t say who'
   - id: talk-private
     type: sticky
     updated: [2026-12-31T09:20:06.000Z, agent:cube]
     fresh: true
     box: [14194, 6110, 420, purple]
     icon: 🤫
-    text: 'Your sound never leaves your browser. The server passes on the signs and, to whoever has you on, numbers for what your mouth does, and keeps neither'
+    text: 'Your sound never leaves your browser. The server passes on the signs and, to whoever hears you, numbers for what your mouth does, and keeps neither'
   - id: talk-idea-vowels
     type: sticky
     updated: [2026-12-31T09:20:07.000Z, agent:cube]

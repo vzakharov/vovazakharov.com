@@ -49,12 +49,10 @@ export type Keeping = {
   isOn: (name: SwitchName) => boolean | null;
   /** Sets the switch `name`, or puts it back to its default given null, which is kept and dated like any setting: with nothing kept, an older one in the player's Drive would come back. */
   set: (name: SwitchName, on: boolean | null) => void;
-  /** Whether the voice of `player`, by the name on their badge, is on: until the page's player turns it on or off, only of those the page was to `hearUnasked`. */
+  /** Whether the voice of `player`, by the name on their badge, is on: everybody's is, but for those the page's player turned off, and nobody's by the switch `voices` or until it is read who those are. */
   hears: (player: string) => boolean;
   /** Turns the voice of `player` on or off. */
   hear: (player: string, on: boolean) => void;
-  /** Has the voice of `player`, whom the page's player called up themselves, be on for as long as they have not turned it on or off. */
-  hearUnasked: (player: string) => void;
   /** Everything this browser keeps of `owner`, null where it keeps nothing. */
   all: (owner: Owner) => Promise<Kept | null>;
   /** Has the page show what `mergeKept` brought this browser of `owner`'s: their map read anew, and `settings`. */
@@ -74,8 +72,8 @@ export function openKeeping(onError: (error: unknown) => void): Keeping {
   const opening = Promise.withResolvers<IDBDatabase | undefined>();
   const switches = new Map<SwitchName, Kept['switches'][number]>();
   const voices = new Map<string, Kept['voices'][number]>();
-  /** Whose voices are on unasked, whoever the page's player is. */
-  const unasked = new Set<string>();
+  /** Whether it is read whose voices the page's player has off, as far as the browser would say. */
+  let isRead = false;
   const listeners = new Set<(event: KeepingEvent) => void>();
   const tell = (event: KeepingEvent): void => {
     for (const listener of listeners) listener(event);
@@ -135,6 +133,7 @@ export function openKeeping(onError: (error: unknown) => void): Keeping {
       const before = whose;
       if (before === owner) return;
       whose = owner;
+      isRead = false;
       if (before === null) {
         opened(owner).then(opening.resolve, opening.reject);
       } else if (before !== UNOWNED) {
@@ -142,11 +141,15 @@ export function openKeeping(onError: (error: unknown) => void): Keeping {
         voices.clear();
         tell('left');
       }
-      const database = await opening.promise;
-      if (before === UNOWNED && database !== undefined) {
-        await joinNobodys(database, owner);
+      try {
+        const database = await opening.promise;
+        if (before === UNOWNED && database !== undefined) {
+          await joinNobodys(database, owner);
+        }
+        await reread(database, owner);
+      } finally {
+        if (whose === owner) isRead = true;
       }
-      await reread(database, owner);
     },
     keeps: async () => (await opening.promise) !== undefined,
     floor: async (world, n) => {
@@ -166,14 +169,14 @@ export function openKeeping(onError: (error: unknown) => void): Keeping {
       switches.set(name, row);
       write({ ...NOTHING_KEPT, switches: [row] }).catch(onError);
     },
-    hears: (player) => voices.get(player)?.on ?? unasked.has(player),
+    hears: (player) =>
+      isRead &&
+      switches.get('voices')?.on !== false &&
+      voices.get(player)?.on !== false,
     hear: (player, on) => {
       const row = { player, on, at: Date.now() };
       voices.set(player, row);
       write({ ...NOTHING_KEPT, voices: [row] }).catch(onError);
-    },
-    hearUnasked: (player) => {
-      unasked.add(player);
     },
     all: async (owner) => {
       const database = await opening.promise;

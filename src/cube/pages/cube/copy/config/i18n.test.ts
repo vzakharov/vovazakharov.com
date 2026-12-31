@@ -35,3 +35,30 @@ it('names the floor players meet from, and of talking leaves a slot for its key 
     assert.doesNotMatch(note, /[{}]/);
   }
 });
+
+/** The names of the slots in `words`. */
+const slotsOf = (words: string): string[] =>
+  [...words.matchAll(/\{(\w+)\}/gu)].map(([, slot = '']) => slot);
+
+it('has a slot in each line about a voice for what it is given, and for the key only where there are keys', () => {
+  const { voices, tapped } = COPY;
+  const given = {
+    talks: ['name'],
+    muted: ['name'],
+    undo: ['name'],
+    nobody: [],
+    everybody: [],
+    brief: ['name', 'loudspeaker'],
+  };
+  for (const says of [
+    'talks',
+    'muted',
+    'undo',
+    'nobody',
+    'everybody',
+    'brief',
+  ] as const) {
+    assert.deepEqual(slotsOf(tapped.voices[says]), given[says]);
+    assert.deepEqual(slotsOf(voices[says]), [...given[says], 'X']);
+  }
+});

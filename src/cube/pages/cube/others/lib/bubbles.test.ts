@@ -12,7 +12,13 @@ import {
 import { EYE_HEIGHT, plantedWalls } from '@/cube/features/player';
 import type { Talk } from '@/cube/features/talk';
 
-import { type Bubble, bubbleSeen, bubblesUp, overBubble } from './bubbles';
+import {
+  type Bubble,
+  bubbleSeen,
+  bubblesUp,
+  overBubble,
+  talkersNear,
+} from './bubbles';
 import { moved, visitorAt } from './visitors';
 
 const TALK: Talk = [
@@ -50,6 +56,19 @@ const eyeAt = (u: number, v: number, turned = 0): Pose => ({
   scale: 1,
   elevation: 0,
 });
+
+/** An eye that looks at the talker from the next room, through a wall. */
+function beyondAWall(): Pose {
+  const room = roomAt(ROOM);
+  const shut = STEPS.find((step) => !opens(plantedWalls, room, step));
+  assert.ok(shut, 'the room has a wall');
+  const [east, south] = shut;
+  return {
+    ...eyeAt(0.5 - 0.2 * east, 0.5 - 0.2 * south),
+    ...stepped(room, shut),
+    yaw: Math.atan2(-south, -east),
+  };
+}
 
 describe('bubblesUp', () => {
   it('has the bubble of whoever talks, by their badge', () => {
@@ -98,16 +117,22 @@ describe('bubbleSeen', () => {
   });
 
   it('is not seen through a wall', () => {
-    const room = roomAt(ROOM);
-    const shut = STEPS.find((step) => !opens(plantedWalls, room, step));
-    assert.ok(shut, 'the room has a wall');
-    const [east, south] = shut;
-    const beyond = {
-      ...eyeAt(0.5 - 0.2 * east, 0.5 - 0.2 * south),
-      ...stepped(room, shut),
-      yaw: Math.atan2(-south, -east),
-    };
-    assert.equal(bubbleSeen(beyond, BUBBLES), null);
+    assert.equal(bubbleSeen(beyondAWall(), BUBBLES), null);
+  });
+});
+
+describe('talkersNear', () => {
+  it('has them as loud as they are heard, looked at or not, and through a wall', () => {
+    const [facing] = talkersNear(eyeAt(0.25, 0.5), BUBBLES);
+    const [turned] = talkersNear(eyeAt(0.25, 0.5, Math.PI), BUBBLES);
+    const [walled] = talkersNear(beyondAWall(), BUBBLES);
+    assert.ok(facing && turned && walled);
+    assert.deepEqual([facing.badge, facing.isFaced], ['Ro Tik', true]);
+    assert.ok(
+      !turned.isFaced && Math.abs(turned.loudness - facing.loudness) < 0.05,
+    );
+    assert.ok(!walled.isFaced && walled.loudness < facing.loudness / 2);
+    assert.ok(walled.loudness > 0);
   });
 });
 
@@ -123,17 +148,30 @@ describe('overBubble', () => {
     yaw: 0,
   };
 
+  /** Where `from` sees it, which it has to. */
+  const seen = (from: Pose) => {
+    const over = overBubble(from, bubble, 1.6);
+    assert.ok(over);
+    return over;
+  };
+
   it('is straight above a bubble looked at, as far as the eye takes in there', () => {
-    const [across, down] = overBubble(eye, bubble, 1.6);
+    const [across, down] = seen(eye);
     assert.ok(Math.abs(across - 0.5) < 1e-9);
     const risen = (bubble.above[1] - bubble.at[1]) / 0.25;
     assert.ok(Math.abs(down - (1 - risen / Math.tan(FOV_Y / 2)) / 2) < 1e-9);
   });
 
   it('goes left as the eye turns right, and down as it looks up', () => {
-    const [across, down] = overBubble(eye, bubble, 1.6);
-    const turned = { ...eye, yaw: 0.2, elevation: 0.2 };
-    const [left, low] = overBubble(turned, bubble, 1.6);
+    const [across, down] = seen(eye);
+    const [left, low] = seen({ ...eye, yaw: 0.2, elevation: 0.2 });
     assert.ok(left < across && low > down);
+  });
+
+  it('is nowhere for a bubble out of view, behind the eye or a wall', () => {
+    for (const yaw of [1.4, Math.PI]) {
+      assert.equal(overBubble({ ...eye, yaw }, bubble, 1.6), null);
+    }
+    assert.equal(overBubble(beyondAWall(), bubble, 1.6), null);
   });
 });

@@ -6,7 +6,6 @@ import {
   type Kept,
   NOTHING_KEPT,
   seenSchema,
-  SWITCHES,
   type SwitchName,
 } from './sections';
 
@@ -15,13 +14,15 @@ const OLD_DATABASE = 'cube-map';
 const OLD_STORE = 'seen';
 
 /** Where a browser kept each switch in `localStorage`, and the words for its sides. */
-const OLD_SWITCHES: Record<
-  SwitchName,
-  { key: string; on: string; off: string }
-> = {
-  map: { key: 'cube.map', on: 'on', off: 'off' },
-  run: { key: 'cube.runsUnheld', on: 'run', off: 'walk' },
-};
+const OLD_SWITCHES: ReadonlyArray<{
+  name: SwitchName;
+  key: string;
+  on: string;
+  off: string;
+}> = [
+  { name: 'map', key: 'cube.map', on: 'on', off: 'off' },
+  { name: 'run', key: 'cube.runsUnheld', on: 'run', off: 'walk' },
+];
 
 /**
  * Hands `take` the map a browser kept before it filed anything by player, then
@@ -56,14 +57,13 @@ async function switchesBefore(
   take: (kept: Kept) => Promise<void>,
 ): Promise<void> {
   const old = [];
-  for (const name of SWITCHES) {
-    const { key, on, off } = OLD_SWITCHES[name];
+  for (const { name, key, on, off } of OLD_SWITCHES) {
     const word = localStorage.getItem(key);
     if (word === on || word === off) old.push({ name, on: word === on, at: 0 });
   }
   if (old.length === 0) return;
   await take({ ...NOTHING_KEPT, switches: old });
-  for (const { key } of Object.values(OLD_SWITCHES)) {
+  for (const { key } of OLD_SWITCHES) {
     localStorage.removeItem(key);
   }
 }

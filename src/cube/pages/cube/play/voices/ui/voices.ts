@@ -13,7 +13,7 @@ import { type Body, mouthReach, seedOf } from '../../../others';
 type Voices = CanDispose & {
   /**
    * A frame of them, for an ear at `ear` with `bodies` about it: the world is
-   * told whom the page has on of those it sees, and only their voices come.
+   * told whom the page has on of those near enough, and only their voices come.
    */
   hear: (bodies: readonly Body[], ear: Pose) => void;
 };
@@ -28,6 +28,10 @@ export type VoiceEars = {
   speaker: () => Ticking | null;
   outlet: () => Mouthpiece | null;
 };
+
+/** The level a voice is asked for from, and the one under which it no longer is, both too faint to be missed: apart, for a listener between them not to ask at every step. */
+const ASKED_FROM = 0.01;
+const ASKED_TO = 0.005;
 
 /** Seconds a voice takes to die away once it is off or its body is gone. */
 const DIES = 0.15;
@@ -93,9 +97,14 @@ export function voicesHeard(
       const now = speaker()?.context.currentTime ?? null;
       // A page that cannot sound yet hears nobody, and nobody is told it does.
       const near = now === null ? [] : bodies;
+      const isAsked = (body: Body): boolean =>
+        body.badge !== undefined &&
+        hears(body.badge) &&
+        levelAt(LAWS.voice, mouthReach(ear, body)) >=
+          (on.has(body.id) ? ASKED_TO : ASKED_FROM);
       on = new Map(
         near
-          .filter(({ badge }) => badge !== undefined && hears(badge))
+          .filter((body) => isAsked(body))
           .slice(0, MOST_HEARD)
           .map((body) => [body.id, body]),
       );

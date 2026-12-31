@@ -88,7 +88,7 @@ describe('opening a player’s Drive', () => {
       await inDrive({
         ...NOTHING_KEPT,
         seen: [room(1), room(2)],
-        voices: [{ player: 'Foc Muqwib', on: true, at: 1 }],
+        voices: [{ player: 'Foc Muqwib', on: false, at: 1 }],
       }),
     );
     const { keeping, copy, states } = await annasPage([2, 3]);
@@ -96,7 +96,7 @@ describe('opening a player’s Drive', () => {
     await copy.shut();
     assert.deepEqual(await roomsOf(keeping), [1, 2, 3]);
     assert.deepEqual(await roomsInDrive(google), [1, 2, 3]);
-    assert.ok(keeping.hears('Foc Muqwib'));
+    assert.ok(!keeping.hears('Foc Muqwib'));
     assert.deepEqual(reported, []);
     assert.deepEqual(states, []);
   });

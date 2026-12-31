@@ -13,8 +13,6 @@
     "play": "Press {E} to play",
     "taken": "Somebody is playing this one",
     "leave": "{WASD} and {Space} to play, {E} to step away",
-    "hear": "Press {E} to unmute them",
-    "mute": "Press {E} to mute them",
     "quality-high": "Quality: high",
     "quality-medium": "Quality: medium",
     "quality-low": "Quality: low"
@@ -87,11 +85,11 @@
   },
   "talk": {
     "notes": {
-      "how": "Hold {R} to talk: players near you see it in signs",
+      "how": "Hold {R} to talk: players near you hear you, and see it in signs",
       "early": "The microphone is ready. Hold {R} while you talk",
       "refused": "Your browser keeps the microphone from this page. Allow it to talk",
       "missing": "No microphone is heard",
-      "high": "Players meet from floor 7 down. Up here nobody sees you talk",
+      "high": "Players meet from floor 7 down. Up here nobody hears you",
       "away": "The world is out of reach. Try again in a moment"
     },
     "button": "Hold to talk",
@@ -99,10 +97,28 @@
     "heard": "Somebody hears you",
     "unheard": "Nobody hears you"
   },
+  "voices": {
+    "talks": "{name} is talking. {X} to mute",
+    "muted": "{name} is muted. {X} to unmute",
+    "undo": "{name} muted. {X} to undo, hold it to mute everyone",
+    "nobody": "Everyone is muted. Hold {X} to unmute",
+    "everybody": "Everyone is unmuted. Hold {X} to mute",
+    "brief": "{name} {loudspeaker} {X}",
+    "on": "You hear them",
+    "off": "Muted"
+  },
   "tapped": {
     "talk": {
-      "how": "Hold the microphone button to talk: players near you see it in signs",
+      "how": "Hold the microphone button to talk: players near you hear you, and see it in signs",
       "early": "The microphone is ready. Hold the button while you talk"
+    },
+    "voices": {
+      "talks": "{name} is talking. Tap to mute",
+      "muted": "{name} is muted. Tap to unmute",
+      "undo": "{name} muted. Tap to undo, hold to mute everyone",
+      "nobody": "Everyone is muted. Hold to unmute",
+      "everybody": "Everyone is unmuted. Hold to mute",
+      "brief": "{name} {loudspeaker}"
     },
     "ways": {
       "wake": "Tap anywhere",
@@ -110,9 +126,7 @@
       "answer": "Tap to pick up the phone",
       "hang-up": "Tap to hang up",
       "play": "Tap to play",
-      "leave": "",
-      "hear": "Tap to unmute them",
-      "mute": "Tap to mute them"
+      "leave": ""
     },
     "pill": {
       "take": "Tap to take the pill",

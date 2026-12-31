@@ -11,19 +11,21 @@ spiral, each as long as its sound. The bubble is a piece of cardboard,
 printed in front and plain brown box behind, that pops when the key is
 let go and leaves its last signs to crumble in the air.
 
-Every voice starts off, so nobody hears a stranger they did not ask
-for. A crossed-out loudspeaker sits on the bubble's shoulder: whoever
-looks at the bubble or its talker's face turns it on with E or a tap,
-and hears the talker from where they stand, a third of a second late.
-Over the first bubble of a visit stands a line that says so.
-The choice is kept over visits and devices. The talker sees whether
-anybody hears them, and not who.
+Everyone near hears the talker too, from where they stand and muffled by
+walls, a third of a second late, unless they have muted them. While
+somebody talks a line says who, and that X mutes them: over their bubble
+where that is in view, at the foot of the screen where it is not, so
+that somebody behind a wall can be muted without being looked for. It
+names whoever is looked at, or else the loudest. X again undoes it, and
+X held mutes everybody; on a touch screen it is a tap on the line. Mutes
+are kept over visits and devices. The talker sees whether anybody hears
+them, and not who.
 
 What is heard is the cube's own mouth, never a recording. The
 microphone is open only while the key is held, and its sound does not
 leave the page, which works out from it what the speaker's mouth is
 doing. The signs go to everyone near; the mouth's movements go out only
-while somebody has the voice on, and to those listeners alone. The
+while somebody near hears the voice, and to those listeners alone. The
 server checks that both keep to the time that has passed and stores
 neither, and the privacy policy says so. Only signed-in players talk, so
 a banned one cannot.

@@ -60,14 +60,14 @@ describe('filing by player', () => {
   it('tells the page when its player leaves, and when more is known of them', async () => {
     const page = await pageOf(ANNA);
     page.set('run', true);
-    page.hear('Foc Muqwib', true);
+    page.hear('Foc Muqwib', false);
     const told: string[] = [];
     page.subscribe((event) => {
       told.push(event);
     });
     await page.belongTo(null);
     assert.equal(page.isOn('run'), null);
-    assert.ok(!page.hears('Foc Muqwib'));
+    assert.ok(page.hears('Foc Muqwib'));
     assert.deepEqual(told.slice(0, 2), ['left', 'joined']);
   });
 
@@ -126,27 +126,45 @@ describe('merging another copy in', () => {
       voices: [
         { player: 'Foc Muqwib', on: false, at: 999 },
         { player: 'Lor Tadwen', on: false, at: 1001 },
-        { player: 'Hib Zesnar', on: true, at: 5 },
+        { player: 'Hib Zesnar', on: false, at: 5 },
       ],
     });
     assert.ok(merged !== null);
     page.gain(ANNA, merged.gained);
     for (const one of [page, await pageOf(ANNA)]) {
-      assert.ok(one.hears('Foc Muqwib') && one.hears('Hib Zesnar'));
-      assert.ok(!one.hears('Lor Tadwen'));
+      assert.ok(one.hears('Foc Muqwib'));
+      assert.ok(!one.hears('Lor Tadwen') && !one.hears('Hib Zesnar'));
     }
   });
 
-  it('has a voice on unasked until the player turns it off, and off for good then', async () => {
+  it('has every voice on until the player turns it off, and off for good then', async () => {
     const page = await pageOf(ANNA);
-    page.hearUnasked('Czupqob');
-    assert.ok(page.hears('Czupqob'));
-    assert.ok(!page.hears('Foc Muqwib'));
     page.hear('Czupqob', false);
     await page.see([room(1)]);
-    const next = await pageOf(ANNA);
-    next.hearUnasked('Czupqob');
-    assert.ok(!page.hears('Czupqob') && !next.hears('Czupqob'));
+    for (const one of [page, await pageOf(ANNA)]) {
+      assert.ok(one.hears('Foc Muqwib') && !one.hears('Czupqob'));
+    }
+  });
+
+  it('turns all voices off by one switch, and has them back as they were', async () => {
+    const page = await pageOf(ANNA);
+    page.hear('Czupqob', false);
+    page.set('voices', false);
+    assert.ok(!page.hears('Foc Muqwib') && !page.hears('Czupqob'));
+    page.set('voices', true);
+    assert.ok(page.hears('Foc Muqwib') && !page.hears('Czupqob'));
+  });
+
+  it('has no voice on until it is read whom the player has off', async () => {
+    (await pageOf(ANNA)).hear('Czupqob', false);
+    const page = openKeeping((error) => {
+      throw error;
+    });
+    assert.ok(!page.hears('Czupqob'));
+    const reading = page.belongTo(ANNA);
+    assert.ok(!page.hears('Czupqob') && !page.hears('Foc Muqwib'));
+    await reading;
+    assert.ok(!page.hears('Czupqob') && page.hears('Foc Muqwib'));
   });
 
   it('takes a later return to the default over an earlier setting, and not an older one', async () => {
@@ -238,11 +256,11 @@ describe('a browser that filed by player before voices were kept', () => {
     await answer(store.put({ owner: ANNA, ...room(1) }));
     old.close();
     const page = await pageOf(ANNA);
-    page.hear('Foc Muqwib', true);
+    page.hear('Foc Muqwib', false);
     await page.see([room(2)]);
     const next = await pageOf(ANNA);
     assert.deepEqual(await roomsOf(next), [1, 2]);
-    assert.ok(next.hears('Foc Muqwib'));
+    assert.ok(!next.hears('Foc Muqwib'));
   });
 });
 

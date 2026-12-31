@@ -1,12 +1,11 @@
-# Players talk in signs, and in the cube's mouth to those who ask
+# Players talk in signs, and in the cube's mouth
 
 Hold a key and talk. A small comic book bubble over your head writes what your
-mouth does in signs, and everyone near sees it. Nobody hears you until they turn
-on the little loudspeaker by your bubble, and what they hear then is the cube's
-mouth rather than yours. The page listens to the mic and works out what your
-mouth is doing: eleven numbers, a hundred times a second. The signs are cut from
-those on your own page, and the numbers themselves leave it only while somebody
-near has yours on.
+mouth does in signs, and everyone near sees it. They hear it too, unless they
+have muted you, and what they hear is the cube's mouth rather than yours. The
+page listens to the mic and works out what your mouth is doing: eleven numbers,
+a hundred times a second. The signs are cut from those on your own page, and the
+numbers themselves leave it only while somebody near hears you.
 
 It is the plain version A of the listening page: no pull towards the cube's
 vowels, no floor accents, your own pitch.
@@ -45,14 +44,21 @@ Settled with the operator:
    right thumb on a touch screen. The browser asks for the mic on the first
    hold. Letting go stops the capture itself, so the browser's own mic light
    goes out.
-2. **Only signed-in players talk.** Everybody sees the signs, and everybody may
-   turn a loudspeaker on, signed in or not.
+2. **Only signed-in players talk.** Everybody sees the signs and hears the
+   voice, and everybody may mute anyone, signed in or not.
 3. **The sound is made from the numbers, not from the signs.**
 4. **You see your own signs and do not hear yourself.** They run along the
    bottom of your screen, which also shows that the mic works.
-5. **Hearing is a choice, made one person at a time.** Every voice starts off. A
-   loudspeaker, crossed out, sits on the bubble's shoulder: look at it and press
-   **E**, or tap it, and that person is heard; the same again turns them off.
+5. **Everybody is heard until they are muted.** While somebody talks, a line
+   says who, and that **X** mutes them; on a touch screen a tap on the line
+   does. It names whoever is looked at, or else the loudest, and stays on one
+   name long enough that it cannot change under the finger. It stands over their
+   bubble, or at the foot of the screen where that is out of view, so that
+   somebody heard through a wall can be muted without being looked for. For a
+   few seconds X undoes it; later, a look at the bubble and X. X held mutes
+   everybody, and held again has them back as they were. Whoever is muted never
+   brings the line up. The loudspeaker on the bubble's shoulder is crossed out
+   while its talker is muted.
 6. **A standard comic book bubble, and a small one**: white, one black outline,
    a stub of a tail curling to the talker. It is about one and a half of their
    heads wide when full and never over two. It hangs beside the head, its foot
@@ -88,18 +94,18 @@ how, not to be read back.
 
 Two recommendations of mine, taken until you say otherwise:
 
-12. **The choice to hear somebody lasts until it is undone**, over visits and on
-    every device.
+12. **A mute lasts until it is undone**, over visits and on every device, the
+    one of everybody too.
 13. **Whoever talks sees whether anyone hears them.** The same loudspeaker
-    stands by their own line of signs, crossed out until somebody near has it
-    on. Nobody is told who.
+    stands by their own line of signs, crossed out while nobody near hears them.
+    Nobody is told who.
 
 And from the cube's own rules:
 
-- **Everyone at one point reads the same, and hears the same once they choose
-  to.** What is random in a voice is rolled from the speaker's id. The signs are
-  cut once, on the speaker's page, since a listener who arrived mid-sentence
-  would cut them differently. A loudspeaker turned on is the listener's own,
+- **Everyone at one point reads the same, and hears the same but for whom they
+  muted.** What is random in a voice is rolled from the speaker's id. The signs
+  are cut once, on the speaker's page, since a listener who arrived mid-sentence
+  would cut them differently. A loudspeaker crossed out is the listener's own,
   like the page's sound switch: nobody else sees it.
 - **Talking costs nothing and leaves nothing**: it is what a body does. The
   server passes it to whoever watches the room and stores none of it, so there
@@ -134,8 +140,8 @@ And from the cube's own rules:
 From mouth to ear it takes under a third of a second: 280 and 279 ms in two
 rehearsals, between two pages on one machine. Writing it down takes 173 of them,
 and 105 are held back against late messages. What the microphone, the
-loudspeaker and a real network add comes on top. Turning somebody on
-mid-sentence starts from the next message, so the first word is lost.
+loudspeaker and a real network add comes on top. Unmuting somebody mid-sentence
+starts from the next message, so the word they are at is lost.
 
 ## Eaten so far
 
@@ -168,8 +174,8 @@ mid-sentence starts from the next message, so the first word is lost.
   all round, and `pnpm rehearse:talk` has one page talk to another through a
   world of their own, with the cube's own announcement for a microphone.
 
-**Hearing.** Whoever looks at a bubble, or its talker in the face, turns the
-voice on with **E** or a tap, and off the same way.
+**Hearing.** Whoever is near hears a player talk, and mutes them with **X** or a
+tap on the line that says who talks.
 
 - **The mouth** (`src/sound/shared/speech/endless.ts`) is fed moments and never
   ends. It makes the samples the finished line's mouth makes, and a test holds
@@ -183,36 +189,35 @@ voice on with **E** or a tap, and off the same way.
   milliseconds, so that one that never comes is a fade to silence. A late
   stretch moves the rest back, and what that adds is taken out of the next
   silence.
-- **Whom a page hears**: it tells the world the bodies it has on, out of those
-  it sees. The world gives the numbers to those pages alone, and tells a
-  talker's page whether anybody hears them as that changes.
-- **The choice** is a section of `shared/keeping`: the name on a player's badge,
-  on or off, and when. Signed out, it stays in the browser and joins whoever
-  signs in next, as the map does.
+- **Whom a page hears**: it tells the world the bodies it hears, which are those
+  near enough to be more than a murmur and not muted. The world gives the
+  numbers to those pages alone, and tells a talker's page whether anybody hears
+  them as that changes.
+- **The mutes** are a section of `shared/keeping`: the name on a player's badge,
+  on or off, and when. That of everybody is one of its switches. Signed out,
+  they stay in the browser and join whoever signs in next, as the map does. A
+  page asks for no voice before it has read them.
 - **The loudspeaker** is one figure (`talk/drawing`), drawn on the bubble's
-  shoulder in the room and beside the player's own line on the page. It answers
-  from as far as a voice carries with no wall between, from behind the board as
-  well, where only the hint says so, and gives way to anything else the hand
-  could take.
-- **What E does there** is said under the view, as of anything else, but over
-  the first bubble of a visit, following it over the screen: nobody who watches
-  a bubble looks at the foot of the screen (`play/walk/ui/bubble-told.ts`).
-  Where that one was gone in under three seconds, the next has it too.
-- **The sound** (`play/walk/ui/voices.ts`) comes out of the talker's mouth
+  shoulder in the room, and on the page beside the player's own signs and in the
+  short form of the line.
+- **Whom X mutes** is `play/voices`': whose name the line has, for how long, and
+  what it says after a press. After three readings in full it is only the name,
+  the loudspeaker and X. The line and its key are `play/prompts`', and a tap is
+  told from a hold in `play/holding`.
+- **The sound** (`play/voices/ui/voices.ts`) comes out of the talker's mouth
   through an outlet of its own, under `LAWS.voice`. Saying 80 ms of somebody
   takes the page 0.7 ms on the cloud container's CPU.
-- **`pnpm rehearse:talk`** turns the talker on and prints how long it takes from
-  mouth to ear.
+- **`pnpm rehearse:talk`** mutes the talker, undoes it, mutes everybody, and
+  prints how long it takes from mouth to ear.
 - **`cube.echo()`** in the browser's console is somebody to try it on alone: a
   player who stands before you, is seen by your page only, and says back what
   you say, 0.8 seconds after you let the key go. `cube.echo(false)` sends them
   away. The page takes them for a player like any other, so their bubble, their
-  loudspeaker and their voice are the real ones (`link/model/echo.ts`), but for
-  the voice being on until you turn it off, since you called them up; and since
-  they hear you, your own loudspeaker is green. What it leaves out is the way
-  through the world: the signs and the numbers never leave the page for it. It
-  works on the live site as well, by the operator's word, and nothing in the
-  game mentions it.
+  loudspeaker and their voice are the real ones (`link/model/echo.ts`), and they
+  are muted as anybody is; and since they hear you, your own loudspeaker is
+  green. What it leaves out is the way through the world: the signs and the
+  numbers never leave the page for it. It works on the live site as well, by the
+  operator's word, and nothing in the game mentions it.
 
 `LAWS.voice` and the fixed gain were set by reckoning, beside the other sounds
 of a body. Nobody has listened to them in a room yet.
@@ -229,10 +234,8 @@ moved under nine files this branch changes. #367 is the one it needs: today a
 page that stalls for a second while its player talks sends what it held back in
 one go, passes the socket's limit and is cut off until it connects again.
 
-One PR in two bites. There is no separate bite for muting, because a voice
-nobody asked for is never heard, and a banned account cannot sign in to talk.
-The signs could go live alone, should you want them sooner: nobody hears a
-stranger by them.
+One PR in two bites. A banned account cannot sign in to talk. The signs could go
+live alone, should you want them sooner: nobody hears a stranger by them.
 
 ## DRY notes
 
@@ -251,8 +254,10 @@ stranger by them.
   one row.
 - **Two wire schemas, not one**: what a page says has no speaker, what it is
   told has one. They share their fields through one base, as `seat.ts` does.
-- **One loudspeaker drawing for both ends**: the bubble's and the one by your
-  own signs.
+- **One loudspeaker drawing for all three places**: the bubble's, the one by
+  your own signs and the one in the short line.
+- **One hold for both keys**: R and X, and their buttons on a touch screen, go
+  down and come up by `play/holding`.
 
 ## Ideas kept for later
 

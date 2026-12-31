@@ -1,3 +1,5 @@
+import type { RefObject } from 'react';
+
 import type { CarriedPen } from '@/cube/shared/backend-protocol';
 import type { Held } from '@/cube/entities/ledger';
 import type { Room } from '@/cube/entities/world';
@@ -5,9 +7,9 @@ import type { MatchOrder, Pressing, Said } from '@/cube/features/player';
 
 import type { Leaving } from '../../../arcade';
 import type { BoxHooks, MatchesPrompt, WithBoxOut } from '../../../matches';
-import type { OnScreen } from '../../../others';
 import type { CubeScene } from '../../../scene';
 import type { SheetHooks } from '../../sheets/index.node-safe';
+import type { SaysVoice, Turned } from '../../voices';
 import type { PillPrompt } from './pill-prompt';
 import type { ReachHooks } from './reaching';
 import type { WithHeld } from './use-inventory';
@@ -26,9 +28,7 @@ export type Way =
   | 'hang-up'
   | 'play'
   | 'taken'
-  | 'leave'
-  | 'hear'
-  | 'mute';
+  | 'leave';
 
 /** What the page can have done with what the player carries: a matchbox ordered in or out, or a `pen` looked at. */
 export type Ordered = MatchOrder | { pen: CarriedPen };
@@ -45,10 +45,15 @@ export type Walk = CubeScene &
     answer: (said: Said) => void;
     order: (order: Ordered) => void;
     pin: () => void;
+    /** Turns another player's voice off or on again: the one the page has named, or all of them. */
+    turnVoice: (what: Turned) => void;
   };
 
 /** What must know whether a dialog stops the walk at this moment. */
 export type WithHold = { isHeld: () => boolean };
+
+/** What has the walk do something, unless a dialog stops it. */
+export type WithWalk = WithHold & { sceneRef: RefObject<Walk | null> };
 
 /** What a player has, and which matchbox of it is in their hands. */
 export type Carried = WithHeld & WithBoxOut;
@@ -84,8 +89,8 @@ export type Hooks = Scripted &
   Handed & {
     setFailure: (error: Error) => void;
     setMissing: (missing: boolean) => void;
-    /** Shows the hint for `way`: at `over` where that is given, and under the view where not. */
-    setWay: (way: Way | null, over?: OnScreen | null) => void;
+    setWay: (way: Way | null) => void;
+    setVoice: SaysVoice;
     setFree: (free: boolean) => void;
     offering: () => boolean;
   };

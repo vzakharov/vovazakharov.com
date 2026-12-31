@@ -28,12 +28,25 @@ export type HintsCopy = {
   atlas: AtlasCopy;
   /** What is said of talking to other players. */
   talk: (typeof COPY)['talk'];
+  /** What is said of other players' voices. */
+  voices: (typeof COPY)['voices'];
 };
 
 /** The hints as keys are pressed for them, or, by `touch`, as taps are. */
 export function hintsWorded(
   touch: boolean,
-  { ways, pill, matches, door, offer, denials, tapped, atlas, talk }: HintsCopy,
+  {
+    ways,
+    pill,
+    matches,
+    door,
+    offer,
+    denials,
+    tapped,
+    atlas,
+    talk,
+    voices,
+  }: HintsCopy,
 ) {
   const keyed = {
     ways,
@@ -43,6 +56,7 @@ export function hintsWorded(
     offer,
     atlas,
     talk,
+    voices,
     /** What a question's answers are pressed by. */
     answers: { yes: 'Y', no: 'N' },
   };
@@ -56,6 +70,7 @@ export function hintsWorded(
     offer: { ...offer, ...tapped.offer },
     atlas: { ...atlas, ...tapped.atlas },
     talk: { ...talk, notes: { ...talk.notes, ...tapped.talk } },
+    voices: { ...voices, ...tapped.voices },
     ...pick(tapped, 'answers'),
   };
 }
@@ -67,21 +82,14 @@ type Pressing = {
   way: Way | QualityWay | null;
 };
 
-/** The line for `way`, or none for none. */
-export const wayHint = (
-  { ways }: ReturnType<typeof hintsWorded>,
-  way: Pressing['way'],
-): string => (way === null ? '' : ways[way]);
-
 /** The line for what a press does where no pill is in question. */
 export function pressHint(
-  hints: ReturnType<typeof hintsWorded>,
+  { offer, door, ways }: ReturnType<typeof hintsWorded>,
   { inReach, atDoor, way }: Pressing,
 ): string {
-  const { offer, door } = hints;
   if (inReach === 'yours') return offer.hintYours;
   if (inReach === 'theirs') return offer.hintTheirs;
   if (inReach !== null) return offer.hint;
   if (atDoor) return door.open;
-  return wayHint(hints, way);
+  return way === null ? '' : ways[way];
 }

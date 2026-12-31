@@ -2,9 +2,9 @@
  * Has one player talk to another in the browser, against the cube's Worker on
  * this machine. The first holds the key with the cube's own announcement for a
  * microphone. The other, before them, sees it written in the bubble beside
- * their head, turns their voice on and hears it, and sees what is left once the
- * key is let go; then comes back behind them, hears them still and turns them
- * off. How long the voice takes from mouth to ear is printed.
+ * their head and hears it, mutes them and undoes it, and sees what is left once
+ * the key is let go; then comes back behind them, and mutes everybody and
+ * has them back. How long the voice takes from mouth to ear is printed.
  *
  *   pnpm rehearse:talk                 # frames to tmp/cube/talk/
  *   pnpm rehearse:talk --out <dir>     # frames there instead
@@ -15,6 +15,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 
 import type { Talked } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
@@ -39,6 +40,8 @@ const RATE = 48_000;
  */
 const TALKING = 0.1;
 const SHOT = 0.6;
+/** How long the key is held to mute everybody, by the machine's own clock, in milliseconds. */
+const HELD_MS = 900;
 /** How long after the key is let go a frame shows the bubble gone and the signs still in the air, in milliseconds. */
 const POPPED_MS = 420;
 /** How many stretches of talk the delay is told from, some four seconds of them. */
@@ -46,7 +49,7 @@ const STRETCHES = 50;
 
 /**
  * Where the two stand in their room, and whoever looks from behind: a little
- * aside, and out of reach of the arcade machines there, which E is for first.
+ * aside.
  */
 const TALKS = { u: 0.36, v: 0.5 };
 const LOOKS = { u: 0.62, v: 0.5 };
@@ -77,6 +80,9 @@ const isSent = async (page: PlayerPage): Promise<boolean> =>
   (await talkTo(page)).some(
     (said) => said.talk === 'signs' && said.sound !== undefined,
   );
+
+/** Has `page` sound at all, which none does before the first key, whichever that is. */
+const sounds = async (page: PlayerPage): Promise<void> => page.press('KeyZ');
 
 /** Resolves once `page` has word of another player standing in its rooms. */
 const met = async (page: PlayerPage): Promise<void> =>
@@ -154,28 +160,36 @@ await rehearsed(
       );
     };
 
+    /** Resolves once whoever talks is told whether anybody hears them, and that it `is` so. */
+    const heardBy = async (is: boolean, orElse: string): Promise<void> =>
+      once(async () => (await isHeard(talks)) === is, orElse);
+
+    await sounds(looks);
     await shoot('met');
     await talkFor(25);
+    await heardBy(true, 'Whoever talks is not told that somebody hears');
     const signs = await signsTo(looks);
     assert.ok(
       signs.every(({ at }, i) => at > (signs[i - 1]?.at ?? -1)),
       'the signs of one press come in order',
     );
-    assert.ok(!(await isSent(looks)), 'nobody is sent a voice they have off');
     await shoot('full');
+    await looks.press('KeyX');
+    await heardBy(false, 'The one muted is told that somebody hears');
+    await shoot('muted');
+    await looks.press('KeyX');
+    await heardBy(true, 'Pressed again, the key undid nothing');
     await letGo();
 
     await timed(talks, looks);
-    await talkFor(5);
-    await looks.press('KeyE');
+    await talks.hold('KeyR');
     await once(
       async () => (await stretchesOn(looks)) >= STRETCHES,
-      'The one turned on was never heard',
+      'Whoever talks was never heard',
     );
     process.stdout.write(
       `from mouth to ear, ${await delayBetween(talks, looks)}\n`,
     );
-    assert.ok(await isHeard(talks), 'whoever talks is told somebody hears');
     await shoot('heard');
     await letGo();
     // A press no frame has held up ends for others when it does.
@@ -184,15 +198,21 @@ await rehearsed(
     await shoot('hushed', POPPED_MS);
 
     await stands(looks, eyeOn(room, BEHIND.u, BEHIND.v, headAt(TALKS)));
-    // A page sounds nothing before the first key, whichever that is.
-    await looks.press('KeyZ');
+    await sounds(looks);
     await inTurn([talks, looks], met);
     await talkFor(25);
-    // Who is on is kept, and turned off from behind as well.
-    await once(async () => isSent(looks), 'Who was on was forgotten');
-    await looks.press('KeyE');
-    await once(async () => !(await isHeard(talks)), 'Nobody was turned off');
+    await once(async () => isSent(looks), 'Whoever talks was never heard');
     await shoot('behind');
+    const muteAll = async (): Promise<void> => {
+      await looks.hold('KeyX');
+      await sleep(HELD_MS);
+      await looks.release('KeyX');
+    };
+    await muteAll();
+    await heardBy(false, 'Not everybody was muted');
+    await shoot('nobody');
+    await muteAll();
+    await heardBy(true, 'Nobody was had back');
     await letGo();
   },
   [

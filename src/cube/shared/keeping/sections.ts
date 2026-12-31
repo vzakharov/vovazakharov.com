@@ -32,8 +32,8 @@ export const seenSchema = z.strictObject({
 
 export type Seen = z.infer<typeof seenSchema>;
 
-/** The switches kept: whether the map shows, and whether the body runs with no Shift held. */
-export const SWITCHES = ['map', 'run'] as const;
+/** The switches kept: whether the map shows, whether the body runs with no Shift held, and whether any other player's voice is heard. */
+const SWITCHES = ['map', 'run', 'voices'] as const;
 
 export type SwitchName = (typeof SWITCHES)[number];
 

@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 
 import { FIRST_SHARED_FLOOR } from '@/cube/shared/backend-protocol';
 import { installConsole } from '@/cube/shared/console';
-import { keeping } from '@/cube/shared/keeping';
 import { plantedWalls } from '@/cube/features/player';
 import { world } from '@/cube/widgets/session';
 
@@ -26,15 +25,12 @@ function echo(isHere?: unknown): string | undefined {
   }
   const spot = before(at, plantedWalls.slants);
   if (spot === null) throw new Error('There is no room here for anybody else');
-  const name = world.echo.stand(spot);
-  keeping.hearUnasked(name);
-  return name;
+  return world.echo.stand(spot);
 }
 
 /**
  * The console's `cube.echo()`, which has somebody stand before the player and
- * say back whatever they say, heard without being turned on, and answers with
- * their name; asked again, they come over to where the player is by then.
+ * say back whatever they say, and answers with their name; asked again, they come over to where the player is by then.
  * `cube.echo(false)` sends them away.
  */
 export function useEcho(): void {

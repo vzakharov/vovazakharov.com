@@ -2,7 +2,7 @@ import { Mic } from 'lucide-react';
 
 import { cx } from '@/kernel/shared/lib/class-names';
 
-import type { HandlesHold } from './key-hold';
+import { type HandlesHold, heldBy } from '../../holding';
 import type { MicShown } from './own-line';
 import classes from './talk.module.scss';
 
@@ -20,15 +20,7 @@ export const TalkButton = ({
     className={cx(classes['button'], isOpen && classes['open'])}
     aria-label={label}
     aria-pressed={isOpen}
-    onPointerDown={({ currentTarget, pointerId }) => {
-      currentTarget.setPointerCapture(pointerId);
-      onDown();
-    }}
-    onLostPointerCapture={onUp}
-    onContextMenu={(event) => {
-      // What a long press asks for on a phone.
-      event.preventDefault();
-    }}
+    {...heldBy({ onDown, onUp })}
   >
     <Mic aria-hidden />
   </button>

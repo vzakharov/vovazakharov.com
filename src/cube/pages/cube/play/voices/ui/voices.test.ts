@@ -82,6 +82,19 @@ describe('voices heard', () => {
     assert.deepEqual(server().said.at(-1), { hears: [] });
   });
 
+  it('are asked for while near enough, and by nobody who hears next to nothing', () => {
+    const { voices, asked, server } = listening(new Set(['Ro Tik']));
+    const at = (off: number): void => {
+      voices.hear([body('b', 'Ro Tik', off)], HERE);
+    };
+    at(3.1);
+    assert.deepEqual(asked(), []);
+    for (const off of [2.8, 3.1, 2.8]) at(off);
+    assert.deepEqual(asked(), ['b']);
+    at(3.3);
+    assert.deepEqual(server().said.at(-1), { hears: [] });
+  });
+
   it('are asked for afresh over a new connection', () => {
     const { voices, world, server, asked } = listening(new Set(['Ro Tik']));
     voices.hear([body('b', 'Ro Tik')], HERE);

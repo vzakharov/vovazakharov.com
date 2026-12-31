@@ -8,7 +8,7 @@ import type { Said } from '@/cube/features/player';
 import type { WithLine } from '../../../matches';
 import type { PillCopy, PillPrompt } from '../../reach';
 import classes from './hint.module.scss';
-import { keyed, type Worded } from './keyed';
+import { keyed } from './keyed';
 import { type MatchesCopy, matchesLine } from './matches-line';
 
 /** What the player is at, as the line goes by it. */
@@ -21,15 +21,15 @@ export type Hinted = WithCubles &
     isSeated: boolean;
   };
 
-type HintProps = Hinted &
-  Worded & {
-    copy: { pill: PillCopy; matches: MatchesCopy };
-    /** A question's answers, each named by its key or by what it does. */
-    answers: Record<Said, string>;
-    onAnswer: (said: Said) => void;
-    /** Hears that the player is done with the matchbox in their hands. */
-    onAway: () => void;
-  };
+type HintProps = Hinted & {
+  copy: { pill: PillCopy; matches: MatchesCopy };
+  /** A question's answers, each named by its key or by what it does. */
+  answers: Record<Said, string>;
+  onAnswer: (said: Said) => void;
+  /** Hears that the player is done with the matchbox in their hands. */
+  onAway: () => void;
+  children: string;
+};
 
 /**
  * The line under the view that says what a press does; `children` is the line

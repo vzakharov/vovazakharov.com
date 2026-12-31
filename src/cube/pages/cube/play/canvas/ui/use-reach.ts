@@ -7,6 +7,7 @@ import type { OnScreen } from '../../../others';
 import type { QualityWay } from '../../../scene';
 import { standOver } from '../../prompts';
 import type { PillPrompt, Walk, Way } from '../../reach';
+import type { VoiceTold } from '../../voices';
 
 /**
  * What a press would do where the body stands, as the page shows it, and
@@ -21,23 +22,24 @@ export function useReach(sceneRef: RefObject<Walk | null>) {
   const [atDoor, setAtDoor] = useState(false);
   /** What a press does, a sign in reach aside. */
   const [way, setWay] = useState<Way | QualityWay | null>(null);
-  /** The same where it is said over what it is about, by the line in `overRef`. */
-  const [wayOver, setWayOver] = useState<Way | null>(null);
-  const overRef = useRef<HTMLParagraphElement>(null);
+  /** Whose voice there is to mute, and the line that says so. */
+  const [voice, setVoice] = useState<VoiceTold | null>(null);
+  const voiceRef = useRef<HTMLParagraphElement>(null);
   const [pill, setPill] = useState<PillPrompt | null>(null);
   const [matches, setMatches] = useState<MatchesPrompt | null>(null);
   const [hooks] = useState(() => ({
     setInReach,
     setDoor: setAtDoor,
-    setWay: (next: Way | null, over: OnScreen | null = null) => {
-      if (over !== null) standOver(overRef.current, over);
-      const under = over === null ? next : null;
-      setWayOver(over === null ? null : next);
-      setWay(sceneRef.current?.hinted(under) ?? under);
+    setWay: (next: Way | null) => {
+      setWay(sceneRef.current?.hinted(next) ?? next);
+    },
+    setVoice: (next: VoiceTold | null, over: OnScreen | null) => {
+      standOver(voiceRef.current, over);
+      setVoice(next);
     },
     setPill,
     setMatches,
   }));
-  const pressing = { inReach, atDoor, way, wayOver };
-  return { reached: { pressing, overRef, pill }, matches, hooks };
+  const pressing = { inReach, atDoor, way };
+  return { reached: { pressing, voice, voiceRef, pill }, matches, hooks };
 }
