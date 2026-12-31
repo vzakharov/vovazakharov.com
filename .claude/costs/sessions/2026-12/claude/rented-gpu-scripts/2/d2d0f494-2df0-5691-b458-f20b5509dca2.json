@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 114,
+    "inputTokens": 125,
     "cacheWrite5mTokens": 171048,
-    "cacheWrite1hTokens": 249706,
-    "cacheReadTokens": 10862118,
-    "outputTokens": 37940,
-    "thinkingTokens": 12496,
-    "responses": 55,
-    "costUsd": 5.7845676
+    "cacheWrite1hTokens": 256781,
+    "cacheReadTokens": 12741690,
+    "outputTokens": 42163,
+    "thinkingTokens": 13452,
+    "responses": 61,
+    "costUsd": 6.301586
   },
   "estimate": {
     "at": "2026-12-31T17:28:21.888Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01WLCYzwCwxs3suAX8DQewp6",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-31T17:01:40.206Z",
-  "lastResponseAt": "2026-12-31T17:29:08.848Z",
+  "lastResponseAt": "2026-12-31T17:35:14.876Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 1.3980628000000004,
   "ownTurns": {
-    "inputTokens": 96,
+    "inputTokens": 107,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 249706,
-    "cacheReadTokens": 9854269,
-    "outputTokens": 27271,
-    "thinkingTokens": 7004,
-    "responses": 46,
-    "costUsd": 4.5143058
+    "cacheWrite1hTokens": 256781,
+    "cacheReadTokens": 11733841,
+    "outputTokens": 31494,
+    "thinkingTokens": 7960,
+    "responses": 52,
+    "costUsd": 5.0313242
   },
   "subagents": {
     "inputTokens": 18,
@@ -79,14 +79,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 114,
+      "inputTokens": 125,
       "cacheWrite5mTokens": 171048,
-      "cacheWrite1hTokens": 249706,
-      "cacheReadTokens": 10862118,
-      "outputTokens": 37940,
-      "thinkingTokens": 12496,
-      "responses": 55,
-      "costUsd": 5.7845676
+      "cacheWrite1hTokens": 256781,
+      "cacheReadTokens": 12741690,
+      "outputTokens": 42163,
+      "thinkingTokens": 13452,
+      "responses": 61,
+      "costUsd": 6.301586
     }
   },
   "warnings": [],
@@ -101,7 +101,7 @@
   "threadPosts": {},
   "branchLines": {
     ".json": 15,
-    ".md": 200,
+    ".md": 64,
     ".yml": 191,
     ".gitignore": 3,
     ".ts": 1942,
