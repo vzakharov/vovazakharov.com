@@ -1,9 +1,12 @@
+import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
 
-import { FLIGHT_MS } from '@/island-backend/entities/room';
+import type { WithKey } from '@/kernel/shared/typings';
 
-import { api, FlightError, type Runtime } from './runtime.ts';
+import { isLabel, RENTAL_MS, type Renter } from '@/rental/shared/lease';
+
+import { api, PublicError, type Runtime } from './runtime.ts';
 
 /** What each kind of host is rented with: its system image, and its disk in GB. */
 const targets = {
@@ -14,7 +17,7 @@ const targets = {
   },
 };
 export type Host = keyof typeof targets;
-export type Preference = Host | 'auto';
+type Preference = Host | 'auto';
 const countries = ['FI', 'EE', 'LV', 'LT', 'PL', 'DE', 'SE', 'NO', 'NL', 'GB'];
 const gpus = [
   'RTX 3080',
@@ -28,9 +31,9 @@ const minPorts = 7;
 const minReliability = 0.98;
 const minContainerCores = 3.5;
 /** The most an hour may cost, in dollars and before traffic. */
-const limit = 0.5;
+export const limit = 0.5;
 /** How long a rental lasts, which its offer must cover. */
-export const seconds = FLIGHT_MS / 1000;
+export const seconds = RENTAL_MS / 1000;
 const idSchema = z.number().int().positive();
 export const hourlySchema = z.number().positive().lt(limit);
 
@@ -59,6 +62,9 @@ const eligibleSchema = z.object({
   duration: z.number().gte(seconds),
   id: idSchema,
   dph_total: hourlySchema,
+  /** Dollars a gigabyte, sent and received. */
+  inet_up_cost: z.number().optional(),
+  inet_down_cost: z.number().optional(),
 });
 
 const vmCriteriaSchema = eligibleSchema.extend({
@@ -72,10 +78,15 @@ const containerSchema = eligibleSchema.extend({
 
 export type Offer = z.infer<typeof eligibleSchema> & { host: Host };
 
-/** The cheapest eligible offer, one outside the UK if there is any. */
+/**
+ * The cheapest eligible offer, one outside the UK if there is any. With
+ * `traffic`, one that says what its traffic costs, and no more than that many
+ * dollars a gigabyte.
+ */
 export function choose(
   offers: unknown[],
   host: Host = 'vm',
+  traffic?: number,
 ): Offer | undefined {
   const criteriaSchema = host === 'vm' ? vmCriteriaSchema : containerSchema;
   const matches = offers
@@ -85,6 +96,11 @@ export function choose(
         ? [{ ...result.data, host }]
         : [];
     })
+    .filter(
+      ({ inet_up_cost: up, inet_down_cost: down }) =>
+        traffic === undefined ||
+        Math.max(up ?? Infinity, down ?? Infinity) <= traffic,
+    )
     .toSorted((a, b) => a.dph_total - b.dph_total);
   // A cheaper UK listing never displaces a preferred region.
   return (
@@ -108,19 +124,34 @@ const foundSchema = z.object({
     z.looseObject({ id: idSchema }).transform((offer) => [offer]),
   ]),
 });
-/** What the `state` file below holds. */
+/** What the `stateFile` below holds. */
 const vastRentalSchema = z.object({ label: z.string() });
 
-/**
- * The Vast account: `key` opens it, `state` is the file that remembers the
- * rental between the launch and the cleanup step, and `preference` limits
- * which kind of host is searched for.
- */
+/** The prepaid money, which Vast's own client reads as `credit` and its reference lists as `balance`. */
+const accountSchema = z
+  .object({ credit: z.number().optional(), balance: z.number().optional() })
+  .transform(({ credit, balance }) => credit ?? balance)
+  .pipe(z.number());
+
+/** A new label, of the shape `isLabel` holds one to. */
+export const newLabel = (renter: Renter, run: string) =>
+  `${renter}-${run}-${randomBytes(12).toString('hex')}`;
+
+/** `key` is the Vast API key. */
+type Renting = WithKey & {
+  renter: Renter;
+  /** The file that remembers the rental between the launch and the cleanup step. */
+  stateFile: string;
+  /** Which kind of host is searched for. */
+  preference?: Preference;
+  /** The most a gigabyte of traffic may cost, in dollars; any price where unset. */
+  traffic?: number;
+};
+
+/** The Vast account, as one renter uses it. */
 export function vast(
   io: Runtime,
-  key: string,
-  state: string,
-  preference: Preference = 'auto',
+  { key, renter, stateFile, preference = 'auto', traffic }: Renting,
 ) {
   const root = 'https://console.vast.ai/api';
 
@@ -136,6 +167,26 @@ export function vast(
     );
     return all;
   }
+
+  /** Fails if the account already rents a machine for a flight or a run. */
+  async function ensureIdle() {
+    const renters: Renter[] = ['island', 'gpu-run'];
+    const isBusy = (await instances()).some(({ label }) =>
+      renters.some((one) => label?.startsWith(`${one}-`) === true),
+    );
+    if (isBusy) throw new PublicError('A rental already exists');
+  }
+
+  /** The dollars left on the account, which takes a key with the `user_read` permission. */
+  const credit = async () =>
+    api(
+      {
+        subject: 'The Vast credit',
+        url: `${root}/v0/users/current/`,
+        token: key,
+      },
+      accountSchema,
+    );
 
   /** The best offer of one kind of host. */
   async function query(host: Host) {
@@ -172,7 +223,7 @@ export function vast(
       },
       foundSchema,
     );
-    return choose(offers, host);
+    return choose(offers, host, traffic);
   }
 
   /** The offer to rent now, if there is one. */
@@ -202,7 +253,7 @@ export function vast(
    * order again.
    */
   async function order(offer: Offer, label: string) {
-    writeFileSync(state, JSON.stringify({ label }), {
+    writeFileSync(stateFile, JSON.stringify({ label }), {
       mode: 0o600,
       flag: 'wx',
     });
@@ -238,20 +289,17 @@ export function vast(
    * under its label three times in a row: a lost order can still turn up late.
    */
   async function cleanup(runId: string) {
-    if (!existsSync(state)) return;
+    if (!existsSync(stateFile)) return;
     const { label } = vastRentalSchema.parse(
-      JSON.parse(readFileSync(state, 'utf8')),
+      JSON.parse(readFileSync(stateFile, 'utf8')),
     );
-    if (
-      !/^island-\d+-[\da-f]{24}$/.test(label) ||
-      !label.startsWith(`island-${runId}-`)
-    )
-      throw new FlightError('Invalid cleanup identity');
+    if (!isLabel(label, renter, runId))
+      throw new PublicError('Invalid cleanup identity');
 
     /** Removes and looks again, until `absent` in a row have found nothing. */
     async function verify(attempts: number, absent: number): Promise<void> {
       if (attempts === 0)
-        throw new FlightError(
+        throw new PublicError(
           'Removal unconfirmed! Check Vast Instances immediately',
         );
       let consecutive = 0;
@@ -298,6 +346,6 @@ export function vast(
       doneSchema,
     );
   }
-  return { instances, search, order, attach, cleanup };
+  return { instances, ensureIdle, credit, search, order, attach, cleanup };
 }
 export type Vast = ReturnType<typeof vast>;

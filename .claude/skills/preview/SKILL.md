@@ -55,6 +55,11 @@ grows to match.
 filename without it silently overwrites one capture with the other, leaving
 whichever ran last as the evidence for both.
 
+**This container draws in software**, at over a second a frame in the cube, so
+nothing it shows says how fast a page runs. `pnpm on:gpu <script>` runs a
+drawing script with its browser on a rented card; `src/rental/README.md` says
+what that spends and when it is worth it.
+
 ### 4. Report what you saw
 
 "Captured 3 screenshots" is not a finding. Read the images back and say what
