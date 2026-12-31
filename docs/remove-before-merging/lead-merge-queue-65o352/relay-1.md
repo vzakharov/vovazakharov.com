@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 12:04 UTC on 2026-12-31.
+State checked at 15:27 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -205,14 +205,16 @@ each session when its turn comes, and spots collisions early.
 ## 6. State
 
 This branch: `claude/lead-merge-queue-65o352`, no PR. It holds this file and
-the session's cost row. `main` is at `4873539ca` (#363). #334, #365, #364, #357,
-#366, #373 and #363 are in, each deploy and Suite green.
+the session's cost row. `main` is at `57c84e64a` (#376, the cubons'
+session, on Vova's word there: a put-away sheet no longer comes back over a
+cubon). #334, #365, #364, #357, #366, #373 and #363 are in too, each deploy and
+Suite green.
 
 - **#367** Vova's three answers on #365: no gift limit, 300 messages in ten
   seconds, scores of any length kept — finalized at `4c975438a` on `main`
   `4873539ca`; the lead walked the gate at 10:06 and it passes, vet and the
-  `score` rehearsal green, so it needs only Vova's word. Its
-  session has parked since: head `601bc2e69` adds that summary and must not land.
+  `score` rehearsal green, so it needs only Vova's word. Told at
+  15:27 to take in #376 (no conflicts), sweep its parked summary and attest again.
   `fix(vova):`, publishes. **Needs Vova's word.** Cube one contract, part two,
   `session_01WLCZ113pA24Yo7e1yHYcCL`. Its board card `arcade-scores` changes.
 - **#375** the dancing one dances through the maze, a lighter cat — draft, vet
@@ -221,9 +223,8 @@ the session's cost row. `main` is at `4873539ca` (#363). #334, #365, #364, #357,
   #368, or first if Vova says so. `feat(vova)`, publishes. **Needs Vova's look at
   the dance, and their word.** Creatures preview feedback,
   `session_01WLCYzzW4wBfgL8BoQXNNg8`, the session that landed #357.
-- **#363** cubons — merged as `4873539ca`, live, migration 0015 applied. Nobody
-  has yet signed in, or granted, passed or redeemed a cubon, on the live site; the
-  grant is the workflow `cube-cubon.yml`. Vova is asked whether to fix one gap: a
+- **#363** cubons — merged as `4873539ca`, live, migration 0015 applied. The
+  workflow `cube-cubon.yml` granted some at 15:01, and Vova has tried them. Vova is asked whether to fix one gap: a
   friend out on the island makes "Take me there" say "There's no telling where it
   is now" and spends the trip. (2) Cubons build and questions,
   `session_01WLCYzyeK1B75LbmcBeELVN`, its context four fifths full: archive it
@@ -314,8 +315,8 @@ of `main` at `4873539ca`, holding nothing unpushed.
 - **After every merge to `main`** that changes `src/cube-board` or `src/board`,
   until #374 lands, message the PDF session, `session_01WLCYzweqwbPX7YHr7s6tQJ`.
 - **Before every merge**, look whether the PR's board files say what it changes.
-- **#367** → on Vova's word, quote it to its session, which sweeps its parked
-  summary, attests the new head and merges; don't merge the branch as it stands.
+- **#367** → on Vova's word, quote it to its session, or merge from here if its
+  attestation names the head and contains `main`.
   Then the deploy and Suite, and the PDF session.
   Vova's latest request is "Any sessions ready to merge rn?": this one is.
 - **Then #375, #374 and #372** in the order Vova clears them: they conflict neither
