@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 21:22 UTC on 2026-12-31.
+State checked at 21:30 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -202,6 +202,13 @@ yourself, archive the old and start a new (relay take) on 2"
     - Agent: noted it as standing for those three; asked whether it covers every
       rehearsal, `rooms` on #361 first, and whether the rented GPU session may open a
       small PR with the rule and its 404 fix (no rule in the repo says it today).
+    - Then, #361 being attested, asked "May I merge pull request 361, the sign-in
+      wording, to the live site now, and may the GPU session open a small pull request
+      that sends every rehearsal too slow for the free runners to the card?"
+28. **Vova**: "Let’s do it"
+    - Agent: merged #361 as `b0f9706ca`; briefed the GPU session on the small PR; had
+      #369 catch up and #372 finalized, neither merged; asked again about #369's map in
+      Drive, an issue for per-PR previews, and the iPhone.
 
 ## 3. Intent
 
@@ -267,25 +274,20 @@ Suite green.
   is now" and spends the trip. (2) Cubons build and questions,
   `session_01WLCYzyeK1B75LbmcBeELVN`, its context four fifths full: archive it
   once Vova has answered, and give the fix to a new session.
-- **#361** says before sign-in that what you do is public, and takes back promises
-  on the live site that don't hold — at the front, attested at `bd6c8fb3c`, `main`
-  `30418260c` in it. Gate walked at 21:20: vet green, `drawing`, `cubon` and `talk`
-  passed, `rooms` passed on its second play, nothing awaiting an answer, squash check
-  passed (body in the scratchpad, `sq361.body`), board files current. The sign-in line
-  keeps Vova's "even if not under your name"; another wording means a new commit and
-  attestation. Three optional proposals open, one of them saying where a cubon's link
-  is copied that it carries your player ID (discussion_r5111453366). `feat(vova)`,
-  publishes. **Vova was asked for the word at 21:22.** Then tell the PDF session, since
-  the board changes. Cube creatures page review, `session_01WLCYzvx3mz8FqEtArmR5Vy`.
-- **#362** arcade hunters, move to `/cube/arcade` — draft, 5 files in conflict.
-  Arcade oversize boards, `session_01WLCYzw6ndPKv5izxmtQbrX`. Both this and #361
-  change the privacy page.
-- **#369** account rules into their entity, plus two fixes at Vova's ask, one of
-  them stopping an old key from deleting the player who came after it — draft,
-  `fix(vova)`, publishes; conflicts with `creatures` in
-  `features/account/model/account.ts`. Ahead of #363 if ready first. A
-  proposal there waits for Vova. Cube: account rules into their entity, and the
-  slow attack rehearsal, `session_01WLCZ113SaQ32mPgWeL9frh`.
+- **#361** the sign-in wording — merged as `b0f9706ca` on Vova's word; deploy
+  53045302233 and Suite 53045302150 watched. Cube creatures page review,
+  `session_01WLCYzvx3mz8FqEtArmR5Vy`: archive once it is live. Its optional proposals
+  are open, one of them saying where a cubon's link is copied that it carries your
+  player ID (discussion_r5111453366).
+- **#362** arcade hunters, move to `/cube/arcade` — draft, 9 files in conflict, after
+  #369. Needs #334's rename script and the layout recipe. Arcade oversize boards,
+  `session_01WLCYzw6ndPKv5izxmtQbrX`.
+- **#369** keeps an old session from deleting the player who came after it, and moves
+  the account's rules into their entity — at the front since 21:30, told to take `main`
+  in (3 files in conflict, the layout recipe) and finalize. `fix(vova)`, publishes.
+  **Needs Vova's word**, and Vova's answer whether a new key also clears the old
+  player's map from Google Drive (lead: yes). Cube: account rules into their entity,
+  and the slow attack rehearsal, `session_01WLCZ113SaQ32mPgWeL9frh`.
 - **#374** the cube board served at `vovazakharov.com/cube/board`, and boards
   printed as a PDF — draft, not finalized, parked by its session at 16:38. A
   `feat(vova)`, publishes, and makes any merge that changes the board publish vova
@@ -316,10 +318,13 @@ Suite green.
   takes a 404. It rides with the next change to the renting code, since only a first
   publish of the Worker should hit it; if run 53011098943 gets the same 404, it is
   worth a PR at once, and that needs Vova's ask.
-- **#372** DNS work goes to the host the nameservers name — draft with a squash
-  proposal, `docs:`, publishes nothing, touches no cube code, so it fits any gap.
-  Cloudflare PR deployments and infrastructure,
-  `session_01WLCYzzDbVVowyLXVvm6gjk`, which the lead has not written to.
+- **#372** DNS work goes to the host the nameservers name — `docs:`, publishes nothing,
+  no conflicts; told at 21:30 to finalize and report. **Needs Vova's word**, and asked
+  whether an issue should keep what was worked out about a URL per PR (lead: yes).
+  Cloudflare PR deployments and infrastructure, `session_01WLCYzzDbVVowyLXVvm6gjk`.
+- **The card's rule** — Rented GPU scripts review is writing it as a small PR, with the
+  404 fix, on Vova's word: rehearsals too slow for a free runner go to the card without
+  asking. It may play `rooms` and `cube` there once each. Merge needs Vova's word.
 - **#368** talk — merged as `30418260c` on Vova's word; live since 19:53, Suite green.
   Mic through Cube Voice, `session_01WLCYzz1HpKF2oJxZUr3B2U`, archived: anything Vova
   finds with a real microphone or headphones goes to a new session. Left open by it,
@@ -373,22 +378,20 @@ of an older `main`, holding nothing unpushed.
 
 ## 8. Next step
 
-- **The card is allowed, standing**: any branch in the queue may play `attack`,
-  `score` and `refuge` on it (`pnpm on:gpu rehearse:<name>`) without asking Vova, one
+- **The card is allowed, standing**: any branch in the queue may play a rehearsal too
+  slow for the free runners on it (`pnpm on:gpu rehearse:<name>`) without asking Vova, one
   run at a time. Tell #362's and #369's sessions at their turn. Other paid runs are
   asked for.
 - **After every merge to `main`** that changes `src/cube-board` or `src/board`,
   until #374 lands, message the PDF session, `session_01WLCYzweqwbPX7YHr7s6tQJ`.
 - **Before every merge**, look whether the PR's board files say what it changes.
-- **#361** → tell its session when #368 and #370 are on `main`; once attested, show Vova the
-  wording and ask for the word.
 - **Then #372 and #374**, held until those are in so they needn't take `main` in again.
   Vova is asked whether to finalize and merge #372; #374 waits for Vova to try the
   board on the iPhone. Neither conflicts with `main`.
 - **The cubons' island case** → on Vova's yes, a new session; publishes.
 - **The sidelong's link** → on Vova's yes, a session of its own or the creatures
   one; publishes.
-- **#362**; #334's rename script applies to it at its turn. **#369** after them.
+- **#362** → brief its session once #369 is in.
 
 Asked and unanswered, none of it blocking: whether starting over after a deletion
 clears the old player's map from Google Drive (#369); the game's name; whether to
