@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 111,
+    "inputTokens": 125,
     "cacheWrite5mTokens": 261306,
-    "cacheWrite1hTokens": 231303,
-    "cacheReadTokens": 11076757,
-    "outputTokens": 54469,
-    "thinkingTokens": 11035,
-    "responses": 57,
-    "costUsd": 6.4621294
+    "cacheWrite1hTokens": 249364,
+    "cacheReadTokens": 13470757,
+    "outputTokens": 63017,
+    "thinkingTokens": 14881,
+    "responses": 65,
+    "costUsd": 7.2564334
   },
   "estimate": {
     "at": "2026-12-31T08:01:15.593Z",
@@ -45,7 +45,7 @@
     }
   },
   "sessionId": "1bb78cf9-66af-552f-8f04-217f5dc552f8",
-  "branch": "claude/cubons-2ot1ai",
+  "branch": "HEAD",
   "cwd": "/home/user/vovazakharov.com/tmp/wt",
   "openingPrompt": "Run `/relay take claude/cubons-2ot1ai` — cubons are built (PR #363), and the one open question is answered. This session was started by the lead session (https:…",
   "prs": [
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01WLCYzyeK1B75LbmcBeELVN",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-31T08:00:54.621Z",
-  "lastResponseAt": "2026-12-31T08:25:37.561Z",
+  "lastResponseAt": "2026-12-31T08:32:30.755Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 78,
+    "inputTokens": 92,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 231303,
-    "cacheReadTokens": 8259610,
-    "outputTokens": 37441,
-    "thinkingTokens": 6124,
-    "responses": 40,
-    "costUsd": 4.2514780000000005
+    "cacheWrite1hTokens": 249364,
+    "cacheReadTokens": 10653610,
+    "outputTokens": 45989,
+    "thinkingTokens": 9970,
+    "responses": 48,
+    "costUsd": 5.045782
   },
   "subagents": {
     "inputTokens": 33,
@@ -79,21 +79,21 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 111,
+      "inputTokens": 125,
       "cacheWrite5mTokens": 261306,
-      "cacheWrite1hTokens": 231303,
-      "cacheReadTokens": 11076757,
-      "outputTokens": 54469,
-      "thinkingTokens": 11035,
-      "responses": 57,
-      "costUsd": 6.4621294
+      "cacheWrite1hTokens": 249364,
+      "cacheReadTokens": 13470757,
+      "outputTokens": 63017,
+      "thinkingTokens": 14881,
+      "responses": 65,
+      "costUsd": 7.2564334
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": null,
   "operatorWords": {
-    "chat": 6,
+    "chat": 42,
     "review": 0,
     "threads": 0
   },
@@ -102,12 +102,12 @@
   "branchLines": {
     ".yml": 47,
     ".md": 167,
-    ".json": 375,
-    ".ts": 3930,
+    ".json": 381,
+    ".ts": 3931,
     ".sql": 10,
     ".js": 2,
     ".yaml": 31,
-    ".tsx": 418,
+    ".tsx": 414,
     ".scss": 190
   }
 }
