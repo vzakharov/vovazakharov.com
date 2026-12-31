@@ -51,7 +51,7 @@ previews open, neither ordered nor turned down.
 
 ## Decisions
 
-The first six are recommendations Vova has not taken up; the last is built.
+The last is built; the rest are recommendations Vova has not taken up.
 
 - **Worker Previews (`wrangler preview`) over the alternatives.** Aliased
   Version URLs are not generated for a Worker that implements a Durable Object,
