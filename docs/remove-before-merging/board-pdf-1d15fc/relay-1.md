@@ -27,7 +27,12 @@ The opening message came from the lead, not from Vova: `/task` with two jobs. (1
 **Vova:** "cube/board for the url, and that's good to build (let's do it), but it doesn't solve the issue of viewing the one we have right now. Can't we make the images smaller in the PDF without losing too much quality (configurable; I might want light pdfs in between and a full-sized one once done)"
 
 - Agent: sent PDFs of 11.1 MB (light) and 8.2 MB (smallest); built the page at `/cube/board`; said the risk is a real iPhone (226 pictures, about 590 MB decoded) and asked: "Want me to publish this branch to preview.vovazakharov.com so you can try the board on your iPhone?"
-- The lead then reported #363 (cubons) merged. Agent: merged `main` in, sent the light PDF of the new board (11.2 MB), offered the full one, and repeated the preview question. (verbatim in Last agent turn)
+- The lead then reported #363 (cubons) merged. Agent: merged `main` in, sent the light PDF of the new board (11.2 MB), offered the full one, and repeated the preview question.
+- The session parked, then the lead reported #367 merged (the `arcade-scores` card). Agent: printed the board from `main` at 86322fa26 without merging it in, sent the light PDF (11.2 MB), told the lead and Vova that the longer card's bottom edge is covered by the picture below it, and asked about the preview again.
+
+**Vova:** "Not the first one, take the oldest untouched preview"
+
+- Agent: published to slot 2, https://preview2.vovazakharov.com/cube/board, and asked whether it stays open and is smooth on the iPhone. (verbatim in Last agent turn)
 
 ## Intent
 
@@ -50,11 +55,13 @@ Vova wants to see the current cube board easily, on an iPhone included, without 
 
 ## State
 
+- The branch holds preview slot 2, published from 708757a0a: `/cube/board` answers and all 233 pictures and icons load. `/preview` has the branch republish there, unasked, after each visible change it pushes.
+- `main` has moved on to at least 86322fa26, not merged in here: the lead asked that it wait for the PR's turn.
 - Branch `claude/board-pdf-1d15fc`, draft PR #374, `main` merged in up to 4873539ca (#363), everything pushed. No plan file, no PR subscription, no scheduled check-in.
 - PR title, body, QA checklist and squash proposal were refreshed for the hosted page before the #363 merge.
 - `CLAUDE.md` has a staged copy, `.claude/staged/CLAUDE.md.staged`, one sentence on the deploy rule; `/finalize` swaps it in.
 - Passed on the hosted-page code, before `main` was merged in: `tsc`, ESLint on `src/board`, `type-overlap`, `knip`, `check:masd`, `masd:clusters`, `lint:fsd`, the board tests and the line limit. `check:cycles` and stylelint passed just before the `sheet/` split. After the merge only `check:board-marks` and a PDF print ran.
-- Not run: the full vet, `/polish` over the hosted-page work, the edited workflows, and the page on a real iPhone.
+- The edited preview workflow has run green once. Not run: the full vet, `/polish` over the hosted-page work, the edited deploy workflow, and the page on a real iPhone.
 - Estimate for this session: 8 h middle developer (print layout, PDF export, picture options, tests), 4 h middle developer (hosted page, deploy gate, preview lane, phone zoom), 2 h middle developer (untangling artifact publishing). All of it is done here; the remainder is the landing.
 
 ## Pointers
@@ -69,11 +76,11 @@ Vova wants to see the current cube board easily, on an iPhone included, without 
 
 Wait for the operator. Pending on Vova:
 
-1. Publish this branch to preview.vovazakharov.com for an iPhone try? On a yes, `/preview live vova`. If Safari struggles, serve smaller pictures on the page.
+1. How does https://preview2.vovazakharov.com/cube/board behave on the iPhone: does it stay open, is it smooth? If Safari struggles, serve smaller pictures on the page and republish to slot 2.
 2. Does the island board's claude.ai artifact go too?
 3. Delete the two old cube artifacts on this account?
 
-Asked for and still to do: after each merge the lead reports that changes the board, take `main` in, print it light, look at it and send it. Once Vova is happy, `/polish`, then `/finalize`, then tell the lead the PR is ready; merging needs Vova's own word.
+Asked for and still to do: after each merge the lead reports that changes the board, print it light from that commit (a detached worktree of `main`, its board path given to `pnpm board pdf`), look at it and send it. Once Vova is happy, `/polish`, then `/finalize`, then tell the lead the PR is ready; merging needs Vova's own word.
 
 ## Last agent turn
 
@@ -82,9 +89,16 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-Cubons have landed, so here's the board as it now stands on `main`, in the light version (11.2 MB). The five new cards are at the bottom of the restrooms zone, and they printed cleanly. I sent light because you wanted full-sized only once things are done; say "full" if you'd like that one too.
+The second preview has gone longest untouched, since 29 December, so I'm publishing there.
 
-PR #374 now has the latest `main` merged in.
+The board is up, ready for your iPhone: **https://preview2.vovazakharov.com/cube/board**
 
-Still waiting on your word: want me to publish this branch to preview.vovazakharov.com so you can try the board on your iPhone?
+That's the second preview. It had gone longest untouched, since 29 December, and the work on it (the slanted walls) has already merged, so nobody lost anything. All 233 pictures and icons are there.
+
+What I'd like to know from the iPhone:
+
+- **Does it stay open?** The worry is Safari reloading or closing the page once all the pictures are in, so give it a minute of panning around.
+- **Is it smooth?** Try pinching in and out, then Fit and New.
+
+If Safari sulks, I'll serve smaller pictures there. This is the board as of cubons, so it doesn't have today's arcade scores card yet.
 ```
