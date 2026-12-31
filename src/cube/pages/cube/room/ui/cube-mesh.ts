@@ -290,12 +290,8 @@ export async function build(
   const posts = signed.flatMap(({ room, sign }) =>
     signPost(sign, room, placed(pose, room)),
   );
-<<<<<<< HEAD
-  const lookOf = roomLooks(pose, walls, plantedTraits, isOwn);
-=======
   const slants = boughtFirst(walls.slants, turnsIn(lots));
-  const lookOf = roomLooks(pose, { ...walls, slants }, rolledTraits, lots);
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
+  const lookOf = roomLooks(pose, { ...walls, slants }, plantedTraits, lots);
   const paper = (facets: readonly Facet[]) => asPaper(facets, lookOf);
   const welcome = await plantedWelcome();
   const held = furnishedRooms(full).map((room) =>

@@ -44,10 +44,7 @@ import {
   type RestroomClock,
   restroomClockIn,
 } from '@/cube/features/decor';
-<<<<<<< HEAD
-import { EYE_HEIGHT, plantedSetting } from '@/cube/features/player';
-=======
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
+import { plantedSetting } from '@/cube/features/player';
 import {
   cryAt,
   PLAY_INSTANT,

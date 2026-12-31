@@ -133,11 +133,7 @@ items:
     text: 'Whom may a creature kill? Only whoever made a monster of it: its maker, if the drawing asks for that in so many words, or a player who did it harm, the way people set mannequins alight. “That wrongdoer becomes a valid target,” said Vova. Everybody else it can only frighten'
   - id: restroom-next
     type: sticky
-<<<<<<< HEAD
-    updated: [2026-12-29T13:20:01.000Z, agent:cube]
-=======
     updated: [2026-12-29T20:00:00.000Z, agent:cube]
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
     box: [11790, 17720, 380, yellow]
     icon: 📖
     text: 'How the creatures get made: there’s a runbook, and it gives no example of one, or every creature would come out like it. A new Claude session follows it, a separate Claude makes each creature knowing nothing of the others, and Vova plays each one before it goes on the site'

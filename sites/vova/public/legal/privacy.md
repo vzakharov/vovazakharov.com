@@ -1,6 +1,6 @@
 ---
 description: What vovazakharov.com and the cube keep about you, why, and how to have it deleted.
-date: 2026-12-30
+date: 2026-12-31
 author: vova
 ---
 
@@ -18,13 +18,9 @@ Your body wears your cube name on a badge, also after you leave, since the body 
 
 ## Your drawings
 
-<<<<<<< HEAD
-You can make drawings and put them up across the cube. They’re there for everybody, so don’t draw what you wouldn’t want seen. A creature for the cube may be made after a drawing, and then the creature and a picture of the drawing go into the repository. A copy of the drawing may also hang on a test version of this site.
-=======
-A drawing you pin up in the cube is there for everybody, so don’t put on it what you wouldn’t want seen. Before it goes up you are asked to give it away, under [CC0](https://creativecommons.org/publicdomain/zero/1.0/): anybody may use it for anything, without asking you and without naming you. If you tick “Don’t ask me again” there, your answer goes for everything you pin later from that browser. The public list says of each drawing that you agreed.
+You can make drawings and put them up across the cube. They’re there for everybody, so don’t draw what you wouldn’t want seen. Before a drawing goes up, you are asked to give it away, under [CC0](https://creativecommons.org/publicdomain/zero/1.0/): anybody may use it for anything, without asking you and without naming you. If you tick “Don’t ask me again” there, your answer goes for everything you put up later from that browser. The public list says of each drawing that you agreed.
 
-Claude, an AI model made by [Anthropic](https://www.anthropic.com/legal/privacy), looks at it and makes a creature for the cube after it, and the creature and the drawing go into the repository. From then on both are part of the cube, so the drawing may also hang, without your ID, in other restrooms and on test versions of this site. Claude is given nothing about you that isn’t public.
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
+A creature for the cube may be made after a drawing, and then the creature and the drawing go into the repository. From then on both are part of the cube, so the drawing may also hang, without your ID, elsewhere in the cube and on test versions of this site.
 
 If a drawing is obscene, or gives away how to reach a real person, I may change or hide it. The server then keeps the original and shows it to nobody.
 

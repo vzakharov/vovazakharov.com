@@ -18,6 +18,7 @@ import {
   type Cue,
   plantedSetting,
   plantedTraits,
+  plantedWalls,
 } from '@/cube/features/player';
 import {
   BEACH,
@@ -50,18 +51,10 @@ import {
   type Heard,
 } from '../../../cast';
 import { FIRST_ROOM } from '../../../lens';
-<<<<<<< HEAD:src/cube/pages/cube/play/walk/ui/hearing.ts
-import { beingsHeard, type Body, showersNear } from '../../../others';
-import { criesHeard, cryingNear } from '../../../pinned';
-import type { Heard } from '../../../room';
-import { type Telephone, telephone } from './telephone';
-=======
-import { rolledTraits } from '../../../maze';
 import { beingsHeard, type Body, reachOf, showersNear } from '../../../others';
 import { cryingNear } from '../../../pinned';
 import { telephone, type WithPhone } from '../../telephone';
 import { lastingHeard } from './lasting';
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b:src/cube/pages/cube/play/hearing/ui/hearing.ts
 
 /** What the ear hears: the body's own cues, and the rooms' sounds. */
 export type Hearing = CanDispose &

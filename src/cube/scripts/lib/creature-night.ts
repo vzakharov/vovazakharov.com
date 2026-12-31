@@ -22,13 +22,14 @@ import {
   strollIn,
   strollOf,
 } from '@/cube/features/creatures';
+import { plantedSetting } from '@/cube/features/player';
 import {
   creaturesOut,
   PLAY_INSTANT,
   worldWith,
 } from '@/cube/pages/cube/index.node-safe';
 
-import { plantedSetting, rolledMaze } from './planted-rooms';
+import { rolledMaze } from './planted-rooms';
 
 /** The room a creature is in at an instant, what it shows there, and about where that is. */
 export type Caught = WithQuads & { within: Setting; whereabouts: Vec3 };

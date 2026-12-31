@@ -259,15 +259,9 @@ plan sits under `docs/plans/` again.
 
 ## DRY notes
 
-<<<<<<< HEAD
 - **Reused as it is**: `drawInkedSheet` for the wall, the twitching and every
-  picture of a drawing outside the game; `/polish`, `/pr`, `/sync-branch` and
-  `/preview` for a run's landing.
-=======
-- **Reused as it is**: `drawSheet` and `drawInk` for the wall, the twitching and
-  every picture of a drawing outside the game; `/polish`, `/pr` and `/preview`
+  picture of a drawing outside the game; `/polish`, `/pr` and `/preview`
   for a run's landing.
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 - **Shared, with one home**: the restroom's time in `entities/world`, read by
   the wall, the paper, the creatures, the server and the page of their nights;
   `cube/scripts/lib/painted.ts` for a drawing's picture.

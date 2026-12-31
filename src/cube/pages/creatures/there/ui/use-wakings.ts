@@ -1,9 +1,9 @@
 import {
-  CUBE_BACKEND,
   entriesSchema,
   LEDGER_PATH,
   overlaid,
 } from '@/cube/shared/backend-protocol';
+import { asked } from '@/cube/shared/lib/asked';
 import { alteredBy } from '@/cube/entities/ledger';
 import { CREATURES, madeOf } from '@/cube/features/creatures';
 
@@ -15,9 +15,8 @@ const ASKS_EVERY = 60_000;
 
 /** The creatures whose drawings hang in the world now, each at the restroom its own is in; null while the world is out of reach. */
 async function wakingNow(): Promise<Waking[] | null> {
-  const answer = await fetch(`${CUBE_BACKEND}${LEDGER_PATH}`).catch(() => null);
-  if (answer?.ok !== true) return null;
-  const entries = entriesSchema.parse(await answer.json());
+  const entries = await asked(LEDGER_PATH, entriesSchema);
+  if (entries === null) return null;
   const hung = [...alteredBy(overlaid(new Map(), entries)).drawings];
   const there = CREATURES.flatMap((creature) => {
     const own = hung.find(([, pinned]) => madeOf(pinned) === creature);
