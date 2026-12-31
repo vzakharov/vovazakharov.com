@@ -7,23 +7,25 @@ what their mouth does in signs that look the way they sound: a mouth
 drawn as the lips that make it, a hum as a smooth wave, a hiss as a
 jagged one. Nothing recognizes words, so it writes any language, and
 everyone near sees it. The signs unroll from the bubble's middle in a
-spiral at one steady speed, each as long as its sound, with silence as a
-faint flat trace between them, and come apart into dots outside. The
-bubble grows as they fill it and pops when the key is let go, leaving
-the last signs to crumble in the air. It is a piece of cardboard that
-faces where its talker does: printed in front, a corrugated edge from
-the side and plain brown box behind.
+spiral, each as long as its sound. The bubble is a piece of cardboard,
+printed in front and plain brown box behind, that pops when the key is
+let go and leaves its last signs to crumble in the air.
 
-The microphone is open only while the key is held, and its sound never
-leaves the page, which works out from it what the speaker's mouth is
-doing. The signs alone go out; the server checks that they keep to the
-time that has passed, tells those near and keeps nothing, and the
-privacy policy says so. The speaker sees the same signs along the bottom
-of their screen, and a line there says why nothing happens when nothing
-does. Only signed-in players talk, so a banned one cannot.
+Every voice starts off, so nobody hears a stranger they did not ask
+for. A crossed-out loudspeaker sits on the bubble's shoulder: whoever
+looks at the bubble or its talker's face turns it on with E or a tap,
+and hears the talker from where they stand, a third of a second late.
+The choice is kept over visits and devices. The talker sees whether
+anybody hears them, and not who.
 
-Nobody hears anybody yet: a voice is to be turned on one person at a
-time, said by the cube's own mouth from where they stand.
+What is heard is the cube's own mouth, never a recording. The
+microphone is open only while the key is held, and its sound does not
+leave the page, which works out from it what the speaker's mouth is
+doing. The signs go to everyone near; the mouth's movements go out only
+while somebody has the voice on, and to those listeners alone. The
+server checks that both keep to the time that has passed and stores
+neither, and the privacy policy says so. Only signed-in players talk, so
+a banned one cannot.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```

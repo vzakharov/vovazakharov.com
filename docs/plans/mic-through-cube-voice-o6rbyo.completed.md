@@ -121,8 +121,8 @@ And from the cube's own rules:
    everyone watching the speaker's room through `Rooms.tell`, as it does a step
    or a move. Whoever sees it runs the line about a third of a second behind the
    mouth, so that a late message does not stop it.
-5. **Send the numbers** every 100 ms, only while the world says that somebody
-   hears: ten frames at a byte a number, as base64url, about 1.5 KB a second.
+5. **Send the numbers** every 80 ms, only while the world says that somebody
+   hears: eight frames at a byte a number, as base64url, about 1.2 KB a second.
    They go to those listeners alone. They ride in the signs' own messages: a
    walking body sends ten a second and its signs twelve, and ten more would pass
    the socket's limit of thirty.
@@ -131,9 +131,11 @@ And from the cube's own rules:
    It holds about 100 ms back to ride out late messages, and fades to silence
    when they stop coming.
 
-From mouth to ear I expect 0.3 to 0.4 seconds, an estimate and not a
-measurement. The second bite measures it. Turning somebody on mid-sentence
-starts from the next message, so the first word is lost.
+From mouth to ear it takes a third of a second: 330 ms in the middle, measured
+between two pages on one machine. Writing it down takes 176 of them, and 153 are
+held back against late messages. What the microphone, the loudspeaker and a real
+network add comes on top. Turning somebody on mid-sentence starts from the next
+message, so the first word is lost.
 
 ## Eaten so far
 
@@ -207,13 +209,11 @@ A vowel held for several seconds fades, being taken for the room's own hum.
 
 - **A try on real devices**: the levels, the delay, and whether anybody
   understands a word.
-- **Kept ideas** as cards on the cube's board (§ "Ideas kept for later").
 
-**Its neighbours.** #357, #361, #362 and #363 change files this work shares: the
-privacy policy, the sound laws, the wire and the world's `hear`. They land
-first. What this branch adds to a shared file is kept to a line or two that call
-into files of its own, so that merging `main` in afterwards stays small. The
-board's cards come last.
+**Its neighbours.** #361, #362, #367 and #369 are to land first, and `main` has
+moved under nine files this branch changes. #367 is the one it needs: today a
+page that stalls for a second while its player talks sends what it held back in
+one go, passes the socket's limit and is cut off until it connects again.
 
 One PR in two bites. There is no separate bite for muting, because a voice
 nobody asked for is never heard, and a banned account cannot sign in to talk.
