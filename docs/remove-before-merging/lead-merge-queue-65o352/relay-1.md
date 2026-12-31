@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 23:12 UTC on 2026-12-31.
+State checked at 23:33 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -301,7 +301,14 @@ Suite green.
   Vet green on `8eb8e4ab1`. Its attack run 53046113004 found the card taken by the GPU
   session's `rooms` ("A rental already exists") and went on in software; told at 22:55
   to cancel it and play attack, score and refuge on the card, one after another.
-  Attack passed on the card (53051675446); score playing since 23:05 (53052897962).
+  Attack passed on the card (53051675446); score is playing there (53053866842), then
+  refuge and rooms; cubon, arcade, drawing, talk, pack and cube passed on free runners.
+  `tax` failed twice on a fault of #368's, live on `main`: `dispose` in
+  `src/cube/features/talk/mic/ui/mic.ts` ends the microphone's worker with its error
+  listener on, so a worker still loading reports an error, and a player leaving the
+  shared floors just then could be told the microphone is missing (read in the code,
+  not seen). The lead gave the fix to #369 at 23:33, as its own commit. The final vet
+  and rehearsals wait for Vova's three answers.
 - **#377** the card's rule for slow rehearsals (`chore:`, publishes nothing; Rented GPU
   scripts review, `session_01WLCYzwCwxs3suAX8DQewp6`) — attested at `a6919946c`, `main`
   `b0f9706ca` in it, gate walked at 23:12 (squash body in the scratchpad, `sq377.body`),
