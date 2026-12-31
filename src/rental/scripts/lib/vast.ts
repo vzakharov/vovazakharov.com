@@ -4,7 +4,12 @@ import { z } from 'zod';
 
 import type { WithKey } from '@/kernel/shared/typings';
 
-import { isLabel, RENTAL_MS, type Renter } from '@/rental/shared/lease';
+import {
+  isLabel,
+  RENTAL_MS,
+  type Renter,
+  RENTERS,
+} from '@/rental/shared/lease';
 
 import { api, PublicError, type Runtime } from './runtime.ts';
 
@@ -132,9 +137,6 @@ const accountSchema = z
   .object({ credit: z.number().optional(), balance: z.number().optional() })
   .transform(({ credit, balance }) => credit ?? balance)
   .pipe(z.number());
-
-/** Everyone the one card at a time is shared between. */
-const RENTERS: readonly Renter[] = ['island', 'gpu-run'];
 
 /** A new label, of the shape `isLabel` holds one to. */
 export const newLabel = (renter: Renter, run: string) =>
