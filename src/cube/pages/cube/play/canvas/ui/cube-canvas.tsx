@@ -29,11 +29,13 @@ import { Inventory } from '../../inventory';
 import { SheetInHand } from '../../jotter';
 import { HungLines } from '../../lines';
 import { MatchCount } from '../../matchboxes';
-import { SaleOffer, useOffer } from '../../offer';
+import { SaleOffer } from '../../offer';
 import { Hint } from '../../prompts';
-import { useInventory, type Walk } from '../../reach';
-import { useSheet } from '../../sheets';
+import type { Walk } from '../../reach';
+import { CubonInHand, CubonLine } from '../../ticket';
+import { useVeil, Veil } from '../../veil';
 import { walk } from '../../walk';
+import { useHold, useWindows, type WithMenu } from '../../windows';
 import { CornerButtons } from './corner-buttons';
 import classes from './cube.module.scss';
 import { FrameRate } from './frame-rate';
@@ -41,13 +43,9 @@ import { HandButtons } from './hand-buttons';
 import { type HintsCopy, hintsWorded, pressHint } from './hints-worded';
 import { TouchControls } from './touch-controls';
 import { useTouchScreen } from './touch-screen';
-import { useAccount } from './use-account';
-import { useHold, type WithMenu } from './use-hold';
 import { useLots } from './use-lots';
 import { useReach } from './use-reach';
 import { useSceneReads } from './use-scene-reads';
-import { useVeil } from './use-veil';
-import { Veil } from './veil';
 
 /** Puts away nothing, before the first render has something to. */
 const NOTHING_OPEN = (): void => undefined;
@@ -92,7 +90,7 @@ export function CubeCanvas({
   veil: veilCopy,
   ...hintsCopy
 }: CubeCanvasProps) {
-  const { offer: offerCopy, denials, tapped } = hintsCopy;
+  const { offer: offerCopy, denials, tapped, cubon: cubonCopy } = hintsCopy;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [failure, setFailure] = useState<Error | null>(null);
   const [missing, setMissing] = useState(false);
@@ -110,47 +108,50 @@ export function CubeCanvas({
   const putAwayRef = useRef(NOTHING_OPEN);
   const { veiled, isVeiled, isVeiledRef, setDying, cover, lift } =
     useVeil(putAwayRef);
-  const { hold, isHeld } = useHold({ paused, onMenu }, isVeiledRef);
+  const holding = useHold({ paused, onMenu }, isVeiledRef);
+  const { isHeld } = holding;
+  const { visit, goOn } = useVisit({ gone });
+  const windows = useWindows({
+    ...holding,
+    denials,
+    goOn,
+    isFree: free && !paused && !isVeiled,
+    isIndoors: floor !== null,
+  });
+  const { paper, inventory, viewer, openOffer, sale, cubons } = windows;
+  const {
+    openAccount,
+    accountDialog,
+    isUncovered,
+    isPaperOut,
+    isBare,
+    putAway,
+  } = windows;
   const {
     hasSheet,
     out: sheetOut,
     shown: sheetShown,
     hooks: sheetHooks,
     jot,
-  } = useSheet(hold, isHeld);
-  const inventory = useInventory(hold, isHeld);
+  } = paper;
   const {
+    held: carried,
+    opened: inventoryOpen,
     openWith: openInventory,
     carry,
     open: openOwnInventory,
     close: closeInventory,
-    opened: inventoryOpen,
   } = inventory;
-  const {
-    held,
-    opened: accountOpen,
-    open: openAccount,
-    close: closeAccount,
-  } = useAccount(hold);
-  const viewer = held.identity?.id ?? null;
   const told = useTold();
   const { altered, purse } = told;
   const lots = useLots(altered, viewer, sceneRef);
-  const whose = { ...pick(altered, 'sold'), viewer };
-  const { open: openOffer, sale } = useOffer(whose, denials, hold);
   const { offer, onClose: closeOffer } = sale;
-  const { visit, goOn } = useVisit({ gone });
   const { here, ...timed } = useSceneReads(sceneRef);
   // Thrown while rendering, so the route's error boundary shows it.
   if (failure !== null) throw failure;
 
   useEffect(() => {
-    putAwayRef.current = () => {
-      closeOffer();
-      closeAccount();
-      closeInventory();
-      sheetShown.onClose();
-    };
+    putAwayRef.current = putAway;
   });
 
   useEffect(() => world.attend(), []);
@@ -227,13 +228,12 @@ export function CubeCanvas({
   const isPlaying = free && !paused && !inventoryOpen;
   /** Whether the player is at an arcade machine, which no map then covers. */
   const isSeated = pressing.way === 'leave';
-  const boxes = inventory.held?.matchboxes ?? [];
+  const boxes = carried?.matchboxes ?? [];
   const hints = hintsWorded(touch, hintsCopy);
   /** Whether what was paid is told over the walk: seen, indoors and with no menu on it. */
   const isRead = floor !== null && !paused;
-  /** Whether nothing the player opened is over the walk. */
-  const isUncovered = offer === null && !inventoryOpen;
-  const prompt = isUncovered ? matches : null;
+  // Whoever is offered a drawing for nothing is told no price of one.
+  const prompt = isUncovered && !cubons.isOffered ? matches : null;
   const drawn = (
     <canvas
       ref={canvasRef}
@@ -256,10 +256,8 @@ export function CubeCanvas({
     <>
       {drawn}
       {veil}
-      {/* What is told over the walk gives way to the sheet, which is seen over it too. */}
-      <div
-        className={cx(classes['over'], sheetOut !== null && classes['hush'])}
-      >
+      {/* What is told over the walk gives way to paper in the hands, which is seen over it too. */}
+      <div className={cx(classes['over'], isPaperOut && classes['hush'])}>
         {floor !== null && (
           <p className={classes['floor']} aria-live="polite">
             {fillSlots(floorLine, { floor })}
@@ -308,7 +306,11 @@ export function CubeCanvas({
           {...pick(offerCopy, 'cubles', 'andTax')}
           told={toldCopy}
           {...{ boxes, presses, out }}
-        />
+        >
+          {isBare && !paused && cubons.line !== null && (
+            <CubonLine {...cubons.line} {...{ denials }} copy={hints.cubon} />
+          )}
+        </HungLines>
         <Hint
           line={prompt?.line ?? null}
           {...{ pill, isHandsUp, isSeated }}
@@ -345,7 +347,8 @@ export function CubeCanvas({
         copy={offerCopy}
       />
       <Inventory
-        {...pick(inventory, 'opened', 'held')}
+        opened={inventoryOpen}
+        held={carried}
         copy={inventoryCopy}
         {...pick(offerCopy, 'cubles')}
         onClose={closeInventory}
@@ -361,6 +364,10 @@ export function CubeCanvas({
           closeInventory();
           jot(null, sheet);
         }}
+        onCubon={(cubon) => {
+          closeInventory();
+          cubons.open(cubon);
+        }}
       />
       <SheetInHand
         out={sheetOut}
@@ -372,14 +379,21 @@ export function CubeCanvas({
           sceneRef.current?.pin();
         }}
       />
+      {cubons.held !== null && (
+        <CubonInHand
+          {...cubons.held}
+          {...pick(sheetShown, 'how', 'lay')}
+          {...{ denials }}
+          copy={cubonCopy}
+        />
+      )}
       <AccountDialog
-        opened={!paused && (accountOpen || held.step.at !== 'idle')}
-        account={held}
+        {...accountDialog}
+        opened={!paused && accountDialog.opened}
         owned={told}
         copy={accountCopy}
         onLoggedOut={backToMenu}
         {...pick(offerCopy, 'cubles')}
-        onClose={closeAccount}
       />
     </>
   );

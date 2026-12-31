@@ -1,6 +1,6 @@
 /**
  * What is on a sheet of paper: the strokes a pen leaves, in the sheet's own
- * units, `JOTTED_ON`, the creases, the drawings and notes on the restrooms'
+ * units, `JOTTED_ON`, the creases, a print, the drawings and notes on restroom
  * walls. Which sheet is out is `sheets`'; the pointer that draws is `jotter`'s.
  */
 
@@ -26,6 +26,7 @@ export {
   type Spot,
   touched,
 } from './lib/pen';
+export type { Paints, Print, WithPrinted } from './lib/print';
 export { drawSheetBack } from './lib/sheet-back';
 export { drawSheet } from './lib/sheet-paper';
 export { worldDrawings } from './ui/drawn-in';

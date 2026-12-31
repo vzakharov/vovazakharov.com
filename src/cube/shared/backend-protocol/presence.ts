@@ -11,8 +11,11 @@ export const PRESENCE_SOCKET = {
 
 /** What the server takes from one socket, closing one that goes past any of it. */
 export const SOCKET_LIMITS = {
-  /** Messages in a second. */
-  messages: 30,
+  /**
+   * The `most` messages `within` so many milliseconds, long enough for what a
+   * stalled network held back to come all at once.
+   */
+  messages: { most: 300, within: 10_000 },
   /** Characters in a message. */
   characters: 64 * 1024,
   /** Milliseconds with no message, a ping being one. */

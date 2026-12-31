@@ -13,8 +13,11 @@ import type { FromHome, StrollAsked, Visit, Visiting } from './stroll';
  */
 export type Stay = Visiting<Passing | null>;
 
-/** A night of a creature, and how long that is in seconds. */
-export type NightOut = FromHome & { nightLasts: number };
+/** How long a night is, in seconds. */
+export type Lasting = { nightLasts: number };
+
+/** A night of a creature, and how long that is. */
+export type NightOut = FromHome & Lasting;
 
 /** The seconds since dusk between which a creature is away from home. */
 const awayIn = (

@@ -119,6 +119,8 @@ export type Labeled = { label: string };
 /** What a thing tells in words: a line of instructions, a badge. */
 export type Saying = { says: string };
 
+export type CanClose = { close: () => void };
+
 /** What a control does when pressed. */
 export type Clickable = { onClick: () => void };
 

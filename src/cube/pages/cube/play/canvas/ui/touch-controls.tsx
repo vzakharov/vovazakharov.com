@@ -3,12 +3,11 @@ import { useEffect, useState } from 'react';
 import { cx } from '@/kernel/shared/lib/class-names';
 
 import type { COPY } from '../../../copy';
+import type { WithOnShown } from '../../prompts';
 import classes from './cube.module.scss';
 
-type TouchControlsProps = {
+type TouchControlsProps = WithOnShown & {
   copy: (typeof COPY)['controls'];
-  /** Hears that the overlay has faded out, its while over. */
-  onShown: () => void;
 };
 
 /**

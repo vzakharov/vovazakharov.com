@@ -88,6 +88,7 @@ export function walk(
     laid,
     setSheetHeld,
     drawnOn,
+    toPin,
     spend,
     ...deathly
   }: Hooks,
@@ -108,7 +109,7 @@ export function walk(
     if (document.pointerLockElement === canvas) document.exitPointerLock();
   };
   const link = play ? NOBODY_SIGNED_IN : world;
-  const sheet = walkSheet(link, { laid, setSheetHeld, drawnOn, spend });
+  const sheet = walkSheet(link, { laid, setSheetHeld, drawnOn, toPin, spend });
   const hand = worldHand(link, {
     ...sheet.hanging,
     show: setMatches,

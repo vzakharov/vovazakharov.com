@@ -21,6 +21,7 @@ import {
   pipeRings,
   type Placing,
   roundAbout,
+  settled,
   type Skin,
   skinOf,
   unitOf,
@@ -301,7 +302,8 @@ function waterOf(
 /**
  * As much of it as is off the paper, `placeOf` telling where each part's points
  * are in the room, null for one still on it: heels at the origin, its mug hung
- * over them.
+ * over them. A part's placing has to be one `settled` may take, but for the
+ * neck's, which bends while the cat is still in the paper.
  */
 export function bodyOf(
   room: Room,
@@ -313,9 +315,12 @@ export function bodyOf(
   /** What `drawn` makes of a part, placed by the mug it hangs with. */
   const hanging = (part: Part, drawn: (place: Placing) => Quad[]): Quad[] => {
     const place = placeOf(part);
-    return place === null ? [] : drawn((point) => place(hang(point)));
+    if (place === null) return [];
+    const hangs: Placing = (point) => place(hang(point));
+    return drawn(part === 'neck' ? hangs : settled(hangs));
   };
-  const legs = placeOf('legs');
+  const standing = placeOf('legs');
+  const legs = standing && settled(standing);
   return [
     ...hanging('mug', (place) => [
       ...inked(room, MUG_SKIN, MUG_PENS, place),
@@ -327,11 +332,9 @@ export function bodyOf(
     ...hanging('paw', (place) =>
       pawOf(pose).flatMap((skin) => inked(room, skin, CAT_PENS, place)),
     ),
-    ...(legs === null
-      ? []
-      : legsOf(stood, hang).flatMap((skin) =>
-          inked(room, skin, MUG_PENS, legs),
-        )),
+    ...legsOf(stood, hang).flatMap((skin) =>
+      legs === null ? [] : inked(room, skin, MUG_PENS, legs),
+    ),
     ...hanging('head', (head) => [
       ...headOf(room, pose, head, CAT_PENS, MUG_PENS.ink),
       ...hanging('neck', (neck) =>

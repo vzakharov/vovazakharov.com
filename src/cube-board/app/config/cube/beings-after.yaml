@@ -242,7 +242,10 @@ items:
   - id: being-tax-tags
     type: sticky
     updated: [2026-12-30T18:20:00.000Z, agent:cube]
+<<<<<<< HEAD
     fresh: true
+=======
+>>>>>>> origin/main
     box: [17684, 7500, 380, yellow]
     icon: 🧾
     text: 'While a teleportation tax counts down, any press that does something takes it too, so the tag says “Matchbox 7 + tax 20”. You’re let off the tax if the matchbox is all you can afford, or if you buy something for more than 100 cubles'

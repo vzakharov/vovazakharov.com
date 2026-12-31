@@ -101,5 +101,9 @@ export {
 } from './model/thrown';
 export { type View, viewOf } from './model/view';
 export { upToView, type Viewing } from './model/viewing';
+<<<<<<< HEAD
 export { plantedSetting, plantedTraits, plantedWalls } from './model/walls';
+=======
+export { plantedMaze, plantedWalls } from './model/walls';
+>>>>>>> origin/main
 export { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';

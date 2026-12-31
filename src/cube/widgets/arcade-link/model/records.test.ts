@@ -8,8 +8,6 @@ import { LANGUAGE_VERSION } from '@/arcade/entities/game';
 import {
   type Asked,
   type Denial,
-  LONGEST_PLAY,
-  MOST_KEPT,
   overlaid,
   type Recorded,
   SCORE_PRICE,
@@ -126,16 +124,11 @@ describe('the score of a play', () => {
     assert.equal(records.offer(SAT_AT, worthless), null);
   });
 
-  it('is asked about up to the longest play the world keeps, and of none longer', () => {
+  it('is asked about however long the play was', () => {
     const { records, over } = lost();
-    const isOffered = (ticks: number, pressed: number): boolean => {
-      const presses = Array.from({ length: pressed }, () => 32);
-      const play: Playing = { ...over, presses, ticks: () => ticks };
-      return records.offer(SAT_AT, play) !== null;
-    };
-    assert.ok(isOffered(LONGEST_PLAY - 1, MOST_KEPT));
-    assert.ok(!isOffered(LONGEST_PLAY, 0));
-    assert.ok(!isOffered(0, MOST_KEPT + 1));
+    const presses = Array.from({ length: 100_000 }, () => 32);
+    const long: Playing = { ...over, presses, ticks: () => 9 * 60 * 60 * 30 };
+    assert.notEqual(records.offer(SAT_AT, long), null);
   });
 
   it('says why the world would not have it', async () => {

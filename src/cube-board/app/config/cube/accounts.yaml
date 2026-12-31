@@ -61,8 +61,12 @@ items:
     text: 'Anyone can meet other players from floor 7 onward, even when everyone is signed out. On floor 6 the first hint of another player is a footstep from below.'
   - id: a-start-menu
     type: image
+<<<<<<< HEAD
     updated: [2026-12-30T17:23:00.000Z, agent:cube]
     fresh: true
+=======
+    updated: [2026-12-11T15:30:10.000Z, agent:cube]
+>>>>>>> origin/main
     box: [12118, 6960, 960]
     src: images/accounts-start-menu.webp
     text: 'The start menu signed out: Play, the one-click sign-in, About, and the privacy policy. Before you sign in, it tells you that everything you do in the cube while signed in is public. The account window says so too, in the cube and in the arcade'
