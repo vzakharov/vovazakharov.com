@@ -11,7 +11,8 @@
  *   usual tax. They pin its sheet for nothing. The link, used up, says so on the
  *   shore, where whoever has never been in the cube wakes.
  * - `redeemed`: a player granted one redeems it, and is brought to its restroom,
- *   the tax waived.
+ *   the tax waived. They draw on its sheet, put that away, and hold up another
+ *   cubon, with nothing of the sheet over it.
  * - `tapped`: a player on a phone is granted one, and taps the line that says so.
  *
  *   pnpm rehearse:cubon                     # frames to tmp/cube/cubon/
@@ -90,15 +91,25 @@ const passes = async (page: PlayerPage, line: string): Promise<void> =>
     `Nothing said “${line}”`,
   );
 
+/** The button that redeems the cubon in the hands, as page source; undefined there while none is out. */
+const REDEEM_BUTTON = `[...document.querySelectorAll('dialog[open] button')].find(({ textContent }) => textContent === 'Redeem')`;
+
 /** Resolves once `page` has a cubon out, up in the hands. */
 const isOut = async (page: PlayerPage): Promise<void> =>
   once(
-    async () =>
-      isSo(
-        page,
-        `[...document.querySelectorAll('dialog[open] button')].some(({ textContent }) => textContent === 'Redeem')`,
-      ),
+    async () => isSo(page, `${REDEEM_BUTTON} !== undefined`),
     'The cubon never came out',
+  );
+
+/** Whether a click in the middle of `REDEEM_BUTTON`, in `page`, is that button's. */
+const isInReach = async (page: PlayerPage): Promise<boolean> =>
+  isSo(
+    page,
+    `(() => {
+      const button = ${REDEEM_BUTTON};
+      const { x, y, width, height } = button.getBoundingClientRect();
+      return button.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    })()`,
   );
 
 /** Keeps what `page` copies, a headless browser's clipboard being nobody's to read. */
@@ -135,11 +146,12 @@ const has = async (
     `Nobody has ${String(cubons)} cubons and ${String(sheets)} sheets`,
   );
 
-/** Grants `page`'s player `count` cubons, as the operator's `run`. */
+/** Grants `page`'s player, who has none and so many haunted `sheets`, `count` cubons, as the operator's `run`. */
 const grant = async (
   page: PlayerPage,
   run: string,
   count: number,
+  sheets = 0,
 ): Promise<readonly string[]> => {
   const { cubons } = await granted(
     CUBE_BACKEND,
@@ -148,7 +160,7 @@ const grant = async (
     // The Worker judges a signature by the real clock, not the rehearsal's.
     new Date(),
   );
-  await has(page, count, 0);
+  await has(page, count, sheets);
   return cubons;
 };
 
@@ -304,6 +316,17 @@ async function redeemed(rig: Rig): Promise<void> {
   await page.press('KeyJ');
   await sheetIsUp(page);
   await shoot('its-sheet', page);
+
+  say('another is held up once its sheet is put away');
+  await drawnOn(page, BODY);
+  await page.press('KeyJ');
+  await page.drawn(10);
+  await grant(page, '4', 1, 1);
+  await page.press('KeyC');
+  await isOut(page);
+  await page.drawn(20);
+  await shoot('over-no-sheet', page);
+  assert.ok(await isInReach(page), 'Something lies over the cubon');
   await page.leave();
 }
 
