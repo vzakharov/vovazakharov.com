@@ -206,6 +206,8 @@ voice on with **E** or a tap, and off the same way.
   loudspeaker and their voice are the real ones (`link/model/echo.ts`), and
   since they hear you, your own loudspeaker is green. What it leaves out is the
   way through the world: the signs and the numbers never leave the page for it.
+  It works on the live site as well, by the operator's word, and nothing in the
+  game mentions it.
 
 `LAWS.voice` and the fixed gain were set by reckoning, beside the other sounds
 of a body. Nobody has listened to them in a room yet.
@@ -258,6 +260,10 @@ All of these run on the listening page today, so each can be heard there first:
 - messages in signs: something said once and left on a wall, to be read, or read
   aloud, by whoever comes next. At 20 bytes a second it would cost the ledger
   next to nothing.
+
+One came with `cube.echo()`, and is the operator's: a mirror in the cube that
+says back what is said to it. Two players before one mirror have to hear the
+same thing, so unlike the console's echo it would answer through the world.
 
 Two that were talked about and never built: over-articulated speech, and half
 the frame rate.
