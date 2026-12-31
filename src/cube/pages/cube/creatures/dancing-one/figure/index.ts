@@ -20,5 +20,7 @@ export {
   type Pair,
   PIXEL,
   type Scaled,
+  type Side,
+  strided,
 } from './lib/pose';
 export { SHEET_FOOT, STANCE_MIDDLE } from './lib/sheet';

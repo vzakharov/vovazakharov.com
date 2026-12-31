@@ -1,6 +1,6 @@
 import { keptIn } from '@/kernel/shared/cache';
 
-import type { Rendering } from '@/sound/shared/signal';
+import type { RatedSamples, Rendering } from '@/sound/shared/signal';
 
 import type { Follower, LetGo, Movable } from '../../bodies';
 import { bufferOf } from './buffer';
@@ -10,8 +10,14 @@ export type WithContext = { context: AudioContext };
 /** Where what makes its own sound plays it. */
 type Speaker = WithContext & { out: AudioNode };
 
+/** What plays all it is given from one place, which moves. */
+export type Emitter = Movable<'heard'> & {
+  /** Plays `said` there once, from `at` on by its context's clock. */
+  sound: (said: RatedSamples, at: number) => void;
+};
+
 /** A place in the room that something else plays into, on the one strand it has. */
-export type Outlet = Movable<'heard'> & Speaker;
+export type Outlet = Emitter & Speaker;
 
 /** What a page has things heard through that sound by themselves; both null while nothing can be heard. */
 export type Ears = {
@@ -121,6 +127,12 @@ export function outletOf(context: AudioContext, ends: Ends): Outlet {
     context,
     out,
     place,
+    sound: ({ samples, rate }, at) => {
+      const buffer = bufferOf(context, [samples], rate);
+      const source = new AudioBufferSourceNode(context, { buffer });
+      source.connect(out);
+      source.start(at);
+    },
     letGo: (tail) => {
       out.gain.setTargetAtTime(0, context.currentTime, tail / 6);
       letGo(tail);

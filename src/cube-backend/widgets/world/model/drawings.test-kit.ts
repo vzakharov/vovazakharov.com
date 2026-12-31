@@ -9,6 +9,7 @@ import {
   PIN_LICENCE,
 } from '@/cube/shared/backend-protocol';
 import { priceOf, restroomsFrom, roomKey } from '@/cube/entities/world';
+import type { Creature } from '@/cube/features/creatures';
 import { sheetIn } from '@/cube/features/happenings';
 
 import { rolled } from '@/cube-backend/features/orders';
@@ -79,6 +80,18 @@ export const pin = {
   strokes: DRAWING,
   licence: PIN_LICENCE,
 } as const;
+
+/** A creature out of a drawing in the restroom, pinned when no test pins one. */
+export const ONE: Creature = {
+  name: 'one',
+  lines: { nose: { ...PEN, points: [5, 5, 9, 9] } },
+  climbTakes: 10,
+  leaves: { nose: 5 },
+  strolls: null,
+  whatItIs: 'One.',
+  restroom: HERE,
+  pinnedAt: 5000,
+};
 
 /** A world a sheet of paper has just come into `DEEP` of, where a pen lies for each player. */
 export function littered() {

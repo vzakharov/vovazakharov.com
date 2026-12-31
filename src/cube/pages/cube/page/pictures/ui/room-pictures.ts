@@ -1,6 +1,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
 import type { CanDispose, WithCanvas } from '@/kernel/shared/typings';
 
+import { fitCanvas, pixelsOf } from '@/cube/shared/fit-canvas';
 import { clockAt } from '@/cube/shared/lib/clock';
 import { eyeInFrame, planted } from '@/cube/entities/world';
 import { POINTS_WITHIN } from '@/cube/features/happenings';
@@ -21,7 +22,7 @@ import {
   performedOn,
   type Played,
 } from '../../../room';
-import { fitCanvas, pixelsOf, stillAsked } from '../../../screen';
+import { stillAsked } from '../../../screen';
 import type { Take, Taken } from '../lib/room-take';
 import { filmed } from './filmed';
 import { CCTV_FOV, FOOTAGE_DETAIL, FOOTAGE_EVERY, tear } from './footage';
@@ -43,7 +44,7 @@ type Picture = Taken &
 const STILL_EVERY = 1000;
 
 /** What a still has of beings. */
-const NO_BEINGS = { quads: [], fires: [], badges: [] };
+const NO_BEINGS = { quads: [], fires: [], badges: [], ink: [] };
 
 /** A room on the GPU. */
 type Staged = Played & CanDispose & { stage: Stage; perform: Performed };
@@ -134,6 +135,7 @@ export async function openRoomPictures(
       quads: walkers,
       fires,
       badges,
+      ink,
     } = isLive ? beings.draw(mesh, lenses, known) : NO_BEINGS;
     const { lamps } = perform(staged, {
       ...known,
@@ -143,6 +145,7 @@ export async function openRoomPictures(
       among: [],
       walkers,
       badges,
+      ink,
     });
     fit(picture);
     const isMoving = isLive && !still.matches;

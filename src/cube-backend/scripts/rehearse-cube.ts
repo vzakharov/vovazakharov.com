@@ -149,7 +149,7 @@ await rehearsed(async (rig) => {
   const bodies = (await newsOf(page, 'welcome')).map(({ body }) => body);
   const prey = new Set(
     (await other.heard()).flatMap((said) =>
-      'id' in said && said.being?.prey !== undefined ? [said.being.prey] : [],
+      'pose' in said && said.being?.prey !== undefined ? [said.being.prey] : [],
     ),
   );
   say(

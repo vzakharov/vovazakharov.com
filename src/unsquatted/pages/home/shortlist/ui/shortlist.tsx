@@ -10,6 +10,8 @@ import {
 import { Copy as CopyIcon, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+import type { CanClose } from '@/kernel/shared/typings';
+
 import { useCopied } from '@/shell/shared/ui';
 
 import {
@@ -144,7 +146,7 @@ function Chip({ like, verdicts, domainsFor, copy }: ChipProps) {
   );
 }
 
-type EditorProps = WithCopy & { close: () => void };
+type EditorProps = WithCopy & CanClose;
 
 /** Opens with the caret at the end of the list, ready for the next name. */
 function Editor({ close, copy }: EditorProps) {

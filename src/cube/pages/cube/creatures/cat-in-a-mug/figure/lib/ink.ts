@@ -14,11 +14,12 @@ import { panel } from '@/cube/features/happenings';
 
 /** A face by the numbers of its corners, a triangle's last two the same. */
 type Face = readonly [number, number, number, number];
-/** A closed surface, and each of its points a pen's line farther `out` of it. */
+/** A closed surface, each of its points a pen's line farther `out` of it, and its faces seen from within. */
 export type Skin = {
   points: readonly Vec3[];
   out: readonly Vec3[];
   faces: readonly Face[];
+  backs: readonly Face[];
 };
 
 /** What a skin is painted, and the pen its outline is drawn with. */
@@ -28,6 +29,23 @@ export type Pens = WithInk & { fill: number };
 export type Placing = (point: Vec3) => Vec3;
 
 const ORIGIN: Vec3 = [0, 0, 0];
+
+/** How far out `settled` asks along each axis, in pixels: about as far as the drawing goes, which keeps what is rounded off there from growing. */
+const SPAN = 1000;
+
+/** `place` worked out once for every point it is then asked for: only for one that turns, moves and stretches the whole of a thing alike. */
+export function settled(place: Placing): Placing {
+  const at = place(ORIGIN);
+  const along = (axis: Vec3): Vec3 => times(minus(place(axis), at), 1 / SPAN);
+  const p = along([SPAN, 0, 0]);
+  const q = along([0, SPAN, 0]);
+  const r = along([0, 0, SPAN]);
+  return ([x, y, z]) => [
+    at[0] + p[0] * x + q[0] * y + r[0] * z,
+    at[1] + p[1] * x + q[1] * y + r[1] * z,
+    at[2] + p[2] * x + q[2] * y + r[2] * z,
+  ];
+}
 
 /** A pixel of the drawing, in room sides, once it is off the paper. */
 export const PER_PIXEL = 1 / 6000;
@@ -74,7 +92,7 @@ function outward(points: readonly Vec3[], told: readonly Face[]): Skin {
   const out = points.map((point, corner) =>
     plus(point, times(unitOf(nth(sums, corner)), wide)),
   );
-  return { points, out, faces };
+  return { points, out, faces, backs: faces.map((face) => reversed(face)) };
 }
 
 const summed = (points: readonly Vec3[]): Vec3 => {
@@ -184,38 +202,39 @@ export function inked(
   { fill, ink }: Pens,
   place: Placing,
 ): Quad[] {
-  const { points, out, faces } = skin;
+  const { points, out, faces, backs } = skin;
   const placed = points.map((point) => place(point));
   const rim = out.map((point) => place(point));
-  return faces.flatMap((face) => [
-    ...facing(room, face, placed, fill),
-    ...facing(room, reversed(face), rim, ink),
-  ]);
+  const quads: Quad[] = [];
+  for (const [nthFace, face] of faces.entries()) {
+    const front = facing(room, face, placed, fill);
+    const back = facing(room, nth(backs, nthFace), rim, ink);
+    if (front !== null) quads.push(front);
+    if (back !== null) quads.push(back);
+  }
+  return quads;
 }
 
-/** The face of the corners numbered `of` among `points`; none where it has shrunk to nothing. */
+/** A face as it is painted, its corners among `points`; null where it has shrunk to nothing. */
 function facing(
   room: Room,
-  corners: Face,
+  [a, b, c, d]: Face,
   points: readonly Vec3[],
   tint: number,
-): Quad[] {
-  const [p, q, r, s] = corners.map((corner) => nth(points, corner));
-  if (p === undefined || q === undefined || r === undefined || s === undefined)
-    return [];
-  if (lengthOf(cross(minus(q, p), minus(r, p))) < 1e-13) return [];
-  return [panel(room, [p, q, r, s], { stuff: 'paper', tint })];
+): Quad | null {
+  const [p, q, r] = [nth(points, a), nth(points, b), nth(points, c)];
+  return lengthOf(cross(minus(q, p), minus(r, p))) < 1e-13
+    ? null
+    : panel(room, [p, q, r, nth(points, d)], { stuff: 'paper', tint });
 }
 
-/** A pen's line along `points` of a front looking along x, each a little longer than its stretch so that they join. */
-export function penned(
-  room: Room,
-  points: readonly Vec3[],
-  ink: number,
-  place: Placing,
-): Quad[] {
+/** A stretch of a pen's line, by its corners. */
+type Stroke = Quad['corners'];
+
+/** A pen's line along `points` of a front looking along x, each stroke a little longer than its stretch, so that they join. */
+export function strokesOf(points: readonly Vec3[]): Stroke[] {
   const half = PEN_WIDE / 2;
-  const quads = points.slice(1).flatMap((to, leg) => {
+  return points.slice(1).map((to, leg) => {
     const from = nth(points, leg);
     const way = unitOf(minus(to, from));
     const side = times(unitOf(cross([1, 0, 0], way)), half);
@@ -223,13 +242,17 @@ export function penned(
       minus(from, times(way, half * 0.7)),
       plus(to, times(way, half * 0.7)),
     ];
-    const corners = [
-      minus(a, side),
-      minus(b, side),
-      plus(b, side),
-      plus(a, side),
-    ].map((point) => place(point));
-    return facing(room, [0, 1, 2, 3], corners, ink);
+    return [minus(a, side), minus(b, side), plus(b, side), plus(a, side)];
   });
-  return quads;
 }
+
+export const putDown = (
+  room: Room,
+  strokes: readonly Stroke[],
+  ink: number,
+  place: Placing,
+): Quad[] =>
+  strokes.flatMap((corners) => {
+    const placed = corners.map((corner) => place(corner));
+    return facing(room, [0, 1, 2, 3], placed, ink) ?? [];
+  });

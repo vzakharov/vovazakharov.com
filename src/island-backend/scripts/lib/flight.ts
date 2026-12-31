@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { mkdtempSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import nodePath from 'node:path';
 import { z } from 'zod';
@@ -9,50 +9,43 @@ import { flightHeightSchema } from '@/island/shared/flight-protocol';
 import { leaseStatusSchema } from '@/island-backend/entities/room';
 
 import { desktop } from './desktop.ts';
-import { api, FlightError, type Runtime, runtime } from './runtime.ts';
-import { type Offer, seconds, type Vast, vast } from './vast.ts';
 
-/**
- * The settings `schema` names, read from the environment. A failure lists only
- * which are wrong, since a Zod error can quote a secret.
- */
-function readSettings<T extends z.ZodObject>(
-  schema: T,
-  env: NodeJS.ProcessEnv,
-) {
-  const result = schema.safeParse(env);
-  if (!result.success) {
-    const invalid = Object.keys(schema.shape).filter((name) =>
-      result.error.issues.some((issue) => issue.path[0] === name),
-    );
-    throw new FlightError(
-      `Missing or invalid flight settings: ${invalid.join(', ')}`,
-    );
-  }
-  return result.data;
-}
+import {
+  accountUrl,
+  armedUntil,
+  leaseWorker,
+} from '@/rental/scripts/lib/lease-worker';
+import {
+  api,
+  PublicError,
+  type Runtime,
+  runtime,
+} from '@/rental/scripts/lib/runtime';
+import {
+  publishingSchema,
+  readSettings,
+  requiredSchema,
+  stepSchema,
+} from '@/rental/scripts/lib/settings';
+import {
+  newLabel,
+  type Offer,
+  type Vast,
+  vast,
+} from '@/rental/scripts/lib/vast';
 
-const requiredSchema = z.string().trim().min(1);
-const baseSchema = z.object({
-  FLIGHT_MODE: z.literal('cleanup'),
-  GITHUB_RUN_ID: z.string().regex(/^\d+$/),
-  RUNNER_TEMP: requiredSchema,
-  VAST_API_KEY: requiredSchema,
-});
+const baseSchema = stepSchema.extend({ FLIGHT_MODE: z.literal('cleanup') });
 const mailboxSchema = z.string().regex(/^[\w+.-]+@[\w.-]+\.[A-Za-z]+$/);
 const optionalKeySchema = z
   .string()
   .trim()
   .optional()
   .transform((value) => (value === '' ? undefined : value));
-const settingsSchema = z.object({
-  CLOUDFLARE_API_TOKEN: requiredSchema,
-  CLOUDFLARE_ACCOUNT_ID: requiredSchema,
+const settingsSchema = publishingSchema.extend({
   ISLAND_EMAIL_FROM: mailboxSchema,
   ISLAND_EMAIL_TO: mailboxSchema,
   ISLAND_SSH_KEY: requiredSchema,
   ISLAND_EMAIL_TOKEN: optionalKeySchema,
-  VAST_CLEANUP_KEY: requiredSchema,
 });
 const preparationSchema = baseSchema.extend({
   FLIGHT_MODE: z.enum(['check', 'launch']),
@@ -60,18 +53,13 @@ const preparationSchema = baseSchema.extend({
   FLIGHT_HEIGHT: flightHeightSchema,
   ...settingsSchema.shape,
 });
-const workerName = 'island-flights';
 const wranglerConfig = nodePath.resolve(
   import.meta.dirname,
   '../../../../backends/island/wrangler.jsonc',
 );
 
-/** The Cloudflare account, which serves the guests and sends the mail. */
-function cloudflare(io: Runtime, env: z.infer<typeof settingsSchema>) {
-  const account = env.CLOUDFLARE_ACCOUNT_ID;
-  const token = env.CLOUDFLARE_API_TOKEN;
-  const root = `https://api.cloudflare.com/client/v4/accounts/${account}`;
-
+/** Sends mail from the Cloudflare account that serves the guests. */
+function mailer(env: z.infer<typeof settingsSchema>) {
   /** Mails the owner, and fails unless Cloudflare took the message for them. */
   async function email(subject: string, text: string) {
     const to = env.ISLAND_EMAIL_TO;
@@ -81,8 +69,8 @@ function cloudflare(io: Runtime, env: z.infer<typeof settingsSchema>) {
     } = await api(
       {
         subject: 'Cloudflare email',
-        url: `${root}/email/sending/send`,
-        token: env.ISLAND_EMAIL_TOKEN ?? token,
+        url: `${accountUrl(env)}/email/sending/send`,
+        token: env.ISLAND_EMAIL_TOKEN ?? env.CLOUDFLARE_API_TOKEN,
         method: 'POST',
         body: { to, from: env.ISLAND_EMAIL_FROM, subject, text },
       },
@@ -95,65 +83,9 @@ function cloudflare(io: Runtime, env: z.infer<typeof settingsSchema>) {
       }),
     );
     if (![...delivered, ...queued].includes(to))
-      throw new FlightError('Email was not accepted');
+      throw new PublicError('Email was not accepted');
   }
-
-  /** Publishes the Worker with this flight's `secrets`, and answers its origin. */
-  async function deploy(directory: string, secrets: Record<string, string>) {
-    const {
-      result: { subdomain },
-    } = await api(
-      {
-        subject: 'The Cloudflare subdomain',
-        url: `${root}/workers/subdomain`,
-        token,
-      },
-      z.object({
-        success: z.literal(true),
-        result: z.object({ subdomain: z.string().regex(/^[\da-z-]+$/) }),
-      }),
-    );
-    const path = nodePath.join(directory, 'worker.json');
-    writeFileSync(path, JSON.stringify(secrets), { mode: 0o600 });
-    io.exec(
-      'pnpm',
-      [
-        'exec',
-        'wrangler',
-        'deploy',
-        '--name',
-        workerName,
-        '--config',
-        wranglerConfig,
-        '--secrets-file',
-        path,
-      ],
-      150_000,
-      undefined,
-      {
-        NODE_ENV: 'production',
-        PATH: process.env['PATH'],
-        HOME: process.env['HOME'],
-        CI: 'true',
-        WRANGLER_SEND_METRICS: 'false',
-        CLOUDFLARE_API_TOKEN: token,
-        CLOUDFLARE_ACCOUNT_ID: account,
-      },
-    );
-    unlinkSync(path);
-    return `https://${workerName}.${subdomain}.workers.dev`;
-  }
-  return { deploy, email };
-}
-
-/** Fails if the account already rents a machine for some flight. */
-async function ensureIdle(provider: Vast) {
-  if (
-    (await provider.instances()).some(
-      (vm) => vm.label?.startsWith('island-') === true,
-    )
-  )
-    throw new FlightError('An Island rental already exists');
+  return email;
 }
 
 /** Searches once a minute for up to half an hour, before anything is ordered. */
@@ -161,7 +93,7 @@ async function waitForOffer(io: Runtime, provider: Vast) {
   const minute = 60_000;
   const attempts = 30;
   const until = io.now() + attempts * minute;
-  const expired = new FlightError(
+  const expired = new PublicError(
     'No eligible nearby or UK GPU under $0.50/hour in the search window. No rental requested.',
   );
   async function poll(attempt: number): Promise<Offer> {
@@ -170,7 +102,7 @@ async function waitForOffer(io: Runtime, provider: Vast) {
     const offer = await provider.search();
     if (offer) {
       // A second launcher may have started while this one waited.
-      if (attempt > 1) await ensureIdle(provider);
+      if (attempt > 1) await provider.ensureIdle();
       if (io.now() >= until) throw expired;
       return offer;
     }
@@ -203,12 +135,12 @@ async function prepare(io: Runtime, env: NodeJS.ProcessEnv, directory: string) {
     VAST_API_KEY: key,
     RUNNER_TEMP: temp,
   } = config;
-  const provider = vast(
-    io,
+  const provider = vast(io, {
     key,
-    nodePath.join(temp, 'island-flight.json'),
+    renter: 'island',
+    stateFile: nodePath.join(temp, 'island-flight.json'),
     preference,
-  );
+  });
   if (mode === 'cleanup') return provider.cleanup(run);
 
   const {
@@ -221,48 +153,38 @@ async function prepare(io: Runtime, env: NodeJS.ProcessEnv, directory: string) {
   try {
     io.exec('ssh-keygen', ['-y', '-P', '', '-f', identity], 10_000);
   } catch (error) {
-    throw new FlightError(
+    throw new PublicError(
       'ISLAND_SSH_KEY must be an unencrypted SSH private key',
       { cause: error instanceof Error ? error : new Error(String(error)) },
     );
   }
   io.log('Checking Vast account and looking for nearby offers');
-  await ensureIdle(provider);
+  await provider.ensureIdle();
   if (cleanupKey === key)
-    throw new FlightError(
+    throw new PublicError(
       'Use a separate VAST_CLEANUP_KEY for the shutdown Worker',
     );
   await provider.instances(cleanupKey);
 
-  const label = `island-${run}-${randomBytes(12).toString('hex')}`;
+  const label = newLabel('island', run);
   const hostKey = randomBytes(32).toString('hex');
   const token = randomBytes(32).toString('hex');
   io.log('Publishing the dedicated guest Worker');
-  const { deploy, email } = cloudflare(io, config);
-  const origin = await deploy(directory, {
-    HOST_KEY: hostKey,
-    LAUNCH_TOKEN: token,
-    FLIGHT_LABEL: label,
-    VAST_CLEANUP_KEY: cleanupKey,
-  });
-  const lease = async (method: 'GET' | 'POST' | 'DELETE' = 'GET') =>
-    api(
-      { subject: 'The flight Worker', url: `${origin}/lease`, token, method },
-      leaseStatusSchema,
-    );
-  /** Waits for the Worker just published to answer, with no flight still in it. */
-  async function ready(tries: number): Promise<void> {
-    if (!tries)
-      throw new FlightError('Worker unavailable or previous lease pending');
-    const response = await lease().catch(() => null);
-    if (response === null) {
-      await io.sleep(3000);
-      return ready(tries - 1);
-    }
-    if (response.deadline !== undefined)
-      throw new FlightError('The previous flight is still closing');
-  }
-  await ready(12);
+  const email = mailer(config);
+  const { origin, lease, ready } = await leaseWorker(
+    io,
+    config,
+    directory,
+    { name: 'island-flights', config: wranglerConfig, token },
+    leaseStatusSchema,
+    {
+      HOST_KEY: hostKey,
+      LAUNCH_TOKEN: token,
+      FLIGHT_LABEL: label,
+      VAST_CLEANUP_KEY: cleanupKey,
+    },
+  );
+  await ready();
   if (mode === 'check') {
     await email(
       'Island flight check',
@@ -277,10 +199,7 @@ async function prepare(io: Runtime, env: NodeJS.ProcessEnv, directory: string) {
   }
 
   const offer = await waitForOffer(io, provider);
-  const { deadline = 0 } = await lease('POST');
-  const left = (deadline - io.now()) / 1000;
-  if (left <= seconds - 60 || left > seconds + 5)
-    throw new FlightError('Invalid shutdown time');
+  const deadline = armedUntil(io, await lease('POST'));
   io.log(
     `Shutdown armed. Ordering a single ${offer.host} at $${offer.dph_total.toFixed(3)}/h plus traffic`,
   );
@@ -288,7 +207,7 @@ async function prepare(io: Runtime, env: NodeJS.ProcessEnv, directory: string) {
   /** Mails the link as soon as the host is in the room. */
   async function notify(): Promise<void> {
     if (io.now() >= deadline - 300_000)
-      throw new FlightError('Renderer readiness timed out');
+      throw new PublicError('Renderer readiness timed out');
     const { invite } = await lease();
     if (invite === null) {
       await io.sleep(4000);
@@ -296,7 +215,7 @@ async function prepare(io: Runtime, env: NodeJS.ProcessEnv, directory: string) {
     }
     const remaining = Math.floor((deadline - io.now()) / 60_000);
     if (remaining < 5)
-      throw new FlightError('Too little time left to issue a flight');
+      throw new PublicError('Too little time left to issue a flight');
     const cutoff = `${new Date(deadline).toISOString().slice(11, 16)} UTC`;
     await email(
       `Island is ready · fly until ${cutoff}`,

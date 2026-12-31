@@ -19,7 +19,8 @@ import { climbing } from '../../climb';
 import { type Body, bodyQuads, type Feet, feetQuads } from '../../figure';
 import { dancersNight, type Night, partAt } from '../../night';
 import { diceOf, type Struck, TAP_EVERY } from '../../numbers';
-import { dancedAt, homeIn, placedIn } from '../../round';
+import { dancedAt, homeIn, placedIn, type Round, type Walk } from '../../round';
+import type { Afoot } from './afoot';
 import { bodyAfoot, feetAfoot } from './gait';
 
 const blinks = rollWith(
@@ -81,10 +82,18 @@ const ON_THE_WAY = 90_000;
 
 /** What of them is in the room each is in by then, the feet first through every door. */
 function aboutIn(scene: NightScene, whole: Night) {
-  const { stays, sinceDusk: t, night, settingOf } = scene;
+  const { stays, sinceDusk: t, untilDawn, night, settingOf } = scene;
   const { beats, lags, roundOf } = whole;
   const now = { sinceDusk: t, beats };
-  const throws = diceOf(night, ON_THE_WAY);
+  /** A way of theirs by now, over one floor for both, or they would not agree on what is danced where. */
+  const afoot = (walk: Walk, { floors }: Round): Afoot => ({
+    walk,
+    now,
+    night,
+    nightLasts: t + untilDawn,
+    floor: floors.body,
+    throws: diceOf(night, ON_THE_WAY),
+  });
   /** The part of the stay one of them is on, who is so many seconds behind. */
   const at = (behind: number) => {
     const stay = stayAt(stays, t - behind);
@@ -104,11 +113,11 @@ function aboutIn(scene: NightScene, whole: Night) {
     return placedIn(part.where, dancedAt(part.danced, beat));
   };
   if (led !== null) {
-    const { part, setting } = led;
+    const { part, setting, round } = led;
     const number = danced(led);
     let feet: Feet;
     if (part.does === 'walk') {
-      ({ feet, struck } = feetAfoot({ walk: part, now, throws }));
+      ({ feet, struck } = feetAfoot(afoot(part, round)));
     } else {
       if (number === null) throw new Error('A number of nothing');
       ({ feet } = number);
@@ -124,7 +133,7 @@ function aboutIn(scene: NightScene, whole: Night) {
     const number = danced(follows);
     let body: Body;
     if (part.does === 'walk') {
-      body = bodyAfoot({ walk: part, now, throws }, round.floors.body);
+      body = bodyAfoot(afoot(part, round));
     } else {
       if (number === null) throw new Error('A number of nothing');
       ({ body } = number);

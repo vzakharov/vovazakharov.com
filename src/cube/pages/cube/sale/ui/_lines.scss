@@ -19,6 +19,18 @@ $paper: #e8d6a4;
   text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
 }
 
+// One that hangs in the view by itself, wherever its own sheet puts it, letting
+// pointers through.
+@mixin hung-line {
+  @include line;
+
+  position: fixed;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  font-size: 15px;
+  pointer-events: none;
+}
+
 // A paper tag, the hole its string goes through on the left.
 @mixin tag {
   @include paper;

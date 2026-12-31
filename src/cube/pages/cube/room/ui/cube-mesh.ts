@@ -8,7 +8,6 @@ import {
   boardFacets,
   boughtFirst,
   doorLeaf,
-  DOORWAY_DEEP,
   faces,
   type Facet,
   type Facing,
@@ -17,7 +16,6 @@ import {
   type Hung,
   inPlace,
   type InRoomOf,
-  isBeyond,
   isSameWall,
   landingsSeen,
   type Lots,
@@ -28,8 +26,7 @@ import {
   matchQuads,
   maze,
   mazeDoored,
-  parent,
-  pastDoorway,
+  pastWall,
   penQuads,
   placed,
   planted,
@@ -41,8 +38,8 @@ import {
   roomKey,
   type Setting,
   type Settings,
-  type Sight,
   sight,
+  sightBeyond,
   type Sign,
   signPost,
   signsSeen,
@@ -60,7 +57,8 @@ import {
   type RestroomClock,
 } from '@/cube/features/decor';
 import type { Badge, NearPortals, StoodIn } from '@/cube/features/happenings';
-import { labelOf } from '@/cube/features/player';
+import { labelOf, plantedTraits } from '@/cube/features/player';
+import type { Inked } from '@/cube/features/talk';
 
 import {
   badgeBoards,
@@ -78,13 +76,14 @@ import { standingIn, type WithMachines } from '../../machines';
 import {
   heldIn,
   plantedWelcome,
-  rolledTraits,
   type RoomHeld,
   throughHoles,
 } from '../../maze';
 import {
   type Boards,
+  type Ink,
   pack,
+  packInk,
   type RoomLook,
   type Scenery,
   type WithBoards,
@@ -140,10 +139,11 @@ export type Viewed = RoomsInView & Afar;
  * One room's view: its faces, the pill taken left off its shelf and what lies
  * in the rooms not `emptied` of it, its boards, `stood`, a frame's moving quads
  * where the view has their rooms, the `badges` among them near enough to read,
- * `leaf`, the leaf of the door it was built open as a frame's `door` swings it,
- * `plaques` and `pinned`, those and the drawings hanging at an instant, the
- * settings of the rooms whose happenings it shows, and the cameras and the
- * restrooms' clocks hung and the arcade machines standing in them.
+ * what is `inked` in the air, `leaf`, the leaf of the door it was built open as
+ * a frame's `door` swings it, `plaques` and `pinned`, those and the drawings
+ * hanging at an instant, the settings of the rooms whose happenings it shows,
+ * and the cameras and the restrooms' clocks hung and the arcade machines
+ * standing in them.
  */
 export type Mesh = Viewed &
   WithMachines &
@@ -152,6 +152,7 @@ export type Mesh = Viewed &
     faces: (taken: InRoomOf | null, emptied: Emptied) => Scenery;
     stood: (moving: readonly Quad[]) => Scenery;
     badges: (worn: readonly Badge[]) => Boards[];
+    inked: (ink: readonly Inked[]) => Ink;
     leaf: (door: Ajar | null) => Quad[];
     plaques: (epochMs: number) => Plaques;
     pinned: ReturnType<typeof pinnedAt>;
@@ -214,29 +215,6 @@ const readable = (pose: Pose, worn: readonly Badge[]): Badge[] =>
     return isPastTelling(near.corners[0]) ? [] : [{ says, face: near }];
   });
 
-/** How far past a wall's face a quad still counts as the wall's own, in room sides. */
-const WALL_SLACK = 1e-4;
-
-/** `seen` as an eye looking through `far` sees it: the rooms past its wall alone. */
-function sightBeyond(far: Facing, { near, above, ...rest }: Sight): Sight {
-  const kept = near.filter((room) => isBeyond(far, room));
-  const over = new Set(kept.map((room) => roomKey(parent(room))));
-  return {
-    ...rest,
-    near: kept,
-    above: above.filter((room) => over.has(roomKey(room))),
-  };
-}
-
-/** `quads` of `far`'s frame without its own wall and door, which the eye looks through. */
-const pastWall = (far: Facing, quads: readonly Quad[]): Quad[] =>
-  quads.filter(({ corners }) =>
-    corners.some(
-      ([east, , south]) =>
-        pastDoorway(far, east, south) > DOORWAY_DEEP + WALL_SLACK,
-    ),
-  );
-
 /** What lies for the taking, where it lies. */
 const lyingQuads = (thing: Find | LyingPen): Quad[] => {
   const [at, { room }] = [lyingAt(thing), thing];
@@ -292,7 +270,7 @@ export async function build(
     signPost(sign, room, placed(pose, room)),
   );
   const slants = boughtFirst(walls.slants, turnsIn(lots));
-  const lookOf = roomLooks(pose, { ...walls, slants }, rolledTraits, lots);
+  const lookOf = roomLooks(pose, { ...walls, slants }, plantedTraits, lots);
   const paper = (facets: readonly Facet[]) => asPaper(facets, lookOf);
   const welcome = await plantedWelcome();
   const held = furnishedRooms(full).map((room) =>
@@ -352,6 +330,7 @@ export async function build(
       return isPastTelling(plus(origin, times(feet, roomSide)));
     },
     badges: (worn) => badgeBoards(readable(pose, worn), paper),
+    inked: (ink) => packInk(ink, (room) => placed(pose, room)),
     boards: [
       ...signBoards(
         pose,

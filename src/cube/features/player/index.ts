@@ -36,6 +36,9 @@ export {
   type Papered,
   plantedHoled,
   plantedHoledOf,
+  plantedMaze,
+  plantedSetting,
+  plantedTraits,
   plantedWalls,
   type Player,
   type Said,
@@ -58,7 +61,15 @@ export {
   labelWelcome,
   sheetOf,
 } from './hands';
-export { bindInput, type Press, type Pressing } from './input';
+export {
+  bindHold,
+  bindInput,
+  type HandlesHold,
+  heldBy,
+  type Press,
+  type Pressing,
+  tapOrHold,
+} from './input';
 export {
   type Aim,
   aimFor,

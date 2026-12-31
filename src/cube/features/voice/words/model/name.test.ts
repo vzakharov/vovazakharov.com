@@ -2,8 +2,8 @@ import { encode } from 'dahnencode';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { isVowel } from '@/sound/shared/speech';
-import { FRAME_SECONDS, trackOf } from '@/sound/shared/speech/index.test-only';
+import { FRAME_SECONDS, isVowel } from '@/sound/shared/speech';
+import { trackOf } from '@/sound/shared/speech/index.test-only';
 
 import { callerOf } from '../../speaking';
 import { named, syllabled } from './name';

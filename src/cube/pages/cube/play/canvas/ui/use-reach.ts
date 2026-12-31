@@ -1,10 +1,12 @@
-import { type RefObject, useState } from 'react';
+import { type RefObject, useRef, useState } from 'react';
 
 import type { SignKind } from '@/cube/entities/world';
 
 import type { MatchesPrompt } from '../../../matches';
+import type { OnScreen } from '../../../others';
 import type { QualityWay } from '../../../scene';
-import type { PillPrompt, Walk, Way } from '../../reach';
+import { standOver } from '../../prompts';
+import type { PillPrompt, VoiceTold, Walk, Way } from '../../reach';
 
 /**
  * What a press would do where the body stands, as the page shows it, and
@@ -19,6 +21,9 @@ export function useReach(sceneRef: RefObject<Walk | null>) {
   const [atDoor, setAtDoor] = useState(false);
   /** What a press does, a sign in reach aside. */
   const [way, setWay] = useState<Way | QualityWay | null>(null);
+  /** Whose voice there is to mute, and the line that says so. */
+  const [voice, setVoice] = useState<VoiceTold | null>(null);
+  const voiceRef = useRef<HTMLParagraphElement>(null);
   const [pill, setPill] = useState<PillPrompt | null>(null);
   const [matches, setMatches] = useState<MatchesPrompt | null>(null);
   const [hooks] = useState(() => ({
@@ -27,8 +32,13 @@ export function useReach(sceneRef: RefObject<Walk | null>) {
     setWay: (next: Way | null) => {
       setWay(sceneRef.current?.hinted(next) ?? next);
     },
+    setVoice: (next: VoiceTold | null, over: OnScreen | null) => {
+      standOver(voiceRef.current, over);
+      setVoice(next);
+    },
     setPill,
     setMatches,
   }));
-  return { pressing: { inReach, atDoor, way }, pill, matches, hooks };
+  const pressing = { inReach, atDoor, way };
+  return { reached: { pressing, voice, voiceRef, pill }, matches, hooks };
 }

@@ -27,16 +27,11 @@ import path from 'node:path';
 
 import type { Drawing } from '@/cube/shared/backend-protocol';
 import {
-  maze,
-  mazeDoored,
-  planted,
   type Pose,
   type Restroom,
   restroomsFrom,
   type Room,
   roomKey,
-  settingOf,
-  traits,
   type WallMounted,
   whenItSays,
 } from '@/cube/entities/world';
@@ -47,6 +42,7 @@ import {
   type RestroomClock,
   restroomClockIn,
 } from '@/cube/features/decor';
+import { plantedMaze, plantedSetting } from '@/cube/features/player';
 import {
   cryAt,
   PLAY_INSTANT,
@@ -79,10 +75,6 @@ const WIDE = Number(flag('wide') ?? VIEWPORT.width);
 /** A strip: how many frames of a cry, and how many of any across. */
 const STRIP = { frames: 12, columns: 4 };
 
-const rolled = maze(planted);
-const walls = mazeDoored(rolled);
-const traitsHere = traits(planted.seed);
-
 /** The first instant from the page's own on that `clock` says it is `oclock`. */
 const whenSays = ({ pace }: RestroomClock, oclock: number): number =>
   whenItSays(pace, oclock, { epochMs: PLAY_INSTANT });
@@ -104,7 +96,7 @@ function placeOf(clock: RestroomClock): WallMounted {
 
 /** The clock of the restroom `room`, seen from `out` room sides before it when it says it is `oclock`. */
 function clockAt(room: Room, oclock: number, out: number): SheetFrame {
-  const clock = restroomClockIn(settingOf(walls, traitsHere, room, null));
+  const clock = restroomClockIn(plantedSetting(room));
   if (clock === null) throw new Error(`${roomKey(room)} is no restroom`);
   const place = placeOf(clock);
   return {
@@ -120,7 +112,7 @@ function viewsOf(
 ): Readonly<Record<string, readonly SheetFrame[]>> {
   const { room, door } = restroom;
   const entrance = entranceOf(restroom);
-  const setting = settingOf(walls, traitsHere, room, null);
+  const setting = plantedSetting(room);
   const [pin, clock] = [pinSpotIn(setting), restroomClockIn(setting)];
   if (pin === null || clock === null)
     throw new Error(`${roomKey(room)} is no restroom`);
@@ -197,14 +189,15 @@ await withCubePage(
   async ({ shoot, sheet, setClock }) =>
     inTurn(FLOORS, async (n) => {
       const file = path.join(FRAMES, `floor-${String(n)}`);
-      const corner = { n, x: 0n, y: 0n };
+      const fromCorner = (count: number) =>
+        restroomsFrom(plantedMaze, { n, x: 0n, y: 0n }, count);
       if (isAsked('clocks')) {
-        const clocks = restroomsFrom(rolled, corner, CLOCKS).map(({ room }) =>
+        const clocks = fromCorner(CLOCKS).map(({ room }) =>
           clockAt(room, 10.15, 0.16),
         );
         await sheet(`${file}-clocks.webp`, clocks, STRIP.columns, KEPT);
       }
-      await inTurn(restroomsFrom(rolled, corner, ROOMS), async (restroom) => {
+      await inTurn(fromCorner(ROOMS), async (restroom) => {
         const { x, y } = restroom.room;
         const views = Object.entries(viewsOf(restroom)).filter(([view]) =>
           isAsked(view),

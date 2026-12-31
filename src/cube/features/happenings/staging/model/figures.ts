@@ -1,11 +1,14 @@
 import { lerp } from '@/scene/shared/lib/ease';
 
+import type { Location } from '@/cube/shared/backend-protocol';
+import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import {
   type DoorWall,
   doorwayMiddle,
   face,
   type Quad,
   type Room,
+  roomKey,
   type Setting,
   type Vec3,
   WALL_HALF,
@@ -105,7 +108,7 @@ export function mannequinFeet(setting: Setting, chance: Run['chance']): Vec3 {
 }
 
 /** Which way a mannequin in `setting`'s room faces: to the `portal` near it, if there is one. */
-export const mannequinYaw = (
+const mannequinYaw = (
   setting: Setting,
   chance: Run['chance'],
   portal: DoorWall | null,
@@ -116,6 +119,23 @@ export const mannequinYaw = (
         mannequinFeet(setting, chance),
         doorwayMiddle(setting.room, portal),
       );
+
+/** Where the mannequin in `setting`'s room runs from once set alight: its stand, facing as it does there. */
+export function mannequinLocation(
+  setting: Setting,
+  chance: Run['chance'],
+  portal: DoorWall | null,
+): Location {
+  const [u, , v] = mannequinFeet(setting, chance);
+  return {
+    room: roomKey(setting.room),
+    u,
+    v,
+    eyeAbove: EYE_HEIGHT,
+    scale: 1,
+    yaw: mannequinYaw(setting, chance, portal),
+  };
+}
 
 /** Where a mannequin stands at an instant, which way it faces, and how it holds itself. */
 export type OnStand = Faced & { stance: Stance };

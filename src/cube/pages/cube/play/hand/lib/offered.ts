@@ -2,6 +2,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import {
   type Asked,
+  type CarriedSheet,
   type Denial,
   PIN_LICENCE,
 } from '@/cube/shared/backend-protocol';
@@ -14,6 +15,7 @@ import {
   roomKey,
   type Takeable,
 } from '@/cube/entities/world';
+import { pinPriceOf } from '@/cube/features/cubons';
 import type { WorldLink } from '@/cube/features/link';
 import {
   askedOf,
@@ -24,11 +26,14 @@ import {
 
 import type { Charge, Drawable, Tag, Tagged } from '../../../matches';
 import { taxToo } from '../../../sale/index.node-safe';
-import type { Put } from '../../sheets/index.node-safe';
+import type { Hanging, Put } from '../../sheets/index.node-safe';
 
 /** What a press would take or pin, or a match set alight, and why it would not, if anything stands in its way. */
 export type Offered = Tagged & {
-  why: Extract<Denial, 'short' | 'no-box' | 'full' | 'no-sheet'> | null;
+  why: Extract<
+    Denial,
+    'short' | 'no-box' | 'full' | 'no-sheet' | 'too-high'
+  > | null;
 };
 
 /** `taxToo` of a press costing `price`, for the player `link` tells of. */
@@ -70,11 +75,32 @@ function takenFrom(
     : priced(charged(got?.gained ?? find.matches));
 }
 
-/** What the world of `link` offers `player`'s hands, `at` what they are, null where they ask nothing of it. */
+/** What pinning `sheet` up on floor `n` would take, null being the sheet of a player with none; `priced` as in `takenFrom`. */
+function pinnedBy(
+  sheet: CarriedSheet | null,
+  n: number,
+  priced: (charge: Charge) => Offered,
+): Offered {
+  if (sheet?.cubon === undefined) {
+    const charge: Charge = { on: 'pin', price: priceOf('drawing', n) };
+    return sheet === null ? refused(charge, 'no-sheet') : priced(charge);
+  }
+  const price = pinPriceOf(sheet, n);
+  return price === null
+    ? refused({ on: 'cubon', price: 0 }, 'too-high')
+    : priced({ on: 'cubon', price });
+}
+
+/**
+ * What the world of `link` offers `player`'s hands, `at` what they are, null
+ * where they ask nothing of it. `toPin` is the sheet a press at the place for a
+ * drawing has out.
+ */
 export function offeredTo(
   link: WorldLink,
   { pose: { n } }: Player,
   { aim, target }: Pressed,
+  toPin: Hanging['toPin'],
 ): Offered | null {
   const purse = link.purse();
   const priced = (
@@ -90,9 +116,10 @@ export function offeredTo(
     return priced({ on: 'arson', price: priceOf('mannequin', n) }, tax);
   }
   if (aim?.at === 'pin') {
-    const charge: Charge = { on: 'pin', price: priceOf('drawing', n) };
-    const isBare = purse?.sheets.length === 0;
-    return isBare ? refused(charge, 'no-sheet') : priced(charge);
+    // With nobody signed in there is no purse to look for a sheet in.
+    if (purse === null)
+      return priced({ on: 'pin', price: priceOf('drawing', n) });
+    return pinnedBy(toPin(n), n, priced);
   }
   return aim?.at === 'find' ? takenFrom(aim.find, purse, priced) : null;
 }

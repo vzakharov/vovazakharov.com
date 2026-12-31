@@ -1,191 +1,217 @@
 items:
   - id: z-restrooms
     type: zone
-    updated: [2026-12-26T19:03:00.000Z, agent:cube]
-    box: [10450, 15800, 3306, 2900, purple]
+    updated: [2026-12-30T17:25:00.000Z, agent:cube]
+    box: [10450, 8210, 3306, 3480, purple]
     icon: 🚽
     text: 'Restrooms, and drawings pinned in their stalls. At night, by the restroom’s clock, some of the drawings climb out'
   - id: restroom-img-first-pen
     type: image
     updated: [2026-12-25T10:00:00.000Z, agent:cube]
-    box: [10478, 15910, 626]
+    box: [10478, 8320, 626]
     src: images/restroom-first-pen.webp
     text: 'Everyone’s first pen waits on floor 2, one desk on from everyone’s first matchbox: “let’s make them lie on two different desks,” said Vova. It’s free, and it’s blue'
   - id: restroom-img-metro-bench
     type: image
     updated: [2026-12-25T08:00:02.000Z, agent:cube]
-    box: [11134, 15910, 626]
+    box: [11134, 8320, 626]
     src: images/restroom-metro-bench.webp
     text: 'All the other pens are up to chance. This one lay on a metro bench, until Vova saw it: “let’s make it desks (and desk-like things like lab tables) only”'
   - id: restroom-img-paper
     type: image
     updated: [2026-12-25T22:25:00.000Z, agent:cube]
-    box: [11790, 15910, 626]
+    box: [11790, 8320, 626]
     src: images/restroom-paper.webp
     text: 'The paper that blows about the rooms can be caught now, and drawn on wherever you stand. The queen of spades in these pictures was drawn by a script, hence the smile'
   - id: restroom-img-pinned
     type: image
     updated: [2026-12-25T09:00:00.000Z, agent:cube]
-    box: [12446, 15910, 626]
+    box: [12446, 8320, 626]
     src: images/restroom-pinned.webp
     text: 'The queen, pinned, as the next visitor finds her. “Pinning must happen inside a stall,” said Vova, so that’s the only place you’re asked, and this stall’s door is always open'
   - id: restroom-img-eight
     type: image
     updated: [2026-12-25T09:30:00.000Z, agent:cube]
-    box: [13102, 15910, 626]
+    box: [13102, 8320, 626]
     src: images/restroom-eight.webp
     text: 'Eight restrooms off eight floors. Vova, on the first frames: “restrooms should be colored differently, not all-purple”. There are 13 sets of colours now, and purple is one'
   - id: restroom-img-plate
     type: image
     updated: [2026-12-29T10:00:00.000Z, agent:cube]
-    box: [12446, 16430, 626]
+    box: [12446, 8840, 626]
     src: images/restroom-plate.webp
     text: 'A restroom’s door, from a step away: the toilet on it is the one the map has. From across the room there’s a pale strip on it, like on any other door'
   - id: restroom-idea
     type: sticky
     updated: [2026-12-25T08:00:04.000Z, agent:cube]
-    box: [10478, 16430, 380, purple]
+    box: [10478, 8840, 380, purple]
     icon: 🃏
     text: 'The idea: pin a drawing inside a restroom stall, and overnight it becomes something that happens in the cube. Vova had it from a Soviet horror story for kids, where the Queen of Spades comes for you if you put her card in the toilet'
   - id: restroom-price
     type: sticky
-    updated: [2026-12-25T08:00:05.000Z, agent:cube]
-    box: [10888, 16430, 380, orange]
+    updated: [2026-12-30T17:25:01.000Z, agent:cube]
+    box: [10888, 8840, 380, orange]
     icon: 📌
-    text: 'Pinning costs 999 cubles, and it’s for good. They’re held back rather than spent, until the drawing is alive'
+    text: 'Pinning costs 499 cubles on the deep floors, half of what it used to, and it’s for good. They’re held back rather than spent, until the drawing is alive'
   - id: restroom-places
     type: sticky
     updated: [2026-12-28T23:00:00.000Z, agent:cube]
-    box: [11298, 16430, 380, green]
+    box: [11298, 8840, 380, green]
     icon: 🧻
     text: 'Restrooms used to be only where you’d look for one: the school, the pool, the metro. “Kinda annoying for a player who has no idea,” said Vova, so now one dead end in every hundred is a restroom, whatever the floor. The first four have none'
   - id: restroom-mark
     type: sticky
     updated: [2026-12-29T01:50:00.000Z, agent:cube]
-    box: [11708, 16430, 380, yellow]
+    box: [11708, 8840, 380, yellow]
     icon: 🔎
     text: 'Vova: “restrooms should be marked, but inconspicuously”. So there’s a toilet on the door, no bigger than a thumbnail, and you have to walk up to see that'
   - id: restroom-img-whiteboard
     type: image
     updated: [2026-12-25T14:00:00.000Z, agent:cube]
-    box: [10478, 16950, 626]
+    box: [10478, 9360, 626]
     src: images/restroom-whiteboard.webp
     text: 'Vova wanted “all kinds of pens: markers, pencils, crayons”, each where you’d leave it. Markers live under whiteboards, crayons in children’s rooms'
   - id: restroom-img-lipstick
     type: image
     updated: [2026-12-29T00:46:00.000Z, agent:cube]
-    box: [11134, 16950, 626]
+    box: [11134, 9360, 626]
     src: images/restroom-lipstick.webp
     text: '“Let’s add lipstick!” said Vova, and one lay by every seventh mirror, “as if the entire maze was once populated by women doing makeup”. Now it’s one mirror in a hundred, and it smears on paper just as you’d expect'
   - id: restroom-img-ball-pit
     type: image
     updated: [2026-12-25T14:00:02.000Z, agent:cube]
-    box: [11790, 16950, 626]
+    box: [11790, 9360, 626]
     src: images/restroom-ball-pit.webp
     text: 'Very rarely, a pen turns up where nobody would leave one. This marker is in the ball pit, and good luck with that'
   - id: restroom-img-rhyme
     type: image
     updated: [2026-12-25T14:00:03.000Z, agent:cube]
-    box: [12446, 16950, 626]
+    box: [12446, 9360, 626]
     src: images/restroom-rhyme.webp
     text: 'There’s a rhyme on the back of each sheet, one of three. The first ones read like instructions, and Vova said it should be “more like a fable, you know?”'
   - id: restroom-img-sheets
     type: image
     updated: [2026-12-25T14:00:04.000Z, agent:cube]
-    box: [13102, 16950, 626]
+    box: [13102, 9360, 626]
     src: images/restroom-sheets.webp
     text: '“We must be able to hold as many sheets as we want,” said Vova. The blank ones make one pile, and each drawing lies by itself'
   - id: restroom-img-clocks
     type: image
     updated: [2026-12-28T23:20:00.000Z, agent:cube]
-    box: [10478, 17470, 626]
+    box: [10478, 9880, 626]
     src: images/restroom-clocks.webp
     text: 'Every restroom has a clock now, and no two run alike: from 10 to 32 times too fast. “Some clocks have to go backwards, the more likely the lower the floor,” said Vova, so on the deepest floor every other one does'
   - id: restroom-img-twitch
     type: image
     updated: [2026-12-29T02:10:00.000Z, agent:cube]
-    box: [11134, 17470, 626]
+    box: [11134, 9880, 626]
     src: images/restroom-twitch.webp
     text: 'One cry of a pinned drawing at night, from start to end. The lines jerk, the lamps falter, and the paper bulges, “as if something is trying to break out”. It starts about two hours before dark by the restroom’s clock'
   - id: restroom-cries
     type: sticky
     updated: [2026-12-29T01:30:01.000Z, agent:cube]
-    box: [11790, 17470, 380, purple]
+    box: [11790, 9880, 380, purple]
     icon: 🫁
     text: 'They cry out, too: “ungodly sounds, in no fixed timbre or pitch or color — as if creature still deciding on what it’ll be”. No two cries are alike, and all are muffled by the paper. The picture beside this keeps time with the voice, heave by heave'
   - id: restroom-ahead
     type: sticky
     updated: [2026-12-29T10:15:00.000Z, agent:cube]
-    box: [12200, 17470, 380, green]
+    box: [12200, 9880, 380, green]
     icon: 🚪
     text: 'A crowded drawing takes up to 1.3 seconds to paint, longer than a door takes to open. “Can we start painting before we see it?” said Vova, so it starts a room earlier, while you’re still on your way'
   - id: restroom-lamps
     type: sticky
     updated: [2026-12-29T11:30:00.000Z, agent:cube]
-    box: [12610, 17470, 380, blue]
+    box: [12610, 9880, 380, blue]
     icon: 💡
     text: 'Faulty lamps used to flash up to six times a second, and neon signs faster still, which can give some people a seizure. “Let’s make all not faster than 3,” said Vova. So now each keeps to three flashes a second at most, still in a rhythm of its own'
   - id: restroom-monsters
     type: sticky
     updated: [2026-12-29T13:00:00.000Z, agent:cube]
-    box: [13020, 17470, 380, orange]
+    box: [13020, 9880, 380, orange]
     icon: 🩸
     text: 'Whom may a creature kill? Only whoever made a monster of it: its maker, if the drawing asks for that in so many words, or a player who did it harm, the way people set mannequins alight. “That wrongdoer becomes a valid target,” said Vova. Everybody else it can only frighten'
   - id: restroom-next
     type: sticky
     updated: [2026-12-29T20:00:00.000Z, agent:cube]
-    box: [11790, 17720, 380, yellow]
+    box: [11790, 10130, 380, yellow]
     icon: 📖
     text: 'How the creatures get made: there’s a runbook, and it gives no example of one, or every creature would come out like it. A new Claude session follows it, a separate Claude makes each creature knowing nothing of the others, and Vova plays each one before it goes on the site'
   - id: restroom-img-note
     type: image
     updated: [2026-12-29T13:21:00.000Z, agent:cube]
-    box: [12200, 17720, 626]
+    box: [12200, 10130, 626]
     src: images/restroom-note.webp
     text: 'When a creature breaks something, its drawing is taken down until that’s mended, and this hangs there instead. “How about ‘gon out. backson’?” said Vova: it’s the note Christopher Robin leaves on his door in the Winnie-the-Pooh books'
   - id: restroom-img-sidelong
     type: image
     updated: [2026-12-29T20:01:00.000Z, agent:cube]
-    box: [10478, 18190, 626]
+    box: [10478, 10600, 626]
     src: images/restroom-sidelong.webp
     text: 'The first of what climbs out, beside the drawing it was made of. Its long neck is folded into a tied sack, so its face lies on its side, and it has only ever seen the world sideways. Once a night it gets the knot undone and stands its head up'
   - id: restroom-img-dancing-one
     type: image
     updated: [2026-12-29T20:02:00.000Z, agent:cube]
-    box: [11134, 18190, 626]
+    box: [11134, 10600, 626]
     src: images/restroom-dancing-one.webp
     text: '“The dancing one”, it says on the paper, and there was no room left on it for the feet, so they were drawn over the head. At night the feet dance on their own, and the rest of him tries to learn how'
   - id: restroom-img-cat-in-a-mug
     type: image
     updated: [2026-12-29T20:03:00.000Z, agent:cube]
-    box: [11790, 18190, 626]
+    box: [11790, 10600, 626]
     src: images/restroom-cat-in-a-mug.webp
     text: 'A mug with a cat in it, or a cat with a mug on: the mug’s handle holds it by the ear, just as it was drawn. All night the mug fills itself at the basin and goes looking for somebody thirsty. The cat would rather be dry'
   - id: restroom-img-roam
     type: image
     updated: [2026-12-30T12:35:00.000Z, agent:cube]
-    fresh: true
-    box: [12446, 18190, 626]
+    box: [12446, 10600, 626]
     src: images/restroom-roam.webp
     text: 'Creatures leave their restrooms now: every night each sets off through the maze by some new way, and it’s home by morning. The cat plods, the dancing one dances, and this one takes to walls and ceilings, “given its insectial vibes,” said Vova'
   - id: restroom-jukebox
     type: sticky
     updated: [2026-12-30T12:35:01.000Z, agent:cube]
-    fresh: true
-    box: [13102, 18190, 380, pink]
+    box: [13102, 10600, 380, pink]
     icon: 📻
     text: 'The dancing one brings its own music, though nobody is seen playing it. Vova wanted “a jukebox with a different song every time”, so the songs are made up as they go, from disco to doom, and every step lands on the beat'
   - id: restroom-meet
     type: sticky
     updated: [2026-12-30T12:35:02.000Z, agent:cube]
-    fresh: true
-    box: [13102, 18440, 380, blue]
+    box: [13102, 10850, 380, blue]
     icon: 👋
     text: 'The maze is far too big to bump into anybody by luck, so the page with all the creatures has a button that takes you to the room each one is in right now. And if one opens a door before you, you can slip through after it'
   - id: restroom-consent
     type: sticky
     updated: [2026-12-30T12:35:03.000Z, agent:cube]
-    fresh: true
-    box: [12856, 17720, 380, green]
+    box: [12856, 10130, 380, green]
     icon: 🤝
     text: 'What you pin may come alive, and then it’s part of the game’s code, which is public. So before a drawing goes up, you’re asked to give it away. “Let’s start with the most lenient possible,” said Vova, so it’s for everybody, for anything, with no name on it'
+  - id: restroom-img-cubon
+    type: image
+    updated: [2026-12-30T17:25:02.000Z, agent:cube]
+    box: [10478, 11120, 626]
+    src: images/restroom-cubon.webp
+    text: 'A cubon: a gift good for one drawing, pinned for free. Vova picked the cloakroom ticket out of five designs, and said, “I don’t think we need to put colors on it.” The pens beside it come with it, and work on its own sheet of paper only'
+  - id: restroom-img-cubon-offer
+    type: image
+    updated: [2026-12-30T17:25:03.000Z, agent:cube]
+    box: [11134, 11120, 626]
+    src: images/restroom-cubon-offer.webp
+    text: 'Share a cubon, and you get a link. Whoever opens it gets the cubon, and if they aren’t signed in yet, they wake up in a restroom stall and are asked to. Opening your own link does nothing, or else, said Vova, “they might click it just to test, and redeem it instantly”'
+  - id: restroom-img-cubon-waived
+    type: image
+    updated: [2026-12-30T17:25:04.000Z, agent:cube]
+    box: [11790, 11120, 626]
+    src: images/restroom-cubon-waived.webp
+    text: 'Redeem it, and you’re in a restroom with a wall to pin to, free of the usual tax. “The tax label should strike through the price and say ‘waived’ over it,” said Vova. You can still go back to where you were'
+  - id: restroom-cubon-why
+    type: sticky
+    updated: [2026-12-30T17:25:05.000Z, agent:cube]
+    box: [12446, 11120, 380, yellow]
+    icon: 🎁
+    text: 'Why give drawings away? The daily gifts of cubles never take anybody past 400, and the cheapest wall is 499. So for now, on the live site, a cubon is the only way to pin anything'
+  - id: restroom-cubon-taken
+    type: sticky
+    updated: [2026-12-31T08:06:31.000Z, agent:cube]
+    box: [12856, 11120, 380, pink]
+    icon: 🫴
+    text: 'When somebody takes your cubon, you’re told, and told again once they redeem it, even if you come back days later on another device. “We know where they are, yes?” said Vova. So the second time there’s a button that takes you there, once, and for the usual tax. Going there, he said, is “to see how they draw a creature and hang it, and maybe help them”'

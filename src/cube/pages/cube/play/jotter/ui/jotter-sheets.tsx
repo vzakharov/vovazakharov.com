@@ -4,6 +4,7 @@ import { JotterRow, type WithJotterCopy } from '../../pens';
 import { SheetPile } from '../../sheets';
 import type {
   OwnSheet,
+  Pile,
   Swapping,
   WithPiles,
 } from '../../sheets/index.node-safe';
@@ -24,18 +25,22 @@ export function JotterSheets({
 }: JotterSheetsProps) {
   if (piles.length < 2 && piles.every(({ sheets }) => sheets < 2)) return null;
   const drawn = piles.filter(({ drawing }) => drawing.length > 0);
+  const called = (pile: Pile): string => {
+    if (pile.drawing.length > 0)
+      return copy.drawn
+        .replace('{nth}', String(drawn.indexOf(pile) + 1))
+        .replace('{all}', String(drawn.length));
+    return pile.top.cubon === undefined
+      ? copy.blank.replace('{count}', String(pile.sheets))
+      : copy.gift;
+  };
   return (
     <JotterRow
       className={classes['sheets'] ?? ''}
       label={copy.sheets}
-      choices={piles.map((pile, i) => ({
+      choices={piles.map((pile) => ({
         key: sheetKey(pile.top),
-        called:
-          pile.drawing.length === 0
-            ? copy.blank.replace('{count}', String(pile.sheets))
-            : copy.drawn
-                .replace('{nth}', String(i + 1))
-                .replace('{all}', String(drawn.length)),
+        called: called(pile),
         look: <SheetPile {...pile} />,
       }))}
       inUse={sheetKey(sheet)}

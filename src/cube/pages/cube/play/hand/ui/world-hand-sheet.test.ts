@@ -269,6 +269,20 @@ describe('worldHand by the place for a drawing', () => {
     waivesTax(pin, 'pin', price);
   });
 
+  it('takes nothing for the sheet of a cubon, where a drawing costs the least, and has it nowhere else', () => {
+    const gift = having(0, { sheets: [{ ...SHEET, cubon: '1f3a5c7e' }] });
+    const tag = { on: 'cubon', price: 0, tax: null } as const;
+    const pose = { ...PLAYER.pose, n: 20 };
+    const deep = handAt(gift, pin, { ...PLAYER, pose });
+    assert.deepEqual(deep.line(), { says: 'pin' });
+    assert.deepEqual(deep.tag(), tag);
+    assert.equal(deep.press(), true);
+    const high = handAt(gift, pin);
+    assert.deepEqual(high.line(), { says: 'refused', why: 'too-high' });
+    assert.deepEqual(high.tag(), tag);
+    assert.equal(high.press(), false);
+  });
+
   it('asks once for what is drawn to be pinned, and hangs it when it is', async () => {
     const asked: unknown[] = [];
     const hung: unknown[] = [];

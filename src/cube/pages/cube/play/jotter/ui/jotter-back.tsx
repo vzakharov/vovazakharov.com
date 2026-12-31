@@ -6,9 +6,8 @@ import type {
   WithOptionalClassName,
 } from '@/kernel/shared/typings';
 
+import { PaintedCanvas } from '@/cube/shared/ui';
 import { drawSheetBack } from '@/cube/features/paper';
-
-import { PaintedCanvas } from '../../sheets';
 
 type JotterBackProps = Required<WithOptionalClassName> & Named;
 

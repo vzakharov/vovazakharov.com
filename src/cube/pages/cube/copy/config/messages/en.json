@@ -48,12 +48,15 @@
       "lipstick": "Lipstick",
       "first-pen": "Ballpoint pen, a gift",
       "pin": "A drawing, pinned for good",
+      "cubon": "A drawing, on your cubon",
       "teleportation": "Teleportation tax",
       "resurrection": "Resurrection tax"
     },
     "owed": {
       "in": "in {seconds} s",
-      "back": "Go back {B}"
+      "left": "{seconds} s left",
+      "back": "Go back {B}",
+      "waived": "waived"
     }
   },
   "inventory": {
@@ -76,6 +79,10 @@
       "takeOut": "Draw on it",
       "view": "View"
     },
+    "cubon": {
+      "title": "Cubons",
+      "view": "View"
+    },
     "balance": "You have {balance}",
     "reserved": "Held back for what you pinned: {reserved}",
     "close": "Close"
@@ -83,7 +90,43 @@
   "door": {
     "open": "Press {E} to open the door"
   },
+  "talk": {
+    "notes": {
+      "how": "Hold {R} to talk: players near you hear you, and see it in signs",
+      "early": "The microphone is ready. Hold {R} while you talk",
+      "refused": "Your browser keeps the microphone from this page. Allow it to talk",
+      "missing": "No microphone is heard",
+      "high": "Players meet from floor 7 down. Up here nobody hears you",
+      "away": "The world is out of reach. Try again in a moment"
+    },
+    "button": "Hold to talk",
+    "own": "What you say, in signs",
+    "heard": "Somebody hears you",
+    "unheard": "Nobody hears you"
+  },
+  "voices": {
+    "talks": "{name} is talking. {X} to mute",
+    "muted": "{name} is muted. {X} to unmute",
+    "undo": "{name} muted. {X} to undo, hold it to mute everyone",
+    "nobody": "Everyone is muted. Hold {X} to unmute",
+    "everybody": "Everyone is unmuted. Hold {X} to mute",
+    "brief": "{name} {loudspeaker} {X}",
+    "on": "You hear them",
+    "off": "Muted"
+  },
   "tapped": {
+    "talk": {
+      "how": "Hold the microphone button to talk: players near you hear you, and see it in signs",
+      "early": "The microphone is ready. Hold the button while you talk"
+    },
+    "voices": {
+      "talks": "{name} is talking. Tap to mute",
+      "muted": "{name} is muted. Tap to unmute",
+      "undo": "{name} muted. Tap to undo, hold to mute everyone",
+      "nobody": "Everyone is muted. Hold to unmute",
+      "everybody": "Everyone is unmuted. Hold to mute",
+      "brief": "{name} {loudspeaker}"
+    },
     "ways": {
       "wake": "Tap anywhere",
       "climb": "Tap to climb the ladder",
@@ -105,7 +148,9 @@
       "burn": "{away}",
       "owed": {
         "in": "in {seconds} s",
-        "back": "Go back"
+        "left": "{seconds} s left",
+        "back": "Go back",
+        "waived": "waived"
       },
       "away": {
         "strike": "Put the box away",
@@ -114,6 +159,10 @@
     },
     "door": {
       "open": "Tap to open the door"
+    },
+    "cubon": {
+      "sent": "Somebody has sent you a cubon.\nIt’s good for one drawing.\nDraw something you wouldn’t mind\u00a0meeting.\nTap to see it",
+      "sentMany": "Somebody has sent you {count} cubons,\neach good for one drawing.\nDraw something you wouldn’t mind\u00a0meeting.\nTap to see one"
     },
     "answers": {
       "yes": "Swallow",
@@ -214,6 +263,7 @@
     "nib": "Where the pen goes",
     "sheets": "Your sheets",
     "blank": "Blank sheets: {count}",
+    "gift": "The sheet of your cubon, blank",
     "drawn": "Drawing {nth} of {all}",
     "pens": "Your pens",
     "pen": {
@@ -229,6 +279,7 @@
     "done": "Done",
     "turn": "Flip",
     "pin": "Pin it here for good: {price}",
+    "free": "free",
     "consent": {
       "title": "Before it goes up",
       "hangs": "This drawing will hang here for everybody to see and, as much as we hate spoilers, might turn into something else too. Once pinned, it becomes part of the game and, eventually, of its public source code.",
@@ -236,10 +287,29 @@
       "licence": "CC0",
       "own": "Pin up only what you drew yourself.",
       "remember": "Don’t ask me again",
-      "agree": "Give it away and pin it up: {price}",
+      "agree": "Agree & pin it up: {price}",
       "decline": "Not yet"
     },
     "full": "The sheet is full."
+  },
+  "cubon": {
+    "sent": "Somebody has sent you a cubon.\nIt’s good for one drawing.\nDraw something you wouldn’t mind\u00a0meeting.\nPress {C} to see it",
+    "sentMany": "Somebody has sent you {count} cubons,\neach good for one drawing.\nDraw something you wouldn’t mind\u00a0meeting.\nPress {C} to see one",
+    "offered": "Somebody has sent you a cubon.\nIt’s good for one drawing.\n{signIn} to use it",
+    "signIn": "Sign in",
+    "taken": "Somebody has taken your cubon.",
+    "redeemed": "Somebody has redeemed your cubon.\n{follow}",
+    "follow": "Take me there",
+    "dead": "This link leads to no cubon.",
+    "title": "A cubon",
+    "good": "Redeem it, and you get a sheet of paper, these pens and a wall to pin it to. Draw something you wouldn’t mind meeting.",
+    "pens": "The pens that come with it",
+    "redeem": "Redeem",
+    "share": "Share",
+    "away": "Put away",
+    "copied": "Link copied. The cubon is yours until somebody takes it.",
+    "byHand": "Copy this link. The cubon is yours until somebody takes it.",
+    "link": "The link to this cubon"
   },
   "veil": {
     "loading": "Loading"
@@ -266,6 +336,13 @@
     "not-here": "Not in this world.",
     "no-score": "That score cannot be kept.",
     "no-place": "The machine has better scores by now.",
+    "no-cubon": "That cubon is not yours any more.",
+    "claimed": "Somebody has taken this cubon already.",
+    "gone": "There’s no telling where it is now.",
+    "own-cubon": "This one is already yours. Send it to somebody.",
+    "one-cubon": "You have a cubon as it is. Leave some for the others.",
+    "one-sheet": "You still have a sheet to draw on from the last cubon.",
+    "too-high": "A cubon is good from floor 10 down. Up here the walls cost more.",
     "away": "The world is out of reach. Try again in a moment."
   }
 }

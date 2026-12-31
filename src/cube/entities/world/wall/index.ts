@@ -85,6 +85,7 @@ export {
   wayAcross,
   wayWithin,
 } from './model/maze-ways';
+export { pastWall, sightBeyond } from './model/past-portal';
 export { plant } from './model/plant';
 export { planted, plantedWord } from './model/planted';
 export {
@@ -92,10 +93,8 @@ export {
   beyondOf,
   carried,
   farSideOf,
-  isBeyond,
   isPortal,
   maintenanceOf,
-  pastDoorway,
   roomBeyond,
   wayThrough,
 } from './model/portal';
@@ -103,6 +102,7 @@ export { doorwayMiddle, portalNear, portalsNear } from './model/portal-near';
 export {
   type Restroom,
   restroomIn,
+  restroomRolled,
   restroomsFrom,
   restroomSomewhere,
 } from './model/restroom';

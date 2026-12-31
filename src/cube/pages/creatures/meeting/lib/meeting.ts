@@ -11,8 +11,9 @@ import {
   staysAsTold,
   type Strolled,
 } from '@/cube/features/creatures';
+import { plantedSetting } from '@/cube/features/player';
 
-import { cubeAt, plantedRoom, type Waking } from '../../waking';
+import { cubeAt, type Waking } from '../../waking';
 import { standAside } from './stand-aside';
 
 /** The seconds there have to be left of a stay for somebody setting out by a link to get to the cube, and see any of it. */
@@ -57,6 +58,6 @@ export async function meetingNow(
   if (found === null || found.ofStay === last?.ofStay) return found && last;
   const { stay, ...when } = found;
   const { room } = stay;
-  const at = standAside(plantedRoom(room), stay);
+  const at = standAside(plantedSetting(room), stay);
   return { ...when, room, href: await cubeAt(at) };
 }

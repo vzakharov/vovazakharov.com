@@ -14,8 +14,8 @@ import type { WithArcade } from '../../../arcade';
 import type { Known } from '../../../room';
 import type { Clocked } from '../../../scene';
 import type { worldHand } from '../../hand';
+import type { WithPhone } from '../../hearing';
 import { signFrom } from '../../reach';
-import type { WithPhone } from '../../telephone';
 
 const { isDoor, slants } = plantedWalls;
 

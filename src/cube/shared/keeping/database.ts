@@ -6,6 +6,8 @@ import {
   isEmpty,
   type Kept,
   keptCopySchema,
+  keyOfRow,
+  lessSet,
   newTo,
   SECTION_KEYS,
 } from './sections';
@@ -25,11 +27,17 @@ const STORES = Object.keys(SECTION_KEYS);
  * under its owner first; undefined where the browser keeps nothing.
  */
 export async function openDatabase(): Promise<IDBDatabase | undefined> {
-  const database = await openKept(DATABASE, (opened) => {
-    for (const [name, key] of Object.entries(SECTION_KEYS)) {
-      opened.createObjectStore(name, { keyPath: ['owner', ...key] });
-    }
-  });
+  const database = await openKept(
+    DATABASE,
+    (opened) => {
+      for (const [name, key] of Object.entries(SECTION_KEYS)) {
+        if (!opened.objectStoreNames.contains(name))
+          opened.createObjectStore(name, { keyPath: ['owner', ...key] });
+      }
+    },
+    // A section more is a version up, by which a browser that has the rest gains it.
+    STORES.length,
+  );
   // A newer build asking to upgrade gets the database rather than waiting.
   database?.addEventListener('versionchange', () => {
     database.close();
@@ -98,13 +106,16 @@ function putIn(transaction: IDBTransaction, owner: Owner, kept: Kept): void {
 }
 
 function deleteIn(transaction: IDBTransaction, owner: Owner, kept: Kept): void {
-  const { seen, switches } = kept;
-  const seenIn = transaction.objectStore('seen');
-  for (const row of seen) {
-    seenIn.delete([owner, ...SECTION_KEYS.seen.map((field) => row[field])]);
+  const { seen, switches, voices } = SECTION_KEYS;
+  const keys = {
+    seen: kept.seen.map((row) => keyOfRow(row, seen)),
+    switches: kept.switches.map((row) => keyOfRow(row, switches)),
+    voices: kept.voices.map((row) => keyOfRow(row, voices)),
+  } satisfies Record<keyof Kept, unknown>;
+  for (const [name, gone] of Object.entries(keys)) {
+    const store = transaction.objectStore(name);
+    for (const key of gone) store.delete([owner, ...key]);
   }
-  const switchesIn = transaction.objectStore('switches');
-  for (const { name } of switches) switchesIn.delete([owner, name]);
 }
 
 /** Keeps `kept` as `owner`'s in `database`, over what it had of the same. */
@@ -171,19 +182,14 @@ export async function joinNobodys(
   await committed(transaction);
 }
 
-/** Drops from `database` what `kept` has of `owner`, but a switch set again since. */
+/** Drops from `database` what `kept` has of `owner`, but what was set again since. */
 export async function dropFrom(
   database: IDBDatabase,
   owner: Owner,
   kept: Kept,
 ): Promise<void> {
   const transaction = database.transaction(STORES, 'readwrite');
-  const { switches } = newTo(kept, await heldOf(transaction, owner));
-  const isSetSince = (name: string): boolean =>
-    switches.some((row) => row.name === name);
-  deleteIn(transaction, owner, {
-    ...kept,
-    switches: kept.switches.filter(({ name }) => !isSetSince(name)),
-  });
+  const since = newTo(kept, await heldOf(transaction, owner));
+  deleteIn(transaction, owner, lessSet(kept, since));
   await committed(transaction);
 }
