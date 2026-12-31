@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 16:49 UTC on 2026-12-31.
+State checked at 17:10 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -177,6 +177,10 @@ yourself, archive the old and start a new (relay take) on 2"
       #368 and then #372 (verbatim in Last agent turn)
 22. **Vova**: "fyi, started "Rented GPU scripts review""
     - Agent: briefed that session on the queue and where #370 stands in it.
+23. **Vova**: "I’m also worried we forgot “Cube creatures page review,” I think it had
+    some essential stuff in it?"
+    - Agent: yes, it corrects promises the live site makes; moved #361 to second and
+      told its session to catch up and finalize.
 
 ## 3. Intent
 
@@ -242,9 +246,15 @@ Suite green.
   is now" and spends the trip. (2) Cubons build and questions,
   `session_01WLCYzyeK1B75LbmcBeELVN`, its context four fifths full: archive it
   once Vova has answered, and give the fix to a new session.
-- **#361** sign-in says what you do is public — draft, 3 files in conflict,
-  needs Vova's look. Cube creatures page review,
-  `session_01WLCYzvx3mz8FqEtArmR5Vy`.
+- **#361** says before sign-in that what you do is public, and takes back promises
+  on the live site that don't hold ("an ID nobody can trace back to you", a name
+  that "says nothing of you", a deletion that leaves the public list's old copies
+  unmentioned) — second, behind #368, since Vova asked after it at 17:05. Told to
+  take `main` in (15 files in conflict; the rename and layout scripts first) and
+  finalize, no merge, then to send the final wording for Vova to read. The merge
+  keeps #357's CC0 paragraph and drops Claude, Anthropic and the restrooms from
+  "Your drawings", as Vova asked on #354. `feat(vova)`, publishes. **Needs Vova's
+  word.** Cube creatures page review, `session_01WLCYzvx3mz8FqEtArmR5Vy`.
 - **#362** arcade hunters, move to `/cube/arcade` — draft, 5 files in conflict.
   Arcade oversize boards, `session_01WLCYzw6ndPKv5izxmtQbrX`. Both this and #361
   change the privacy page.
@@ -331,14 +341,15 @@ of an older `main`, holding nothing unpushed.
 - **Before every merge**, look whether the PR's board files say what it changes.
 - **#368** → when its session reports the attested head, ask Vova for the word,
   walk the gate, merge; then message the PDF session, since the board changes.
-- **Then #372 and #374**, held until #368 is in so it needn't take `main` in again.
+- **#361** → tell its session when #368 is on `main`; once attested, show Vova the
+  wording and ask for the word.
+- **Then #372 and #374**, held until those are in so they needn't take `main` in again.
   Vova is asked whether to finalize and merge #372; #374 waits for Vova to try the
   board on the iPhone. Neither conflicts with `main`.
 - **The cubons' island case** → on Vova's yes, a new session; publishes.
 - **The sidelong's link** → on Vova's yes, a session of its own or the creatures
   one; publishes.
-- **#361 or #362**, whichever Vova has looked at, then the other; #334's rename
-  script applies to both at their turn. **#369** after them.
+- **#362**; #334's rename script applies to it at its turn. **#369** after them.
 
 Asked and unanswered, none of it blocking: whether starting over after a deletion
 clears the old player's map from Google Drive (#369); the game's name; whether to
