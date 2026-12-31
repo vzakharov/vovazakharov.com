@@ -1,1 +1,1 @@
-export { type InkDrawn, type Inking, inkingOn } from './ui/ink';
+export { type InkDrawn, inkingOn } from './ui/ink';

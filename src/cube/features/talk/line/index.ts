@@ -10,7 +10,6 @@ export {
   type Line,
   rimAt,
   rimUnder,
-  type Spiral,
   spiralled,
   straight,
 } from './model/line';
@@ -29,7 +28,6 @@ export {
   isStop,
   type Shape,
   shapeOf,
-  SPACED,
   stopOf,
   traceOf,
 } from './model/shape';

@@ -4,8 +4,8 @@
  * Passing it between pages is `link`'s.
  */
 
-export { type Drawn, type Inked, talkDrawn, type Talker } from './bubble';
+export { type Inked, talkDrawn } from './bubble';
 export { unrolled } from './ink';
 export { lastOf, momentOf, straight, type Talk, talkAfter } from './line';
-export { type Mic, type MicTrouble, openMic } from './mic';
-export { type Dictated, scribe } from './scribe';
+export { type Mic, openMic } from './mic';
+export { scribe } from './scribe';

@@ -4,9 +4,4 @@
  * written as is `writing`'s.
  */
 
-export {
-  type CanBegin,
-  type Heard,
-  type Listener,
-  listening,
-} from './model/listener';
+export { type CanBegin, type Heard, listening } from './model/listener';

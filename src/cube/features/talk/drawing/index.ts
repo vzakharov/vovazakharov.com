@@ -7,7 +7,6 @@
 export {
   type Aside,
   type Board,
-  type Bubble,
   bubbleAt,
   type Corners,
   middleAt,

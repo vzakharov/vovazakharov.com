@@ -61,7 +61,7 @@ export type Seats = {
 };
 
 /** What a page says and hears of players' talk. */
-export type Talks = {
+type Talks = {
   /** Whether word went out of what the player says. */
   talk: (said: Talking) => boolean;
   /** Calls `heard` with all that others say; answers with the way to stop. */

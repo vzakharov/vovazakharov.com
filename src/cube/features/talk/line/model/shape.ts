@@ -210,7 +210,7 @@ export function stopOf(long: number): Shape {
 }
 
 /** A hush this many frames long is a space between words, and a shorter one a mouth snapped shut. */
-export const SPACED = 16;
+const SPACED = 16;
 
 /** Frames a stop takes at the least: a shorter one is a slip of the ear. */
 const SNAPPED = 3;

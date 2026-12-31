@@ -3,4 +3,4 @@
  * into it comes out written. The sound goes no further than this page's worker.
  */
 
-export { type Mic, type MicTrouble, openMic } from './ui/mic';
+export { type Mic, openMic } from './ui/mic';

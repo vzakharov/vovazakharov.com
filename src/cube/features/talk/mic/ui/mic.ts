@@ -12,7 +12,7 @@ import { tap } from './tap';
  * microphone, there is none that works, or the key was let go before it opened,
  * as happens when the browser's question takes the focus off the page.
  */
-export type MicTrouble = 'refused' | 'missing' | 'early';
+type MicTrouble = 'refused' | 'missing' | 'early';
 
 type Hears = {
   /** Hears what is said as it is written, a hush last. */

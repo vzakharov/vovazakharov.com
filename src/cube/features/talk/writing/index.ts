@@ -1,1 +1,1 @@
-export { type Writer, writing } from './model/writer';
+export { writing } from './model/writer';

@@ -1,5 +1,5 @@
 /** How lips part from their corners on: round at the back of the mouth, pointed at the front. */
-export type Corner = 'round' | 'blunt' | 'sharp';
+type Corner = 'round' | 'blunt' | 'sharp';
 
 /**
  * A sign: what is heard as it, and how it is drawn, in ems.
