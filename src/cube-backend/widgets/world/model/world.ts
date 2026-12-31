@@ -119,12 +119,8 @@ export class World {
         players: this.#players,
       }),
     };
-<<<<<<< HEAD
     this.#record = recordingOn(this.#floor);
-=======
-    this.#record = recordingOn(this.#floor, parts);
     this.cubons = cubonsOn(this.#floor, commit);
->>>>>>> origin/main
     commit(() => {
       comesAlive(this.#floor, parts.creatures);
     });

@@ -15,25 +15,13 @@ import type {
 } from '@/cube-backend/entities/ledger';
 import type { Seats } from '@/cube-backend/entities/presence';
 import type { Beings } from '@/cube-backend/features/beings';
-<<<<<<< HEAD
-import type { Floor, Followed } from '@/cube-backend/features/orders';
-
-import type { WithClock } from './parts';
-
-/** One socket and whoever is on it: `account` null while nobody is signed in. */
-export type Guest = WithPlace &
-  WithId & {
-    send: (event: News | Presence | Seated) => void;
-    /** Closes its socket, once the world is done with it. */
-    leave: () => void;
-    /** Its body, told of by its `id`, and what that does at an arcade machine. */
-    body: ReturnType<Seats<Followed>['join']>;
-=======
 import type {
+  Followed,
   Placing,
-  WithClock,
   WithPast,
 } from '@/cube-backend/features/orders';
+
+import type { WithClock } from './parts';
 
 /** One socket. */
 type Line = WithId & {
@@ -41,13 +29,12 @@ type Line = WithId & {
   /** Closes its socket, once the world is done with it. */
   leave: () => void;
   /** Its body, told of by its `id`, and what that does at an arcade machine. */
-  body: ReturnType<Seats['join']>;
+  body: ReturnType<Seats<Followed>['join']>;
 };
 
 /** One socket and whoever is on it: `account` null while nobody is signed in. */
 export type Guest = Line &
   WithPast & {
->>>>>>> origin/main
     /** Whether it said hello, and so is told what changes. */
     greeted: boolean;
     account: string | null;
