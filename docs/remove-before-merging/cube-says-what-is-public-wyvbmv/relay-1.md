@@ -51,7 +51,8 @@
 - Merged #354, moved #361 onto `main`, and put its two optional suggestions to him (§ 6).
 - Reported #354 live and #361 as the one to merge next, once he has had a look.
 - Between his messages, "Lead" (§ 6) wrote on 2026-12-31 asking to bring #361 up to date with `main` and finalize it without merging. What set it off is his own message in Lead's session, read there: "I’m also worried we forgot “Cube creatures page review,” I think it had some essential stuff in it?" `main` came in, the quality passes ran, the changed pages were looked at, and the full vet passed.
-- Reported that, and asked him whether to say, where a cubon link is copied, that whoever has the link can find the player on the public list. No answer yet. (verbatim in Last agent turn)
+- Reported that, and asked him whether to say, where a cubon link is copied, that whoever has the link can find the player on the public list. No answer yet.
+- Reported that the first full vet had failed on one unused export, fixed in c9e217e5d1. (verbatim in Last agent turn)
 
 ## 3. Intent
 
