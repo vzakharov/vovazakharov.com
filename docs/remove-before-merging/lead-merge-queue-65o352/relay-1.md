@@ -151,6 +151,13 @@ yourself, archive the old and start a new (relay take) on 2"
   instead of the artifact (§ 6). Merged #373 as `813af31f2` and archived its
   session.
 
+19. **Vova**: "Any sessions ready to merge rn?", then, with a screenshot of the
+    session list, "You look among all of them right? (Expect the pshystech one)"
+    (the Fiztech Lyceum one is outside the queue)
+    - Agent: none that minute, #363 closest; asked for the word on #367 and #372.
+      Then answered notifications: gave #363 the go, asked whether to fix its
+      island case, told #367 it is next and the PDF session what to print.
+
 ## 3. Intent
 
 Get finished work onto `main` without every landing sending every other branch

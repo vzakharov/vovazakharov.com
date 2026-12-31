@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 807,
+    "inputTokens": 813,
     "cacheWrite5mTokens": 210322,
-    "cacheWrite1hTokens": 2483688,
-    "cacheReadTokens": 104845314,
-    "outputTokens": 358500,
-    "thinkingTokens": 95663,
-    "responses": 421,
-    "costUsd": 49.063404799999994
+    "cacheWrite1hTokens": 2496104,
+    "cacheReadTokens": 105359670,
+    "outputTokens": 362016,
+    "thinkingTokens": 95756,
+    "responses": 424,
+    "costUsd": 49.335947999999995
   },
   "estimate": {
     "at": "2026-12-30T15:48:47.402Z",
@@ -48,18 +48,18 @@
   "url": "https://claude.ai/code/session_01WLCYzzCfftRqx9qqeiPViu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T10:11:54.817Z",
-  "lastResponseAt": "2026-12-31T09:13:56.711Z",
+  "lastResponseAt": "2026-12-31T09:14:27.076Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 40.485723200000024,
   "ownTurns": {
-    "inputTokens": 773,
+    "inputTokens": 779,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 2483688,
-    "cacheReadTokens": 102222411,
-    "outputTokens": 337108,
-    "thinkingTokens": 87419,
-    "responses": 404,
-    "costUsd": 47.05923819999998
+    "cacheWrite1hTokens": 2496104,
+    "cacheReadTokens": 102736767,
+    "outputTokens": 340624,
+    "thinkingTokens": 87512,
+    "responses": 407,
+    "costUsd": 47.33178139999998
   },
   "subagents": {
     "inputTokens": 34,
@@ -73,14 +73,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 807,
+      "inputTokens": 813,
       "cacheWrite5mTokens": 210322,
-      "cacheWrite1hTokens": 2483688,
-      "cacheReadTokens": 104845314,
-      "outputTokens": 358500,
-      "thinkingTokens": 95663,
-      "responses": 421,
-      "costUsd": 49.063404799999994
+      "cacheWrite1hTokens": 2496104,
+      "cacheReadTokens": 105359670,
+      "outputTokens": 362016,
+      "thinkingTokens": 95756,
+      "responses": 424,
+      "costUsd": 49.335947999999995
     }
   },
   "warnings": [],
@@ -340,6 +340,6 @@
   "branchLines": {
     ".cjs": 57,
     ".py": 45,
-    ".md": 316
+    ".md": 328
   }
 }
