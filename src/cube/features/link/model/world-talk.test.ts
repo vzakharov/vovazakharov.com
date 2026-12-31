@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { Talked, Talking } from '@/cube/shared/backend-protocol';
+import {
+  FRAME_CHARACTERS,
+  type Talked,
+  type Talking,
+} from '@/cube/shared/backend-protocol';
 
 import { stoodUp } from './fake-world';
 
 const SIGNS = [{ sign: 3, at: 0, high: 0, loud: 2 }];
-const SOUND = { at: 0, mouth: 'AAAAAAAAAAAA' };
+const SOUND = { at: 0, mouth: 'A'.repeat(FRAME_CHARACTERS) };
 
 /** A page whose connection is up, and the server's end of it. */
 function connected() {

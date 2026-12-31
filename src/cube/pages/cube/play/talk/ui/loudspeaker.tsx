@@ -1,5 +1,6 @@
 import type { Labeled } from '@/kernel/shared/typings';
 
+import { cssHex } from '@/cube/shared/lib/colour';
 import { figureOf, LOUDSPEAKER, type Spot } from '@/cube/features/talk';
 
 import classes from './talk.module.scss';
@@ -8,9 +9,6 @@ const EDGE = 1.15 * LOUDSPEAKER;
 
 const pointsOf = (spots: readonly Spot[]): string =>
   spots.map((spot) => spot.join(',')).join(' ');
-
-const colourOf = (paint: number): string =>
-  `#${paint.toString(16).padStart(6, '0')}`;
 
 /** The loudspeaker of a bubble, on or crossed out, on the page. */
 export const Loudspeaker = ({ isOn, label }: Labeled & { isOn: boolean }) => {
@@ -21,15 +19,15 @@ export const Loudspeaker = ({ isOn, label }: Labeled & { isOn: boolean }) => {
       viewBox={[-EDGE, -EDGE, 2 * EDGE, 2 * EDGE].join(' ')}
       aria-label={label}
     >
-      <circle r={LOUDSPEAKER} fill={colourOf(paints.disc)} />
-      <g fill={colourOf(paints.body)}>
+      <circle r={LOUDSPEAKER} fill={cssHex(paints.disc)} />
+      <g fill={cssHex(paints.body)}>
         {body.map((spots) => (
           <polygon key={pointsOf(spots)} points={pointsOf(spots)} />
         ))}
       </g>
       <g
         fill="none"
-        stroke={colourOf(paints.lines)}
+        stroke={cssHex(paints.lines)}
         strokeWidth={thick}
         strokeLinecap="round"
       >

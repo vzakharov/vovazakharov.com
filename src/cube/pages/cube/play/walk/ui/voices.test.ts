@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { FRAME_CHARACTERS } from '@/cube/shared/backend-protocol';
 import { stoodUp } from '@/cube/features/link/index.test-only';
 
 import { type Body, visitorAt } from '../../../others';
@@ -60,7 +61,7 @@ function listening(names: Set<string>, isDeaf = false) {
   /** All that has been said of whom the page hears. */
   const asked = () => link.server().said.flatMap((said) => said['hears'] ?? []);
   const tell = (id: string, at = 0): void => {
-    const sound = { at, mouth: 'A'.repeat(12 * 8) };
+    const sound = { at, mouth: 'A'.repeat(8 * FRAME_CHARACTERS) };
     link.server().tell({ id, talk: 'signs', signs: [], sound });
   };
   return { ...link, ...heard, voices, asked, tell };

@@ -27,23 +27,23 @@ function lagOf(told: readonly Told[]): number {
   return last.due - last.now;
 }
 
+/** Fails unless all of `told` is sounded, each as the last ends. */
+function assertUnbroken(told: readonly Told[]): void {
+  const at = dues(told).map(({ due }) => due ?? Number.NaN);
+  for (const [i, due] of at.entries()) {
+    if (i > 0) assert.ok(Math.abs(due - (at[i - 1] ?? 0) - LASTS) < 1e-9);
+  }
+}
+
 describe('pacing', () => {
   it('sounds messages one after another as they were said', () => {
-    const at = dues(steady(0, 20)).map(({ due }) => due ?? Number.NaN);
-    for (const [i, due] of at.entries()) {
-      if (i > 0) assert.ok(Math.abs(due - (at[i - 1] ?? 0) - LASTS) < 1e-9);
-    }
+    assertUnbroken(steady(0, 20));
   });
 
   it('takes a small lateness without a gap', () => {
-    const told = steady(0, 20).map((one, i) => ({
-      ...one,
-      late: i % 3 === 1 ? 0.09 : 0,
-    }));
-    const at = dues(told).map(({ due }) => due ?? Number.NaN);
-    for (const [i, due] of at.entries()) {
-      if (i > 0) assert.ok(Math.abs(due - (at[i - 1] ?? 0) - LASTS) < 1e-9);
-    }
+    assertUnbroken(
+      steady(0, 20).map((one, i) => ({ ...one, late: i % 3 === 1 ? 0.09 : 0 })),
+    );
   });
 
   it('never sounds a message before it comes, nor two at once', () => {

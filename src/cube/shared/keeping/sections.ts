@@ -86,25 +86,31 @@ export const SECTION_KEYS = {
   [S in keyof Kept]: ReadonlyArray<keyof Kept[S][number]>;
 };
 
-/** The rows of `mine` that `theirs` has none of, or that `isLater` than its own. */
-function fresh<Row>(
+/** What `row` is told apart by: its `fields`, those of its section in `SECTION_KEYS`. */
+export const keyOfRow = <Field extends string>(
+  row: Readonly<Record<Field, string | number>>,
+  fields: readonly Field[],
+): Array<string | number> => fields.map((field) => row[field]);
+
+/** The rows of `mine` that `theirs` has none of by their `fields`, or that `isLater` than its own. */
+function fresh<
+  Field extends string,
+  Row extends Readonly<Record<Field, string | number>>,
+>(
   mine: readonly Row[],
   theirs: readonly Row[],
-  keyOf: (row: Row) => string,
+  fields: readonly Field[],
   isLater: (row: Row, than: Row) => boolean = () => false,
 ): Row[] {
-  const held = new Map(theirs.map((row) => [keyOf(row), row]));
+  const told = (row: Row): string => keyOfRow(row, fields).join('/');
+  const held = new Map(theirs.map((row) => [told(row), row]));
   return mine.filter((row) => {
-    const other = held.get(keyOf(row));
+    const other = held.get(told(row));
     return other === undefined || isLater(row, other);
   });
 }
 
 const isLater = ({ at }: Dated, than: Dated): boolean => at > than.at;
-
-/** What a switch and a voice are told apart by. */
-const nameOf = ({ name }: Kept['switches'][number]): string => name;
-const playerOf = ({ player }: Kept['voices'][number]): string => player;
 
 /**
  * What `theirs` takes from `mine` for the two to be one copy: every record of
@@ -112,18 +118,21 @@ const playerOf = ({ player }: Kept['voices'][number]): string => player;
  * or voice the later.
  */
 export const newTo = (theirs: Kept, mine: Kept): Kept => ({
-  seen: fresh(mine.seen, theirs.seen, (row) =>
-    SECTION_KEYS.seen.map((field) => row[field]).join('/'),
+  seen: fresh(mine.seen, theirs.seen, SECTION_KEYS.seen),
+  switches: fresh(
+    mine.switches,
+    theirs.switches,
+    SECTION_KEYS.switches,
+    isLater,
   ),
-  switches: fresh(mine.switches, theirs.switches, nameOf, isLater),
-  voices: fresh(mine.voices, theirs.voices, playerOf, isLater),
+  voices: fresh(mine.voices, theirs.voices, SECTION_KEYS.voices, isLater),
 });
 
 /** `kept` without what `gained` sets anew. */
 export const lessSet = (kept: Kept, gained: Kept): Kept => ({
   ...kept,
-  switches: fresh(kept.switches, gained.switches, nameOf),
-  voices: fresh(kept.voices, gained.voices, playerOf),
+  switches: fresh(kept.switches, gained.switches, SECTION_KEYS.switches),
+  voices: fresh(kept.voices, gained.voices, SECTION_KEYS.voices),
 });
 
 /** `kept` once it has taken `gained`, what `newTo` found new to it. */

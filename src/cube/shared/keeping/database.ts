@@ -6,6 +6,7 @@ import {
   isEmpty,
   type Kept,
   keptCopySchema,
+  keyOfRow,
   lessSet,
   newTo,
   SECTION_KEYS,
@@ -105,15 +106,16 @@ function putIn(transaction: IDBTransaction, owner: Owner, kept: Kept): void {
 }
 
 function deleteIn(transaction: IDBTransaction, owner: Owner, kept: Kept): void {
-  const { seen, switches, voices } = kept;
-  const seenIn = transaction.objectStore('seen');
-  for (const row of seen) {
-    seenIn.delete([owner, ...SECTION_KEYS.seen.map((field) => row[field])]);
+  const { seen, switches, voices } = SECTION_KEYS;
+  const keys = {
+    seen: kept.seen.map((row) => keyOfRow(row, seen)),
+    switches: kept.switches.map((row) => keyOfRow(row, switches)),
+    voices: kept.voices.map((row) => keyOfRow(row, voices)),
+  } satisfies Record<keyof Kept, unknown>;
+  for (const [name, gone] of Object.entries(keys)) {
+    const store = transaction.objectStore(name);
+    for (const key of gone) store.delete([owner, ...key]);
   }
-  const switchesIn = transaction.objectStore('switches');
-  for (const { name } of switches) switchesIn.delete([owner, name]);
-  const voicesIn = transaction.objectStore('voices');
-  for (const { player } of voices) voicesIn.delete([owner, player]);
 }
 
 /** Keeps `kept` as `owner`'s in `database`, over what it had of the same. */

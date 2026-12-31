@@ -1,10 +1,8 @@
+import { cssHex } from '@/cube/shared/lib/colour';
 import { LABEL_LONG, type Patch } from '@/cube/shared/matchbox-label';
 import { labelOf } from '@/cube/features/player';
 
 import classes from './matchbox-label.module.scss';
-
-const ink = (paint: number): string =>
-  `#${paint.toString(16).padStart(6, '0')}`;
 
 /** `patches` as one path, the label's own up being the drawing's. */
 const outline = (patches: readonly Patch[]): string =>
@@ -34,10 +32,10 @@ export function MatchboxLabel({ foundIn }: MatchboxLabelProps) {
         y={-1}
         width={2 * LABEL_LONG}
         height={2}
-        fill={ink(paper)}
+        fill={cssHex(paper)}
       />
       {prints.map(({ paint, patches }, i) => (
-        <path key={i} d={outline(patches)} fill={ink(paint)} />
+        <path key={i} d={outline(patches)} fill={cssHex(paint)} />
       ))}
     </svg>
   );
