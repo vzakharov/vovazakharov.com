@@ -216,8 +216,11 @@ the session's cost row. `main` is at `4873539ca` (#363). #334, #365, #364, #357,
   `arcades.yaml`, `slants.yaml`), finalize, report, no merge.
   `fix(vova):`, publishes. **Needs Vova's word.** Cube one contract, part two,
   `session_01WLCZ113pA24Yo7e1yHYcCL`. Its board card `arcade-scores` changes.
-- **#357** — merged. Creatures preview feedback, `session_01WLCYzzW4wBfgL8BoQXNNg8`,
-  has nothing left to do; archive it once Vova is happy with the live creatures.
+- **#375** the dancing one dances through the maze, a lighter cat — draft since
+  09:18, vet green, squash proposal posted, no conflict with #367, no board change
+  yet. Told it goes after #367 and before #368, or first if Vova says so.
+  `feat(vova)`, publishes. **Needs Vova's word.** Creatures preview feedback,
+  `session_01WLCYzzW4wBfgL8BoQXNNg8`, the session that landed #357.
 - **#363** cubons — merged as `4873539ca`, live, migration 0015 applied. Nobody
   has yet signed in, or granted, passed or redeemed a cubon, on the live site; the
   grant is the workflow `cube-cubon.yml`. Vova is asked whether to fix one gap: a
