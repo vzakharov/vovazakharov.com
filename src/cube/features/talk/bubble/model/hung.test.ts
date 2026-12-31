@@ -1,19 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import {
-  cross,
-  forward,
-  minus,
-  type Quad,
-  type Vec3,
-} from '@/cube/entities/world';
+import { cross, dot, forward, minus, type Quad } from '@/cube/entities/world';
 
 import type { Talk } from '../../line';
+import { CARD_WHITE } from './card';
 import { talkDrawn } from './hung';
 import { asideOf, type Talker } from './talker';
-
-const WHITE = 0xfd_fc_f7;
 
 const talk = (hushed: number | null): Talk => [
   {
@@ -31,9 +24,6 @@ const at = (x: number, z: number, yaw: number): Talker => ({
   scale: 1,
 });
 
-const dot = (a: Vec3, b: Vec3): number =>
-  a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-
 /** How far to the right of `talker`, as they stand, the middle of `quads` is. */
 const rightOf = (quads: readonly Quad[], { at: feet, yaw }: Talker): number => {
   const right = forward(yaw + Math.PI / 2);
@@ -49,7 +39,7 @@ describe('a bubble in a room', () => {
   it('hangs to the right of whoever talks, its white side the way they face', () => {
     const { quads } = talkDrawn(talk(null), 3, middle);
     assert.ok(rightOf(quads, middle) > 0.03);
-    const white = quads.filter(({ paint }) => paint === WHITE);
+    const white = quads.filter(({ paint }) => paint === CARD_WHITE);
     assert.ok(white.length > 0);
     for (const { normal } of white) {
       assert.ok(dot(normal, forward(middle.yaw)) > 0.999);

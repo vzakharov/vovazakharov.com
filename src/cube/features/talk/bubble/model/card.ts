@@ -34,7 +34,8 @@ const CLEAR = 0.006;
 /** Where on a bubble's sheet its ink lies, in heads before the board's middle. */
 const WET = THICK / 2 + CLEAR;
 
-const WHITE = 0xfd_fc_f7;
+/** The board's face, which the line is written on. */
+export const CARD_WHITE = 0xfd_fc_f7;
 /** The board from behind, its two outer sheets seen from the edge, the wave glued between them, and the dark behind that. */
 const BROWN = 0xb9_8e_5b;
 const WAVE = 0xcd_a3_6e;
@@ -223,8 +224,10 @@ export function cardOf(
 ): Drawn {
   const half = THICK / 2;
   const quads = [
-    ...faces.map((face) => facedOf(sheet, face, half, WHITE)),
-    ...faces.map((face) => behind(facedOf(sheet, face, -half, WHITE), BROWN)),
+    ...faces.map((face) => facedOf(sheet, face, half, CARD_WHITE)),
+    ...faces.map((face) =>
+      behind(facedOf(sheet, face, -half, CARD_WHITE), BROWN),
+    ),
     ...roundOf(edge).flatMap(([a, b]) => edged(sheet, a, b, isAfar)),
   ];
   const ink = isAfar
@@ -244,7 +247,7 @@ export function scrapOf(sheet: Sheet, scrap: Scrap, outline: number): Drawn {
       const [b, c, d] = rest.slice(i, i + 3);
       if (b === undefined || c === undefined) break;
       // Counterclockwise as it is read, and a triangle where it runs out.
-      const face = facedOf(torn, [d ?? c, c, b, first], 0, WHITE);
+      const face = facedOf(torn, [d ?? c, c, b, first], 0, CARD_WHITE);
       quads.push(face, behind(face, BROWN));
     }
   }

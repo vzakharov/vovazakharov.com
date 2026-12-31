@@ -1,4 +1,4 @@
-import { clamp } from '@/scene/shared/lib/ease';
+import { ramp } from '@/scene/shared/lib/ease';
 
 import type { Heard } from '../../listening';
 import type { Sign } from '../../signs';
@@ -17,7 +17,7 @@ export type Seen = Loudnesses & {
 };
 
 const across = (hertz: number, [low, high]: readonly [number, number]) =>
-  clamp((Math.log(hertz) - low) / (high - low), 0, 1);
+  ramp(Math.log(hertz), low, high);
 
 export const seenIn = (room: Room, frame: Heard): Seen => ({
   voiced: decibelsOf(frame.voicing) - room.voiced,

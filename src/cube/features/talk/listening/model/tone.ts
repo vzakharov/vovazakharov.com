@@ -25,7 +25,7 @@ export const PLAIN_THROAT: Voice = {
 export const SAID_AT = 24_000;
 
 /** Every curve of a mouth that is shaped for no vowel and makes no sound. */
-const STILL_MOUTH: Record<Curve, number> = {
+export const STILL_MOUTH: Record<Curve, number> = {
   f1: 500,
   f2: 1500,
   f3: 2500,

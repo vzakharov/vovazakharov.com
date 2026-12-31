@@ -19,7 +19,7 @@ import {
   levelled,
   WIDE_LOOK,
 } from './bands';
-import { BRIEF_LOOK, levels, PARTED_AT, type Sung } from './levels';
+import { BRIEF_LOOK, levels, READ_BETWEEN, type Sung } from './levels';
 import { type Path, PATH_AHEAD, pathOf } from './path';
 import { PITCH_AHEAD, PITCH_BEHIND, type Pitched, pitching } from './pitch';
 import { PLAIN_THROAT } from './tone';
@@ -91,7 +91,8 @@ function speaker() {
       const between = (from: number, to: number) =>
         loudness(spectrum, BRIEF_LOOK, from, to);
       const whole = between(60, 8000);
-      const [lower, upper] = [between(60, 1000), between(PARTED_AT, 8000)];
+      const lower = between(60, 1000);
+      const upper = between(...READ_BETWEEN.high);
       const isLoud = whole > HUSHED * Math.exp(top(Math.log(whole + 1e-9)));
       const { cycles, periodic } = pitch(sample, middle);
       const { centre: hissCentre, spread } = hissOf(spectrum);
@@ -99,8 +100,8 @@ function speaker() {
         bands,
         lower,
         upper,
-        noisiness: between(1000, 8000),
-        lowVoice: between(60, PARTED_AT),
+        noisiness: between(...READ_BETWEEN.hiss),
+        lowVoice: between(...READ_BETWEEN.low),
         isLoud,
         cycles,
         periodic,

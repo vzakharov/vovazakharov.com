@@ -9,7 +9,7 @@ import {
 } from '../../spectrum';
 import { ringing } from './bands';
 import { type Mouth, mouths, RINGING_WIDTHS, steadily } from './mouths';
-import { SAID_AT, toneOf } from './tone';
+import { SAID_AT, STILL_MOUTH, toneOf } from './tone';
 
 /** Samples about a frame its loudness is read off. */
 export const BRIEF_LOOK = 0.016 * HEARD_AT;
@@ -18,14 +18,22 @@ export const BRIEF_LOOK = 0.016 * HEARD_AT;
 const CENTRES = spaced(1000, 8000, 7);
 const SPREADS = spaced(500, 5000, 5);
 
-/** Where the bands a voice is loud in end and those its hiss is loud in begin, in hertz. */
-export const PARTED_AT = 3500;
+/**
+ * The hertz a loudness is read between: a voice's low part, its high part, a
+ * hiss. A speaker's is told as a share of the cube's mouth's, so both are read
+ * by these.
+ */
+export const READ_BETWEEN = {
+  low: [60, 3500],
+  high: [3500, 8000],
+  hiss: [1000, 8000],
+} as const;
 
 /** Hertz the low part of a voice is read at, and one for all of its high part. */
 const LOW = Array.from({ length: 24 }, (_, i) => 100 + i * 145);
 const HIGH = 4500;
 
-/** How loud each shape of the mouth is with the voice at 1, under `PARTED_AT` and over it. */
+/** How loud each shape of the mouth is with the voice at 1, in its low part and its high one. */
 export type Sung = { lower: number; upper: number };
 
 /** How loud what the cube's mouth makes is, by the ear that hears speech. */
@@ -49,7 +57,10 @@ const octavesOff = (a: number, b: number): number => Math.abs(Math.log2(a / b));
 
 function heard(): Levels {
   const plain = hearing({ voicing: 1 });
-  const flatly = { lower: plain(60, PARTED_AT), upper: plain(PARTED_AT, 8000) };
+  const flatly = {
+    lower: plain(...READ_BETWEEN.low),
+    upper: plain(...READ_BETWEEN.high),
+  };
   // A shape against the plain one, by its resonances alone.
   const [first, second, third] = RINGING_WIDTHS;
   const rung = new Map<string, Float64Array>();
@@ -75,10 +86,10 @@ function heard(): Levels {
     for (const [i, hertz] of LOW.entries()) lower += (100 / hertz) ** 2 * at(i);
     return { lower, upper: at(LOW.length) };
   };
-  const known = through({ f1: 500, f2: 1500, f3: 2500, damp: 1 });
+  const known = through(STILL_MOUTH);
   const hisses = CENTRES.map((hissCentre) =>
     SPREADS.map((hissWidth) =>
-      hearing({ hiss: 1, hissCentre, hissWidth })(1000, 8000),
+      hearing({ hiss: 1, hissCentre, hissWidth })(...READ_BETWEEN.hiss),
     ),
   );
   return {

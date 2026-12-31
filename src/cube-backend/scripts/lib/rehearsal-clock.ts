@@ -89,21 +89,21 @@ export const pageOnClock = (clock: RehearsalClock): string => `(() => {
   window.told = [];
   window.sat = [];
   const Socket = WebSocket;
+  const isWorlds = ({ url }) => url.endsWith('${PRESENCE_SOCKET.path}');
   globalThis.WebSocket = class extends Socket {
     constructor(...given) {
       super(...given);
+      if (!isWorlds(this)) return;
       this.addEventListener('message', ({ data }) => {
-        if (!this.url.endsWith('${PRESENCE_SOCKET.path}') || data === '${PRESENCE_SOCKET.pong}') return;
-        window.told.push(JSON.parse(data));
+        if (data !== '${PRESENCE_SOCKET.pong}') window.told.push(JSON.parse(data));
       });
-      if (!this.url.endsWith('${PRESENCE_SOCKET.path}')) return;
       const there = setInterval(() => {
         if (this.readyState === Socket.OPEN) this.send('${PRESENCE_SOCKET.ping}');
       }, ${String(THERE_MS)});
       this.addEventListener('close', () => { clearInterval(there); });
     }
     send(data) {
-      const isSaid = this.url.endsWith('${PRESENCE_SOCKET.path}') && data !== '${PRESENCE_SOCKET.ping}';
+      const isSaid = isWorlds(this) && data !== '${PRESENCE_SOCKET.ping}';
       const said = isSaid ? JSON.parse(data) : {};
       if ('talk' in said && clock.rate === 0) return;
       super.send(data);

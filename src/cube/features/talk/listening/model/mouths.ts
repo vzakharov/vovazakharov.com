@@ -9,7 +9,7 @@ import {
   SHARES,
   WIDE_LOOK,
 } from './bands';
-import { SAID_AT, toneOf } from './tone';
+import { SAID_AT, STILL_MOUTH, toneOf } from './tone';
 
 /** A shape of the mouth: its three resonances in hertz, and how damped the upper two are. */
 export type Mouth = Record<'f1' | 'f2' | 'f3' | 'damp', number>;
@@ -48,10 +48,11 @@ function sourceBands(): Float64Array {
     .slice(20, -20)
     .map((spectrum) => bandsOf(spectrum));
   const [first, second, third] = RINGING_WIDTHS;
+  const { f1, f2, f3 } = STILL_MOUTH;
   const known = ringingTogether(
-    ringingOver(SAID_AT, 500, first),
-    ringingOver(SAID_AT, 1500, second),
-    ringingOver(SAID_AT, 2500, third),
+    ringingOver(SAID_AT, f1, first),
+    ringingOver(SAID_AT, f2, second),
+    ringingOver(SAID_AT, f3, third),
   );
   return known.map(
     (db, b) =>

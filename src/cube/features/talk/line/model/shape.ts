@@ -179,9 +179,12 @@ export function shapeOf(written: Written, long: number): Shape {
 const TRACE = 0.0145;
 const STRUCK = 0.0165;
 
+/** How far short of either end of a silence `long` heads long its trace stays. */
+const gapOf = (long: number): number => Math.min(0.022, long * 0.2);
+
 /** Silence `long` heads long: a flat trace, up to whatever is written next once that `isOver`. */
 export function traceOf(long: number, isOver: boolean): Shape {
-  const gap = Math.min(0.022, long * 0.2);
+  const gap = gapOf(long);
   const to = Math.max(gap, long - (isOver ? gap : 0));
   const steps = Math.ceil((to - gap) / FINE);
   const flat = Array.from(
@@ -193,7 +196,7 @@ export function traceOf(long: number, isOver: boolean): Shape {
 
 /** The upright stroke at the end of a stop `long` heads long. */
 export function stopOf(long: number): Shape {
-  const at = long - Math.min(0.022, long * 0.2);
+  const at = long - gapOf(long);
   return {
     strokes: [
       [
