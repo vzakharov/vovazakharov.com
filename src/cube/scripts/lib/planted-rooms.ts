@@ -1,8 +1,6 @@
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
-import { maze, planted, type Setting } from '@/cube/entities/world';
+import type { Setting } from '@/cube/entities/world';
 import { plantedSetting } from '@/cube/features/player';
-
-export const rolledMaze = maze(planted);
 
 /** The instant every search for something to shoot starts at, in seconds since the epoch. */
 export const SEARCHED_FROM = 29_000_000 * 60;

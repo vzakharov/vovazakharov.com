@@ -27,8 +27,6 @@ import path from 'node:path';
 
 import type { Drawing } from '@/cube/shared/backend-protocol';
 import {
-  maze,
-  planted,
   type Pose,
   type Restroom,
   restroomsFrom,
@@ -44,7 +42,7 @@ import {
   type RestroomClock,
   restroomClockIn,
 } from '@/cube/features/decor';
-import { plantedSetting } from '@/cube/features/player';
+import { plantedMaze, plantedSetting } from '@/cube/features/player';
 import {
   cryAt,
   PLAY_INSTANT,
@@ -76,8 +74,6 @@ const WIDE = Number(flag('wide') ?? VIEWPORT.width);
 
 /** A strip: how many frames of a cry, and how many of any across. */
 const STRIP = { frames: 12, columns: 4 };
-
-const rolled = maze(planted);
 
 /** The first instant from the page's own on that `clock` says it is `oclock`. */
 const whenSays = ({ pace }: RestroomClock, oclock: number): number =>
@@ -193,14 +189,15 @@ await withCubePage(
   async ({ shoot, sheet, setClock }) =>
     inTurn(FLOORS, async (n) => {
       const file = path.join(FRAMES, `floor-${String(n)}`);
-      const corner = { n, x: 0n, y: 0n };
+      const fromCorner = (count: number) =>
+        restroomsFrom(plantedMaze, { n, x: 0n, y: 0n }, count);
       if (isAsked('clocks')) {
-        const clocks = restroomsFrom(rolled, corner, CLOCKS).map(({ room }) =>
+        const clocks = fromCorner(CLOCKS).map(({ room }) =>
           clockAt(room, 10.15, 0.16),
         );
         await sheet(`${file}-clocks.webp`, clocks, STRIP.columns, KEPT);
       }
-      await inTurn(restroomsFrom(rolled, corner, ROOMS), async (restroom) => {
+      await inTurn(fromCorner(ROOMS), async (restroom) => {
         const { x, y } = restroom.room;
         const views = Object.entries(viewsOf(restroom)).filter(([view]) =>
           isAsked(view),
