@@ -173,7 +173,10 @@ yourself, archive the old and start a new (relay take) on 2"
     - Agent: had #375 finalized, merged it as `2905072e1`; archived #367's session;
       asked for the word on #372 and a preview of #374's board for the iPhone. Then,
       Vova having told #368's session to finalize, put #368 first and asked for the
-      word to merge it once its checks pass (verbatim in Last agent turn)
+      word to merge it once its checks pass. Parked at 16:49, asking for the word on
+      #368 and then #372 (verbatim in Last agent turn)
+22. **Vova**: "fyi, started "Rented GPU scripts review""
+    - Agent: briefed that session on the queue and where #370 stands in it.
 
 ## 3. Intent
 
@@ -267,8 +270,9 @@ Suite green.
   none — built, a draft with a squash proposal, parked by its session at 22:50.
   Its body states no spending limit beyond the Vast credit, under $0.50 an hour
   and half an hour a run; no real rental tried, and none may start without
-  Vova's go-ahead. A `chore:`, publishes nothing. Run GPU-heavy scripts on
-  vast.ai when it can pay for it, `session_01WLCYzyUHkpia9V1CjvTShm`.
+  Vova's go-ahead. A `chore:`, publishes nothing. Rented GPU scripts review,
+  `session_01WLCYzwCwxs3suAX8DQewp6`, which Vova started at 17:01; the session that
+  built it is archived.
 - **#372** DNS work goes to the host the nameservers name — draft with a squash
   proposal, `docs:`, publishes nothing, touches no cube code, so it fits any gap.
   Cloudflare PR deployments and infrastructure,
