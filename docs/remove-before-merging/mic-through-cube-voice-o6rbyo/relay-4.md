@@ -45,13 +45,15 @@ One loosening, in the operator's words about the newer recording, `hello_cube.m4
 
 11. **Operator:** "I’m still not sure if this mechanic is adequate. Imagine someone speaking from afar, say even across a wall, and you don’t want to hear them. How about any time someone speaks, we show like someone’s speaking, press this to mute them (I also think it should be something rather than E because E is basically for using). Let’s consider various scenarios and discuss options before going for any."
 
-    **Agent:** Three options, B recommended: everybody is heard from the start, a line names whoever talks and X mutes them. Asked three things: does everyone start on, do voices still come through walls, muffled, and is X the key, held for everyone (verbatim in Last agent turn).
+    **Agent:** Three options, B recommended: everybody is heard from the start, a line names whoever talks and X mutes them. Asked three things: does everyone start on, do voices still come through walls, muffled, and is X the key, held for everyone.
 
 12. **Operator:** "Ok for all"
 
 13. **Operator**, while it was being built, having tried the preview as it then was: "okay tried it now; from laptop mic it was ok if it's hard to discern anything (especially on echo-ey floors like 20 [42 is better in contrats]), but with my airpods here's a problem: once you start speaking, it switches from full audio mode to some headset-like. I experienced it in the past with variuos apps: if you're on zoom, there's no way to hear music (in the background) normally, it all starts playing like from a phone. do you know what I mean?"
 
-    **Agent:** Built B and put it on the preview. For the AirPods, the page now asks for the computer's own microphone where the system's choice is a wireless one; the very first hold still opens the headphones', and a phone gives no such choice. For the echo, a voice has half of what any other sound has.
+    **Agent:** Built B and put it on the preview. For the AirPods, the page now asks for the computer's own microphone where the system's choice is a wireless one; the very first hold still opens the headphones', and a phone gives no such choice. For the echo, a voice has half of what any other sound has. Asked again about the two things under Next step (verbatim in Last agent turn).
+
+The operator has not written since message 13. The session was parked by the keepalive's last wake.
 
 ## Intent
 
@@ -88,7 +90,7 @@ The plan's § "Decisions in force" and what it says is eaten state them; only wh
 - **Release:** https://github.com/vzakharov/vovazakharov.com/releases/tag/cube-talk-1, public, a prerelease holding `tape.mp4`.
 - **The PRs that land first** (the lead session's order, information and not the operator's orders): 367, then 361 and 362, then 369, then this one. All four are open.
 - **Human-hour estimate:** booked on this session, for hearing, muting and the echo: 11 h senior audio-engineer, 24 h senior gameplay-programmer, 10 h senior developer, 2 h senior game-designer, 1 h senior copywriter. The signs are booked on the session before.
-- **Running or waiting:** the comment watch below.
+- **Running or waiting:** nothing. The comment watch below was stopped for the park.
 
 ### Watches
 
@@ -109,7 +111,7 @@ https://claude.ai/artifact/MD3HPtbvg2dEYHCx4Ax3xQ
 
 Wait for the operator, who has yet to try X, the AirPods and floor 20 on the preview as it is now. What they say comes first.
 
-Two things were put to them and not answered; neither is to be acted on without their word:
+Two things were put to them and not answered, a yes recommended to the first; neither is to be acted on without their word:
 
 - merging the twice-described messages between page and server into one, after `main` is merged in;
 - whether the public release with the film stays.
@@ -123,40 +125,53 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-Reading how it works today before comparing options: what you can turn off, from where, and which keys are free.
+Building it. First, everything that touches the loudspeaker, the hint and the kept choice.
 
-You're right, and there's a real hole: **you can only mute someone while you can see their bubble.** Turn somebody on once and they stay on through walls and on later visits. If they're behind a wall, all you can do is go and find them, which is a lot of walking to ask for quiet.
+Clear enough to build. The kept choice and the bubbles first, then who gets named, then the line and its key.
 
-A stranger behind a wall is silent today, because everyone starts off. "Someone's speaking, press this to mute" only makes sense if everyone starts **on**, so that's the real decision.
+The naming, the line and the X key are written, and all but two of the 340 tests pass. I'm fixing those two and the lint complaints, then the two-player rehearsal comes next.
 
-- **A, today:** strangers start off; look at the bubble and press E.
-- **B, yours:** everyone starts on. A line names whoever is talking, and a key mutes them from anywhere.
-- **C:** B, but walls stop voices completely.
+The code for muting with X is done. I'm clearing the last few complaints from the checks, then I'll run the rehearsal with two real browsers.
 
-| Scenario | A | B | C |
-|---|---|---|---|
-| Stranger talks to your face | silent until you act; first word lost | heard at once | heard at once |
-| Stranger behind a wall | silent | muffled, one press ends it | silent |
-| Friend wanders off, still talking | **can't be muted** | one press | fades at the wall |
-| Someone talks behind your back | easy to miss | the line tells you | the line tells you |
-| A pest | never heard | heard once, then muted for good | same as B |
-| Five people at once | only those you chose | noisy, one press each | noisy, only in your room |
+All checks are clean. I'm starting the rehearsal now: two browsers, one talking and one muting. While it runs I'll update the texts.
 
-**I'd go with B.** With A, most players will never find out that the cube talks. Walls already do much of C's work: one wall leaves about a quarter of the loudness, two about a twentieth. A muffled voice next door is also too good to lose in a maze.
+The rehearsal stopped almost as soon as it started. I'm looking at why.
 
-**How B would work**
-- **Key: X.** It's free, near WASD, and matches the crossed-out loudspeaker. On a phone you tap the line itself.
-- **Who it mutes:** whoever the line names. That's the person you're looking at, otherwise the loudest. The name stays put for a moment, so it can't change under your finger.
-- **Wording:** I'd use the name, since "someone" is no help when two people talk: "Czupqob is talking. X to mute".
-- **Where:** over the bubble if you can see it, otherwise at the bottom of the screen.
-- **Undo:** "Czupqob muted. X to undo" for a few seconds. After that, look at their bubble and press X.
-- **No nagging:** muted people never bring the line up. After your first few, it shrinks to the name, a loudspeaker and X.
-- **Crowds:** hold X to mute everyone, and hold it again to bring them back.
+Sass refused one line of the new stylesheet: percent minus pixels has to stand in `calc()`. Nothing before the rehearsal had compiled it.
 
-B reverses your earlier rule that nobody hears a stranger unasked. The privacy page would also have to say that players near you hear you unless they mute you.
+The voice came through unasked, and mute and undo both worked. Looking at the frames.
 
-**Your call on three things:**
-1. Does everyone start on? I'd say yes: only signed-in players can talk, and a mute is permanent.
-2. Do voices still come through walls, muffled? I'd say yes.
-3. Is X the key, with hold for everyone? I'd say yes to both. It would also replace my idea of clicking the bubble.
+Both read well: the line stands over the bubble, the loudspeaker is crossed out after a mute, and the undo is offered. Waiting for the rest of the run.
+
+The rehearsal ran to the end: everyone muted and brought back too, 270 ms from mouth to ear. Now the AirPods and echo changes go in, with the privacy page and the board.
+
+Clean. The rehearsal goes again, because both the mic and the voice changed under it, and the repository's gates run beside it.
+
+The preview is published. Checking it in a real browser while the rehearsal finishes.
+
+The rehearsal passes on the final code too, at 272 ms. One last look at the live preview with the echo called up.
+
+The preview works: new build, the echo turns up, no errors. Last piece: the session's summary, which still describes the old E mechanic.
+
+Yes, I know exactly what you mean. Bluetooth can carry good sound one way or a phone call both ways, so as soon as a page opens the AirPods' mic, everything drops to phone quality. The cube now listens through the laptop's own mic and leaves the AirPods to play sound.
+
+It's on the [preview](https://preview.vovazakharov.com/cube?cheated_to=8), along with the new muting; you tried the old build. I tested talking and muting with two players on this machine, but not with real AirPods.
+
+**AirPods**
+- **First time:** a browser only names its mics once you've allowed it to listen, so a new player's very first hold still goes to phone quality. You've already allowed it, so in Chrome yours should be fine from the start.
+- **Phones:** I left these as they were. Asking for the phone's own mic can move the sound to its loudspeaker, so AirPods on a phone will probably still drop.
+
+**Echo:** floor 20 rings for 3.2 seconds and floor 42 for 0.3, and the voice was getting all of it. I halved the voice's share. By calculation, clarity up close on 20 goes from 0.80 to 0.97 out of 1, but nobody has listened yet. If it's still mush on 42, the echo isn't the problem and the voice itself is.
+
+**Muting**
+- **Everyone is heard from the start**, muffled through walls. While someone talks, a line says "Czupqob is talking. X to mute", over their bubble or at the bottom of the screen if you can't see it.
+- **X again undoes it.** Hold X to mute everyone, and hold it again to bring them back. On a phone, tap or hold the line itself.
+- **After three readings** the line shrinks to the name, a loudspeaker and X.
+- **The privacy page and the "Hold R to talk" hint** now say that players near you hear you.
+
+To try it, reload and run `cube.echo()`. If you muted the echo earlier with E, it's still muted, because grudges are kept across versions: look at its bubble and press X.
+
+**Still open, no rush:**
+1. The messages between the page and the server are described twice in the code. Shall I merge them into one once `main` is merged in? I'd say yes.
+2. Should the [release with the film](https://github.com/vzakharov/vovazakharov.com/releases/tag/cube-talk-1) stay public? The cube's voice says your `hello_cube` line in it.
 ```
