@@ -75,7 +75,8 @@ The last is built; the rest are recommendations Vova has not taken up.
   passes the answer on to the PR's address, can come later.
 - **Automatic previews, when they come, only for PRs that change a site**: 38
   PRs were open, and each push would cost a 5-minute build beside vet's runners.
-- **No Terraform.** All five Workers come from two `wrangler.jsonc` files, and
+- **No Terraform.** All six Workers come from three `wrangler.jsonc` files (the
+  first answer below counted five in two, before `backends/rental/`), and
   Terraform would be a second owner of them. What is outside code (DNS, nine
   receiving repositories with their deploy keys) rarely changes, and the state
   file would hold secrets while this repository is public. Revisit when a second
@@ -137,8 +138,8 @@ The last is built; the rest are recommendations Vova has not taken up.
   deleted past that; static files are free, capped at 25 MiB each
   (`sites/vova/public/music/assets/horowo.mp4` is 24.0), and ignore `Range`
   requests, which Safari may need to play video.
-- What is live on Cloudflare: Workers `cube-backend`, its three previews and
-  `island-flights`, one zone, no Pages project, no R2. Re-read with
+- What is live on Cloudflare: Workers `cube-backend`, its three previews,
+  `island-flights` and `gpu-runs`, one zone, no Pages project, no R2. Re-read with
   `curl -s https://api.cloudflare.com/client/v4/accounts/<id>/workers/scripts`,
   `<id>` being what `…/client/v4/accounts` answers; the session's proxy
   authenticates both. The id is a GitHub secret here, so it stays out of files.
