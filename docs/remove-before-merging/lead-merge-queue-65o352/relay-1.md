@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 22:25 UTC on 2026-12-31.
+State checked at 22:55 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -298,6 +298,14 @@ Suite green.
   "Start over" pressed in a second browser retires the new key for good (read in the
   code, not tried) — try the key in Drive first. Cube: account rules into their entity,
   and the slow attack rehearsal, `session_01WLCZ113SaQ32mPgWeL9frh`.
+  Vet green on `8eb8e4ab1`. Its attack run 53046113004 found the card taken by the GPU
+  session's `rooms` ("A rental already exists") and went on in software; told at 22:55
+  to cancel it and play attack, score and refuge on the card, one after another.
+- **#377** the card's rule for slow rehearsals (`chore:`, draft, Rented GPU scripts
+  review, `session_01WLCYzwCwxs3suAX8DQewp6`) — vet green on `d310dddd3`; `rooms` and
+  `cube` each finished a run through the card's workflow. Told at 22:55 that a slow
+  rehearsal should wait for a taken card, not fall back to software. **Needs Vova's
+  word** once attested.
 - **#374** the cube board served at `vovazakharov.com/cube/board`, and boards
   printed as a PDF — draft, not finalized, parked by its session at 16:38. A
   `feat(vova)`, publishes, and makes any merge that changes the board publish vova
