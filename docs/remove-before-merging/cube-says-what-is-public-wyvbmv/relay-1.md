@@ -1,4 +1,4 @@
-# Relay 1: #354 is live, and #361 waits for the operator
+# Relay 1: #354 is live, and #361 is ready to finalize once #368 lands
 
 ## 1. Standing constraints
 
@@ -49,7 +49,9 @@
 
 - Agreed and said what it had cost: #354 sat while `main` moved three more commits, #361 got stacked on an unmerged branch, and another session was left waiting. Also took back a premature "the full check came back green": only the local part had passed then.
 - Merged #354, moved #361 onto `main`, and put its two optional suggestions to him (§ 6).
-- Reported #354 live and #361 as the one to merge next, once he has had a look. (verbatim in Last agent turn)
+- Reported #354 live and #361 as the one to merge next, once he has had a look.
+- Between his messages, "Lead" (§ 6) wrote on 2026-12-31 asking to bring #361 up to date with `main` and finalize it without merging. What set it off is his own message in Lead's session, read there: "I’m also worried we forgot “Cube creatures page review,” I think it had some essential stuff in it?" `main` came in, the quality passes ran, the changed pages were looked at, and the full vet passed.
+- Reported that, and asked him whether to say, where a cubon link is copied, that whoever has the link can find the player on the public list. No answer yet. (verbatim in Last agent turn)
 
 ## 3. Intent
 
@@ -73,18 +75,20 @@ He wants what he asked for in the order he asked for it, and one PR to look at, 
 ## 6. State
 
 - **#354** — merged as 3cd63f65b5 on 2026-12-30. The deploy and `main`'s test suite both passed. Opened in a browser, https://vovazakharov.com/cube/creatures shows its text for a world with no creatures and logs no errors. Its branch was left on GitHub.
-- **#361** — https://github.com/vzakharov/vovazakharov.com/pull/361, draft, base `main`, branch `claude/cube-says-what-is-public-wyvbmv`. It holds everything in `main` as of 3cd63f65b5 and nothing newer. The description, the QA checklist and the squash proposal are up to date with it.
-- **Checked on #361**: `tsc`, and `pnpm test` over the affected tests (432 passed), both on the merged code. ESLint and Prettier last ran on 70d4ebf193, before the merges. The full vet run has not been made, and it is `/finalize`'s.
-- **No feedback waits for an answer on #361.** Two optional `/five-percent` proposals there are the operator's to take or leave. He was told of both, the first with a recommendation to take it:
+- **#361** — https://github.com/vzakharov/vovazakharov.com/pull/361, draft, base `main`, branch `claude/cube-says-what-is-public-wyvbmv`. It holds `main` as of 4c73b80c33 (#370). The description, the QA checklist and the squash proposal are up to date with it.
+- **Checked on #361**: the full vet on c9e217e5d1, green (run 53013358671); only this note changed after it. The start menu, the arcade's sign-in, the deletion window, the privacy page and `/cube/creatures` were looked at in Chromium after the merge.
+- **What the merge dropped**: `asked`, the shared fetch from the cube's server. `shared/lib` is full at 15 modules, and two readers were left.
+- **`/finalize` so far**: nothing was staged, and `/polish` ran (0cc6c474d6). Steps 1 to 7 are still to do.
+- **No feedback waits for an answer on #361.** Three optional `/five-percent` proposals there are the operator's to take or leave. He was told of all three, the first and the last with a recommendation to take them:
   - https://github.com/vzakharov/vovazakharov.com/pull/361#discussion_r5094663139 — show the line to signed-in players too, and call the "Account" name "Your cube name".
   - https://github.com/vzakharov/vovazakharov.com/pull/361#discussion_r5094663148 — move `walls.ts` from `features/player/body` into `entities/world`.
-  - Once he answers either, it needs a row in `writing/notes/five-percent-verdicts/claude/cube-says-what-is-public-wyvbmv/verdicts.json`, per `.claude/skills/five-percent/verdicts.md`.
-- **Around it**: "Creatures preview feedback" (session_01WLCYzzW4wBfgL8BoQXNNg8, #358) had syncing `main` once #354 landed on its list.
-- **`main` has moved since**, by #351, #349, #334 and #365 (8515cc9ab as of 2026-12-30 17:25 UTC), so GitHub shows #361 as conflicting. A trial merge conflicts in `src/cube/pages/cube/room/ui/cube-mesh.ts`, `src/cube/features/paper/ui/drawn-in.ts` and `src/cube/pages/creatures/there/ui/use-hanging.ts`. It has not been merged in, on purpose: see the merge queue below.
-- **The cube board** (`src/cube-board/app/config/cube/`) is up to date with #361: `a-start-menu` in `accounts.yaml` has a new picture and text and is the one card marked `fresh: true`. `main` marks cards of its own in `maze.yaml` and `slants.yaml`, which come off again after merging it, per `.claude/rules/boards.md`. Lead says the operator asked every session to keep the board's files current and not to publish the board, which Lead does from `main`.
-- **A merge queue**, from a message sent here by another session, "Lead" (session_01WLCYzzCfftRqx9qqeiPViu). It says the operator asked it to lead the work and set the order PRs land in, and that what he says directly wins over it. He has not said so in this session. The order it gave: #365 and #334 (both merged since), #364, **#361**, #362, #358 into `creatures`, #357, #363. #361 goes ahead of #362 because both change the privacy page. It asks this branch not to merge `main` in until it writes that the turn has come, says the operator hasn't looked at #361 yet, and says the merge needs his word.
-- Nothing is running or waiting: no watcher, no dev server, no PR subscription, no scheduled check-in.
-- **Estimate**, this session's, covering all of the above: 1.5 h senior producer + 4 h middle developer + 1.5 h senior copywriter. Nothing was split off for a successor.
+  - https://github.com/vzakharov/vovazakharov.com/pull/361#discussion_r5111453366 — say where a cubon link is copied that it leads to the player on the public list.
+  - Once he answers any, it needs a row in `writing/notes/five-percent-verdicts/claude/cube-says-what-is-public-wyvbmv/verdicts.json`, per `.claude/skills/five-percent/verdicts.md`.
+- **The cube board** (`src/cube-board/app/config/cube/`) is up to date with #361: `a-start-menu` in `accounts.yaml` has a new picture and text and is the one card marked `fresh: true`. Marks `main` brings come off again after each merge of it, per `.claude/rules/boards.md`. Lead says the operator asked every session to keep the board's files current and not to publish the board, which Lead does from `main`.
+- **A merge queue**, kept by "Lead" (session_01WLCYzzCfftRqx9qqeiPViu), another of the operator's sessions: only #368 (talk, `claude/mic-through-cube-voice-o6rbyo`) is ahead of #361. Lead writes when it lands, and has the wording of the sign-in line, the deletion window and the drawings section for him to read. It asks that nobody start a paid GPU run (`pnpm on:gpu`) without asking it.
+- **#368 will conflict** in the account window's `en.json`, where it adds "to talk to other players" to `why`, the line above `public`, and perhaps in the privacy page, where it adds "When you talk" and to which it moves the date.
+- Running: the cache keepalive's watcher, which a park stops. No dev server, no PR subscription, no scheduled check-in.
+- **Estimate**, this session's, covering all of the above: 1.5 h senior producer + 5.5 h middle developer + 1.5 h senior copywriter. Nothing was split off for a successor.
 
 ## 7. Pointers
 
@@ -96,9 +100,9 @@ He wants what he asked for in the order he asked for it, and one PR to look at, 
 
 ## 8. Next step
 
-Wait for the operator. His last request, "alright then let's merge 354 first", is done. The "first" suggests #361 comes after it, but he has not asked for that merge. When he does, it is `/merge` on #361's branch, and the merge deploys the live site. `main` has to come in first, with the conflicts in § 6, and resolving any stands the merge gate down, so expect to report back once before it lands.
+Wait for #368 to be on `main`. Then `/finalize`, **without** `and merge`: `/sync-branch` takes `main` in, the board's `fresh` marks it brings come off, "Everything you do in the cube while signed in is public" is read once more next to what #368 says about talking, the full vet runs on the merged head, and the head is attested with this file swept. Then send Lead the attested head.
 
-Until then don't merge `main` in: #361 comes after #364 in the queue in § 6. A message from "Lead" that the turn has come is the cue for `/sync-branch`, not for the merge, which stays the operator's to ask for. His direct word overrides the queue. An answer to either optional proposal is `/handle`.
+The merge itself needs the operator's own word, and it deploys the live site. An answer of his to an optional proposal is `/handle`, best done before the attestation.
 
 ## Last agent turn
 
@@ -107,7 +111,7 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-**#354 is live.** [`/cube/creatures`](https://vovazakharov.com/cube/creatures) opens without errors and says nothing has climbed out so far, which is right for a world with no creatures yet. The [privacy page](https://vovazakharov.com/legal/privacy) now has the "What you do in the cube is public" section, and the whole test suite passed on `main` after the merge.
+One check failed, and it's mine: a type is exported that nothing outside its file uses. I'm fixing that now.
 
-The live privacy page is still #354's version. The wording you corrected, including "That name", comes with [#361](https://github.com/vzakharov/vovazakharov.com/pull/361), so that's the one to merge next, once you've had a look.
+The full check failed on one small thing of mine: a type was exported that nothing outside its file uses. That's fixed in c9e217e5d1. The GitHub log named no other failure, and the full check is running again on the fixed version.
 ```
