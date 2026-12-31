@@ -1,10 +1,10 @@
 /** What a page of the rehearsal has heard from the world. */
 import type {
   Entry,
+  Heard,
   Location,
   News,
   Presence,
-  Seated,
 } from '@/cube/shared/backend-protocol';
 import type { Living } from '@/cube/features/sound';
 
@@ -47,8 +47,8 @@ export const sold = async (page: PlayerPage, room: string): Promise<void> =>
   );
 
 /** Whether something heard is of a being's body. */
-export const isOfBeing = (said: News | Seated | Presence): said is Presence =>
-  'id' in said && said.id.startsWith('being:');
+export const isOfBeing = (said: Heard): said is Presence =>
+  'pose' in said && said.id.startsWith('being:');
 
 type Seen = Living & { pose: Location };
 

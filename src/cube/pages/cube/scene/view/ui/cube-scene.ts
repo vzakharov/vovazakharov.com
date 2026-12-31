@@ -196,16 +196,15 @@ export function mountCube(
       uploadedEmptied = emptied;
     }
     const { key, lenses, mesh } = built;
-    const instant = now();
-    const clock = clockAt(instant);
-    const known = { epochMs: instant, portalNear: search.near };
+    const known = { epochMs: now(), portalNear: search.near };
+    const clock = clockAt(known.epochMs);
     const leaf = mesh.leaf(door);
     const told = arcade.frame({
       frame: built.pose,
       seenFrom: at,
       ...pick(mesh, 'machines'),
       ...pick(renderer.own, 'glasses'),
-      epochMs: instant,
+      ...pick(known, 'epochMs'),
     });
     const walkers = others?.draw(mesh, lenses, known);
     const { heard, lamps } = perform(built, {
@@ -216,6 +215,7 @@ export function mountCube(
       among: [...moving, ...told, ...leaf, ...(staged.moving ?? [])],
       walkers: walkers?.quads ?? [],
       badges: walkers?.badges ?? [],
+      ink: [...(walkers?.ink ?? []), ...(staged.ink ?? [])],
     });
     hold?.(built, outdoor === null ? sheet : null);
     onHeard(heard, outdoor?.outside ?? pose);

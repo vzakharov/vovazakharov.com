@@ -26,7 +26,7 @@ export const WELCOME_NEWS = {
   taken: [],
 };
 
-const saidSchema = z.looseObject({ ask: z.number().optional() });
+const mayAskSchema = z.looseObject({ ask: z.number().optional() });
 
 /** The server's end of the socket the page last opened. */
 class FakeSocket extends EventTarget {
@@ -34,7 +34,7 @@ class FakeSocket extends EventTarget {
   static last: FakeSocket;
   static opened = 0;
   readyState = 0;
-  readonly said: Array<z.infer<typeof saidSchema>> = [];
+  readonly said: Array<z.infer<typeof mayAskSchema>> = [];
   /** Every message in full, pings among them. */
   readonly sent: string[] = [];
 
@@ -47,7 +47,7 @@ class FakeSocket extends EventTarget {
   send(text: string): void {
     this.sent.push(text);
     if (text === PRESENCE_SOCKET.ping) this.#hear(PRESENCE_SOCKET.pong);
-    else this.said.push(saidSchema.parse(JSON.parse(text)));
+    else this.said.push(mayAskSchema.parse(JSON.parse(text)));
   }
 
   /** Has the page hear `data`. */

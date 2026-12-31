@@ -74,7 +74,6 @@ items:
   - id: arcade-scores
     type: sticky
     updated: [2026-12-30T17:21:31.000Z, agent:cube]
-    fresh: true
     box: [9532, 8540, 380, green]
     icon: 🏆
     text: 'Playing is free. A place on the machine’s table costs 9 cubles, and the server plays along from your first coin, so it knows your score before you ask. It used to give up on games over an hour, which was hard on whoever was best at them. Every table starts empty, and only real players’ names go on it'

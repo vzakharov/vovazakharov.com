@@ -1,11 +1,6 @@
 import type { WithId } from '@/kernel/shared/typings';
 
-import type {
-  Leaving,
-  News,
-  Presence,
-  Seated,
-} from '@/cube/shared/backend-protocol';
+import type { Heard, Leaving } from '@/cube/shared/backend-protocol';
 
 import type { WithAfter } from '@/cube-backend/shared/sql';
 import type {
@@ -26,7 +21,7 @@ import type { WithClock } from './parts';
 
 /** One socket. */
 type Line = WithId & {
-  send: (event: News | Presence | Seated) => void;
+  send: (event: Heard) => void;
   /** Closes its socket, once the world is done with it. */
   leave: () => void;
   /** Its body, told of by its `id`, and what that does at an arcade machine. */

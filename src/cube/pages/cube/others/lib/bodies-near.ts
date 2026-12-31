@@ -9,7 +9,7 @@ import {
 } from '@/cube/entities/world';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 import { EYE_HEIGHT, plantedWalls } from '@/cube/features/player';
-import type { HeardBeing, HeardShower } from '@/cube/features/sound';
+import type { HeardBeing, HeardShower, Reach } from '@/cube/features/sound';
 
 import { reachOf } from './earshot';
 import { type Body, seedOf } from './visitors';
@@ -18,13 +18,19 @@ import { around } from './watching';
 /** How far up a body its voice is, as a share of its eye's height. */
 const MOUTH = 0.95;
 
+/** How the voice of a body `at` its place reaches an ear at `ear`. */
+export const mouthReach = (ear: Pose, { at }: Body): Reach => {
+  const up = at.eyeAbove - (1 - MOUTH) * EYE_HEIGHT * at.scale;
+  return reachOf(plantedWalls, ear, { room: at, at: [at.u, up, at.v] });
+};
+
 /** The beings among `bodies`: where each is heard from, and doing what, by an ear at `ear`. */
 export function beingsHeard(ear: Pose, bodies: readonly Body[]): HeardBeing[] {
-  return bodies.flatMap(({ id, at, being, gait }) => {
+  return bodies.flatMap((body) => {
+    const { id, at, being, gait } = body;
     if (being === undefined) return [];
     const { footing } = themeOf(at.n).sound;
-    const up = at.eyeAbove - (1 - MOUTH) * EYE_HEIGHT * at.scale;
-    const from = reachOf(plantedWalls, ear, { room: at, at: [at.u, up, at.v] });
+    const from = mouthReach(ear, body);
     return [{ id, seed: seedOf(id), being, gait, footing, from }];
   });
 }

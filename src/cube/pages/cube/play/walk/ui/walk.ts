@@ -1,6 +1,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import { shownId } from '@/cube/shared/backend-protocol';
+import { keeping } from '@/cube/shared/keeping';
 import { type Facing, farSideOf } from '@/cube/entities/world';
 import { NOBODY_SIGNED_IN, type World } from '@/cube/features/link';
 import {
@@ -36,17 +37,17 @@ import {
   writeCheat,
 } from '../../../start';
 import { worldHand } from '../../hand';
-import { hear } from '../../hearing';
+import { hear, NO_PHONE, voicesHeard } from '../../hearing';
 import {
   type Hooks,
   pillPromptOf,
   reaching,
   signedBy,
+  voiceLine,
   type Walk,
   walkDeath,
 } from '../../reach';
 import { walkSheet } from '../../sheets/index.node-safe';
-import { NO_PHONE } from '../../telephone';
 import { NOBODYS_LOTS } from '../lib/nobodys-lots';
 import { atHand } from './at-hand';
 import { runTold } from './run-told';
@@ -72,6 +73,7 @@ export function walk(
     setInReach,
     setDoor,
     setWay,
+    setVoice,
     setPill,
     setMatches,
     setHandsUp,
@@ -102,6 +104,8 @@ export function walk(
   const hearing = input === null ? null : hear(canvas, nameOf);
   const phone = hearing?.phone ?? NO_PHONE;
   const others = hearing === null ? null : visitors(world, hearing.footfall);
+  const voices = hearing && voicesHeard(world, hearing.ears, keeping.hears);
+  const line = voiceLine(keeping, setVoice);
   if (isArrival === true) others?.arrive(start);
   const holedHere = plantedHoled(setFailure);
   /** Frees the pointer, so the mouse can reach a dialog's buttons. */
@@ -128,6 +132,8 @@ export function walk(
   const island = outOfPlace({ ashore, isUntold }, world.told, deathly.rise);
   // The pose is the scene's; the rest of the player rides along with it.
   let player: Player = standingAt(start);
+  /** Where they look from, which at a machine is before its glass. */
+  let eye = start;
   const tellRun = runTold();
 
   const { reach, unreach, offer } = reaching(
@@ -202,7 +208,7 @@ export function walk(
     };
   };
 
-  const arcade = openArcade(hearing?.arcade ?? null, hearing && world);
+  const arcade = openArcade(hearing?.ears ?? null, hearing && world);
   const { aroundAt, isFree, aimAt } = atHand({ hand, phone, arcade }, now);
   const scene = mountCube(canvas, {
     arcade,
@@ -245,6 +251,7 @@ export function walk(
               setWay('leave');
               // Both hands are at the machine, whatever the page lays out.
               sheet.rest();
+              eye = seated;
               const body = bodyAt(player, seconds);
               return { ...body, pose: seated, moving: [] };
             }
@@ -287,6 +294,7 @@ export function walk(
             if (carried && follow === null) pushCheat(player.pose.n);
             player = abroad.held(player, controls);
             const { pose: moved, cues, match, found } = player;
+            eye = moved;
             hearing?.body(cues, moved, now());
             const standing = isStanding(player);
             if (controls.goTo === moved.n && moved.n !== pose.n) {
@@ -321,8 +329,12 @@ export function walk(
       hearing?.outside(abroad.eye() ?? at, nowMs);
       const near = others?.bodies() ?? [];
       hearing?.gift(world.told().gift !== null);
+      const { pose: ear } = player;
+      voices?.hear(near, ear);
+      const bubbles = others?.bubbles() ?? [];
+      line.show(bubbles, [ear, eye], nowMs / 1000, aspect());
       if (!abroad.isOut()) {
-        hearing?.rooms(heard, near, link.altered(), player.pose, nowMs);
+        hearing?.rooms(heard, near, link.altered(), ear, nowMs);
       }
     },
     now,
@@ -352,6 +364,7 @@ export function walk(
     press: (what) => {
       input?.press(what);
     },
+    turnVoice: line.turn,
     ...pick(hand, 'order'),
     ...pick(sheet, 'pin'),
     ...pick(arcade, 'getUp', 'hold'),
@@ -360,6 +373,7 @@ export function walk(
       asleep?.dispose();
       arcade.dispose();
       others?.dispose();
+      voices?.dispose();
       hearing?.dispose();
       scene.dispose();
     },

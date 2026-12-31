@@ -43,7 +43,7 @@ type Picture = Taken &
 const STILL_EVERY = 1000;
 
 /** What a still has of beings. */
-const NO_BEINGS = { quads: [], fires: [], badges: [] };
+const NO_BEINGS = { quads: [], fires: [], badges: [], ink: [] };
 
 /** A room on the GPU. */
 type Staged = Played & CanDispose & { stage: Stage; perform: Performed };
@@ -134,6 +134,7 @@ export async function openRoomPictures(
       quads: walkers,
       fires,
       badges,
+      ink,
     } = isLive ? beings.draw(mesh, lenses, known) : NO_BEINGS;
     const { lamps } = perform(staged, {
       ...known,
@@ -143,6 +144,7 @@ export async function openRoomPictures(
       among: [],
       walkers,
       badges,
+      ink,
     });
     fit(picture);
     const isMoving = isLive && !still.matches;

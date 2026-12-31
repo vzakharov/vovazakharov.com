@@ -1,24 +1,24 @@
 /// <reference types="@webgpu/types" />
 
 import { asError } from '@/kernel/shared/lib/error-class';
-import type { CanDispose, WithId } from '@/kernel/shared/typings';
+import type { WithId } from '@/kernel/shared/typings';
 
 import type { Grouped } from '@/gpu/shared/shader';
 
 import { GLASS, type Glass } from '@/arcade/shared/glass';
 
 import { type Glazing, meanLight } from '../../../machines';
-import { type Drawn, drawnOf, drawRuns, type Programs } from '../../programs';
+import {
+  type Drawable,
+  type Drawn,
+  drawnOf,
+  drawRuns,
+  type Programs,
+} from '../../programs';
 import { compileGlass, type GlassProgram } from './glass-program';
 
 /** A machine to be given pictures. */
 type Glazed = WithId & Glazing;
-
-/** What holds things on the GPU and draws them in a pass that is under way. */
-export type Drawable = CanDispose & {
-  /** Draws all there is of it, seen through `group`. */
-  draw: (pass: GPURenderPassEncoder, group: GPUBindGroup) => void;
-};
 
 export type WithGlasses = { glasses: Glasses };
 

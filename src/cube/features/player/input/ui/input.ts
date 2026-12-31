@@ -88,7 +88,7 @@ export function slotOf(code: string, typed: readonly string[]): number | null {
 const SHIFTS = new Set(['ShiftLeft', 'ShiftRight']);
 
 /** Whether keys typed at `target` are text, not a move. */
-const isTextField = (target: EventTarget | null): boolean =>
+export const isTextField = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement &&
   (target.isContentEditable ||
     target instanceof HTMLTextAreaElement ||
