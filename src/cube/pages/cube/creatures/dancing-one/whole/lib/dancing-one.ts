@@ -85,7 +85,7 @@ function aboutIn(scene: NightScene, whole: Night) {
   const { stays, sinceDusk: t, untilDawn, night, settingOf } = scene;
   const { beats, lags, roundOf } = whole;
   const now = { sinceDusk: t, beats };
-  /** What either goes a way of theirs by, which is the big one's floor for both. */
+  /** A way of theirs by now, over one floor for both, or they would not agree on what is danced where. */
   const afoot = (walk: Walk, { floors }: Round): Afoot => ({
     walk,
     now,

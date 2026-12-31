@@ -30,10 +30,10 @@ export type Placing = (point: Vec3) => Vec3;
 
 const ORIGIN: Vec3 = [0, 0, 0];
 
-/** How far out a placing is asked where things are, in pixels: about as far as there is anything. */
+/** How far out `settled` asks along each axis, in pixels: about as far as the drawing goes, which keeps what is rounded off there from growing. */
 const SPAN = 1000;
 
-/** `place`, one that turns, moves and stretches the whole of a thing alike, worked out once for every point it is then asked for. */
+/** `place` worked out once for every point it is then asked for: only for one that turns, moves and stretches the whole of a thing alike. */
 export function settled(place: Placing): Placing {
   const at = place(ORIGIN);
   const along = (axis: Vec3): Vec3 => times(minus(place(axis), at), 1 / SPAN);
@@ -215,7 +215,7 @@ export function inked(
   return quads;
 }
 
-/** The face of the corners numbered `of` among `points`; null where it has shrunk to nothing. */
+/** A face as it is painted, its corners among `points`; null where it has shrunk to nothing. */
 function facing(
   room: Room,
   [a, b, c, d]: Face,
@@ -231,7 +231,7 @@ function facing(
 /** A stretch of a pen's line, by its corners. */
 type Stroke = Quad['corners'];
 
-/** A pen's line along `points` of a front looking along x, each stretch of it a little longer than it is, so that they join. */
+/** A pen's line along `points` of a front looking along x, each stroke a little longer than its stretch, so that they join. */
 export function strokesOf(points: readonly Vec3[]): Stroke[] {
   const half = PEN_WIDE / 2;
   return points.slice(1).map((to, leg) => {
@@ -246,7 +246,6 @@ export function strokesOf(points: readonly Vec3[]): Stroke[] {
   });
 }
 
-/** `strokes` as they are put down in a room. */
 export const putDown = (
   room: Room,
   strokes: readonly Stroke[],

@@ -302,8 +302,8 @@ function waterOf(
 /**
  * As much of it as is off the paper, `placeOf` telling where each part's points
  * are in the room, null for one still on it: heels at the origin, its mug hung
- * over them. Every part is turned, moved and stretched as a whole, but for the
- * neck, whose ends may each be somewhere else.
+ * over them. A part's placing has to be one `settled` may take, but for the
+ * neck's, which bends while the cat is still in the paper.
  */
 export function bodyOf(
   room: Room,

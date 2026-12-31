@@ -209,7 +209,7 @@ const dripsOf = (walk: Stretch): readonly Drip[] =>
     });
   });
 
-/** The drops it has let fall on a walk by `t` of the night, drying in the order they fell. */
+/** What has not dried by `t` of the night of the drops it lets fall on a walk. */
 const trail = (room: Room, walk: Stretch, t: number): Quad[] =>
   dripsOf(walk).flatMap(({ fell, lies, spans, dries }) => {
     const gone = (t - fell) / dries;

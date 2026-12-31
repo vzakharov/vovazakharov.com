@@ -56,7 +56,7 @@ await describe('a passage', async () => {
     }
   });
 
-  await it('is got wrong by the big one less and less as the night goes, and never by none', () => {
+  await it('is got wrong by the big one less and less as the night goes, and now and then even at dawn', () => {
     const wrong = [0, 0.5, 1].map(
       (spent) => shown.filter((passage) => isMuddled(passage, spent)).length,
     );

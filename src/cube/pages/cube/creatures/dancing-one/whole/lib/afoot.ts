@@ -10,7 +10,6 @@ import type { Thrown } from '../../numbers';
 import type { Both, Walk } from '../../round';
 import { PASSAGE, passageOf, type Shown } from './passages';
 
-/** One of the two. */
 export type Which = keyof Both<unknown>;
 
 /** A second of a night, and what beat of its music that is. */
@@ -28,11 +27,11 @@ export type Afoot = Thrown &
 /** How many beats after them the big one does what it saw them do. */
 export const LATE: Both<number> = { body: 2, feet: 0 };
 
-/** How far round a place its floor is asked, a floor telling of no more than some cells about each. */
+/** How far off a place, in room sides, and on how many sides of it its floor is asked, since that tells only of the ten cells about where it is asked. */
 const ASIDE = 0.07;
 const ROUND = 8;
 
-/** How far there is nothing in the way about a place of `floor`, in room sides, up to some more than what that tells of it. */
+/** How much clear floor there is about a place of `floor`, in room sides, told `ASIDE` farther than `clearAt` tells it, and so never less than that. */
 export const roomAbout = (floor: Floor, at: InRoom): number =>
   ASIDE +
   Math.min(
@@ -41,10 +40,10 @@ export const roomAbout = (floor: Floor, at: InRoom): number =>
     ),
   );
 
-/** How far there has to be nothing about either for it to dance: that is told by what is in the way of the big one, so that nothing hangs over a hop. */
+/** How much of that either wants in order to dance, by the big one's floor for both: the feet's own leaves out what hangs over a hop. */
 const WANTS: Both<number> = { body: 0.15, feet: 0.08 };
 
-/** Beats of a way with no passage in them at either end of it: one is on a step that long, and the next room knows nothing of what was danced in this. */
+/** Beats left without a passage at either end of a way: a step reaches that far back and ahead, and the next room knows nothing of what was danced in this. */
 const CLEAR = 1.5;
 
 /** A passage, and the beat it opens on. */

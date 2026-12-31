@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 2907,
-    "cacheWrite5mTokens": 3182504,
+    "inputTokens": 2919,
+    "cacheWrite5mTokens": 3210281,
     "cacheWrite1hTokens": 14033936,
-    "cacheReadTokens": 346950984,
-    "outputTokens": 2282702,
-    "thinkingTokens": 853041,
-    "responses": 1396,
-    "costUsd": 243.2398727999999
+    "cacheReadTokens": 348605809,
+    "outputTokens": 2293933,
+    "thinkingTokens": 856215,
+    "responses": 1402,
+    "costUsd": 243.9343907999999
   },
   "estimate": {
     "at": "2026-12-30T14:28:22.714Z",
@@ -73,7 +73,7 @@
   "url": "https://claude.ai/code/session_01WLCYzzW4wBfgL8BoQXNNg8",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T03:34:14.660Z",
-  "lastResponseAt": "2026-12-31T09:13:03.208Z",
+  "lastResponseAt": "2026-12-31T09:16:48.970Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 249.45109460000003,
   "ownTurns": {
@@ -87,25 +87,25 @@
     "costUsd": 216.14481639999983
   },
   "subagents": {
-    "inputTokens": 340,
-    "cacheWrite5mTokens": 3182504,
+    "inputTokens": 352,
+    "cacheWrite5mTokens": 3210281,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 30648982,
-    "outputTokens": 252569,
-    "thinkingTokens": 85501,
-    "responses": 155,
-    "costUsd": 27.09505640000001
+    "cacheReadTokens": 32303807,
+    "outputTokens": 263800,
+    "thinkingTokens": 88675,
+    "responses": 161,
+    "costUsd": 27.78957440000001
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 2907,
-      "cacheWrite5mTokens": 3182504,
+      "inputTokens": 2919,
+      "cacheWrite5mTokens": 3210281,
       "cacheWrite1hTokens": 14033936,
-      "cacheReadTokens": 346950984,
-      "outputTokens": 2282702,
-      "thinkingTokens": 853041,
-      "responses": 1396,
-      "costUsd": 243.2398727999999
+      "cacheReadTokens": 348605809,
+      "outputTokens": 2293933,
+      "thinkingTokens": 856215,
+      "responses": 1402,
+      "costUsd": 243.9343907999999
     }
   },
   "warnings": [],
@@ -1588,6 +1588,6 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".ts": 709
+    ".ts": 718
   }
 }

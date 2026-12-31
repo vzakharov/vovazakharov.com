@@ -57,7 +57,7 @@ export function passageOf({ night, nth }: OfNight & { nth: number }): Shown {
   };
 }
 
-/** How one dances: how big its steps are and how high its hops, how many beats it takes to turn half round, and how many times round it goes in a spin. */
+/** How one dances: the size of its `steps` and `hops` by the feet's, the beats a `halfTurn` takes it, and the `rounds` it goes in a spin. */
 type Manner = Record<'steps' | 'hops' | 'halfTurn' | 'rounds', number>;
 
 const MANNERS: Both<Manner> = {
@@ -65,7 +65,7 @@ const MANNERS: Both<Manner> = {
   body: { steps: 1.1, hops: 0.4, halfTurn: 1.8, rounds: 1 },
 };
 
-/** How far round one is `turnedBy` a passage, in radians, and by how much its feet go along with that rather than stay where they are put, 0 to 1. */
+/** How far round one is `turnedBy` a passage, in radians, and how far its feet are `carried` along with the rest of it rather than planted where they stepped, 0 to 1. */
 export type Turned = { turnedBy: number; carried: number };
 
 /** What a passage does to one on its way: how that is turned, and what is added to how it is held. */
@@ -81,7 +81,6 @@ const throughout = (into: number): number =>
 
 const sideOf = (towards: number): Side => (towards === 1 ? 'left' : 'right');
 
-/** What one foot of the two does. */
 const footed = (
   side: Side,
   { ahead = 0, up = 0, aside = 0 },
@@ -111,7 +110,7 @@ function hopscotched(into: number, towards: number): Partial<Limbs> {
   );
 }
 
-/** How far through a leap a passage of two is: from its second beat on, and from its fourth. */
+/** How high a leap is, 0 to 1: a passage has two, one all through its second beat and one through its fourth. */
 const leapt = (into: number): number => arc(into < 2 ? into - 1 : into - 3);
 
 /** How far out a kick is, 0 to 1: one to every beat. */

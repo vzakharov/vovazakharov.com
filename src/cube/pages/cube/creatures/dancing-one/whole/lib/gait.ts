@@ -155,7 +155,7 @@ function flourish(throws: Dice, beat: number): Stepped | null {
 /** What a foot does on a `beat` it is not going anywhere on. */
 const marking = (throws: Dice, beat: number): Stepped => throws.step(beat);
 
-/** Where either is on its way at an instant, turned as it dances, what the passage it is in then does to it, and how its feet are off their places, null where it goes nowhere. */
+/** Either on its way at an instant: where, turned as it dances; what the passage it is in does to it; and how its feet are off their places, null where it goes nowhere. */
 function onTheWay<Moved extends Turned>(
   which: Which,
   { walk, now }: Afoot,
@@ -177,7 +177,7 @@ function onTheWay<Moved extends Turned>(
   };
 }
 
-/** What is heard of the feet at an instant, by the last beat or so of it. */
+/** What the feet have landed in the last beat before an instant: on which beat, and how loud. */
 function heard(
   { now, throws }: Afoot,
   opened: Opened | null,
