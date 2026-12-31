@@ -203,10 +203,11 @@ voice on with **E** or a tap, and off the same way.
   player who stands before you, is seen by your page only, and says back what
   you say, 0.8 seconds after you let the key go. `cube.echo(false)` sends them
   away. The page takes them for a player like any other, so their bubble, their
-  loudspeaker and their voice are the real ones (`link/model/echo.ts`), and
-  since they hear you, your own loudspeaker is green. What it leaves out is the
-  way through the world: the signs and the numbers never leave the page for it.
-  It works on the live site as well, by the operator's word, and nothing in the
+  loudspeaker and their voice are the real ones (`link/model/echo.ts`), but for
+  the voice being on until you turn it off, since you called them up; and since
+  they hear you, your own loudspeaker is green. What it leaves out is the way
+  through the world: the signs and the numbers never leave the page for it. It
+  works on the live site as well, by the operator's word, and nothing in the
   game mentions it.
 
 `LAWS.voice` and the fixed gain were set by reckoning, beside the other sounds

@@ -42,8 +42,8 @@ const alongside =
 
 /**
  * `world` with an echo in it: to the page a player like any other, whose voice
- * is turned on as theirs is, though the server never hears of it. What it
- * hears it hears with the sound, and so the player is told somebody does.
+ * is turned on and off as theirs is, though the server never hears of it. What
+ * it hears it hears with the sound, and so the player is told somebody does.
  */
 export function withEcho(world: World): World & { echo: Echo } {
   const watchers = new Set<(presence: Presence) => void>();

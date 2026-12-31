@@ -137,6 +137,18 @@ describe('merging another copy in', () => {
     }
   });
 
+  it('has a voice on unasked until the player turns it off, and off for good then', async () => {
+    const page = await pageOf(ANNA);
+    page.hearUnasked('Czupqob');
+    assert.ok(page.hears('Czupqob'));
+    assert.ok(!page.hears('Foc Muqwib'));
+    page.hear('Czupqob', false);
+    await page.see([room(1)]);
+    const next = await pageOf(ANNA);
+    next.hearUnasked('Czupqob');
+    assert.ok(!page.hears('Czupqob') && !next.hears('Czupqob'));
+  });
+
   it('takes a later return to the default over an earlier setting, and not an older one', async () => {
     mock.timers.enable({ apis: ['Date'], now: 1000 });
     const page = await pageOf(ANNA);

@@ -28,8 +28,8 @@ neither, and the privacy policy says so. Only signed-in players talk, so
 a banned one cannot.
 
 cube.echo() in the browser's console stands a player before you whom
-only your page sees, and who says back whatever you say, so that all of
-it can be tried alone; cube.echo(false) sends them away.
+only your page sees, and who says back aloud whatever you say, so that
+all of it can be tried alone; cube.echo(false) sends them away.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```

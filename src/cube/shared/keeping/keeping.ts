@@ -49,10 +49,12 @@ export type Keeping = {
   isOn: (name: SwitchName) => boolean | null;
   /** Sets the switch `name`, or puts it back to its default given null, which is kept and dated like any setting: with nothing kept, an older one in the player's Drive would come back. */
   set: (name: SwitchName, on: boolean | null) => void;
-  /** Whether the voice of `player`, by the name on their badge, is on: nobody's is until the page's player turns it on. */
+  /** Whether the voice of `player`, by the name on their badge, is on: until the page's player turns it on or off, only of those the page was to `hearUnasked`. */
   hears: (player: string) => boolean;
   /** Turns the voice of `player` on or off. */
   hear: (player: string, on: boolean) => void;
+  /** Has the voice of `player`, whom the page's player called up themselves, be on for as long as they have not turned it on or off. */
+  hearUnasked: (player: string) => void;
   /** Everything this browser keeps of `owner`, null where it keeps nothing. */
   all: (owner: Owner) => Promise<Kept | null>;
   /** Has the page show what `mergeKept` brought this browser of `owner`'s: their map read anew, and `settings`. */
@@ -72,6 +74,8 @@ export function openKeeping(onError: (error: unknown) => void): Keeping {
   const opening = Promise.withResolvers<IDBDatabase | undefined>();
   const switches = new Map<SwitchName, Kept['switches'][number]>();
   const voices = new Map<string, Kept['voices'][number]>();
+  /** Whose voices are on unasked, whoever the page's player is. */
+  const unasked = new Set<string>();
   const listeners = new Set<(event: KeepingEvent) => void>();
   const tell = (event: KeepingEvent): void => {
     for (const listener of listeners) listener(event);
@@ -162,11 +166,14 @@ export function openKeeping(onError: (error: unknown) => void): Keeping {
       switches.set(name, row);
       write({ ...NOTHING_KEPT, switches: [row] }).catch(onError);
     },
-    hears: (player) => voices.get(player)?.on ?? false,
+    hears: (player) => voices.get(player)?.on ?? unasked.has(player),
     hear: (player, on) => {
       const row = { player, on, at: Date.now() };
       voices.set(player, row);
       write({ ...NOTHING_KEPT, voices: [row] }).catch(onError);
+    },
+    hearUnasked: (player) => {
+      unasked.add(player);
     },
     all: async (owner) => {
       const database = await opening.promise;
