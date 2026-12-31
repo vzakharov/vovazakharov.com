@@ -38,17 +38,12 @@ export type SignInStep =
   | { at: 'busy' }
   | { at: 'refused'; reason: Refusal }
   | { at: 'mismatched' }
-<<<<<<< HEAD
   /**
-   * `player` is the public ID of whoever is deleted, for what else is kept
-   * under it to go too; `isBegunAnew`, where their Google account has another
-   * player by now, whom none of it touched.
+   * `player` is the public ID of whoever is deleted, which `onErased` tells of;
+   * `isBegunAnew`, where their Google account has another player by now, whom
+   * none of it touched.
    */
   | ({ at: 'erased'; player: string | null } & Erasure)
-=======
-  /** `player` is the public ID of whoever is deleted, which `onErased` tells of. */
-  | { at: 'erased'; player: string | null }
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   | { at: 'failed'; message: string; intent: Intent };
 
 /**
