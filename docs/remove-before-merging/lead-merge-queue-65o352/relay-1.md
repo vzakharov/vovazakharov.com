@@ -294,8 +294,10 @@ Suite green.
   (53011098943, RTX 3080, about 19 minutes at $0.116 an hour, machine confirmed gone)
   showed that `refuge`'s "The camera showed nothing" is slowness: 10 seconds on the
   card, 8 of the 10 minutes allowed in software. It then failed on the rehearsal's
-  own walk being too long for a fast card; that session is fixing it, `attack` is on
-  the card (53014359108), then `refuge` again, then `score`. Rented GPU scripts review,
+  own walk being too long for a fast card, fixed in `afe9b1169`. `attack` failed
+  once for the rehearsal's sake too (fixed in `5f51313a6`; `main`'s has the same
+  fault) and passed on the second card run (53017433358) in 7 minutes, against over
+  90 in software. `refuge` plays again (53019114245), then `score`. Rented GPU scripts review,
   `session_01WLCYzwCwxs3suAX8DQewp6`, has a one-line fix for the 404, tried with a
   test and not pushed: `isRefusal` in `src/rental/scripts/lib/runtime.ts:33` also
   takes a 404. It rides with the next change to the renting code, since only a first
@@ -310,7 +312,7 @@ Suite green.
   green, marked ready; not attested. Of its rehearsals `refuge` failed at 16:40 with
   "The camera showed nothing" and plays again since 17:11 (run 53005990788);
   `attack` and `score` were cancelled at the job's 90 minutes in run 52996427198;
-  the rest passed. Head now `fd2265df6`, with `main` at `4c73b80c3`. `rehearse:talk`
+  the rest passed. Head `5f51313a6` at 18:44, vet green, `main` at `4c73b80c3` in it. `rehearse:talk`
   can't play on a card: its microphone is a file the rented machine doesn't get. It reports the attested head. No migration; a new board zone
   `talk.yaml`; a privacy section of its own. `feat(vova)`, publishes. **Needs Vova's
   word to merge.** Mic through Cube Voice, `session_01WLCYzz1HpKF2oJxZUr3B2U`.
