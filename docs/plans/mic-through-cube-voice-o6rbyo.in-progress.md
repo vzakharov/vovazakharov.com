@@ -170,31 +170,46 @@ The bubble has no loudspeaker yet, and so no tape behind.
 
 A vowel held for several seconds fades, being taken for the room's own hum.
 
+## This bite
+
+**Hearing.** The loudspeaker on the bubble's shoulder, the tape that holds it on
+from behind, and the sound behind it.
+
+- **The mouth** (`src/sound/shared/speech`): `utter.ts` levels a line by its
+  highest peak, which needs the whole line. Beside it goes a mouth that is fed
+  moments and never ends, on the same samples as `mouthed` makes, with a running
+  DC blocker, a fixed gain and a soft ceiling. A test holds the two to each
+  other.
+- **The numbers** (`talk/saying`): nine to a frame, a byte each, so a frame is
+  twelve characters of base64url. They ride in the message that carries the
+  signs, which goes out every eight frames whether or not a sign began in them.
+  The page takes them out before it sends, unless somebody hears.
+- **Being on time** (`talk/saying` too): the listener's page says a press 100 ms
+  after its first message, each stretch joined to the last by a fade of a few
+  milliseconds, so that a stretch that never comes is a fade to silence. A
+  stretch that comes late moves the rest back, and what that adds is taken out
+  of the next silence.
+- **Whom a page hears**: it tells the world the bodies it has turned on, out of
+  those it sees. The world gives the numbers to those pages and the signs alone
+  to the rest, and tells a talker's page whether there is a listener as that
+  changes.
+- **The choice** is one more section of `shared/keeping`: the name on a player's
+  badge, which is all that a page knows of anybody else, on or off, and when.
+  Signed out, it stays in the browser and joins whoever signs in next, as the
+  map does. A database made before it gains its store by a new version of it.
+- **The loudspeaker** answers **E**, or a tap, for whoever looks its way from as
+  far as a voice carries with no wall between, from behind the board as well,
+  where only the hint says so. It gives way to anything else the hand could
+  take.
+- **The sound** comes out of the talker's mouth through an outlet of its own,
+  under a `LAWS` entry near `cry`, tuned by ear.
+- **The talker** sees the same loudspeaker by their own line of signs.
+- **The privacy policy** gains the numbers: sent only while somebody near
+  listens, not kept, and that whoever listens can record what they hear.
+- **The rehearsal** turns the talker on and prints the delay from mouth to ear.
+
 ## Rest of the elephant
 
-- **Hearing.** The loudspeaker on the bubble's shoulder, the tape that holds it
-  on from behind, and the sound behind it.
-  - `talk/saying`: the numbers packed for the wire and said at the other end.
-  - `src/sound/shared/speech`: `utter.ts` levels a line by its highest peak,
-    which needs the whole line. Beside it goes a mouth that is fed frames and
-    never ends, on the same `mouthOf`, with a running DC blocker, a fixed gain
-    and a soft ceiling. `uttering` keeps its sound to the sample, held by a
-    test.
-  - The world remembers, for as long as a page is connected, whom it hears; the
-    numbers go to those pages, and the talker's page learns only whether there
-    is one.
-  - The loudspeaker answers **E** from behind the board as well, where only the
-    hint says so, or somebody who turned their back could not be turned off. It
-    goes through `at-hand.ts` and `aimFor` as a sign on a wall does, but from as
-    far as a voice carries, and gives way to anything else the hand could take.
-  - The choices are one more section of `shared/keeping`: a player's ID, on or
-    off, and when. Signed out, they stay in the browser and join whoever signs
-    in next, as the map does.
-  - `src/cube/features/sound`: a `LAWS` entry for how a voice carries, near
-    `cry` and tuned by ear. `walk/ui/hearing.ts`: an outlet per speaker heard.
-  - The privacy policy gains the numbers: sent only while somebody near listens,
-    not kept, and that whoever listens can record what they hear.
-  - The rehearsal prints the delay from mouth to ear.
 - **Kept ideas** as cards on the cube's board (§ "Ideas kept for later").
 
 **Its neighbours.** #357, #361, #362 and #363 change files this work shares: the

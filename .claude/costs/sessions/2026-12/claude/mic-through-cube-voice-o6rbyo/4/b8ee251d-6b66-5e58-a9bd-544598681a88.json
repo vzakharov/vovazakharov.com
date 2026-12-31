@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 13,
+    "inputTokens": 31,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 114816,
-    "cacheReadTokens": 671071,
-    "outputTokens": 4547,
-    "thinkingTokens": 776,
-    "responses": 6,
-    "costUsd": 1.1437342
+    "cacheWrite1hTokens": 522043,
+    "cacheReadTokens": 3316670,
+    "outputTokens": 31191,
+    "thinkingTokens": 15126,
+    "responses": 18,
+    "costUsd": 5.463622000000001
   },
   "estimate": null,
   "orientation": {
@@ -28,24 +28,26 @@
   },
   "sessionId": "b8ee251d-6b66-5e58-a9bd-544598681a88",
   "branch": "claude/mic-through-cube-voice-o6rbyo",
-  "cwd": "/home/user/vovazakharov.com",
+  "cwd": "/home/user/vovazakharov.com/docs/remove-before-merging/mic-through-cube-voice-o6rbyo/mic",
   "openingPrompt": "/relay take claude/mic-through-cube-voice-o6rbyo — signs built and rehearsed, hearing not started, preview question open",
-  "prs": [],
+  "prs": [
+    368
+  ],
   "url": "https://claude.ai/code/session_01WLCYzz1HpKF2oJxZUr3B2U",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-31T08:34:12.323Z",
-  "lastResponseAt": "2026-12-31T08:34:59.720Z",
+  "lastResponseAt": "2026-12-31T08:40:03.074Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 13,
+    "inputTokens": 31,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 114816,
-    "cacheReadTokens": 671071,
-    "outputTokens": 4547,
-    "thinkingTokens": 776,
-    "responses": 6,
-    "costUsd": 1.1437342
+    "cacheWrite1hTokens": 522043,
+    "cacheReadTokens": 3316670,
+    "outputTokens": 31191,
+    "thinkingTokens": 15126,
+    "responses": 18,
+    "costUsd": 5.463622000000001
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,18 +61,50 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 13,
+      "inputTokens": 31,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 114816,
-      "cacheReadTokens": 671071,
-      "outputTokens": 4547,
-      "thinkingTokens": 776,
-      "responses": 6,
-      "costUsd": 1.1437342
+      "cacheWrite1hTokens": 522043,
+      "cacheReadTokens": 3316670,
+      "outputTokens": 31191,
+      "thinkingTokens": 15126,
+      "responses": 18,
+      "costUsd": 5.463622000000001
     }
   },
   "warnings": [],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2026-12-31T08:37:16.100Z",
+      "trigger": "auto",
+      "compactedFrom": 374149,
+      "summaryChars": 20364,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 9,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 233293,
+          "cacheReadTokens": 1157677,
+          "outputTokens": 19644,
+          "thinkingTokens": 13672,
+          "responses": 6,
+          "costUsd": 2.4907953999999997
+        }
+      },
+      "rereads": {
+        "calls": 29,
+        "byTool": {
+          "Read": 29
+        },
+        "estimatedTokens": 102868,
+        "estimatedUsd": 0.8666298
+      },
+      "billedUsd": null
+    }
+  ],
   "telemetry": null,
   "operatorWords": {
     "chat": 48,
