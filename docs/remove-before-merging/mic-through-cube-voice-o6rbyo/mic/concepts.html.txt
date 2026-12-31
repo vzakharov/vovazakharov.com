@@ -1,6 +1,0 @@
-<!doctype html>
-<meta charset="utf-8" />
-<style>body { margin: 0; background: #111 } canvas { display: block }</style>
-<body></body>
-<script src="site/signs.js"></script>
-<script src="concepts.js"></script>
