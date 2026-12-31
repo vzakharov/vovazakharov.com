@@ -3,11 +3,12 @@ import { roomAt } from '@/cube/entities/world';
 
 import { credited } from '@/cube-backend/entities/ledger';
 
+import { claiming, following, hearing, redeeming, sharing } from '../../cubons';
 import { picking, pinning } from '../../drawings';
 import { type Floor, levied, type Ready } from '../../floor';
 import { buying, going } from '../../lots';
 import { lighting, striking, taking } from '../../matches';
-import { goingBack, settled } from '../../taxes';
+import { goingBack, stayed } from '../../taxes';
 
 /** What a signed-in player tells the world to do, a hello aside. */
 export type Order = Exclude<Command, { do: 'hello' }>;
@@ -17,7 +18,10 @@ type Errand = Exclude<Order, { do: 'record' }>;
 
 /** Works out what `order` needs known before it can be carried out on `floor`. */
 async function workedOut(
-  order: Exclude<Errand, { do: 'back' }>,
+  order: Exclude<
+    Errand,
+    { do: 'back' | 'share' | 'claim' | 'follow' | 'heard' | 'redeem' }
+  >,
   floor: Floor,
 ): Promise<Ready> {
   switch (order.do) {
@@ -65,15 +69,28 @@ async function workedOut(
 }
 
 /**
- * What `workedOut` has of `order`, and the way back. Whoever has done anything
- * else where they turned up has come to stay, and pays for it at once.
+ * What `workedOut` has of an `order` of `account`'s, the way back, and all that
+ * is done with a cubon. Whoever has done anything else where they turned up has
+ * `stayed` there.
  */
-export async function readied(order: Errand, floor: Floor): Promise<Ready> {
+export async function readied(
+  order: Errand,
+  floor: Floor,
+  account: string,
+): Promise<Ready> {
   if (order.do === 'back') return goingBack(floor);
+  if (order.do === 'share') return sharing(order, floor, account);
+  if (order.do === 'claim') return claiming(order, floor);
+  if (order.do === 'follow') return following(order, floor);
+  if (order.do === 'heard') return hearing(order, floor);
+  if (order.do === 'redeem') return redeeming(order, floor);
   const ready = await workedOut(order, floor);
   return (orderer) => {
+    const balance = (): number =>
+      floor.ledger.pocketOf(orderer.account).balance;
+    const had = balance();
     const denied = ready(orderer);
-    if (denied === null) settled(floor, orderer.account, orderer.epochMs);
+    if (denied === null) stayed(floor, orderer, had - balance());
     return denied;
   };
 }

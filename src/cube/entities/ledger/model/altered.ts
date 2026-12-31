@@ -1,13 +1,15 @@
 import type {
   CarriedPen,
+  CarriedSheet,
+  Cubon,
   Entry,
   Hung,
   Ledger,
   Matchbox,
-  Sheet,
   Tended,
   WithSold,
 } from '@/cube/shared/backend-protocol';
+import type { AtEpoch } from '@/cube/shared/lib/clock';
 
 import { type Deeds, deedsIn } from './deeds';
 
@@ -42,7 +44,7 @@ export const isPinnedThere = (
   { room, receipt }: Hung,
 ): boolean => restroom === room && pinnedAt === receipt.at;
 
-/** A drawing on a restroom's wall: when it was pinned, and what has been done to it since. */
+/** A drawing on a restroom's wall: when it was pinned, and what has become of it since. */
 export type Pinned = Tended & PinnedThen;
 
 /** When what is drawn on it was last changed, which no two drawings of one restroom share. */
@@ -60,11 +62,20 @@ export type Altered = WithSold &
     drawings: ReadonlyMap<string, Pinned>;
   };
 
+/** Whether the restroom of a key is somebody's by now, or has a drawing. */
+export const isTakenIn =
+  ({ sold, drawings }: Altered) =>
+  (key: string): boolean =>
+    sold.has(key) || drawings.has(key);
+
 /** The world as players have changed it, read afresh each time. */
 export type WithAltered = { altered: () => Altered };
 
 /** Told of the world as it stands at one instant. */
 export type InWorld = { world: Altered };
+
+/** The same, and of that instant. */
+export type WorldAt = InWorld & AtEpoch;
 
 export const UNALTERED: Altered = {
   taken: new Set(),
@@ -106,9 +117,9 @@ export function alteredBy(ledger: Ledger): Altered {
     drawings: new Map(
       entries
         .filter(isAbout('drawing'))
-        .map(({ room, receipt, fate, redrawn }) => [
+        .map(({ room, receipt, fate, redrawn, creature }) => [
           room,
-          { pinnedAt: receipt.at, fate, redrawn },
+          { pinnedAt: receipt.at, fate, redrawn, creature },
         ]),
     ),
   };
@@ -118,14 +129,16 @@ export function alteredBy(ledger: Ledger): Altered {
  * What a player has about them: their cubles, those of them `reserved` for
  * drawings that are yet to come alive, which nothing else can be paid with and
  * `balance` leaves out, their matchboxes in the order they found or refilled
- * them, and their pens and sheets of paper in the order they found them.
+ * them, their pens and sheets of paper in the order they found them, and the
+ * cubons they were given.
  */
 export type Held = {
   balance: number;
   reserved: number;
   matchboxes: readonly Matchbox[];
   pens: readonly CarriedPen[];
-  sheets: readonly Sheet[];
+  sheets: readonly CarriedSheet[];
+  cubons: readonly Cubon[];
 };
 
 /** Rooms bought, by `roomKey`. */
@@ -134,21 +147,43 @@ export type Holdings = ReadonlySet<string>;
 /** All a player has: what they have about them, the rooms they bought, and what they left in rooms. */
 export type Purse = Held & { holdings: Holdings; deeds: Deeds };
 
+const pocketIn = (
+  entries: readonly Entry[],
+  player: string,
+): About<'player'> | undefined =>
+  entries.filter(isAbout('player')).find((own) => own.player === player);
+
+const hungBy = (entries: readonly Entry[], player: string): Hung[] =>
+  entries
+    .filter(isAbout('drawing'))
+    .filter(({ receipt }) => receipt.by === player);
+
+/** The IDs of the cubons `entry` is about, whatever has become of each: one to redeem, a sheet of paper, or the drawing it paid for. */
+export function cubonsIn(entry: Entry): string[] {
+  if (entry.about === 'drawing')
+    return entry.cubon === undefined ? [] : [entry.cubon];
+  if (entry.about !== 'player') return [];
+  const { cubons = [], hauntedSheets = [] } = entry;
+  return [
+    ...cubons.map(({ id }) => id),
+    ...hauntedSheets.flatMap(({ cubon }) => cubon ?? []),
+  ];
+}
+
 /** What `ledger` says the player of public ID `player` has. */
 export function purseOf(ledger: Ledger, player: string): Purse {
   const entries = [...ledger.values()];
-  const own = entries
-    .filter(isAbout('player'))
-    .find((entry) => entry.player === player);
+  const own = pocketIn(entries, player);
   return {
     balance: own?.balance ?? 0,
-    reserved: entries
-      .filter(isAbout('drawing'))
-      .filter(({ receipt }) => receipt.by === player)
-      .reduce((sum, { reserved }) => sum + reserved, 0),
+    reserved: hungBy(entries, player).reduce(
+      (sum, { reserved }) => sum + reserved,
+      0,
+    ),
     matchboxes: own?.matchboxes ?? [],
     pens: own?.pens ?? [],
     sheets: own?.hauntedSheets ?? [],
+    cubons: own?.cubons ?? [],
     holdings: new Set(
       entries
         .filter(isAbout('room'))

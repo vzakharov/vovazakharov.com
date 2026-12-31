@@ -36,6 +36,7 @@ export {
   type Papered,
   plantedHoled,
   plantedHoledOf,
+  plantedMaze,
   plantedWalls,
   type Player,
   type Said,
@@ -45,6 +46,7 @@ export {
   takenOf,
   type Told,
   WALK_STRIDE,
+  type WithPushed,
 } from './body';
 export {
   type Controls,

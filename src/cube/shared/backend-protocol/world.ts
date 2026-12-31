@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-import { strokesSchema } from './drawing';
+import { cubonIdSchema, cubonSchema, takenSchema } from './cubon';
+import { PIN_LICENCE, strokesSchema } from './drawing';
 import { cublesSchema, entriesSchema, sheetSchema } from './ledger';
 import { locationSchema, roomKeySchema } from './presence';
 import { bytes32Schema, numberedSchema, type Unnumbered } from './wire';
@@ -12,12 +13,18 @@ import { bytes32Schema, numberedSchema, type Unnumbered } from './wire';
  * the player is, and `light` puts the one still burning to the room's
  * mannequin. `pick` pockets `what` a room has for drawing: the sheet of paper
  * that is blowing through it or the pen that lies there. `pin` hangs `sheet`,
- * one of theirs, in a restroom with `strokes` on it. `go` takes the player to
- * a room of theirs, wherever they are, and `back` to where they were before a
- * tax still `owed`. `risen` says the player has watched their death through;
- * `free` gives cubles, where the server's world is a preview. `record` puts the
- * score of the play they were last at on the machine they sit at, whether it
- * was lost or got up from.
+ * one of theirs, in a restroom with `strokes` on it, under the `licence` they
+ * have agreed to. `share` has a claim made on a `cubon` of theirs, which its
+ * answer carries, and `claim` takes the cubon of another player's claim;
+ * `follow` asks which room a cubon `taken` from them and redeemed is in, as a
+ * sheet or a drawing, which is told once, and `heard` says that they know how
+ * one taken from them stands. `redeem` has a cubon of theirs be a sheet of
+ * paper, and them in a restroom with it. `go` takes the player to a room of
+ * theirs, wherever they are, and `back` to where they were before a tax still
+ * `owed`. `risen` says the player has watched their death through; `free` gives
+ * cubles, where the server's world is a preview. `record` puts the score of the
+ * play they were last at on the machine they sit at, whether it was lost or got
+ * up from.
  */
 export const commandSchema = z.discriminatedUnion('do', [
   numberedSchema.extend({
@@ -43,7 +50,13 @@ export const commandSchema = z.discriminatedUnion('do', [
     room: roomKeySchema,
     sheet: sheetSchema,
     strokes: strokesSchema,
+    licence: z.literal(PIN_LICENCE),
   }),
+  numberedSchema.extend({ do: z.literal('share'), cubon: cubonSchema }),
+  numberedSchema.extend({ do: z.literal('claim'), claim: z.string() }),
+  numberedSchema.extend({ do: z.literal('follow'), cubon: cubonIdSchema }),
+  numberedSchema.extend({ do: z.literal('heard'), ...takenSchema.shape }),
+  numberedSchema.extend({ do: z.literal('redeem'), cubon: cubonIdSchema }),
   numberedSchema.extend({ do: z.literal('go'), room: roomKeySchema }),
   numberedSchema.extend({ do: z.literal('back') }),
   numberedSchema.extend({ do: z.literal('risen') }),
@@ -86,6 +99,18 @@ const DENIALS = [
   'no-score',
   /** The machine has as many better scores as it holds. */
   'no-place',
+  'no-cubon',
+  /** Whoever gave the cubon away holds it no more. */
+  'claimed',
+  /** The world cannot say where a cubon is. */
+  'gone',
+  'own-cubon',
+  /** A link gives a cubon to nobody who has one. */
+  'one-cubon',
+  /** A cubon's sheet is still to be pinned. */
+  'one-sheet',
+  /** The restroom is on a floor where a cubon's sheet is not good. */
+  'too-high',
 ] as const;
 
 export type Denial = (typeof DENIALS)[number];
@@ -128,6 +153,8 @@ const owedSchema = taxedSchema.extend({
   waitsMs: z.number().nonnegative(),
   /** Where the player is brought back to if they would rather not pay; null for the island. */
   back: locationSchema.nullable(),
+  /** Whether it is never to be taken, the way back being all that waits. */
+  isWaived: z.boolean().optional(),
 });
 
 /** A tax that is yet to be taken. */
@@ -146,11 +173,14 @@ export const FIRST_GIFT = 400;
 export const DAILY_GIFT = 100;
 /** The most a gift may leave a player with: short of any room above floor 10. */
 export const GIFTED_TO = 400;
-/** The most gifts a player may have is counted over any this many days in a row. */
+/** Any limit on a player's gifts is on those of this many days in a row. */
 export const GIFT_DAYS = 30;
 
 /** How many a player set alight that have yet to kill them: a sin each, which a death by it atones for. */
 const sinsSchema = z.object({ sins: z.number().int().nonnegative() });
+
+/** What a player has yet to hear of the cubons others have taken from them. */
+const takenFromSchema = z.object({ taken: takenSchema.array() });
 
 /** Where somebody left: in the cube, or out on the island. */
 export const lastPlaceSchema = z.union([locationSchema, z.literal('ashore')]);
@@ -172,14 +202,19 @@ export type Leaving = z.infer<typeof leavingSchema>;
 /**
  * What the world tells a page, a body's `Presence` aside. `welcome` says who
  * the session was good for. `entries` are everyone's but for players', which
- * go to that player alone, as do their `sins` whenever those change, any tax
- * they have paid, and the one they are `owed` for, null once it is not to be.
+ * go to that player alone, as do their `sins` and what is `taken` from them
+ * whenever those change, any tax they have paid, and the one they are `owed`
+ * for, null once it is not to be.
  */
 export const newsSchema = z.discriminatedUnion('news', [
   z.object({
     news: z.literal('answer'),
     ask: z.number(),
     denied: z.enum(DENIALS).optional(),
+    /** The `claimText` a `share` asked for. */
+    claim: z.string().optional(),
+    /** The room a `follow` asked for. */
+    room: roomKeySchema.optional(),
   }),
   sinsSchema.extend({
     news: z.literal('welcome'),
@@ -195,11 +230,13 @@ export const newsSchema = z.discriminatedUnion('news', [
      * player who has had all of a month's.
      */
     giftsFrom: z.number().optional(),
+    ...takenFromSchema.shape,
     ...leavingSchema.shape,
   }),
   z.object({ news: z.literal('entries'), entries: entriesSchema }),
   z.object({ news: z.literal('death'), death: deathSchema }),
   sinsSchema.extend({ news: z.literal('sins') }),
+  takenFromSchema.extend({ news: z.literal('taken') }),
   z.object({ news: z.literal('owed'), owed: owedSchema.nullable() }),
   taxedSchema.extend({ news: z.literal('taxed') }),
 ]);

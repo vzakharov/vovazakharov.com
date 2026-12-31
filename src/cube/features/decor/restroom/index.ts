@@ -9,7 +9,9 @@ export {
   type RestroomClock,
   restroomClockIn,
 } from './model/clock';
+export { type Basin, type Fitted, fittedIn } from './model/fitted';
 export {
+  arrivedInStall,
   isInStall,
   pinnedFacets,
   type PinSpot,

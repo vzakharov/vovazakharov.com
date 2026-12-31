@@ -10,14 +10,17 @@ export { type Cue, type Cued, NO_CUES } from './model/cue';
 export {
   ajarOf,
   carriedThrough,
+  caughtAt,
   doorAfter,
   doorsFaced,
   doorwayAt,
   isCarried,
   type OpenDoor,
+  pressedOpen,
   stillHeld,
   swingingOf,
   type Ways,
+  type WithPushed,
 } from './model/door';
 export { LOOKED_OVER_BY } from './model/drawer';
 export { rise } from './model/ease';
@@ -98,5 +101,5 @@ export {
 } from './model/thrown';
 export { type View, viewOf } from './model/view';
 export { upToView, type Viewing } from './model/viewing';
-export { plantedWalls } from './model/walls';
+export { plantedMaze, plantedWalls } from './model/walls';
 export { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';

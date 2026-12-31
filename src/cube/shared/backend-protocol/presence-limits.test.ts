@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { z } from 'zod';
 
-import { JOTTED_ON, MOST_JOTTED } from './drawing';
+import { JOTTED_ON, MOST_JOTTED, PIN_LICENCE } from './drawing';
 import {
   filmingSchema,
   MOST_ROOMS,
   movementSchema,
   SOCKET_LIMITS,
 } from './presence';
-import { LONGEST_PLAY, MOST_AT_ONCE, seatingSchema } from './seat';
+import { MOST_AT_ONCE, PRESS_BELOW, seatingSchema } from './seat';
 import { commandSchema } from './world';
 
 /** The longest room key there is. */
@@ -48,11 +48,8 @@ const LONGEST: Record<string, [z.ZodType, object]> = {
     seatingSchema,
     {
       seat: 'press',
-      presses: Array.from(
-        { length: MOST_AT_ONCE },
-        () => 64 * LONGEST_PLAY - 1,
-      ),
-      until: LONGEST_PLAY,
+      presses: Array.from({ length: MOST_AT_ONCE }, () => PRESS_BELOW - 1),
+      until: Number.MAX_SAFE_INTEGER,
     },
   ],
   pin: [
@@ -61,6 +58,7 @@ const LONGEST: Record<string, [z.ZodType, object]> = {
       do: 'pin',
       ask: Number.MAX_SAFE_INTEGER,
       room: ROOM,
+      licence: PIN_LICENCE,
       sheet: { room: ROOM, beat: Number.MAX_SAFE_INTEGER },
       strokes: Array.from({ length: strokes }, () => ({
         kind: 'ballpoint',

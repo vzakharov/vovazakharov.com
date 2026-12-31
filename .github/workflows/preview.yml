@@ -81,12 +81,3 @@ jobs:
           PREVIEW_HOST: preview${{ env.NTH }}.vovazakharov.com
           PAGES_DEPLOY_KEY: ${{ secrets[format('PREVIEW{0}_PAGES_DEPLOY_KEY', env.NTH)] }}
         run: ./scripts/publish-site.sh "$SITE" --preview
-
-      # A creature climbs out of the very drawing it was made of, and that hangs
-      # in the world it was pinned in; this slot's gets a copy.
-      - name: Hang what its creatures climb out of
-        if: env.SITE == 'vova'
-        env:
-          WORLD: preview${{ env.NTH }}
-          CUBE_SECRET: ${{ secrets.CUBE_PREVIEW_SECRET }}
-        run: pnpm adopt:drawings

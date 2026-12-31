@@ -9,7 +9,6 @@ import {
   notLike,
   or,
   type SQL,
-  sql,
 } from 'drizzle-orm';
 import type { DrizzleSqliteDODatabase } from 'drizzle-orm/durable-sqlite';
 import { createSelectSchema } from 'drizzle-zod';
@@ -42,10 +41,21 @@ import {
 
 import { SESSION_MS } from '@/cube-backend/shared/session';
 
-import { drawn, entry, gift, place, retired, taxed, waiting } from './table';
+import {
+  drawn,
+  entry,
+  gift,
+  granted,
+  place,
+  retired,
+  taken,
+  taxed,
+  waiting,
+} from './table';
+import { takenIn } from './taken';
 
-/** The most gifts a player is given in any `GIFT_DAYS` days. */
-const GIFTS = 15;
+/** The most gifts a player is given in any `GIFT_DAYS` days; null for no limit but one a day. */
+const GIFTS: number | null = null;
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -146,6 +156,20 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
     write,
     pocketOf,
 
+    /** Whether `account` is of a player who has ever signed in. */
+    isKnown: (account: string): boolean => pocketHeld(account) !== null,
+
+    /** Whether the cubon of ID `cubon` was ever granted to anybody. */
+    isGranted: (cubon: string): boolean =>
+      db.select().from(granted).where(eq(granted.cubon, cubon)).get() !==
+      undefined,
+
+    keepGranted: (cubon: string): void => {
+      db.insert(granted).values({ cubon }).run();
+    },
+
+    ...takenIn(db),
+
     /** The best scores recorded in the game a machine holds, best first. */
     bestAt: (at: ScoredAt): readonly Recorded[] => {
       const held = standing(scoresAt(at));
@@ -175,7 +199,7 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
 
     /** Drops all that is kept of `account` beside the ledger's entries. */
     drop: (account: string): void => {
-      for (const table of [gift, taxed, place, waiting])
+      for (const table of [gift, taxed, place, waiting, taken])
         db.delete(table).where(eq(table.account, account)).run();
     },
 
@@ -215,15 +239,6 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
       return strokesSchema.parse(row.redrawn ?? row.strokes);
     },
 
-    /** Drops a player's own strokes in the restroom of key `room` where others hang in place of them. */
-    keepShown: (room: string): void => {
-      const shown = sql`coalesce(${drawn.redrawn}, ${drawn.strokes})`;
-      db.update(drawn)
-        .set({ strokes: shown, redrawn: null })
-        .where(eq(drawn.room, room))
-        .run();
-    },
-
     /** Drops the drawing in the restroom of key `room`. */
     dropDrawn: (room: string): void => {
       db.delete(drawn).where(eq(drawn.room, room)).run();
@@ -231,11 +246,12 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
 
     /**
      * Today's gift for `account`, null where none is due, and when the next may
-     * come at the earliest, for one who has had as many as they may.
+     * come at the earliest, for one who has had as many as the `most` they may.
      */
     giftFor: (
       account: string,
       now: number,
+      most: number | null = GIFTS,
     ): { gift: Gift | null; from: number | null } => {
       const today = Math.floor(now / DAY_MS);
       const own = eq(gift.account, account);
@@ -252,8 +268,9 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
       const held = pocketHeld(account);
       const isFirst = held === null;
       const cubles = isFirst ? FIRST_GIFT : DAILY_GIFT;
+      const isSpent = (): boolean => most !== null && days.length >= most;
       const isDue =
-        days.length < GIFTS &&
+        !isSpent() &&
         !days.includes(today) &&
         (held?.balance ?? 0) + cubles <= GIFTED_TO;
       if (isDue) {
@@ -264,7 +281,7 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
       return {
         gift: isDue ? { cubles, isFirst } : null,
         from:
-          oldest !== undefined && days.length >= GIFTS
+          oldest !== undefined && isSpent()
             ? (oldest + GIFT_DAYS) * DAY_MS
             : null,
       };

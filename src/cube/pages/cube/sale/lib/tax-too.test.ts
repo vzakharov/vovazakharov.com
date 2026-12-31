@@ -16,6 +16,11 @@ describe('taxToo', () => {
     assert.equal(taxToo(OWED, 6, 7), null);
   });
 
+  it('is none with a price beside which it is not worth a word', () => {
+    assert.equal(taxToo(OWED, 5000, 100), 20);
+    assert.equal(taxToo(OWED, 5000, 101), null);
+  });
+
   it('is none where nothing is owed, or nobody is known to pay', () => {
     assert.equal(taxToo(null, 100, 7), null);
     assert.equal(taxToo(OWED, null, 7), null);

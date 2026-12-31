@@ -113,15 +113,15 @@ export const STRAIGHT: Slants = {
   isBare: () => false,
 };
 
-/** How far a point of a room, going along its sides, is from being `off` room sides short of the slanted wall across `corner`: 0 or less where it is as far already. */
-function wayOff({ u, v }: InRoom, corner: Corner, off: number): number {
+/** How far in front of the slanted wall across `corner` a point of a room is, in room sides, from the middle of its thickness: less than nothing past that. */
+export function beforeSlant({ u, v }: InRoom, corner: Corner): number {
   const at = CORNER_AT[corner];
-  return 0.5 + off * Math.SQRT2 - (Math.abs(u - at.u) + Math.abs(v - at.v));
+  return (Math.abs(u - at.u) + Math.abs(v - at.v) - 0.5) / Math.SQRT2;
 }
 
 /** Whether `at`, a point of a room, lies past the slanted wall across `corner`, or less than `off` room sides short of it. */
 export function isPast(at: InRoom, corner: Corner, off = 0): boolean {
-  return wayOff(at, corner, off) > 0;
+  return beforeSlant(at, corner) < off;
 }
 
 /** Which of `cuts`, a room's, `at` in it lies past. */
@@ -168,14 +168,14 @@ export function offSlant<At extends InRoom>(
   corner: Corner,
   clear: number,
 ): At {
-  const short = wayOff(at, corner, clear);
+  const short = clear - beforeSlant(at, corner);
   if (short <= 0) return at;
   const { u, v } = CORNER_AT[corner];
   const [east, south] = [1 - 2 * u, 1 - 2 * v];
   return {
     ...at,
-    u: at.u + (east * short) / 2,
-    v: at.v + (south * short) / 2,
+    u: at.u + east * short * Math.SQRT1_2,
+    v: at.v + south * short * Math.SQRT1_2,
   };
 }
 

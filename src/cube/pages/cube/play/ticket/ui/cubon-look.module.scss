@@ -1,0 +1,7 @@
+// As wide as a pile of sheets beside it is tall, at the ticket's own proportions.
+.ticket {
+  display: block;
+  width: 56px;
+  aspect-ratio: 7 / 5;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 55%));
+}

@@ -10,6 +10,7 @@ export {
   ledgerIn,
   type OpenLedger,
   type Place,
+  type Pocket,
   type ServerLedger,
   type WithLedger,
   type WithPlace,

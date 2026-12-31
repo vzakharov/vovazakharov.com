@@ -17,6 +17,9 @@ import { worldHand } from './world-hand';
 
 export const ROOM = { n: 1, x: 0n, y: 0n };
 
+/** Where things are cheap enough for a tax to be taken with their price. */
+export const DEEP = { n: 40, x: 0n, y: 0n };
+
 /** More than any find of floor 1 costs. */
 export const RICH = 10 * priceOf('find', 1, BOX_IN_MATCHES + 1);
 
@@ -25,9 +28,9 @@ export const PLAYER = standingAt(arrivedOn(1));
 /** Where a thing lies in it for the taking. */
 export const LYING = { room: ROOM, at: [0.5, 0, 0.5], yaw: 0 } as const;
 
-export const lies = (as: Find['as'], matches: number): Aim => ({
+export const lies = (as: Find['as'], matches: number, room = ROOM): Aim => ({
   at: 'find',
-  find: { ...LYING, as, matches },
+  find: { ...LYING, room, as, matches },
 });
 
 /** The player with a hand on its way to `find`. */
@@ -75,6 +78,7 @@ export const handOver = (
       jot: () => {
         assert.fail('had a sheet out');
       },
+      toPin: () => link.purse?.()?.sheets.at(-1) ?? null,
       drawn: () => assert.fail('looked at a sheet'),
       hang: () => {
         assert.fail('hung a drawing');
@@ -83,8 +87,12 @@ export const handOver = (
     },
   );
 
-/** What a hand at `aim` shows, asks and lets through, over what `link` says. */
-export function handAt(link: Partial<WorldLink>, aim: Aim) {
+/** What a hand at `aim`, `player`'s, shows, asks and lets through, over what `link` says. */
+export function handAt(
+  link: Partial<WorldLink>,
+  aim: Aim,
+  player: Player = PLAYER,
+) {
   const shown: Array<MatchesPrompt | null> = [];
   let asked = 0;
   const jotted: Room[] = [];
@@ -100,13 +108,13 @@ export function handAt(link: Partial<WorldLink>, aim: Aim) {
     },
   });
   const line = () => {
-    hand.follow(PLAYER, { aim, target: null });
+    hand.follow(player, { aim, target: null });
     return shown.at(-1)?.line;
   };
   return {
     line,
     tag: () => shown.at(-1)?.tag,
-    press: () => hand.press(aim, PLAYER),
+    press: () => hand.press(aim, player),
     asked: () => asked,
     jotted,
   };
@@ -127,6 +135,7 @@ export const holding = (
     })),
     pens: [],
     sheets: [],
+    cubons: [],
     holdings: new Set(),
     deeds: new Map(),
   }),

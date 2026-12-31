@@ -25,6 +25,10 @@ function charming(price: number): number {
 export const appreciated = (base: number, n: number): number =>
   charming(Math.max(base, (base * FLOOR_TWO_TIMES) / PER_FLOOR ** (n - 2)));
 
+/** Whether nothing costs less on any other floor than it does on floor `n`. */
+export const isCheapest = (n: number): boolean =>
+  FLOOR_TWO_TIMES <= PER_FLOOR ** (n - 2);
+
 /**
  * What one of each thing cubles can buy costs on the deep floors, before its
  * price is rounded: a `find` is priced by the match.
@@ -35,7 +39,7 @@ const BASES: Record<Payable, number> = {
   mannequin: 50,
   'haunted-sheet': 50,
   pen: 5,
-  drawing: 999,
+  drawing: 500,
 };
 
 /** `count` of a thing bought on floor `n`: one where it does not say, and none where it is a gift. */
@@ -79,3 +83,9 @@ export function taxOf({ on, lately = 0 }: Levy): number {
   const { first, most } = RATES[on];
   return Math.min(first * (lately + 1), most);
 }
+
+/** The most a player may pay for a thing, in whole cubles, and still be taken a tax with it. */
+const TAXED_UP_TO = 100;
+
+/** Whether a tax a player owes is let go of once they have paid `price` for something: beside so much it is not worth a word. */
+export const isTaxWaived = (price: number): boolean => price > TAXED_UP_TO;

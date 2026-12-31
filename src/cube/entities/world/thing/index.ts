@@ -26,6 +26,8 @@ export { FIRST_PEN, inkOf } from './model/pen-ink';
 export { PILL_RADIUS, pillQuads } from './model/pill';
 export {
   BOX_IN_MATCHES,
+  isCheapest,
+  isTaxWaived,
   type Levy,
   priceOf,
   type Purchase,
@@ -37,7 +39,10 @@ export {
   SHEET_SIZE,
   SHEET_TACK,
   sheetBack,
+  type SheetCut,
   sheetFacets,
   sheetKey,
+  TICKET,
+  WHOLE_SHEET,
 } from './model/sheet';
 export { isOpenable, lyingAt, type Takeable } from './model/takeable';
