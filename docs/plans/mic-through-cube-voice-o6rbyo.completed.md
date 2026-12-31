@@ -131,9 +131,9 @@ And from the cube's own rules:
    It holds about 100 ms back to ride out late messages, and fades to silence
    when they stop coming.
 
-From mouth to ear it takes about a third of a second: 330 and 303 ms in two
-rehearsals, between two pages on one machine. Writing it down takes 175 of them,
-and 127 to 153 are held back against late messages. What the microphone, the
+From mouth to ear it takes under a third of a second: 280 and 279 ms in two
+rehearsals, between two pages on one machine. Writing it down takes 173 of them,
+and 105 are held back against late messages. What the microphone, the
 loudspeaker and a real network add comes on top. Turning somebody on
 mid-sentence starts from the next message, so the first word is lost.
 

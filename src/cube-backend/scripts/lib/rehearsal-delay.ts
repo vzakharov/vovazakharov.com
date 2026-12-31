@@ -1,6 +1,8 @@
 /** How long talk takes from a player's microphone to the ear of whoever hears them. */
 import { z } from 'zod';
 
+import { SAID_AT } from '@/cube/features/talk';
+
 import type { PlayerPage } from './rehearsal-page';
 
 /**
@@ -33,14 +35,16 @@ const SPOKEN = `(() => {
  * Page source that has `window.sounded` hold each stretch of talk the page
  * sounds: the frame of the press it begins at, when word of it `came`, and when
  * it is to be heard `from`. A page sounds a stretch as word of it comes, so the
- * last it was told is that stretch's own.
+ * last it was told is that stretch's own. The rooms' own sounds, some of them
+ * put off for seconds, are told from it by the rate they are at.
  */
 const SOUNDED = `(() => {
   const start = AudioBufferSourceNode.prototype.start;
   window.sounded = [];
   AudioBufferSourceNode.prototype.start = function (when = 0, ...rest) {
     const at = window.told.at(-1)?.sound?.at;
-    if (at !== undefined && when > 0) {
+    const isSaid = this.buffer?.sampleRate === ${String(SAID_AT)};
+    if (at !== undefined && isSaid) {
       const came = Date.now();
       const from = came + 1000 * (when - this.context.currentTime);
       window.sounded.push({ at, came, from });
