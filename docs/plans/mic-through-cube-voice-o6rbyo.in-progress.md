@@ -137,7 +137,7 @@ starts from the next message, so the first word is lost.
 
 ## Eaten so far
 
-**Signs.** Whoever is near sees a player talk; nobody hears them.
+**Signs.** Whoever is near sees a player talk.
 
 - **`src/cube/features/talk`** holds the whole of it. `mic` opens the microphone
   while the key is held and has a worker write down what it hears (`scribe`):
@@ -166,50 +166,47 @@ starts from the next message, so the first word is lost.
   all round, and `pnpm rehearse:talk` has one page talk to another through a
   world of their own, with the cube's own announcement for a microphone.
 
-The bubble has no loudspeaker yet, and so no tape behind.
+**Hearing.** Whoever looks at a bubble, or its talker in the face, turns the
+voice on with **E** or a tap, and off the same way.
+
+- **The mouth** (`src/sound/shared/speech/endless.ts`) is fed moments and never
+  ends. It makes the samples the finished line's mouth makes, and a test holds
+  the two to each other; in place of levelling by the highest peak, which needs
+  the whole line, it has a running DC blocker, a fixed gain and a soft ceiling.
+- **The numbers** (`talk/saying`) are nine to a frame, a byte each, in the
+  message that carries the signs. The talker's page takes them out before it
+  sends, unless the world says that somebody hears.
+- **Being on time** is `talk/saying`'s too. A press is said 100 ms after its
+  first message, each stretch joined to the last by a fade of a few
+  milliseconds, so that one that never comes is a fade to silence. A late
+  stretch moves the rest back, and what that adds is taken out of the next
+  silence.
+- **Whom a page hears**: it tells the world the bodies it has on, out of those
+  it sees. The world gives the numbers to those pages alone, and tells a
+  talker's page whether anybody hears them as that changes.
+- **The choice** is a section of `shared/keeping`: the name on a player's badge,
+  on or off, and when. Signed out, it stays in the browser and joins whoever
+  signs in next, as the map does.
+- **The loudspeaker** is one figure (`talk/drawing`), drawn on the bubble's
+  shoulder in the room and beside the player's own line on the page. It answers
+  from as far as a voice carries with no wall between, from behind the board as
+  well, where only the hint says so, and gives way to anything else the hand
+  could take.
+- **The sound** (`play/walk/ui/voices.ts`) comes out of the talker's mouth
+  through an outlet of its own, under `LAWS.voice`. Saying 80 ms of somebody
+  takes the page 0.7 ms on the cloud container's CPU.
+- **`pnpm rehearse:talk`** turns the talker on and prints how long it takes from
+  mouth to ear.
+
+`LAWS.voice` and the fixed gain were set by reckoning, beside the other sounds
+of a body. Nobody has listened to them in a room yet.
 
 A vowel held for several seconds fades, being taken for the room's own hum.
 
-## This bite
-
-**Hearing.** The loudspeaker on the bubble's shoulder, the tape that holds it on
-from behind, and the sound behind it.
-
-- **The mouth** (`src/sound/shared/speech`): `utter.ts` levels a line by its
-  highest peak, which needs the whole line. Beside it goes a mouth that is fed
-  moments and never ends, on the same samples as `mouthed` makes, with a running
-  DC blocker, a fixed gain and a soft ceiling. A test holds the two to each
-  other.
-- **The numbers** (`talk/saying`): nine to a frame, a byte each, so a frame is
-  twelve characters of base64url. They ride in the message that carries the
-  signs, which goes out every eight frames whether or not a sign began in them.
-  The page takes them out before it sends, unless somebody hears.
-- **Being on time** (`talk/saying` too): the listener's page says a press 100 ms
-  after its first message, each stretch joined to the last by a fade of a few
-  milliseconds, so that a stretch that never comes is a fade to silence. A
-  stretch that comes late moves the rest back, and what that adds is taken out
-  of the next silence.
-- **Whom a page hears**: it tells the world the bodies it has turned on, out of
-  those it sees. The world gives the numbers to those pages and the signs alone
-  to the rest, and tells a talker's page whether there is a listener as that
-  changes.
-- **The choice** is one more section of `shared/keeping`: the name on a player's
-  badge, which is all that a page knows of anybody else, on or off, and when.
-  Signed out, it stays in the browser and joins whoever signs in next, as the
-  map does. A database made before it gains its store by a new version of it.
-- **The loudspeaker** answers **E**, or a tap, for whoever looks its way from as
-  far as a voice carries with no wall between, from behind the board as well,
-  where only the hint says so. It gives way to anything else the hand could
-  take.
-- **The sound** comes out of the talker's mouth through an outlet of its own,
-  under a `LAWS` entry near `cry`, tuned by ear.
-- **The talker** sees the same loudspeaker by their own line of signs.
-- **The privacy policy** gains the numbers: sent only while somebody near
-  listens, not kept, and that whoever listens can record what they hear.
-- **The rehearsal** turns the talker on and prints the delay from mouth to ear.
-
 ## Rest of the elephant
 
+- **A try on real devices**: the levels, the delay, and whether anybody
+  understands a word.
 - **Kept ideas** as cards on the cube's board (§ "Ideas kept for later").
 
 **Its neighbours.** #357, #361, #362 and #363 change files this work shares: the
