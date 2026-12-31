@@ -5,7 +5,14 @@
  */
 
 export { beingsHeard, mouthReach, showersNear } from './lib/bodies-near';
-export { type Bubble, bubbleSeen, bubblesUp, talkerOf } from './lib/bubbles';
+export {
+  type Bubble,
+  bubbleSeen,
+  bubblesUp,
+  type OnScreen,
+  overBubble,
+  talkerOf,
+} from './lib/bubbles';
 export {
   clearedFor,
   type DeathScene,

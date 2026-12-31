@@ -13,7 +13,7 @@
     "play": "Press {E} to play",
     "taken": "Somebody is playing this one",
     "leave": "{WASD} and {Space} to play, {E} to step away",
-    "hear": "Press {E} to hear them",
+    "hear": "Press {E} to unmute them",
     "mute": "Press {E} to mute them",
     "quality-high": "Quality: high",
     "quality-medium": "Quality: medium",
@@ -111,7 +111,7 @@
       "hang-up": "Tap to hang up",
       "play": "Tap to play",
       "leave": "",
-      "hear": "Tap to hear them",
+      "hear": "Tap to unmute them",
       "mute": "Tap to mute them"
     },
     "pill": {

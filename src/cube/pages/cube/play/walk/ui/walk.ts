@@ -25,6 +25,7 @@ import {
 
 import { openArcade } from '../../../arcade';
 import { halfAcrossOf } from '../../../lens';
+import { type Bubble, overBubble } from '../../../others';
 import type { Selling } from '../../../room';
 import { mountCube, visitors } from '../../../scene';
 import {
@@ -48,6 +49,7 @@ import {
 import { walkSheet } from '../../sheets/index.node-safe';
 import { NOBODYS_LOTS } from '../lib/nobodys-lots';
 import { atHand } from './at-hand';
+import { bubbleTold } from './bubble-told';
 import { hear } from './hearing';
 import { runTold } from './run-told';
 import { scripted } from './scripted';
@@ -206,10 +208,12 @@ export function walk(
   };
 
   const arcade = openArcade(hearing?.ears ?? null, hearing && world);
-  const { aroundAt, isFree, aimAt, wayOf, turnVoice } = atHand(
-    { hand, phone, arcade, bubbles: () => others?.bubbles() ?? [] },
+  const bubbles = (): Bubble[] => others?.bubbles() ?? [];
+  const { aroundAt, isFree, aimAt, bubbleFor, wayOf, turnVoice } = atHand(
+    { hand, phone, arcade, bubbles },
     now,
   );
+  const saidOver = bubbleTold();
   const scene = mountCube(canvas, {
     arcade,
     others,
@@ -315,7 +319,12 @@ export function walk(
             setFree(true);
             const tellsRun = tellRun(moved.n, input.shifted(), seconds);
             // The canvas lets a sign's and a pill's hints take the place first.
-            setWay(wayOf(player, aim) ?? (tellsRun ? 'run' : null));
+            const seen = bubbleFor(player, aim);
+            const under = saidOver(seen, bubbles(), seconds);
+            setWay(
+              wayOf(player, aim) ?? (tellsRun ? 'run' : null),
+              under && overBubble(moved, under, aspect()),
+            );
             follow?.(moved, standing, seconds, carried);
             return indoorsAt(player, seconds);
           },

@@ -31,7 +31,6 @@ import { SheetInHand } from '../../jotter';
 import { HungLines } from '../../lines';
 import { MatchCount } from '../../matchboxes';
 import { SaleOffer, useOffer } from '../../offer';
-import { Hint } from '../../prompts';
 import { useInventory, type Walk } from '../../reach';
 import { useSheet } from '../../sheets';
 import { Talk } from '../../talk';
@@ -40,7 +39,8 @@ import { CornerButtons } from './corner-buttons';
 import classes from './cube.module.scss';
 import { FrameRate } from './frame-rate';
 import { HandButtons } from './hand-buttons';
-import { type HintsCopy, hintsWorded, pressHint } from './hints-worded';
+import { type HintsCopy, hintsWorded } from './hints-worded';
+import { PressHints } from './press-hints';
 import { TouchControls } from './touch-controls';
 import { useTouchScreen } from './touch-screen';
 import { useAccount } from './use-account';
@@ -102,7 +102,7 @@ export function CubeCanvas({
   // Set every frame, which renders anew only on a new floor, as in `useReach`.
   const [floor, setFloor] = useState<number | null>(null);
   const sceneRef = useRef<Walk | null>(null);
-  const { pressing, pill, matches, hooks: reachHooks } = useReach(sceneRef);
+  const { reached, matches, hooks: reachHooks } = useReach(sceneRef);
   const { isHandsUp, out, presses, lower, hooks: boxHooks } = useMatchboxes();
   const touch = useTouchScreen();
   /** Whether a touch screen's controls have been shown their while. */
@@ -229,7 +229,7 @@ export function CubeCanvas({
   /** Whether the hands are the player's to use, with nothing over the walk. */
   const isPlaying = free && !paused && !inventoryOpen;
   /** Whether the player is at an arcade machine, which no map then covers. */
-  const isSeated = pressing.way === 'leave';
+  const isSeated = reached.pressing.way === 'leave';
   const boxes = inventory.held?.matchboxes ?? [];
   const hints = hintsWorded(touch, hintsCopy);
   /** Whether what was paid is told over the walk: seen, indoors and with no menu on it. */
@@ -320,21 +320,13 @@ export function CubeCanvas({
           told={toldCopy}
           {...{ boxes, presses, out }}
         />
-        <Hint
+        <PressHints
+          {...reached}
           line={prompt?.line ?? null}
-          {...{ pill, isHandsUp, isSeated }}
-          copy={hints}
+          {...{ isHandsUp, isSeated, hints, sceneRef, isHeld }}
           {...pick(offerCopy, 'cubles')}
-          {...pick(hints, 'answers')}
-          onAnswer={(said) => {
-            sceneRef.current?.answer(said);
-          }}
-          onAway={() => {
-            if (!isHeld()) sceneRef.current?.order('away');
-          }}
-        >
-          {offer === null ? pressHint(hints, pressing) : ''}
-        </Hint>
+          isOffered={offer !== null}
+        />
         {touch && !toldControls && free && (
           <TouchControls
             copy={controls}

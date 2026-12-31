@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { FOV_Y } from '@/cube/shared/lib/body';
 import {
   opens,
   type Pose,
@@ -11,7 +12,7 @@ import {
 import { EYE_HEIGHT, plantedWalls } from '@/cube/features/player';
 import type { Talk } from '@/cube/features/talk';
 
-import { type Bubble, bubbleSeen, bubblesUp } from './bubbles';
+import { type Bubble, bubbleSeen, bubblesUp, overBubble } from './bubbles';
 import { moved, visitorAt } from './visitors';
 
 const TALK: Talk = [
@@ -107,5 +108,32 @@ describe('bubbleSeen', () => {
       yaw: Math.atan2(-south, -east),
     };
     assert.equal(bubbleSeen(beyond, BUBBLES), null);
+  });
+});
+
+describe('overBubble', () => {
+  const [bubble] = BUBBLES;
+  assert.ok(bubble);
+  /** An eye a quarter of a room before the bubble's middle, looking at it. */
+  const eye = {
+    ...eyeAt(0, 0),
+    u: bubble.at[0] - 0.25,
+    v: bubble.at[2],
+    eyeAbove: bubble.at[1],
+    yaw: 0,
+  };
+
+  it('is straight above a bubble looked at, as far as the eye takes in there', () => {
+    const [across, down] = overBubble(eye, bubble, 1.6);
+    assert.ok(Math.abs(across - 0.5) < 1e-9);
+    const risen = (bubble.above[1] - bubble.at[1]) / 0.25;
+    assert.ok(Math.abs(down - (1 - risen / Math.tan(FOV_Y / 2)) / 2) < 1e-9);
+  });
+
+  it('goes left as the eye turns right, and down as it looks up', () => {
+    const [across, down] = overBubble(eye, bubble, 1.6);
+    const turned = { ...eye, yaw: 0.2, elevation: 0.2 };
+    const [left, low] = overBubble(turned, bubble, 1.6);
+    assert.ok(left < across && low > down);
   });
 });

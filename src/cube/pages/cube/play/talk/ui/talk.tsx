@@ -13,6 +13,7 @@ import { world } from '@/cube/widgets/session';
 
 import type { COPY } from '../../../copy';
 import { keyed } from '../../prompts';
+import type { WithHold } from '../../reach';
 import { bindHold } from './key-hold';
 import { OwnLine } from './own-line';
 import classes from './talk.module.scss';
@@ -25,14 +26,12 @@ const TALK_KEY = 'KeyR';
 /** What the player is told of talking, one thing at a time. */
 type Note = keyof (typeof COPY)['talk']['notes'];
 
-type TalkProps = {
+type TalkProps = WithHold & {
   isSignedIn: boolean;
   /** The floor the eye stands on, null off all of them. */
   floor: number | null;
   /** Whether the body answers the controls, with nothing over the walk. */
   isFree: boolean;
-  /** Whether a dialog stops the walk at this moment. */
-  isHeld: () => boolean;
   /** Whether there is a button to hold in place of the key. */
   hasButton: boolean;
   copy: (typeof COPY)['talk'];

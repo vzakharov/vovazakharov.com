@@ -2,13 +2,14 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Reach } from '@/scene/shared/lib/plane';
 
-import type { Pose, Stationed } from '@/cube/entities/world';
+import { FOV_Y } from '@/cube/shared/lib/body';
+import type { Pose, Stationed, Vec3 } from '@/cube/entities/world';
 import type { Someone } from '@/cube/features/happenings';
 import { plantedWalls } from '@/cube/features/player';
 import { LAWS } from '@/cube/features/sound';
 import { bubbleOf, type Talk } from '@/cube/features/talk';
 
-import { reachOf } from './earshot';
+import { heardAt, reachOf } from './earshot';
 import { bodyOn, type Track } from './visitors';
 
 /** Whoever is drawn as `someone`, as their bubble hangs by them. */
@@ -17,8 +18,8 @@ export const talkerOf = (someone: Someone) => ({
   at: someone.feet,
 });
 
-/** A bubble somebody has up in their room: its middle, how far it reaches from there, and whose it is, by their badge. */
-export type Bubble = Stationed & Reach & { badge: string };
+/** A bubble somebody has up in their room: its middle, how far it reaches from there, the place just over it, and whose it is, by their badge. */
+export type Bubble = Stationed & Reach & { above: Vec3; badge: string };
 
 /** The bubbles the bodies of `tracks` have up of `talks`, at `now` in milliseconds of the page's own clock. */
 export function bubblesUp(
@@ -67,4 +68,18 @@ export function bubbleSeen(
     }
   }
   return seen;
+}
+
+/** A place on the screen, in shares of it from its left and from its top. */
+export type OnScreen = readonly [across: number, down: number];
+
+/** Where an eye at `eye` sees the place just over `bubble`, before it as `bubbleSeen` has it, on a screen `aspect` wide per unit of height. */
+export function overBubble(
+  eye: Pose,
+  { room, above }: Bubble,
+  aspect: number,
+): OnScreen {
+  const [right, up, back] = heardAt(eye, { room, at: above }).position;
+  const halfTall = -back * Math.tan(FOV_Y / 2);
+  return [(1 + right / (halfTall * aspect)) / 2, (1 - up / halfTall) / 2];
 }

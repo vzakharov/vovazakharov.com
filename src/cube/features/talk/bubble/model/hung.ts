@@ -1,4 +1,4 @@
-import type { Vec3 } from '@/cube/entities/world';
+import { plus, times, UP, type Vec3 } from '@/cube/entities/world';
 
 import { bubbleAt, LOUDSPEAKER, OUTLINE } from '../../drawing';
 import { BUBBLE, momentOf, type Talk } from '../../line';
@@ -45,14 +45,15 @@ export function talkDrawn(
 }
 
 /**
- * The middle of the bubble `talker` has up at `now`, in their room, and how far
- * from it the far edge of its loudspeaker is; null once that is gone too.
+ * The middle of the bubble `talker` has up at `now`, in their room, how far
+ * from it the far edge of its loudspeaker is, and the place over its middle that
+ * clears both; null once the loudspeaker is gone too.
  */
 export function bubbleOf(
   talk: Talk,
   now: number,
   talker: Talker,
-): { at: Vec3; reach: number } | null {
+): { at: Vec3; above: Vec3; reach: number } | null {
   const aside = asideOf(talker);
   const isUp = talk.some(
     (press) =>
@@ -61,5 +62,10 @@ export function bubbleOf(
   );
   if (!isUp) return null;
   const { pinnedAt, headWide } = sheetBy(talker, aside);
-  return { at: pinnedAt, reach: (BUBBLE.wide / 2 + LOUDSPEAKER) * headWide };
+  const clear = (half: number): number => (half + LOUDSPEAKER) * headWide;
+  return {
+    at: pinnedAt,
+    above: plus(pinnedAt, times(UP, clear(BUBBLE.tall / 2))),
+    reach: clear(BUBBLE.wide / 2),
+  };
 }

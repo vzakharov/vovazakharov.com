@@ -69,28 +69,28 @@ export function atHand(
   /** What a machine is to `whose` hands, where they could take its stick. */
   const playFor = (whose: Player, aim: Aim | null) =>
     isFree(whose, aim) ? arcade.offers(whose.pose) : null;
-  /** Whose bubble `whose` eye is on, the hand having nothing else to answer. */
-  const talkerFor = (whose: Player, aim: Aim | null): string | null =>
+  /** The bubble `whose` eye is on, the hand having nothing else to answer. */
+  const bubbleFor = (whose: Player, aim: Aim | null): Bubble | null =>
     aim === null &&
     isStanding(whose) &&
     phone.offHook() === null &&
     playFor(whose, aim) === null
-      ? (bubbleSeen(whose.pose, bubbles())?.badge ?? null)
+      ? bubbleSeen(whose.pose, bubbles())
       : null;
   /** What a press of `whose` hand does, past what it takes or opens. */
   const wayOf = (whose: Player, aim: Aim | null): Way | null => {
     const way = phone.way(aim) ?? playFor(whose, aim);
     if (way !== null) return way;
-    const talker = talkerFor(whose, aim);
-    if (talker === null) return null;
-    return keeping.hears(talker) ? 'mute' : 'hear';
+    const bubble = bubbleFor(whose, aim);
+    if (bubble === null) return null;
+    return keeping.hears(bubble.badge) ? 'mute' : 'hear';
   };
-  /** Turns the voice `whose` eye is on, as `talkerFor` has it, on or off; answers whether there was one. */
+  /** Turns the voice `whose` eye is on, as `bubbleFor` has it, on or off; answers whether there was one. */
   const turnVoice = (whose: Player, aim: Aim | null): boolean => {
-    const talker = talkerFor(whose, aim);
-    if (talker === null) return false;
-    keeping.hear(talker, !keeping.hears(talker));
+    const bubble = bubbleFor(whose, aim);
+    if (bubble === null) return false;
+    keeping.hear(bubble.badge, !keeping.hears(bubble.badge));
     return true;
   };
-  return { aroundAt, isFree, aimAt, wayOf, turnVoice };
+  return { aroundAt, isFree, aimAt, bubbleFor, wayOf, turnVoice };
 }

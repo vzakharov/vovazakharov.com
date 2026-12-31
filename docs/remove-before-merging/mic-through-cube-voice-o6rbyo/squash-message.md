@@ -15,6 +15,7 @@ Every voice starts off, so nobody hears a stranger they did not ask
 for. A crossed-out loudspeaker sits on the bubble's shoulder: whoever
 looks at the bubble or its talker's face turns it on with E or a tap,
 and hears the talker from where they stand, a third of a second late.
+Over the first bubble of a visit stands a line that says so.
 The choice is kept over visits and devices. The talker sees whether
 anybody hears them, and not who.
 

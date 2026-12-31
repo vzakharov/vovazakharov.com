@@ -21,5 +21,6 @@ export type {
   Scripted,
   Walk,
   Way,
+  WithHold,
 } from './ui/walk-contract';
 export { type Dying, walkDeath } from './ui/walk-death';

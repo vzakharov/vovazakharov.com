@@ -67,14 +67,21 @@ type Pressing = {
   way: Way | QualityWay | null;
 };
 
+/** The line for `way`, or none for none. */
+export const wayHint = (
+  { ways }: ReturnType<typeof hintsWorded>,
+  way: Pressing['way'],
+): string => (way === null ? '' : ways[way]);
+
 /** The line for what a press does where no pill is in question. */
 export function pressHint(
-  { offer, door, ways }: ReturnType<typeof hintsWorded>,
+  hints: ReturnType<typeof hintsWorded>,
   { inReach, atDoor, way }: Pressing,
 ): string {
+  const { offer, door } = hints;
   if (inReach === 'yours') return offer.hintYours;
   if (inReach === 'theirs') return offer.hintTheirs;
   if (inReach !== null) return offer.hint;
   if (atDoor) return door.open;
-  return way === null ? '' : ways[way];
+  return wayHint(hints, way);
 }

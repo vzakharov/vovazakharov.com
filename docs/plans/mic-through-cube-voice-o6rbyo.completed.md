@@ -194,6 +194,10 @@ voice on with **E** or a tap, and off the same way.
   from as far as a voice carries with no wall between, from behind the board as
   well, where only the hint says so, and gives way to anything else the hand
   could take.
+- **What E does there** is said under the view, as of anything else, but over
+  the first bubble of a visit, following it over the screen: nobody who watches
+  a bubble looks at the foot of the screen (`play/walk/ui/bubble-told.ts`).
+  Where that one was gone in under three seconds, the next has it too.
 - **The sound** (`play/walk/ui/voices.ts`) comes out of the talker's mouth
   through an outlet of its own, under `LAWS.voice`. Saying 80 ms of somebody
   takes the page 0.7 ms on the cloud container's CPU.

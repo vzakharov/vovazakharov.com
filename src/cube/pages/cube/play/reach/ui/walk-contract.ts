@@ -5,6 +5,7 @@ import type { MatchOrder, Pressing, Said } from '@/cube/features/player';
 
 import type { Leaving } from '../../../arcade';
 import type { BoxHooks, MatchesPrompt, WithBoxOut } from '../../../matches';
+import type { OnScreen } from '../../../others';
 import type { CubeScene } from '../../../scene';
 import type { SheetHooks } from '../../sheets/index.node-safe';
 import type { PillPrompt } from './pill-prompt';
@@ -46,6 +47,9 @@ export type Walk = CubeScene &
     pin: () => void;
   };
 
+/** What must know whether a dialog stops the walk at this moment. */
+export type WithHold = { isHeld: () => boolean };
+
 /** What a player has, and which matchbox of it is in their hands. */
 export type Carried = WithHeld & WithBoxOut;
 
@@ -80,7 +84,8 @@ export type Hooks = Scripted &
   Handed & {
     setFailure: (error: Error) => void;
     setMissing: (missing: boolean) => void;
-    setWay: (way: Way | null) => void;
+    /** Shows the hint for `way`: at `over` where that is given, and under the view where not. */
+    setWay: (way: Way | null, over?: OnScreen | null) => void;
     setFree: (free: boolean) => void;
     offering: () => boolean;
   };
