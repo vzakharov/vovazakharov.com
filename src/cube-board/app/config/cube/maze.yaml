@@ -2,115 +2,115 @@ items:
   - id: z-maze
     type: zone
     updated: [2026-12-28T15:50:00.000Z, agent:cube]
-    box: [13856, 10510, 3306, 2630, green]
+    box: [11374, -680, 3306, 2630, green]
     icon: 🌀
     text: 'A maze cut into squares, then bent until they don’t show'
   - id: maze-img-today
     type: image
     updated: [2026-12-27T13:21:25.001Z, agent:cube]
-    box: [13884, 10620, 790]
+    box: [11402, -570, 790]
     src: images/maze-today.webp
     text: 'Floor 8 in the old maze. The teal squares are the cuts: into four, each of those into four, and so on. The red line is the shortest way from the landing to the exit'
   - id: maze-img-bent
     type: image
     updated: [2026-12-27T13:21:25.002Z, agent:cube]
-    box: [14704, 10620, 790]
+    box: [12222, -570, 790]
     src: images/maze-bent.webp
     text: 'The same floor, bent: cut the same way, but no border runs straight. The thicker a border, the bigger the two regions it keeps apart'
   - id: maze-img-borders
     type: image
     updated: [2026-12-27T13:21:25.003Z, agent:cube]
-    box: [15524, 10620, 790]
+    box: [13042, -570, 790]
     src: images/maze-borders.webp
     text: 'Floor 10, borders only, 512 rooms a side. Red cuts the floor into four, orange cuts each of those into four, and so on down to about 16 rooms across'
   - id: maze-img-proof
     type: image
     updated: [2026-12-27T13:21:25.004Z, agent:cube]
-    box: [16344, 10620, 790]
+    box: [13862, -570, 790]
     src: images/maze-proof.webp
     text: 'Floor 7, and why you can always get through. Each blue line joins the middles of two neighbours and never strays into a third region, so the two must share a wall. The red marks are where a wall was opened'
   - id: maze-ask
     type: sticky
     updated: [2026-12-26T19:40:06.000Z, agent:cube]
-    box: [13884, 11560, 380, yellow]
+    box: [11402, 370, 380, yellow]
     icon: 🔲
     text: 'Vova, on the maze: “they seem to be all built from squares of 2^n, so you can almost always see this pattern”. Draw the map as you walk, and the straight walls give it away'
   - id: maze-dots
     type: sticky
     updated: [2026-12-27T13:21:25.005Z, agent:cube]
-    box: [14294, 11560, 380, gray]
+    box: [11812, 370, 380, gray]
     icon: 🗑️
     text: 'Four other mazes were built and dropped, the bottom row. The first two still had straight walls, the third let you off too easily, and the fourth gave away which way was north'
   - id: maze-tails
     type: sticky
     updated: [2026-12-26T19:40:08.000Z, agent:cube]
-    box: [14704, 11560, 380, purple]
+    box: [12222, 370, 380, purple]
     icon: 🐍
     text: 'Vova on good mazes: “you escape a local snake tail, only to find yourself in a bigger one”, and “until the very end you don’t know if it’s just a super huge tail”. So one region inside another stays, and only the borders bend'
   - id: maze-bend
     type: sticky
     updated: [2026-12-27T11:05:05.000Z, agent:cube]
-    box: [15114, 11560, 380, blue]
+    box: [12632, 370, 380, blue]
     icon: 🔍
     text: 'It’s still squares, with the floor bent under them. Nobody stores a map: your browser bends the place you’re standing in and works out its walls. That goes for floor 66 too, 2^65 rooms a side'
   - id: maze-sure
     type: sticky
     updated: [2026-12-26T19:40:10.000Z, agent:cube]
-    box: [13884, 11830, 380, green]
+    box: [11402, 640, 380, green]
     icon: ✅
     text: 'Is there always a way through? Vova wanted a proof: “would be awkward pitching "the hardest ever passable maze" if it turns out to be, well, not”. So the bending has a limit, and within it no two neighbours can be pulled apart'
   - id: maze-hard
     type: sticky
     updated: [2026-12-27T13:21:25.006Z, agent:cube]
-    box: [14294, 11830, 380, orange]
+    box: [11812, 640, 380, orange]
     icon: 🥾
     text: 'A simulated player knows the hatch is 64 rooms away, but not where the walls are. They usually need 426 steps in the old maze and 676 in the bent one. One in ten needs over 3,464 in the old maze, and over 4,844 in the bent one'
   - id: maze-small
     type: sticky
     updated: [2026-12-26T19:40:12.000Z, agent:cube]
-    box: [14704, 11830, 380, gray]
+    box: [12222, 640, 380, gray]
     icon: 🔬
     text: 'Floors 1 to 5 have no borders to draw. A region is about 16 rooms a side, and so is the whole of floor 5. The borders start on floor 6, which is four regions'
   - id: maze-new
     type: sticky
     updated: [2026-12-27T11:05:07.000Z, agent:cube]
-    box: [15114, 11830, 380, pink]
+    box: [12632, 640, 380, pink]
     icon: 🎲
     text: 'One number picks the maze, and Vova rolled them until he liked one: “I like how it makes floor 7 challenging; in most others the shortest route is more or less straight”. Floor 3 keeps its joke, the exit just around the corner from where you land'
   - id: maze-img-corridor
     type: image
     updated: [2026-12-27T13:21:25.007Z, agent:cube]
-    box: [15524, 11560, 790]
+    box: [13042, 370, 790]
     src: images/maze-corridor.webp
     text: 'Floor 6’s two portals are both in this corner, one on each wall: the brown door and the green one, with the plaque between them'
   - id: maze-img-orwell
     type: image
     updated: [2026-12-27T11:05:21.000Z, agent:cube]
-    box: [16344, 11560, 790]
+    box: [13862, 370, 790]
     src: images/maze-orwell.webp
     text: 'Up close. The plaque says SOME DOORS ARE MORE EQUAL THAN OTHERS, and hangs beside the portal it means'
   - id: maze-img-dropped-cuts
     type: image
     updated: [2026-12-27T13:15:56.000Z, agent:cube]
-    box: [13884, 12210, 790]
+    box: [11402, 1020, 790]
     src: images/maze-dropped-cuts.webp
     text: 'Dropped: cut anywhere but the middle. One cut at a random spot, then every piece again at a spot of its own. There’s no grid left to notice, but the walls still run dead straight, the first one right across the floor'
   - id: maze-img-dropped-rooms
     type: image
     updated: [2026-12-27T13:15:57.000Z, agent:cube]
-    box: [14704, 12210, 790]
+    box: [12222, 1020, 790]
     src: images/maze-dropped-rooms.webp
     text: 'Dropped: cut the floor into a few big pieces, then grow a wandering maze inside each. The corridors stopped lining up, but the cuts between the pieces were still straight. More doors in them made them easier to pass, not harder to see'
   - id: maze-img-dropped-dots
     type: image
     updated: [2026-12-27T13:15:58.000Z, agent:cube]
-    box: [15524, 12210, 790]
+    box: [13042, 1020, 790]
     src: images/maze-dropped-dots.webp
     text: 'Dropped: regions grown out of dots, like mould, until they meet. The blue lines are how they join up. No straight walls at last, but with doors added every region had several ways out, so you could head more or less straight for the hatch'
   - id: maze-img-dropped-rivers
     type: image
     updated: [2026-12-27T13:15:59.000Z, agent:cube]
-    box: [16344, 12210, 790]
+    box: [13862, 1020, 790]
     src: images/maze-dropped-rivers.webp
     text: 'Dropped: every room opens one wall, north or sideways, and the rooms run together like rivers. The thicker the line, the more rooms drain through it. But there’s a compass in it: no dead end ever opens south, and the top row is one corridor across the whole floor'
   - id: l-slants-maze
