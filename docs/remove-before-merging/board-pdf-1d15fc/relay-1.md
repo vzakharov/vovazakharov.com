@@ -32,7 +32,8 @@ The opening message came from the lead, not from Vova: `/task` with two jobs. (1
 
 **Vova:** "Not the first one, take the oldest untouched preview"
 
-- Agent: published to slot 2, https://preview2.vovazakharov.com/cube/board, and asked whether it stays open and is smooth on the iPhone. (verbatim in Last agent turn)
+- Agent: published to slot 2, https://preview2.vovazakharov.com/cube/board, and asked whether it stays open and is smooth on the iPhone.
+- The session parked, then the lead reported #368 merged (players talk, a new `talk.yaml` zone), said #361 lands next and #374 comes after Vova's answers, when it will say so. Agent: printed the board from `main` at 30418260c, sent the light PDF (11.3 MB), and asked about the iPhone again. (verbatim in Last agent turn)
 
 ## Intent
 
@@ -56,7 +57,7 @@ Vova wants to see the current cube board easily, on an iPhone included, without 
 ## State
 
 - The branch holds preview slot 2, published from 708757a0a: `/cube/board` answers and all 233 pictures and icons load. `/preview` has the branch republish there, unasked, after each visible change it pushes.
-- `main` has moved on to at least 86322fa26, not merged in here: the lead asked that it wait for the PR's turn.
+- `main` has moved on to at least 30418260c, not merged in here: the lead will say when it is the PR's turn, after #361. The preview shows the board as of #363. The last board sent to Vova is 30418260c's.
 - Branch `claude/board-pdf-1d15fc`, draft PR #374, `main` merged in up to 4873539ca (#363), everything pushed. No plan file, no PR subscription, no scheduled check-in.
 - PR title, body, QA checklist and squash proposal were refreshed for the hosted page before the #363 merge.
 - `CLAUDE.md` has a staged copy, `.claude/staged/CLAUDE.md.staged`, one sentence on the deploy rule; `/finalize` swaps it in.
@@ -89,16 +90,5 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-The second preview has gone longest untouched, since 29 December, so I'm publishing there.
-
-The board is up, ready for your iPhone: **https://preview2.vovazakharov.com/cube/board**
-
-That's the second preview. It had gone longest untouched, since 29 December, and the work on it (the slanted walls) has already merged, so nobody lost anything. All 233 pictures and icons are there.
-
-What I'd like to know from the iPhone:
-
-- **Does it stay open?** The worry is Safari reloading or closing the page once all the pictures are in, so give it a minute of panning around.
-- **Is it smooth?** Try pinching in and out, then Fit and New.
-
-If Safari sulks, I'll serve smaller pictures there. This is the board as of cubons, so it doesn't have today's arcade scores card yet.
+Players can talk now, and the board has a new zone about it: the fresh light PDF is above (11.3 MB), printed cleanly. The preview page still shows the board as of cubons, and I'd still like to hear how it behaves on your iPhone.
 ```
