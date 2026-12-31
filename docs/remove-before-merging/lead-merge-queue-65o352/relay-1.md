@@ -199,8 +199,9 @@ yourself, archive the old and start a new (relay take) on 2"
 27. **Vova**, quoting "May the branches waiting to merge play those three rehearsals on
     the rented card whenever they need them, without asking you each time?": "that was
     always the plan"
-    - Agent: noted it as standing; asked to have the rule and the 404 fix put into the
-      repo by the rented GPU session.
+    - Agent: noted it as standing for those three; asked whether it covers every
+      rehearsal, `rooms` on #361 first, and whether the rented GPU session may open a
+      small PR with the rule and its 404 fix (no rule in the repo says it today).
 
 ## 3. Intent
 
@@ -270,7 +271,10 @@ Suite green.
   on the live site that don't hold — third in Vova's order, so next after #368.
   `main` at `4c73b80c3` is in it, pushed at `46faf707bb`, quality passes done; at
   the front since 19:45 and told to finalize; head `b36bffdf28` has `30418260c` in
-  it; vet and four rehearsals (run 53028092303) running, no card needed. Its wording was shown to Vova at 17:55: the
+  it; vet green, `drawing`, `cubon` and `talk` passed; `rooms` failed on slowness ("No
+  button says Buy": up to 38 seconds in software, 20 allowed; `main` fails there too)
+  and plays again in software since 20:24 (run 53032882028). Asked Vova at 20:35
+  whether any rehearsal may use the card, `rooms` first. Head now `33eaf9b52`. Its wording was shown to Vova at 17:55: the
   sign-in line ("even if not under your name"; the lead would say "though not under
   your name"), the deletion window, "Your drawings" without Claude, Anthropic and the
   restrooms. One optional proposal is Vova's: say where a cubon's link is copied that
