@@ -1,0 +1,10 @@
+/* The board on its PDF sheet (`#print`). Chromium draws an unblurred shadow into
+   a PDF as a shape but a blurred one as a 300 dpi picture per card, which on a
+   board of hundreds comes to more than its photographs. */
+body.printed {
+  --lift: 0 1px 0 rgb(29 42 48 / 16%), 2px 4px 0 rgb(29 42 48 / 7%);
+}
+
+body.printed .item::before {
+  box-shadow: none;
+}

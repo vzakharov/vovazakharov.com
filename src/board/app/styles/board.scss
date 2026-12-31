@@ -3,6 +3,7 @@
    theme, as the operator asked. */
 @use 'toolbar';
 @use 'find';
+@use 'printed';
 
 $tints: (
   'yellow': #fbe7a1,

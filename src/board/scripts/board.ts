@@ -1,24 +1,26 @@
 /**
  * The board's tooling. The repo holds the truth, a YAML file per board and one
  * per zone in the directory of the same name beside it, with the images
- * (`lib/board-files.ts` says which item lives where); the published artifact
- * adds live edits in its `db`, which `sync` folds back into those files.
+ * (`lib/board-files.ts` says which item lives where). A board with a
+ * `copies.json` beside it is also published as an artifact, whose `db` adds
+ * live edits that `sync` folds back into those files.
  *
  *   board build <board.yaml> [<out>]           page into <out> (default tmp/board/<name>)
  *   board sync <board.yaml> <rows> [<assets>]  db rows → the board's files
  *   board refile <board.yaml>                  each item into the file it belongs in
  *   board snapshot <out> <png>                 the built page, fitted, as a PNG
+ *   board pdf <board.yaml> [<pdf>]             the whole board on one PDF page
+ *                                              (default tmp/board/<name>.pdf)
  *
  * `build` writes `index.html` for the Artifact tool, which wraps it in a
  * document skeleton, and `local.html`, the same page already wrapped, for a
  * browser opening it from disk, and prints which artifact is this claude.ai
- * account's copy (`lib/copies.ts`). `sync` reads `<rows>/items/<id>.json` as the
+ * account's copy of a published board (`lib/copies.ts`). `sync` reads `<rows>/items/<id>.json` as the
  * `ArtifactData` tool's `list` with `out_dir` writes them; an uploaded image's
  * row names its asset, which must already sit in `<assets>` as `<asset id>.*`
  * (the Artifact tool's `read` with `path` fetches it).
  */
 import { build as esbuild } from 'esbuild';
-import { execFileSync } from 'node:child_process';
 import {
   copyFile,
   mkdir,
@@ -27,7 +29,6 @@ import {
   writeFile,
 } from 'node:fs/promises';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { format, resolveConfig } from 'prettier';
 import { compileAsync } from 'sass';
 import { z } from 'zod';
@@ -43,8 +44,9 @@ import {
 } from './lib/board-files.ts';
 import { copiesFile, copyNotice, parseCopies } from './lib/copies.ts';
 import { failOnRussian } from './lib/cyrillic.ts';
+import { printPdf } from './lib/print-pdf.ts';
+import { snapshot } from './lib/snapshot.ts';
 
-import { findScreenshotChromium } from '@/kernel/scripts/lib/chromium';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 
 const STYLESHEET = path.join(import.meta.dirname, '../app/styles/board.scss');
@@ -232,7 +234,8 @@ async function buildBoard(board: string, out: string): Promise<void> {
     `wrote ${path.relative(REPO_ROOT, out)}/index.html (${items.length} items, ${Math.round(html.length / 1024)} KB, ${images.length} images, ${icons.length} icons)\n`,
   );
   const copies = copiesFile(board);
-  const listed = await readFile(copies, 'utf8').catch(ifMissing('{}'));
+  const listed = await readFile(copies, 'utf8').catch(ifMissing(undefined));
+  if (listed === undefined) return;
   process.stdout.write(
     `${copyNotice(
       parseCopies(listed),
@@ -334,23 +337,6 @@ async function sync(
   );
 }
 
-/** The page fitted to every item, with no toolbar (`#snapshot`), at 2× for a crisp case-study image. */
-function snapshot(out: string, png: string): void {
-  const url = pathToFileURL(path.resolve(out, 'local.html'));
-  url.hash = 'snapshot';
-  execFileSync(findScreenshotChromium(), [
-    '--headless',
-    '--no-sandbox',
-    '--hide-scrollbars',
-    '--force-device-scale-factor=2',
-    '--window-size=1600,1000',
-    '--virtual-time-budget=10000',
-    `--screenshot=${png}`,
-    url.href,
-  ]);
-  process.stdout.write(`wrote ${png}\n`);
-}
-
 const [command, first, second, third] = process.argv.slice(2);
 const at = (arg: string | undefined, what: string): string => {
   if (arg === undefined)
@@ -358,15 +344,25 @@ const at = (arg: string | undefined, what: string): string => {
   return path.resolve(arg);
 };
 
+/** Where a board's page and PDF go unless told otherwise. */
+const defaultOut = (board: string): string =>
+  path.join(REPO_ROOT, 'tmp/board', path.basename(board, '.yaml'));
+
 switch (command ?? '') {
   case 'build': {
     const board = at(first, '<board>');
     await buildBoard(
       board,
-      second === undefined
-        ? path.join(REPO_ROOT, 'tmp/board', path.basename(board, '.yaml'))
-        : path.resolve(second),
+      second === undefined ? defaultOut(board) : path.resolve(second),
     );
+    break;
+  }
+  case 'pdf': {
+    const board = at(first, '<board>');
+    const out = defaultOut(board);
+    const pdf = second === undefined ? `${out}.pdf` : path.resolve(second);
+    await buildBoard(board, out);
+    process.stdout.write(`wrote ${pdf} (${await printPdf(out, pdf)})\n`);
     break;
   }
   case 'sync': {

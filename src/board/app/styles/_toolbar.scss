@@ -76,6 +76,7 @@
   color: var(--danger);
 }
 
-body.snapshot #toolbar {
+body.snapshot #toolbar,
+body.printed #toolbar {
   display: none;
 }

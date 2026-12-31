@@ -14,9 +14,13 @@ import type { Board } from '../model/board.ts';
 import { createStore } from '../model/store.ts';
 import { wireControls } from './controls.ts';
 import { wireGestures } from './gestures.ts';
+import { layOutSheet } from './print.ts';
 import { showStatus } from './status.ts';
 import { render } from './view.ts';
 import { fit } from './viewport.ts';
+
+/** The address of the page laid out for a PDF, `lib/print-pdf.ts`'s to open. */
+const PRINT = '#print';
 
 function boardOnPage(): Board {
   const status = byId('status');
@@ -73,6 +77,7 @@ function boardOnPage(): Board {
  */
 async function drawBaked(board: Board): Promise<void> {
   document.body.classList.toggle('snapshot', location.hash === '#snapshot');
+  document.body.classList.toggle('printed', location.hash === PRINT);
   render(board);
   fit(board);
   showStatus(board.status, { kind: 'read-only', reason: 'Read-only copy.' });
@@ -123,12 +128,20 @@ function goLive(
   render(board);
 }
 
-/** Draws the baked board read-only, then connects to the artifact's runtime and goes live where it may write. */
+/**
+ * Draws the baked board read-only, then lays it out as a sheet where a PDF is
+ * asked for, or else connects to the artifact's runtime and goes live where it
+ * may write. Going live redraws every item, which would undo the sheet.
+ */
 export async function startBoard(): Promise<void> {
   const board = boardOnPage();
   wireGestures(board);
   wireControls(board);
   await drawBaked(board);
+  if (location.hash === PRINT) {
+    await layOutSheet(board);
+    return;
+  }
   document.body.dataset['ready'] = 'true';
   goLive(board, await live());
 }
