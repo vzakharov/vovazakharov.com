@@ -3,16 +3,11 @@
 
 // The sign's hint, under the crosshair's place, letting pointers through.
 .hint {
-  @include lines.line;
+  @include lines.hung-line;
 
-  position: fixed;
   bottom: 18%;
   left: 50%;
-  width: max-content;
-  max-width: calc(100vw - 32px);
   transform: translateX(-50%);
-  font-size: 15px;
-  pointer-events: none;
   user-select: none;
 }
 

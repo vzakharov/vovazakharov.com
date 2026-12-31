@@ -4,16 +4,11 @@
 // over the floor's number, since what is over a thing close by is out of view.
 // Told of none, over the line that says what the hand would do.
 .line {
-  @include lines.line;
+  @include lines.hung-line;
 
-  position: fixed;
   top: max(var(--down, calc(82% - 40px)), 96px);
   left: clamp(25%, var(--across, 50%), 75%);
-  width: max-content;
-  max-width: calc(100vw - 32px);
   transform: translate(-50%, -100%) translateY(-8px);
-  font-size: 15px;
-  pointer-events: none;
 }
 
 // Pressed as a whole, on a screen with no keyboard above all.

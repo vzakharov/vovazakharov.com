@@ -1,16 +1,19 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { type InRoom, type Slants, STRAIGHT } from '@/cube/entities/world';
+import {
+  type Heading,
+  type InRoom,
+  type Slants,
+  STRAIGHT,
+} from '@/cube/entities/world';
 
 import { before } from './before';
 
 const AT = { room: '8/1/1', eyeAbove: 0.32, scale: 1 };
 
-type Looking = InRoom & { yaw: number };
-
 /** `spot` as seen from `at`: how far off it is, and how far aside of where `at` looks, in radians. */
-function seen(at: Looking, slants = STRAIGHT) {
+function seen(at: InRoom & Heading, slants = STRAIGHT) {
   const spot = before({ ...AT, ...at }, slants);
   assert.ok(spot);
   const [du, dv] = [spot.u - at.u, spot.v - at.v];

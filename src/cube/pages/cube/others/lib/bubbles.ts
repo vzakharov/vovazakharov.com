@@ -4,6 +4,7 @@ import type { Reach } from '@/scene/shared/lib/plane';
 
 import type { Loud } from '@/sound/shared/signal';
 
+import type { Badged } from '@/cube/shared/backend-protocol';
 import { FOV_Y } from '@/cube/shared/lib/body';
 import type { Pose, Stationed, Vec3 } from '@/cube/entities/world';
 import type { Someone } from '@/cube/features/happenings';
@@ -20,11 +21,8 @@ export const talkerOf = (someone: Someone) => ({
   at: someone.feet,
 });
 
-/** Whose something is, by the name on their badge. */
-type Badged = { badge: string };
-
-/** A bubble somebody has up in their room: its middle, how far it reaches from there, the place just over it, and whose it is. */
-export type Bubble = Stationed & Reach & Badged & { above: Vec3 };
+/** A bubble somebody has up in their room: its middle, how far it reaches from there, the place just over it, and whose it is, by their badge. */
+export type Bubble = Stationed & Reach & Required<Badged> & { above: Vec3 };
 
 /** The bubbles the bodies of `tracks` have up of `talks`, at `now` in milliseconds of the page's own clock. */
 export function bubblesUp(
@@ -76,7 +74,7 @@ export function bubbleSeen(
 }
 
 /** Whoever talks near an ear, as loud as they are there. */
-export type Talker = Badged &
+export type Talker = Required<Badged> &
   Loud & {
     /** Whether the eye there is on them, as `bubbleSeen` has it. */
     isFaced: boolean;

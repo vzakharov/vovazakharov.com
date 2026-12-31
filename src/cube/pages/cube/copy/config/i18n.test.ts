@@ -42,23 +42,15 @@ const slotsOf = (words: string): string[] =>
 
 it('has a slot in each line about a voice for what it is given, and for the key only where there are keys', () => {
   const { voices, tapped } = COPY;
-  const given = {
-    talks: ['name'],
-    muted: ['name'],
-    undo: ['name'],
-    nobody: [],
-    everybody: [],
-    brief: ['name', 'loudspeaker'],
-  };
-  for (const says of [
-    'talks',
-    'muted',
-    'undo',
-    'nobody',
-    'everybody',
-    'brief',
+  for (const [says, given] of [
+    ['talks', ['name']],
+    ['muted', ['name']],
+    ['undo', ['name']],
+    ['nobody', []],
+    ['everybody', []],
+    ['brief', ['name', 'loudspeaker']],
   ] as const) {
-    assert.deepEqual(slotsOf(tapped.voices[says]), given[says]);
-    assert.deepEqual(slotsOf(voices[says]), [...given[says], 'X']);
+    assert.deepEqual(slotsOf(tapped.voices[says]), given);
+    assert.deepEqual(slotsOf(voices[says]), [...given, 'X']);
   }
 });
