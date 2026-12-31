@@ -30,7 +30,7 @@ type Call = WithUrl &
 
 /** Whether `error` is an API turning the caller away, before doing anything it asked. */
 export const isRefusal = (error: unknown) =>
-  error instanceof PublicError && error.message.endsWith(' answered 403');
+  error instanceof PublicError && / answered 40[34]$/.test(error.message);
 
 /** Asks an API, and answers with what `schema` makes of its JSON. */
 export async function api<T>(

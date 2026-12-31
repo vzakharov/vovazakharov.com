@@ -191,7 +191,11 @@ it('arms the shutdown, orders once, and leaves a browser holding no key', async 
 it('asks again while the last deploy still answers, and still orders once', async (t) => {
   const f = fixture(t, {
     'GET /lease': [refused(), {}],
-    'POST /lease': [refused(), refused(), { deadline: NOW + RENTAL_MS }],
+    'POST /lease': [
+      refused(),
+      new Response('nothing here yet', { status: 404 }),
+      { deadline: NOW + RENTAL_MS },
+    ],
   });
   await rent(f.io, f.env);
   assert.equal(f.calls.filter((call) => call === 'POST /lease').length, 3);
