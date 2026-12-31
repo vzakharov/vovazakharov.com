@@ -10,7 +10,14 @@ import {
   readFloor,
   UNOWNED,
 } from './database';
-import { type Kept, newTo, type Seen, type SwitchName } from './sections';
+import {
+  type Kept,
+  newTo,
+  NOTHING_KEPT,
+  type Seen,
+  type Settings,
+  type SwitchName,
+} from './sections';
 
 /**
  * What befell the page's things: the page `wrote` some; more `joined` them,
@@ -42,10 +49,14 @@ export type Keeping = {
   isOn: (name: SwitchName) => boolean | null;
   /** Sets the switch `name`, or puts it back to its default given null, which is kept and dated like any setting: with nothing kept, an older one in the player's Drive would come back. */
   set: (name: SwitchName, on: boolean | null) => void;
+  /** Whether the voice of `player`, by the name on their badge, is on: nobody's is until the page's player turns it on. */
+  hears: (player: string) => boolean;
+  /** Turns the voice of `player` on or off. */
+  hear: (player: string, on: boolean) => void;
   /** Everything this browser keeps of `owner`, null where it keeps nothing. */
   all: (owner: Owner) => Promise<Kept | null>;
-  /** Has the page show what `mergeKept` brought this browser of `owner`'s: their map read anew, and `switches`. */
-  gain: (owner: Owner, switches: Kept['switches']) => void;
+  /** Has the page show what `mergeKept` brought this browser of `owner`'s: their map read anew, and `settings`. */
+  gain: (owner: Owner, settings: Settings) => void;
   /** Drops `kept` of `owner`'s from this browser, but what was set again since. */
   drop: (owner: Owner, kept: Kept) => Promise<void>;
   /** Keeps nothing the page does from here on: its player has left it. */
@@ -60,26 +71,34 @@ export function openKeeping(onError: (error: unknown) => void): Keeping {
   let finished = false;
   const opening = Promise.withResolvers<IDBDatabase | undefined>();
   const switches = new Map<SwitchName, Kept['switches'][number]>();
+  const voices = new Map<string, Kept['voices'][number]>();
   const listeners = new Set<(event: KeepingEvent) => void>();
   const tell = (event: KeepingEvent): void => {
     for (const listener of listeners) listener(event);
   };
 
-  /** Shows the page the switches `kept`, but where it has set them later. */
-  const show = (kept: Kept['switches']): void => {
-    const shown = { seen: [], switches: [...switches.values()] };
-    for (const row of newTo(shown, { seen: [], switches: kept }).switches)
-      switches.set(row.name, row);
+  /** Shows the page `settings`, but where it has set them later. */
+  const show = (settings: Settings): void => {
+    const gained = newTo(
+      {
+        ...NOTHING_KEPT,
+        switches: [...switches.values()],
+        voices: [...voices.values()],
+      },
+      { ...NOTHING_KEPT, ...settings },
+    );
+    for (const row of gained.switches) switches.set(row.name, row);
+    for (const row of gained.voices) voices.set(row.player, row);
   };
 
-  /** Reads `owner`'s switches in, and has the page read their map anew. */
+  /** Reads `owner`'s settings in, and has the page read their map anew. */
   const reread = async (
     database: IDBDatabase | undefined,
     owner: Owner,
   ): Promise<void> => {
     const kept = database && (await readAll(database, owner));
     if (whose !== owner) return;
-    if (kept !== undefined) show(kept.switches);
+    if (kept !== undefined) show(kept);
     tell('joined');
   };
 
@@ -116,6 +135,7 @@ export function openKeeping(onError: (error: unknown) => void): Keeping {
         opened(owner).then(opening.resolve, opening.reject);
       } else if (before !== UNOWNED) {
         switches.clear();
+        voices.clear();
         tell('left');
       }
       const database = await opening.promise;
@@ -135,12 +155,18 @@ export function openKeeping(onError: (error: unknown) => void): Keeping {
       if (database === undefined || whose === null) return [];
       return (await readAll(database, whose)).seen;
     },
-    see: async (seen) => write({ seen: [...seen], switches: [] }),
+    see: async (seen) => write({ ...NOTHING_KEPT, seen: [...seen] }),
     isOn: (name) => switches.get(name)?.on ?? null,
     set: (name, on) => {
       const row = { name, on, at: Date.now() };
       switches.set(name, row);
-      write({ seen: [], switches: [row] }).catch(onError);
+      write({ ...NOTHING_KEPT, switches: [row] }).catch(onError);
+    },
+    hears: (player) => voices.get(player)?.on ?? false,
+    hear: (player, on) => {
+      const row = { player, on, at: Date.now() };
+      voices.set(player, row);
+      write({ ...NOTHING_KEPT, voices: [row] }).catch(onError);
     },
     all: async (owner) => {
       const database = await opening.promise;

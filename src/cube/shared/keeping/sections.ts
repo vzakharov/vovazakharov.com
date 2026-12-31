@@ -37,12 +37,30 @@ export const SWITCHES = ['map', 'run'] as const;
 
 export type SwitchName = (typeof SWITCHES)[number];
 
-/** A switch, null for one put back to its default, and when it was last set, in milliseconds since the epoch. */
-const switchSchema = z.strictObject({
+/** When something was last set, in milliseconds since the epoch. */
+const datedSchema = z.strictObject({ at: z.number() });
+
+type Dated = z.infer<typeof datedSchema>;
+
+/** A switch, null for one put back to its default. */
+const switchSchema = datedSchema.extend({
   name: z.enum(SWITCHES),
   on: z.boolean().nullable(),
-  at: z.number(),
 });
+
+/** Whether the voice of another `player`, by the name on their badge, is on. */
+const voiceSchema = datedSchema.extend({
+  player: z.string(),
+  on: z.boolean(),
+});
+
+/** What a player sets one way or the other. */
+const settingsSchema = z.strictObject({
+  switches: z.array(switchSchema).default([]),
+  voices: z.array(voiceSchema).default([]),
+});
+
+export type Settings = z.infer<typeof settingsSchema>;
 
 /**
  * All the cube keeps of one player, by section, in the browser and in their
@@ -50,17 +68,20 @@ const switchSchema = z.strictObject({
  * fails to read a newer copy rather than writing it back with that part gone;
  * a section an older copy lacks reads as empty.
  */
-export const keptCopySchema = z.strictObject({
+export const keptCopySchema = settingsSchema.extend({
   seen: z.array(seenSchema).default([]),
-  switches: z.array(switchSchema).default([]),
 });
 
 export type Kept = z.infer<typeof keptCopySchema>;
+
+/** What is kept of somebody new. */
+export const NOTHING_KEPT: Kept = { seen: [], switches: [], voices: [] };
 
 /** The fields each section's rows are told apart by, whoever they belong to. */
 export const SECTION_KEYS = {
   seen: ['world', 'n', 'x', 'y', 'what'],
   switches: ['name'],
+  voices: ['player'],
 } as const satisfies {
   [S in keyof Kept]: ReadonlyArray<keyof Kept[S][number]>;
 };
@@ -79,31 +100,41 @@ function fresh<Row>(
   });
 }
 
+const isLater = ({ at }: Dated, than: Dated): boolean => at > than.at;
+
+/** What a switch and a voice are told apart by. */
+const nameOf = ({ name }: Kept['switches'][number]): string => name;
+const playerOf = ({ player }: Kept['voices'][number]): string => player;
+
 /**
  * What `theirs` takes from `mine` for the two to be one copy: every record of
  * the map it lacks, since a map only grows, and of two settings of one switch
- * the later.
+ * or voice the later.
  */
 export const newTo = (theirs: Kept, mine: Kept): Kept => ({
   seen: fresh(mine.seen, theirs.seen, (row) =>
     SECTION_KEYS.seen.map((field) => row[field]).join('/'),
   ),
-  switches: fresh(
-    mine.switches,
-    theirs.switches,
-    ({ name }) => name,
-    ({ at }, than) => at > than.at,
-  ),
+  switches: fresh(mine.switches, theirs.switches, nameOf, isLater),
+  voices: fresh(mine.voices, theirs.voices, playerOf, isLater),
+});
+
+/** `kept` without what `gained` sets anew. */
+export const lessSet = (kept: Kept, gained: Kept): Kept => ({
+  ...kept,
+  switches: fresh(kept.switches, gained.switches, nameOf),
+  voices: fresh(kept.voices, gained.voices, playerOf),
 });
 
 /** `kept` once it has taken `gained`, what `newTo` found new to it. */
-export const taking = (kept: Kept, gained: Kept): Kept => ({
-  seen: [...kept.seen, ...gained.seen],
-  switches: [
-    ...fresh(kept.switches, gained.switches, ({ name }) => name),
-    ...gained.switches,
-  ],
-});
+export function taking(kept: Kept, gained: Kept): Kept {
+  const { seen, switches, voices } = lessSet(kept, gained);
+  return {
+    seen: [...seen, ...gained.seen],
+    switches: [...switches, ...gained.switches],
+    voices: [...voices, ...gained.voices],
+  };
+}
 
 export const isEmpty = (kept: Kept): boolean =>
   Object.values(kept).every((rows) => rows.length === 0);

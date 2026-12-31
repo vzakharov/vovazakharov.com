@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it, mock } from 'node:test';
 
+import { answer, openKept } from '@/scene/shared/lib/indexed-db';
+
 import { mergeKept } from './database';
 import {
   ANNA,
@@ -12,7 +14,7 @@ import {
   roomsOf,
 } from './fake-browser';
 import { openKeeping } from './keeping';
-import { type Kept, newTo, taking } from './sections';
+import { type Kept, newTo, NOTHING_KEPT, taking } from './sections';
 
 beforeEach(() => {
   freshBrowser();
@@ -58,12 +60,14 @@ describe('filing by player', () => {
   it('tells the page when its player leaves, and when more is known of them', async () => {
     const page = await pageOf(ANNA);
     page.set('run', true);
+    page.hear('Foc Muqwib', true);
     const told: string[] = [];
     page.subscribe((event) => {
       told.push(event);
     });
     await page.belongTo(null);
     assert.equal(page.isOn('run'), null);
+    assert.ok(!page.hears('Foc Muqwib'));
     assert.deepEqual(told.slice(0, 2), ['left', 'joined']);
   });
 
@@ -95,6 +99,7 @@ describe('merging another copy in', () => {
     page.set('run', false);
     mock.timers.reset();
     const merged = await mergeKept(ANNA, {
+      ...NOTHING_KEPT,
       seen: [room(1), room(2)],
       switches: [
         { name: 'map', on: true, at: 999 },
@@ -104,10 +109,32 @@ describe('merging another copy in', () => {
     assert.ok(merged !== null);
     assert.deepEqual(merged.held.seen, [room(1)]);
     assert.deepEqual(merged.gained.seen, [room(2)]);
-    page.gain(ANNA, merged.gained.switches);
+    page.gain(ANNA, merged.gained);
     assert.deepEqual(await roomsOf(page), [1, 2]);
     assert.equal(page.isOn('map'), false);
     assert.equal(page.isOn('run'), true);
+  });
+
+  it('takes the later word on whose voice is on', async () => {
+    mock.timers.enable({ apis: ['Date'], now: 1000 });
+    const page = await pageOf(ANNA);
+    page.hear('Foc Muqwib', true);
+    page.hear('Lor Tadwen', true);
+    mock.timers.reset();
+    const merged = await mergeKept(ANNA, {
+      ...NOTHING_KEPT,
+      voices: [
+        { player: 'Foc Muqwib', on: false, at: 999 },
+        { player: 'Lor Tadwen', on: false, at: 1001 },
+        { player: 'Hib Zesnar', on: true, at: 5 },
+      ],
+    });
+    assert.ok(merged !== null);
+    page.gain(ANNA, merged.gained);
+    for (const one of [page, await pageOf(ANNA)]) {
+      assert.ok(one.hears('Foc Muqwib') && one.hears('Hib Zesnar'));
+      assert.ok(!one.hears('Lor Tadwen'));
+    }
   });
 
   it('takes a later return to the default over an earlier setting, and not an older one', async () => {
@@ -117,14 +144,14 @@ describe('merging another copy in', () => {
     page.set('run', true);
     mock.timers.reset();
     const merged = await mergeKept(ANNA, {
-      seen: [],
+      ...NOTHING_KEPT,
       switches: [
         { name: 'map', on: null, at: 1001 },
         { name: 'run', on: null, at: 999 },
       ],
     });
     assert.ok(merged !== null);
-    page.gain(ANNA, merged.gained.switches);
+    page.gain(ANNA, merged.gained);
     assert.equal(page.isOn('map'), null);
     assert.equal(page.isOn('run'), true);
     const next = await pageOf(ANNA);
@@ -140,6 +167,7 @@ describe('merging another copy in', () => {
         { name: 'map', on: true, at: 1 },
         { name: 'run', on: true, at: 5 },
       ],
+      voices: [{ player: 'Foc Muqwib', on: true, at: 1 }],
     };
     const other: Kept = {
       seen: [room(1), room(2)],
@@ -147,6 +175,7 @@ describe('merging another copy in', () => {
         { name: 'map', on: false, at: 2 },
         { name: 'run', on: false, at: 4 },
       ],
+      voices: [{ player: 'Foc Muqwib', on: false, at: 2 }],
     };
     assert.deepEqual(taking(kept, newTo(kept, other)), {
       seen: [room(1), room(2)],
@@ -154,23 +183,54 @@ describe('merging another copy in', () => {
         { name: 'run', on: true, at: 5 },
         { name: 'map', on: false, at: 2 },
       ],
+      voices: [{ player: 'Foc Muqwib', on: false, at: 2 }],
     });
   });
 
-  it('drops what it is given, but a switch set again since', async () => {
+  it('drops what it is given, but what was set again since', async () => {
     const page = await pageOf(ANNA);
     await page.see([room(1)]);
     page.set('map', true);
+    page.hear('Foc Muqwib', true);
+    page.hear('Lor Tadwen', true);
     const kept = await page.all(ANNA);
     assert.ok(kept !== null);
     await page.see([room(2)]);
     await page.drop(ANNA, {
       ...kept,
       switches: [{ name: 'map', on: true, at: 1 }],
+      voices: kept.voices.map((row) =>
+        row.player === 'Foc Muqwib' ? { ...row, at: 1 } : row,
+      ),
     });
     const left = await page.all(ANNA);
     assert.deepEqual(left?.seen, [room(2)]);
     assert.equal(left.switches.length, 1);
+    assert.deepEqual(
+      left.voices.map(({ player }) => player),
+      ['Foc Muqwib'],
+    );
+  });
+});
+
+describe('a browser that filed by player before voices were kept', () => {
+  it('has all it had, and keeps them from now on', async () => {
+    const old = await openKept('cube-kept', (opened) => {
+      opened.createObjectStore('seen', {
+        keyPath: ['owner', 'world', 'n', 'x', 'y', 'what'],
+      });
+      opened.createObjectStore('switches', { keyPath: ['owner', 'name'] });
+    });
+    assert.ok(old !== undefined);
+    const store = old.transaction('seen', 'readwrite').objectStore('seen');
+    await answer(store.put({ owner: ANNA, ...room(1) }));
+    old.close();
+    const page = await pageOf(ANNA);
+    page.hear('Foc Muqwib', true);
+    await page.see([room(2)]);
+    const next = await pageOf(ANNA);
+    assert.deepEqual(await roomsOf(next), [1, 2]);
+    assert.ok(next.hears('Foc Muqwib'));
   });
 });
 
