@@ -28,15 +28,16 @@ export type Coin<Act> = WithLuck &
 
 export type CanEnd = { isOver: () => boolean };
 
+export type Ticks = {
+  /** How many ticks have been run. */
+  ticks: () => number;
+};
+
 /**
  * How far a play has come, and whether it goes on, being over once whoever
  * played has had time to see that it is lost.
  */
-export type Lasting = Going &
-  CanEnd & {
-    /** How many ticks have been run. */
-    ticks: () => number;
-  };
+export type Lasting = Going & CanEnd & Ticks;
 
 /**
  * One person's play from the coin to the last life, with all there is between

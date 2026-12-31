@@ -95,6 +95,17 @@ describe('watchingOf', () => {
     assert.ok(watching.isTaken(SAT_AT));
   });
 
+  it('shows nothing of a play it was never told the beginning of', () => {
+    const { watching, tell, look, sees } = watcher();
+    tell({ seat: 'taken', machine: SAT_AT });
+    tell(press(120_000, 16));
+    look(5);
+    assert.ok(!sees());
+    tell(coin(TEXT));
+    look(5);
+    assert.equal(watching.playAt(SAT_AT)?.ticks(), 0);
+  });
+
   it('forgets it all with the connection it was told over', () => {
     const { watching, tell, look, sees, comeBack } = watcher();
     tell(coin(TEXT));

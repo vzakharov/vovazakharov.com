@@ -3,17 +3,16 @@ import { describe, it } from 'node:test';
 
 import {
   ARCADE_KEY,
+  type Coin,
   type Location,
-  LONGEST_PLAY,
   MOST_AT_ONCE,
-  MOST_KEPT,
   type Pressed,
   type Seated,
   seatedSchema,
 } from '@/cube/shared/backend-protocol';
 
 import { Rooms } from './rooms';
-import { Seats } from './seats';
+import { MOST_KEPT, Seats } from './seats';
 
 const ROOM = '10/3/4';
 const NEXT = '10/4/4';
@@ -38,8 +37,29 @@ const at = (room: string): Location => ({
   yaw: 0,
 });
 
+/** Follows a play by keeping all it is told of it. */
+function following({ seed }: Coin) {
+  const heard: Pressed[] = [];
+  let isDropped = false;
+  return {
+    seed,
+    heard,
+    isDropped: () => isDropped,
+    press: (pressed: Pressed): void => {
+      heard.push(pressed);
+    },
+    drop: (): void => {
+      isDropped = true;
+    },
+  };
+}
+
+const anew = () => new Seats(new Rooms(), following);
+
+type Sat = ReturnType<typeof anew>;
+
 /** Somebody who stands nowhere, and all they are told of machines. */
-function outside(seats: Seats, id: string) {
+function outside(seats: Sat, id: string) {
   const events: Seated[] = [];
   const body = seats.join(id, (event) => {
     if ('seat' in event) events.push(seatedSchema.parse(event));
@@ -48,7 +68,7 @@ function outside(seats: Seats, id: string) {
 }
 
 /** Somebody in `room` who watches it and `NEXT`, and all they were told of machines since last asked. */
-function join(seats: Seats, id: string, room = ROOM) {
+function join(seats: Sat, id: string, room = ROOM) {
   const body = outside(seats, id);
   const watch = [ROOM, NEXT];
   body.move({ pose: at(room), watch });
@@ -60,7 +80,20 @@ function join(seats: Seats, id: string, room = ROOM) {
   };
 }
 
-const anew = (): Seats => new Seats(new Rooms());
+/** Somebody who has played as long as a play is kept, and somebody who watched it. */
+function longPlayed() {
+  const seats = anew();
+  const [first, second] = [join(seats, 'first'), join(seats, 'second')];
+  first.sit({ seat: 'take', machine: MACHINE });
+  first.sit({ seat: 'coin', ...COIN });
+  for (const some of FULL) first.sit({ seat: 'press', ...some });
+  second.told();
+  return { seats, first, second };
+}
+
+/** The presses among `events`. */
+const pressesOf = (events: Seated[]) =>
+  events.filter((event): event is Seated & Pressed => event.seat === 'press');
 
 describe('Seats', () => {
   it('gives a machine to whoever comes first, and refuses the second alone', () => {
@@ -104,8 +137,11 @@ describe('Seats', () => {
       const seats = anew();
       const [first, second] = [join(seats, 'first'), join(seats, 'second')];
       first.sit({ seat: 'take', machine: MACHINE });
+      first.sit({ seat: 'coin', ...COIN });
+      const followed = first.playing()?.followed;
       second.told();
       go(first);
+      assert.equal(followed?.isDropped(), true);
       assert.deepEqual(second.told()[0], { seat: 'free', machine: MACHINE });
       second.sit({ seat: 'take', machine: MACHINE });
       assert.deepEqual(
@@ -136,10 +172,14 @@ describe('Seats', () => {
     }
     join(seats, 'late');
     assert.deepEqual(
-      [first, second].map((each) => each.playing()),
+      [first, second].map((each) => {
+        const { machine, coin, followed } = each.playing() ?? {};
+        return { machine, coin, heard: followed?.heard };
+      }),
       [0, 1].map((seed) => ({
         machine: ARCADE_KEY,
-        play: { ...COIN, seed, presses: [33], until: 6 },
+        coin: { ...COIN, seed },
+        heard: [{ presses: [33], until: 6 }],
       })),
     );
     first.sit({ seat: 'leave' });
@@ -178,7 +218,7 @@ describe('Seats', () => {
     second.sit({ seat: 'coin', ...COIN });
     assert.deepEqual([first.told(), second.told(), below.told()], [[], [], []]);
     assert.equal(first.playing(), null);
-    assert.equal(second.playing()?.play.seed, COIN.seed);
+    assert.equal(second.playing()?.coin.seed, COIN.seed);
   });
 
   it('relays the presses to whoever watches, and the whole play to who comes later', () => {
@@ -215,9 +255,7 @@ describe('Seats', () => {
     const presses = Array.from({ length: MOST_AT_ONCE }, (_, nth) => 32 + nth);
     first.sit({ seat: 'press', presses, until: 5000 });
     first.sit({ seat: 'press', presses, until: 9000 });
-    const parts = join(seats, 'late')
-      .told()
-      .filter((event): event is Seated & Pressed => event.seat === 'press');
+    const parts = pressesOf(join(seats, 'late').told());
     assert.deepEqual(
       parts.flatMap(({ presses: some }) => some),
       [...presses, ...presses],
@@ -228,36 +266,40 @@ describe('Seats', () => {
     );
   });
 
-  it('keeps a play to the last press and tick there is room for', () => {
-    const one = join(anew(), 'one');
-    one.sit({ seat: 'take', machine: MACHINE });
-    one.sit({ seat: 'coin', ...COIN });
-    for (const some of FULL) one.sit({ seat: 'press', ...some });
-    one.sit({ seat: 'press', presses: [], until: LONGEST_PLAY - 1 });
-    const kept = one.playing()?.play;
-    assert.deepEqual(
-      [kept?.presses.length, kept?.until],
-      [MOST_KEPT, LONGEST_PLAY - 1],
-    );
+  it('tells whoever comes later of all a play is kept with, and past that of its player alone', () => {
+    const { seats, first, second } = longPlayed();
+    const told = pressesOf(join(seats, 'late').told());
+    assert.equal(told.flatMap(({ presses }) => presses).length, MOST_KEPT);
+    const more = { presses: [32], until: 200 };
+    first.sit({ seat: 'press', ...more });
+    const machine = MACHINE;
+    assert.deepEqual(second.told(), [{ seat: 'press', machine, ...more }]);
+    assert.deepEqual(join(seats, 'later').told(), [{ seat: 'taken', machine }]);
   });
 
-  it('keeps no play longer than it has room for, nor one that runs backwards', () => {
-    for (const last of [
-      { presses: [32], until: 90 },
-      { presses: [], until: 89 },
-      { presses: [], until: LONGEST_PLAY },
-    ]) {
-      const seats = anew();
-      const [first, second] = [join(seats, 'first'), join(seats, 'second')];
-      first.sit({ seat: 'take', machine: MACHINE });
-      first.sit({ seat: 'coin', ...COIN });
-      for (const some of FULL) first.sit({ seat: 'press', ...some });
-      second.told();
-      first.sit({ seat: 'press', ...last });
-      assert.equal(first.playing(), null);
-      assert.deepEqual(second.told(), [{ seat: 'taken', machine: MACHINE }]);
-      first.sit({ seat: 'press', presses: [], until: 95 });
-      assert.deepEqual(second.told(), []);
-    }
+  it('has a play followed however long it is, from its coin to the next', () => {
+    const { first } = longPlayed();
+    const followed = first.playing()?.followed;
+    assert.ok(followed !== undefined);
+    const more = { presses: [32], until: 60 * 60 * 60 * 30 };
+    first.sit({ seat: 'press', ...more });
+    assert.deepEqual(followed.heard, [...FULL, more]);
+    first.sit({ seat: 'coin', ...COIN, seed: 8 });
+    assert.ok(followed.isDropped());
+    const next = first.playing()?.followed;
+    assert.equal(next?.seed, 8);
+    first.sit({ seat: 'leave' });
+    assert.ok(next.isDropped());
+  });
+
+  it('keeps no play that runs backwards', () => {
+    const { first, second } = longPlayed();
+    const followed = first.playing()?.followed;
+    first.sit({ seat: 'press', presses: [], until: 89 });
+    assert.equal(followed?.isDropped(), true);
+    assert.equal(first.playing(), null);
+    assert.deepEqual(second.told(), [{ seat: 'taken', machine: MACHINE }]);
+    first.sit({ seat: 'press', presses: [], until: 95 });
+    assert.deepEqual(second.told(), []);
   });
 });

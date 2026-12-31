@@ -12,7 +12,13 @@ export {
   doorsOf,
   everyAct,
 } from './model/designs';
-export { type Outcome, outcomeOf, type Replay } from './model/outcome';
+export {
+  type Outcome,
+  outcomeOf,
+  type Replay,
+  type Rerun,
+  rerunOf,
+} from './model/outcome';
 export { PASSING, type WithDoor } from './model/passage';
 export {
   type CanEnd,
@@ -20,7 +26,12 @@ export {
   type Lasting,
   playthroughOf,
 } from './model/playthrough';
-export { pressesRead, pressing, type Replayable } from './model/presses';
+export {
+  pressesFed,
+  pressesRead,
+  pressing,
+  type Replayable,
+} from './model/presses';
 export type { Staged, WithLuck } from './model/run';
 export {
   type Act,

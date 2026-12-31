@@ -40,13 +40,16 @@ const nothing = (): void => undefined;
 
 type Going = {
   input: Input;
-  seconds: number;
   /** Whether a play is told of all the while, pressed at every frame. */
   isPlaying?: boolean;
 };
 
 /** All a page says over its socket while its body is moved by `input`, and when, in milliseconds from the start. */
-function saidOver({ input, seconds, isPlaying = false }: Going) {
+function saidOver({
+  input,
+  seconds,
+  isPlaying = false,
+}: Going & { seconds: number }) {
   const pass = clockHeld();
   const { world, server } = stoodUp(null);
   const { sent, said } = server();
@@ -73,25 +76,52 @@ describe('what a page says over its socket', () => {
     mock.restoreAll();
   });
 
+  const { most, within } = SOCKET_LIMITS.messages;
+
+  /** The most of what was said at `saidAt` that comes within what the server counts by, a network having held back all that was said in its first `stall` milliseconds. */
+  const busiest = (saidAt: readonly number[], stall: number): number => {
+    const cameAt = saidAt.map((at) => Math.max(at, stall));
+    return Math.max(
+      ...cameAt.map(
+        (from) =>
+          cameAt.filter((at) => at >= from && at < from + within).length,
+      ),
+    );
+  };
+
+  const goings: Record<string, Going & { kinds: string[] }> = {
+    walks: { input: { ...STILL, walk: 1 }, kinds: ['step', 'watch'] },
+    runs: {
+      input: { ...STILL, walk: 1, running: true },
+      kinds: ['step', 'watch'],
+    },
+    plays: { input: STILL, isPlaying: true, kinds: ['seat'] },
+  };
+  for (const [does, { kinds, ...going }] of Object.entries(goings)) {
+    it(`is no more than the server takes of whoever ${does}, a stalled network having held it back`, () => {
+      const { said, saidAt } = saidOver({ ...going, seconds: 40 });
+      for (const kind of kinds) {
+        assert.ok(
+          said.some((message) => kind in message),
+          kind,
+        );
+      }
+      // The page gives a connection up not long after the last of these.
+      for (let stall = 0; stall <= 18_000; stall += 500) {
+        const came = busiest(saidAt, stall);
+        assert.ok(came <= most, `${String(came)} after ${String(stall)} ms`);
+      }
+    });
+  }
+
   // Nobody runs while they play, so no page says as much.
-  it('is no more a second than the server takes, a run and a play together', () => {
-    const { said, saidAt } = saidOver({
+  it('is no more than the server takes of a run and a play together', () => {
+    const { saidAt } = saidOver({
       input: { ...STILL, walk: 1, running: true },
       seconds: 20,
       isPlaying: true,
     });
-    for (const kind of ['step', 'watch', 'seat']) {
-      assert.ok(
-        said.some((message) => kind in message),
-        kind,
-      );
-    }
-    const busiest = Math.max(
-      ...saidAt.map(
-        (from) => saidAt.filter((at) => at >= from && at < from + 1000).length,
-      ),
-    );
-    assert.ok(busiest <= SOCKET_LIMITS.messages, `${String(busiest)} a second`);
+    assert.ok(busiest(saidAt, 0) <= most);
   });
 
   it('comes before the server gives up on whoever stands still', () => {
