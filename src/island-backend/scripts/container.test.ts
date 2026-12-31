@@ -9,7 +9,8 @@ import {
 } from '@/island/shared/flight-protocol';
 
 import { armed, deploy, fixture, sent } from './launch.fixture.ts';
-import { choose } from './lib/vast.ts';
+
+import { choose } from '@/rental/scripts/lib/vast';
 
 // test-reads: src/island-backend/scripts/sender.py
 

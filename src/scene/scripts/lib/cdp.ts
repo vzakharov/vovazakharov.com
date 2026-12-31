@@ -6,7 +6,8 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
 
-import { type Browser, start } from './chromium-process';
+import { type Browser, start, startThere } from './chromium-process';
+import { drawnBy } from './renderer';
 import {
   type Attempt,
   attemptsOf,
@@ -30,6 +31,7 @@ import {
   chromiumCandidates,
   findChromium,
 } from '@/kernel/scripts/lib/chromium';
+import { rentedBrowser } from '@/kernel/scripts/lib/rented-browser';
 
 const thrownSchema = z.object({
   exceptionDetails: z.object({
@@ -179,20 +181,55 @@ export const WEBGPU_FLAGS: readonly string[] = [
 ];
 
 /**
- * Starts Chromium with WebGL on the software rasterizer, which is what a
- * container without a GPU can draw a canvas game with, plus any `flags`. With
- * `WEBGPU_FLAGS` among them, each of `chromiumCandidates()` is tried on every
- * one of `ANGLES`, and the first whose screenshot shows a WebGPU canvas wins; it
- * throws when none does. A passed-over `PUPPETEER_EXECUTABLE_PATH` is named on
- * stderr and the verdict cached under `tmp/` for as long as the winner's version
- * stands, since a browser updates in place.
+ * Chromium's switches for a rented machine's own card, WebGL and WebGPU alike,
+ * on a screen it draws to: without ANGLE on Vulkan a page loses its device, and
+ * a headless one has shown black frames there.
+ */
+const CARD_FLAGS: readonly string[] = [
+  '--no-first-run',
+  '--no-default-browser-check',
+  '--enable-gpu',
+  '--ignore-gpu-blocklist',
+  '--enable-features=Vulkan',
+  '--use-angle=vulkan',
+  '--enable-unsafe-webgpu',
+  '--disable-dev-shm-usage',
+  '--disable-background-timer-throttling',
+  '--disable-renderer-backgrounding',
+  '--disable-backgrounding-occluded-windows',
+  '--force-device-scale-factor=1',
+  '--window-size=1920,1080',
+  '--hide-scrollbars',
+];
+
+/**
+ * Starts Chromium with `flags` and says on stderr what draws in it: a rented
+ * machine's card where the run has one (`rentedBrowser`), which passes over
+ * `WEBGPU_FLAGS`, and otherwise the software rasterizer.
  */
 export async function launch(flags: readonly string[] = []): Promise<Browser> {
+  const ssh = rentedBrowser();
+  const own = flags.filter((flag) => !WEBGPU_FLAGS.includes(flag));
+  const browser = ssh
+    ? await startThere(ssh, [...CARD_FLAGS, ...own])
+    : await launchHere(flags);
+  await drawnBy(browser, ssh !== undefined);
+  return browser;
+}
+
+async function launchHere(flags: readonly string[]): Promise<Browser> {
   return WEBGPU_FLAGS.every((flag) => flags.includes(flag))
     ? launchWebGpu(flags)
     : start(findChromium(), flags);
 }
 
+/**
+ * Tries each of `chromiumCandidates()` on every one of `ANGLES`, and keeps the
+ * first whose screenshot shows a WebGPU canvas; throws when none does. A
+ * passed-over `PUPPETEER_EXECUTABLE_PATH` is named on stderr, and the verdict
+ * cached under `tmp/` for as long as the winner's version stands, since a
+ * browser updates in place.
+ */
 async function launchWebGpu(flags: readonly string[]): Promise<Browser> {
   const given = process.env['PUPPETEER_EXECUTABLE_PATH'];
   const candidates = chromiumCandidates();
@@ -268,7 +305,7 @@ async function firstSurviving(
 }
 
 /** Why `browser` fails `WEBGPU_PROBE`, or `undefined` when it passes. */
-async function probe(
+export async function probe(
   browser: Browser,
   origin: string,
 ): Promise<string | undefined> {
