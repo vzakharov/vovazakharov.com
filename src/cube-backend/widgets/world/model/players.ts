@@ -12,10 +12,7 @@ import type { Seats } from '@/cube-backend/entities/presence';
 import type { Beings } from '@/cube-backend/features/beings';
 import type {
   Answered,
-<<<<<<< HEAD
-=======
   Followed,
->>>>>>> origin/main
   Placing,
   WithPast,
 } from '@/cube-backend/features/orders';
@@ -64,13 +61,8 @@ export const stranger = (line: Line): Guest => ({
   closed: false,
 });
 
-<<<<<<< HEAD
-/** Tells `guest` what came of what their page asked by the number `ask`. */
-export function reply({ send }: Guest, ask: number, answer: Answered): void {
-=======
 /** Tells `guest` how what it asked for as `ask` came out. */
 export function answers({ send }: Guest, ask: number, answer: Answered): void {
->>>>>>> origin/main
   const said = typeof answer === 'string' ? { denied: answer } : answer;
   send({ news: 'answer', ask, ...said });
 }

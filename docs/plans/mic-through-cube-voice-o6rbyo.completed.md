@@ -241,10 +241,9 @@ A vowel held for several seconds fades, being taken for the room's own hum.
 - **A try on real devices**: the levels, the delay, and whether anybody
   understands a word.
 
-**Its neighbours.** #361, #362, #367 and #369 are to land first, and `main` has
-moved under nine files this branch changes. #367 is the one it needs: today a
-page that stalls for a second while its player talks sends what it held back in
-one go, passes the socket's limit and is cut off until it connects again.
+**Its neighbours.** #361, #362 and #369 are open beside it, and none is needed
+for it. #367, which was, is on `main`: a page that stalled while its player
+talks may send what it held back in one go and stays connected.
 
 One PR in two bites. A banned account cannot sign in to talk. The signs could go
 live alone, should you want them sooner: nobody hears a stranger by them.

@@ -44,7 +44,7 @@ const PIECE = RATE / 100;
 const HELD = 4;
 
 /** How long after the key is let go whoever watches sees it, in seconds. */
-const LATE = 0.3;
+const SETTLES_IN = 0.3;
 
 /** What a page has been told by `now`, in seconds since the key went down. */
 type Told = (now: number) => Talk;
@@ -109,7 +109,7 @@ const VIEWS = [
   { what: 'heard-far', away: 0.56, round: 0.2, at: 3, isHeard: true },
   { what: 'far', away: 0.56, round: 0.2, at: 3 },
   { what: 'walled', away: 0.32, round: 0.2, at: 3, stand: WALLED },
-  { what: 'popped', away: 0.34, round: 0.1, at: HELD + LATE + 0.1 },
+  { what: 'popped', away: 0.34, round: 0.1, at: HELD + SETTLES_IN + 0.1 },
 ] as const satisfies ReadonlyArray<{
   what: string;
   away: number;
@@ -128,7 +128,7 @@ const SHEET = [
   2.2,
   3,
   HELD,
-  ...[0.02, 0.1, 0.18, 0.3, 0.5].map((past) => HELD + LATE + past),
+  ...[0.02, 0.1, 0.18, 0.3, 0.5].map((past) => HELD + SETTLES_IN + past),
 ];
 
 /** The first room of floor `n` that is shut all round but to the west. */

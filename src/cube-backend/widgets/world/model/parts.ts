@@ -6,20 +6,9 @@ import type { Beings } from '@/cube-backend/features/beings';
 import type { Reach } from '@/cube-backend/features/beings/index.no-browser';
 import type { Rules } from '@/cube-backend/features/orders';
 
-<<<<<<< HEAD
-=======
-/** What a page says over its socket, pings aside. */
-export const saidSchema = z.union([
-  commandSchema,
-  movementSchema,
-  filmingSchema,
-  seatingSchema,
-]);
-
 /** The world's time, in milliseconds since the epoch. */
 export type WithClock = { clock: () => number };
 
->>>>>>> origin/main
 /** What a world is stood up with. */
 export type WorldParts = Rules &
   Serving &
