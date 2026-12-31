@@ -5,4 +5,4 @@
  */
 
 export { packedMouth } from './model/packing';
-export { type Said, type Saying, saying } from './model/saying';
+export { type Saying, saying } from './model/saying';

@@ -16,5 +16,5 @@ export {
   talkAfter,
 } from './line';
 export { type Mic, openMic } from './mic';
-export { type Said, type Saying, saying } from './saying';
+export { type Saying, saying } from './saying';
 export { scribe } from './scribe';

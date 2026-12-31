@@ -44,10 +44,13 @@ const POPPED_MS = 420;
 /** How many stretches of talk the delay is told from, some four seconds of them. */
 const STRETCHES = 50;
 
-/** Where the two stand in their room, and how far aside whoever looks from behind. */
+/**
+ * Where the two stand in their room, and whoever looks from behind: a little
+ * aside, and out of reach of the arcade machines there, which E is for first.
+ */
 const TALKS = { u: 0.36, v: 0.5 };
 const LOOKS = { u: 0.62, v: 0.5 };
-const BEHIND = { u: 0.16, v: 0.42 };
+const BEHIND = { u: 0.05, v: 0.42 };
 
 /** The head of whoever stands at `u`, `v`. */
 const headAt = ({ u, v }: typeof TALKS): Vec3 => [u, EYE_HEIGHT, v];
