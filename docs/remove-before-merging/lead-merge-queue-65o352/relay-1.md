@@ -276,9 +276,14 @@ Suite green.
   once Vova has answered, and give the fix to a new session.
 - **#361** the sign-in wording — merged as `b0f9706ca` on Vova's word; deploy
   53045302233 and Suite 53045302150 watched. Cube creatures page review,
-  `session_01WLCYzvx3mz8FqEtArmR5Vy`: archive once it is live. Its optional proposals
-  are open, one of them saying where a cubon's link is copied that it carries your
-  player ID (discussion_r5111453366).
+  `session_01WLCYzvx3mz8FqEtArmR5Vy`: archive once it is live, nothing unpushed there.
+  Open for Vova, none urgent: show the public line to signed-in players too, and "Your
+  cube name is …" (discussion_r5094663139; lead: yes, or those who play already never
+  see it); where a cubon's link is copied, that it carries your player ID
+  (discussion_r5111453366; lead: yes); `walls.ts` into `entities/world`
+  (discussion_r5094663148); two wordings, the arcade's "under the name the cube gives
+  you" and the new-key window's "The old one can't be opened again". `rooms` still waits
+  20 s for the offer (`timeoutMs` in `rehearsal-page.ts`), which goes to the card.
 - **#362** arcade hunters, move to `/cube/arcade` — draft, 9 files in conflict, after
   #369. Needs #334's rename script and the layout recipe. Arcade oversize boards,
   `session_01WLCYzw6ndPKv5izxmtQbrX`.
