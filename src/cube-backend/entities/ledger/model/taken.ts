@@ -22,7 +22,7 @@ export const takenIn = (db: DrizzleSqliteDODatabase) => ({
   takenOf: (cubon: string): typeof taken.$inferSelect | null =>
     db.select().from(taken).where(eq(taken.cubon, cubon)).get() ?? null,
 
-  /** Keeps that the cubon of ID `cubon` is taken from `account`, and from nobody before them. */
+  /** Keeps that the cubon of ID `cubon` is taken from `account`, in place of whoever it was taken from before. */
   keepTaken: (account: string, cubon: string): void => {
     const row = { account, isRedeemed: false, isHeard: false };
     db.insert(taken)

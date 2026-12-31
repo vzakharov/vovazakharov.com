@@ -55,5 +55,5 @@ and a purchase's receipt says who paid, how much and when. A signed-in player's
 badge tells whoever sees their body the name `shownId` makes of their public ID,
 and with it their entries. What else would tell on a player — where they stand,
 a death that waits for them, what a being is up to — stays in the server's own
-tables and never becomes an entry; of where they stand, whoever made the link to
-a cubon is told, once, the one room it is in.
+tables and never becomes an entry; of where they stand, whoever passed a cubon
+on last is told, once and only after it is redeemed, the one room it is in.

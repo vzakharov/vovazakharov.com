@@ -18,13 +18,13 @@ import { bytes32Schema, numberedSchema, type Unnumbered } from './wire';
  * answer carries, and `claim` takes the cubon of another player's claim;
  * `follow` asks which room a cubon `taken` from them and redeemed is in, as a
  * sheet or a drawing, which is told once, and `heard` says that they know how
- * one taken from them stands.
- * `redeem` has a cubon of theirs be a sheet of paper, and them in a restroom
- * with it. `go` takes the player to a room of theirs, wherever they are, and
- * `back` to where they were before a tax still `owed`. `risen` says the player
- * has watched their death through; `free` gives cubles, where the server's
- * world is a preview. `record` puts the score of the play they were last at on
- * the machine they sit at, whether it was lost or got up from.
+ * one taken from them stands. `redeem` has a cubon of theirs be a sheet of
+ * paper, and them in a restroom with it. `go` takes the player to a room of
+ * theirs, wherever they are, and `back` to where they were before a tax still
+ * `owed`. `risen` says the player has watched their death through; `free` gives
+ * cubles, where the server's world is a preview. `record` puts the score of the
+ * play they were last at on the machine they sit at, whether it was lost or got
+ * up from.
  */
 export const commandSchema = z.discriminatedUnion('do', [
   numberedSchema.extend({
