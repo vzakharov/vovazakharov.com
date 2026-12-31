@@ -1,23 +1,25 @@
 Proposed squash body:
 
 ```
-Vova asked for the cube board as a file, in place of a claude.ai page
-that exists once per account and has to be republished on each change.
-A full-size PNG of it came to 87 MB, so the file is a PDF.
+Vova asked for the cube board without a claude.ai page, which exists
+once per account and has to be republished on each change. It is now a
+page of the site, and a file on request.
 
-`pnpm board pdf <board.yaml>` builds a board and prints it whole on one
-page through the repo's own Chromium driver: vector text, at the
-board's own size, or scaled to fit when it passes the 14,400 points a
-side that PDF readers accept. The page converts its pictures to JPEG
-and draws unblurred shadows for print, since Chromium stores anything
-else in a PDF close to uncompressed; the cube board is 23 MB. A picture
-or a font that fails to load fails the command.
+vovazakharov.com/cube/board is the board as `main` has it: read-only,
+unlisted and `noindex`. The deploy writes it into vova's export after
+the build, and a push that changes `src/cube-board` or `src/board`
+publishes vova whatever its subject, since board edits land mostly as
+`docs:` and `chore:`. Fit zooms out far enough for a phone.
 
-The cube board is no longer published: its `copies.json` is gone, and
-that file now decides whether a board is an artifact at all. Without
-it, neither `board build` nor the board-notice hook asks for a publish.
-The island board is still published, so `board sync`, the hook and the
-page's live editing remain for it.
+`pnpm board pdf <board.yaml>` prints a board whole on one page: vector
+text, at the board's own size, or scaled to fit the 14,400 points a
+side that PDF readers accept. Its pictures become JPEGs, since Chromium
+stores anything else close to uncompressed. The cube board is 21 MB, or
+11 MB with `--light`; `--density` and `--quality` tune it by hand.
+
+The cube board's `copies.json` is gone, and that file now decides
+whether a board is published as an artifact at all. The island board
+still is, so `board sync`, the hook and the page's live editing remain.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
