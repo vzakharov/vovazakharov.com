@@ -1,145 +1,376 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Voice by floor</title>
-<meta name="claude:search" content="A listening page styled as a lift panel. Pressing a floor button plays the same 22 seconds of speech as that floor's synthesizer would say it, keeping the place in the sentence, while a map of vowels shows where the mouth is and where it was pulled. Also known as a voice changer comparison or A/B audio player.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap">
-<style>
-:root{color-scheme:light dark;--wall:light-dark(#e4d06c,#2b2610);--ink:light-dark(#211c08,#f3e7b4);--soft:light-dark(#574c1c,#c3b478);--steel:light-dark(#d3d4cd,#45453d);--key:light-dark(#f4f4ef,#5b5b51);--edge:light-dark(#8f907f,#77776a);--red:light-dark(#b81f14,#ff6a55);--map:light-dark(#f3e6a4,#1d1a0a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-main{max-width:1240px;margin:auto;padding:clamp(18px,3vw,40px) max(16px,4vw)}
-h1{font:600 clamp(32px,5vw,50px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 .2em}
-header p{margin:0 0 1.2rem;max-width:62ch;color:var(--soft)}
-.lift{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:stretch}
-@media(max-width:820px){.lift{grid-template-columns:minmax(0,1fr)}}
-figure{margin:0;background:var(--map);border-radius:6px;display:flex;flex-direction:column}
-canvas{display:block;width:100%;height:0;flex:1 1 auto;min-height:clamp(250px,42vw,440px)}
-figcaption{padding:0 16px 14px;color:var(--soft);font-size:15px}
-.panel{background:var(--steel);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:16px;box-shadow:inset 0 1px 0 light-dark(#fff,#66665b),inset 0 -2px 0 var(--edge)}
-.now{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;min-height:104px}
-#num{font:600 64px/1 "Barlow Condensed",sans-serif;color:var(--red);min-width:1.6em}
-#num.word{font-size:40px}
-#say{font-size:15px;margin:0}
-fieldset{border:0;margin:0;padding:0}
-legend{padding:0 0 6px;font-weight:600;font-size:15px}
-.keys{display:flex;flex-wrap:wrap;gap:8px}
-button{font:600 18px/1 "Barlow Condensed",sans-serif;color:var(--ink);background:var(--key);border:1px solid var(--edge);border-radius:22px;min-width:48px;min-height:44px;padding:0 14px;cursor:pointer}
-button[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 3px var(--red);color:var(--red)}
-button:disabled{opacity:.4;cursor:default}
-:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.play{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:auto}
-#go{background:var(--red);border-color:var(--red);color:light-dark(#fff,#211c08);min-width:92px;border-radius:4px}
-input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
-output{font-variant-numeric:tabular-nums;font-size:15px}
-.about{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:8px 36px;margin-top:28px}
-.about h2{font:600 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 .3em}.about p{margin:0 0 1rem}
-</style>
-</head>
-<body>
-<main>
-<header><h1>Your voice, floor by floor</h1>
-<p>Press a floor and the same sentence carries on in that floor's mouth. Everything but “You” is made by the cube's synthesizer alone.</p></header>
-<div class="lift">
-<figure><canvas id="map" role="img" aria-label="Map of vowels with a dot where the mouth is now"></canvas>
-<figcaption>The inside of a mouth: open at the bottom, tongue forward on the left. The hollow dot is where your mouth was, the red one is where the cube put it. Arrows show how the floor swaps its vowels.</figcaption></figure>
-<div class="panel">
-<div class="now" aria-live="polite"><span id="num"></span><p id="say"></p></div>
-<fieldset><legend>Before the lift</legend><div class="keys" id="flat"></div></fieldset>
-<fieldset><legend>Floors</legend><div class="keys" id="floors"></div></fieldset>
-<fieldset><legend>Accent on that floor</legend><div class="keys" id="accent"></div></fieldset>
-<fieldset><legend>Throat on that floor</legend><div class="keys" id="throat"></div></fieldset>
-<div class="play"><button id="go" type="button">Play</button><input id="seek" type="range" min="0" max="22" step="0.1" value="0" aria-label="Place in the sentence"><output id="time">0:00</output></div>
-</div></div>
-<section class="about">
-<div><h2>What the pull is</h2><p>Each moment, your mouth's shape is moved some of the way to the nearest vowels the cube knows. At 100% only the cube's own vowels and the glides between them are left, though the timing and the tune stay yours.</p></div>
-<div><h2>What the accent is</h2><p>The cube already swaps sounds on its own floors. Here the same swaps are done to you: down to 19 a floor trades vowels, and from 20 it has only a handful of its own and yours land on those.</p></div>
-<div><h2>What it costs</h2><p>No download. The bending looks at one moment and its neighbours, so live it would add about 40 ms on top of the 50 ms plain A already waits.</p></div>
-</section>
-</main>
-<script>{
-const F=/*FACTS*/;
-const $=i=>document.getElementById(i);
-const FLAT=[['you','You'],['pull0','Plain A'],['pull35','Pull 35%'],['pull70','Pull 70%'],['pull100','Pull 100%']];
-let s={pick:'pull0',accent:'half',throat:'yours',at:0};
-const floorOf=()=>s.pick.startsWith('floor')?+s.pick.slice(5):0;
-const mouth=()=>{const n=floorOf();return n?`floor${n}-${n===7?'full':s.accent}`:s.pick==='you'?'pull0':s.pick};
-const file=()=>s.pick==='you'?'you':mouth()+(floorOf()&&s.throat==='floor'?'-throat':'');
-let ctx,node,began=0,playing=false,want=0,mouths={};
-const heard={};
-const get=k=>heard[k]??=fetch(k+'.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b));
-const place=()=>playing&&node?(ctx.currentTime-began)%node.buffer.duration:s.at;
-function hush(){if(node){node.onended=null;node.stop();node=null}}
-async function start(){
-  const turn=++want;
-  try{
-    ctx??=new AudioContext();if(ctx.state==='suspended')ctx.resume();
-    const buffer=await get(file());
-    if(turn!==want)return;
-    const at=place()%buffer.duration;
-    hush();node=ctx.createBufferSource();node.buffer=buffer;node.loop=true;node.connect(ctx.destination);
-    node.start(0,at);began=ctx.currentTime-at;playing=true;label();
-  }catch(e){delete heard[file()];$('say').textContent='That one did not load. Press it again.'}
-}
-function stop(){want++;s.at=place();playing=false;hush();label()}
-const key=(v,t,on,f,off)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.disabled=!!off;b.setAttribute('aria-pressed',on);b.onclick=f;b.dataset.v=v;return b};
-function set(change){Object.assign(s,change);draw();playing||change.pick?start():0}
-function draw(){
-  const n=floorOf(),keep=document.activeElement?.dataset?.v;
-  $('flat').replaceChildren(...FLAT.map(([v,t])=>key(v,t,s.pick===v,()=>set({pick:v}))));
-  $('floors').replaceChildren(...Object.keys(F.floors).map(f=>key('floor'+f,f,n===+f,()=>set({pick:'floor'+f}))));
-  $('accent').replaceChildren(...[['half','Half'],['full','Full']].map(([v,t])=>key(v,t,s.accent===v,()=>set({accent:v}),!n||n===7)));
-  $('throat').replaceChildren(...[['yours','Like yours'],['floor',"The floor's"]].map(([v,t])=>key(v,t,s.throat===v,()=>set({throat:v}),!n)));
-  if(keep)document.querySelector(`[data-v="${keep}"]`)?.focus();
-  const f=F.floors[n],w=F.words;
-  $('num').textContent=n||(s.pick==='you'?'You':s.pick==='pull0'?'A':s.pick.slice(4)+'%');
-  $('num').className=n?'':'word';
-  const sounds=f&&[...new Set(Object.values(f.to))].map(p=>w[p]).join(', ');
-  const moved=f&&Object.entries(f.to).filter(([a,b])=>a!==b).slice(0,4).map(([a,b])=>`“${w[a]}” towards “${w[b]}”`).join(', ');
-  $('say').textContent=s.pick==='you'?'Your recording, with the noise taken out.':s.pick==='pull0'?'Your own mouth moves, replayed by the cube. The one you liked.':!n?`Your mouth pulled ${s.pick.slice(4)}% of the way to the cube's vowels, with no accent.`:
-    `Pulled ${f.pull}%. `+(f.own?`This floor has only the vowels of ${sounds}.`:moved?`It turns ${moved} and more.`:'No accent this high up.')+(s.throat==='floor'?` Out of ${f.throat}.`:'');
-}
-const label=()=>{$('go').textContent=playing?'Pause':'Play'};
-$('go').onclick=()=>playing?stop():start();
-$('seek').oninput=e=>{s.at=+e.target.value;if(playing){playing=false;start()}};
-const map=$('map'),g=map.getContext('2d');
-function paint(){
-  const r=devicePixelRatio||1,W=map.clientWidth,H=map.clientHeight;
-  if(map.width!==Math.round(W*r)||map.height!==Math.round(H*r)){map.width=Math.round(W*r);map.height=Math.round(H*r)}
-  g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);
-  const css=getComputedStyle(map),tone=v=>{map.style.color=`var(--${v})`;return css.color},ink=tone('ink'),soft=tone('soft'),red=tone('red'),ground=tone('map');
-  const X=h=>W*(.07+.86*(1-(Math.log(h)-Math.log(700))/(Math.log(2600)-Math.log(700)))),Y=h=>H*(.1+.8*(Math.log(h)-Math.log(230))/(Math.log(860)-Math.log(230)));
-  const n=floorOf(),f=F.floors[n];
-  g.font='500 15px Barlow,sans-serif';g.textAlign='center';g.lineWidth=1.5;
-  if(f)for(const [a,b] of Object.entries(f.to)){if(a===b)continue;
-    const [x,y]=[X(F.at[a][1]),Y(F.at[a][0])],[u,v]=[X(F.at[b][1]),Y(F.at[b][0])],d=Math.hypot(u-x,v-y),c=(u-x)/d,e=(v-y)/d,q=d-7;
-    g.strokeStyle=g.fillStyle=soft;g.globalAlpha=.55;g.beginPath();g.moveTo(x+c*6,y+e*6);g.lineTo(x+c*q,y+e*q);g.stroke();
-    g.beginPath();g.moveTo(x+c*q,y+e*q);g.lineTo(x+c*(q-9)-e*4,y+e*(q-9)+c*4);g.lineTo(x+c*(q-9)+e*4,y+e*(q-9)-c*4);g.fill();g.globalAlpha=1}
-  const shown=f?[...new Set([...F.vowels,...Object.values(f.to)])]:F.vowels,kept=f?.own&&new Set(Object.values(f.to));
-  for(const p of shown){const x=X(F.at[p][1]),y=Y(F.at[p][0]),on=!kept||kept.has(p);
-    g.globalAlpha=on?1:.4;g.fillStyle=ink;g.beginPath();g.arc(x,y,on?4:3,0,7);g.fill();g.fillText(F.words[p],x,y-10);g.globalAlpha=1}
-  const here=mouths[mouth()],was=mouths.pull0,at=place()*25,i=Math.floor(at);
-  if(here&&was&&i<here.f1.length){
-    const mix=(a,k)=>{const j=Math.max(0,Math.min(a.length-1,k)),l=Math.floor(j);return a[l]+((a[l+1]??a[l])-a[l])*(j-l)},spot=(m,k)=>[X(mix(m.f2,k)),Y(mix(m.f1,k))],loud=mix(here.loud,at)/9;
-    if(s.pick!=='you'){g.strokeStyle=red;g.lineCap='round';
-      for(let k=9;k>0;k--){if(at-k<0||mix(here.loud,at-k)<1)continue;const [a,b]=spot(here,at-k),[c,d]=spot(here,at-k+1);g.globalAlpha=.7*(1-k/10);g.lineWidth=4;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()}
-      g.globalAlpha=1}
-    const [x,y]=spot(was,at),[u,v]=spot(here,at),R=5+11*Math.min(1,loud);
-    if(s.pick!=='you'&&s.pick!=='pull0'){g.strokeStyle=ink;g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke();g.fillStyle=red;g.beginPath();g.arc(u,v,R,0,7);g.fill()}
-    else if(s.pick==='pull0'){g.fillStyle=red;g.beginPath();g.arc(u,v,R,0,7);g.fill()}
-    if(s.pick!=='pull0'){g.fillStyle=ground;g.strokeStyle=ink;g.lineWidth=2.5;g.beginPath();g.arc(x,y,7,0,7);g.fill();g.stroke()}
-  }
-  const t=place();if(document.activeElement!==$('seek')||playing)$('seek').value=t;
-  $('time').textContent='0:'+String(Math.floor(t)).padStart(2,'0');
-  requestAnimationFrame(paint);
-}
-fetch('mouths.json').then(r=>r.json()).then(a=>{mouths=Object.fromEntries(a.map(m=>[m.key,m]))}).catch(()=>{});
-const boot=d=>{if(d&&d.pick)s={...s,...d};draw();paint()};
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({...s,at:place()}));
-hot?.ready?hot.ready(boot):boot(hot?.data);
-}</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Voice by floor</title>
+    <meta
+      name="claude:search"
+      content="A listening page styled as a lift panel. Pressing a floor button plays the same 22 seconds of speech as that floor's synthesizer would say it, keeping the place in the sentence, while a map of vowels shows where the mouth is and where it was pulled. Also known as a voice changer comparison or A/B audio player."
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --wall: light-dark(#e4d06c, #2b2610);
+        --ink: light-dark(#211c08, #f3e7b4);
+        --soft: light-dark(#574c1c, #c3b478);
+        --steel: light-dark(#d3d4cd, #45453d);
+        --key: light-dark(#f4f4ef, #5b5b51);
+        --edge: light-dark(#8f907f, #77776a);
+        --red: light-dark(#b81f14, #ff6a55);
+        --map: light-dark(#f3e6a4, #1d1a0a);
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--wall);
+        color: var(--ink);
+        font:
+          16px/1.5 Barlow,
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+      }
+      main {
+        max-width: 1240px;
+        margin: auto;
+        padding: clamp(18px, 3vw, 40px) max(16px, 4vw);
+      }
+      h1 {
+        font:
+          600 clamp(32px, 5vw, 50px) / 1.05 'Barlow Condensed',
+          sans-serif;
+        margin: 0 0 0.2em;
+      }
+      header p {
+        margin: 0 0 1.2rem;
+        max-width: 62ch;
+        color: var(--soft);
+      }
+      .lift {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        gap: 20px;
+        align-items: stretch;
+      }
+      @media (max-width: 820px) {
+        .lift {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      figure {
+        margin: 0;
+        background: var(--map);
+        border-radius: 6px;
+        display: flex;
+        flex-direction: column;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 0;
+        flex: 1 1 auto;
+        min-height: clamp(250px, 42vw, 440px);
+      }
+      figcaption {
+        padding: 0 16px 14px;
+        color: var(--soft);
+        font-size: 15px;
+      }
+      .panel {
+        background: var(--steel);
+        border-radius: 6px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        box-shadow:
+          inset 0 1px 0 light-dark(#fff, #66665b),
+          inset 0 -2px 0 var(--edge);
+      }
+      .now {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 14px;
+        align-items: center;
+        min-height: 104px;
+      }
+      #num {
+        font:
+          600 64px/1 'Barlow Condensed',
+          sans-serif;
+        color: var(--red);
+        min-width: 1.6em;
+      }
+      #num.word {
+        font-size: 40px;
+      }
+      #say {
+        font-size: 15px;
+        margin: 0;
+      }
+      fieldset {
+        border: 0;
+        margin: 0;
+        padding: 0;
+      }
+      legend {
+        padding: 0 0 6px;
+        font-weight: 600;
+        font-size: 15px;
+      }
+      .keys {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      button {
+        font:
+          600 18px/1 'Barlow Condensed',
+          sans-serif;
+        color: var(--ink);
+        background: var(--key);
+        border: 1px solid var(--edge);
+        border-radius: 22px;
+        min-width: 48px;
+        min-height: 44px;
+        padding: 0 14px;
+        cursor: pointer;
+      }
+      button[aria-pressed='true'] {
+        border-color: var(--red);
+        box-shadow: 0 0 0 3px var(--red);
+        color: var(--red);
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 3px;
+      }
+      .play {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 12px;
+        align-items: center;
+        margin-top: auto;
+      }
+      #go {
+        background: var(--red);
+        border-color: var(--red);
+        color: light-dark(#fff, #211c08);
+        min-width: 92px;
+        border-radius: 4px;
+      }
+      input[type='range'] {
+        width: 100%;
+        height: 44px;
+        accent-color: var(--red);
+        margin: 0;
+      }
+      output {
+        font-variant-numeric: tabular-nums;
+        font-size: 15px;
+      }
+      .about {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+        gap: 8px 36px;
+        margin-top: 28px;
+      }
+      .about h2 {
+        font:
+          600 24px/1.1 'Barlow Condensed',
+          sans-serif;
+        margin: 0 0 0.3em;
+      }
+      .about p {
+        margin: 0 0 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Your voice, floor by floor</h1>
+        <p>
+          Press a floor and the same sentence carries on in that floor's mouth.
+          Everything but “You” is made by the cube's synthesizer alone.
+        </p>
+      </header>
+      <div class="lift">
+        <figure>
+          <canvas
+            id="map"
+            role="img"
+            aria-label="Map of vowels with a dot where the mouth is now"
+          ></canvas>
+          <figcaption>
+            The inside of a mouth: open at the bottom, tongue forward on the
+            left. The hollow dot is where your mouth was, the red one is where
+            the cube put it. Arrows show how the floor swaps its vowels.
+          </figcaption>
+        </figure>
+        <div class="panel">
+          <div class="now" aria-live="polite">
+            <span id="num"></span>
+            <p id="say"></p>
+          </div>
+          <fieldset>
+            <legend>Before the lift</legend>
+            <div class="keys" id="flat"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Floors</legend>
+            <div class="keys" id="floors"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Accent on that floor</legend>
+            <div class="keys" id="accent"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Throat on that floor</legend>
+            <div class="keys" id="throat"></div>
+          </fieldset>
+          <div class="play">
+            <button id="go" type="button">Play</button
+            ><input
+              id="seek"
+              type="range"
+              min="0"
+              max="22"
+              step="0.1"
+              value="0"
+              aria-label="Place in the sentence"
+            /><output id="time">0:00</output>
+          </div>
+        </div>
+      </div>
+      <section class="about">
+        <div>
+          <h2>What the pull is</h2>
+          <p>
+            Each moment, your mouth's shape is moved some of the way to the
+            nearest vowels the cube knows. At 100% only the cube's own vowels
+            and the glides between them are left, though the timing and the tune
+            stay yours.
+          </p>
+        </div>
+        <div>
+          <h2>What the accent is</h2>
+          <p>
+            The cube already swaps sounds on its own floors. Here the same swaps
+            are done to you: down to 19 a floor trades vowels, and from 20 it
+            has only a handful of its own and yours land on those.
+          </p>
+        </div>
+        <div>
+          <h2>What it costs</h2>
+          <p>
+            No download. The bending looks at one moment and its neighbours, so
+            live it would add about 40 ms on top of the 50 ms plain A already
+            waits.
+          </p>
+        </div>
+      </section>
+    </main>
+    <script>
+      {
+      const F=/*FACTS*/;
+      const $=i=>document.getElementById(i);
+      const FLAT=[['you','You'],['pull0','Plain A'],['pull35','Pull 35%'],['pull70','Pull 70%'],['pull100','Pull 100%']];
+      let s={pick:'pull0',accent:'half',throat:'yours',at:0};
+      const floorOf=()=>s.pick.startsWith('floor')?+s.pick.slice(5):0;
+      const mouth=()=>{const n=floorOf();return n?`floor${n}-${n===7?'full':s.accent}`:s.pick==='you'?'pull0':s.pick};
+      const file=()=>s.pick==='you'?'you':mouth()+(floorOf()&&s.throat==='floor'?'-throat':'');
+      let ctx,node,began=0,playing=false,want=0,mouths={};
+      const heard={};
+      const get=k=>heard[k]??=fetch(k+'.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b));
+      const place=()=>playing&&node?(ctx.currentTime-began)%node.buffer.duration:s.at;
+      function hush(){if(node){node.onended=null;node.stop();node=null}}
+      async function start(){
+        const turn=++want;
+        try{
+          ctx??=new AudioContext();if(ctx.state==='suspended')ctx.resume();
+          const buffer=await get(file());
+          if(turn!==want)return;
+          const at=place()%buffer.duration;
+          hush();node=ctx.createBufferSource();node.buffer=buffer;node.loop=true;node.connect(ctx.destination);
+          node.start(0,at);began=ctx.currentTime-at;playing=true;label();
+        }catch(e){delete heard[file()];$('say').textContent='That one did not load. Press it again.'}
+      }
+      function stop(){want++;s.at=place();playing=false;hush();label()}
+      const key=(v,t,on,f,off)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.disabled=!!off;b.setAttribute('aria-pressed',on);b.onclick=f;b.dataset.v=v;return b};
+      function set(change){Object.assign(s,change);draw();playing||change.pick?start():0}
+      function draw(){
+        const n=floorOf(),keep=document.activeElement?.dataset?.v;
+        $('flat').replaceChildren(...FLAT.map(([v,t])=>key(v,t,s.pick===v,()=>set({pick:v}))));
+        $('floors').replaceChildren(...Object.keys(F.floors).map(f=>key('floor'+f,f,n===+f,()=>set({pick:'floor'+f}))));
+        $('accent').replaceChildren(...[['half','Half'],['full','Full']].map(([v,t])=>key(v,t,s.accent===v,()=>set({accent:v}),!n||n===7)));
+        $('throat').replaceChildren(...[['yours','Like yours'],['floor',"The floor's"]].map(([v,t])=>key(v,t,s.throat===v,()=>set({throat:v}),!n)));
+        if(keep)document.querySelector(`[data-v="${keep}"]`)?.focus();
+        const f=F.floors[n],w=F.words;
+        $('num').textContent=n||(s.pick==='you'?'You':s.pick==='pull0'?'A':s.pick.slice(4)+'%');
+        $('num').className=n?'':'word';
+        const sounds=f&&[...new Set(Object.values(f.to))].map(p=>w[p]).join(', ');
+        const moved=f&&Object.entries(f.to).filter(([a,b])=>a!==b).slice(0,4).map(([a,b])=>`“${w[a]}” towards “${w[b]}”`).join(', ');
+        $('say').textContent=s.pick==='you'?'Your recording, with the noise taken out.':s.pick==='pull0'?'Your own mouth moves, replayed by the cube. The one you liked.':!n?`Your mouth pulled ${s.pick.slice(4)}% of the way to the cube's vowels, with no accent.`:
+          `Pulled ${f.pull}%. `+(f.own?`This floor has only the vowels of ${sounds}.`:moved?`It turns ${moved} and more.`:'No accent this high up.')+(s.throat==='floor'?` Out of ${f.throat}.`:'');
+      }
+      const label=()=>{$('go').textContent=playing?'Pause':'Play'};
+      $('go').onclick=()=>playing?stop():start();
+      $('seek').oninput=e=>{s.at=+e.target.value;if(playing){playing=false;start()}};
+      const map=$('map'),g=map.getContext('2d');
+      function paint(){
+        const r=devicePixelRatio||1,W=map.clientWidth,H=map.clientHeight;
+        if(map.width!==Math.round(W*r)||map.height!==Math.round(H*r)){map.width=Math.round(W*r);map.height=Math.round(H*r)}
+        g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);
+        const css=getComputedStyle(map),tone=v=>{map.style.color=`var(--${v})`;return css.color},ink=tone('ink'),soft=tone('soft'),red=tone('red'),ground=tone('map');
+        const X=h=>W*(.07+.86*(1-(Math.log(h)-Math.log(700))/(Math.log(2600)-Math.log(700)))),Y=h=>H*(.1+.8*(Math.log(h)-Math.log(230))/(Math.log(860)-Math.log(230)));
+        const n=floorOf(),f=F.floors[n];
+        g.font='500 15px Barlow,sans-serif';g.textAlign='center';g.lineWidth=1.5;
+        if(f)for(const [a,b] of Object.entries(f.to)){if(a===b)continue;
+          const [x,y]=[X(F.at[a][1]),Y(F.at[a][0])],[u,v]=[X(F.at[b][1]),Y(F.at[b][0])],d=Math.hypot(u-x,v-y),c=(u-x)/d,e=(v-y)/d,q=d-7;
+          g.strokeStyle=g.fillStyle=soft;g.globalAlpha=.55;g.beginPath();g.moveTo(x+c*6,y+e*6);g.lineTo(x+c*q,y+e*q);g.stroke();
+          g.beginPath();g.moveTo(x+c*q,y+e*q);g.lineTo(x+c*(q-9)-e*4,y+e*(q-9)+c*4);g.lineTo(x+c*(q-9)+e*4,y+e*(q-9)-c*4);g.fill();g.globalAlpha=1}
+        const shown=f?[...new Set([...F.vowels,...Object.values(f.to)])]:F.vowels,kept=f?.own&&new Set(Object.values(f.to));
+        for(const p of shown){const x=X(F.at[p][1]),y=Y(F.at[p][0]),on=!kept||kept.has(p);
+          g.globalAlpha=on?1:.4;g.fillStyle=ink;g.beginPath();g.arc(x,y,on?4:3,0,7);g.fill();g.fillText(F.words[p],x,y-10);g.globalAlpha=1}
+        const here=mouths[mouth()],was=mouths.pull0,at=place()*25,i=Math.floor(at);
+        if(here&&was&&i<here.f1.length){
+          const mix=(a,k)=>{const j=Math.max(0,Math.min(a.length-1,k)),l=Math.floor(j);return a[l]+((a[l+1]??a[l])-a[l])*(j-l)},spot=(m,k)=>[X(mix(m.f2,k)),Y(mix(m.f1,k))],loud=mix(here.loud,at)/9;
+          if(s.pick!=='you'){g.strokeStyle=red;g.lineCap='round';
+            for(let k=9;k>0;k--){if(at-k<0||mix(here.loud,at-k)<1)continue;const [a,b]=spot(here,at-k),[c,d]=spot(here,at-k+1);g.globalAlpha=.7*(1-k/10);g.lineWidth=4;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()}
+            g.globalAlpha=1}
+          const [x,y]=spot(was,at),[u,v]=spot(here,at),R=5+11*Math.min(1,loud);
+          if(s.pick!=='you'&&s.pick!=='pull0'){g.strokeStyle=ink;g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke();g.fillStyle=red;g.beginPath();g.arc(u,v,R,0,7);g.fill()}
+          else if(s.pick==='pull0'){g.fillStyle=red;g.beginPath();g.arc(u,v,R,0,7);g.fill()}
+          if(s.pick!=='pull0'){g.fillStyle=ground;g.strokeStyle=ink;g.lineWidth=2.5;g.beginPath();g.arc(x,y,7,0,7);g.fill();g.stroke()}
+        }
+        const t=place();if(document.activeElement!==$('seek')||playing)$('seek').value=t;
+        $('time').textContent='0:'+String(Math.floor(t)).padStart(2,'0');
+        requestAnimationFrame(paint);
+      }
+      fetch('mouths.json').then(r=>r.json()).then(a=>{mouths=Object.fromEntries(a.map(m=>[m.key,m]))}).catch(()=>{});
+      const boot=d=>{if(d&&d.pick)s={...s,...d};draw();paint()};
+      const hot=window.claude?.hot;hot?.snapshot?.(()=>({...s,at:place()}));
+      hot?.ready?hot.ready(boot):boot(hot?.data);
+      }
+    </script>
+  </body>
 </html>
