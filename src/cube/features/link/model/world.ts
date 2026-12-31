@@ -112,7 +112,7 @@ export type World = WorldLink &
   };
 
 /** Has `one` be among `all` who are told; answers with the way to stop. */
-function heardBy<Hears>(all: Set<Hears>, one: Hears): () => void {
+export function heardBy<Hears>(all: Set<Hears>, one: Hears): () => void {
   all.add(one);
   return () => {
     all.delete(one);

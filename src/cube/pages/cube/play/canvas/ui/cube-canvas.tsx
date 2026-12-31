@@ -25,6 +25,7 @@ import {
   startOfVisit,
   useVisit,
 } from '../../../start';
+import { useEcho } from '../../echo';
 import { Inventory } from '../../inventory';
 import { SheetInHand } from '../../jotter';
 import { HungLines } from '../../lines';
@@ -133,6 +134,7 @@ export function CubeCanvas({
     open: openAccount,
     close: closeAccount,
   } = useAccount(hold);
+  useEcho();
   const viewer = held.identity?.id ?? null;
   const told = useTold();
   const { altered, purse } = told;

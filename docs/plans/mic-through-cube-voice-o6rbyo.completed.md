@@ -199,6 +199,13 @@ voice on with **E** or a tap, and off the same way.
   takes the page 0.7 ms on the cloud container's CPU.
 - **`pnpm rehearse:talk`** turns the talker on and prints how long it takes from
   mouth to ear.
+- **`cube.echo()`** in the browser's console is somebody to try it on alone: a
+  player who stands before you, is seen by your page only, and says back what
+  you say, 0.8 seconds after you let the key go. `cube.echo(false)` sends them
+  away. The page takes them for a player like any other, so their bubble, their
+  loudspeaker and their voice are the real ones (`link/model/echo.ts`), and
+  since they hear you, your own loudspeaker is green. What it leaves out is the
+  way through the world: the signs and the numbers never leave the page for it.
 
 `LAWS.voice` and the fixed gain were set by reckoning, beside the other sounds
 of a body. Nobody has listened to them in a room yet.
