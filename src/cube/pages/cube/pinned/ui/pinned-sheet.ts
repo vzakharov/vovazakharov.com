@@ -1,7 +1,7 @@
 import { JOTTED_ON } from '@/cube/shared/backend-protocol';
 import { cssRgb, hsl } from '@/cube/shared/lib/colour';
 import { SHEET_TACK } from '@/cube/entities/world';
-import { drawInk, drawSheet, type WithDrawing } from '@/cube/features/paper';
+import { drawInkedSheet, type WithDrawing } from '@/cube/features/paper';
 
 /**
  * The texture's width in pixels: about what the sheet takes up of a large
@@ -33,8 +33,7 @@ function painted({ sheetOf, drawing }: SheetPinned, level: number) {
   const canvas = new OffscreenCanvas(width, HEIGHT >> level);
   const context = canvas.getContext('2d');
   if (context === null) throw new Error('No 2D canvas to pin a drawing on');
-  drawSheet(context, canvas, sheetOf);
-  drawInk(context, drawing, canvas);
+  drawInkedSheet(context, canvas, sheetOf, drawing);
   const [x, y] = [width / 2, width * SHEET_TACK.down];
   const radius = width * SHEET_TACK.radius;
   const dab = (dx: number, dy: number, size: number, fill: string): void => {

@@ -1,6 +1,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
 import type { CanDispose, WithCanvas } from '@/kernel/shared/typings';
 
+import { fitCanvas, pixelsOf } from '@/cube/shared/fit-canvas';
 import { clockAt } from '@/cube/shared/lib/clock';
 import { eyeInFrame, planted } from '@/cube/entities/world';
 import { POINTS_WITHIN } from '@/cube/features/happenings';
@@ -21,7 +22,7 @@ import {
   performedOn,
   type Played,
 } from '../../../room';
-import { fitCanvas, pixelsOf, stillAsked } from '../../../screen';
+import { stillAsked } from '../../../screen';
 import type { Take, Taken } from '../lib/room-take';
 import { filmed } from './filmed';
 import { CCTV_FOV, FOOTAGE_DETAIL, FOOTAGE_EVERY, tear } from './footage';

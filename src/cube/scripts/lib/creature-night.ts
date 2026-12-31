@@ -22,21 +22,20 @@ import {
   strollIn,
   strollOf,
 } from '@/cube/features/creatures';
+import { plantedMaze, plantedSetting } from '@/cube/features/player';
 import {
   creaturesOut,
   PLAY_INSTANT,
   worldWith,
 } from '@/cube/pages/cube/index.node-safe';
 
-import { plantedSetting, rolledMaze } from './planted-rooms';
-
 /** The room a creature is in at an instant, what it shows there, and about where that is. */
 export type Caught = WithQuads & { within: Setting; whereabouts: Vec3 };
 
 /** The first night a creature is out from the page's own instant on, in the restroom it hangs in where nobody has pinned it. */
 export async function firstNight(creature: Creature, isHidden: boolean) {
-  const home = homeOf(rolledMaze, creature, () => false);
-  const [restroom] = restroomsFrom(rolledMaze, home, 1);
+  const home = homeOf(plantedMaze, creature, () => false);
+  const [restroom] = restroomsFrom(plantedMaze, home, 1);
   if (restroom === undefined || roomKey(restroom.room) !== roomKey(home))
     throw new Error(`${roomKey(home)} is no restroom`);
   const pace = restroomPace(home, plantedSetting(home).grain);
@@ -57,7 +56,7 @@ export async function firstNight(creature: Creature, isHidden: boolean) {
   const out = { hangsIn: home, nightLasts, night };
   const asked = strollOf(creature, out);
   const visits =
-    asked === null ? [] : await strollIn(planted, rolledMaze, asked);
+    asked === null ? [] : await strollIn(planted, plantedMaze, asked);
   const stays = staysOf(creature, out, visits);
   const settings = new Map<string, Setting>();
   const known = (room: Room): Setting => {

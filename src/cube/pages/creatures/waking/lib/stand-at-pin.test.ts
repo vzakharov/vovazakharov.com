@@ -8,11 +8,9 @@ import {
   planted,
   restroomsFrom,
   roomKey,
-  settingOf,
-  traits,
 } from '@/cube/entities/world';
 import { isInStall, pinSpotIn } from '@/cube/features/decor';
-import { plantedWalls } from '@/cube/features/player';
+import { plantedSetting } from '@/cube/features/player';
 
 import { standAtPin } from './stand-at-pin';
 
@@ -22,7 +20,7 @@ it('an address puts one before the drawing of any restroom, looking at it', asyn
   );
   await Promise.all(
     rooms.map(async ({ room }) => {
-      const setting = settingOf(plantedWalls, traits(planted.seed), room, null);
+      const setting = plantedSetting(room);
       const pin = pinSpotIn(setting);
       const fragment = await encodeAddress(planted, {
         hatch: null,

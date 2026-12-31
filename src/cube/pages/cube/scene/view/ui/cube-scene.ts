@@ -3,6 +3,7 @@ import { asError } from '@/kernel/shared/lib/error-class';
 
 import { heldTiming, pacedLoop } from '@/gpu/shared/frame';
 
+import { fitCanvas } from '@/cube/shared/fit-canvas';
 import { clockAt } from '@/cube/shared/lib/clock';
 import { type Laddered, toCube } from '@/cube/entities/island';
 import type { Emptied } from '@/cube/entities/ledger';
@@ -55,7 +56,7 @@ import {
   performedOn,
   type Played,
 } from '../../../room';
-import { fitCanvas, isCovered } from '../../../screen';
+import { isCovered } from '../../../screen';
 import type { InsideSet, SheetInHands } from '../../../start';
 import type { CubeOptions, CubeScene, OutsideEye } from '../../contract';
 import { keyedQuality } from '../../quality';
@@ -371,12 +372,10 @@ export function mountCube(
     here: () => {
       const outdoors = stagedEye !== null || hooked !== null;
       if (outdoors || built === null) return null;
-      const across = acrossOf(canvas.width / canvas.height);
-      const reach = FAR * pose.scale;
       return {
         pose,
-        across,
-        reach,
+        across: acrossOf(canvas.width / canvas.height),
+        reach: FAR * pose.scale,
         opened: ownDoor,
         epochMs: now(),
         walkers: others?.positions,

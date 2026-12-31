@@ -1,0 +1,11 @@
+{
+  "pr": 361,
+  "verdicts": [
+    {
+      "comment": 5094663134,
+      "about": "Say in the “Delete my data” window that old copies of the list stay",
+      "verdict": 0.5,
+      "why": "The frame was turned down: the copies stay by design, since deleting the key leaves nobody able to tell whose ID it was. A sentence in the window was still taken (\"yes, ok\"), saying that rather than warning of what is left."
+    }
+  ]
+}

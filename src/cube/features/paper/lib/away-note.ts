@@ -6,8 +6,8 @@ import { inkOf } from '@/cube/entities/world';
 
 import { written } from './written';
 
-/** What it says, row by row: Christopher Robin's note, from “The House at Pooh Corner”. */
-const SAYS = ['gon out', 'backson', 'bisy', 'backson'] as const;
+/** What it says, row by row: how Christopher Robin's note begins, in “The House at Pooh Corner”. */
+const SAYS = ['gon out', 'backson'] as const;
 
 /** What it writes with: pens that all come in inks one can read from the stall's door. */
 const PENS = ['marker', 'lipstick'] as const;
@@ -17,7 +17,7 @@ const Note = roll.struct({
   shade: roll.uniform(0, 1),
   hand: roll.pick(1000),
   /** How far down the sheet it begins, and how it slopes. */
-  down: roll.uniform(300, 380),
+  down: roll.uniform(400, 480),
   tilt: roll.uniform(-0.07, 0.03),
 });
 

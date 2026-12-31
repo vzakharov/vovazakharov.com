@@ -57,7 +57,7 @@ import {
   type RestroomClock,
 } from '@/cube/features/decor';
 import type { Badge, NearPortals, StoodIn } from '@/cube/features/happenings';
-import { labelOf } from '@/cube/features/player';
+import { labelOf, plantedTraits } from '@/cube/features/player';
 import type { Inked } from '@/cube/features/talk';
 
 import {
@@ -76,7 +76,6 @@ import { standingIn, type WithMachines } from '../../machines';
 import {
   heldIn,
   plantedWelcome,
-  rolledTraits,
   type RoomHeld,
   throughHoles,
 } from '../../maze';
@@ -271,7 +270,7 @@ export async function build(
     signPost(sign, room, placed(pose, room)),
   );
   const slants = boughtFirst(walls.slants, turnsIn(lots));
-  const lookOf = roomLooks(pose, { ...walls, slants }, rolledTraits, lots);
+  const lookOf = roomLooks(pose, { ...walls, slants }, plantedTraits, lots);
   const paper = (facets: readonly Facet[]) => asPaper(facets, lookOf);
   const welcome = await plantedWelcome();
   const held = furnishedRooms(full).map((room) =>

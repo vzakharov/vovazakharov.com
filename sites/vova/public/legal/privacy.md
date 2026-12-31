@@ -10,19 +10,19 @@ This is my personal site. Reading it needs no account, and the only thing I reco
 
 ## What you do in the cube is public
 
-When you sign in, you get a player ID, a long code that stands for you. Everything you have in the cube, everything you buy, take or pin up there and every score you record is on one public list under that ID, most of it with the time and the place. The cube’s server shows the list to anyone who asks, and once a night a copy goes into [this site’s repository](https://github.com/vzakharov/vovazakharov.com), which is public and keeps the earlier copies.
+When you sign in, you get a player ID, a long code that stands for you, and a cube name made from it. Everything you have in the cube, everything you buy, take or pin up there and every score you record is on one public list under that ID, most of it with the time and the place. The cube’s server shows the list to anyone who asks, and once a night a copy goes into [this site’s repository](https://github.com/vzakharov/vovazakharov.com), which is public and keeps the earlier copies.
 
-Nothing public leads from that ID to your Google account, your name or your email address. **But any one thing you tell people about yourself in the cube can lead them to the ID.** Say how many cubles you have, or post a screenshot of your room, and somebody can look that up on the list, and then they know everything else on it is yours too. So don’t share anything about yourself in the cube, your cube name included, unless you’re fine with all of it being public.
+Nothing public leads from that ID to your Google account, your name or your email address, and the ID itself is cryptographically scrambled, so it can’t be worked back to any of them. **That said, any one thing you tell people about yourself in the cube can lead them to the ID.** Say how many cubles you have, or post a screenshot of your room, and somebody can look that up on the list, and then they know everything else on it is yours too. So don’t share anything about yourself in the cube, your cube name included, unless you’re fine with all of it being public.
 
-That name is made from your ID, and your body wears it on a badge, also after you leave, since the body stays where you left it. To walk about with no name on you, stay signed out.
+Your body wears your cube name on a badge, also after you leave, since the body stays where you left it. To walk about with no name on you, stay signed out.
 
 A cubon is on the list with whoever holds it, and then with the drawing it paid for, so when one is passed on, anybody can see from which ID to which. The link you share it by carries your ID too. If you take a cubon by a link, the player who shared it is told that it is taken and, once you redeem it, that it is redeemed. From then on, they can have the cube bring them once to the room you are in, or to the drawing if you have pinned it.
 
 ## Your drawings
 
-A drawing you pin up in the cube is there for everybody, so don’t put on it what you wouldn’t want seen. Before it goes up you are asked to give it away, under [CC0](https://creativecommons.org/publicdomain/zero/1.0/): anybody may use it for anything, without asking you and without naming you. If you tick “Don’t ask me again” there, your answer goes for everything you pin later from that browser. The public list says of each drawing that you agreed.
+You can make drawings and put them up across the cube. They’re there for everybody, so don’t draw what you wouldn’t want seen. Before a drawing goes up, you are asked to give it away, under [CC0](https://creativecommons.org/publicdomain/zero/1.0/): anybody may use it for anything, without asking you and without naming you. If you tick “Don’t ask me again” there, your answer goes for everything you put up later from that browser. The public list says of each drawing that you agreed.
 
-Claude, an AI model made by [Anthropic](https://www.anthropic.com/legal/privacy), looks at it and makes a creature for the cube after it, and the creature and the drawing go into the repository. From then on both are part of the cube, so the drawing may also hang, without your ID, in other restrooms and on test versions of this site. Claude is given nothing about you that isn’t public.
+A creature for the cube may be made after a drawing, and then the creature and the drawing go into the repository. From then on both are part of the cube, so the drawing may also hang, without your ID, elsewhere in the cube and on test versions of this site.
 
 If a drawing is obscene, or gives away how to reach a real person, I may change or hide it. The server then keeps the original and shows it to nobody.
 
@@ -73,7 +73,7 @@ What stays after that:
 - The code and the fingerprints the server knows your Google account by, so that an old key can’t be used again and a ban holds.
 - What another browser you had signed in from keeps, until you clear the site’s data there.
 
-Use that button rather than deleting the cube’s data in Google Drive’s own settings. Once your key is gone and you are signed in nowhere, neither you nor the server can tell which player ID was yours, and everything under it stays in the cube for good.
+Use that button rather than deleting the cube’s data in Google Drive’s own settings. Once your key is gone and you are signed in nowhere, the server can’t tell any more which player ID was yours, so it can’t delete what is under it, and all of that stays in the cube for good.
 
 You can cut the site off from your Google account at any time, under [third-party connections](https://myaccount.google.com/connections). For a question about your data, or a request none of this covers, write to me at [vzakharov@gmail.com](mailto:vzakharov@gmail.com).
 

@@ -8,70 +8,60 @@ items:
   - id: talk-img-near
     type: image
     updated: [2026-12-31T09:20:01.000Z, agent:cube]
-    fresh: true
     box: [12838, 5430, 890]
     src: images/talk-near.webp
     text: 'Somebody talks to you. Each sign is drawn as its sound is made, and lasts as long. The loudspeaker on the bubble’s corner is crossed out: you have muted them'
   - id: talk-img-back
     type: image
     updated: [2026-12-31T09:20:02.000Z, agent:cube]
-    fresh: true
     box: [13758, 5430, 890]
     src: images/talk-back.webp
     text: "The same bubble from behind, with the loudspeaker taped on. Vova: “I think it'd be funny if it looked like an actual piece of cardboard”"
   - id: talk-signs
     type: sticky
     updated: [2026-12-31T09:20:03.000Z, agent:cube]
-    fresh: true
     box: [12838, 6110, 420, green]
     icon: 🎙️
     text: 'Hold R and talk. Your own page works out what your mouth does and writes it in 17 signs, which run out of the middle of the bubble in a spiral. Let go, and the bubble pops'
   - id: talk-heard
     type: sticky
     updated: [2026-12-31T09:20:04.000Z, agent:cube]
-    fresh: true
     box: [13290, 6110, 420, blue]
     icon: 🔊
     text: 'You hear whoever talks near you, in the cube’s voice and not in theirs: “in the weirdest way possible (hopefully still intelligible)”. A line says who it is, and X mutes them. The cube remembers whom you muted'
   - id: talk-audience
     type: sticky
     updated: [2026-12-31T09:20:05.000Z, agent:cube]
-    fresh: true
     box: [13742, 6110, 420, yellow]
     icon: 🟢
     text: 'Your own signs run along the bottom of your screen with the same loudspeaker beside them. It turns green while somebody hears you, and doesn’t say who'
   - id: talk-private
     type: sticky
     updated: [2026-12-31T09:20:06.000Z, agent:cube]
-    fresh: true
     box: [14194, 6110, 420, purple]
     icon: 🤫
     text: 'Your sound never leaves your browser. The server passes on the signs and, to whoever hears you, numbers for what your mouth does, and keeps neither'
   - id: talk-idea-vowels
     type: sticky
     updated: [2026-12-31T09:20:07.000Z, agent:cube]
-    fresh: true
     box: [12838, 6440, 420, gray]
     icon: 🎚️
     text: 'Idea: floors with an accent. The deeper you are, the more your vowels are pulled to the cube’s own, down to a handful of them below floor 20'
   - id: talk-idea-throats
     type: sticky
     updated: [2026-12-31T09:20:08.000Z, agent:cube]
-    fresh: true
     box: [13290, 6440, 420, gray]
     icon: 🎭
     text: 'Idea: other throats. A child, a whisper, a buzzer, a whistle, and anything between them'
   - id: talk-idea-read
     type: sticky
     updated: [2026-12-31T09:20:09.000Z, agent:cube]
-    fresh: true
     box: [13742, 6440, 420, gray]
     icon: 🫥
     text: 'Idea: places where the cube forgets how you sound and reads you aloud from the signs alone'
   - id: talk-idea-wall
     type: sticky
     updated: [2026-12-31T09:20:10.000Z, agent:cube]
-    fresh: true
     box: [14194, 6440, 420, gray]
     icon: 🧱
     text: 'Idea: something said once and left on a wall in signs, for whoever comes next to read, or to have read aloud. At 20 bytes a second it takes almost no room'

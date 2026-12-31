@@ -7,11 +7,8 @@ import {
   type HoleOf,
   type InSetting,
   type LyingPen,
-  planted,
   type Room,
   roomKey,
-  settingOf,
-  traits,
 } from '@/cube/entities/world';
 import {
   equipped,
@@ -23,15 +20,13 @@ import {
   restroomClockIn,
   type Welcome,
 } from '@/cube/features/decor';
-import { plantedWalls } from '@/cube/features/player';
-
-export const rolledTraits = traits(planted.seed);
+import { plantedSetting } from '@/cube/features/player';
 
 /** A room of the planted world, and what stands in it. */
 type RoomEquipped = InSetting & { stood: ReturnType<typeof equipped> };
 
 export function equippedIn(room: Room, holeOf: HoleOf): RoomEquipped {
-  const setting = settingOf(plantedWalls, rolledTraits, room, holeOf(room));
+  const setting = plantedSetting(room, holeOf(room));
   return { setting, stood: equipped(setting, themeOf(room.n)) };
 }
 

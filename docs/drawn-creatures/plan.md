@@ -209,9 +209,8 @@ And everything of the above that needs no creature:
   `Altered.drawings` as `Tended`. The server keeps new strokes beside the
   player's own, and `GET /drawing` answers with what hangs now, or with nothing
   while it is `hidden`.
-- **The note**, `awayNote` in `features/paper`: “gon out, backson, bisy,
-  backson”, each drawing's in a hand and a pen of its own. It hangs still and
-  makes no sound.
+- **The note**, `awayNote` in `features/paper`: “gon out, backson”, each
+  drawing's in a hand and a pen of its own. It hangs still and makes no sound.
 - **The switch**: `POST /drawing`, signed and bound to the entry's `seq`, so
   that one request changes it once; `pnpm tend:drawing` sends it to a world by
   name, and the workflow `cube-drawing.yml` runs that, from the default branch
@@ -261,8 +260,8 @@ plan sits under `docs/plans/` again.
 
 ## DRY notes
 
-- **Reused as it is**: `drawSheet` and `drawInk` for the wall, the twitching and
-  every picture of a drawing outside the game; `/polish`, `/pr` and `/preview`
+- **Reused as it is**: `drawInkedSheet` for the wall, the twitching and every
+  picture of a drawing outside the game; `/polish`, `/pr` and `/preview`
   for a run's landing.
 - **Shared, with one home**: the restroom's time in `entities/world`, read by
   the wall, the paper, the creatures, the server and the page of their nights;

@@ -37,6 +37,8 @@ export {
   plantedHoled,
   plantedHoledOf,
   plantedMaze,
+  plantedSetting,
+  plantedTraits,
   plantedWalls,
   type Player,
   type Said,
