@@ -115,7 +115,7 @@ export function Talk({
     [letGo],
   );
 
-  // The first player met in a room is whom there is to talk to.
+  // How to talk is told once there is somebody to talk to in the same room.
   useEffect(
     () =>
       world.onPresence(({ pose, being }) => {

@@ -28,9 +28,8 @@ const SWING = 0.02;
 
 /**
  * To which side of `talker` their bubble hangs: to their right, but where a
- * wall stands too near for it and there is more room on their left. It goes
- * from one side to the other over their head and never leaps, however they walk
- * and turn.
+ * wall stands too near for it and there is more room on their left. It passes
+ * between the two over their head, a small step or turn moving it a little.
  */
 export function asideOf({ at: [x, , z], yaw, scale }: Talker): Aside {
   const [rx, , rz] = rightward(yaw);

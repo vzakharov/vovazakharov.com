@@ -34,7 +34,7 @@ type Step = {
 export type Path = {
   /** Takes the next frame's bands, and whether a voice is in it; answers with those of the shape nearest it. */
   step: (now: Float64Array, isVoiced: boolean) => Float64Array;
-  /** The shape `PATH_AHEAD` frames before the newest, by its place in `mouths().shapes`; null before there are so many. */
+  /** The shape `PATH_AHEAD` frames before the newest, by its place in `mouths().known`; null before there are so many. */
   settled: () => { shape: number; mouth: Mouth } | null;
 };
 

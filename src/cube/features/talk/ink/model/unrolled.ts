@@ -192,7 +192,7 @@ export function unrolled(line: Line, press: Press, moment: number): Stroke[] {
   return out;
 }
 
-/** Whether anything of `press` is to be seen at `moment`, and how long ago its first sound was. */
+/** Seconds at `moment` since the first sound of `press`, null before it. */
 export function spokenFor({ spoke }: Press, moment: number): number | null {
   if (spoke === null) return null;
   const since = moment - spoke / TALK.frames;

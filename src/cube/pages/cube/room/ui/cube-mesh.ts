@@ -141,11 +141,12 @@ export type Viewed = RoomsInView & Afar;
 /**
  * One room's view: its faces, the pill taken left off its shelf and what lies
  * in the rooms not `emptied` of it, its boards, `stood`, a frame's moving quads
- * where the view has their rooms, the `badges` among them near enough to read, what is `inked` in the air,
- * `leaf`, the leaf of the door it was built open as a frame's `door` swings it,
- * `plaques` and `pinned`, those and the drawings hanging at an instant, the
- * settings of the rooms whose happenings it shows, and the cameras and the
- * restrooms' clocks hung and the arcade machines standing in them.
+ * where the view has their rooms, the `badges` among them near enough to read,
+ * what is `inked` in the air, `leaf`, the leaf of the door it was built open as
+ * a frame's `door` swings it, `plaques` and `pinned`, those and the drawings
+ * hanging at an instant, the settings of the rooms whose happenings it shows,
+ * and the cameras and the restrooms' clocks hung and the arcade machines
+ * standing in them.
  */
 export type Mesh = Viewed &
   WithMachines &

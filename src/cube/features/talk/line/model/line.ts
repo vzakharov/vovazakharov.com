@@ -14,7 +14,7 @@ export type Line = {
   at: (s: number) => Place;
   /** How large an em is there. */
   emAt: (s: number) => number;
-  /** How far along the line is on nothing any more, and comes apart. */
+  /** How far past the pen the line holds its signs: beyond, they come apart. */
   runsTo: number;
   /** Which way what is let go of at a spot drifts, a way of length 1. */
   away: (spot: Spot) => Spot;

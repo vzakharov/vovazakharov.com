@@ -10,7 +10,7 @@ import { tap } from './tap';
 /**
  * Why nothing is said though the key is down: the browser was not let open the
  * microphone, there is none that works, or the key was let go before it opened,
- * as it is by the browser's own question.
+ * as happens when the browser's question takes the focus off the page.
  */
 export type MicTrouble = 'refused' | 'missing' | 'early';
 
