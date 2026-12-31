@@ -81,10 +81,15 @@ const ON_THE_WAY = 90_000;
 
 /** What of them is in the room each is in by then, the feet first through every door. */
 function aboutIn(scene: NightScene, whole: Night) {
-  const { stays, sinceDusk: t, night, settingOf } = scene;
+  const { stays, sinceDusk: t, untilDawn, night, settingOf } = scene;
   const { beats, lags, roundOf } = whole;
   const now = { sinceDusk: t, beats };
-  const throws = diceOf(night, ON_THE_WAY);
+  const gone = {
+    now,
+    night,
+    nightLasts: t + untilDawn,
+    throws: diceOf(night, ON_THE_WAY),
+  };
   /** The part of the stay one of them is on, who is so many seconds behind. */
   const at = (behind: number) => {
     const stay = stayAt(stays, t - behind);
@@ -104,11 +109,12 @@ function aboutIn(scene: NightScene, whole: Night) {
     return placedIn(part.where, dancedAt(part.danced, beat));
   };
   if (led !== null) {
-    const { part, setting } = led;
+    const { part, setting, round } = led;
     const number = danced(led);
     let feet: Feet;
     if (part.does === 'walk') {
-      ({ feet, struck } = feetAfoot({ walk: part, now, throws }));
+      const { body: floor } = round.floors;
+      ({ feet, struck } = feetAfoot({ ...gone, walk: part, floor }));
     } else {
       if (number === null) throw new Error('A number of nothing');
       ({ feet } = number);
@@ -124,7 +130,8 @@ function aboutIn(scene: NightScene, whole: Night) {
     const number = danced(follows);
     let body: Body;
     if (part.does === 'walk') {
-      body = bodyAfoot({ walk: part, now, throws }, round.floors.body);
+      const { body: floor } = round.floors;
+      body = bodyAfoot({ ...gone, walk: part, floor });
     } else {
       if (number === null) throw new Error('A number of nothing');
       ({ body } = number);

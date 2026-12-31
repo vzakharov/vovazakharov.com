@@ -17,6 +17,7 @@ export {
 } from './model/outing';
 export {
   begunBy,
+  type Lasting,
   type NightOut,
   type Stay,
   stayAt,
