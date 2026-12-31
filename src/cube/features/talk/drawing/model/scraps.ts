@@ -28,9 +28,10 @@ const rolled = rollWith(Tear, (path) =>
   pathHash('0')(`cube/talk/scraps/${path}`),
 );
 
+type WithMiddle = { middle: Spot };
+
 /** What is torn off: its outline about its own `middle`. */
-type Torn = {
-  middle: Spot;
+type Torn = WithMiddle & {
   shape: readonly Spot[];
   /** Which of its points lie on the bubble's rim, whose line they keep. */
   rim: readonly Spot[];
@@ -87,14 +88,17 @@ function torn(): Piece[] {
 
 let pieces: Piece[] | null = null;
 
-/** A scrap of the bubble in the air. */
-export type Scrap = Torn & {
+/** How a flat piece of a page hangs, or flies. */
+export type Loose = WithMiddle & {
   /** How large it still is, 1 as it was torn off. */
   remains: number;
   /** How far it has turned on the page and how far it has tumbled about its own upright, in radians. */
   wheeled: number;
   tumbled: number;
 };
+
+/** A scrap of the bubble in the air. */
+export type Scrap = Torn & Loose;
 
 /** The bubble's scraps `share` of the way from the pop to nothing. */
 export function scrapsAt(share: number): Scrap[] {

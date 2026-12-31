@@ -13,8 +13,8 @@ import {
 /** How many pixels across a head is, which the line is measured in. */
 const HEAD_PIXELS = 84;
 
-/** The room between the pen and the end of the canvas, in pixels. */
-const PEN_ROOM = 10;
+/** The room for the pen and the loudspeaker between the line and the end of the canvas, in pixels. */
+const PEN_ROOM = 52;
 
 /** How much of the line's far end is left for its signs to come apart over, in pixels. */
 const LOOSE = 44;

@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import {
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
@@ -6,6 +8,7 @@ import {
   type Presence,
   type Pushed,
 } from '@/cube/shared/backend-protocol';
+import { keeping } from '@/cube/shared/keeping';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
   type Ajar,
@@ -24,6 +27,8 @@ import { type Talk, talkAfter } from '@/cube/features/talk';
 import { inEyeRoom } from '../../../lens';
 import {
   type Body,
+  type Bubble,
+  bubblesUp,
   type Caught,
   caught,
   doorsKept,
@@ -262,6 +267,8 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
         : pushedOpen([...doors.values()].flat(), ear, seen, epochMs),
     /** Everybody in the rooms watched, where they are drawn. */
     bodies: (): Body[] => [...standing(tracks, performance.now())],
+    /** The bubbles of whoever of them talks. */
+    bubbles: (): Bubble[] => bubblesUp(tracks, talks, performance.now()),
     positions: (n: number) => onFloor(tracks.values(), n, performance.now()),
     /** The other bodies in `rooms` on prepared `floors` at `epochMs`, and their fires. */
     draw: (
@@ -275,6 +282,7 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
           own: ear && { id: world.told().body ?? '', at: ear },
           shows: (track) => !isElsewhere(track),
           saidBy: (id) => talks.get(id) ?? [],
+          ...pick(keeping, 'hears'),
         },
         view,
         floors,

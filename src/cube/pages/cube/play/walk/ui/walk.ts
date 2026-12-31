@@ -1,6 +1,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import { shownId } from '@/cube/shared/backend-protocol';
+import { keeping } from '@/cube/shared/keeping';
 import { type Facing, farSideOf } from '@/cube/entities/world';
 import { NOBODY_SIGNED_IN, type World } from '@/cube/features/link';
 import {
@@ -52,6 +53,7 @@ import { runTold } from './run-told';
 import { scripted } from './scripted';
 import { sleeper } from './sleeper';
 import { NO_PHONE } from './telephone';
+import { voicesHeard } from './voices';
 import { walkOutside } from './walk-outside';
 
 /**
@@ -101,6 +103,7 @@ export function walk(
   const hearing = input === null ? null : hear(canvas, nameOf);
   const phone = hearing?.phone ?? NO_PHONE;
   const others = hearing === null ? null : visitors(world, hearing.footfall);
+  const voices = hearing && voicesHeard(world, hearing.ears, keeping.hears);
   if (isArrival === true) others?.arrive(start);
   const holedHere = plantedHoled(setFailure);
   /** Frees the pointer, so the mouse can reach a dialog's buttons. */
@@ -202,8 +205,11 @@ export function walk(
     };
   };
 
-  const arcade = openArcade(hearing?.arcade ?? null, hearing && world);
-  const { aroundAt, isFree, aimAt } = atHand({ hand, phone, arcade }, now);
+  const arcade = openArcade(hearing?.ears ?? null, hearing && world);
+  const { aroundAt, isFree, aimAt, wayOf, turnVoice } = atHand(
+    { hand, phone, arcade, bubbles: () => others?.bubbles() ?? [] },
+    now,
+  );
   const scene = mountCube(canvas, {
     arcade,
     others,
@@ -263,7 +269,9 @@ export function walk(
               return indoorsAt(player, seconds);
             }
             const use =
-              pressed && (!isStanding(player) || hand.press(faced, was));
+              pressed &&
+              !turnVoice(was, faced) &&
+              (!isStanding(player) || hand.press(faced, was));
             const fire =
               controls.fire &&
               (!isStanding(player) || hand.fire(targetOf(was, around), was));
@@ -307,11 +315,7 @@ export function walk(
             setFree(true);
             const tellsRun = tellRun(moved.n, input.shifted(), seconds);
             // The canvas lets a sign's and a pill's hints take the place first.
-            setWay(
-              phone.way(aim) ??
-                (isFree(player, aim) ? arcade.offers(moved) : null) ??
-                (tellsRun ? 'run' : null),
-            );
+            setWay(wayOf(player, aim) ?? (tellsRun ? 'run' : null));
             follow?.(moved, standing, seconds, carried);
             return indoorsAt(player, seconds);
           },
@@ -322,6 +326,7 @@ export function walk(
       const near = others?.bodies() ?? [];
       hearing?.gift(world.told().gift !== null);
       const { drawings } = link.altered();
+      voices?.hear(near, player.pose);
       if (!abroad.isOut()) {
         hearing?.rooms(heard, near, drawings, player.pose, nowMs);
       }
@@ -361,6 +366,7 @@ export function walk(
       asleep?.dispose();
       arcade.dispose();
       others?.dispose();
+      voices?.dispose();
       hearing?.dispose();
       scene.dispose();
     },

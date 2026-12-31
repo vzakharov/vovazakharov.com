@@ -12,7 +12,8 @@ import {
   type Spot,
   type Stroke,
 } from '../../line';
-import { bangAt, type Scrap, scrapsAt } from './scraps';
+import { loudspeakerOff, loudspeakerOn } from './loudspeaker';
+import { bangAt, type Loose, type Scrap, scrapsAt } from './scraps';
 
 /**
  * Where a bubble hangs: at 1 to the left of the head as the page has it, which
@@ -54,6 +55,8 @@ export type Bubble = {
   rim: Stroke | null;
   board: Board | null;
   scraps: readonly Scrap[];
+  /** Where the loudspeaker at its shoulder is. */
+  loudspeaker: Loose | null;
 };
 
 /** The tail's own points as it hangs on the talker's right: its roots, the bends of its two sides, and its tip. */
@@ -198,6 +201,7 @@ export function bubbleAt(
     const { edge, faces } = boardOf({ toSide });
     const cut = edge.map((spot) => put(spot));
     const [first = [0, 0]] = cut;
+    const loudspeaker = loudspeakerOn(toSide, born);
     return {
       ink,
       rim: {
@@ -210,6 +214,7 @@ export function bubbleAt(
         faces: faces.map(([a, b, c, d]) => [put(a), put(b), put(c), put(d)]),
       },
       scraps: [],
+      loudspeaker: { ...loudspeaker, middle: put(loudspeaker.middle) },
     };
   }
   const put = held(grown);
@@ -221,10 +226,15 @@ export function bubbleAt(
       hides,
     }),
   );
+  const loudspeaker = loudspeakerOff(toSide, share);
   return {
     ink: [...ink, ...bang],
     rim: null,
     board: null,
+    loudspeaker: loudspeaker && {
+      ...loudspeaker,
+      middle: put(loudspeaker.middle),
+    },
     scraps: scrapsAt(share).map(({ middle, remains, ...scrap }) => ({
       ...scrap,
       middle: put(middle),

@@ -4,7 +4,8 @@
  * looks is `happenings`'; the word itself comes by `link`.
  */
 
-export { beingsHeard, showersNear } from './lib/bodies-near';
+export { beingsHeard, mouthReach, showersNear } from './lib/bodies-near';
+export { type Bubble, bubbleSeen, bubblesUp, talkerOf } from './lib/bubbles';
 export {
   clearedFor,
   type DeathScene,
@@ -26,6 +27,7 @@ export {
   keepTrack,
   MOVE_MS,
   onFloor,
+  seedOf,
   standing,
   type Track,
   visitorAt,

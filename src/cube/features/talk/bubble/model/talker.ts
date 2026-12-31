@@ -22,8 +22,8 @@ export const rightward = (yaw: number): Vec3 => forward(yaw - Math.PI / 2);
 const wallAlong = (from: number, by: number): number =>
   by === 0 ? Infinity : Math.max(0, ((by > 0 ? 1 : 0) - from) / by);
 
-/** How far a bubble reaches to the side of a head, and over how much less room it swings to the other, in room sides. */
-const REACH = 1.95 * HEAD_WIDE;
+/** How far a bubble and its loudspeaker reach to the side of a head, and over how much less room they swing to the other, in room sides. */
+const REACH = 2.04 * HEAD_WIDE;
 const SWING = 0.02;
 
 /**

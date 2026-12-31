@@ -1,7 +1,7 @@
 /**
  * The bubble at a moment, on a page of its own: how large it has grown, what is
- * written in it, and its scraps once it has popped. Where in the cube that page
- * stands is `bubble`'s.
+ * written in it, its loudspeaker, and its scraps once it has popped. Where in
+ * the cube that page stands is `bubble`'s.
  */
 
 export {
@@ -12,4 +12,5 @@ export {
   middleAt,
   OUTLINE,
 } from './model/bubble';
-export type { Scrap } from './model/scraps';
+export { CARD_WHITE, figureOf, LOUDSPEAKER } from './model/loudspeaker';
+export type { Loose, Scrap } from './model/scraps';

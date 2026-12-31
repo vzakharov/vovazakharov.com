@@ -102,6 +102,7 @@ export {
   type Hearing,
   hearingSchema,
   MOST_FRAMES,
+  MOST_HEARD,
   MOST_SIGNS,
   type Sounded,
   TALK,

@@ -4,6 +4,7 @@ import {
   useEffectEvent,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react';
 
 import { FIRST_SHARED_FLOOR } from '@/cube/shared/backend-protocol';
@@ -42,7 +43,8 @@ type TalkProps = {
 /**
  * Lets the player talk to those near them while they hold a key or, on a touch
  * screen, a button: the microphone is open for as long, what is said goes out
- * to the world in signs, and the player sees the same signs along the bottom.
+ * to the world in signs, and the player sees the same signs along the bottom,
+ * and whether anybody hears them.
  */
 export function Talk({
   isSignedIn,
@@ -59,6 +61,11 @@ export function Talk({
   /** Whether the player needs no telling how to talk: they have been told, or have tried. */
   const isToldRef = useRef(false);
   const { canvasRef, write } = useOwnLine();
+  const isHeard = useSyncExternalStore(
+    world.onChange,
+    world.isHeard,
+    () => false,
+  );
   const isShared = floor !== null && floor >= FIRST_SHARED_FLOOR;
   const mayTalk = isSignedIn && isShared;
 
@@ -130,7 +137,15 @@ export function Talk({
   return (
     <>
       <div className={classes['foot']}>
-        <OwnLine ref={canvasRef} label={copy.own} {...{ isOpen }} />
+        <OwnLine
+          ref={canvasRef}
+          label={copy.own}
+          {...{ isOpen }}
+          heard={{
+            isOn: isHeard,
+            label: isHeard ? copy.heard : copy.unheard,
+          }}
+        />
         {note !== null && (
           <output
             key={note}

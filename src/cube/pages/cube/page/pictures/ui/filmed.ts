@@ -46,6 +46,7 @@ export function filmed(world: World) {
               : { id: body, at: visitorAt(at) },
           shows: ({ being }) => being !== undefined,
           saidBy: () => [],
+          hears: () => false,
         },
         view,
         floors,

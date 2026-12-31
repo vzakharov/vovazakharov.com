@@ -25,7 +25,9 @@ export type Way =
   | 'hang-up'
   | 'play'
   | 'taken'
-  | 'leave';
+  | 'leave'
+  | 'hear'
+  | 'mute';
 
 /** What the page can have done with what the player carries: a matchbox ordered in or out, or a `pen` looked at. */
 export type Ordered = MatchOrder | { pen: CarriedPen };

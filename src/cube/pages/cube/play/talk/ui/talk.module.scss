@@ -35,12 +35,21 @@
 .pen {
   position: absolute;
   top: calc(50% - 4px);
-  right: 0;
+  right: 42px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: #ff5a4a;
   box-shadow: 0 0 3px rgb(0 0 0 / 80%);
+}
+
+.loudspeaker {
+  position: absolute;
+  top: calc(50% - 17px);
+  right: 0;
+  width: 34px;
+  height: 34px;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 85%));
 }
 
 .note {

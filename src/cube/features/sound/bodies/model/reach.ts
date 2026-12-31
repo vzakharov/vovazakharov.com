@@ -51,6 +51,7 @@ export const LAWS = {
   water: { close: 0.4, halfAt: 1, carries: 5, through: 0.6 },
   machine: { close: 0.4, halfAt: 0.45, carries: 2.6, through: 0.35 },
   cry: { close: 0.9, halfAt: 0.9, carries: 5, through: 0.5 },
+  voice: { close: 0.9, halfAt: 1.2, carries: 3.5, through: 0.4 },
 } as const satisfies Record<string, Law>;
 
 /** How loud what carries by `law` is at `from`. */

@@ -72,7 +72,7 @@ type Talks = {
   onTalked: (heard: (talked: Talked) => void) => () => void;
   /** Whether word went out of whose voices this page has on, by the ids of their bodies: the sound of nobody else comes. */
   hear: (ids: Hearing['hears']) => boolean;
-  /** Whether anybody hears what the player says. */
+  /** Whether anybody hears what the player says; `onChange` tells of that too. */
   isHeard: () => boolean;
 };
 
@@ -149,12 +149,12 @@ export function openWorld(account: Account, baked: Ledger): World {
       if ('news' in said) learn(said);
       else if ('seat' in said) for (const seen of seats) seen(said);
       else if ('talk' in said) for (const each of listening) each(said);
-      else if ('isHeard' in said) ({ isHeard } = said);
+      else if ('isHeard' in said) turnHeard(said.isHeard);
       else for (const seen of watchers) seen(said);
     },
     closed: () => {
       epoch += 1;
-      isHeard = false;
+      turnHeard(false);
       for (const { reject } of asked.values()) {
         reject(new Error('The world went out of reach'));
       }
@@ -162,10 +162,18 @@ export function openWorld(account: Account, baked: Ledger): World {
     },
   });
 
+  const changed = (): void => {
+    for (const listener of listeners) listener();
+  };
   function tell(next: Told): void {
     if (next === told) return;
     told = next;
-    for (const listener of listeners) listener();
+    changed();
+  }
+  function turnHeard(next: boolean): void {
+    if (next === isHeard) return;
+    isHeard = next;
+    changed();
   }
 
   /** Says `command` and answers once the world has. */

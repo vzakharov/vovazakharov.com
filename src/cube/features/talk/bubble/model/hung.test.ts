@@ -3,9 +3,9 @@ import { describe, it } from 'node:test';
 
 import { cross, dot, forward, minus, type Quad } from '@/cube/entities/world';
 
+import { CARD_WHITE, figureOf } from '../../drawing';
 import type { Talk } from '../../line';
-import { CARD_WHITE } from './card';
-import { talkDrawn } from './hung';
+import { bubbleOf, talkDrawn } from './hung';
 import { asideOf, type Talker } from './talker';
 
 const talk = (hushed: number | null): Talk => [
@@ -46,11 +46,13 @@ describe('a bubble in a room', () => {
     }
   });
 
-  it('has every face wound the way it looks, scraps too', () => {
-    const drawn = [
-      talkDrawn(talk(null), 3, middle),
-      talkDrawn(talk(300), 3.1, middle),
-    ];
+  it('has every face wound the way it looks, scraps too, on either side of the head', () => {
+    const drawn = [middle, at(0.5, 0.94, 0)].flatMap((talker) =>
+      [true, false].flatMap((isHeard) => [
+        talkDrawn(talk(null), 3, talker, { isHeard }),
+        talkDrawn(talk(300), 3.1, talker, { isHeard }),
+      ]),
+    );
     for (const { quads } of drawn) {
       assert.ok(quads.length > 40);
       for (const { corners, normal } of quads) {
@@ -63,7 +65,7 @@ describe('a bubble in a room', () => {
 
   it('is made of less from afar', () => {
     const near = talkDrawn(talk(null), 3, middle);
-    const far = talkDrawn(talk(null), 3, middle, true);
+    const far = talkDrawn(talk(null), 3, middle, { isAfar: true });
     assert.ok(far.quads.length < near.quads.length / 2);
     assert.ok(far.ink.length > 0);
   });
@@ -71,6 +73,36 @@ describe('a bubble in a room', () => {
   it('is gone with the talk', () => {
     assert.deepEqual(talkDrawn(talk(300), 6, middle), { quads: [], ink: [] });
     assert.deepEqual(talkDrawn([], 6, middle), { quads: [], ink: [] });
+    assert.equal(bubbleOf(talk(300), 6, middle), null);
+  });
+
+  it('shows by its loudspeaker whether whoever sees it hears the talker', () => {
+    const [off = -1, on = 0, onAfar = 0] = [
+      {},
+      { isHeard: true },
+      { isHeard: true, isAfar: true },
+    ].map(
+      (seen) =>
+        talkDrawn(talk(null), 3, middle, seen).quads.filter(
+          ({ paint }) => paint === figureOf(true).paints.disc,
+        ).length,
+    );
+    assert.equal(off, 0);
+    assert.ok(on > 0 && onAfar > 0);
+  });
+
+  it('is where it is said to be, for as long as it has a loudspeaker', () => {
+    for (const talker of [middle, at(0.5, 0.94, 0)]) {
+      const bubble = bubbleOf(talk(null), 3, talker);
+      assert.ok(bubble !== null);
+      const { quads } = talkDrawn(talk(null), 3, talker);
+      const offs = quads.flatMap(({ corners }) =>
+        corners.map((corner) => Math.hypot(...minus(corner, bubble.at))),
+      );
+      assert.ok(Math.max(...offs) < 1.15 * bubble.reach);
+      assert.ok(Math.max(...offs) > bubble.reach);
+    }
+    assert.ok(bubbleOf(talk(300), 3.35, middle) !== null);
   });
 });
 
@@ -103,7 +135,7 @@ describe('the side a bubble hangs on', () => {
     for (const x of [0.07, 0.1, 0.5, 0.93]) {
       for (const z of [0.07, 0.12, 0.93]) {
         for (let yaw = 0; yaw < 6.3; yaw += 0.35) {
-          const { quads } = talkDrawn(talk(null), 3, at(x, z, yaw), true);
+          const { quads } = talkDrawn(talk(null), 3, at(x, z, yaw));
           for (const { corners } of quads) {
             for (const [cx, , cz] of corners) {
               const inside = Math.min(cx, 1 - cx, cz, 1 - cz);

@@ -13,6 +13,8 @@
     "play": "Press {E} to play",
     "taken": "Somebody is playing this one",
     "leave": "{WASD} and {Space} to play, {E} to step away",
+    "hear": "Press {E} to hear them",
+    "mute": "Press {E} to mute them",
     "quality-high": "Quality: high",
     "quality-medium": "Quality: medium",
     "quality-low": "Quality: low"
@@ -93,7 +95,9 @@
       "away": "The world is out of reach. Try again in a moment"
     },
     "button": "Hold to talk",
-    "own": "What you say, in signs"
+    "own": "What you say, in signs",
+    "heard": "Somebody hears you",
+    "unheard": "Nobody hears you"
   },
   "tapped": {
     "talk": {
@@ -106,7 +110,9 @@
       "answer": "Tap to pick up the phone",
       "hang-up": "Tap to hang up",
       "play": "Tap to play",
-      "leave": ""
+      "leave": "",
+      "hear": "Tap to hear them",
+      "mute": "Tap to mute them"
     },
     "pill": {
       "take": "Tap to take the pill",

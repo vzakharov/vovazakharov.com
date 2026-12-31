@@ -1,4 +1,3 @@
-import { pick } from '@/kernel/shared/lib/collections';
 import type { WithId } from '@/kernel/shared/typings';
 
 import type { AtEpoch } from '@/cube/shared/lib/clock';
@@ -14,7 +13,7 @@ import {
 } from '@/cube/features/happenings';
 import { type Inked, type Talk, talkDrawn } from '@/cube/features/talk';
 
-import { bodyOn, type Track, type Whoever } from '../../others';
+import { bodyOn, talkerOf, type Track, type Whoever } from '../../others';
 import type { Settings, Viewed } from './cube-mesh';
 
 /** The rooms bodies are drawn in, and what is known of them. */
@@ -27,6 +26,8 @@ type Among = {
   shows: (track: Track) => boolean;
   /** What the body `id` is heard to say. */
   saidBy: (id: string) => Talk;
+  /** Whether the page has the voice of whoever wears `badge` on. */
+  hears: (badge: string) => boolean;
 };
 
 /**
@@ -36,7 +37,7 @@ type Among = {
  */
 export function bodiesDrawn(
   tracks: ReadonlyMap<string, Track>,
-  { own, shows, saidBy }: Among,
+  { own, shows, saidBy, hears }: Among,
   { rooms, settingOf, isAfar }: InView,
   floors: ReadonlySet<number>,
   { epochMs, portalNear }: AtEpoch & NearPortals,
@@ -71,11 +72,10 @@ export function bodiesDrawn(
     if (badge !== null) badges.push(badge);
     const talk = saidBy(id);
     if (talk.length === 0) continue;
-    const talker = {
-      ...pick(someone, 'room', 'yaw', 'scale'),
-      at: someone.feet,
-    };
-    const said = talkDrawn(talk, now / 1000, talker, afar);
+    const said = talkDrawn(talk, now / 1000, talkerOf(someone), {
+      isAfar: afar,
+      isHeard: track.badge !== undefined && hears(track.badge),
+    });
     quads.push(...said.quads);
     ink.push(...said.ink);
   }

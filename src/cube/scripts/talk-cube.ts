@@ -106,6 +106,8 @@ const VIEWS = [
   { what: 'edge', away: 0.34, round: Math.PI / 2, at: 3 },
   { what: 'back', away: 0.34, round: Math.PI - 0.3, at: 3 },
   { what: 'near', away: 0.2, round: 0.1, at: 3 },
+  { what: 'heard', away: 0.2, round: 0.1, at: 3, isHeard: true },
+  { what: 'heard-far', away: 0.56, round: 0.2, at: 3, isHeard: true },
   { what: 'far', away: 0.56, round: 0.2, at: 3 },
   { what: 'walled', away: 0.32, round: 0.2, at: 3, stand: WALLED },
   { what: 'popped', away: 0.34, round: 0.1, at: HELD + LATE + 0.1 },
@@ -115,6 +117,7 @@ const VIEWS = [
   round: number;
   at: number;
   stand?: Stand;
+  isHeard?: boolean;
 }>;
 
 /** When a sheet's frames are of. */
@@ -138,13 +141,14 @@ function roomOn(n: number): Room {
   throw new Error(`Floor ${String(n)} has no such room`);
 }
 
-/** Whoever talks at `stand` as `told` has it at `at`, seen by `eye`. */
+/** Whoever talks at `stand` as `told` has it at `at`, seen by `eye`, whose page `isHeard` says hears them. */
 function staged(
   room: Room,
   { u, v, yaw }: Stand,
   talk: Talk,
   at: number,
   eye: Pose,
+  isHeard = false,
 ): SheetFrame['staged'] {
   const someone = {
     room,
@@ -155,12 +159,12 @@ function staged(
     being: undefined,
     watches: [eye.u, EYE_HEIGHT, eye.v] as const,
   };
-  const { quads, ink } = talkDrawn(talk, at, {
-    room,
-    at: someone.feet,
-    yaw,
-    scale: 1,
-  });
+  const { quads, ink } = talkDrawn(
+    talk,
+    at,
+    { room, at: someone.feet, yaw, scale: 1 },
+    { isHeard },
+  );
   return [eye, { moving: [...someoneAt(someone, NOW), ...quads], ink }];
 }
 
@@ -176,10 +180,11 @@ await withCubePage(
         VIEWS.filter(({ what }) => wanted(what)),
         async ({ what, away, round, at, ...view }) => {
           const stand = 'stand' in view ? view.stand : MIDST;
+          const isHeard = 'isHeard' in view && view.isHeard;
           const eye = eyeOn(room, stand, away, round);
           await shoot(
             named(what, 'png'),
-            ...staged(room, stand, told(at), at, eye),
+            ...staged(room, stand, told(at), at, eye, isHeard),
           );
         },
       );

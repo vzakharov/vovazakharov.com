@@ -13,7 +13,12 @@ import {
   type WithQuads,
 } from '@/cube/entities/world';
 
-import type { Board, Corners, Scrap } from '../../drawing';
+import {
+  type Board,
+  CARD_WHITE,
+  type Corners,
+  type Scrap,
+} from '../../drawing';
 import type { Inkline, Spot, Stroke } from '../../line';
 import { type Flat, type Sheet, sheetOf, spotOn } from './sheet';
 
@@ -27,15 +32,13 @@ export type Inked = Flat &
 /** What a thing is drawn in: faces lit as any others are, and ink. */
 export type Drawn = WithQuads & { ink: Inked[] };
 
-/** How thick the board is, and how far off its faces the ink on them lies, in heads. */
-const THICK = 0.07;
-const CLEAR = 0.006;
+/** How thick the board is, and how far off its faces what is on them lies, in heads. */
+export const CARD_THICK = 0.07;
+export const CARD_CLEAR = 0.006;
 
 /** Where on a bubble's sheet its ink lies, in heads before the board's middle. */
-const WET = THICK / 2 + CLEAR;
+const WET = CARD_THICK / 2 + CARD_CLEAR;
 
-/** The board's face, which the line is written on. */
-export const CARD_WHITE = 0xfd_fc_f7;
 /** The board from behind, its two outer sheets seen from the edge, the wave glued between them, and the dark behind that. */
 const BROWN = 0xb9_8e_5b;
 const WAVE = 0xcd_a3_6e;
@@ -53,9 +56,9 @@ const FOLD = [0.36, 0.7] as const;
 
 /** Of the board's edge, in heads: how thick its outer sheets are, how far the wave swings from the middle, half of how thick it is, and how proud of the dark it stands. */
 const EDGE = {
-  sheet: 0.17 * THICK,
-  swings: 0.27 * THICK,
-  half: 0.065 * THICK,
+  sheet: 0.17 * CARD_THICK,
+  swings: 0.27 * CARD_THICK,
+  half: 0.065 * CARD_THICK,
   proud: 0.002,
 } as const;
 
@@ -73,7 +76,7 @@ export const inkedOn = (
 });
 
 /** `corners` cut out of `sheet` and painted, `forth` heads before it. */
-const facedOf = (
+export const facedOf = (
   sheet: Sheet,
   [a, b, c, d]: Corners,
   forth: number,
@@ -92,7 +95,7 @@ const facedOf = (
 });
 
 /** `quad` seen from behind, in `paint`. */
-const behind = (
+export const fromBehind = (
   { corners: [a, b, c, d], normal, ...rest }: Quad,
   paint: number,
 ): Quad => ({
@@ -149,7 +152,7 @@ function edged(sheet: Sheet, a: Spot, b: Spot, isAfar: boolean): Quad[] {
       paint,
     };
   };
-  const half = THICK / 2;
+  const half = CARD_THICK / 2;
   const plain = (back: number, front: number, paint: number): Quad =>
     strip([a, back, front], [b, back, front], paint);
   if (isAfar) return [plain(-half, half, BROWN)];
@@ -216,17 +219,18 @@ function creasesOf(edge: readonly Spot[]): Stroke[] {
     : [...ridges, { ...FOLDED, points: [from, to] }];
 }
 
-/** `board` standing on `sheet`: white before, cardboard behind and all round. */
+/** `board` standing on `sheet`: `paint` before, cardboard behind and all round, of a make nobody could tell from `isAfar`. */
 export function cardOf(
   sheet: Sheet,
   { edge, faces }: Board,
   isAfar: boolean,
+  paint: number = CARD_WHITE,
 ): Drawn {
-  const half = THICK / 2;
+  const half = CARD_THICK / 2;
   const quads = [
-    ...faces.map((face) => facedOf(sheet, face, half, CARD_WHITE)),
+    ...faces.map((face) => facedOf(sheet, face, half, paint)),
     ...faces.map((face) =>
-      behind(facedOf(sheet, face, -half, CARD_WHITE), BROWN),
+      fromBehind(facedOf(sheet, face, -half, CARD_WHITE), BROWN),
     ),
     ...roundOf(edge).flatMap(([a, b]) => edged(sheet, a, b, isAfar)),
   ];
@@ -248,7 +252,7 @@ export function scrapOf(sheet: Sheet, scrap: Scrap, outline: number): Drawn {
       if (b === undefined || c === undefined) break;
       // Counterclockwise as it is read, and a triangle where it runs out.
       const face = facedOf(torn, [d ?? c, c, b, first], 0, CARD_WHITE);
-      quads.push(face, behind(face, BROWN));
+      quads.push(face, fromBehind(face, BROWN));
     }
   }
   const line = { points: rim, nib: outline, hides: 1 };
@@ -257,6 +261,6 @@ export function scrapOf(sheet: Sheet, scrap: Scrap, outline: number): Drawn {
     ink:
       rim.length === 0
         ? []
-        : [inkedOn(torn, line, { forth: CLEAR, isOneSided: true })],
+        : [inkedOn(torn, line, { forth: CARD_CLEAR, isOneSided: true })],
   };
 }

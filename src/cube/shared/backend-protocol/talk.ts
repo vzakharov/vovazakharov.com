@@ -99,7 +99,7 @@ export function unsounded<Said extends Talking>(said: Said): Said | null {
 }
 
 /** The most voices a page hears at once. */
-const MOST_HEARD = 64;
+export const MOST_HEARD = 64;
 
 /** Whom a page hears from now on, and nobody else: bodies by their presence ids. */
 export const hearingSchema = z.object({

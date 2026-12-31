@@ -7,7 +7,7 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 
-import { type Aside, middleAt, type Scrap } from '../../drawing';
+import { type Aside, type Loose, middleAt } from '../../drawing';
 import type { Spot } from '../../line';
 import { CROWN, HEAD_WIDE, rightward, type Talker } from './talker';
 
@@ -50,10 +50,10 @@ export function sheetBy(talker: Talker, aside: Aside): Sheet {
   return { ...crowned, pinnedAt: spotOn(crowned, middleAt(aside), 0) };
 }
 
-/** The sheet of `scrap`, torn off `sheet`: turned as it has turned on the page, and tumbled about its own upright. */
+/** The sheet of what hangs or has come loose of `sheet`: turned as it has turned on the page, and tumbled about its own upright. */
 export function sheetOf(
   sheet: Sheet,
-  { middle, remains, wheeled, tumbled }: Scrap,
+  { middle, remains, wheeled, tumbled }: Loose,
 ): Sheet {
   const { across, down, outward, headWide } = sheet;
   const mixed = (a: Vec3, b: Vec3, angle: number): Vec3 =>
