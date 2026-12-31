@@ -1,7 +1,7 @@
 # What is drawn in a restroom crawls out of the paper
 
 Part II of the cube's restrooms. Part I lets a player pick up a haunted sheet,
-draw on it and pin it in a stall for 999 cubles, which stay reserved. This part
+draw on it and pin it in a stall for cubles, which stay reserved. This part
 gives every restroom a clock that runs too fast, gives the thing on the paper
 that clock's nights to be out in, and adds a runbook: a session told in one line
 to follow it, by hand or on a nightly schedule, writes the creature for each new
@@ -171,7 +171,8 @@ kill. Besides:
   leaves the wall for its player's inventory, marked "retired", with a note to
   the player about that very creature, kept in the repository, so that none is
   retired without one being written. A gift of about 100 cubles goes with it;
-  the 999 are written off by then, as for any creature that has lived.
+  what the pinning cost is written off by then, as for any creature that has
+  lived.
 - **The reserved cubles are written off by the server itself**, as it wakes with
   that creature's code in its bundle: no session needs a credential for it.
 
@@ -208,9 +209,8 @@ And everything of the above that needs no creature:
   `Altered.drawings` as `Tended`. The server keeps new strokes beside the
   player's own, and `GET /drawing` answers with what hangs now, or with nothing
   while it is `hidden`.
-- **The note**, `awayNote` in `features/paper`: “gon out, backson, bisy,
-  backson”, each drawing's in a hand and a pen of its own. It hangs still and
-  makes no sound.
+- **The note**, `awayNote` in `features/paper`: “gon out, backson”, each
+  drawing's in a hand and a pen of its own. It hangs still and makes no sound.
 - **The switch**: `POST /drawing`, signed and bound to the entry's `seq`, so
   that one request changes it once; `pnpm tend:drawing` sends it to a world by
   name, and the workflow `cube-drawing.yml` runs that, from the default branch
@@ -260,8 +260,8 @@ plan sits under `docs/plans/` again.
 
 ## DRY notes
 
-- **Reused as it is**: `drawSheet` and `drawInk` for the wall, the twitching and
-  every picture of a drawing outside the game; `/polish`, `/pr` and `/preview`
+- **Reused as it is**: `drawInkedSheet` for the wall, the twitching and every
+  picture of a drawing outside the game; `/polish`, `/pr` and `/preview`
   for a run's landing.
 - **Shared, with one home**: the restroom's time in `entities/world`, read by
   the wall, the paper, the creatures, the server and the page of their nights;

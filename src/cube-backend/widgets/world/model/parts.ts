@@ -1,26 +1,13 @@
-import { z } from 'zod';
-
-import {
-  commandSchema,
-  filmingSchema,
-  movementSchema,
-  seatingSchema,
-} from '@/cube/shared/backend-protocol';
 import type { Creature } from '@/cube/features/creatures';
 
 import type { Serving } from '@/cube-backend/shared/session';
 import type { WithDb } from '@/cube-backend/shared/sql';
 import type { Beings } from '@/cube-backend/features/beings';
 import type { Reach } from '@/cube-backend/features/beings/index.no-browser';
-import type { Rules, WithClock } from '@/cube-backend/features/orders';
+import type { Rules } from '@/cube-backend/features/orders';
 
-/** What a page says over its socket, pings aside. */
-export const saidSchema = z.union([
-  commandSchema,
-  movementSchema,
-  filmingSchema,
-  seatingSchema,
-]);
+/** The world's time, in milliseconds since the epoch. */
+export type WithClock = { clock: () => number };
 
 /** What a world is stood up with. */
 export type WorldParts = Rules &

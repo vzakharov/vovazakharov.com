@@ -1,6 +1,14 @@
 /// <reference types="@webgpu/types" />
 
+import type { CanDispose } from '@/kernel/shared/typings';
+
 import type { FloorRange, Scenery } from '../../../mesh';
+
+/** What holds things on the GPU and draws them in a pass that is under way. */
+export type Drawable = CanDispose & {
+  /** Draws all there is of it, seen through `group`. */
+  draw: (pass: GPURenderPassEncoder, group: GPUBindGroup) => void;
+};
 
 /** A run of a vertex buffer and the pipeline that draws it. */
 type Run = FloorRange & { pipeline: GPURenderPipeline };

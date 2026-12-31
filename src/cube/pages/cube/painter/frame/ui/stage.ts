@@ -1,10 +1,12 @@
 /// <reference types="@webgpu/types" />
 
-import type { Boards, Scenery, Texturing } from '../../../mesh';
-import type { Drawable, Glasses, WithGlasses } from '../../glasses';
+import type { Boards, Ink, Scenery, Texturing } from '../../../mesh';
+import type { Glasses, WithGlasses } from '../../glasses';
+import type { InkDrawn } from '../../ink';
 import {
   type BoardsDrawn,
   createBoardsDrawn,
+  type Drawable,
   type Drawn,
   drawnOf,
   drawRuns,
@@ -19,11 +21,12 @@ export type Stage = Drawable &
   WithGlasses & {
     /** Replaces the rooms drawn. */
     upload: (scenery: Scenery) => void;
-    /** Replaces what moves among the rooms, drawn with them, and the badges on who walks there. */
+    /** Replaces what moves among the rooms, drawn with them, the badges on who walks there, and the ink of what they say. */
     uploadMoving: (
       scenery: Scenery,
       walkers: Scenery,
       badges: readonly Boards[],
+      ink: Ink,
     ) => void;
     /** Replaces the boards, drawn after the rooms. */
     uploadBoards: (boards: readonly Boards[]) => void;
@@ -36,13 +39,14 @@ export type Stage = Drawable &
 /**
  * An empty stage on `device`, the textures of its boards, of those in the
  * player's hands and of its badges each in a store `texturing` makes; it
- * disposes of `glasses` with itself.
+ * disposes of `glasses` and `ink` with itself.
  */
 export function createStage(
   device: GPUDevice,
   programOf: Programs['of'],
   texturing: Texturing,
   glasses: Glasses,
+  ink: InkDrawn,
 ): Stage {
   const drawn = (scenery: Scenery, kind: 'faces' | 'walkers'): Drawn | null =>
     drawnOf(device, scenery, (n) => programOf(n)[kind]);
@@ -62,13 +66,14 @@ export function createStage(
       rooms?.buffer.destroy();
       rooms = next;
     },
-    uploadMoving: (scenery, people, worn) => {
+    uploadMoving: (scenery, people, worn, said) => {
       const next = drawn(scenery, 'faces');
       moving?.buffer.destroy();
       moving = next;
       walkers?.buffer.destroy();
       walkers = drawn(people, 'walkers');
       badges.upload(worn);
+      ink.upload(said);
     },
     uploadBoards: boards.upload,
     uploadHeld: held.upload,
@@ -83,6 +88,7 @@ export function createStage(
       held.draw(pass);
       if (walkers !== null) drawRuns(pass, walkers);
       badges.draw(pass);
+      ink.draw(pass, group);
     },
     dispose: () => {
       rooms?.buffer.destroy();
@@ -92,6 +98,7 @@ export function createStage(
       held.dispose();
       badges.dispose();
       glasses.dispose();
+      ink.dispose();
     },
   };
 }

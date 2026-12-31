@@ -1,10 +1,7 @@
 import {
-  type Command,
   CUBE_BACKEND,
-  type Filming,
-  type Movement,
   PRESENCE_SOCKET,
-  type Seating,
+  type Said,
 } from '@/cube/shared/backend-protocol';
 
 const PING_MS = 10_000;
@@ -82,7 +79,7 @@ export function worldSocket({ opened, heard, closed }: Listeners) {
     },
     isOpen,
     /** Whether `said` went out; nothing waits for a connection. */
-    send: (said: Command | Movement | Filming | Seating): boolean => {
+    send: (said: Said): boolean => {
       if (socket === null || !isOpen()) return false;
       socket.send(JSON.stringify(said));
       return true;

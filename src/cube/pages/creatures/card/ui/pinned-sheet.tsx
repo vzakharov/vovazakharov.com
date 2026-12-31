@@ -1,31 +1,21 @@
-import { useEffect, useRef } from 'react';
+import { useCallback } from 'react';
 
-import { JOTTED_ON } from '@/cube/shared/backend-protocol';
+import type { Sized } from '@/kernel/shared/typings';
+
+import { PaintedCanvas } from '@/cube/shared/ui';
 import { asDrawing } from '@/cube/features/creatures';
-import { drawInk, drawSheet } from '@/cube/features/paper';
+import { drawInkedSheet } from '@/cube/features/paper';
 
 import type { WithWaking } from '../../waking';
 import { COPY } from '../../words';
 
-/** How many pixels of the picture there are to a unit of the sheet. */
-const PIXELS = 1.2;
-
 /** A picture of the drawing a creature climbs out of, as the wall has it but for the pin. */
 export function PinnedSheet({ waking: { restroom, lines } }: WithWaking) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const context = canvas?.getContext('2d');
-    if (!canvas || !context) throw new Error('No canvas to paint a sheet on');
-    drawSheet(context, canvas, restroom);
-    drawInk(context, asDrawing(lines), canvas);
-  }, [restroom, lines]);
-  return (
-    <canvas
-      ref={canvasRef}
-      aria-label={COPY.picture}
-      width={JOTTED_ON.wide * PIXELS}
-      height={JOTTED_ON.tall * PIXELS}
-    />
+  const paint = useCallback(
+    (context: CanvasRenderingContext2D, sized: Sized): void => {
+      drawInkedSheet(context, sized, restroom, asDrawing(lines));
+    },
+    [restroom, lines],
   );
+  return <PaintedCanvas {...{ paint }} label={COPY.picture} />;
 }

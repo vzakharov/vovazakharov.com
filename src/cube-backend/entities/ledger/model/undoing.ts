@@ -15,7 +15,8 @@ export function undoes({ ledger, write }: OpenLedger, account: string): void {
     if (entry.about === 'drawing') {
       ledger.dropDrawn(entry.room);
       if (entry.creature !== undefined) {
-        write({ ...entry, receipt: { ...entry.receipt, by: NOBODYS_ID } });
+        const receipt = { ...entry.receipt, by: NOBODYS_ID };
+        write({ ...entry, receipt, cubon: undefined });
         continue;
       }
     }

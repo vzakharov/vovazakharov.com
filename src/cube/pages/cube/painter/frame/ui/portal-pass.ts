@@ -11,7 +11,8 @@ import { assemble, type Grouped } from '@/gpu/shared/shader';
 import type { Seen } from '@/gpu/shared/view';
 
 import { createUniforms, type Firelit, type Lamplit } from '../../../lens';
-import type { Boards, Scenery, Texturing } from '../../../mesh';
+import type { Boards, Ink, Scenery, Texturing } from '../../../mesh';
+import type { InkDrawn } from '../../ink';
 import {
   beginScene,
   createBoardsDrawn,
@@ -41,8 +42,9 @@ export type Through = {
   opening: Float32Array<ArrayBuffer>;
   door: Scenery;
   moving: Scenery | null;
-  /** The badges on who moves there. */
+  /** The badges on who moves there, and the ink of what they say. */
   badges: readonly Boards[];
+  ink: Ink;
 };
 
 /** One encoding of the rooms beyond: what `Through` leaves to the frame. */
@@ -89,6 +91,7 @@ export function createPortalPass(
   uniformLayout: GPUBindGroupLayout,
   programOf: Programs['of'],
   texturing: Texturing,
+  ink: InkDrawn,
 ): PortalPass {
   const reflection = createReflection(device);
   const depth = createDepthTarget(device);
@@ -165,6 +168,7 @@ export function createPortalPass(
           ? null
           : drawnOf(device, through.moving, (n) => programOf(n, floor).walkers);
       badges.upload(through.badges);
+      ink.upload(through.ink);
       if (door !== null) {
         pass.setBindGroup(0, group);
         drawRuns(pass, door);
@@ -173,6 +177,7 @@ export function createPortalPass(
         pass.setBindGroup(0, uniforms.group);
         drawRuns(pass, moving);
         badges.draw(pass);
+        ink.draw(pass, uniforms.group);
       }
       pass.end();
       return reflection.run(encoder, through.seen, moving !== null);
@@ -199,6 +204,7 @@ export function createPortalPass(
       door?.buffer.destroy();
       moving?.buffer.destroy();
       badges.dispose();
+      ink.dispose();
       reflection.dispose();
       depth.dispose();
       uniforms.buffer.destroy();

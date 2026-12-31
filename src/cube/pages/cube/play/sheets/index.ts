@@ -4,12 +4,13 @@
  * `jotter`'s; the strokes, the ink and the creases, `paper`'s.
  */
 
-export { PaintedCanvas } from './ui/painted-canvas';
 export { SheetPile } from './ui/sheet-pile';
 export { jottedOn, jottings, useJotted } from './ui/use-jotted';
 export {
   type Going,
+  type InScene,
   type Jotting,
+  type PaperOut,
   SHEET_KEY,
   type SheetOut,
   type SheetShown,

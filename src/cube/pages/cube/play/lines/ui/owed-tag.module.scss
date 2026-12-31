@@ -50,7 +50,31 @@
   }
 }
 
-// As wide with one figure as with two, so that the stub stays put.
+// Stamped over the end of the price it takes off, which is still to be read.
+.waived {
+  display: inline-flex;
+  align-items: center;
+
+  s {
+    text-decoration-thickness: 2px;
+  }
+
+  > span {
+    margin-left: -3px;
+    padding: 0 5px;
+    transform: rotate(-7deg);
+    border: 2px solid currentcolor;
+    border-radius: 3px;
+    color: #a3201c;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}
+
+// As wide with one figure as with two, so that what is by it stays put.
 .countdown {
   min-width: 3.3em;
   font-variant-numeric: tabular-nums;

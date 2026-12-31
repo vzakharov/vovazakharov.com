@@ -1,7 +1,8 @@
-/** What a rehearsal's player draws on their sheet of paper, and the mouse that draws it. */
+/** What a rehearsal's player draws on their sheet of paper, the mouse that draws it, and the buttons that pin it. */
 import assert from 'node:assert/strict';
 import { z } from 'zod';
 
+import { isSo, once, reads } from './rehearsal-cues';
 import type { PlayerPage } from './rehearsal-page';
 
 import { inTurn } from '@/scene/scripts/lib/in-turn';
@@ -93,6 +94,28 @@ const rectSchema = z.object({
   height: z.number(),
 });
 
+/** Whether a sheet is up in the hands of the player of `page`, to be drawn on: on its way it takes no ink. */
+export const isSheetUp = async (page: PlayerPage): Promise<boolean> =>
+  isSo(
+    page,
+    `(() => {
+      const ink = document.querySelector('dialog[open] canvas');
+      return ink !== null && getComputedStyle(ink).visibility === 'visible';
+    })()`,
+  );
+
+/** Resolves once `isSheetUp`, with hands there to hold the sheet. */
+export async function sheetIsUp(page: PlayerPage): Promise<void> {
+  await once(async () => isSheetUp(page), 'The sheet never came up');
+  assert.ok(
+    await isSo(
+      page,
+      `document.querySelector('dialog[class*="flat"]') === null`,
+    ),
+    'the sheet lies on a desk, with hands there to hold it',
+  );
+}
+
 /** Draws `strokes` on the sheet before the player of `page`, with the mouse. */
 export async function drawnOn(
   page: PlayerPage,
@@ -124,4 +147,22 @@ export async function drawnOn(
       mouse('mouseReleased', last),
     ]);
   });
+}
+
+/** The button that pins the sheet in the hands, as page source; undefined there until it may be pressed. */
+export const PIN_BUTTON = `[...document.querySelectorAll('dialog[open] button:enabled')].find(({ textContent }) => textContent.includes('for good'))`;
+
+/** Has the player of `page` press `PIN_BUTTON`, and answer what that asks them by the button that starts with `says`, once `asked` has run. */
+export async function answersPinning(
+  page: PlayerPage,
+  says: string,
+  asked: () => Promise<void>,
+): Promise<void> {
+  await page.evaluate(`${PIN_BUTTON}.click()`, z.unknown());
+  await reads(page, 'Before it goes up');
+  await asked();
+  await page.evaluate(
+    `[...document.querySelectorAll('dialog[aria-labelledby="pin-consent"] button')].find(({ textContent }) => textContent.startsWith(${JSON.stringify(says)})).click()`,
+    z.unknown(),
+  );
 }

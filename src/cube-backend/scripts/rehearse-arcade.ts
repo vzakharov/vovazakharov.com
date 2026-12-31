@@ -19,9 +19,9 @@ import type { Seated } from '@/cube/shared/backend-protocol';
 import {
   framesIn,
   FROM,
-  isSo,
   once,
   playedFor,
+  reads,
   SLOWED,
 } from './lib/rehearsal-cues';
 import type { PlayerPage } from './lib/rehearsal-page';
@@ -57,13 +57,6 @@ const MOVES = [
 /** All `page` has heard of machines. */
 const machinesTo = async (page: PlayerPage): Promise<Seated[]> =>
   (await page.heard()).filter((said) => 'seat' in said);
-
-const reads = async (page: PlayerPage, line: string): Promise<void> =>
-  once(
-    async () =>
-      isSo(page, `document.body.innerText.includes(${JSON.stringify(line)})`),
-    `Nothing says: ${line}`,
-  );
 
 await rehearsed(async ({ hurry, player, worldNow }) => {
   await hurry(FROM, 1);

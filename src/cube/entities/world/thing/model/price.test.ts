@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { entrySchema, type Tax } from '@/cube/shared/backend-protocol';
 
-import { appreciated, priceOf, taxOf } from './price';
+import { appreciated, isCheapest, priceOf, taxOf } from './price';
 
 describe('appreciated', () => {
   it('charges a cuble short of the base from floor 10 down, whatever the base', () => {
@@ -26,6 +26,10 @@ describe('appreciated', () => {
       [66, 10, 9, 8, 7, 6].map((n) => appreciated(1, n)),
       [1, 1, 5, 39, 309, 2399],
     );
+  });
+
+  it('has a drawing pinned on the deep floors cost 499', () => {
+    assert.equal(priceOf('drawing', 20), 499);
   });
 
   it('ends every price in a nine from ten cubles up', () => {
@@ -54,6 +58,13 @@ describe('priceOf', () => {
       assert.ok(base > 0 && Number.isSafeInteger(priceOf(of, 1)));
     });
   }
+});
+
+describe('isCheapest', () => {
+  it('is of the floors where the curve has levelled out', () => {
+    for (let n = 1; n <= 66; n += 1)
+      assert.equal(isCheapest(n), priceOf('room', n) === priceOf('room', 66));
+  });
 });
 
 const taxes = (on: Tax): number[] =>

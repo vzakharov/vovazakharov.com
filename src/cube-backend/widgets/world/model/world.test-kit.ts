@@ -12,11 +12,12 @@ import {
   type Death,
   type Denial,
   FIRST_GIFT,
+  type Heard,
   type Inked,
   type News,
   type Presence,
-  type Seated,
   type Seating,
+  type Talking,
 } from '@/cube/shared/backend-protocol';
 import {
   type Gifted,
@@ -33,6 +34,7 @@ import {
   showerIn,
 } from '@/cube/features/happenings';
 
+import type { Granting } from '@/cube-backend/shared/cubon-seals';
 import { type Bearer, sealed } from '@/cube-backend/shared/session';
 import {
   migratedDb,
@@ -47,6 +49,8 @@ import {
 import { settingAt } from '@/cube-backend/features/orders/index.test-only';
 
 import { World } from './world';
+
+const nothing = (): void => undefined;
 
 const SECRET = 'a-secret-of-at-least-thirty-two-characters';
 export const NOON = Date.UTC(2026, 11, 23, 12);
@@ -100,9 +104,9 @@ export const light = { do: 'light', room: BOX, box: BOX } as const;
  * way to `ask` for something and hear what came of it.
  */
 function pageOn(join: World['join']) {
-  const told: Array<News | Presence | Seated> = [];
+  const told: Heard[] = [];
   let isOpen = true;
-  const guest = join(
+  const { hear: heardBy, close } = join(
     (event) => {
       told.push(event);
     },
@@ -110,6 +114,14 @@ function pageOn(join: World['join']) {
       isOpen = false;
     },
   );
+  let heard = Promise.resolve();
+  /** Says `text` once all that was said before it has been acted on, as a socket does. */
+  const hear = async (text: string): Promise<void> => {
+    const acted = heard.then(async () => heardBy(text));
+    heard = acted.catch(nothing);
+    return acted;
+  };
+  const guest = { hear, close };
   /** The news of one kind it was told, in order. */
   const news = <Kind extends News['news']>(kind: Kind) =>
     told.filter(
@@ -160,11 +172,23 @@ function pageOn(join: World['join']) {
       guest.hear(JSON.stringify(said)),
     /** All it was told of machines. */
     machines: () => told.filter((event) => 'seat' in event),
+    /** Has its player say something. */
+    say: async (said: Talking): Promise<void> =>
+      guest.hear(JSON.stringify(said)),
+    /** All it was told others say. */
+    talk: () => told.filter((event) => 'talk' in event),
+    /** Hears the bodies of these ids from now on. */
+    hears: async (...hears: string[]): Promise<void> =>
+      guest.hear(JSON.stringify({ hears })),
+    /** Whether anybody hears its player, each time it was told. */
+    heard: () =>
+      told.flatMap((event) => ('isHeard' in event ? [event.isHeard] : [])),
     /** The cubles it was last told it has, and all it carries. */
     balance: () => purse()?.balance,
     matchboxes: () => purse()?.matchboxes,
     pens: () => purse()?.pens,
     sheets: () => purse()?.hauntedSheets,
+    cubons: () => purse()?.cubons,
   };
 }
 
@@ -172,7 +196,7 @@ export type Page = ReturnType<typeof pageOn>;
 
 /** All `page` was told of bodies, in order. */
 export const presences = ({ told }: Page): Presence[] =>
-  told.flatMap((event) => ('news' in event || 'seat' in event ? [] : [event]));
+  told.flatMap((event) => ('pose' in event ? [event] : []));
 
 /** The bodies `page` has in sight, by id, as it was last told of each. */
 export function inSight(page: Page) {
@@ -195,8 +219,6 @@ export const BOX_OF_TWO: Left = { as: 'matchbox', matches: 2 };
 
 /** The beings of the world itself, for a `Standing` to be `inhabited` by. */
 export const living = beingsIn(sensed(showerIn, SHOWER_FLOOR));
-
-const nothing = (): void => undefined;
 
 /** Beings that do nothing and hunt nobody. */
 export const IDLE: Beings = {
@@ -306,6 +328,8 @@ export function standing({
     /** All `GET /drawing` answers with for the restroom of key `room`. */
     drawnIn: (room: string) => world.drawnIn(room),
     tend: (tending: Tending) => world.tend(tending),
+    grant: (granting: Granting) => world.cubons.grant(granting),
+    claimable: async (claim: string) => world.cubons.claimable(claim),
     /** Every row its SQL holds in `table`. */
     kept: (table: string) => db.all(sql.raw(`SELECT * FROM ${table}`)),
     /** Ends the sessions of whoever `ids` are, as deleting their keys does. */
