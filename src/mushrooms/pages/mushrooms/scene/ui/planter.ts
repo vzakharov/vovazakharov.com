@@ -1,7 +1,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
 import { mulberry32, type Random } from '@/kernel/shared/lib/mulberry32';
+import type { Stamped } from '@/kernel/shared/typings';
 
-import type { Stamped } from '@/mushrooms/shared/lib/motion';
 import {
   type Dispatching,
   type Eye,

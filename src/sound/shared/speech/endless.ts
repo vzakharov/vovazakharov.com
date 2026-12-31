@@ -1,3 +1,5 @@
+import type { Stamped, Timed } from '@/kernel/shared/typings';
+
 import type { Samples } from '@/sound/shared/signal';
 
 import { type Curve, FRAME_SECONDS } from './track';
@@ -7,14 +9,11 @@ import type { Voice } from './voice';
 /** What a mouth is steered by at one moment: every curve's value. */
 export type Moment = Record<Curve, number>;
 
-/** What a mouth does between two moments. */
-type Stretch = {
-  from: Moment;
-  to: Moment;
-  /** The second of the speech it begins at, and how many it lasts. */
-  at: number;
-  lasts: number;
-};
+/** A stretch of speech: the second of it that it begins at, and how many it lasts. */
+export type Stretch = Stamped & Timed;
+
+/** What a mouth does over a stretch, from one moment to another. */
+type Moved = Stretch & { from: Moment; to: Moment };
 
 /** What a mouth is turned down by to be as loud as a line levelled by its own peak mostly is. */
 const GAIN = 0.35;
@@ -41,14 +40,14 @@ export function endless(
   voice: Voice,
   sampleRate: number,
   grain: string,
-): (stretch: Stretch) => Samples {
+): (moved: Moved) => Samples {
   const sound = sounding(voice, sampleRate, grain);
   const stirred = stirring(sampleRate);
   const perFrame = FRAME_SECONDS * sampleRate;
-  return ({ from, to, at, lasts }) => {
-    const samples = new Float32Array(Math.round(lasts * sampleRate));
+  return ({ from, to, at, seconds }) => {
+    const samples = new Float32Array(Math.round(seconds * sampleRate));
     const first = at / FRAME_SECONDS;
-    const frames = lasts / FRAME_SECONDS;
+    const frames = seconds / FRAME_SECONDS;
     const read = (curve: Curve, frame: number): number =>
       from[curve] + (to[curve] - from[curve]) * ((frame - first) / frames);
     for (let n = 0; n < samples.length; n += 1) {

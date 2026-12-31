@@ -13,7 +13,7 @@ function dues(told: readonly Told[]) {
   const pace = pacing();
   return told.map(({ at, late = 0, isSilent = false }) => {
     const now = at + LASTS + late;
-    return { now, due: pace.due({ at, lasts: LASTS, isSilent }, now) };
+    return { now, due: pace.due({ at, seconds: LASTS, isSilent }, now) };
   });
 }
 
@@ -70,7 +70,7 @@ describe('pacing', () => {
 
   it('starts another press after the last has ended, though its hush was lost', () => {
     const pace = pacing();
-    const long = { at: 5, lasts: LASTS, isSilent: false };
+    const long = { at: 5, seconds: LASTS, isSilent: false };
     const first = pace.due(long, 1);
     const next = pace.due({ ...long, at: 0 }, 1.01);
     assert.ok(first !== null && next !== null);

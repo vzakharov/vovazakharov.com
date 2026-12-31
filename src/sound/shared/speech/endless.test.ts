@@ -55,7 +55,7 @@ function said(loud: number): number[] {
       from: momentOf(SAID, frame, loud),
       to: momentOf(SAID, frame + 1, loud),
       at: frame * FRAME_SECONDS,
-      lasts: FRAME_SECONDS,
+      seconds: FRAME_SECONDS,
     }),
   ]).flat();
 }

@@ -50,12 +50,12 @@ describe('the page’s end of players’ talk', () => {
     assert.equal(server().said.length, count);
 
     server().tell({ isHeard: true });
-    assert.ok(world.isHeard());
+    assert.ok(world.hasHearers());
     world.talk(sound);
     assert.deepEqual(last(), sound);
 
     server().close();
-    assert.ok(!world.isHeard());
+    assert.ok(!world.hasHearers());
     assert.ok(!world.talk(sound));
   });
 

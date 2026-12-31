@@ -12,7 +12,7 @@ const pointsOf = (spots: readonly Spot[]): string =>
 
 /** The loudspeaker of a bubble, on or crossed out, on the page. */
 export const Loudspeaker = ({ isOn, label }: Labeled & { isOn: boolean }) => {
-  const { body, lines, thick, paints } = figureOf(isOn);
+  const { body, lines, linesThick, paints } = figureOf(isOn);
   return (
     <svg
       className={classes['loudspeaker']}
@@ -28,7 +28,7 @@ export const Loudspeaker = ({ isOn, label }: Labeled & { isOn: boolean }) => {
       <g
         fill="none"
         stroke={cssHex(paints.lines)}
-        strokeWidth={thick}
+        strokeWidth={linesThick}
         strokeLinecap="round"
       >
         {lines.map((spots) => (

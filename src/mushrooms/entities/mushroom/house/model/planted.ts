@@ -4,7 +4,8 @@
  * mushroom it will be. How a sprout grows to full size is the mushroom's own.
  */
 
-import type { Stamped } from '@/mushrooms/shared/lib/motion';
+import type { Stamped } from '@/kernel/shared/typings';
+
 import type { Parented } from '@/mushrooms/shared/lib/random';
 import type { Occupied } from '@/mushrooms/shared/world';
 

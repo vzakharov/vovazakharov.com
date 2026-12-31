@@ -145,7 +145,7 @@ export function loudspeakerIn(
   const disc: Sheet = { ...own, pinnedAt: spotOn(own, [0, 0], BEFORE) };
   const board = discOf(isAfar ? DISC_SIDES.afar : DISC_SIDES.near);
   const [first = [0, 0]] = board.edge;
-  const { body, lines, thick, paints } = figureOf(isOn);
+  const { body, lines, linesThick, paints } = figureOf(isOn);
   const drawnOn = CARD_THICK / 2 + CARD_CLEAR;
   const rim = { points: [...board.edge, first], nib: 0.9 * OUTLINE, hides: 1 };
   return {
@@ -153,7 +153,7 @@ export function loudspeakerIn(
       ...cardOf(disc, board, true, paints.disc).quads,
       ...body.map((face) => facedOf(disc, face, drawnOn, paints.body)),
       ...lines.flatMap((line, nth) =>
-        thickly(line, thick).map((face) =>
+        thickly(line, linesThick).map((face) =>
           facedOf(disc, face, drawnOn + CARD_CLEAR * nth, paints.lines),
         ),
       ),

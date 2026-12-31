@@ -57,16 +57,14 @@ const waveOf = (nth: number): Spot[] =>
     ];
   });
 
-type Paints = Record<'disc' | 'body' | 'lines', number>;
-
 /** What is drawn on a loudspeaker's disc, about its middle. */
 type Figure = {
-  paints: Paints;
+  paints: Record<'disc' | 'body' | 'lines', number>;
   body: ReadonlyArray<readonly [Spot, Spot, Spot, Spot]>;
   /** The lines beside the cone: waves of sound, or a cross where there are none. */
   lines: ReadonlyArray<readonly Spot[]>;
   /** How thick those are, in heads. */
-  thick: number;
+  linesThick: number;
 };
 
 /** The figure of a loudspeaker that `isOn`, or is crossed out. */
@@ -74,7 +72,7 @@ export function figureOf(isOn: boolean): Figure {
   const put = ([x, y]: Spot): Spot => [(x - (isOn ? 8 : 4)) * PART, y * PART];
   return {
     paints: isOn ? ON : OFF,
-    thick: 6 * PART,
+    linesThick: 6 * PART,
     body: BODY.map(([a, b, c, d]) => [put(a), put(b), put(c), put(d)]),
     lines: (isOn ? [waveOf(0), waveOf(1)] : CROSS).map((line) =>
       line.map((spot) => put(spot)),

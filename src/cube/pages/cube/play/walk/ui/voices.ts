@@ -1,4 +1,4 @@
-import type { CanDispose } from '@/kernel/shared/typings';
+import type { CanDispose, Ending } from '@/kernel/shared/typings';
 
 import { MOST_HEARD } from '@/cube/shared/backend-protocol';
 import type { Keeping } from '@/cube/shared/keeping';
@@ -35,12 +35,8 @@ const DIES = 0.15;
 /** Seconds after the last of a voice that what it came out of is done with. */
 const RESTS = 3;
 
-type Voice = {
-  mouth: Saying;
-  outlet: Mouthpiece;
-  /** When the last of it there is ends, by its outlet's clock. */
-  until: number;
-};
+/** One of them, over once the last of it there is ends, by its outlet's clock. */
+type Voice = Ending & { mouth: Saying; outlet: Mouthpiece };
 
 /** The voices `world` tells of, through `ears`, of those whom `hears` has on by the names on their badges. */
 export function voicesHeard(
@@ -62,8 +58,8 @@ export function voicesHeard(
   const begun = (id: string): Voice | null => {
     const from = outlet();
     if (from === null) return null;
-    const { currentTime: until } = from.context;
-    const voice = { mouth: saying(seedOf(id)), outlet: from, until };
+    const { currentTime: endsAt } = from.context;
+    const voice = { mouth: saying(seedOf(id)), outlet: from, endsAt };
     voices.set(id, voice);
     return voice;
   };
@@ -89,7 +85,7 @@ export function voicesHeard(
     const said = mouth.say(talked.sound, from.context.currentTime);
     if (said === null) return;
     from.sound(said, said.at);
-    voice.until = said.at + said.samples.length / said.rate;
+    voice.endsAt = said.at + said.samples.length / said.rate;
   });
 
   return {
@@ -106,7 +102,7 @@ export function voicesHeard(
       tell([...on.keys()]);
       for (const [id, voice] of voices) {
         const body = on.get(id);
-        if (body === undefined || (now ?? 0) > voice.until + RESTS) {
+        if (body === undefined || (now ?? 0) > voice.endsAt + RESTS) {
           end(id, voice);
           continue;
         }

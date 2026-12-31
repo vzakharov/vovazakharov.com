@@ -1,6 +1,6 @@
 import { keptIn } from '@/kernel/shared/cache';
 
-import type { Rated, Rendering, Sampled } from '@/sound/shared/signal';
+import type { RatedSamples, Rendering } from '@/sound/shared/signal';
 
 import type { Follower, LetGo, Movable } from '../../bodies';
 import { bufferOf } from './buffer';
@@ -13,7 +13,7 @@ type Speaker = WithContext & { out: AudioNode };
 /** What plays all it is given from one place, which moves. */
 export type Emitter = Movable<'heard'> & {
   /** Plays `said` there once, from `at` on by its context's clock. */
-  sound: (said: Rated & Sampled, at: number) => void;
+  sound: (said: RatedSamples, at: number) => void;
 };
 
 /** A place in the room that something else plays into, on the one strand it has. */

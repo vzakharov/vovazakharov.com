@@ -1,4 +1,6 @@
-import type { Rated, Sampled } from '@/sound/shared/signal';
+import type { Stamped } from '@/kernel/shared/typings';
+
+import type { RatedSamples } from '@/sound/shared/signal';
 import { endless, type Moment } from '@/sound/shared/speech';
 
 import { type Sounded, TALK } from '@/cube/shared/backend-protocol';
@@ -7,12 +9,11 @@ import { PLAIN_THROAT, SAID_AT, STILL_MOUTH } from '../../listening';
 import { pacing } from './pacing';
 import { unpackedMouth } from './packing';
 
-/** Some of what somebody says, to be sounded over the end of what came before it. */
-export type Said = Rated &
-  Sampled & {
-    /** When it begins, by the listener's clock, in seconds. */
-    at: number;
-  };
+/**
+ * Some of what somebody says, and when it is to be sounded, in seconds of the
+ * listener's clock: over the end of what came before it.
+ */
+export type Said = RatedSamples & Stamped;
 
 /** What says somebody's talk in the cube's voice, on the page of whoever hears them. */
 export type Saying = {
@@ -49,7 +50,7 @@ export function saying(seed: number): Saying {
       const due = pace.due(
         {
           at: at * FRAME,
-          lasts: moments.length * FRAME,
+          seconds: moments.length * FRAME,
           isSilent: moments.every((moment) => isStill(moment)),
         },
         now,
@@ -59,7 +60,12 @@ export function saying(seed: number): Saying {
       samples.set(tail);
       for (const [i, moment] of moments.entries()) {
         samples.set(
-          mouth({ from: last, to: moment, at: (at + i) * FRAME, lasts: FRAME }),
+          mouth({
+            from: last,
+            to: moment,
+            at: (at + i) * FRAME,
+            seconds: FRAME,
+          }),
           SHARED + i * FRAME_SAMPLES,
         );
         last = moment;

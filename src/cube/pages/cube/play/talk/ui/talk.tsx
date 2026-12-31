@@ -63,7 +63,7 @@ export function Talk({
   const { canvasRef, write } = useOwnLine();
   const isHeard = useSyncExternalStore(
     world.onChange,
-    world.isHeard,
+    world.hasHearers,
     () => false,
   );
   const isShared = floor !== null && floor >= FIRST_SHARED_FLOOR;

@@ -73,7 +73,7 @@ type Talks = {
   /** Whether word went out of whose voices this page has on, by the ids of their bodies: the sound of nobody else comes. */
   hear: (ids: Hearing['hears']) => boolean;
   /** Whether anybody hears what the player says; `onChange` tells of that too. */
-  isHeard: () => boolean;
+  hasHearers: () => boolean;
 };
 
 export type WithTold = {
@@ -288,7 +288,7 @@ export function openWorld(account: Account, baked: Ledger): World {
     },
     onTalked: (heard) => heardBy(listening, heard),
     hear: (hears) => socket.send({ hears }),
-    isHeard: () => isHeard,
+    hasHearers: () => isHeard,
     rise: () => {
       if (told.death === null) return;
       watched = told.death.at;
