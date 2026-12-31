@@ -107,13 +107,17 @@ await rehearsed(async (rig) => {
     'It never backed off',
   );
   const struck = worldNow();
-  await page.hold('KeyW');
-  await inTurn([700, 2000, 3500, 5500], async (after) => {
+  const backsOff = async (after: number): Promise<void> => {
     await until(struck + after);
     await shoot(page, `it-backs-off-${String(after)}`);
     await shoot(other, `it-backs-off-${String(after)}-seen-by-another`);
-  });
+  };
+  await page.hold('KeyW');
+  await inTurn([700, 2000], backsOff);
+  // Any longer and, where frames are quick, they are up against the far wall,
+  // with no step left to set it off by.
   await page.release('KeyW');
+  await inTurn([3500, 5500], backsOff);
   await other.leave();
   assert.deepEqual(await newsOf(page, 'death'), []);
 
