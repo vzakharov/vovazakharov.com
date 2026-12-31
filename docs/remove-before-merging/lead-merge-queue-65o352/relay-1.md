@@ -291,8 +291,11 @@ Suite green.
   on in software, for comparison. Vova then told #368's session directly "main has
   got gpu now, see if it’s useful", so that session runs `refuge` on a card, then
   `attack` and `score`, one by one; the lead starts none. Rented GPU scripts review,
-  `session_01WLCYzwCwxs3suAX8DQewp6`, is asked for the smallest fix of the 404, no PR:
-  ask Vova whether it is worth one.
+  `session_01WLCYzwCwxs3suAX8DQewp6`, has a one-line fix for the 404, tried with a
+  test and not pushed: `isRefusal` in `src/rental/scripts/lib/runtime.ts:33` also
+  takes a 404. It rides with the next change to the renting code, since only a first
+  publish of the Worker should hit it; if run 53011098943 gets the same 404, it is
+  worth a PR at once, and that needs Vova's ask.
 - **#372** DNS work goes to the host the nameservers name — draft with a squash
   proposal, `docs:`, publishes nothing, touches no cube code, so it fits any gap.
   Cloudflare PR deployments and infrastructure,
