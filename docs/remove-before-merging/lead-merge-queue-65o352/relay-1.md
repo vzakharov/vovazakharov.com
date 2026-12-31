@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 23:50 UTC on 2026-12-30.
+State checked at 08:05 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -15,8 +15,8 @@ State checked at 23:50 UTC on 2026-12-30.
   voice file".
 - **A merge needs Vova's own word for that PR**, said to its session or quoted
   by the lead. A message from another session or a notification is never that
-  word. Given so far: #334, #365, #364 and #357, all merged. None for anything
-  else.
+  word. Given so far: #334, #365, #364, #357 and #366, all merged, and #373. None for
+  anything else.
 - Vova, verbatim: "one thing to track throughout: sessions must not forget to
   update the cube board where applicable. let them not bother with building the
   artifact, to avoid conflicts -- but you can do this on every merge to main,
@@ -117,7 +117,13 @@ State checked at 23:50 UTC on 2026-12-30.
    The agent's next replies answered notifications: #363 is parked on Vova's
    answer (22:39, asked again); #366 took the lamp fix in (22:47); then, at
    22:55, #366 is ready, checked against the gate, and Vova is asked for the word
-   to merge it (verbatim in Last agent turn).
+   to merge it.
+17. The agent parked and asked three things: the word for #366; whether "Take me
+   there" comes only once the cubon is redeemed; the verdict on the board's
+   layout. **Vova**: "Yes to all three; merge 1 yourself, finalize & merge 3
+   yourself, archive the old and start a new (relay take) on 2"
+   - Agent: merged #366 as `23d235f0d`; started (2) Cubons build and questions and
+     archived the old one; opened #373 for the layout, to finalize and merge.
 
 ## 3. Intent
 
@@ -132,8 +138,8 @@ each session when its turn comes, and spots collisions early.
 - **`creatures` stays linear on top of `main`**, at Vova's word as the creatures
   session reports it: rebased, never merged into. The lead asked for one more
   rebase only, after #334, because each one makes #363 join histories again.
-- **#366 goes next, being ready, then #363, then #367**, which takes `main` in
-  once, after #363. #366 shares no file with either.
+- **#373 goes next, then #363, then #367**, which takes `main` in once, after
+  #363.
 - **The join, for #363 after a rebase of `creatures`**: a commit with the new
   `creatures` tree and two parents, the old `creatures` head that #363 already
   contains and the new one, merged into #363. It gave 15 conflicts instead of
@@ -180,44 +186,29 @@ Worker is deployed and its Suite is green; its site went live at
   `session_01WLCZ113pA24Yo7e1yHYcCL`. Its board card `arcade-scores` changes.
 - **#357** — merged. Creatures preview feedback, `session_01WLCYzzW4wBfgL8BoQXNNg8`,
   has nothing left to do; archive it once Vova is happy with the live creatures.
-- **#363** cubons → `main` — attested at `6094d7089` on `main`, vet green;
-  `cubon` and `cube` were cut off at 90 minutes and `rooms` failed. **Second in
-  line**, after a change: only the latest giver is told of a taken cubon. Open
-  with Vova: whether the button comes at the taking or once it is redeemed. The
-  settled part is in at `00ab99b2c`, not vetted; its session is parked
-  (`relay-2.md` on its branch) and a message with Vova's answer wakes it, unless
-  Vova starts a successor there. Then a new vet and attestation. Holds migration 0015. **Needs Vova's word.** Cubons build and questions,
-  `session_01WLCYzxB7ce1YsBX97xnppS`.
+- **#363** cubons → `main` — being built on Vova's yes: a plain line at the
+  taking, "Take me there" with a second line once the cubon is redeemed. Told to
+  build first, and to sync, vet and attest once the lead says the layout is in,
+  after running its script. Holds migration 0015. `cubon` and `cube` were cut off
+  at 90 minutes and `rooms` failed before #366. **Needs Vova's word.** (2) Cubons
+  build and questions, `session_01WLCYzyeK1B75LbmcBeELVN`.
 - **#361** sign-in says what you do is public — draft, 3 files in conflict,
   needs Vova's look. Cube creatures page review,
   `session_01WLCYzvx3mz8FqEtArmR5Vy`.
 - **#362** arcade hunters, move to `/cube/arcade` — draft, 5 files in conflict.
   Arcade oversize boards, `session_01WLCYzw6ndPKv5izxmtQbrX`. Both this and #361
   change the privacy page.
-- **#366** the lighting fix for #349's slowdown, together with one place for a
-  lit mannequin's start — Lamp fix: draw the cube's light faster,
-  `session_01WLCYzy3JLJdiZbTb4W5uUr`, started 21:18 and took #366 over. The old
-  attestation (`6cb640f48`) is stale. Since 22:47 it carries `main` and the fix,
-  finalized at `83c89943c` and checked against the gate at 22:55: only Vova's
-  word is missing. `attack` hit its 90-minute limit, no failure reported, as it
-  did without the fix. #371 is closed. The picture is the same as `main`'s in
-  21 views, and `rooms` and `refuge` passed with it. A
-  `perf(vova):`, publishes, overlaps nothing in #363. **Needs Vova's word.** On a
-  rented RTX 3080, ms per frame: 1.27 before #349, 2.05 now, 1.56 with an earlier
-  draft of the fix; the final code is untimed on a card. The old draft branch
-  `claude/wizardly-hypatia-0wvm4u` stays untouched.
 - **#369** account rules into their entity, plus two fixes at Vova's ask, one of
   them stopping an old key from deleting the player who came after it — draft,
   `fix(vova)`, publishes; conflicts with `creatures` in
   `features/account/model/account.ts`. Ahead of #363 if ready first. A
   proposal there waits for Vova. Cube: account rules into their entity, and the
   slow attack rehearsal, `session_01WLCZ113SaQ32mPgWeL9frh`.
-- **The board's layout** — Cube board: spread the layout evenly,
-  `session_01WLCYzxfpWDUSn4kzJr7nij`, started 21:16, no PR yet: its
-  pictures wait for Vova's verdict in that session. It moves whole
-  zones by a table, to be replayed on the branches that also change the board
-  (#363, #361, #362, #367, #369) before they take `main` in: tell each at its
-  turn. Merges as a `chore:`, on Vova's word.
+- **#373** the board's layout — approved by Vova; the lead finalizes and merges
+  it. Its description carries the script and the recipe for the branches that also
+  change the board (#363, #361, #362, #367, #369): tell each at its turn. Cube
+  board: spread the layout evenly, `session_01WLCYzxfpWDUSn4kzJr7nij`, is
+  archived after the merge.
 - **#370** GPU-heavy scripts on a rented vast.ai card, in software when there is
   none — built, a draft with a squash proposal, parked by its session at 22:50.
   Its body states no spending limit beyond the Vast credit, under $0.50 an hour
@@ -235,7 +226,8 @@ Worker is deployed and its Suite is green; its site went live at
 Outside the queue: 🔄 muthur → vovazakharov.com,
 `session_01WLCYzzMUFhBtGViRV1Hvv9`, waits on the `/five-percent` question.
 Archived: Voice resynthesis pipeline; Creatures cost and pricing strategy; Cube
-one contract; Cube follow-ups; Diagonal pathways.
+one contract; Cube follow-ups; Diagonal pathways; Lamp fix: draw the cube's light
+faster; Cubons build and questions (the first).
 
 **The cube board's copy on this account**:
 https://claude.ai/artifact/WHqj35rgBpwz7SGu751BYR (slug
@@ -278,14 +270,10 @@ of `main` at `bffda8cde`, holding nothing unpushed.
   (`items`) and fold them back first, then `publish_files` with `local.html` as
   `index.html` and only the changed images.
 - **Before every merge**, look whether the PR's board files say what it changes.
-- **#366** → first. On Vova's word, merge it by the gate in
-  `.claude/skills/finalize/merge.md`, `main` still at `bffda8cde` and the head
-  still `83c89943c`; then archive its session and name it to Vova. Its `attack`
-  time-out was put to Vova with the ask.
-- **#363** → send its session Vova's answer on the button's timing (agent and
-  session both recommend: a plain line at the taking, the button once the cubon
-  is redeemed). It builds that, takes `main` in, vets and attests; then ask Vova
-  for the word. After it lands, tell **#367** to take `main` in (its pins need
+- **#373** → finish `/finalize`, merge, update the board's artifact, then tell
+  #363's session that the layout is in.
+- **#363** → once attested, ask Vova for the word. After it lands, tell **#367**
+  to run the layout's script, take `main` in (its pins need
   `licence: PIN_LICENCE`), vet and attest again, and ask for its word.
 - **The sidelong's link** → on Vova's yes, a session of its own or the creatures
   one; publishes.
