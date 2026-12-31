@@ -4,10 +4,11 @@ import { describe, it } from 'node:test';
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
 import { maze } from '../../maze';
-import { isRoom, type Pose, type Room, roomKey } from '../../room';
+import { type Pose, type Room, roomKey } from '../../room';
 import type { HoleOf } from './hole';
 import { seenFrom, sight, withBelow } from './rooms';
 import { mazeWalls, type Walls } from './walls';
+import { drawsFrom, pathWalls } from './walls.test-kit';
 
 const pose: Pose = {
   n: 66,
@@ -93,29 +94,6 @@ const at = (east: number, south: number): Room => ({
   x: X + BigInt(east),
   y: Y + BigInt(south),
 });
-
-/**
- * Walls closed everywhere but between the listed rooms' neighbours: each pair
- * of consecutive rooms of a path is one opening. Asking past the cube throws,
- * so a test fails if the walk ever reaches beyond it.
- */
-function pathWalls(...paths: Room[][]): Walls {
-  const open = new Set<string>();
-  for (const path of paths) {
-    for (const [i, room] of path.entries()) {
-      const next = path[i + 1];
-      if (next === undefined) break;
-      const west = next.x < room.x || next.y < room.y ? next : room;
-      const side = next.x === room.x ? 'S' : 'E';
-      open.add(`${side} ${roomKey(west)}`);
-    }
-  }
-  const ask = (side: string) => (n: number, x: bigint, y: bigint) => {
-    if (!isRoom(n, x, y)) throw new Error(`Asked past the cube: ${x}, ${y}`);
-    return open.has(`${side} ${roomKey({ n, x, y })}`);
-  };
-  return { isOpenEast: ask('E'), isOpenSouth: ask('S') };
-}
 
 /** The straight run of rooms from `from` to `to`, both ends included. */
 const run = ({ n, x, y }: Room, to: Room): Room[] => {
@@ -236,11 +214,7 @@ function rayRooms(
 describe('sight on a rolled maze', () => {
   it('holds every room a ray reaches from the eye’s room or one it opens into', () => {
     const walls = mazeWalls(maze({ seed: '8675309', maze: 0 }));
-    let seed = 1;
-    const random = () => {
-      seed = (seed * 48_271) % 2_147_483_647;
-      return seed / 2_147_483_647;
-    };
+    const random = drawsFrom(1);
     const far = 12;
     for (const n of [4, 10, 60]) {
       for (let trial = 0; trial < 12; trial += 1) {

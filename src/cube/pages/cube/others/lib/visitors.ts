@@ -1,6 +1,7 @@
 import type { Seeded, WithId } from '@/kernel/shared/typings';
 
 import { clamp, clamp01, lerp, ramp } from '@/scene/shared/lib/ease';
+import { mixing } from '@/scene/shared/lib/mixing';
 
 import {
   type Badged,
@@ -11,16 +12,18 @@ import {
   type Presence,
 } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
-import { shortTurn } from '@/cube/shared/lib/turn';
+import { yawBetween } from '@/cube/shared/lib/turn';
 import { themeOf } from '@/cube/entities/theme';
 import {
   type EyeRaised,
   type GroundPose,
   offTo,
+  onItsFloor,
   plantedWord,
   type Pose,
   type Room,
   roomAt,
+  roomKey,
   type Spotted,
   type Vec3,
 } from '@/cube/entities/world';
@@ -31,7 +34,7 @@ import type {
   Swift,
   WithBeing,
 } from '@/cube/features/happenings';
-import { WALK_STRIDE } from '@/cube/features/player';
+import { plantedWalls, WALK_STRIDE } from '@/cube/features/player';
 import type { Gaited, Living, SoundCue } from '@/cube/features/sound';
 
 import { heardAt } from './earshot';
@@ -110,16 +113,14 @@ export type Track = Badged & {
 /** What comes with a move: the footfall it made, counted, the being it is, and the badge it wears. */
 type Moving = WithBeing & Badged & { step?: Presence['step'] };
 
+const visitorBetween = mixing(['u', 'v', 'eyeAbove', 'scale'], lerp);
+
 function between({ from, to, receivedAt }: Track, now: number): Visitor {
   const share = clamp01((now - receivedAt) / MOVE_MS);
   if (share === 1) return to;
   return {
-    ...to,
-    u: lerp(from.u, to.u, share),
-    v: lerp(from.v, to.v, share),
-    yaw: from.yaw + share * shortTurn(to.yaw - from.yaw),
-    eyeAbove: lerp(from.eyeAbove, to.eyeAbove, share),
-    scale: lerp(from.scale, to.scale, share),
+    ...visitorBetween(from, to, share),
+    yaw: yawBetween(from.yaw, to.yaw, share),
   };
 }
 
@@ -277,13 +278,19 @@ function watchedBy(
   return hunted?.n === at.n ? pointIn(at, hunted) : null;
 }
 
+/** `at` by the room whose floor the maze has it on, in a bought corner too: the one it is lit as standing in. */
+function lit(at: Visitor): Visitor {
+  const spot = onItsFloor(plantedWalls.slants, at);
+  return { ...at, ...spot, room: roomKey(spot) };
+}
+
 /** The body `track` follows at `now`, its head on one of `players` if it is a being. */
 export function bodyOn(
   track: Track,
   now: number,
   players: Players = new Map(),
 ): Someone {
-  const pose = between(track, now);
+  const pose = lit(between(track, now));
   const { u, v, eyeAbove, scale, yaw } = pose;
   const { walked, being, badge, receivedAt } = track;
   const elapsed = (now - receivedAt) / MOVE_MS;

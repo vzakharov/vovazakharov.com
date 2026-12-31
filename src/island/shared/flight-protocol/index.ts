@@ -17,13 +17,13 @@ export const FLIGHT_SIGNAL = {
  * follows, since a flight is always 16:9, and both rows are whole multiples of
  * the 256 bytes WebGPU aligns a readback to.
  */
-export const FLIGHT_HEIGHT = z.enum(['720', '1440']).default('720');
+export const flightHeightSchema = z.enum(['720', '1440']).default('720');
 
 /** How often a flight is drawn and sent, in frames a second: `FPS` in `sender.py`. */
 export const FLIGHT_FPS = 60;
 
 /** The STUN and TURN servers a peer connection looks for its route through. */
-export const ICE_SERVERS = z.array(
+export const iceServersSchema = z.array(
   z.object({
     urls: z.union([z.string(), z.array(z.string())]),
     username: z.string().optional(),

@@ -92,7 +92,7 @@ const BACKENDS = ['webgl2', 'webgpu'] as const;
 /** The hour a fresh page opens at: `setTime` counts from the opening's sun. */
 const OPENING_HOURS = 0;
 
-const GPU_COUNTS = z
+const gpuCountsSchema = z
   .object({
     draws: z.number(),
     uploads: z.number(),
@@ -254,7 +254,10 @@ async function main(): Promise<void> {
               z.array(z.number()),
             );
             const last = times.at(-1);
-            const counts = await tab.evaluate(call('gpuCounts'), GPU_COUNTS);
+            const counts = await tab.evaluate(
+              call('gpuCounts'),
+              gpuCountsSchema,
+            );
             const queued =
               counts === null
                 ? ''

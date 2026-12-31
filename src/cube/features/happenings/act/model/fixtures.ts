@@ -9,6 +9,7 @@ import {
   holeMiddle,
   minus,
   plus,
+  type Setting,
   times,
   unit,
   UP,
@@ -20,24 +21,19 @@ import {
   about,
   bar,
   block,
+  isWalledAt,
   next,
+  offSlants,
   onSide,
   shutCorners,
-  shutSides,
   type Side,
   SIDE_FRAMES,
   sideAt,
+  SIDES,
   spot,
   tilted,
 } from '../../solid';
-import {
-  type Act,
-  NOTHING,
-  pick,
-  shown,
-  sounding,
-  type Staging,
-} from '../../staging';
+import { type Act, NOTHING, pick, shown, sounding } from '../../staging';
 
 const DOOR_PAINTS = [0x5a_3a_22, 0x7a_7c_78, 0x2e_4a_3a, 0xc8_c2_b0] as const;
 const DARK = 0x01_01_01;
@@ -47,17 +43,24 @@ const DOOR = { wide: 0.16, tall: 0.4, jamb: 0.012, proud: 0.01 } as const;
 /** How far the leaf swings: a hand's width at the latch. */
 const AJAR = 0.02 / DOOR.wide;
 
+/** Where along a side a door's middle can go: one place in either half of it. */
+const DOOR_MIDDLES = [0.22, 0.78] as const;
+
 /**
- * Where along `side` a door goes: the half of the wall away from the room's
- * hole, whose shelf hangs level with it.
+ * Those of `DOOR_MIDDLES` that `side` has a wall at, but none in the half level
+ * with the room's hole, whose shelf hangs there.
  */
-function doorAlong({ setting, chance }: Staging, side: Side): number {
+function doorwaysOn(setting: Setting, side: Side): number[] {
   const { base, along } = SIDE_FRAMES[side];
   const [x, , z] = along;
-  const sides = [0.22, 0.78] as const;
-  if (setting.hole === null) return pick(sides, chance('spot'));
-  const { u, v } = holeMiddle(setting.hole);
-  return (u - base[0]) * x + (v - base[2]) * z < 0.5 ? sides[1] : sides[0];
+  const { hole } = setting;
+  return DOOR_MIDDLES.filter((middle) => {
+    if (!isWalledAt(setting, side, middle)) return false;
+    if (hole === null) return true;
+    const { u, v } = holeMiddle(hole);
+    const level = (u - base[0]) * x + (v - base[2]) * z;
+    return level < 0.5 !== middle < 0.5;
+  });
 }
 
 /**
@@ -66,11 +69,15 @@ function doorAlong({ setting, chance }: Staging, side: Side): number {
  */
 export const door: Act = (staging) => {
   const { setting, age, chance } = staging;
-  const side = sideAt(shutSides(setting), chance('side'));
+  const side = sideAt(
+    SIDES.filter((each) => doorwaysOn(setting, each).length > 0),
+    chance('side'),
+  );
   if (side === null) return NOTHING;
   const { along, into } = SIDE_FRAMES[side];
   const { room } = setting;
-  const left = doorAlong(staging, side) - DOOR.wide / 2;
+  const middle = sideAt(doorwaysOn(setting, side), chance('spot')) ?? 0.5;
+  const left = middle - DOOR.wide / 2;
   const at = (a: number, up: number, out: number): Vec3 =>
     onSide(setting, side, left + a, up, out);
   const swung =
@@ -142,6 +149,8 @@ const JOINTS = 5;
 const SEGMENT = 0.068;
 /** A folded segment's angle from hanging: nearly flat under the ceiling. */
 const FOLDED = 1.48;
+/** How far a limb, sideways, or its fingers, on their way down, go past the segment. */
+const LIMB_HALF = 0.02;
 const LIMB = { stuff: 'skin', tint: 0x4a_42_46 } as const;
 
 /**
@@ -154,11 +163,11 @@ export const unfolding: Act = (staging) => {
   const down = times(UP, -1);
   const out = smooth(ramp(age, 0, 6)) - ramp(age, 12, 13);
   const sway = 0.06 * Math.sin(age * 0.8);
-  const anchor: Vec3 = [
-    0.3 + 0.4 * chance('u'),
-    CEILING_HEIGHT - 0.007,
-    0.3 + 0.4 * chance('v'),
-  ];
+  const anchor = offSlants(
+    setting,
+    [0.3 + 0.4 * chance('u'), CEILING_HEIGHT - 0.007, 0.3 + 0.4 * chance('v')],
+    WALL_HALF + SEGMENT + LIMB_HALF,
+  );
   const reach = (angle: number, long: number) =>
     times(tilted(down, plane, angle), long);
   const joints = [anchor];

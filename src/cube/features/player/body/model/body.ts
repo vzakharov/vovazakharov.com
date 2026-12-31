@@ -8,9 +8,16 @@ import {
   isSameWall,
   leafLine,
   type Pose,
+  type Room,
+  roomBeyond,
+  slantLine,
+  type Slants,
+  stepped,
+  STEPS,
+  STRAIGHT,
 } from '@/cube/entities/world';
 
-import { onWall, type Ways } from './door';
+import { isInRoom, onWall, OPEN_ANGLE, type Ways } from './door';
 
 /** Push-out passes per sub-step; a corner needs two, a wall end three. */
 const PASSES = 4;
@@ -23,7 +30,11 @@ type Segment = { a: InRoom; b: InRoom };
 /** A length of a wall, from and to, in room sides from its north or west end. */
 type Span = readonly [number, number];
 
+/** What stands of a wall, by whether each of its halves does. */
 const WHOLE: readonly Span[] = [[0, 1]];
+const FIRST: readonly Span[] = [[0, 0.5]];
+const SECOND: readonly Span[] = [[0.5, 1]];
+const NONE: readonly Span[] = [];
 
 /** What stands of a wall a doorway is cut in: either side of the cut. */
 const JAMBS: readonly Span[] = [
@@ -31,21 +42,50 @@ const JAMBS: readonly Span[] = [
   [DOORWAY_CUT.to, 1],
 ];
 
+const swingsAt = (pose: Pose, ajar: Ajar): boolean =>
+  ajar.angle < OPEN_ANGLE && isInRoom(pose, roomBeyond(ajar));
+
+/** The slanted walls of `room`, which is `east` and `south` rooms from the one whose frame they are in. */
+const slantedIn = (
+  slants: Slants,
+  room: Room,
+  [east, south]: readonly [number, number],
+): Segment[] =>
+  slants.cutsOf(room).map(({ corner }) => {
+    const [from, to] = slantLine(corner);
+    return {
+      a: { u: from.u + east, v: from.v + south },
+      b: { u: to.u + east, v: to.v + south },
+    };
+  });
+
 /**
  * The closed walls a body in `pose`'s room can touch, as segments on the
- * lines `u = 0`, `u = 1`, `v = 0` and `v = 1` of that room's frame. The closed
+ * lines `u = 0`, `u = 1`, `v = 0` and `v = 1` of that room's frame, and the
+ * slanted ones across its corners and those of the rooms beside it. The closed
  * walls' ends are the door jambs; floor 1's wall stands either side of the
  * doorway out of the cube, and so does the wall of the door `walls` holds
- * ajar, whose leaf stands where it has turned to.
+ * ajar, whose leaf stands where it has turned to. One still turning into the
+ * body's own room goes past the body instead, which it would pin to the wall.
  */
 export function closedWalls(pose: Pose, walls: Ways): Segment[] {
   const { n, x, y } = pose;
+  const { slants = STRAIGHT } = walls;
   const ajar = walls.ajar ?? null;
-  const standing = (wall: DoorWall): readonly Span[] =>
-    isSameWall(wall, EXIT.wall) || (ajar !== null && isSameWall(wall, ajar))
-      ? JAMBS
-      : WHOLE;
-  const segments: Segment[] = ajar === null ? [] : [leafOf(pose, ajar)];
+  const standing = (wall: DoorWall): readonly Span[] => {
+    if (
+      isSameWall(wall, EXIT.wall) ||
+      (ajar !== null && isSameWall(wall, ajar))
+    )
+      return JAMBS;
+    if (slants.stands(wall, 0)) return slants.stands(wall, 1) ? WHOLE : FIRST;
+    return slants.stands(wall, 1) ? SECOND : NONE;
+  };
+  const segments: Segment[] = [
+    ...(ajar === null || swingsAt(pose, ajar) ? [] : [leafOf(pose, ajar)]),
+    ...slantedIn(slants, pose, [0, 0]),
+    ...STEPS.flatMap((step) => slantedIn(slants, stepped(pose, step), step)),
+  ];
   for (const d of [-1, 0, 1]) {
     const big = BigInt(d);
     for (const line of [0, 1]) {

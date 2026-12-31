@@ -11,26 +11,27 @@ import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import {
   type Facing,
   farSideOf,
+  firstOf,
+  likelyRooms,
   plantedWord,
   type Room,
   roomAt,
+  roomBefore,
   roomBeyond,
   roomKey,
+  roomsTo,
 } from '@/cube/entities/world';
 
 import {
   type Amid,
   DOUSING,
   endOf,
-  firstOf,
+  grounded,
   isWary,
   type Life,
-  likelyRooms,
   PACE,
   type Plan,
   REVENANTS_DOOR,
-  roomBefore,
-  roomsTo,
   sampled,
   type Senses,
   standing,
@@ -245,9 +246,18 @@ export function chosen(
   at: Location,
   now: number,
 ): Life {
-  const going: Going = { ...amid, at, sets: now, ...gaitOf(life) };
+  const { senses } = amid;
   const { quarry, legs, home } = life;
-  const choice = choiceOf(life, going);
+  const going: Going = {
+    ...amid,
+    at: grounded(senses, at),
+    sets: now,
+    ...gaitOf(life),
+  };
+  const choice = choiceOf(
+    { ...life, quarry: quarry && grounded(senses, quarry) },
+    going,
+  );
   const { course, next, heading } = choice;
   const drift = rollsOf(home).drift.at({ leg: legs });
   return {

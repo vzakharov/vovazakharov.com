@@ -8,6 +8,7 @@ import type {
   Tended,
   WithSold,
 } from '@/cube/shared/backend-protocol';
+import type { AtEpoch } from '@/cube/shared/lib/clock';
 
 import { type Deeds, deedsIn } from './deeds';
 
@@ -42,7 +43,7 @@ export const isPinnedThere = (
   { room, receipt }: Hung,
 ): boolean => restroom === room && pinnedAt === receipt.at;
 
-/** A drawing on a restroom's wall: when it was pinned, and what has been done to it since. */
+/** A drawing on a restroom's wall: when it was pinned, and what has become of it since. */
 export type Pinned = Tended & PinnedThen;
 
 /** When what is drawn on it was last changed, which no two drawings of one restroom share. */
@@ -65,6 +66,9 @@ export type WithAltered = { altered: () => Altered };
 
 /** Told of the world as it stands at one instant. */
 export type InWorld = { world: Altered };
+
+/** The same, and of that instant. */
+export type WorldAt = InWorld & AtEpoch;
 
 export const UNALTERED: Altered = {
   taken: new Set(),
@@ -90,7 +94,7 @@ export function alteredBy(ledger: Ledger): Altered {
     sold: new Map(
       entries
         .filter(isAbout('room'))
-        .map(({ room, mount, owner }) => [room, { mount, owner }]),
+        .map(({ room, seq, owner }) => [room, { seq, owner }]),
     ),
     mannequins: new Map(
       entries
@@ -106,9 +110,9 @@ export function alteredBy(ledger: Ledger): Altered {
     drawings: new Map(
       entries
         .filter(isAbout('drawing'))
-        .map(({ room, receipt, fate, redrawn }) => [
+        .map(({ room, receipt, fate, redrawn, creature }) => [
           room,
-          { pinnedAt: receipt.at, fate, redrawn },
+          { pinnedAt: receipt.at, fate, redrawn, creature },
         ]),
     ),
   };
@@ -128,8 +132,8 @@ export type Held = {
   sheets: readonly Sheet[];
 };
 
-/** Rooms bought, by `roomKey`, each where its sign hung. */
-export type Holdings = ReadonlyMap<string, About<'room'>['mount']>;
+/** Rooms bought, by `roomKey`. */
+export type Holdings = ReadonlySet<string>;
 
 /** All a player has: what they have about them, the rooms they bought, and what they left in rooms. */
 export type Purse = Held & { holdings: Holdings; deeds: Deeds };
@@ -149,11 +153,11 @@ export function purseOf(ledger: Ledger, player: string): Purse {
     matchboxes: own?.matchboxes ?? [],
     pens: own?.pens ?? [],
     sheets: own?.hauntedSheets ?? [],
-    holdings: new Map(
+    holdings: new Set(
       entries
         .filter(isAbout('room'))
         .filter(({ owner }) => owner === player)
-        .map(({ room, mount }) => [room, mount]),
+        .map(({ room }) => room),
     ),
     deeds: deedsIn(entries, player),
   };

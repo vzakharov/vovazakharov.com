@@ -1,13 +1,17 @@
 import type { Being, Death, Location } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT, WALK_SPEED } from '@/cube/shared/lib/body';
-import { type Room, roomBeyond, roomKey } from '@/cube/entities/world';
+import {
+  firstOf,
+  type Passing,
+  type Room,
+  roomBeyond,
+  roomKey,
+  route,
+} from '@/cube/entities/world';
 
 import {
   type Course,
-  firstOf,
   type Life,
-  type Passing,
-  route,
   sampled,
   sensed,
   type ShowerIn,
@@ -91,12 +95,13 @@ export type Stage = {
   match: { burns: number };
 };
 
-/** Beings brought back from `rows`, before whoever `watched` says is to know of them, and by default sees them. */
+/** Beings brought back from `rows`, by what each `knows` of the world, before whoever `watched` says is to know of them, and by default sees them. */
 export function staged(
   rows: Iterable<Life> = [],
   watched: (room: string) => boolean = () => true,
   seen = watched,
   mayCross = false,
+  knows = senses,
 ): Stage {
   const stage = {
     shown: new Map<string, Shown>(),
@@ -108,7 +113,7 @@ export function staged(
     match: { burns: 0 },
   };
   const beings = beingsOf({
-    senses,
+    senses: knows,
     rows: {
       all: () => [...stage.rows.values()],
       put: (life) => {

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { type Fade, fadesIn } from './fades';
-import type { Box } from './lit';
+import type { Box } from './lit-shape';
 import {
   type Mapped,
   right,

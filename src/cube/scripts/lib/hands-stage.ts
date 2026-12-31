@@ -87,7 +87,7 @@ export function mannequinOn(n: number) {
       const at = SEARCHED_FROM + step * STEP;
       const plan = mannequinIn(setting, n, at, UNALTERED.mannequins);
       if (plan !== null) {
-        return { setting, feet: mannequinFeet(plan.chance), at };
+        return { setting, feet: mannequinFeet(setting, plan.chance), at };
       }
     }
   }

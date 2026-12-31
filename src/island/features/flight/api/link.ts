@@ -1,8 +1,11 @@
 import { z } from 'zod';
 
-import { FLIGHT_SIGNAL, ICE_SERVERS } from '@/island/shared/flight-protocol';
+import {
+  FLIGHT_SIGNAL,
+  iceServersSchema,
+} from '@/island/shared/flight-protocol';
 
-const welcome = z.union([
+const welcomeSchema = z.union([
   z.object({
     waiting: z.literal(true),
     deadline: z.number(),
@@ -11,7 +14,7 @@ const welcome = z.union([
   z.object({ invite: z.string().uuid(), deadline: z.number() }),
   z.object({
     peer: z.uuid().optional(),
-    ice: ICE_SERVERS,
+    ice: iceServersSchema,
     deadline: z.number(),
     lease: z.number().optional(),
   }),
@@ -19,11 +22,11 @@ const welcome = z.union([
   z.object({ peer: z.uuid(), left: z.literal(true) }),
   z.object({ peer: z.uuid(), offline: z.literal(true) }),
 ]);
-const description = z.object({
+const descriptionSchema = z.object({
   type: z.enum(['offer', 'answer']),
   sdp: z.string(),
 });
-const candidate = z.object({
+const candidateSchema = z.object({
   candidate: z.string(),
   sdpMid: z.string().nullable(),
   sdpMLineIndex: z.number().nullable(),
@@ -150,7 +153,7 @@ export function connect(key: string, events: Events) {
       else end('Connection closed');
     });
   };
-  type Message = z.infer<typeof welcome>;
+  type Message = z.infer<typeof welcomeSchema>;
   const handle = async (id: string, msg: Message) => {
     if (done) return;
     if ('offline' in msg) {
@@ -249,7 +252,7 @@ export function connect(key: string, events: Events) {
     const peer = peers.get(id);
     if (!peer) return;
     const signal: unknown = JSON.parse(msg.signal);
-    const sdp = description.safeParse(signal);
+    const sdp = descriptionSchema.safeParse(signal);
     if (sdp.success) {
       if (sdp.data.type !== (events.capture ? 'answer' : 'offer'))
         throw new Error('Unexpected description');
@@ -259,7 +262,7 @@ export function connect(key: string, events: Events) {
         send(peer.localDescription, id);
       }
     } else {
-      const incoming = candidate.parse(signal);
+      const incoming = candidateSchema.parse(signal);
       await peer.addIceCandidate(incoming);
     }
   };
@@ -269,7 +272,7 @@ export function connect(key: string, events: Events) {
     if (event.data === 'pong' || done) return;
     let msg: Message;
     try {
-      msg = welcome.parse(JSON.parse(event.data));
+      msg = welcomeSchema.parse(JSON.parse(event.data));
     } catch {
       end('Invalid signaling message');
       return;

@@ -8,10 +8,11 @@ import type {
 } from '@/cube/entities/world';
 
 import { CABINETS } from '../../cabinet';
-import { type Bounds, boundsOf } from '../../place';
+import { type Bounds, boundsOf, column } from '../../place';
 import { findIn } from './find';
 import { type Stood, stoodBesides, stoodIn } from './furnish';
 import { penIn } from './pen';
+import { isSlanted } from './stretch';
 
 /** A cabinet a game is played at, in its room's frame. */
 export type Cabinet = InRoomOf & {
@@ -44,10 +45,8 @@ const isCabinet = (thing: Stood['thing']): boolean => thing in CABINETS;
 /** How far round what lies for the taking a stray cabinet keeps, in room sides. */
 const LYING_CLEAR = 0.08;
 
-const columnRound = ([x, , z]: Vec3): Bounds => ({
-  least: [x - LYING_CLEAR, 0, z - LYING_CLEAR],
-  most: [x + LYING_CLEAR, 1, z + LYING_CLEAR],
-});
+const columnRound = ([x, , z]: Vec3): Bounds =>
+  column(x - LYING_CLEAR, z - LYING_CLEAR, x + LYING_CLEAR, z + LYING_CLEAR);
 
 /** `quads`, a cabinet's by `CABINETS`, as the one numbered `nth` of its room. */
 function cabinetOf({ quads }: Stood, nth: number): Cabinet {
@@ -71,7 +70,7 @@ function strayIn(
   const find = findIn(setting, decor);
   const lying = [find, penIn(setting, find, furnished)];
   return stoodBesides(setting, 'arcade-cabinet', STRAYS / 100, [
-    ...things.map(({ quads }) => boundsOf(quads)),
+    ...things.map(({ quads }) => boundsOf(quads, isSlanted(setting))),
     ...lying.flatMap((one) => (one === null ? [] : [columnRound(one.at)])),
   ]);
 }

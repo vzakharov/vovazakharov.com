@@ -3,6 +3,7 @@ import path from 'node:path';
 import { z } from 'zod';
 
 import type { PlayerPage } from './rehearsal-page';
+import type { Clocked } from './rehearsal-rig';
 
 import { flag } from '@/kernel/scripts/lib/argv';
 import { poll } from '@/kernel/scripts/lib/poll';
@@ -45,6 +46,24 @@ export const playedFor = async (
     return worldNow() >= from + ms;
   }, 'The clock stands');
 };
+
+/**
+ * Moves the world's clock, otherwise stopped, a step for each frame `page`
+ * draws until `isSo`, or fails with `missing`: what falls due by that clock
+ * comes no sooner on a slow machine.
+ */
+export const steppedTo = async (
+  { hurry, worldNow }: Clocked,
+  page: PlayerPage,
+  isSo: () => Promise<boolean>,
+  missing: string,
+): Promise<void> =>
+  once(async () => {
+    if (await isSo()) return true;
+    await hurry(worldNow() + FRAME_MS, 0);
+    await page.drawn(1);
+    return false;
+  }, missing);
 
 /** Whether `expression`, page source, is true on `page`. */
 export const isSo = async (

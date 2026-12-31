@@ -119,7 +119,7 @@ fn enamelled(s: Surf) -> Material {
     gloss = 0.75;
     height = 3.0 + plate;
   }
-  let run = alongWall(s);
+  let run = alongWall(s) - wallSpan(s).x;
   let board = vec2f(run - 0.85, h - 1.45);
   let rim = roundBox(board, vec2f(0.55, 0.5), 0.0);
   if (rim < 0.0) {

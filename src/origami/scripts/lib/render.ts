@@ -1,8 +1,8 @@
 /**
  * Renders folded models to PNGs in headless Chromium: bundles `render-page.ts`
  * into a page under the output directory, opens it over CDP, and screenshots
- * one `show` per shot. Any exception or `console.error` on the page fails
- * the run — a WebGL page that broke draws a blank PNG otherwise, and exits 0.
+ * one `show` per shot. Any error the page throws or logs fails the run — a
+ * WebGL page that broke draws a blank PNG otherwise, and exits 0.
  */
 import { build } from 'esbuild';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -17,6 +17,7 @@ import type { Framing, RenderInput } from './render-page.ts';
 import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import { launch, openTab } from '@/scene/scripts/lib/cdp';
+import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
 
 /** One frame's size, not the page's. */
 const WIDTH = 900;
@@ -31,13 +32,6 @@ export type Shot = {
   readonly file: string;
   readonly frames: readonly Framing[];
 };
-
-const ConsoleCall = z.object({
-  type: z.string(),
-  args: z.array(
-    z.object({ value: z.unknown(), description: z.string().optional() }),
-  ),
-});
 
 async function page(): Promise<string> {
   const bundle = await build({
@@ -83,23 +77,11 @@ export async function render(
   const browser = await launch();
   try {
     const errors: string[] = [];
-    const tab = await openTab(browser, (message) => {
+    const report = (message: string) => {
       errors.push(message);
-    });
-    tab.on('Runtime.consoleAPICalled', (params) => {
-      const { type, args } = ConsoleCall.parse(params);
-      if (type === 'error') {
-        errors.push(
-          args
-            .map(({ value, description }) =>
-              typeof value === 'string'
-                ? value
-                : (description ?? JSON.stringify(value)),
-            )
-            .join(' '),
-        );
-      }
-    });
+    };
+    const tab = await openTab(browser, report);
+    await watchPageErrors(tab, report);
     const healthy = () => {
       if (errors.length > 0) {
         throw new Error(`render page failed:\n${errors.join('\n')}`);

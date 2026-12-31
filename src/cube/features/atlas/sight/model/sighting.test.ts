@@ -7,6 +7,8 @@ import {
   type DoorWall,
   leafLine,
   type Pose,
+  type Slants,
+  STRAIGHT,
   type Walls,
 } from '@/cube/entities/world';
 
@@ -152,6 +154,66 @@ describe('what one look takes in of a floor', () => {
     );
     assert.deepEqual(seen.rooms, ['1/1']);
     assert.deepEqual(seen.sides, ['1/0/s', '1/1/e', '1/1/s']);
+  });
+
+  it('stops at a slanted wall, and so looks at both the sides it joins', () => {
+    const slants: Slants = {
+      ...STRAIGHT,
+      cutsOf: ({ x, y }) =>
+        x === 0n && y === 0n ? [{ corner: 0, beyond: null }] : [],
+    };
+    const walls = { ...plan([]), slants };
+    const pose = eye(0n, 0n, Math.PI / 4);
+    const { sees, ...seen } = sighted(walls, pose, RAY, null);
+    assert.deepEqual(names({ sees, ...seen }), {
+      rooms: ['0/0'],
+      sides: ['0/0/e', '0/0/s'],
+      crossed: [],
+    });
+    const wide = sighted(walls, pose, { across: 1, reach: 24 }, null);
+    assert.ok(wide.sees({ ...pose, u: 0.7, v: 0.7 }));
+    assert.ok(!wide.sees({ ...pose, u: 0.8, v: 0.8 }));
+  });
+
+  describe('where a slanted wall opened the corner behind it', () => {
+    // (0,0) opens south to (0,1), and that east to (1,1). The corner of (1,0)
+    // in the crook of them is (1,1)'s, and the walls that met there are gone.
+    const gone = new Set(['0/0/e/1', '1/0/s/0']);
+    const slants: Slants = {
+      cutsOf: ({ n, x, y }) =>
+        x === 1n && y === 0n
+          ? [{ corner: 1, beyond: { n, x: 1n, y: 1n } }]
+          : [],
+      stands: (wall, half) =>
+        !gone.has(`${wallNames([wall]).join('/')}/${String(half)}`),
+      isBare: () => false,
+    };
+    const walls = { ...plan(['0/0/s', '0/1/e']), slants };
+    const look = (pose: Pose) => names(sighted(walls, pose, RAY, null));
+
+    it('sees through where the walls are gone, into the rooms round it', () => {
+      const seen = look(eye(0n, 0n, Math.atan(0.6)));
+      assert.deepEqual(seen, {
+        rooms: ['0/0', '1/1'],
+        sides: ['0/0/e', '1/0/s', '1/1/e'],
+        crossed: [],
+      });
+    });
+
+    it('sees the slanted wall there, and nothing of its room', () => {
+      const seen = look(eye(0n, 0n, -Math.atan(0.2), 0.9));
+      assert.deepEqual(seen.rooms, ['0/0', '1/1']);
+      assert.deepEqual(seen.sides, ['0/0/e', '1/0/s']);
+    });
+
+    it('stops at the half of a wall still there', () => {
+      assert.deepEqual(look(eye(0n, 0n, EAST, 0.3)).rooms, ['0/0']);
+    });
+
+    it('is in the room that has the corner, standing there', () => {
+      const pose = { ...eye(1n, 0n, EAST, 0.9), u: 0.1 };
+      assert.deepEqual(look(pose).rooms, ['1/1']);
+    });
   });
 
   it('sees through a door held open, inside its doorway alone', () => {

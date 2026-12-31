@@ -1,4 +1,6 @@
-import type { Loud } from '@/sound/shared/signal';
+import type { Timed, WithId } from '@/kernel/shared/typings';
+
+import type { Loud, Rendering } from '@/sound/shared/signal';
 
 import type { RoomCue } from '@/cube/shared/lib/acoustics';
 import type {
@@ -18,13 +20,34 @@ type Begun = { sinceEpoch: number };
  * the same on every frame it sounds, so a listener plays it once and knows how
  * far into it the room already is.
  */
-export type Sounded = Begun & Loud;
+type Sounded = Begun & Loud;
 
 /** What a sound is, and where in the room's frame it comes from. */
 export type FromRoom<Cue extends string> = { cue: Cue; source: Vec3 };
 
 /** A sound a room is making at an instant. */
 export type RoomSound = Sounded & FromRoom<RoomCue>;
+
+/** A sound of so many seconds. */
+export type SoundedFor = Sounded & Timed;
+
+/** Something that goes on for a while whenever it sounds, and where from. */
+export type Resounding<Cue extends string> = WithId &
+  FromRoom<Cue> & {
+    /** The hertz above which little of it gets out of what it is shut in; Infinity in the open. */
+    muffledAt: number;
+  };
+
+/**
+ * One time it does, and it may move meanwhile. It is told of some seconds
+ * before it begins, as making it takes a few, and goes by its `id` and the
+ * second it begins at.
+ */
+export type Lasting<Cue extends string> = Resounding<Cue> &
+  SoundedFor & {
+    /** Begins making it, at `rate` or a lower one. */
+    made: (rate: number) => Rendering;
+  };
 
 /** What a room shows and sounds like at one instant, in its own frame. */
 export type Happening = {

@@ -12,6 +12,7 @@ export {
   evened,
   folds,
   mouth,
+  noiseOf,
   type Strain,
   wander,
   type Wild,

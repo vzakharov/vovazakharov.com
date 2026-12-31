@@ -15,6 +15,7 @@ export {
   standing,
 } from './model/course';
 export { doorsAt } from './model/doors';
+export { grounded, spotsIn } from './model/ground';
 export {
   type Amid,
   type Crossing,
@@ -22,8 +23,8 @@ export {
   isHunting,
   isStill,
   isWary,
-  LIFE,
   type Life,
+  lifeSchema,
   type Owning,
   type Plan,
   type Ward,
@@ -41,14 +42,7 @@ export {
   TOUCH,
 } from './model/pace';
 export {
-  firstOf,
-  likelyRooms,
-  type Passing,
-  roomBefore,
-  roomsTo,
-  route,
-} from './model/route';
-export {
+  amongBought,
   sensed,
   type Senses,
   type ShowerIn,

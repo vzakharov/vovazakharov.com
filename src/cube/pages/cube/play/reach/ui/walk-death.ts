@@ -125,7 +125,7 @@ export function walkDeath(world: World, hooks: DeathHooks): WalkDeath {
         had >= DYING.over + (purse === null ? PURSE_WITHIN : 0)
       ) {
         stage = 'risen';
-        hooks.rise(risenFrom(room, purse));
+        hooks.rise(risenFrom(room, purse, world.altered()));
       }
       const isSeen =
         (stage === 'seen' || stage === 'hit') &&

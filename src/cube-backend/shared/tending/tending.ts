@@ -1,12 +1,9 @@
 import { z } from 'zod';
 
-import { pick } from '@/kernel/shared/lib/collections';
-
 import {
   FATES,
-  HUNG_DRAWING,
-  ROOM_KEY,
-  STROKES,
+  roomKeySchema,
+  strokesSchema,
 } from '@/cube/shared/backend-protocol';
 
 import { claimsIn, signed } from '@/cube-backend/shared/crypto';
@@ -19,40 +16,21 @@ const SAID_WITHIN = 5 * 60 * 1000;
  * read it. The ledger numbers every change anew, so one signed tending is good
  * for one drawing, as it then was, once.
  */
-const AS_IT_WAS = z.strictObject({
-  room: ROOM_KEY,
+const asItWasSchema = z.strictObject({
+  room: roomKeySchema,
   seq: z.number().int().positive(),
 });
 
 /**
- * A drawing that hangs in another world, `from` that world's name, for a copy of
- * it to hang: when it was pinned there, and all but whose it is.
- */
-const ADOPTED = z.strictObject({
-  from: HUNG_DRAWING.shape.from.unwrap(),
-  pinnedAt: HUNG_DRAWING.shape.receipt.shape.at,
-  ...pick(HUNG_DRAWING.shape, 'redrawn'),
-  strokes: STROKES,
-});
-
-export type Adopted = z.infer<typeof ADOPTED>;
-
-/**
  * One thing to do to a drawing: give it a fate, or show other strokes in place
- * of its player's; or, in a preview, hang a copy of another world's in a
- * restroom with none, `seq` null, or with an earlier copy. Null takes any of
- * them back.
+ * of its player's. Null takes either back.
  */
-export const TENDING = z.union([
-  AS_IT_WAS.extend({ fate: z.enum(FATES).nullable() }),
-  AS_IT_WAS.extend({ strokes: STROKES.nullable() }),
-  AS_IT_WAS.extend({
-    seq: AS_IT_WAS.shape.seq.nullable(),
-    adopted: ADOPTED.nullable(),
-  }),
+export const tendingSchema = z.union([
+  asItWasSchema.extend({ fate: z.enum(FATES).nullable() }),
+  asItWasSchema.extend({ strokes: strokesSchema.nullable() }),
 ]);
 
-export type Tending = z.infer<typeof TENDING>;
+export type Tending = z.infer<typeof tendingSchema>;
 
 /** `tending`, signed at `now` under the secret of the server that is to do it. */
 export const signedTending = async (
@@ -73,5 +51,5 @@ export async function tendingIn(
   now: Date,
 ): Promise<Tending | null> {
   const claims = await claimsIn(secret, 'tending', token, now);
-  return claims === null ? null : TENDING.parse(claims);
+  return claims === null ? null : tendingSchema.parse(claims);
 }

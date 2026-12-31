@@ -1,7 +1,6 @@
 import type { Laddered } from '@/cube/entities/island';
 import type { WithAltered } from '@/cube/entities/ledger';
 import type {
-  Ajar,
   InRoomOf,
   Outside,
   Pose,
@@ -12,11 +11,13 @@ import type {
 } from '@/cube/entities/world';
 import type { Charting } from '@/cube/features/atlas';
 import type { WithHung } from '@/cube/features/paper';
+import type { WithPushed } from '@/cube/features/player';
 
-import type { Arcade } from '../../../arcade';
+import type { WithArcade } from '../../../arcade';
+import type { Heard } from '../../../cast';
 import type { OutsideLens } from '../../../lens';
 import type { Drawing } from '../../../painter';
-import type { Building, Heard, Known } from '../../../room';
+import type { Building, Known } from '../../../room';
 import type { AtHand, ScenePlay } from '../../../start';
 import type { Hinting } from '../../quality';
 import type { WithVisitors } from './visitors';
@@ -40,8 +41,8 @@ export type Clocked = {
  * eye on floor 1 given a `lens` sees through it too, in its floor's place: the
  * eye getting used to the doorway's light. The ladder stands at the doorway
  * until `ladderGone` is true. `door` is the one the body holds open, which the
- * eye sees through until it has swung shut, `pushed` one a being has thrown
- * open in its sight, and `handLight` the flame in its hand.
+ * eye sees through until it has swung shut, and `handLight` the flame in its
+ * hand.
  */
 type Frame = Posed &
   Partial<OutsideEye> &
@@ -49,15 +50,19 @@ type Frame = Posed &
   AtHand &
   Moving & {
     taken: InRoomOf | null;
-    pushed?: Ajar | null;
   };
 
 /**
  * Moves the eye one frame on: the pose it was at, the seconds since the last
- * frame and what the rooms around it hold in, the frame to draw out. Whatever
- * moves the eye — input, collision, a fall — is one of these.
+ * frame and what the rooms around it hold, a door others have open among them,
+ * in, the frame to draw out. Whatever moves the eye — input, collision, a fall —
+ * is one of these.
  */
-type FrameHook = (pose: Pose, seconds: number, known: Known) => Frame;
+type FrameHook = (
+  pose: Pose,
+  seconds: number,
+  known: Known & WithPushed,
+) => Frame;
 
 /** Has the room whose phone is in the player's hand, null where none is. */
 export type WithOffHook = { offHook: () => Room | null };
@@ -68,8 +73,8 @@ export type CubeOptions = Building &
   WithOffHook &
   WithVisitors &
   WithHung &
+  WithArcade &
   Clocked & {
-    arcade: Arcade;
     start: Pose;
     onFrame: FrameHook;
     /** Hears that the browser has no WebGPU; nothing is drawn then. */

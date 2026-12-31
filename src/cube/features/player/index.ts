@@ -47,6 +47,7 @@ export {
   takenOf,
   type Told,
   WALK_STRIDE,
+  type WithPushed,
 } from './body';
 export {
   type Controls,

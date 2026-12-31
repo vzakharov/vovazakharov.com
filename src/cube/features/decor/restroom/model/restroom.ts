@@ -19,13 +19,8 @@ import { clockCase } from '../../clock';
 import { againstWall, type Bounds, unhidden } from '../../place';
 import { RECIPES } from '../../things';
 import { shifted, toolsFor } from '../../tools';
-import {
-  HUNG_RECIPES,
-  mopOf,
-  pipesOf,
-  sinksOf,
-  urinalsOf,
-} from '../config/fixtures';
+import { HUNG_RECIPES, mopOf, pipesOf, urinalsOf } from '../config/fixtures';
+import { sinksOf } from '../config/sinks';
 import { stallsOf } from '../config/stalls';
 import type { HungThing } from './draws';
 import { restroomPlan } from './plan';
@@ -44,7 +39,7 @@ export type RestroomThing =
   | HungThing;
 
 /** How far before the sinks, in metres off their wall, the floor's drain is. */
-const DRAINED = 0.7;
+export const DRAINED = 0.7;
 
 type Fitting = WithQuads & { thing: RestroomThing };
 

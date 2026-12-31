@@ -1,4 +1,4 @@
-import type { Pose, Room, Sign, Signed, SignKind } from '@/cube/entities/world';
+import type { Pose, Signed, SignKind } from '@/cube/entities/world';
 import type { Aim } from '@/cube/features/player';
 
 /**
@@ -16,13 +16,14 @@ export type ReachHooks = {
 export type Reaching = {
   /**
    * Shows the hint for `aim`, what the hand at `pose` answers, where that is a
-   * door or the room's `sign`; the pill's is `setPill`'s.
+   * door or the sign of the room underfoot, `signed`; the pill's is
+   * `setPill`'s.
    */
-  reach: (pose: Pose, sign: Sign | null, aim: Aim | null) => void;
+  reach: (pose: Pose, signed: Signed | null, aim: Aim | null) => void;
   /** Shows no hint at all, for an eye out of doors. */
   unreach: () => void;
-  /** Opens the offer of `sign`, the sign of the room at `pose`. */
-  offer: (pose: Pose, sign: Sign) => void;
+  /** Opens the offer of a room by its sign. */
+  offer: (signed: Signed) => void;
 };
 
 /** A walk's reach as the page shows it, an offer opened with `freePointer`. */
@@ -30,9 +31,9 @@ export const reaching = (
   { setFloor, setInReach, setDoor, open }: ReachHooks,
   freePointer: () => void,
 ): Reaching => ({
-  reach: (pose, sign, aim) => {
+  reach: (pose, signed, aim) => {
     setFloor(pose.n);
-    setInReach(aim?.at === 'sign' && sign !== null ? sign.kind : null);
+    setInReach(aim?.at === 'sign' ? (signed?.sign.kind ?? null) : null);
     setDoor(aim?.at === 'door');
   },
   unreach: () => {
@@ -40,9 +41,8 @@ export const reaching = (
     setInReach(null);
     setDoor(false);
   },
-  offer: ({ n, x, y }, sign) => {
-    const room: Room = { n, x, y };
-    open({ room, sign });
+  offer: (signed) => {
+    open(signed);
     freePointer();
   },
 });

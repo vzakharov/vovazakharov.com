@@ -1,5 +1,11 @@
 import type { Location } from '@/cube/shared/backend-protocol';
-import { type InRoom, roomAt } from '@/cube/entities/world';
+import {
+  type InRoom,
+  type Room,
+  roomAt,
+  roomBeyond,
+  roomsTo,
+} from '@/cube/entities/world';
 
 import {
   brokenOff,
@@ -10,8 +16,8 @@ import {
   type Life,
   PACE,
   type Plan,
-  roomsTo,
   sampled,
+  spotsIn,
   standing,
   stepsFrom,
 } from '../../course';
@@ -59,12 +65,19 @@ function backing(going: Going, quarry: Location, isOut: boolean) {
   const pace = far < WARY.runs ? PACE.lit : PACE.hunting;
   const from = { ...going, sidesPerSecond: pace };
   const rests = restsBy(going, quarry);
-  const spots = rests.length === 0 ? [ROOM_MIDDLE] : [ROOM_MIDDLE, ...SPOTS];
+  const spotsOf = (room: Room): InRoom[] =>
+    rests.length === 0
+      ? [ROOM_MIDDLE]
+      : [ROOM_MIDDLE, ...spotsIn(senses, room, SPOTS)];
   const goals = [
     ...stepsFrom(senses, here)
       .filter((step) => entryOn(going, [step]) === -1)
-      .flatMap((step) => spots.map((to) => ({ steps: [step], to }))),
-    ...(isOut ? CORNERS.map((to) => ({ steps: [], to })) : []),
+      .flatMap((step) =>
+        spotsOf(roomBeyond(step)).map((to) => ({ steps: [step], to })),
+      ),
+    ...(isOut
+      ? spotsIn(senses, here, CORNERS).map((to) => ({ steps: [], to }))
+      : []),
   ];
   const [best] = goals
     .map(({ steps, to }) => {

@@ -1,5 +1,3 @@
-import type { Surface } from '@/cube/shared/lib/surface';
-import type { Counter } from '@/cube/entities/theme';
 import type { Quad } from '@/cube/entities/world';
 
 import { RECIPES } from '../../things';
@@ -16,190 +14,12 @@ import {
 import type { Bank } from '../model/bank';
 import type { HungThing } from '../model/draws';
 import type { Row } from '../model/plan';
-import { longOf, midwayOf, PLASTER } from '../model/runs';
+import { longOf, PLASTER } from '../model/runs';
 
 const PAPER = 0xec_e8_dc;
 
-/** How high a basin's rim is, in metres. */
-const RIM = 0.85;
-
-/** A tap standing at `[x, y, z]`, its spout out over the basin. */
-function tap(
-  { block, beam, prism }: Tools,
-  vary: Vary,
-  y: number,
-  z: number,
-): Quad[] {
-  const foot = prism([0, y, z], 0.022, 0.02, 'metal', PLATED, { sides: 6 });
-  if (vary(0) < 0.5) {
-    // A goose neck, a wing either side of it.
-    return [
-      foot,
-      beam([0, y, z], [0, y + 0.2, z], 0.02, 'metal', PLATED),
-      beam(
-        [0, y + 0.2, z - 0.01],
-        [0, y + 0.2, z + 0.13],
-        0.02,
-        'metal',
-        PLATED,
-      ),
-      beam(
-        [0, y + 0.205, z + 0.13],
-        [0, y + 0.15, z + 0.13],
-        0.018,
-        'metal',
-        PLATED,
-      ),
-      block([-0.08, y, z - 0.015], [0.03, 0.045, 0.03], 'metal', PLATED),
-      block([0.08, y, z - 0.015], [0.03, 0.045, 0.03], 'metal', PLATED),
-    ].flat();
-  }
-  // One you press down on.
-  return [
-    foot,
-    prism([0, y, z], 0.02, 0.1, 'metal', PLATED, { sides: 6 }),
-    beam([0, y + 0.075, z], [0, y + 0.055, z + 0.13], 0.024, 'metal', PLATED),
-    prism([0, y + 0.105, z], 0.027, 0.02, 'metal', PLATED),
-  ].flat();
-}
-
-/** The trap under a basin whose waste is at `z`, and its way into the wall. */
-const trap = ({ prism, beam }: Tools, y: number, z: number): Quad[] =>
-  [
-    prism([0, y - 0.22, z], 0.018, 0.22, 'metal', PLATED, { sides: 6 }),
-    prism([0, y - 0.26, z], 0.035, 0.09, 'metal', PLATED, { sides: 6 }),
-    beam([0, y - 0.19, z], [0, y - 0.19, 0], 0.03, 'metal', PLATED),
-  ].flat();
-
-/** A basin hung on the wall, and a shelf over it, the middle of its back at x 0. */
-const hungBasin = (tools: Tools, vary: Vary): Quad[] =>
-  [
-    tools.block([0, 1.086, 0], [0.44, 0.014, 0.115], 'metal', PLATED),
-    tools.vessel(
-      [
-        { y: 0.66, forth: 0.14, half: [0.1, 0.14] },
-        { y: 0.74, forth: 0.19, half: [0.21, 0.19], square: 0.2 },
-        { y: RIM - 0.02, forth: 0.215, half: [0.265, 0.215], square: 0.5 },
-        { y: RIM, forth: 0.215, half: [0.255, 0.21], square: 0.5 },
-        { y: RIM - 0.008, forth: 0.255, half: [0.195, 0.135], square: 0.15 },
-        { y: RIM - 0.08, forth: 0.25, half: [0.16, 0.11] },
-        { y: RIM - 0.13, forth: 0.24, half: [0.02, 0.02] },
-      ],
-      16,
-      'plastic',
-      PORCELAIN,
-    ),
-    tap(tools, vary, RIM - 0.004, 0.07),
-    trap(tools, 0.68, 0.16),
-  ].flat();
-
-/** What something is made of, and its paint. */
-type Finish = readonly [Surface, number];
-
-/** One basin let into its `wide` metres of a counter `deep` metres deep. */
-const inCounter = (
-  tools: Tools,
-  vary: Vary,
-  wide: number,
-  deep: number,
-  finish: Finish,
-): Quad[] =>
-  [
-    tools.vessel(
-      [
-        { y: RIM, forth: deep / 2, half: [wide / 2, deep / 2], square: 1 },
-        { y: RIM, forth: 0.3, half: [0.21, 0.15] },
-      ],
-      16,
-      ...finish,
-    ),
-    tools.vessel(
-      [
-        { y: RIM, forth: 0.3, half: [0.222, 0.162] },
-        { y: RIM + 0.008, forth: 0.3, half: [0.212, 0.152] },
-        { y: RIM - 0.01, forth: 0.3, half: [0.195, 0.135] },
-        { y: RIM - 0.1, forth: 0.295, half: [0.15, 0.1] },
-        { y: RIM - 0.14, forth: 0.29, half: [0.02, 0.02] },
-      ],
-      16,
-      'plastic',
-      PORCELAIN,
-    ),
-    tap(tools, vary, RIM, 0.09),
-    trap(tools, RIM - 0.14, 0.29),
-  ].flat();
-
-/** What each counter is made of: a cast slab is painted trim. */
-const COUNTERS: Readonly<Record<Counter, Finish>> = {
-  dark: ['trim', 0x34_34_36],
-  speckled: ['trim', 0xb0_ac_a0],
-  steel: ['metal', BRUSHED],
-};
-
-/** A row of basins with mirrors over them, in its wall's frame. */
-export function sinksOf(tools: Tools, row: Row, counter: Counter): Quad[] {
-  const { block, panel } = tools;
-  const { from, to, middles, vary } = row;
-  const [middle, whole] = [midwayOf(row), longOf(row)];
-  const wide = whole / middles.length;
-  const deep = 0.54;
-  const finish = COUNTERS[counter];
-  const isCounter = vary(2) < 0.55;
-  const mirror = (at: number, w: number, y: number, tall: number) =>
-    [
-      block([at, y, 0], [w, tall, 0.018], 'metal', BRUSHED),
-      panel(
-        [at - w / 2 + 0.022, y + 0.022, 0.0185],
-        [w - 0.044, 0, 0],
-        [0, tall - 0.044, 0],
-        'glass',
-        0xaa_b8_b8,
-      ),
-    ].flat();
-  const taps: Vary = (k) => vary(10 + k);
-  return [
-    middles.flatMap((at) =>
-      shifted(
-        isCounter
-          ? inCounter(tools, taps, wide, deep, finish)
-          : hungBasin(tools, taps),
-        [at, 0, 0],
-      ),
-    ),
-    isCounter
-      ? [
-          block(
-            [middle, RIM - 0.17, deep - 0.02],
-            [whole, 0.17, 0.02],
-            ...finish,
-          ),
-          ...[from + 0.01, to - 0.01].map((x) =>
-            block([x, RIM - 0.17, 0], [0.02, 0.17, deep - 0.02], ...finish),
-          ),
-          block([middle, RIM, 0], [whole, 0.09, 0.012], ...finish),
-        ].flat()
-      : [],
-    vary(3) < 0.5
-      ? mirror(middle, whole - 0.08, 1.14, 0.8)
-      : middles.flatMap((at) => mirror(at, 0.46, 1.14, 0.76)),
-    // Soap between every two.
-    middles
-      .slice(1)
-      .filter((_, i) => i % 2 === 0)
-      .flatMap((at) => {
-        const x = at - wide / 2;
-        return [
-          block(
-            [x, 0.97, 0],
-            [0.09, 0.15, 0.085],
-            'plastic',
-            vary(4) < 0.5 ? PORCELAIN : JET,
-          ),
-          block([x, 0.955, 0.05], [0.03, 0.015, 0.03], 'metal', PLATED),
-        ].flat();
-      }),
-  ].flat();
-}
+/** How far out of its wall and how high the mouth of a hand dryer is, in metres. */
+export const DRYER_MOUTH = { out: 0.09, up: 1.06 } as const;
 
 /** One urinal, the middle of its back at x 0. */
 const urinal = ({ vessel, block, disc, beam }: Tools): Quad[] =>
@@ -265,7 +85,13 @@ export const HUNG_RECIPES: Readonly<
         vary(1) < 0.5 ? PLATED : PORCELAIN,
       ),
       disc([0, 1.24, 0.15], 0.036, 0.014, 'metal', PLATED, { lid: BRUSHED }),
-      prism([0, 1.06, 0.09], 0.035, 0.06, 'metal', BRUSHED),
+      prism(
+        [0, DRYER_MOUTH.up, DRYER_MOUTH.out],
+        0.035,
+        0.06,
+        'metal',
+        BRUSHED,
+      ),
     ].flat(),
 
   towels: (tools, vary) => {

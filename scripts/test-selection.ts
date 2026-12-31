@@ -94,11 +94,11 @@ function reasonFor(test: string): string | undefined {
     : `undeclared: ${silent} can read files and has no test-reads`;
 }
 
-const manifest = z.looseObject({ scripts: z.unknown() });
+const manifestSchema = z.looseObject({ scripts: z.unknown() });
 
 /** `package.json` less its `scripts`, which no test runs on. */
 function dependencies(text: string): string {
-  const { scripts: _, ...rest } = manifest.parse(JSON.parse(text));
+  const { scripts: _, ...rest } = manifestSchema.parse(JSON.parse(text));
   return JSON.stringify(rest);
 }
 

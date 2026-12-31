@@ -14,8 +14,9 @@ export {
   NOTHING_KNOWN,
   type RoomsInView,
   type Selling,
+  type WithSigns,
 } from './ui/cube-mesh';
-export { type Heard, turningIn } from './ui/going-on';
+export { turningIn } from './ui/going-on';
 export {
   floorsFor,
   type Performed,

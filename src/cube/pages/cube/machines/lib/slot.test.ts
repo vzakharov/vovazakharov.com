@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { DEEPEST_FLOOR, type Room } from '@/cube/entities/world';
+import { DEEPEST_FLOOR, type Room, squareWalls } from '@/cube/entities/world';
 
 import { slotOf } from './slot';
 
 const SETTING = {
-  closed: [false, false, false, false],
+  ...squareWalls([false, false, false, false]),
   doors: [false, false, false, false],
   hole: null,
   grain: 5,

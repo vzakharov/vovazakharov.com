@@ -3,7 +3,7 @@
 
 import { HASH, wgsl } from '@/gpu/shared/shader';
 
-import { CORE, FINISH, GRADE, LIGHT, STUFF } from '../../../kit';
+import { CORE, FINISH, GRADE, LIGHT, STUFF, WALLS } from '../../../kit';
 import { STENCIL } from '../../stencil';
 
 export const CONFERENCE_HOTEL_SHADER = wgsl(
@@ -21,27 +21,35 @@ fn lamps() -> Lamps {
 }
 
 /// Where the wall lights hang: metres along from either end of a wall, far
-/// enough in that the one beside a doorway clears its frame, and metres up.
+/// enough in that the one beside a doorway clears its frame, and metres up. A
+/// slanted wall has one, in its middle.
 const SCONCE = vec2f(ROOM.x - DOORWAY_AT + 0.35, 1.66);
 
 /// From the nearer wall light to the point on its wall: x along, y up.
 fn fromSconce(s: Surf) -> vec2f {
-  let along = wallAlong(s);
-  return vec2f(min(along, ROOM.x - along) - SCONCE.x, s.p.y - SCONCE.y);
+  return vec2f(fromPair(s, SCONCE.x), s.p.y - SCONCE.y);
+}
+
+/// What a wall light at \`lamp\` throws on a point it stands before, falling off
+/// with distance and with the slant it is met at.
+fn sconceOn(s: Surf, normal: vec3f, lamp: vec3f) -> f32 {
+  let to = lamp - s.p;
+  let far = length(to);
+  return max(dot(normal, to / far), 0.0) / (1.0 + 5.0 * far * far);
 }
 
 /// The wall lights' glow on what stands before them, a door and its frame
-/// among it: the two lights of each closed wall, each a lamp a shade's depth
-/// off its wall, falling off with distance and with the slant it is met at.
+/// among it: the lights of each wall of its room, each a lamp a shade's depth
+/// off its wall.
 fn sconceGlow(s: Surf, normal: vec3f) -> f32 {
   let ends = vec2f(SCONCE.x, ROOM.x - SCONCE.x);
   let off = 0.15;
   var glow = 0.0;
   for (var side = 0u; side < 4u; side++) {
-    if (!closedAt(s, side)) {
-      continue;
-    }
     for (var end = 0u; end < 2u; end++) {
+      if (!halfStands(s, side, end)) {
+        continue;
+      }
       let a = ends[end];
       var lamp = vec3f(ROOM.x - off, SCONCE.y, a);
       if (side == 1u) {
@@ -51,10 +59,21 @@ fn sconceGlow(s: Surf, normal: vec3f) -> f32 {
       } else if (side == 3u) {
         lamp = vec3f(a, SCONCE.y, off);
       }
-      let to = lamp - s.p;
-      let far = length(to);
-      glow += max(dot(normal, to / far), 0.0) / (1.0 + 5.0 * far * far);
+      glow += sconceOn(s, normal, lamp);
     }
+  }
+  // The near side of a slanted wall is its square's middle, or, in the part
+  // of a room past its corner, the other.
+  let inward = select(-off, off, any(s.square != vec2i(0)));
+  for (var corner = 0u; corner < 4u; corner++) {
+    if (!slantStands(s, corner)) {
+      continue;
+    }
+    let at =
+      0.5 * ROOM.xz + vec2f(wayToward(corner)) * (0.25 * ROOM.x + inward * sqrt(
+        0.5,
+      ));
+    glow += sconceOn(s, normal, vec3f(at.x, SCONCE.y, at.y));
   }
   return glow;
 }
@@ -104,7 +123,7 @@ fn woven(s: Surf) -> Material {
   yarn = mix(yarn, teal, heart);
 
   // Along every wall there is, a border: navy between two gold lines.
-  let inset = wallInset(s);
+  let inset = toNearestWall(s);
   let border = 1.0 - smoothstep(0.42, 0.43, inset);
   let lines =
     clamp(band(inset, 0.42, 0.035) + band(inset, 0.3, 0.02), 0.0, 1.0);
@@ -244,9 +263,10 @@ fn coffered(s: Surf) -> Material {
     vec3f(0.5, 0.43, 0.31)
       * (0.8 + 0.25 * age)
       * (1.0 - 0.12 * step1 - 0.1 * beam);
-  let can = 1.0 - smoothstep(0.1, 0.108, r);
-  let trim = band(r, 0.125, 0.035);
-  let level = lampLevel(s, vec2i(0), litOf(s), lamps().stutter);
+  let hung = f32(hangs(s, s.square, s.p.xz, lamps().grid, lamps().size));
+  let can = hung * (1.0 - smoothstep(0.1, 0.108, r));
+  let trim = hung * band(r, 0.125, 0.035);
+  let level = lampLevel(s, vec2i(0), lamps().stutter);
   let glow = lamps().colour * (GLARE * can * level);
   var albedo =
     mix(cream, vec3f(0.42, 0.3, 0.12), 0.6 * gilt) * (1.0 - 0.5 * damp(s));
@@ -311,6 +331,7 @@ fn themeLens(l: Lens) -> vec3f {
 }
 `,
   CORE,
+  WALLS,
   HASH,
   FINISH,
   STUFF,

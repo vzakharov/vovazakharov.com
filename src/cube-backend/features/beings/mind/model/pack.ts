@@ -1,18 +1,24 @@
 import type { Location } from '@/cube/shared/backend-protocol';
-import { type Room, roomAt, roomBeyond, roomKey } from '@/cube/entities/world';
+import {
+  firstOf,
+  type Passing,
+  type Room,
+  roomAt,
+  roomBefore,
+  roomBeyond,
+  roomKey,
+  route,
+} from '@/cube/entities/world';
 
 import {
   distance,
   endOf,
-  firstOf,
+  grounded,
   headingTo,
   isHunting,
   isStill,
   type Life,
   PACE,
-  type Passing,
-  roomBefore,
-  route,
   runsFor,
   sampled,
   type Senses,
@@ -89,7 +95,7 @@ function leftOf(life: Life, quarry: Location, now: number): number {
 /** The room next to `room` that `life` comes into it from, or stands by, by the course it is on. */
 function sideOf(senses: Senses, life: Life, room: Room): string | null {
   const { course } = life.plan;
-  const [key, ends] = [roomKey(room), endsAt(life)];
+  const [key, ends] = [roomKey(room), grounded(senses, endsAt(life))];
   if (ends.room !== key) {
     const from = roomAt(ends.room);
     const last = firstOf(
@@ -99,8 +105,8 @@ function sideOf(senses: Senses, life: Life, room: Room): string | null {
     return last === undefined ? null : roomKey(roomBefore(last));
   }
   const came = course.marks
-    .map(({ t }) => sampled(course, course.starts + 1000 * t).room)
-    .findLast((passed) => passed !== key);
+    .map(({ t }) => sampled(course, course.starts + 1000 * t))
+    .findLast((at) => grounded(senses, at).room !== key)?.room;
   if (came !== undefined) return came;
   const middleOf = (out: Passing): Location => ({
     ...ends,

@@ -4,6 +4,7 @@
  * hand can reach is worked out by `player`.
  */
 
+export { signedBy, signFrom } from './lib/signed-by';
 export {
   drawn,
   type PillCopy,

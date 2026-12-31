@@ -2,9 +2,15 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { type Location, MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
-import { type Room, roomAt, roomKey } from '@/cube/entities/world';
+import {
+  firstOf,
+  type Room,
+  roomAt,
+  roomKey,
+  route,
+} from '@/cube/entities/world';
 
-import { distance, firstOf, headingTo, route } from '../../course';
+import { distance, headingTo } from '../../course';
 import {
   fidgeted,
   NOW,

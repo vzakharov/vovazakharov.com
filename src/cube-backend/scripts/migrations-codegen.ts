@@ -31,7 +31,7 @@ const OBJECTS = [
   },
   {
     tables: `${SRC}/{entities/ledger,features/beings/rows}/model/table.ts`,
-    out: `${SRC}/app/live/migrations`,
+    out: `${SRC}/widgets/world/model/migrations`,
   },
 ];
 

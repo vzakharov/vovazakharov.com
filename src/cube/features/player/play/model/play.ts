@@ -12,6 +12,7 @@ import {
   type Acting,
   ajarOf,
   carriedThrough,
+  caughtAt,
   type Cue,
   type Cued,
   doorAfter,
@@ -31,6 +32,7 @@ import {
   pinning,
   pinTo,
   type Player,
+  pressedOpen,
   putTo,
   reachedFor,
   reachFor,
@@ -328,9 +330,10 @@ const flownOn = (
  * A standing body using the hand on a closed door opens it, and it swings
  * away from the body and shuts once it is out of reach, or once its wall
  * stops being a door; while open, its wall stands only either side of the
- * doorway, and its leaf where it has swung to. A step through a door that
- * `walls.beyond` leads elsewhere ends through the door it leads to, that door
- * open behind the body in its place.
+ * doorway, and its leaf where it has swung to. The one `walls.pushed` has open
+ * is the body's to hold as soon as it is in the doorway, no hand needed. A step
+ * through a door that `walls.beyond` leads elsewhere ends through the door it
+ * leads to, that door open behind the body in its place.
  *
  * A find is `foundAfter`'s: the body walks on while a hand takes it, looks it
  * over and pockets it. Any other press the hands answer cuts that short, the
@@ -351,8 +354,9 @@ export function play(
   here: Holed | null,
   around: Around = NONE_AROUND,
 ): Player {
-  const { isDoor, beyond } = walls;
-  const player = { ...was, door: stillHeld(was.door, isDoor) };
+  const { isDoor, beyond, pushed = null } = walls;
+  const held = caughtAt(was.pose, was.door, pushed);
+  const player = { ...was, door: stillHeld(held, isDoor) };
   const { pose, act, door } = player;
   const aim = input.use
     ? aimFor(player, { ...around, shelf: here?.shelf ?? null, isDoor })
@@ -381,6 +385,7 @@ export function play(
   const through = carriedThrough(pose, moved.pose, moved.door, beyond);
   const next = through === null ? moved : { ...moved, ...through };
   const standing = act === null && next.act === null;
-  const opened = standing && aim?.at === 'door' ? aim.door : null;
+  const opened =
+    standing && aim?.at === 'door' ? pressedOpen(aim.door, pushed) : null;
   return { ...next, door: doorAfter(next.door, next.pose, opened, dt) };
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { Pose, Walls } from '@/cube/entities/world';
+import { type Pose, STRAIGHT, type Walls } from '@/cube/entities/world';
 
 import { heardAt, reachOf, wallsBetween } from './earshot';
 
@@ -40,6 +40,37 @@ describe('wallsBetween', () => {
     assert.equal(between(0.5, -0.5), 1);
     // East first, then south out of the room it came to.
     assert.equal(between(2.4, 1.2), 2);
+  });
+});
+
+describe('wallsBetween on a floor with slanted walls', () => {
+  /** A slanted wall across the south-east corner of the ear's room, the southern half of its east wall gone for it. */
+  const slanted: Walls = {
+    isOpenEast: () => false,
+    isOpenSouth: () => false,
+    slants: {
+      ...STRAIGHT,
+      cutsOf: ({ x, y }) =>
+        x === 10n && y === 10n
+          ? [{ corner: 0, beyond: { n: 13, x: 11n, y: 10n } }]
+          : [],
+      stands: ({ x, y, isEast }, half) =>
+        !(isEast && x === 10n && y === 10n && half === 1),
+    },
+  };
+  const heard = (u: number, v: number) => wallsBetween(slanted, EAR, u, v);
+
+  it('counts the slanted wall, in the room or on the way out of it', () => {
+    assert.equal(heard(0.7, 0.7), 0);
+    assert.equal(heard(0.9, 0.9), 1);
+    assert.equal(heard(1.4, 0.9), 1);
+  });
+
+  it('counts a wall where it stands, and not where half of it is gone', () => {
+    assert.equal(heard(1.4, 0.3), 1);
+    const beside = { ...EAR, u: 0.9, v: 0.9 };
+    assert.equal(wallsBetween(slanted, beside, 1.4, 0.8), 0);
+    assert.equal(wallsBetween(slanted, beside, 0.4, 0.4), 1);
   });
 });
 

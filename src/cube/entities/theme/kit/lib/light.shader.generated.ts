@@ -5,6 +5,8 @@ import { HASH, wgsl } from '@/gpu/shared/shader';
 
 import { CORE } from './core';
 import { FALTERING } from './faltering.shader.generated';
+import { LIGHT_WAYS } from './light-ways.shader.generated';
+import { WALLS } from './walls.shader.generated';
 
 export const LIGHT = wgsl(
   'cube/entities/theme/kit/lib/light',
@@ -28,13 +30,19 @@ struct Lamps {
 const SPELL_SECONDS = 4u;
 const HOUR_SPELLS = 3600u / SPELL_SECONDS;
 
+/// The column and row on its floor, each modulo 64, of the room \`by\` rooms
+/// east and south of the point's.
+fn placeOf(s: Surf, by: vec2i) -> vec2u {
+  return vec2u(vec2i(s.cell) - s.square + by) & vec2u(63u);
+}
+
 /// The lamps of the room \`by\` rooms east and south of the point's right
-/// now, 0 to 1, \`lit\` being whether they work. A stuttering room's fits
-/// come in spells on the shared clock, so two viewers see the
-/// same flash, and are rolled from its place on the floor, so every room
-/// around it sees them too.
-fn lampLevel(s: Surf, by: vec2i, lit: f32, stutter: f32) -> f32 {
-  let place = vec2u(vec2i(s.cell) + by) & vec2u(63u);
+/// now, 0 to 1. A stuttering room's fits come in spells on the shared clock,
+/// so two viewers see the same flash, and are rolled from its place on the
+/// floor, so every room around it sees them too.
+fn lampLevel(s: Surf, by: vec2i, stutter: f32) -> f32 {
+  let lit = litAt(s, by);
+  let place = placeOf(s, by);
   let word = hashOf(place.x | (place.y << 8u), 0x1au);
   if (unitOf(word) >= stutter) {
     return lit;
@@ -46,53 +54,32 @@ fn lampLevel(s: Surf, by: vec2i, lit: f32, stutter: f32) -> f32 {
   return mix(lit, 0.75 - 0.6 * lit, faltering(s.time, s.hour, word, 0.8));
 }
 
-/// The side a room one step away lies through: 0 east, 1 south, 2 west, 3 north.
-fn sideOf(by: vec2i) -> u32 {
-  return select(select(3u, 1u, by.y > 0), select(2u, 0u, by.x > 0), by.x != 0);
+/// The room whose lamps hang in the square \`by\` rooms away, past its slanted
+/// wall \`past\`: that square's own, or, past one, the room it gave the floor to.
+fn ownerOf(s: Surf, by: vec2i, past: u32) -> vec2i {
+  let isTheirs = past != NO_CORNER && isGiven(s, by);
+  return select(by, by + wayOut(givenThrough(s, by)), isTheirs);
 }
 
-/// The corner a room one step each way lies across: 0 south-east, 1
-/// south-west, 2 north-west, 3 north-east.
-fn cornerOf(by: vec2i) -> u32 {
-  return select(select(2u, 3u, by.x > 0), select(1u, 0u, by.x > 0), by.y > 0);
+/// Whether the lamp panel nearest \`at\`, a ceiling point of the square \`by\`
+/// rooms away, hangs there at all: none does where a slanted wall would cut
+/// it. \`at\` is in that square's own frame.
+fn hangs(s: Surf, by: vec2i, at: vec2f, grid: i32, size: vec2f) -> bool {
+  let pitch = ROOM.xz / f32(grid);
+  let off = (floor(at / pitch) + 0.5) * pitch - 0.5 * ROOM.xz;
+  let isCut = isCutAt(s, by, cornerToward(off));
+  // Both a slanted wall and the corner of a panel run at 45 degrees to it.
+  let away = abs(abs(off.x) + abs(off.y) - 0.5 * ROOM.x);
+  return !isCut || away > 0.5 * (size.x + size.y) + 0.1;
 }
 
-/// The lamps of the room \`by\` rooms away, no farther than one each way,
-/// as far as any of their light can enter the point's room: nothing through
-/// a closed side or across a corner with no way round it.
-fn lampsBeside(s: Surf, by: vec2i, stutter: f32) -> f32 {
-  var lit = litOf(s);
-  if (by.x != 0 && by.y != 0) {
-    let corner = cornerOf(by);
-    if (!(wayAcross(s, corner, true) || wayAcross(s, corner, false))) {
-      return 0.0;
-    }
-    lit = f32(litAcross(s, corner));
-  } else if (by.x != 0 || by.y != 0) {
-    let side = sideOf(by);
-    if (closedAt(s, side)) {
-      return 0.0;
-    }
-    lit = f32(litBeside(s, side));
+/// 1 on a lamp panel at a ceiling point, 0 off it, for \`grid\` panels a side,
+/// each \`size\` metres.
+fn lampMask(s: Surf, grid: i32, size: vec2f) -> f32 {
+  if (!hangs(s, s.square, s.p.xz, grid, size)) {
+    return 0.0;
   }
-  return lampLevel(s, by, lit, stutter);
-}
-
-/// Whether light from a lamp across a corner, \`to\` away from the point,
-/// gets to it: it leaves the point's room by one of the corner's two sides,
-/// and that way round has to be open.
-fn reachesAcross(s: Surf, by: vec2i, to: vec3f) -> bool {
-  let edge = vec2f(max(by, vec2i(0))) * ROOM.xz;
-  let leaves = (edge - s.p.xz) / to.xz;
-  let corner = cornerOf(by);
-  // Even corners' first way is through an east or west side.
-  return wayAcross(s, corner, (leaves.x < leaves.y) == ((corner & 1u) == 0u));
-}
-
-/// 1 inside a lamp panel at ceiling point \`at\` (metres east and south in the
-/// room), 0 outside, for \`grid\` panels a side, each \`size\` metres.
-fn lampMask(at: vec2f, grid: i32, size: vec2f) -> f32 {
-  return 1.0 - smoothstep(0.0, 0.03, panelEdge(at, grid, size));
+  return 1.0 - smoothstep(0.0, 0.03, panelEdge(s.p.xz, grid, size));
 }
 
 /// \`lampMask\` blurred \`soft\` metres across, as a floor short of glass
@@ -120,9 +107,10 @@ fn panelEdge(at: vec2f, grid: i32, size: vec2f) -> f32 {
 /// How much light a point takes from the lamps of its room and of the
 /// eight around it: x what it scatters, y what it throws back at the eye as
 /// a highlight, z what hangs in the air about it whichever way it faces and
-/// however high it is. A lamp's light dies out a room's side away, so a point on an open edge
-/// takes the same from the rooms either side of it.
+/// however high it is. A lamp's light dies out a room's side away, so a point
+/// on an open edge takes the same from the rooms either side of it.
 fn lampReach(s: Surf, normal: vec3f, gloss: f32, lamps: Lamps) -> vec3f {
+  let at = inRoom(s);
   let pitch = ROOM.xz / f32(lamps.grid);
   let power = mix(6.0, 600.0, gloss * gloss);
   // A polished floor mirrors the panels themselves, which is its highlight.
@@ -131,11 +119,27 @@ fn lampReach(s: Surf, normal: vec3f, gloss: f32, lamps: Lamps) -> vec3f {
   for (var south = -1; south <= 1; south++) {
     for (var east = -1; east <= 1; east++) {
       let by = vec2i(east, south);
-      let level = lampsBeside(s, by, lamps.stutter);
-      if (level <= 0.0) {
+      // The nearest any lamp of the square could hang to the point.
+      let off = abs(at.xz - (vec2f(by) + 0.5) * ROOM.xz);
+      let nearest = max(off - 0.5 * (ROOM.xz - pitch), vec2f(0.0));
+      if (dot(nearest, nearest) >= ROOM.x * ROOM.x) {
         continue;
       }
-      let across = east != 0 && south != 0;
+      let ways = waysTo(s, by);
+      if (all(ways == vec2u(0u))) {
+        continue;
+      }
+      let cut = cutCorner(s, by);
+      let isCut = cut != NO_CORNER;
+      let own = lampLevel(s, by, lamps.stutter);
+      var theirs = 0.0;
+      if (isCut) {
+        theirs = lampLevel(s, ownerOf(s, by, cut), lamps.stutter);
+      }
+      if (own <= 0.0 && theirs <= 0.0) {
+        continue;
+      }
+      let lines = toLines(s, by);
       for (var i = 0; i < lamps.grid; i++) {
         for (var j = 0; j < lamps.grid; j++) {
           let lamp =
@@ -144,10 +148,25 @@ fn lampReach(s: Surf, normal: vec3f, gloss: f32, lamps: Lamps) -> vec3f {
               ROOM.y - 0.05,
               (f32(south * lamps.grid + j) + 0.5) * pitch.y,
             );
-          let to = lamp - s.p;
+          let to = lamp - at;
           let h2 = dot(to.xz, to.xz);
           let span = 1.0 - h2 * h2 / (ROOM.x * ROOM.x * ROOM.x * ROOM.x);
-          if (span <= 0.0 || (across && !reachesAcross(s, by, to))) {
+          if (span <= 0.0) {
+            continue;
+          }
+          var level = own;
+          var open = ways.x;
+          if (isCut) {
+            let place = lamp.xz - vec2f(by) * ROOM.xz;
+            if (!hangs(s, by, place, lamps.grid, lamps.size)) {
+              continue;
+            }
+            if (pastSlant(s, by, place) != NO_CORNER) {
+              level = theirs;
+              open = ways.y;
+            }
+          }
+          if (level <= 0.0 || !isOpen(open, at.xz, lines, to.xz)) {
             continue;
           }
           let shine = level * span * span;
@@ -185,38 +204,30 @@ fn cornerDim(near: f32) -> f32 {
 }
 
 /// How far a point of a floor or ceiling is from the walls that stand on it:
-/// its room's own, and those that end on its corners from the rooms beside, so
-/// that the dimming runs on across an open edge.
+/// its room's own, and those that end on its edges from the rooms beside, so
+/// that the dimming runs on across an open edge. CORNER_REACH where none of
+/// them can be near enough to dim it.
 fn wallsNear(s: Surf) -> f32 {
-  let toSide = toSides(s);
-  var near = CORNER_REACH;
-  for (var side = 0u; side < 4u; side++) {
-    if (closedAt(s, side)) {
-      near = min(near, toSide[side]);
-      continue;
-    }
-    for (var turn = 1u; turn < 4u; turn += 2u) {
-      let end = (side + turn) & 3u;
-      if (!closedAt(s, end) && wallBeside(s, side, turn == 1u)) {
-        near = min(near, length(vec2f(toSide[side], toSide[end])));
-      }
-    }
+  if (toEdge(s) > CORNER_REACH && cutCorner(s, s.square) == NO_CORNER) {
+    return CORNER_REACH;
   }
-  return near;
+  return min(toNearestWall(s), toWallBeside(s));
 }
 
+/// How much farther off a wall counts for a wall it meets at more than a right
+/// angle: the two shut in less of the corner between them, and it darkens less.
+const OBTUSE = 0.25;
+
 /// How far a point of a wall is from the floor, the ceiling and the walls the
-/// wall joins, which are the pair it does not run along.
+/// wall joins, which are those it does not run along.
 fn wallEndsNear(s: Surf) -> f32 {
-  let toSide = toSides(s);
-  var near = min(s.p.y, ROOM.y - s.p.y);
-  let first = select(0u, 1u, abs(s.normal.x) > abs(s.normal.z));
-  for (var side = first; side < 4u; side += 2u) {
-    if (closedAt(s, side)) {
-      near = min(near, toSide[side]);
-    }
-  }
-  return near;
+  let joined =
+    toWalls(s, normalize(s.normal.xz)) + select(
+      vec2f(0.0, OBTUSE),
+      vec2f(OBTUSE, 0.0),
+      isSlanted(s),
+    );
+  return min(min(s.p.y, ROOM.y - s.p.y), min(joined.x, joined.y));
 }
 
 /// The dimming where surfaces meet: a floor or ceiling toward the walls, a wall
@@ -241,8 +252,8 @@ const GLARE = 8.0;
 fn lampGlow(s: Surf, lamps: Lamps) -> vec3f {
   return
     lamps.colour * (GLARE
-      * lampMask(s.p.xz, lamps.grid, lamps.size)
-      * lampLevel(s, vec2i(0), litOf(s), lamps.stutter));
+      * lampMask(s, lamps.grid, lamps.size)
+      * lampLevel(s, vec2i(0), lamps.stutter));
 }
 
 /// How much of a polished floor's relief bends what it mirrors.
@@ -266,13 +277,27 @@ fn panelsMirrored(s: Surf, plane: vec3f, blur: f32, lamps: Lamps) -> vec3f {
   if (ray.y <= 0.001) {
     return vec3f(0.0);
   }
-  let hit = s.p + ray * ((ROOM.y - s.p.y) / ray.y);
+  let at = inRoom(s);
+  let hit = at + ray * ((ROOM.y - at.y) / ray.y);
   // Past the rooms around, the ceiling mirrored is taken for theirs.
   let by = clamp(vec2i(floor(hit.xz / ROOM.xz)), vec2i(-1), vec2i(1));
-  let soft = blur * length(hit - s.p);
+  let place = hit.xz - vec2f(by) * ROOM.xz;
+  let past = pastSlant(s, by, place);
+  if
+    (!hangs(s, by, place, lamps.grid, lamps.size) || !reaches(
+      s,
+      by,
+      hit.xz - at.xz,
+      past,
+    ))
+  {
+    return vec3f(0.0);
+  }
+  let level = lampLevel(s, ownerOf(s, by, past), lamps.stutter);
+  let soft = blur * length(hit - at);
   return
     lamps.colour
-      * (GLARE * lampsBeside(s, by, lamps.stutter))
+      * (GLARE * level)
       * lampBlur(hit.xz, lamps.grid, lamps.size, soft);
 }
 
@@ -316,6 +341,8 @@ fn roomLight(s: Surf, m: Material, lamps: Lamps) -> vec3f {
 }
 `,
   CORE,
+  WALLS,
+  LIGHT_WAYS,
   FALTERING,
   HASH,
 );

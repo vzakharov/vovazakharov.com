@@ -3,21 +3,30 @@ import { describe, it } from 'node:test';
 
 import { ROOM_DOORWAY } from '@/cube/shared/cube-boundary';
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
+import type { Sides } from '@/cube/shared/lib/sides';
 import {
-  closedSides,
-  doorSides,
+  CORNER_AT,
+  CORNERS,
   maze,
   mazeDoored,
   type Quarter,
   type Room,
+  type Setting,
+  settingOf,
   shelfOf,
+  squareWalls,
+  traits,
+  type Vec3,
 } from '@/cube/entities/world';
+import { slantedWalls, without } from '@/cube/entities/world/index.test-only';
 
-import { clearZones, crowds, overlap, shelfSpot } from './clear';
+import { type Bounds, boxed, overlap } from './bounds';
+import { clearZones, shelfSpot } from './clear';
 
 const SEED = '8675309';
 const rolled = maze({ seed: SEED, maze: 0 });
 const walls = mazeDoored(rolled);
+const looks = traits(SEED);
 
 const QUARTERS: readonly Quarter[] = [
   { qx: 0, qy: 0 },
@@ -37,14 +46,23 @@ const NO_DOORS = [false, false, false, false] as const;
 /** The rest of a setting, which no clear zone depends on. */
 const PLAIN = { grain: 0, isRestroom: false };
 
+const SHUT = [true, true, true, true] as const;
+
+/** A room of four walls and no hole. */
+const shutRoom = (room: Room, doors: Sides): Setting => ({
+  room,
+  ...squareWalls(SHUT),
+  doors,
+  hole: null,
+  ...PLAIN,
+});
+
 describe('shelfSpot', () => {
   it('is where the world mounts the shelf', () => {
     for (const room of ROOMS) {
       for (const hole of QUARTERS) {
-        const closed = closedSides(walls, room);
-        const doors = doorSides(walls, room);
-        const { at, mount } = shelfOf(rolled, room, hole);
-        const spot = shelfSpot({ room, closed, doors, hole, ...PLAIN });
+        const { at, mount } = shelfOf(rolled, walls.slants, room, hole);
+        const spot = shelfSpot(settingOf(walls, looks, room, hole));
         assert.ok(spot);
         const [u, v] = spot;
         // A post stands a little in from the corner its shelf is filed under.
@@ -55,29 +73,26 @@ describe('shelfSpot', () => {
   });
 
   it('is nowhere in a room with no hole', () => {
-    const closed = [true, true, true, true] as const;
-    assert.equal(
-      shelfSpot({ room: HOLED, closed, doors: NO_DOORS, hole: null, ...PLAIN }),
-      null,
-    );
+    assert.equal(shelfSpot(shutRoom(HOLED, NO_DOORS)), null);
   });
 });
 
-const point = (x: number, y: number, z: number) => ({
-  least: [x, y, z] as const,
-  most: [x, y, z] as const,
-});
+const isIn = (zones: readonly Bounds[], at: Vec3): boolean =>
+  zones.some((zone) => overlap(boxed(at, at), zone));
+
+/** What stays clear of a room of four walls whose left halves and right halves are these. */
+const halved = (left: Sides, right: Sides): Bounds[] =>
+  clearZones({ ...shutRoom(HOLED, NO_DOORS), halves: [left, right] });
 
 describe('clearZones', () => {
   const zones = clearZones({
     room: HOLED,
-    closed: [true, false, true, true],
+    ...squareWalls([true, false, true, true]),
     doors: NO_DOORS,
     hole: { qx: 1, qy: 0 },
     ...PLAIN,
   });
-  const taken = (x: number, y: number, z: number) =>
-    zones.some((zone) => overlap(point(x, y, z), zone));
+  const taken = (...at: Vec3) => isIn(zones, at);
 
   it('keeps a walkway along the open side only', () => {
     assert.ok(taken(0.5, 0.01, 0.9));
@@ -101,17 +116,8 @@ describe('clearZones', () => {
 });
 
 describe('the way in', () => {
-  const shut = [true, true, true, true] as const;
-  const zonesOf = (n: number) =>
-    clearZones({
-      room: { n, x: 0n, y: 0n },
-      closed: shut,
-      doors: NO_DOORS,
-      hole: null,
-      ...PLAIN,
-    });
   /** A point just inside the doorway's middle, a hand above the floor. */
-  const sill = (() => {
+  const sill = ((): Vec3 => {
     const along = (ROOM_DOORWAY.from + ROOM_DOORWAY.to) / 2 / ROOM_METRES;
     const inside = {
       east: [0.95, along],
@@ -120,9 +126,10 @@ describe('the way in', () => {
       north: [along, 0.05],
     } as const;
     const [x, z] = inside[ROOM_DOORWAY.wall];
-    return point(x, 0.02, z);
+    return [x, 0.02, z];
   })();
-  const taken = (n: number) => zonesOf(n).some((zone) => overlap(sill, zone));
+  const taken = (n: number) =>
+    isIn(clearZones(shutRoom({ n, x: 0n, y: 0n }, NO_DOORS)), sill);
 
   it('is kept clear on floor 1, where the doorway is', () => {
     assert.ok(taken(1));
@@ -131,18 +138,13 @@ describe('the way in', () => {
 });
 
 describe('a door', () => {
-  const shut = [true, true, true, true] as const;
-  const zonesOf = (doors: typeof shut | typeof NO_DOORS) =>
-    clearZones({ room: HOLED, closed: shut, doors, hole: null, ...PLAIN });
-  const taken = (
-    doors: typeof shut | typeof NO_DOORS,
-    x: number,
-    y: number,
-    z: number,
-  ) => zonesOf(doors).some((zone) => overlap(point(x, y, z), zone));
   const { from, to } = ROOM_DOORWAY;
   const along = (from + to) / 2 / ROOM_METRES;
   const leaf = (to - from) / ROOM_METRES;
+  const [doored, blank] = [SHUT, NO_DOORS].map((doors) =>
+    clearZones(shutRoom(HOLED, doors)),
+  );
+  assert.ok(doored !== undefined && blank !== undefined);
 
   it('keeps its doorway and its leaf’s swing clear on each wall, floor to ceiling', () => {
     for (const [x, z] of [
@@ -152,30 +154,55 @@ describe('a door', () => {
       [0.02, along],
       [along, leaf - 0.01],
     ] as const) {
-      assert.ok(taken(shut, x, 0.02, z));
-      assert.ok(taken(shut, x, 0.4, z));
-      assert.ok(!taken(NO_DOORS, x, 0.02, z));
+      assert.ok(isIn(doored, [x, 0.02, z]));
+      assert.ok(isIn(doored, [x, 0.4, z]));
+      assert.ok(!isIn(blank, [x, 0.02, z]));
     }
   });
 
   it('leaves the rest of its wall to stand against', () => {
-    assert.ok(!taken(shut, 0.95, 0.02, 0.3));
+    assert.ok(!isIn(doored, [0.95, 0.02, 0.3]));
   });
 });
 
-describe('crowds', () => {
-  const stands = { least: [0.4, 0, 0.02], most: [0.6, 0.3, 0.1] } as const;
-  const hung = (x: number) =>
-    ({ least: [x, 0.25, 0.014], most: [x + 0.1, 0.4, 0.02] }) as const;
-
-  it('is of a thing hung over or beside one that stands', () => {
-    assert.ok(crowds(hung(0.45), stands));
-    assert.ok(crowds(stands, hung(0.62)));
-    assert.ok(!crowds(hung(0.8), stands));
+describe('a slanted wall', () => {
+  it('keeps all past it clear, and nothing before it', () => {
+    for (const corner of CORNERS) {
+      const zones = clearZones({
+        ...shutRoom(HOLED, NO_DOORS),
+        ...slantedWalls(SHUT, corner),
+      });
+      const { u, v } = CORNER_AT[corner];
+      const [past, touching, before] = [0.98, 0.52, 0.45].map((share) =>
+        isIn(zones, [0.5 + (u - 0.5) * share, 0.01, 0.5 + (v - 0.5) * share]),
+      );
+      assert.deepEqual([past, touching, before], [true, true, false]);
+    }
   });
 
-  it('is of neither two that hang nor two that stand', () => {
-    assert.ok(!crowds(hung(0.45), hung(0.5)));
-    assert.ok(!crowds(stands, stands));
+  it('leaves the way clear through the half of a wall that is gone', () => {
+    const eastLeft = halved(without(SHUT, 0), SHUT);
+    assert.ok(isIn(eastLeft, [0.8, 0.01, 0.2]));
+    assert.ok(!isIn(eastLeft, [0.8, 0.01, 0.8]));
+    const westRight = halved(SHUT, without(SHUT, 2));
+    assert.ok(isIn(westRight, [0.2, 0.01, 0.2]));
+    assert.ok(!isIn(westRight, [0.2, 0.01, 0.8]));
+  });
+
+  it('keeps clear before a board just past the gap, at its height alone', () => {
+    // On the half of the east wall that is left, and on a slanted wall instead.
+    const half = halved(without(SHUT, 0), SHUT);
+    const slanted = clearZones({
+      ...shutRoom(HOLED, NO_DOORS),
+      ...slantedWalls(SHUT, 0),
+      halves: [without(SHUT, 0), without(SHUT, 0)],
+    });
+    for (const [zones, x, z] of [
+      [half, 0.93, 0.66],
+      [slanted, 0.85, 0.57],
+    ] as const) {
+      assert.ok(isIn(zones, [x, 0.3, z]));
+      assert.ok(!isIn(zones, [x, 0.1, z]));
+    }
   });
 });

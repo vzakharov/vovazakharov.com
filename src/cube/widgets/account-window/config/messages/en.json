@@ -8,7 +8,7 @@
   "driveLate": "Your Google Drive is behind with your map and settings. The cube tries again every few minutes.",
   "driveShut": "Your map and settings are kept in this browser only. Sign in with Google again to keep them in your Google Drive too.",
   "unstorable": "This browser keeps nothing: sign in again when you come back.",
-  "giftsFrom": "You have had all the daily cubles there are in 30 days. The next come from {date} on.",
+  "giftsFrom": "You have had all the daily cubles there are in {days} days. The next come from {date} on.",
   "id": "Account {id}",
   "logOut": "Sign out",
   "close": "Close",

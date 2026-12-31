@@ -1,17 +1,15 @@
 import type { Rolls } from '@/arcade/shared/rolls';
-
-import { isTone, pitchAt, type Scale } from '../lib/scale';
-import { chordsOf } from './harmony';
 import {
+  chordsOf,
   foldedInto,
   type Ground,
-  type Note,
-  type Pace,
-  type Passage,
-  struck,
-  sung,
-} from './note';
-import { stepsOf } from './rhythm';
+  isTone,
+  pitchAt,
+  type Scale,
+  stepsOf,
+} from '@/arcade/entities/theme';
+
+import { type Note, type Pace, type Passage, struck, sung } from '../../tune';
 
 /** Degrees of a heart's few notes. */
 const BEATS = [

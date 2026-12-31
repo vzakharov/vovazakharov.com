@@ -6,6 +6,7 @@ import {
   type Find,
   priceOf,
   type Room,
+  STRAIGHT,
   type Takeable,
 } from '@/cube/entities/world';
 import { NOBODY_SIGNED_IN, type WorldLink } from '@/cube/features/link';
@@ -16,6 +17,9 @@ import { worldHand } from './world-hand';
 
 export const ROOM = { n: 1, x: 0n, y: 0n };
 
+/** Where things are cheap enough for a tax to be taken with their price. */
+export const DEEP = { n: 40, x: 0n, y: 0n };
+
 /** More than any find of floor 1 costs. */
 export const RICH = 10 * priceOf('find', 1, BOX_IN_MATCHES + 1);
 
@@ -24,9 +28,9 @@ export const PLAYER = standingAt(arrivedOn(1));
 /** Where a thing lies in it for the taking. */
 export const LYING = { room: ROOM, at: [0.5, 0, 0.5], yaw: 0 } as const;
 
-export const lies = (as: Find['as'], matches: number): Aim => ({
+export const lies = (as: Find['as'], matches: number, room = ROOM): Aim => ({
   at: 'find',
-  find: { ...LYING, as, matches },
+  find: { ...LYING, room, as, matches },
 });
 
 /** The player with a hand on its way to `find`. */
@@ -51,6 +55,7 @@ export const NOTHING_NEAR = {
   pinIn: () => null,
   portalNear: () => null,
   signOf: () => null,
+  slants: STRAIGHT,
 };
 
 /** What a hand is at that looks away from all there is. */
@@ -125,7 +130,7 @@ export const holding = (
     })),
     pens: [],
     sheets: [],
-    holdings: new Map(),
+    holdings: new Set(),
     deeds: new Map(),
   }),
 });

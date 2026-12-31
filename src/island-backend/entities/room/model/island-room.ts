@@ -8,12 +8,12 @@ import { errorFields, logger } from '@/backend/shared/log';
 import { FLIGHT_SIGNAL } from '@/island/shared/flight-protocol';
 
 import { iceServers, type TurnEnv } from './ice';
-import { release, RENTAL } from './rental';
+import { release, rentalSchema } from './rental';
 import {
   FLIGHT_MS,
-  type LEASE_STATUS,
-  RESERVATION,
-  type RESERVED,
+  type leaseStatusSchema,
+  reservationSchema,
+  type reservedSchema,
   sessionOf,
 } from './session';
 
@@ -38,7 +38,7 @@ const isOpen = (socket: CF.WebSocket | undefined): socket is CF.WebSocket =>
   socket?.readyState === 1;
 
 /** What the host sends about one guest, whom only the host can address. */
-const DIRECTED = z.union([
+const directedSchema = z.union([
   z.object({ peer: z.uuid(), signal: z.string() }),
   z.object({ peer: z.uuid(), left: z.literal(true) }),
 ]);
@@ -79,7 +79,7 @@ export class IslandRoom {
   }
 
   private rental() {
-    return RENTAL.optional().parse(this.state.storage.kv.get('rental'));
+    return rentalSchema.optional().parse(this.state.storage.kv.get('rental'));
   }
 
   private host(): CF.WebSocket | undefined {
@@ -90,7 +90,9 @@ export class IslandRoom {
    * The launcher's view of the rental. POST arms the alarm that will destroy
    * it, before anything is ordered; DELETE brings that alarm forward to now.
    */
-  private async lease(method: string): Promise<z.infer<typeof LEASE_STATUS>> {
+  private async lease(
+    method: string,
+  ): Promise<z.infer<typeof leaseStatusSchema>> {
     const { FLIGHT_LABEL: label, VAST_CLEANUP_KEY: token } = this.env;
     const { storage } = this.state;
     if (
@@ -150,9 +152,9 @@ export class IslandRoom {
 
   /** The invite in force, which outlives the host's reconnects and the room's sleep. */
   private reservation() {
-    const held = RESERVATION.optional().parse(
-      this.state.storage.kv.get('reservation'),
-    );
+    const held = reservationSchema
+      .optional()
+      .parse(this.state.storage.kv.get('reservation'));
     return held && held.deadline > Date.now() ? held : undefined;
   }
 
@@ -171,7 +173,7 @@ export class IslandRoom {
   private reserve(
     trusted: boolean,
     cutoff: number | undefined,
-  ): z.infer<typeof RESERVED> {
+  ): z.infer<typeof reservedSchema> {
     if (!trusted) throw new RefusedError(403, 'Unavailable');
     if (this.state.getWebSockets().length > 0)
       throw new RefusedError(409, 'Flight in progress');
@@ -272,7 +274,7 @@ export class IslandRoom {
     } catch {
       return;
     }
-    const parsed = DIRECTED.safeParse(raw);
+    const parsed = directedSchema.safeParse(raw);
     if (!parsed.success) return;
     const route = parsed.data;
     const [guest] = this.state.getWebSockets(route.peer);

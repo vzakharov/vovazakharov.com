@@ -18,7 +18,13 @@ Your body wears your cube name on a badge, also after you leave, since the body 
 
 ## Your drawings
 
+<<<<<<< HEAD
 You can make drawings and put them up across the cube. They’re there for everybody, so don’t draw what you wouldn’t want seen. A creature for the cube may be made after a drawing, and then the creature and a picture of the drawing go into the repository. A copy of the drawing may also hang on a test version of this site.
+=======
+A drawing you pin up in the cube is there for everybody, so don’t put on it what you wouldn’t want seen. Before it goes up you are asked to give it away, under [CC0](https://creativecommons.org/publicdomain/zero/1.0/): anybody may use it for anything, without asking you and without naming you. If you tick “Don’t ask me again” there, your answer goes for everything you pin later from that browser. The public list says of each drawing that you agreed.
+
+Claude, an AI model made by [Anthropic](https://www.anthropic.com/legal/privacy), looks at it and makes a creature for the cube after it, and the creature and the drawing go into the repository. From then on both are part of the cube, so the drawing may also hang, without your ID, in other restrooms and on test versions of this site. Claude is given nothing about you that isn’t public.
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 
 If a drawing is obscene, or gives away how to reach a real person, I may change or hide it. The server then keeps the original and shows it to nobody.
 
@@ -44,7 +50,7 @@ The site itself is served by GitHub Pages, and GitHub logs the IP address of eve
 
 ## In your browser
 
-The site keeps your choice of light or dark theme in your browser. The cube and the arcade keep your map, your settings and your games there, and while you’re signed in, your session and the Google token, which signing out removes. It removes your map and settings too, once your Drive has them. What’s left stays until you clear the site’s data.
+The site keeps your choice of light or dark theme in your browser. The cube and the arcade keep your map, your settings and your games there, and whether you want to be asked before pinning a drawing, and while you’re signed in, your session and the Google token, which signing out removes. It removes your map and settings too, once your Drive has them. What’s left stays until you clear the site’s data.
 
 ## Who else sees it
 
@@ -57,7 +63,7 @@ Apart from what is public anyway, only the services named on this page, which th
 What stays after that:
 
 - Your old ID on the public list, with nothing under it, and the earlier copies of the list in the repository, with everything. Nobody can make that ID again, but whoever has worked out that it was yours can still look it up there.
-- A drawing a creature has come out of, and the creature. Your ID is taken off the drawing, and if it was changed, the original is deleted.
+- A drawing a creature has come out of, and the creature, both in the repository by then. Your ID is taken off the drawing, and if it was changed, the original is deleted.
 - The code and the fingerprints the server knows your Google account by, so that an old key can’t be used again and a ban holds.
 - What another browser you had signed in from keeps, until you clear the site’s data there.
 

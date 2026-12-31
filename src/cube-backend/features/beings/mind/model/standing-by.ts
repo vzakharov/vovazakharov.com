@@ -1,7 +1,12 @@
 import { lerp } from '@/scene/shared/lib/ease';
 
 import type { Location } from '@/cube/shared/backend-protocol';
-import { type InRoom, roomAt } from '@/cube/entities/world';
+import {
+  type InRoom,
+  type Passing,
+  roomAt,
+  roomBeyond,
+} from '@/cube/entities/world';
 
 import {
   brokenOff,
@@ -12,9 +17,9 @@ import {
   headingTo,
   isStill,
   type Life,
-  type Passing,
   runsFor,
   sampled,
+  spotsIn,
   standing,
   STANDS_BY,
   stepsFrom,
@@ -64,12 +69,13 @@ export const nearestOn = (course: Course, quarry: Location): number =>
   );
 
 /**
- * The ways on from the end of `first`, at the `index`th of `SPOTS`, to the
+ * The ways on from the end of `first`, at the `index`th of `spots`, to the
  * others along the walls, either way round, as far as they keep `near` off
  * `quarry`.
  */
 function roundBy(
   going: Going,
+  spots: readonly InRoom[],
   first: Course,
   index: number,
   quarry: Location,
@@ -78,8 +84,8 @@ function roundBy(
   return ([1, -1] as const).flatMap((turn) => {
     const ways: Course[] = [];
     let on = first;
-    for (let hop = 1; hop < SPOTS.length; hop += 1) {
-      const spot = SPOTS.at((index + turn * hop) % SPOTS.length) ?? ROOM_MIDDLE;
+    for (let hop = 1; hop < spots.length; hop += 1) {
+      const spot = spots.at((index + turn * hop) % spots.length) ?? ROOM_MIDDLE;
       const { course } = along(goingOn(going, on), [], spot);
       if (nearestOn(course, quarry) < near) break;
       on = joined(on, course);
@@ -101,7 +107,11 @@ export function spotsBy(
   const near = Math.min(ROUND, 0.9 * distance(going.at, quarry));
   const wayTo = (spot: InRoom) => along(going, steps, spot).course;
   const isClear = (course: Course) => nearestOn(course, quarry) >= near;
-  const straight = SPOTS.map((spot, index) => ({ course: wayTo(spot), index }))
+  const last = steps.at(-1);
+  const room = last === undefined ? roomAt(going.at.room) : roomBeyond(last);
+  const spots = spotsIn(going.senses, room, SPOTS);
+  const straight = spots
+    .map((spot, index) => ({ course: wayTo(spot), index }))
     .filter(({ course }) => isClear(course))
     .toSorted((a, b) => runsFor(a.course) - runsFor(b.course));
   const [first] = straight;
@@ -110,7 +120,7 @@ export function spotsBy(
     ...straight.map(({ course }) => course),
     ...(first === undefined
       ? []
-      : roundBy(going, first.course, first.index, quarry, near)),
+      : roundBy(going, spots, first.course, first.index, quarry, near)),
   ];
 }
 
@@ -182,7 +192,7 @@ export function closingIn(
   const seen = [first, (first + near) / 2].find((sides) => {
     const from = sampled(course, shortBy(sides));
     const gait = { sidesPerSecond, berth };
-    return closeBy(senses.rolled, from, quarry, gait, sets)?.isSeen === true;
+    return closeBy(senses, from, quarry, gait, sets)?.isSeen === true;
   });
   const stops = shortBy(seen ?? near);
   const stays = standing(at, sets, stands, headingTo(at, quarry));

@@ -99,7 +99,7 @@ fn sunned(s: Surf) -> Material {
   let sky = mix(vec3f(0.07, 0.22, 0.55), vec3f(0.7, 0.7, 0.68), 0.9 * cloud);
   let brush = valueNoise(s.uv * vec2f(120.0, 14.0), 295u);
   let paint = mix(sky, vec3f(0.72, 0.52, 0.04), ray) * (0.9 + 0.14 * brush);
-  let level = lampLevel(s, vec2i(0), litOf(s), 0.0);
+  let level = lampLevel(s, vec2i(0), 0.0);
   return
     embossed(
       s,
