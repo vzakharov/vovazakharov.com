@@ -103,16 +103,25 @@ export const feetBetween = (a: Feet, b: Feet, share: number): Feet => ({
   yaw: yawBetween(a.yaw, b.yaw, share),
 });
 
-/** `held` with `parts` added to its limbs. */
-export const moved = <Shape extends Limbs>(
+/** `held` with `parts` added to it, each to its own. */
+export const moved = <Shape extends Readonly<Record<string, number>>>(
   held: Shape,
-  parts: Partial<Limbs>,
+  parts: NoInfer<Partial<Shape>>,
 ): Shape => ({
   ...held,
   ...Object.fromEntries(
-    LIMBS.map((limb) => [limb, held[limb] + (parts[limb] ?? 0)]),
+    Object.entries(parts).map(([part, by]) => [
+      part,
+      (held[part] ?? 0) + (by ?? 0),
+    ]),
   ),
 });
+
+/** `limbs`, each `by` times as far off its place. */
+export const strided = (limbs: Partial<Limbs>, by: number): Partial<Limbs> =>
+  Object.fromEntries(
+    Object.entries(limbs).map(([limb, off]) => [limb, by * off]),
+  );
 
 /** Where a point `[ahead, up, across]` of a figure is in the room, `across` in the drawing's way: to the right of one it faces. */
 export type Placing = (at: Vec3) => Vec3;
