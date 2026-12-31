@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 212,
+    "inputTokens": 218,
     "cacheWrite5mTokens": 261306,
-    "cacheWrite1hTokens": 630929,
-    "cacheReadTokens": 23910616,
-    "outputTokens": 87675,
+    "cacheWrite1hTokens": 631929,
+    "cacheReadTokens": 24433900,
+    "outputTokens": 87973,
     "thinkingTokens": 18848,
-    "responses": 109,
-    "costUsd": 12.890433199999997
+    "responses": 111,
+    "costUsd": 13.009073999999996
   },
   "estimate": {
     "at": "2026-12-31T08:01:15.593Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01WLCYzyeK1B75LbmcBeELVN",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-31T08:00:54.621Z",
-  "lastResponseAt": "2026-12-31T14:33:00.609Z",
+  "lastResponseAt": "2026-12-31T14:33:14.446Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 11.752553999999998,
   "ownTurns": {
-    "inputTokens": 179,
+    "inputTokens": 185,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 630929,
-    "cacheReadTokens": 21093469,
-    "outputTokens": 70647,
+    "cacheWrite1hTokens": 631929,
+    "cacheReadTokens": 21616753,
+    "outputTokens": 70945,
     "thinkingTokens": 13937,
-    "responses": 92,
-    "costUsd": 10.679781799999999
+    "responses": 94,
+    "costUsd": 10.798422599999999
   },
   "subagents": {
     "inputTokens": 33,
@@ -79,14 +79,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 212,
+      "inputTokens": 218,
       "cacheWrite5mTokens": 261306,
-      "cacheWrite1hTokens": 630929,
-      "cacheReadTokens": 23910616,
-      "outputTokens": 87675,
+      "cacheWrite1hTokens": 631929,
+      "cacheReadTokens": 24433900,
+      "outputTokens": 87973,
       "thinkingTokens": 18848,
-      "responses": 109,
-      "costUsd": 12.890433199999997
+      "responses": 111,
+      "costUsd": 13.009073999999996
     }
   },
   "warnings": [],
@@ -118,7 +118,7 @@
           "Bash": 1
         },
         "estimatedTokens": 176,
-        "estimatedUsd": 0.001584
+        "estimatedUsd": 0.0016544
       },
       "billedUsd": null
     }
@@ -131,5 +131,7 @@
   },
   "reviewPosts": {},
   "threadPosts": {},
-  "branchLines": {}
+  "branchLines": {
+    ".ts": 24
+  }
 }
