@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 22:10 UTC on 2026-12-31.
+State checked at 22:25 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -328,10 +328,16 @@ Suite green.
   takes a 404. It rides with the next change to the renting code, since only a first
   publish of the Worker should hit it; if run 53011098943 gets the same 404, it is
   worth a PR at once, and that needs Vova's ask.
-- **#372** DNS work goes to the host the nameservers name — `docs:`, publishes nothing,
-  no conflicts; told at 21:30 to finalize and report. **Needs Vova's word**, and asked
-  whether an issue should keep what was worked out about a URL per PR (lead: yes).
-  Cloudflare PR deployments and infrastructure, `session_01WLCYzzDbVVowyLXVvm6gjk`.
+- **#372** DNS work goes to the host the nameservers name — attested at `6cf139b12`,
+  `main` `b0f9706ca` in it, gate walked at 22:24 (squash body in the scratchpad,
+  `sq372.body`). `docs:`, publishes nothing. **Vova was asked for the word at 22:25**;
+  best before #369 attests. Asked whether to open an issue for a URL per PR (lead: yes):
+  its text is in `docs/remove-before-merging/pr-previews-terraform-eu35bb/relay-1.md` at
+  `86e2783feb`, "Decisions", "Errors and dead ends", "Pointers" and "The first answer",
+  to be copied. Optional for Vova: DNS edit rights for the Cloudflare token
+  (discussion_r5103954089). Seen by the way: `/preview`'s SKILL.md is stale, naming two
+  preview slots of three. Cloudflare PR deployments and infrastructure,
+  `session_01WLCYzzDbVVowyLXVvm6gjk`.
 - **The card's rule** — Rented GPU scripts review is writing it as a small PR, with the
   404 fix, on Vova's word: rehearsals too slow for a free runner go to the card without
   asking. It may play `rooms` and `cube` there once each. Merge needs Vova's word.
