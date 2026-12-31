@@ -3,8 +3,9 @@ Proposed squash body:
 ```
 A cloud container has no graphics card, so the cube draws in software
 there: over a second a frame, and no word on what a real card would do.
-A one-off run on a rented card answered that for about two cents, and
-`pnpm on:gpu <script>` makes such a run an ordinary thing.
+A one-off run on a rented RTX 3080 answered that for about two cents, 9
+to 21 ms a frame, and `pnpm on:gpu <script>` makes such a run an
+ordinary thing.
 
 Only the browser moves. `launch()` starts Chrome on the rental over SSH,
 and Chrome reaches the site through the same connection, so the scripts,
