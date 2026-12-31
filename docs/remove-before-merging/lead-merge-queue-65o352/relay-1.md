@@ -258,10 +258,11 @@ the session's cost row. `main` is at `4873539ca` (#363). #334, #365, #364, #357,
   proposal, `docs:`, publishes nothing, touches no cube code, so it fits any gap.
   Cloudflare PR deployments and infrastructure,
   `session_01WLCYzzDbVVowyLXVvm6gjk`, which the lead has not written to.
-- **#368** talk — draft; signs in a bubble are built, hearing (the mic) is being
-  built; on the R key, since cubons hold C. Goes last, after #367 at least; no
-  preview wanted before both halves can be tried. Told what the branches ahead
-  change in its files. Mic through Cube Voice, `session_01WLCYzz1HpKF2oJxZUr3B2U`,
+- **#368** talk — draft, signs in a bubble and hearing both built, on the R key,
+  since cubons hold C; on `preview` (slot 1) since 09:42 for Vova to try. Must land
+  after #367: a talking page sends about 220 messages in ten seconds, over
+  today's limit and under #367's 300. No migration; a new board zone `talk.yaml`;
+  a privacy section of its own. Takes `main` in at its `/finalize`. Mic through Cube Voice, `session_01WLCYzz1HpKF2oJxZUr3B2U`,
   which took over from the archived session of the same name.
 
 Outside the queue: 🔄 muthur → vovazakharov.com,
