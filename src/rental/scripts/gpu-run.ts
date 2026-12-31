@@ -69,7 +69,14 @@ function report() {
   mkdirSync(written, { recursive: true });
   writeFileSync(
     nodePath.join(written, 'renderer.json'),
-    JSON.stringify({ ...drawn, ...(reason !== '' && { reason }) }, null, 2),
+    JSON.stringify(
+      {
+        ...(drawn ?? { renderer: 'unknown: no browser reported it' }),
+        ...(reason !== '' && { reason }),
+      },
+      null,
+      2,
+    ),
   );
   const lines = [
     drawn === undefined
