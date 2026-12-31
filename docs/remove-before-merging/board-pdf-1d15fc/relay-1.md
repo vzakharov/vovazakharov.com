@@ -57,7 +57,7 @@ Vova wants to see the current cube board easily, on an iPhone included, without 
 ## State
 
 - The branch holds preview slot 2, published from 708757a0a: `/cube/board` answers and all 233 pictures and icons load. `/preview` has the branch republish there, unasked, after each visible change it pushes.
-- `main` has moved on to at least 30418260c, not merged in here: the lead will say when it is the PR's turn, after #361. The preview shows the board as of #363. The last board sent to Vova is 30418260c's.
+- `main` has moved on to at least b0f9706ca (#361), not merged in here: the lead will say when it is the PR's turn, after Vova's iPhone try. The preview shows the board as of #363. The last board sent to Vova is b0f9706ca's.
 - Branch `claude/board-pdf-1d15fc`, draft PR #374, `main` merged in up to 4873539ca (#363), everything pushed. No plan file, no PR subscription, no scheduled check-in.
 - PR title, body, QA checklist and squash proposal were refreshed for the hosted page before the #363 merge.
 - `CLAUDE.md` has a staged copy, `.claude/staged/CLAUDE.md.staged`, one sentence on the deploy rule; `/finalize` swaps it in.
@@ -81,7 +81,7 @@ Wait for the operator. Pending on Vova:
 2. Does the island board's claude.ai artifact go too?
 3. Delete the two old cube artifacts on this account?
 
-Asked for and still to do: after each merge the lead reports that changes the board, print it light from that commit (a detached worktree of `main`, its board path given to `pnpm board pdf`), look at it and send it. Once Vova is happy, `/polish`, then `/finalize`, then tell the lead the PR is ready; merging needs Vova's own word.
+Asked for and still to do: after each merge the lead reports that changes the board, print it light from that commit (a detached worktree of `main`, its board path given to `pnpm board pdf`), look at it and send it. When `main` comes in, the lead also asks for one picture, an exception to its own "do not edit cards": `talk-near.webp` shows strangers muted by default, which no longer holds; `pnpm talk:cube --only heard` retakes it, and card `talk-img-near` in `talk.yaml` needs a caption to match. Once Vova is happy, `/polish`, then `/finalize`, then tell the lead the PR is ready; merging needs Vova's own word.
 
 ## Last agent turn
 
