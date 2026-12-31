@@ -33,6 +33,9 @@ export type VoiceEars = {
 const ASKED_FROM = 0.01;
 const ASKED_TO = 0.005;
 
+/** How much of the rooms' echo a voice has, of what any other sound would: with all of it, a hall of three seconds runs its words together. */
+const ECHOED = 0.5;
+
 /** Seconds a voice takes to die away once it is off or its body is gone. */
 const DIES = 0.15;
 
@@ -116,8 +119,10 @@ export function voicesHeard(
           continue;
         }
         const reach = mouthReach(ear, body);
+        const placed = placedFrom(reach);
         voice.outlet.place({
-          ...placedFrom(reach),
+          ...placed,
+          reverb: ECHOED * placed.reverb,
           levels: { heard: levelAt(LAWS.voice, reach) },
         });
       }

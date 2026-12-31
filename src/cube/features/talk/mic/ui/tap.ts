@@ -1,5 +1,7 @@
 import type { CanDispose, SampleRated } from '@/kernel/shared/typings';
 
+import { whichMic } from '../model/which-mic';
+
 /** What the tap is called on the audio thread. */
 const TAP = 'cube-mic-tap';
 
@@ -28,13 +30,11 @@ registerProcessor('${TAP}', class extends AudioWorkletProcessor {
 
 /** What is asked of the browser: one voice near the microphone, without what the page itself plays. */
 const WANTED = {
-  audio: {
-    channelCount: 1,
-    echoCancellation: true,
-    noiseSuppression: true,
-    autoGainControl: true,
-  },
-} as const satisfies MediaStreamConstraints;
+  channelCount: 1,
+  echoCancellation: true,
+  noiseSuppression: true,
+  autoGainControl: true,
+} as const satisfies MediaTrackConstraints;
 
 /** A microphone that is open, until it is shut and the browser's light for it goes out. */
 type Open = SampleRated & { shut: () => void };
@@ -132,7 +132,11 @@ export function tap({ onSound, onLost }: Hears): Tap {
         throw error;
       });
       const made = await ready;
-      const stream = await navigator.mediaDevices.getUserMedia(WANTED);
+      const { mediaDevices } = navigator;
+      const named = whichMic(await mediaDevices.enumerateDevices());
+      const stream = await mediaDevices.getUserMedia({
+        audio: { ...WANTED, ...named },
+      });
       return heard(made, stream);
     },
     dispose: () => {

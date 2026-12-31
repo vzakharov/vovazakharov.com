@@ -30,6 +30,10 @@ server checks that both keep to the time that has passed and stores
 neither, and the privacy policy says so. Only signed-in players talk, so
 a banned one cannot.
 
+With wireless headphones on, the page listens through the computer's own
+microphone where there is one, since opening theirs would turn all they
+play into a phone call.
+
 cube.echo() in the browser's console stands a player before you whom
 only your page sees, and who says back aloud whatever you say, so that
 all of it can be tried alone; cube.echo(false) sends them away.

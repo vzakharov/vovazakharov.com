@@ -204,6 +204,16 @@ tap on the line that says who talks.
   what it says after a press. After three readings in full it is only the name,
   the loudspeaker and X. The line and its key are `play/prompts`', and a tap is
   told from a hold in `play/holding`.
+- **Wireless headphones keep their sound.** Bluetooth has no room for a
+  microphone beside good sound, so opening theirs turns the whole page into a
+  phone call. Where they are the system's choice and the computer has a
+  microphone of its own, the page asks for that one (`talk/mic`). A browser
+  tells it the names only once it has been let hear, so the very first hold
+  still opens theirs. A phone gives a page no such choice.
+- **A voice has half the echo of any other sound.** Floor 20 rings for 3.2
+  seconds, and with all of it the words ran together: speech clarity at talking
+  distance there goes from 0.80 to 0.97 by the reckoning of the speech
+  transmission index, noise left out.
 - **The sound** (`play/voices/ui/voices.ts`) comes out of the talker's mouth
   through an outlet of its own, under `LAWS.voice`. Saying 80 ms of somebody
   takes the page 0.7 ms on the cloud container's CPU.
@@ -220,7 +230,9 @@ tap on the line that says who talks.
   operator's word, and nothing in the game mentions it.
 
 `LAWS.voice` and the fixed gain were set by reckoning, beside the other sounds
-of a body. Nobody has listened to them in a room yet.
+of a body. The operator has listened once, by `cube.echo()` into a laptop's
+microphone: hard to make out, more so on floor 20 and less on 42, which rings
+for 0.3 seconds. The voice had all of the echo then.
 
 A vowel held for several seconds fades, being taken for the room's own hum.
 
