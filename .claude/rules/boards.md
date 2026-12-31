@@ -14,7 +14,8 @@ file**. The file maps each claude.ai account to that account's copy of the
 board. An account's key is a hash of its organization's uuid, the repo being
 public and the organizations not. `pnpm board build` prints the copy to publish
 over, or the key to add once the board is first published on this account; a new
-copy's line is committed with the work. Other accounts' copies are not this
+copy's line is committed with the work, and a board to be published for the
+first time starts with `{}`. Other accounts' copies are not this
 session's to update.
 
 # The fresh mark on a board
