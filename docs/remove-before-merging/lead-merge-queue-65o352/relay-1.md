@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 15:27 UTC on 2026-12-31.
+State checked at 15:32 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -211,10 +211,9 @@ cubon). #334, #365, #364, #357, #366, #373 and #363 are in too, each deploy and
 Suite green.
 
 - **#367** Vova's three answers on #365: no gift limit, 300 messages in ten
-  seconds, scores of any length kept — finalized at `4c975438a` on `main`
-  `4873539ca`; the lead walked the gate at 10:06 and it passes, vet and the
-  `score` rehearsal green, so it needs only Vova's word. Told at
-  15:27 to take in #376 (no conflicts), sweep its parked summary and attest again.
+  seconds, scores of any length kept — attested at `ecaa1350a` on `main`
+  `57c84e64a`; the lead walked the gate at 15:32 and it passes, vet green, `score`
+  played before #376 came in, so it needs only Vova's word.
   `fix(vova):`, publishes. **Needs Vova's word.** Cube one contract, part two,
   `session_01WLCZ113pA24Yo7e1yHYcCL`. Its board card `arcade-scores` changes.
 - **#375** the dancing one dances through the maze, a lighter cat — draft, vet
