@@ -290,7 +290,12 @@ Suite green.
   answered 404", its Worker having just been published for the first time; it plays
   on in software, for comparison. Vova then told #368's session directly "main has
   got gpu now, see if it’s useful", so that session runs `refuge` on a card, then
-  `attack` and `score`, one by one; the lead starts none. Rented GPU scripts review,
+  `attack` and `score`, one by one; the lead starts none. The first real rental
+  (53011098943, RTX 3080, about 19 minutes at $0.116 an hour, machine confirmed gone)
+  showed that `refuge`'s "The camera showed nothing" is slowness: 10 seconds on the
+  card, 8 of the 10 minutes allowed in software. It then failed on the rehearsal's
+  own walk being too long for a fast card; that session is fixing it, `attack` is on
+  the card (53014359108), then `refuge` again, then `score`. Rented GPU scripts review,
   `session_01WLCYzwCwxs3suAX8DQewp6`, has a one-line fix for the 404, tried with a
   test and not pushed: `isRefusal` in `src/rental/scripts/lib/runtime.ts:33` also
   takes a 404. It rides with the next change to the renting code, since only a first
