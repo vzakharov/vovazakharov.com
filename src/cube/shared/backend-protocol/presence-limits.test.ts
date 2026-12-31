@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { z } from 'zod';
 
-import { JOTTED_ON, MOST_JOTTED } from './drawing';
+import { JOTTED_ON, MOST_JOTTED, PIN_LICENCE } from './drawing';
 import {
   filmingSchema,
   MOST_ROOMS,
@@ -58,6 +58,7 @@ const LONGEST: Record<string, [z.ZodType, object]> = {
       do: 'pin',
       ask: Number.MAX_SAFE_INTEGER,
       room: ROOM,
+      licence: PIN_LICENCE,
       sheet: { room: ROOM, beat: Number.MAX_SAFE_INTEGER },
       strokes: Array.from({ length: strokes }, () => ({
         kind: 'ballpoint',

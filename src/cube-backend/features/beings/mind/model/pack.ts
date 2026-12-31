@@ -1,19 +1,24 @@
 import type { Location } from '@/cube/shared/backend-protocol';
-import { type Room, roomAt, roomBeyond, roomKey } from '@/cube/entities/world';
+import {
+  firstOf,
+  type Passing,
+  type Room,
+  roomAt,
+  roomBefore,
+  roomBeyond,
+  roomKey,
+  route,
+} from '@/cube/entities/world';
 
 import {
   distance,
   endOf,
-  firstOf,
   grounded,
   headingTo,
   isHunting,
   isStill,
   type Life,
   PACE,
-  type Passing,
-  roomBefore,
-  route,
   runsFor,
   sampled,
   type Senses,

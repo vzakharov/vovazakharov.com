@@ -18,7 +18,6 @@ import {
   type Seated,
   type Seating,
 } from '@/cube/shared/backend-protocol';
-import type { PinnedThere } from '@/cube/entities/ledger';
 import {
   type Gifted,
   type InRoom,
@@ -27,6 +26,7 @@ import {
   type Room,
   roomKey,
 } from '@/cube/entities/world';
+import type { Creature } from '@/cube/features/creatures';
 import {
   mannequinIn,
   SHOWER_FLOOR,
@@ -231,7 +231,7 @@ type Standing = {
 };
 
 /** A world's `creatures`, which a test gives it before it wakes again. */
-type Made = { creatures: readonly PinnedThere[] };
+type Made = { creatures: readonly Creature[] };
 
 /**
  * A world over SQL in memory, its clock at noon until moved, a find in

@@ -1,20 +1,20 @@
 import type { Location } from '@/cube/shared/backend-protocol';
 import {
+  firstOf,
   type InRoom,
   isRoom,
+  type Passing,
   type Room,
   roomAt,
   roomKey,
+  route,
 } from '@/cube/entities/world';
 
 import {
   type Amid,
   type Course,
   endOf,
-  firstOf,
   type Gait,
-  type Passing,
-  route,
   runsFor,
   sampled,
   standing,

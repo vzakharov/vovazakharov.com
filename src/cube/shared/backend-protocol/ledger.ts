@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { LISTED, type WithScore } from '@/arcade/shared/scores';
 
 import { base64url } from './base64url';
-import { tendedSchema, withInkSchema } from './drawing';
+import { PIN_LICENCE, tendedSchema, withInkSchema } from './drawing';
 import { roomKeySchema } from './presence';
 import { machineSchema, seedSchema, sentenceSchema } from './seat';
 import { bytes32Schema, type Unnumbered } from './wire';
@@ -100,18 +100,18 @@ const carriedPenSchema = withInkSchema.extend({ room: roomKeySchema });
 export type CarriedPen = z.infer<typeof carriedPenSchema>;
 
 /**
- * A drawing pinned in a restroom, what has been done to it since, and how many
- * of the cubles paid for it are only `reserved`: all of them until a creature
- * climbs out of it, and none from then on, when it outlives its player's data
- * as nobody's. In a preview it may be a copy of one that hangs in another
- * world, `from` that world's name: nobody's too, with nothing paid for it.
+ * A drawing pinned in a restroom, what has become of it since, and how many of
+ * the cubles paid for it are only `reserved`: all of them until a creature climbs
+ * out of it, and none from then on. A creature's, its lines being in the code,
+ * hangs as nobody's once its player's data is gone, or where no player pinned
+ * it. One pinned before its player was asked for a `licence` has none.
  */
-export const hungDrawingSchema = ofRoomSchema.extend({
+const hungDrawingSchema = ofRoomSchema.extend({
   ...tendedSchema.shape,
   about: z.literal('drawing'),
   receipt: receiptSchema,
   reserved: cublesSchema,
-  from: z.string().min(1).optional(),
+  licence: z.literal(PIN_LICENCE).optional(),
 });
 
 export type Hung = z.infer<typeof hungDrawingSchema>;

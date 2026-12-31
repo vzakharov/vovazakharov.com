@@ -17,11 +17,13 @@ export {
   slabHeight,
 } from './model/frame';
 export {
+  type AnyRoom,
   goneHalves,
   inPlace,
   type InSetting,
   type Setting,
   settingOf,
+  type Settings,
   squareWalls,
   type WallsIn,
   wallsIn,

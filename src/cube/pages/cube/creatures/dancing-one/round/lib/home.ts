@@ -1,0 +1,73 @@
+import { clamp01 } from '@/scene/shared/lib/ease';
+
+import type { InRoom, Setting } from '@/cube/entities/world';
+import type { Floor, PinSpot } from '@/cube/features/decor';
+
+import { facingYaw, gapBetween, outFromWall } from '../../../roam';
+import type { Mark } from '../../figure';
+import { type Both, groundsIn, SIZES } from './sizes';
+
+/** How far out of the wall its sheet hangs on the big one stands once it is out, where there is room, and how far to a side the feet, in room sides. */
+const OUT = 0.488;
+const ASIDE = 0.2;
+/** Nearer than this to where the big one stands or comes by, the feet are in its way. */
+const IN_THE_WAY = 0.17;
+
+/** Places looked at along either wall of a room. */
+const LOOKED_AT = 48;
+
+/** The place of `floor` nearest to `wanted` with `room` about it that `isFit`; `wanted` itself where there is none. */
+function nearest(
+  floor: Floor,
+  wanted: InRoom,
+  room: number,
+  isFit: (at: InRoom) => boolean = () => true,
+): InRoom {
+  const isGood = (at: InRoom) => floor.clearAt(at) >= room && isFit(at);
+  if (isGood(wanted)) return wanted;
+  let best: InRoom | null = null;
+  for (let nth = 0; nth < LOOKED_AT ** 2; nth += 1) {
+    const at = {
+      u: ((nth % LOOKED_AT) + 0.5) / LOOKED_AT,
+      v: (Math.floor(nth / LOOKED_AT) + 0.5) / LOOKED_AT,
+    };
+    const isNearer =
+      best === null || gapBetween(at, wanted) < gapBetween(best, wanted);
+    if (isNearer && isGood(at)) best = at;
+  }
+  return best ?? wanted;
+}
+
+/** Where both stand at nightfall, once they are out, and before dawn, with their backs to the stall the sheet at `spot` hangs in. */
+export function homeIn(setting: Setting, spot: PinSpot): Both<Mark> {
+  const { at, facing } = spot;
+  const floors = groundsIn(setting);
+  const yaw = facingYaw(spot);
+  const [wants, makesDo] = SIZES.body.dances;
+  const straight = outFromWall(spot, OUT);
+  const best = Math.max(floors.body.clearAt(straight), makesDo);
+  const body = nearest(floors.body, straight, Math.min(wants, best));
+  /** How far `on` is from the way out of the stall to there. */
+  const offWay = (on: InRoom): number => {
+    const [east, south] = [body.u - at.u, body.v - at.v];
+    const share =
+      ((on.u - at.u) * east + (on.v - at.v) * south) /
+      (east * east + south * south);
+    const held = clamp01(share);
+    return gapBetween(on, { u: at.u + east * held, v: at.v + south * held });
+  };
+  const [one, other] = [ASIDE, -ASIDE].map((aside) => {
+    const wanted = outFromWall({ at: body, facing }, 0, aside);
+    const [room] = SIZES.feet.dances;
+    const found = nearest(
+      floors.feet,
+      wanted,
+      room,
+      (on) => offWay(on) > IN_THE_WAY,
+    );
+    return { found, off: gapBetween(found, wanted) };
+  });
+  if (one === undefined || other === undefined) throw new Error('No sides');
+  const { found: feet } = other.off < one.off ? other : one;
+  return { body: { ...body, yaw }, feet: { ...feet, yaw } };
+}
