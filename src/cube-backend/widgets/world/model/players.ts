@@ -16,6 +16,7 @@ import type {
 import type { Seats } from '@/cube-backend/entities/presence';
 import type { Beings } from '@/cube-backend/features/beings';
 import type {
+  Answered,
   Followed,
   Placing,
   WithPast,
@@ -64,6 +65,12 @@ export const stranger = (line: Line): Guest => ({
   was: null,
   closed: false,
 });
+
+/** Tells `guest` how what it asked for as `ask` came out. */
+export function answers({ send }: Guest, ask: number, answer: Answered): void {
+  const said = typeof answer === 'string' ? { denied: answer } : answer;
+  send({ news: 'answer', ask, ...said });
+}
 
 /** A player none of whose pages has said where they are. */
 export const newcomer = (dead: boolean): Player => ({
