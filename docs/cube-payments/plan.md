@@ -28,8 +28,10 @@ and the elephant below implements it.
   `{ current: SHA-256(P), retired: SHA-256(P)[], banned }`. The first P offered
   is registered; later sign-ins must offer the P whose hash is `current`; a
   retired P is refused. One account, one P: no alts.
-- **"Delete my data"** retires the current hash, has the world undo all that the
-  public ID did there, deletes that world's files in Drive, and on the live site has Google end the cube's access to it. The ID stays in the ledger
+- **"Delete my data"** retires the hash of the P the page's session was opened
+  with, has the world undo all that the public ID did there, and, unless the
+  account holds a new P by then, deletes that world's files in Drive, and on the
+  live site has Google end the cube's access to it. The ID stays in the ledger
   with nothing under it, and in its earlier copies, unlinkable to anyone. The
   record outlives the deletion — the ban and the guard against alts are a
   legitimate interest (GDPR Art. 17(1)(c), Recital 47) — and the privacy policy
