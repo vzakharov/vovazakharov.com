@@ -15,10 +15,11 @@
  * `build` writes `index.html` for the Artifact tool, which wraps it in a
  * document skeleton, and `local.html`, the same page already wrapped, for a
  * browser opening it from disk, and prints which artifact is this claude.ai
- * account's copy of a published board (`lib/copies.ts`). `sync` reads `<rows>/items/<id>.json` as the
- * `ArtifactData` tool's `list` with `out_dir` writes them; an uploaded image's
- * row names its asset, which must already sit in `<assets>` as `<asset id>.*`
- * (the Artifact tool's `read` with `path` fetches it).
+ * account's copy of a published board (`lib/copies.ts`). `sync` reads
+ * `<rows>/items/<id>.json` as the `ArtifactData` tool's `list` with `out_dir`
+ * writes them; an uploaded image's row names its asset, which must already sit
+ * in `<assets>` as `<asset id>.*` (the Artifact tool's `read` with `path`
+ * fetches it).
  */
 import { build as esbuild } from 'esbuild';
 import {

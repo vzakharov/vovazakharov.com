@@ -19,7 +19,7 @@ const POINTS_PER_PX = 72 / PX_PER_INCH;
 const LAYOUT_LIMIT_MS = 120_000;
 const POLL_MS = 250;
 
-/** The sheet the page settled on; an error it hit first is thrown, a font or a picture it could not load included. */
+/** The sheet the page settled on; any error on the page rejects, a font or a picture that did not load included. */
 async function sheetOf(
   tab: Tab,
   errors: readonly string[],
@@ -43,7 +43,7 @@ async function sheetOf(
   return sheetSchema.parse(JSON.parse(said));
 }
 
-/** The built board in `out` as a one-page PDF at `pdf`, its text real text; what to say of it. */
+/** Prints the board built in `out` to one page at `pdf`; resolves to its size, and its scale where reduced, in words. */
 export async function printPdf(out: string, pdf: string): Promise<string> {
   const url = pathToFileURL(path.join(out, 'local.html'));
   url.hash = 'print';

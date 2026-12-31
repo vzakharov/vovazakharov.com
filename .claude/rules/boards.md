@@ -7,16 +7,15 @@ paths:
 # How a board reaches the operator
 
 **`pnpm board pdf <board.yaml>` prints a board as a one-page PDF**, which is
-sent to the operator as a file. Its output gives the size, and says when the
-board has outgrown the longest page a PDF reader takes and is scaled to fit.
+sent to the operator as a file.
 
 **A board is published as an artifact only where `copies.json` sits beside its
-file**, and a board without one is not to be published. The file maps each
-claude.ai account to that account's copy of the board. An account's key is a
-hash of its organization's uuid, the repo being public and the organizations
-not. `pnpm board build` prints the copy to publish over, or the key to add once
-the board is first published on this account; a new copy's line is committed
-with the work. Other accounts' copies are not this session's to update.
+file**. The file maps each claude.ai account to that account's copy of the
+board. An account's key is a hash of its organization's uuid, the repo being
+public and the organizations not. `pnpm board build` prints the copy to publish
+over, or the key to add once the board is first published on this account; a new
+copy's line is committed with the work. Other accounts' copies are not this
+session's to update.
 
 # The fresh mark on a board
 

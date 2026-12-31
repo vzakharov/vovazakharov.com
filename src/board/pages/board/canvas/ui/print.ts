@@ -21,8 +21,7 @@ function hasAlpha(context: CanvasRenderingContext2D): boolean {
 
 /**
  * `img` shown from a JPEG, the one format Chromium puts into a PDF as it is:
- * any other is stored there close to uncompressed. A picture with transparency
- * keeps its own format.
+ * any other is stored there close to uncompressed.
  */
 function showAsJpeg(
   img: HTMLImageElement,

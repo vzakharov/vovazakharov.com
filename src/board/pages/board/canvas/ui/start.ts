@@ -129,9 +129,9 @@ function goLive(
 }
 
 /**
- * Draws the baked board read-only, then lays it out as a sheet where a PDF is
- * asked for, or else connects to the artifact's runtime and goes live where it
- * may write. Going live redraws every item, which would undo the sheet.
+ * Draws the baked board read-only, then connects to the artifact's runtime and
+ * goes live where it may write. A PDF's sheet stays read-only: going live
+ * redraws every item, which would undo its layout.
  */
 export async function startBoard(): Promise<void> {
   const board = boardOnPage();

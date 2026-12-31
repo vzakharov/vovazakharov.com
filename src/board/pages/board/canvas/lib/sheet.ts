@@ -11,7 +11,6 @@ export const MAX_SHEET_SIDE = 19_200;
 /** A page and how large the board is drawn on it: at its own size, or smaller where the limit asks for it. */
 export type Sheet = Sized & Zooming;
 
-/** The one page that holds a board of this size. */
 export function sheetFor({ width, height }: Sized): Sheet {
   const zoom = Math.min(
     1,
