@@ -52,7 +52,8 @@
 - Reported #354 live and #361 as the one to merge next, once he has had a look.
 - Between his messages, "Lead" (§ 6) wrote on 2026-12-31 asking to bring #361 up to date with `main` and finalize it without merging. What set it off is his own message in Lead's session, read there: "I’m also worried we forgot “Cube creatures page review,” I think it had some essential stuff in it?" `main` came in, the quality passes ran, the changed pages were looked at, and the full vet passed.
 - Reported that, and asked him whether to say, where a cubon link is copied, that whoever has the link can find the player on the public list. No answer yet.
-- Reported that the first full vet had failed on one unused export, fixed in c9e217e5d1. (verbatim in Last agent turn)
+- Reported that the first full vet had failed on one unused export, fixed in c9e217e5d1.
+- Reported the full vet green and #361 waiting for #368, and asked again about the cubon line. (verbatim in Last agent turn)
 
 ## 3. Intent
 
@@ -88,7 +89,7 @@ He wants what he asked for in the order he asked for it, and one PR to look at, 
 - **The cube board** (`src/cube-board/app/config/cube/`) is up to date with #361: `a-start-menu` in `accounts.yaml` has a new picture and text and is the one card marked `fresh: true`. Marks `main` brings come off again after each merge of it, per `.claude/rules/boards.md`. Lead says the operator asked every session to keep the board's files current and not to publish the board, which Lead does from `main`.
 - **A merge queue**, kept by "Lead" (session_01WLCYzzCfftRqx9qqeiPViu), another of the operator's sessions: only #368 (talk, `claude/mic-through-cube-voice-o6rbyo`) is ahead of #361. Lead writes when it lands, and has the wording of the sign-in line, the deletion window and the drawings section for him to read. It asks that nobody start a paid GPU run (`pnpm on:gpu`) without asking it.
 - **#368 will conflict** in the account window's `en.json`, where it adds "to talk to other players" to `why`, the line above `public`, and perhaps in the privacy page, where it adds "When you talk" and to which it moves the date.
-- Running: the cache keepalive's watcher, which a park stops. No dev server, no PR subscription, no scheduled check-in.
+- Nothing is running: no watcher, no dev server, no PR subscription, no scheduled check-in. A message from Lead wakes this session, wherever the work is by then.
 - **Estimate**, this session's, covering all of the above: 1.5 h senior producer + 5.5 h middle developer + 1.5 h senior copywriter. Nothing was split off for a successor.
 
 ## 7. Pointers
@@ -112,7 +113,9 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-One check failed, and it's mine: a type is exported that nothing outside its file uses. I'm fixing that now.
+The full check on GitHub is green on c9e217e5d1. While I wait for #368, I'm bringing this branch's hand-over note up to date, since it still says not to take `main` in.
 
-The full check failed on one small thing of mine: a type was exported that nothing outside its file uses. That's fixed in c9e217e5d1. The GitHub log named no other failure, and the full check is running again on the fixed version.
+The full check on GitHub is green now, so [#361](https://github.com/vzakharov/vovazakharov.com/pull/361) has nothing left to fix. It's waiting for #368 (talk) to land. After that I'll take `main` in once more, run the full check again and sign it off. Merging stays your call.
+
+If you want the cubon line in ("Whoever has the link can find you on the public list"), now is a good time to say so, before the sign-off.
 ```
