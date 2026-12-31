@@ -134,7 +134,8 @@ export class World {
         if ('film' in said) {
           guest.body.film(said);
           this.tick();
-        } else if ('seat' in said) guest.body.sit(said);
+        } else if ('hears' in said) guest.body.hear(said);
+        else if ('seat' in said) guest.body.sit(said);
         else if ('talk' in said) guest.body.talk(said, this.#parts.clock());
         else if (!('do' in said)) {
           this.#move(guest, said);

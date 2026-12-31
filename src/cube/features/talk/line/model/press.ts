@@ -82,6 +82,8 @@ export function talkAfter(talk: Talk, said: Talking, now: number): Talk {
   if (said.talk === 'hush') {
     return isHeld ? [...kept.slice(0, -1), { ...last, hushed: said.at }] : kept;
   }
+  // Told of its sound alone, a press shows nothing new.
+  if (said.signs.length === 0) return kept;
   if (isHeld) return [...kept.slice(0, -1), further(last, said.signs, now)];
   const newest = said.signs.at(-1);
   const begun = {

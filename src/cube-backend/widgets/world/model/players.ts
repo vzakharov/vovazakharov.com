@@ -1,23 +1,17 @@
 import type { WithId } from '@/kernel/shared/typings';
 
-import type {
-  Leaving,
-  News,
-  Presence,
-  Seated,
-  Talked,
-} from '@/cube/shared/backend-protocol';
+import type { Leaving, News } from '@/cube/shared/backend-protocol';
 
 import type { WithAfter } from '@/cube-backend/shared/sql';
 import type { WithLedger, WithPlace } from '@/cube-backend/entities/ledger';
-import type { Seats } from '@/cube-backend/entities/presence';
+import type { Seats, Shown } from '@/cube-backend/entities/presence';
 import type { Beings } from '@/cube-backend/features/beings';
 import type { Floor, WithClock } from '@/cube-backend/features/orders';
 
 /** One socket and whoever is on it: `account` null while nobody is signed in. */
 export type Guest = WithPlace &
   WithId & {
-    send: (event: News | Presence | Seated | Talked) => void;
+    send: (event: News | Shown) => void;
     /** Closes its socket, once the world is done with it. */
     leave: () => void;
     /** Its body, told of by its `id`, and what that does at an arcade machine. */

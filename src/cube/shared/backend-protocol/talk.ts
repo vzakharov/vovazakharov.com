@@ -31,16 +31,38 @@ const writtenSchema = momentSchema.extend({
 
 export type Written = z.infer<typeof writtenSchema>;
 
+/** How many characters of base64url tell what a mouth does in one frame: nine numbers of a byte each. */
+export const FRAME_CHARACTERS = 12;
+
+/** The most frames one message sounds. */
+export const MOST_FRAMES = 60;
+
+/** What a mouth does from the frame `at` on, frame after frame. */
+const soundedSchema = momentSchema.extend({
+  mouth: z
+    .string()
+    .regex(new RegExp(String.raw`^(?:[\w-]{${FRAME_CHARACTERS}})+$`))
+    .max(MOST_FRAMES * FRAME_CHARACTERS),
+});
+
+export type Sounded = z.infer<typeof soundedSchema>;
+
+/** How many frames `sounded` tells of. */
+export const framesOf = ({ mouth }: Sounded): number =>
+  mouth.length / FRAME_CHARACTERS;
+
 const signedSchema = z.object({
   talk: z.literal('signs'),
-  signs: z.array(writtenSchema).min(1).max(MOST_SIGNS),
+  signs: z.array(writtenSchema).max(MOST_SIGNS),
+  sound: soundedSchema.optional(),
 });
 
 const hushedSchema = momentSchema.extend({ talk: z.literal('hush') });
 
 /**
  * What a page says of its player's talk: the `signs` of it, in order, as each
- * is told from the last, and the `hush` when the key is let go.
+ * is told from the last, with the `sound` of it while somebody hears them, and
+ * the `hush` when the key is let go.
  */
 export const talkingSchema = z.discriminatedUnion('talk', [
   signedSchema,
@@ -53,8 +75,9 @@ export type Talking = z.infer<typeof talkingSchema>;
 const talkerSchema = z.object({ id: z.string() });
 
 /**
- * What a page is told of somebody else's. Whoever signs out with the key down
- * is hushed by the world; the talk of a body that goes ends with the body.
+ * What a page is told of somebody else's, the `sound` only where it hears them.
+ * Whoever signs out with the key down is hushed by the world; the talk of a
+ * body that goes ends with the body.
  */
 export const talkedSchema = z.discriminatedUnion('talk', [
   signedSchema.extend(talkerSchema.shape),
@@ -62,3 +85,30 @@ export const talkedSchema = z.discriminatedUnion('talk', [
 ]);
 
 export type Talked = z.infer<typeof talkedSchema>;
+
+const isSigned = (said: Talking): said is z.infer<typeof signedSchema> =>
+  said.talk === 'signs';
+
+/** `said` as it is told to whoever hears none of it; null where that is nothing. */
+export function unsounded<Said extends Talking>(said: Said): Said | null {
+  if (!isSigned(said)) return said;
+  if (said.signs.length === 0) return null;
+  const alone = { ...said };
+  delete alone.sound;
+  return alone;
+}
+
+/** The most voices a page hears at once. */
+const MOST_HEARD = 64;
+
+/** Whom a page hears from now on, and nobody else: bodies by their presence ids. */
+export const hearingSchema = z.object({
+  hears: z.array(z.string().min(1).max(64)).max(MOST_HEARD),
+});
+
+export type Hearing = z.infer<typeof hearingSchema>;
+
+/** What a page is told as it changes: whether anybody hears what its player says. It is never told who. */
+export const audienceSchema = z.object({ isHeard: z.boolean() });
+
+export type Audience = z.infer<typeof audienceSchema>;

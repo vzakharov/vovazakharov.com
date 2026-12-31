@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   commandSchema,
   filmingSchema,
+  hearingSchema,
   movementSchema,
   seatingSchema,
   talkingSchema,
@@ -20,6 +21,7 @@ export const saidSchema = z.union([
   commandSchema,
   movementSchema,
   filmingSchema,
+  hearingSchema,
   seatingSchema,
   talkingSchema,
 ]);

@@ -2,11 +2,13 @@ import { pick } from '@/kernel/shared/lib/collections';
 import type { WithId } from '@/kernel/shared/typings';
 
 import {
+  type Audience,
   type Badged,
   type Body,
   type Filming,
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
+  type Hearing,
   type Location,
   type Movement,
   type Presence,
@@ -14,11 +16,16 @@ import {
   type Seated,
   type Talked,
   type Talking,
+  unsounded,
 } from '@/cube/shared/backend-protocol';
 
+import { audiences } from './audiences';
 import { talkOf } from './talking';
 
-export type Send = (event: Presence | Seated | Talked) => void;
+/** What a page is told of players' and beings' bodies. */
+export type Shown = Presence | Seated | Talked | Audience;
+
+export type Send = (event: Shown) => void;
 
 /** The protocol has validated the decimal floor/x/y key. */
 export const floorOf = (key: string) => Number.parseInt(key, 10);
@@ -46,6 +53,8 @@ type Viewer = WithId & {
   watched: ReadonlySet<string>;
   /** The rooms its pictures show. */
   filmed: ReadonlySet<string>;
+  /** The players whose voices it has on, by the ids of their bodies. */
+  hears: ReadonlySet<string>;
   /** The room it hears from; null before its first move, and on the island. */
   ear: string | null;
 };
@@ -82,6 +91,14 @@ export class Rooms {
   readonly #stands = new Map<string, string>();
   readonly #viewers = new Set<Viewer>();
   readonly #beings = new Map<string, Out>();
+  /** Whether anybody who sees the player `id` has their voice on. */
+  readonly #isHeard = (id: string): boolean => {
+    const room = this.#rooms.get(this.#stands.get(id) ?? '');
+    for (const { shares, hears } of room?.watching ?? [])
+      if (shares && hears.has(id)) return true;
+    return false;
+  };
+  readonly #audiences = audiences(this.#isHeard);
 
   #room(key: string): Room {
     const room = this.#rooms.get(key) ?? {
@@ -169,12 +186,14 @@ export class Rooms {
     const { step, ...body } = event;
     const { id } = body;
     const room = this.#room(pose.room);
-    if (this.#stands.get(id) !== pose.room) this.#leave(id, room);
+    const isNew = this.#stands.get(id) !== pose.room;
+    if (isNew) this.#leave(id, room);
     this.#stands.set(id, pose.room);
     room.occupants.set(id, body);
     for (const viewer of room.watching) {
       if (sees(viewer, body)) viewer.send(event);
     }
+    if (isNew) this.#audiences.settle([id]);
     if (step !== undefined) this.#tread(room, { id, pose, step });
   }
 
@@ -197,8 +216,11 @@ export class Rooms {
 
   /** Tells all who watch the room `key`, on a floor where players meet, of what the player `id` does there. */
   tell(key: string, id: string, event: Seated | Talked): void {
+    const unheard = 'talk' in event ? unsounded(event) : event;
     for (const viewer of this.#rooms.get(key)?.watching ?? []) {
-      if (viewer.shares && viewer.id !== id) viewer.send(event);
+      if (!viewer.shares || viewer.id === id) continue;
+      const told = viewer.hears.has(id) ? event : unheard;
+      if (told !== null) viewer.send(told);
     }
   }
 
@@ -220,9 +242,11 @@ export class Rooms {
       shares: false,
       watched: new Set(),
       filmed: new Set(),
+      hears: new Set(),
       ear: null,
     };
     this.#viewers.add(viewer);
+    this.#audiences.join(id, send);
     let listening = new Set<string>();
     let count = 0;
     let lastFloor = 0;
@@ -268,6 +292,7 @@ export class Rooms {
             send(body);
         }
       }
+      this.#audiences.settle(viewer.hears);
     };
 
     const talk = talkOf(id, (event) => {
@@ -276,6 +301,7 @@ export class Rooms {
     /** The body goes out of everybody's sight, and what it said with it. */
     const leave = () => {
       this.#leave(id);
+      this.#audiences.settle([id]);
       talk.drop();
     };
 
@@ -327,6 +353,12 @@ export class Rooms {
         viewer.filmed = new Set(film);
         this.#catchUp(viewer);
       },
+      /** Has the page hear the players `hears` and no others. */
+      hear: ({ hears }: Hearing) => {
+        const before = viewer.hears;
+        viewer.hears = new Set(hears);
+        this.#audiences.settle([...before, ...viewer.hears]);
+      },
       /** The rooms it watches the players in, the same set until it watches others. */
       watched: () => (viewer.shares ? viewer.watched : NOTHING),
       /** Has the body wear `badge` from now on, none for null, and tells those who see it. */
@@ -346,6 +378,7 @@ export class Rooms {
       /** Takes the body out of its room, its eye staying on what it watches. */
       leave,
       close: () => {
+        this.#audiences.leave(id);
         leave();
         watch(new Set(), false);
         listen(new Set());

@@ -2,6 +2,7 @@ import {
   type Command,
   CUBE_BACKEND,
   type Filming,
+  type Hearing,
   type Movement,
   PRESENCE_SOCKET,
   type Seating,
@@ -83,7 +84,9 @@ export function worldSocket({ opened, heard, closed }: Listeners) {
     },
     isOpen,
     /** Whether `said` went out; nothing waits for a connection. */
-    send: (said: Command | Movement | Filming | Seating | Talking): boolean => {
+    send: (
+      said: Command | Movement | Filming | Hearing | Seating | Talking,
+    ): boolean => {
       if (socket === null || !isOpen()) return false;
       socket.send(JSON.stringify(said));
       return true;

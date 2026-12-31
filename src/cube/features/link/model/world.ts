@@ -4,9 +4,11 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import {
   type Asked,
+  audienceSchema,
   commandSchema,
   type Denial,
   type Filming,
+  type Hearing,
   type Ledger,
   type Location,
   type Movement,
@@ -20,6 +22,7 @@ import {
   type Talked,
   talkedSchema,
   type Talking,
+  unsounded,
 } from '@/cube/shared/backend-protocol';
 import type { Identity } from '@/cube/entities/player';
 
@@ -32,6 +35,7 @@ const heardSchema = z.union([
   newsSchema,
   seatedSchema,
   talkedSchema,
+  audienceSchema,
   presenceSchema,
 ]);
 
@@ -54,18 +58,22 @@ export type Seats = {
   /** Calls `seen` with all that is told of machines; answers with the way to stop. */
   onSeated: (seen: (seated: Seated) => void) => () => void;
   /**
-   * Counts the times the server forgot what this page watches and films, and
-   * where its player sits, to be told it afresh.
+   * Counts the times the server forgot what this page watches, films and
+   * hears, and where its player sits, to be told it afresh.
    */
   epoch: () => number;
 };
 
 /** What a page says and hears of players' talk. */
 type Talks = {
-  /** Whether word went out of what the player says. */
+  /** Whether word can go out of what the player says: the sound of it does only while somebody hears them. */
   talk: (said: Talking) => boolean;
   /** Calls `heard` with all that others say; answers with the way to stop. */
   onTalked: (heard: (talked: Talked) => void) => () => void;
+  /** Whether word went out of whose voices this page has on, by the ids of their bodies: the sound of nobody else comes. */
+  hear: (ids: Hearing['hears']) => boolean;
+  /** Whether anybody hears what the player says. */
+  isHeard: () => boolean;
 };
 
 export type WithTold = {
@@ -123,6 +131,7 @@ export function openWorld(account: Account, baked: Ledger): World {
   /** When the death was that this page watched through last. */
   let watched: number | null = null;
   let away = false;
+  let isHeard = false;
   let standsAt: Location | null = null;
   const asked = new Map<number, Settling>();
   const listeners = new Set<() => void>();
@@ -140,10 +149,12 @@ export function openWorld(account: Account, baked: Ledger): World {
       if ('news' in said) learn(said);
       else if ('seat' in said) for (const seen of seats) seen(said);
       else if ('talk' in said) for (const each of listening) each(said);
+      else if ('isHeard' in said) ({ isHeard } = said);
       else for (const seen of watchers) seen(said);
     },
     closed: () => {
       epoch += 1;
+      isHeard = false;
       for (const { reject } of asked.values()) {
         reject(new Error('The world went out of reach'));
       }
@@ -263,8 +274,13 @@ export function openWorld(account: Account, baked: Ledger): World {
     onPresence: (seen) => heardBy(watchers, seen),
     sit: (said) => socket.send(said),
     onSeated: (seen) => heardBy(seats, seen),
-    talk: (said) => socket.send(said),
+    talk: (said) => {
+      const out = isHeard ? said : unsounded(said);
+      return out === null ? socket.isOpen() : socket.send(out);
+    },
     onTalked: (heard) => heardBy(listening, heard),
+    hear: (hears) => socket.send({ hears }),
+    isHeard: () => isHeard,
     rise: () => {
       if (told.death === null) return;
       watched = told.death.at;

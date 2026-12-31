@@ -5,3 +5,4 @@
  */
 
 export { type CanBegin, type Heard, listening } from './model/listener';
+export { PLAIN_THROAT, SAID_AT, STILL_MOUTH } from './model/tone';

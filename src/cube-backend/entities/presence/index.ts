@@ -4,5 +4,5 @@
  * player was last is `ledger`'s.
  */
 
-export { Rooms } from './model/rooms';
+export { Rooms, type Shown } from './model/rooms';
 export { type Playing, Seats } from './model/seats';

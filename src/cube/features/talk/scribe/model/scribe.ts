@@ -1,6 +1,9 @@
+import { clamp } from '@/scene/shared/lib/ease';
+
 import { TALK, type Talking } from '@/cube/shared/backend-protocol';
 
-import { listening } from '../../listening';
+import { type Heard, listening } from '../../listening';
+import { packedMouth } from '../../saying';
 import { HEARD_AT, HEARD_HOP, slowing } from '../../spectrum';
 import { writing } from '../../writing';
 
@@ -22,7 +25,10 @@ export function scribe(): (dictated: Dictated) => Talking[] {
   const listener = listening();
   const writer = writing();
   let slow = slowing(HEARD_AT);
+  /** What the next message is to tell: signs, and the frames of the mouth that follow the `sounded` ones before them. */
   let gathered: Extract<Talking, { talk: 'signs' }>['signs'] = [];
+  let mouth: Heard[] = [];
+  let sounded = 0;
   /** Samples heard in this press, and the frame its last message went out in. */
   let heard = 0;
   let sentAt = 0;
@@ -30,19 +36,34 @@ export function scribe(): (dictated: Dictated) => Talking[] {
   const frame = (): number =>
     Math.min(TALK.longest, Math.floor(heard / HEARD_HOP));
 
+  const hear = (samples: Float32Array): void => {
+    const frames = listener.hear(samples);
+    mouth.push(...frames);
+    gathered.push(...writer.write(frames));
+  };
+
   const send = (): Talking[] => {
-    if (gathered.length === 0) return [];
-    const signs = gathered;
+    if (gathered.length === 0 && mouth.length === 0) return [];
+    const said = {
+      talk: 'signs',
+      signs: gathered,
+      ...(mouth.length > 0 && {
+        sound: { at: sounded, mouth: packedMouth(mouth) },
+      }),
+    } as const;
+    sounded += mouth.length;
     gathered = [];
+    mouth = [];
     sentAt = frame();
-    return [{ talk: 'signs', signs }];
+    return [said];
   };
 
   const end = (): Talking[] => {
     const at = frame();
-    const trailing = new Float32Array(TRAILS * HEARD_AT);
-    gathered.push(...writer.write(listener.hear(trailing)), ...writer.end());
+    hear(new Float32Array(TRAILS * HEARD_AT));
+    gathered.push(...writer.end());
     gathered = gathered.filter((sign) => sign.at < at);
+    mouth.length = clamp(at - sounded, 0, mouth.length);
     return [...send(), { talk: 'hush', at }];
   };
 
@@ -53,6 +74,8 @@ export function scribe(): (dictated: Dictated) => Talking[] {
         listener.begin();
         writer.begin();
         gathered = [];
+        mouth = [];
+        sounded = 0;
         heard = 0;
         sentAt = 0;
         return [];
@@ -60,7 +83,7 @@ export function scribe(): (dictated: Dictated) => Talking[] {
       case 'sound': {
         const samples = slow(dictated.samples);
         heard += samples.length;
-        gathered.push(...writer.write(listener.hear(samples)));
+        hear(samples);
         return frame() - sentAt < GATHERED ? [] : send();
       }
       case 'end': {

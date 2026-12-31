@@ -95,12 +95,21 @@ export {
 } from './seat';
 export { shownId } from './shown-id';
 export {
+  type Audience,
+  audienceSchema,
+  FRAME_CHARACTERS,
+  framesOf,
+  type Hearing,
+  hearingSchema,
+  MOST_FRAMES,
   MOST_SIGNS,
+  type Sounded,
   TALK,
   type Talked,
   talkedSchema,
   type Talking,
   talkingSchema,
+  unsounded,
   type Written,
 } from './talk';
 export {
