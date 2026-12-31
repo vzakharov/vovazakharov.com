@@ -210,7 +210,8 @@ the session's cost row. `main` is at `4873539ca` (#363). #334, #365, #364, #357,
 - **#367** Vova's three answers on #365: no gift limit, 300 messages in ten
   seconds, scores of any length kept — finalized at `4c975438a` on `main`
   `4873539ca`; the lead walked the gate at 10:06 and it passes, vet and the
-  `score` rehearsal green, so it merges the moment Vova says so.
+  `score` rehearsal green, so it needs only Vova's word. Its
+  session has parked since: head `601bc2e69` adds that summary and must not land.
   `fix(vova):`, publishes. **Needs Vova's word.** Cube one contract, part two,
   `session_01WLCZ113pA24Yo7e1yHYcCL`. Its board card `arcade-scores` changes.
 - **#375** the dancing one dances through the maze, a lighter cat — draft, vet
@@ -312,8 +313,9 @@ of `main` at `4873539ca`, holding nothing unpushed.
 - **After every merge to `main`** that changes `src/cube-board` or `src/board`,
   until #374 lands, message the PDF session, `session_01WLCYzweqwbPX7YHr7s6tQJ`.
 - **Before every merge**, look whether the PR's board files say what it changes.
-- **#367** → merge it on Vova's word, after checking that `main` and the head
-  haven't moved; then the deploy and Suite, its session, and the PDF session.
+- **#367** → on Vova's word, quote it to its session, which sweeps its parked
+  summary, attests the new head and merges; don't merge the branch as it stands.
+  Then the deploy and Suite, and the PDF session.
   Vova's latest request is "Any sessions ready to merge rn?": this one is.
 - **Then #375, #374 and #372** in the order Vova clears them: they conflict neither
   with #367 nor with each other, each needs its `/finalize` and Vova's word. Then
