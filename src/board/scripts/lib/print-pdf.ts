@@ -1,9 +1,9 @@
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
 
+import { poll } from '@/kernel/scripts/lib/poll';
 import { launch, openTab, type Tab, visit } from '@/scene/scripts/lib/cdp';
 import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
 
@@ -13,7 +13,6 @@ const sheetSchema = z.object({
   height: z.number(),
   zoom: z.number(),
 });
-type Sheet = z.infer<typeof sheetSchema>;
 
 const PX_PER_INCH = 96;
 const POINTS_PER_PX = 72 / PX_PER_INCH;
@@ -24,21 +23,24 @@ const POLL_MS = 250;
 async function sheetOf(
   tab: Tab,
   errors: readonly string[],
-  deadline: number,
-): Promise<Sheet> {
-  const said = await tab.evaluate(
-    'document.body?.dataset.sheet ?? null',
-    z.string().nullable(),
+): Promise<z.infer<typeof sheetSchema>> {
+  const said = await poll(
+    async () => {
+      const sheet = await tab.evaluate(
+        'document.body?.dataset.sheet ?? null',
+        z.string().nullable(),
+      );
+      if (errors.length > 0)
+        throw new Error(`the board did not load whole:\n${errors.join('\n')}`);
+      return sheet;
+    },
+    {
+      timeoutMs: LAYOUT_LIMIT_MS,
+      everyMs: POLL_MS,
+      missing: `the board was not laid out within ${LAYOUT_LIMIT_MS / 1000} s`,
+    },
   );
-  if (errors.length > 0)
-    throw new Error(`the board did not load whole:\n${errors.join('\n')}`);
-  if (said !== null) return sheetSchema.parse(JSON.parse(said));
-  if (Date.now() > deadline)
-    throw new Error(
-      `the board was not laid out within ${LAYOUT_LIMIT_MS / 1000} s`,
-    );
-  await sleep(POLL_MS);
-  return sheetOf(tab, errors, deadline);
+  return sheetSchema.parse(JSON.parse(said));
 }
 
 /** The built board in `out` as a one-page PDF at `pdf`, its text real text; what to say of it. */
@@ -56,11 +58,7 @@ export async function printPdf(out: string, pdf: string): Promise<string> {
     await watchPageErrors(tab, report);
     await tab.send('Emulation.setEmulatedMedia', { media: 'screen' });
     await visit(tab, url.href);
-    const { width, height, zoom } = await sheetOf(
-      tab,
-      errors,
-      Date.now() + LAYOUT_LIMIT_MS,
-    );
+    const { width, height, zoom } = await sheetOf(tab, errors);
     const { data } = z.object({ data: z.string() }).parse(
       await tab.send('Page.printToPDF', {
         printBackground: true,
