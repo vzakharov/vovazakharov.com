@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 10:06 UTC on 2026-12-31.
+State checked at 11:03 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -134,7 +134,9 @@ State checked at 10:06 UTC on 2026-12-31.
 The agent's next replies answered notifications: #363 is parked on Vova's
 answer (22:39, asked again); #366 took the lamp fix in (22:47); then, at
 22:55, #366 is ready, checked against the gate, and Vova is asked for the word
-to merge it. 17. The agent parked and asked three things: the word for #366; whether "Take me
+to merge it.
+
+17. The agent parked and asked three things: the word for #366; whether "Take me
 there" comes only once the cubon is redeemed; the verdict on the board's
 layout. **Vova**: "Yes to all three; merge 1 yourself, finalize & merge 3
 yourself, archive the old and start a new (relay take) on 2"
@@ -155,8 +157,10 @@ yourself, archive the old and start a new (relay take) on 2"
     session list, "You look among all of them right? (Expect the pshystech one)"
     (the Fiztech Lyceum one is outside the queue)
     - Agent: none that minute, #363 closest; asked for the word on #367 and #372.
-      Then answered notifications: gave #363 the go, asked whether to fix its
-      island case, told #367 it is next and the PDF session what to print.
+      Then answered notifications: gave #363 the go and asked whether to fix its
+      island case; told #367 it is next and the PDF session what to print; put the
+      new #375 between #367 and #368; walked #367's gate and asked "May I merge
+      pull request 367 to the live site now?" (verbatim in Last agent turn)
 
 ## 3. Intent
 
@@ -171,13 +175,6 @@ each session when its turn comes, and spots collisions early.
 - **`creatures` stays linear on top of `main`**, at Vova's word as the creatures
   session reports it: rebased, never merged into. The lead asked for one more
   rebase only, after #334, because each one makes #363 join histories again.
-- **#363 goes next, then #367**, which takes `main` in once, after
-  #363.
-- **The join, for #363 after a rebase of `creatures`**: a commit with the new
-  `creatures` tree and two parents, the old `creatures` head that #363 already
-  contains and the new one, merged into #363. It gave 15 conflicts instead of
-  76, with no force-push. The old head to use for the join with `main` is `85e8c3801`, whose tree the
-  squash `bffda8cde` has.
 - **#334 went first**, since its session was out of reach and catching up again
   would have cost it more than it costs #365.
 - **The lead does the merges Vova asked it for**, rather than passing the word on
@@ -216,10 +213,11 @@ the session's cost row. `main` is at `4873539ca` (#363). #334, #365, #364, #357,
   `score` rehearsal green, so it merges the moment Vova says so.
   `fix(vova):`, publishes. **Needs Vova's word.** Cube one contract, part two,
   `session_01WLCZ113pA24Yo7e1yHYcCL`. Its board card `arcade-scores` changes.
-- **#375** the dancing one dances through the maze, a lighter cat — draft since
-  09:18, vet green, squash proposal posted, no conflict with #367, no board change
-  yet. Told it goes after #367 and before #368, or first if Vova says so.
-  `feat(vova)`, publishes. **Needs Vova's word.** Creatures preview feedback,
+- **#375** the dancing one dances through the maze, a lighter cat — draft, vet
+  green, squash proposal posted, on preview slot 3, parked by its session at 10:51;
+  not finalized. No conflict with #367, #374 or #372. Goes after #367 and before
+  #368, or first if Vova says so. `feat(vova)`, publishes. **Needs Vova's look at
+  the dance, and their word.** Creatures preview feedback,
   `session_01WLCYzzW4wBfgL8BoQXNNg8`, the session that landed #357.
 - **#363** cubons — merged as `4873539ca`, live, migration 0015 applied. Nobody
   has yet signed in, or granted, passed or redeemed a cubon, on the live site; the
@@ -240,14 +238,14 @@ the session's cost row. `main` is at `4873539ca` (#363). #334, #365, #364, #357,
   `features/account/model/account.ts`. Ahead of #363 if ready first. A
   proposal there waits for Vova. Cube: account rules into their entity, and the
   slow attack rehearsal, `session_01WLCZ113SaQ32mPgWeL9frh`.
-- **#374** the board as a PDF — draft, not finalized, `pnpm board pdf`. **Needs
-  Vova's word**, and an answer on the island board's artifact (lead: retire it
-  too). It takes the artifact out of use
-  in the repo, adds a command that prints the board as one PDF page, and sends Vova
-  that PDF in its own session after each merge that changes the board; it asks Vova
-  about the island board's artifact and before deleting any. Cube board: one PDF
-  instead of the artifact, `session_01WLCYzweqwbPX7YHr7s6tQJ`. The two scripts it
-  starts from are in `board-pdf/` beside this file.
+- **#374** the cube board served at `vovazakharov.com/cube/board`, and boards
+  printed as a PDF — draft, not finalized, parked by its session at 10:10. It grew
+  with Vova there: now a `feat(vova)`, publishes, and makes any merge that changes
+  the board publish vova whatever its subject says; it retires the cube board's
+  artifact. No conflict with #367, #375 or #372. **Needs Vova's word**, an answer on
+  a preview for the iPhone (asked there; 226 pictures may be too many for Safari)
+  and one on the island board's artifact (lead: retire it too). Cube board: one PDF
+  instead of the artifact, `session_01WLCYzweqwbPX7YHr7s6tQJ`.
 - **The layout's recipe** for the branches that also change the board (#363, #361,
   #362, #367, #369) is in #373's description: tell each at its turn. `main` just
   before the layout is `23d235f0d`.
@@ -262,7 +260,8 @@ the session's cost row. `main` is at `4873539ca` (#363). #334, #365, #364, #357,
   Cloudflare PR deployments and infrastructure,
   `session_01WLCYzzDbVVowyLXVvm6gjk`, which the lead has not written to.
 - **#368** talk — draft, signs in a bubble and hearing both built, on the R key,
-  since cubons hold C; on `preview` (slot 1) since 09:42 for Vova to try. Must land
+  since cubons hold C; on `preview` (slot 1), Vova trying it with the session, which
+  is still adding to it at 10:58. Conflicts with `main` in 12 files. Must land
   after #367: a talking page sends about 220 messages in ten seconds, over
   today's limit and under #367's 300. No migration; a new board zone `talk.yaml`;
   a privacy section of its own. Takes `main` in at its `/finalize`. Mic through Cube Voice, `session_01WLCYzz1HpKF2oJxZUr3B2U`,
@@ -280,8 +279,7 @@ https://claude.ai/artifact/WHqj35rgBpwz7SGu751BYR (slug
 `ed32f2fc-09ed-473b-b308-f51939393c06`), private, built from `bffda8cde`, so without the
 new layout; it stays as it is until it is retired.
 `copies.json` on `main` still names `1edzhi8PVtpPTV37ChDbbc` for this account's
-key, which answers "not found" here; Vova is asked whether it lives under another
-login before the line is changed.
+key, which answers "not found" here; #374 deletes the file.
 
 Estimate: this session 3 h, senior, producer. The remainder for the successor:
 1 h, senior, producer — passing on Vova's words, calling each branch at its turn.
@@ -292,7 +290,7 @@ Estimate: this session 3 h, senior, producer. The remainder for the successor:
   comment wake is off, and it is being retired, so it needs no watch.
 
 Nothing of this session's is running. `tmp/wt-m` in its container is a worktree
-of `main` at `813af31f2`, holding nothing unpushed.
+of `main` at `4873539ca`, holding nothing unpushed.
 
 ## 7. Pointers
 
@@ -312,10 +310,15 @@ of `main` at `813af31f2`, holding nothing unpushed.
 ## 8. Next step
 
 - **After every merge to `main`** that changes `src/cube-board` or `src/board`,
-  message the PDF session, `session_01WLCYzweqwbPX7YHr7s6tQJ`.
+  until #374 lands, message the PDF session, `session_01WLCYzweqwbPX7YHr7s6tQJ`.
 - **Before every merge**, look whether the PR's board files say what it changes.
 - **#367** → merge it on Vova's word, after checking that `main` and the head
   haven't moved; then the deploy and Suite, its session, and the PDF session.
+  Vova's latest request is "Any sessions ready to merge rn?": this one is.
+- **Then #375, #374 and #372** in the order Vova clears them: they conflict neither
+  with #367 nor with each other, each needs its `/finalize` and Vova's word. Then
+  **#368**, whose session takes `main` in at its turn.
+- **The cubons' island case** → on Vova's yes, a new session; publishes.
 - **The sidelong's link** → on Vova's yes, a session of its own or the creatures
   one; publishes.
 - **#361 or #362**, whichever Vova has looked at, then the other; #334's rename
@@ -324,7 +327,7 @@ of `main` at `813af31f2`, holding nothing unpushed.
 Asked and unanswered, none of it blocking: whether starting over after a deletion
 clears the old player's map from Google Drive (#369); the game's name; whether to
 fix the `/five-percent` gap in muthur first (agent: yes); what to do with #318,
-#293, #230, #185 and #155; the old address of the board's copy.
+#293, #230, #185 and #155.
 
 ## Last agent turn
 
@@ -333,7 +336,7 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-[Lamp fix: draw the cube's light faster](https://claude.ai/code/session_01WLCYzy3JLJdiZbTb4W5uUr) is ready to merge as [#366](https://github.com/vzakharov/vovazakharov.com/pull/366), and I've checked it against the merge rules. It wins back about 60% of the speed the slanted walls cost; that was timed on an earlier draft, and the final code hasn't been timed on a real graphics card. The `attack` rehearsal ran out its 90 minutes without reporting a failure, as it also did without the fix. It needs a longer limit or a shorter film, whichever dies first.
+[Cube one contract, part two](https://claude.ai/code/session_01WLCZ113pA24Yo7e1yHYcCL) ([#367](https://github.com/vzakharov/vovazakharov.com/pull/367)) is ready. I went through the merge checks myself and everything is green, so it only needs your word.
 
-May I merge the lamp fix, pull request 366, into main, which puts it live on vovazakharov.com?
+May I merge pull request 367 to the live site now?
 ```
