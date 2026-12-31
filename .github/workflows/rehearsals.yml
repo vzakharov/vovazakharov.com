@@ -3,18 +3,22 @@ run-name: Rehearsals · ${{ inputs.only || 'all' }}
 
 # The cube's rehearsals, each on a runner of its own: with no GPU one takes up to
 # an hour, and any two would want the same ports. Dispatched by hand, since what
-# they are for is their shots, which somebody has to look at. `pnpm on:gpu` plays
-# one on a rented card instead.
+# they are for is their shots, which somebody has to look at. Those too slow for
+# a runner are left to a rented card; .claude/rules/rehearsals.md says which.
 on:
   workflow_dispatch:
     inputs:
       only:
-        description: Rehearsals to play, separated by commas or spaces, as "drawing, pack"; empty plays them all
+        description: Rehearsals to play, separated by commas or spaces, as "drawing, pack"; empty plays all but the slow ones, which need a card
         type: string
         default: ''
 
 permissions:
   contents: read
+
+env:
+  # Too slow to draw without a card: `pnpm on:gpu rehearse:<name>` plays them.
+  SLOW: attack cube refuge rooms score
 
 jobs:
   pick:
@@ -31,13 +35,21 @@ jobs:
           ONLY: ${{ inputs.only }}
         run: |
           names=$(jq -c --arg only "$ONLY" '
+            def names: [splits("[,\\s]+") | select(. != "")];
             [.scripts | keys[] | select(startswith("rehearse:")) | ltrimstr("rehearse:")] as $all
-            | [$only | splits("[,\\s]+") | select(. != "")] as $asked
-            | if $asked - $all != [] then error("no such rehearsal: \($asked - $all | join(", "))")
-              elif $asked == [] then $all
-              else $asked | unique end
+            | (env.SLOW | names) as $slow
+            | ($only | names) as $asked
+            | ($asked + $slow - $all) as $unknown
+            | ($asked - ($asked - $slow)) as $too_slow
+            | if $unknown != [] then error("no such rehearsal: \($unknown | join(", "))")
+              elif $too_slow != [] then error("too slow without a card, so play each with pnpm on:gpu rehearse:<name>: \($too_slow | join(", "))")
+              elif $asked != [] then $asked | unique
+              else $all - $slow end
           ' package.json)
           echo "names=$names" >> "$GITHUB_OUTPUT"
+          if [ -z "$ONLY" ]; then
+            echo "::notice title=Not played, too slow without a card::$SLOW. Play each with pnpm on:gpu rehearse:<name>"
+          fi
 
   rehearse:
     needs: pick
