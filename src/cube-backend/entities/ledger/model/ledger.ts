@@ -41,7 +41,18 @@ import {
 
 import { SESSION_MS } from '@/cube-backend/shared/session';
 
-import { drawn, entry, gift, place, retired, taxed, waiting } from './table';
+import {
+  drawn,
+  entry,
+  gift,
+  granted,
+  place,
+  retired,
+  taken,
+  taxed,
+  waiting,
+} from './table';
+import { takenIn } from './taken';
 
 /** The most gifts a player is given in any `GIFT_DAYS` days. */
 const GIFTS = 15;
@@ -145,6 +156,20 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
     write,
     pocketOf,
 
+    /** Whether `account` is of a player who has ever signed in. */
+    isKnown: (account: string): boolean => pocketHeld(account) !== null,
+
+    /** Whether the cubon of ID `cubon` was ever granted to anybody. */
+    isGranted: (cubon: string): boolean =>
+      db.select().from(granted).where(eq(granted.cubon, cubon)).get() !==
+      undefined,
+
+    keepGranted: (cubon: string): void => {
+      db.insert(granted).values({ cubon }).run();
+    },
+
+    ...takenIn(db),
+
     /** The best scores recorded in the game a machine holds, best first. */
     bestAt: (at: ScoredAt): readonly Recorded[] => {
       const held = standing(scoresAt(at));
@@ -174,7 +199,7 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
 
     /** Drops all that is kept of `account` beside the ledger's entries. */
     drop: (account: string): void => {
-      for (const table of [gift, taxed, place, waiting])
+      for (const table of [gift, taxed, place, waiting, taken])
         db.delete(table).where(eq(table.account, account)).run();
     },
 

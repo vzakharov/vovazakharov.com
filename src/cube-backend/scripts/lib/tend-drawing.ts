@@ -11,6 +11,8 @@ import {
 
 import { signedTending, type Tending } from '@/cube-backend/shared/tending';
 
+import { sent } from './signed-request';
+
 import { told } from '@/cube/scripts/lib/told';
 
 /** The fate each ask that is of one gives a drawing. */
@@ -60,23 +62,7 @@ export function tendingFor(
   return { ...named, fate: FATED[ask] };
 }
 
-/** Has the server at `backend` do `tending`, signed at `now` under its `secret`; throws of anything short of done. */
-async function sent(
-  backend: string,
-  secret: string,
-  tending: Tending,
-  now: Date,
-): Promise<void> {
-  const token = await signedTending(secret, tending, now);
-  const answer = await fetch(`${backend}${DRAWING_PATH}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token }),
-  });
-  if (!answer.ok) throw new Error(`${answer.status}: ${await answer.text()}`);
-}
-
-/** Has the server at `backend` do what is `asked`, as `sent` does. */
+/** Has the server at `backend` do what is `asked`, signed at `now` under its `secret`, as `sent` does. */
 export async function tended(
   backend: string,
   secret: string,
@@ -84,5 +70,6 @@ export async function tended(
   now: Date,
 ): Promise<void> {
   const entries = entriesSchema.parse(await told(backend, LEDGER_PATH));
-  await sent(backend, secret, tendingFor(entries, asked), now);
+  const token = await signedTending(secret, tendingFor(entries, asked), now);
+  await sent(backend, DRAWING_PATH, token);
 }

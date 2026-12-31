@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { dot3 as dot, type Vec3 } from '@/gpu/shared/view';
 
 import { type Facet, minus, type ThingAt, UP } from '../../room';
-import { SHEET_SIZE, sheetBack, sheetFacets } from './sheet';
+import { SHEET_SIZE, sheetBack, sheetFacets, TICKET } from './sheet';
 
 const ROOM = { n: 3, x: 0n, y: 0n };
 /** Held up, its face to the west. */
@@ -22,6 +22,18 @@ const longOf = (facets: readonly Facet[]): number =>
     (sum, { corners: { 0: foot, 3: top } }) => sum + apart(foot, top),
     0,
   );
+
+/** Each of `strips` begins where the one before it ends, what is printed on it included. */
+function assertMeet(strips: readonly Facet[]): void {
+  for (const [i, { corners, printed }] of strips.entries()) {
+    const next = strips[i + 1];
+    if (next === undefined) continue;
+    assert.ok(apart(corners[3], next.corners[0]) < 1e-9);
+    assert.ok(apart(corners[2], next.corners[1]) < 1e-9);
+    assert.deepEqual(printed?.[3], next.printed?.[0]);
+    assert.deepEqual(printed?.[2], next.printed?.[1]);
+  }
+}
 
 /** The way across what is printed on `facet` and the way up it, as it is held. */
 function printedWays({ corners, printed }: Facet): readonly [Vec3, Vec3] {
@@ -60,15 +72,45 @@ describe('sheetFacets', () => {
   it('bends in strips that meet, as long as it is flat, its ends away from the eye', () => {
     const strips = sheetFacets(HELD, 1, ROOM, 1);
     assert.ok(strips.length > 4);
-    for (const [i, { corners, printed }] of strips.entries()) {
-      const next = strips[i + 1];
-      if (next === undefined) continue;
-      assert.ok(apart(corners[3], next.corners[0]) < 1e-9);
-      assert.deepEqual(printed?.[3], next.printed?.[0]);
-    }
+    assertMeet(strips);
     assert.ok(Math.abs(longOf(strips) - SHEET_SIZE.long) < 1e-4);
     const ahead = strips.map(({ corners: [a] }) => a[0]);
     assert.ok((ahead[0] ?? 0) > HELD.centred[0]);
+  });
+});
+
+/** The corners of `facets` from the middle of what is `HELD`: across, and up. */
+const cornersOf = (facets: readonly Facet[]): Array<[number, number]> =>
+  facets.flatMap(({ corners }) =>
+    corners.map((corner): [number, number] => {
+      const [, up, across] = minus(corner, HELD.centred);
+      return [across, up];
+    }),
+  );
+
+describe('a ticket', () => {
+  it('has a round notch out of each corner, and what is printed there cut with it', () => {
+    const facets = sheetFacets(HELD, 1, ROOM, 0, TICKET);
+    const [out, up] = [SHEET_SIZE.wide / 2, TICKET.tall / 2];
+    const corners = cornersOf(facets);
+    for (const [across, high] of corners) {
+      const away = Math.hypot(out - Math.abs(across), up - Math.abs(high));
+      assert.ok(away > TICKET.notch - 1e-9);
+    }
+    assert.ok(corners.some(([across]) => Math.abs(across - out) < 1e-9));
+    assert.ok(corners.some(([, high]) => Math.abs(high - up) < 1e-9));
+    const printed = facets.flatMap((facet) => facet.printed ?? []);
+    for (const [i, [across, down]] of printed.entries()) {
+      const [had, high] = corners[i] ?? [Number.NaN, Number.NaN];
+      assert.ok(Math.abs((across - 0.5) * SHEET_SIZE.wide - had) < 1e-9);
+      assert.ok(Math.abs((0.5 - down) * TICKET.tall - high) < 1e-9);
+    }
+  });
+
+  it('is in strips that meet, bent or not', () => {
+    for (const bend of [0, 0.8]) {
+      assertMeet(sheetFacets(HELD, 1, ROOM, bend, TICKET));
+    }
   });
 });
 

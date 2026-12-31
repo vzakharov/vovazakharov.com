@@ -26,12 +26,24 @@ export type HintsCopy = {
   tapped: (typeof COPY)['tapped'];
   /** The map's names and lines. */
   atlas: AtlasCopy;
+  /** The lines about a cubon, and what is said round one in the hands. */
+  cubon: (typeof COPY)['cubon'];
 };
 
 /** The hints as keys are pressed for them, or, by `touch`, as taps are. */
 export function hintsWorded(
   touch: boolean,
-  { ways, pill, matches, door, offer, denials, tapped, atlas }: HintsCopy,
+  {
+    ways,
+    pill,
+    matches,
+    door,
+    offer,
+    denials,
+    tapped,
+    atlas,
+    cubon,
+  }: HintsCopy,
 ) {
   const keyed = {
     ways,
@@ -40,6 +52,7 @@ export function hintsWorded(
     door,
     offer,
     atlas,
+    cubon,
     /** What a question's answers are pressed by. */
     answers: { yes: 'Y', no: 'N' },
   };
@@ -52,6 +65,7 @@ export function hintsWorded(
     door: { ...door, ...tapped.door },
     offer: { ...offer, ...tapped.offer },
     atlas: { ...atlas, ...tapped.atlas },
+    cubon: { ...cubon, ...tapped.cubon },
     ...pick(tapped, 'answers'),
   };
 }

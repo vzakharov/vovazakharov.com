@@ -22,6 +22,13 @@
       6px 6px 0 rgb(208 201 181 / 100%),
       4px 8px 8px rgb(0 0 0 / 55%);
   }
+
+  // A cubon's, told from the rest by its glow.
+  .gift & {
+    box-shadow:
+      0 0 3px 1px rgb(255 236 170 / 95%),
+      0 0 14px 3px rgb(255 214 110 / 65%);
+  }
 }
 
 .count {

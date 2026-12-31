@@ -1,0 +1,29 @@
+{
+  "pr": 363,
+  "verdicts": [
+    {
+      "comment": 5095505718,
+      "about": "Say a shared cubon is taken only while the public list has it with somebody else",
+      "verdict": 1,
+      "why": "Taken (\"well yeah makes sense\") on the case of a cubon shared from a phone and redeemed on a laptop. The means failed: a page is told of its own player's pocket alone, so it now tells by what is still with the player, a pinned drawing naming its cubon."
+    },
+    {
+      "comment": 5096445732,
+      "about": "Have the server keep that a cubon was taken until its giver has heard of it",
+      "verdict": 1,
+      "why": "Taken whole (\"Yes to both questions\"), with the frame: the server knows at the moment of the claim what the page had to work out. Its row also took over allowing the giver to follow the cubon."
+    },
+    {
+      "comment": 5098922936,
+      "about": "Lead a cubon's giver to whoever took it from them, not to its latest holder",
+      "verdict": 0.4,
+      "why": "The case was real, the remedy turned down (\"why would we want to go to Anna if she isn't doing anything with the coupon?\"): the trip is for watching a drawing get made, so only whoever passed the cubon on last is told at all, and nobody before them."
+    },
+    {
+      "comment": 5107421996,
+      "about": "Offer the trip to a redeemed cubon only while there is something to see",
+      "verdict": 0,
+      "why": "Turned down on its premise: whoever leaves is still there in body, so with no drawing yet the trip leads to the friend, wherever they are, and to the restroom once it hangs. That is what the code does; the proposal took a body left behind for an empty room."
+    }
+  ]
+}

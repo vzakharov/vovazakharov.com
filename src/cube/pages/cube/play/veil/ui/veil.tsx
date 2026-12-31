@@ -1,8 +1,8 @@
 import { cx } from '@/kernel/shared/lib/class-names';
 
 import type { COPY } from '../../../copy';
-import classes from './cube.module.scss';
 import { isLoading, isOff, type Veiling } from './use-veil';
+import classes from './veil.module.scss';
 
 type VeilProps = Veiling & { copy: (typeof COPY)['veil'] };
 

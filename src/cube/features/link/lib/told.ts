@@ -9,6 +9,7 @@ import {
   overlaid,
   type Owed,
   pocketOwnerOf,
+  type Taken,
   type Taxed,
   type WithDeath,
 } from '@/cube/shared/backend-protocol';
@@ -37,6 +38,10 @@ export type Owing = Owed & { falls: number };
 /** What the player is to pay for where they have turned up, while they may still go back; else null. */
 type WithOwed = { owed: Owing | null };
 
+/** The tax that whatever the player does next takes from them; null for none, a waived one too. */
+export const dueIn = ({ owed }: WithOwed): Owing | null =>
+  owed?.isWaived === true ? null : owed;
+
 /** What the player owns, as the world has told it. */
 export type Owned = {
   purse: Purse | null;
@@ -59,6 +64,8 @@ export type Told = WithGift &
     body: string | null;
     /** How many they set alight that have yet to kill them. */
     sins: number;
+    /** What they have yet to be told of the cubons others have taken from them. */
+    taken: readonly Taken[];
     /** Where the player left, for a walk to go on from; null where they have never been here, as far as is told. */
     left: LastPlace | null;
     isHunted: boolean;
@@ -76,6 +83,7 @@ export const toldFrom = (ledger: Ledger): Told => ({
   body: null,
   purse: null,
   sins: 0,
+  taken: [],
   isCaughtUp: false,
   spent: null,
   tax: null,
@@ -95,7 +103,7 @@ export function telling(told: Told, news: News): Told {
       const { isAshore = false, isHunted = false } = news;
       const { left = isAshore ? 'ashore' : null } = news;
       const purse = purseOf(told.ledger, player);
-      const own = pick(news, 'player', 'body', 'sins');
+      const own = pick(news, 'player', 'body', 'sins', 'taken');
       const given = { gift, giftsFrom, purse };
       // What is owed is told of next, where anything still is.
       return { ...told, ...own, ...given, left, isHunted, owed: null };
@@ -127,6 +135,9 @@ export function telling(told: Told, news: News): Told {
     }
     case 'sins': {
       return { ...told, ...pick(news, 'sins') };
+    }
+    case 'taken': {
+      return { ...told, ...pick(news, 'taken') };
     }
     case 'owed': {
       const { owed } = news;
