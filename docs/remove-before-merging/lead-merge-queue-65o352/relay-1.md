@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 15:44 UTC on 2026-12-31.
+State checked at 15:54 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -261,13 +261,11 @@ Suite green.
   proposal, `docs:`, publishes nothing, touches no cube code, so it fits any gap.
   Cloudflare PR deployments and infrastructure,
   `session_01WLCYzzDbVVowyLXVvm6gjk`, which the lead has not written to.
-- **#368** talk — draft, signs in a bubble and hearing both built, on the R key,
-  since cubons hold C; on `preview` (slot 1), Vova trying it with the session, which
-  is still adding to it at 11:50. Conflicts with `main` in 12 files. Must land
-  after #367: a talking page sends about 220 messages in ten seconds, over
-  today's limit and under #367's 300. No migration; a new board zone `talk.yaml`;
-  a privacy section of its own. Takes `main` in at its `/finalize`. Mic through Cube Voice, `session_01WLCYzz1HpKF2oJxZUr3B2U`,
-  which took over from the archived session of the same name.
+- **#368** talk — at the front: Vova tried it on the preview and told its session to
+  finalize. `main` at `2905072e1` is merged in, vet and a two-browser rehearsal
+  running at 15:54. It reports the attested head. No migration; a new board zone
+  `talk.yaml`; a privacy section of its own. `feat(vova)`, publishes. **Needs Vova's
+  word to merge.** Mic through Cube Voice, `session_01WLCYzz1HpKF2oJxZUr3B2U`.
 
 Outside the queue: 🔄 muthur → vovazakharov.com,
 `session_01WLCYzzMUFhBtGViRV1Hvv9`, waits on the `/five-percent` question.
@@ -314,9 +312,11 @@ of `main` at `4873539ca`, holding nothing unpushed.
 - **After every merge to `main`** that changes `src/cube-board` or `src/board`,
   until #374 lands, message the PDF session, `session_01WLCYzweqwbPX7YHr7s6tQJ`.
 - **Before every merge**, look whether the PR's board files say what it changes.
-- **Then #374 and #372** in the order Vova clears them: they conflict neither with
-  `main` nor with each other, each needs its `/finalize` and Vova's word. Then
-  **#368**, whose session takes `main` in at its turn.
+- **#368** → when its session reports the attested head, ask Vova for the word,
+  walk the gate, merge; then message the PDF session, since the board changes.
+- **Then #372 and #374**, held until #368 is in so it needn't take `main` in again.
+  Vova is asked whether to finalize and merge #372, and to put #374's board on a
+  preview slot for the iPhone. Neither conflicts with `main`.
 - **The cubons' island case** → on Vova's yes, a new session; publishes.
 - **The sidelong's link** → on Vova's yes, a session of its own or the creatures
   one; publishes.
