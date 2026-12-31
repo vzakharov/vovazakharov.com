@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 465,
+    "inputTokens": 473,
     "cacheWrite5mTokens": 708974,
-    "cacheWrite1hTokens": 1826755,
-    "cacheReadTokens": 52668122,
-    "outputTokens": 251530,
-    "thinkingTokens": 84909,
-    "responses": 244,
-    "costUsd": 33.7249944
+    "cacheWrite1hTokens": 1842480,
+    "cacheReadTokens": 53526878,
+    "outputTokens": 255086,
+    "thinkingTokens": 85297,
+    "responses": 248,
+    "costUsd": 34.0936976
   },
   "estimate": {
     "at": "2026-12-30T05:27:21.180Z",
@@ -61,18 +61,18 @@
   "url": "https://claude.ai/code/session_01WLCYzvx3mz8FqEtArmR5Vy",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T04:01:36.108Z",
-  "lastResponseAt": "2026-12-31T17:37:07.505Z",
+  "lastResponseAt": "2026-12-31T17:37:37.355Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 30.640864400000016,
   "ownTurns": {
-    "inputTokens": 354,
+    "inputTokens": 362,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1826755,
-    "cacheReadTokens": 43499249,
-    "outputTokens": 184128,
-    "thinkingTokens": 54664,
-    "responses": 190,
-    "costUsd": 26.997865799999996
+    "cacheWrite1hTokens": 1842480,
+    "cacheReadTokens": 44358005,
+    "outputTokens": 187684,
+    "thinkingTokens": 55052,
+    "responses": 194,
+    "costUsd": 27.366569
   },
   "subagents": {
     "inputTokens": 111,
@@ -86,14 +86,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 465,
+      "inputTokens": 473,
       "cacheWrite5mTokens": 708974,
-      "cacheWrite1hTokens": 1826755,
-      "cacheReadTokens": 52668122,
-      "outputTokens": 251530,
-      "thinkingTokens": 84909,
-      "responses": 244,
-      "costUsd": 33.7249944
+      "cacheWrite1hTokens": 1842480,
+      "cacheReadTokens": 53526878,
+      "outputTokens": 255086,
+      "thinkingTokens": 85297,
+      "responses": 248,
+      "costUsd": 34.0936976
     }
   },
   "warnings": [],
@@ -198,19 +198,19 @@
       "compactedFrom": 345999,
       "summaryChars": 20764,
       "reorientation": {
-        "endedBy": null,
-        "endedOn": null,
-        "endedAt": null,
-        "contextTokens": null,
+        "endedBy": "Edit",
+        "endedOn": "src/cube/pages/cube/play/ticket/ui/ticket-picture.tsx",
+        "endedAt": "2026-12-31T17:37:34.351Z",
+        "contextTokens": 225418,
         "spend": {
-          "inputTokens": 14,
+          "inputTokens": 20,
           "cacheWrite5mTokens": 0,
-          "cacheWrite1hTokens": 151299,
-          "cacheReadTokens": 1361601,
-          "outputTokens": 12120,
-          "thinkingTokens": 2066,
-          "responses": 8,
-          "costUsd": 1.7251682000000002
+          "cacheWrite1hTokens": 163957,
+          "cacheReadTokens": 1998008,
+          "outputTokens": 15031,
+          "thinkingTokens": 2338,
+          "responses": 11,
+          "costUsd": 2.0119576
         }
       },
       "rereads": {
@@ -241,10 +241,10 @@
   "threadPosts": {},
   "branchLines": {
     ".md": 481,
-    ".yaml": 1,
-    ".ts": 9,
+    ".yaml": 38,
+    ".ts": 31,
     ".json": 14,
-    ".tsx": 28,
+    ".tsx": 49,
     ".scss": 6
   }
 }

@@ -3,8 +3,8 @@ import { useMemo } from 'react';
 import type { WithOptionalClassName } from '@/kernel/shared/typings';
 
 import type { Cubon } from '@/cube/shared/backend-protocol';
+import { PaintedCanvas } from '@/cube/shared/ui';
 
-import { PaintedCanvas } from '../../sheets';
 import { ticketPicture } from '../lib/ticket';
 
 export type WithCubon = { cubon: Cubon };

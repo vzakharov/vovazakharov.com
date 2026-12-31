@@ -36,12 +36,9 @@ export {
   type Papered,
   plantedHoled,
   plantedHoledOf,
-<<<<<<< HEAD
+  plantedMaze,
   plantedSetting,
   plantedTraits,
-=======
-  plantedMaze,
->>>>>>> origin/main
   plantedWalls,
   type Player,
   type Said,
