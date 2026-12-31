@@ -224,9 +224,11 @@ async function passed(rig: Rig): Promise<void> {
 
   // Google brings a player back to the page as they left it, signed in.
   const address = await taker.evaluate('location.hash', z.string());
-  await taker.open(`/cube${address}`);
-  // Told of at once, and gone by itself.
-  await passes(giver, 'Somebody has taken your cubon');
+  // Each line is told of at once and gone by itself, which may be before the taker's page is through.
+  await Promise.all([
+    taker.open(`/cube${address}`),
+    passes(giver, 'Somebody has taken your cubon'),
+  ]);
   await shoot('gone', giver);
   await has(taker, 1, 0);
   await isOut(taker);
@@ -235,11 +237,13 @@ async function passed(rig: Rig): Promise<void> {
   await shoot('taken', taker);
 
   say(`redeemed in ${roomKey(stall)}, where they are`);
-  await taker.click('Redeem');
+  await Promise.all([
+    taker.click('Redeem'),
+    passes(giver, 'Somebody has redeemed your cubon'),
+  ]);
   await has(taker, 0, 1);
 
   say('its giver goes to see');
-  await passes(giver, 'Somebody has redeemed your cubon');
   await shoot('redeemed', giver);
   await taxed(rig, giver, false, async () =>
     pressed(giver, 'redeemed your cubon'),
