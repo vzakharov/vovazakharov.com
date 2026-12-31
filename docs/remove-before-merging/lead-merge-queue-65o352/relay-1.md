@@ -17,7 +17,8 @@ State checked at 15:35 UTC on 2026-12-31.
   by the lead. A message from another session or a notification is never that
   word. Given so far: #334, #365, #364, #357, #366, #373, #363 and #367, all merged
   (#363 on Vova's "Finalize; merge on lead's instructions" to its session at
-  08:13, read in its transcript). None for anything else.
+  08:13, read in its transcript). #375's
+  is given too. None for anything else.
 - Vova, verbatim: "one thing to track throughout: sessions must not forget to
   update the cube board where applicable. let them not bother with building the
   artifact, to avoid conflicts -- but you can do this on every merge to main,
@@ -219,8 +220,9 @@ Suite green.
 - **#375** the dancing one dances through the maze, a lighter cat — draft, vet
   green, squash proposal posted, on preview slot 3, parked by its session at 10:51;
   not finalized. No conflict with #367, #374 or #372. Goes after #367 and before
-  #368, or first if Vova says so. `feat(vova)`, publishes. **Needs Vova's look at
-  the dance, and their word.** Creatures preview feedback,
+  #368, or first if Vova says so. `feat(vova)`, publishes. **Vova's word given at 15:35:
+  "Yup" to "May I have pull request 375 finalized and merged to the live site?"**;
+  its session is finalizing, the lead merges. Creatures preview feedback,
   `session_01WLCYzzW4wBfgL8BoQXNNg8`, the session that landed #357.
 - **#363** cubons — merged as `4873539ca`, live, migration 0015 applied. The
   workflow `cube-cubon.yml` ran at 15:01; whether anybody has
@@ -315,8 +317,9 @@ of `main` at `4873539ca`, holding nothing unpushed.
 - **After every merge to `main`** that changes `src/cube-board` or `src/board`,
   until #374 lands, message the PDF session, `session_01WLCYzweqwbPX7YHr7s6tQJ`.
 - **Before every merge**, look whether the PR's board files say what it changes.
-- **#375, #374 and #372** in the order Vova clears them, #375 asked for first: they
-  conflict neither with `main` nor with each other, each needs its `/finalize` and Vova's word. Then
+- **#375** → when its session reports the attested head, walk the gate and merge.
+- **Then #374 and #372** in the order Vova clears them: they conflict neither with
+  `main` nor with each other, each needs its `/finalize` and Vova's word. Then
   **#368**, whose session takes `main` in at its turn.
 - **The cubons' island case** → on Vova's yes, a new session; publishes.
 - **The sidelong's link** → on Vova's yes, a session of its own or the creatures
