@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 1026,
+    "inputTokens": 1033,
     "cacheWrite5mTokens": 210322,
-    "cacheWrite1hTokens": 3005148,
-    "cacheReadTokens": 131093780,
-    "outputTokens": 431962,
-    "thinkingTokens": 106447,
-    "responses": 535,
-    "costUsd": 59.954894000000024
+    "cacheWrite1hTokens": 3013019,
+    "cacheReadTokens": 132044025,
+    "outputTokens": 434225,
+    "thinkingTokens": 106632,
+    "responses": 539,
+    "costUsd": 60.25319900000002
   },
   "estimate": {
     "at": "2026-12-30T15:48:47.402Z",
@@ -48,18 +48,18 @@
   "url": "https://claude.ai/code/session_01WLCYzzCfftRqx9qqeiPViu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T10:11:54.817Z",
-  "lastResponseAt": "2026-12-31T19:03:32.142Z",
+  "lastResponseAt": "2026-12-31T19:31:38.038Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 62.10424920000005,
   "ownTurns": {
-    "inputTokens": 992,
+    "inputTokens": 999,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 3005148,
-    "cacheReadTokens": 128470877,
-    "outputTokens": 410570,
-    "thinkingTokens": 98203,
-    "responses": 518,
-    "costUsd": 57.95072740000001
+    "cacheWrite1hTokens": 3013019,
+    "cacheReadTokens": 129421122,
+    "outputTokens": 412833,
+    "thinkingTokens": 98388,
+    "responses": 522,
+    "costUsd": 58.24903240000001
   },
   "subagents": {
     "inputTokens": 34,
@@ -73,14 +73,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 1026,
+      "inputTokens": 1033,
       "cacheWrite5mTokens": 210322,
-      "cacheWrite1hTokens": 3005148,
-      "cacheReadTokens": 131093780,
-      "outputTokens": 431962,
-      "thinkingTokens": 106447,
-      "responses": 535,
-      "costUsd": 59.954894000000024
+      "cacheWrite1hTokens": 3013019,
+      "cacheReadTokens": 132044025,
+      "outputTokens": 434225,
+      "thinkingTokens": 106632,
+      "responses": 539,
+      "costUsd": 60.25319900000002
     }
   },
   "warnings": [],
@@ -358,7 +358,7 @@
           "Bash": 1
         },
         "estimatedTokens": 370,
-        "estimatedUsd": 0.003182
+        "estimatedUsd": 0.003478
       },
       "billedUsd": null
     }
@@ -374,6 +374,6 @@
   "branchLines": {
     ".cjs": 57,
     ".py": 45,
-    ".md": 394
+    ".md": 390
   }
 }
