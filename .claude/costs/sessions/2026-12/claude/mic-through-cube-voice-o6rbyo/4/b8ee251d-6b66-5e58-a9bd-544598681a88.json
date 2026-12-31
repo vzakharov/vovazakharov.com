@@ -1,16 +1,16 @@
 {
   "total": {
-    "inputTokens": 645,
+    "inputTokens": 729,
     "cacheWrite5mTokens": 650792,
-    "cacheWrite1hTokens": 1976435,
-    "cacheReadTokens": 75969174,
-    "outputTokens": 417246,
-    "thinkingTokens": 134502,
-    "responses": 313,
-    "costUsd": 42.606774800000004
+    "cacheWrite1hTokens": 2222192,
+    "cacheReadTokens": 86354389,
+    "outputTokens": 468217,
+    "thinkingTokens": 152983,
+    "responses": 354,
+    "costUsd": 47.6696298
   },
   "estimate": {
-    "at": "2026-12-31T10:31:07.318Z",
+    "at": "2026-12-31T11:46:58.778Z",
     "subjectLine": "feat: players hear whom they turn on, in the cube's own voice",
     "parts": [
       {
@@ -20,10 +20,10 @@
         "comment": "A mouth that speaks with no end known, levels itself as it goes, joins stretches that come late or never, and is held to the finished one sample by sample: work for somebody who writes synthesisers."
       },
       {
-        "hours": 16.0,
+        "hours": 18.0,
         "grade": "senior",
         "role": "gameplay-programmer",
-        "comment": "The loudspeaker on a bubble that swings and falls off, the key and the tap that yield to all else a hand does, the voice at a moving mouth, the talker's own line, and a stand-in player who finds a clear spot to stand and answers in its own time."
+        "comment": "The loudspeaker on a swinging bubble, the key and tap that yield to all else a hand does, a line that hangs over the first bubble and follows it on screen, the voice at a moving mouth, the talker's own line, and a stand-in player who answers in its own time."
       },
       {
         "hours": 9.0,
@@ -66,18 +66,18 @@
   "url": "https://claude.ai/code/session_01WLCYzz1HpKF2oJxZUr3B2U",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-31T08:34:12.323Z",
-  "lastResponseAt": "2026-12-31T10:58:52.750Z",
+  "lastResponseAt": "2026-12-31T11:50:14.858Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 463,
+    "inputTokens": 547,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1976435,
-    "cacheReadTokens": 56818079,
-    "outputTokens": 326169,
-    "thinkingTokens": 105832,
-    "responses": 228,
-    "costUsd": 33.70032779999999
+    "cacheWrite1hTokens": 2222192,
+    "cacheReadTokens": 67203294,
+    "outputTokens": 377140,
+    "thinkingTokens": 124313,
+    "responses": 269,
+    "costUsd": 38.76318279999999
   },
   "subagents": {
     "inputTokens": 182,
@@ -91,14 +91,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 645,
+      "inputTokens": 729,
       "cacheWrite5mTokens": 650792,
-      "cacheWrite1hTokens": 1976435,
-      "cacheReadTokens": 75969174,
-      "outputTokens": 417246,
-      "thinkingTokens": 134502,
-      "responses": 313,
-      "costUsd": 42.606774800000004
+      "cacheWrite1hTokens": 2222192,
+      "cacheReadTokens": 86354389,
+      "outputTokens": 468217,
+      "thinkingTokens": 152983,
+      "responses": 354,
+      "costUsd": 47.6696298
     }
   },
   "warnings": [],
@@ -288,27 +288,58 @@
         "estimatedUsd": 0.003262
       },
       "billedUsd": null
+    },
+    {
+      "at": "2026-12-31T10:59:02.553Z",
+      "trigger": "auto",
+      "compactedFrom": 349966,
+      "summaryChars": 16427,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-31T11:50:14.856Z",
+        "contextTokens": 310174,
+        "spend": {
+          "inputTokens": 82,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 240863,
+          "cacheReadTokens": 10079937,
+          "outputTokens": 50130,
+          "thinkingTokens": 18222,
+          "responses": 40,
+          "costUsd": 4.945819399999999
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Bash": 1
+        },
+        "estimatedTokens": 119,
+        "estimatedUsd": 0.0014042
+      },
+      "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 188,
+    "chat": 235,
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 775,
+    ".md": 780,
     ".py": 1195,
     ".txt": 4045,
     ".html": 376,
     ".sh": 16,
     ".json": 24,
-    ".ts": 8191,
+    ".ts": 8351,
     ".yaml": 57,
     ".wgsl": 104,
-    ".tsx": 286,
-    ".scss": 100
+    ".tsx": 361,
+    ".scss": 116
   }
 }
