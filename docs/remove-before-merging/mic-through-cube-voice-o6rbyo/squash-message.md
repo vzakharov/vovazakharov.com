@@ -6,33 +6,28 @@ screen, gets a small comic book bubble beside their head that writes
 what their mouth does in signs that look the way they sound: a mouth
 drawn as the lips that make it, a hum as a smooth wave, a hiss as a
 jagged one. Nothing recognizes words, so it writes any language, and
-everyone near sees it. The signs unroll from the bubble's middle in a
-spiral, each as long as its sound. The bubble is a piece of cardboard,
-printed in front and plain brown box behind, that pops when the key is
-let go and leaves its last signs to crumble in the air.
+everyone near sees it. The bubble is a piece of cardboard, printed in
+front and plain brown behind, that pops when the key is let go and
+leaves its last signs to crumble in the air.
 
 Everyone near hears the talker too, from where they stand and muffled by
 walls, a third of a second late, unless they have muted them. While
 somebody talks a line says who, and that X mutes them: over their bubble
 where that is in view, at the foot of the screen where it is not, so
-that somebody behind a wall can be muted without being looked for. It
-names whoever is looked at, or else the loudest. X again undoes it, and
-X held mutes everybody; on a touch screen it is a tap on the line. Mutes
-are kept over visits and devices. The talker sees whether anybody hears
-them, and not who.
+that somebody behind a wall can be muted without being looked for. X
+again undoes it, X held mutes everybody, and a touch screen has a tap on
+the line. Mutes are kept over visits and devices. The talker sees
+whether anybody hears them, and not who.
 
-What is heard is the cube's own mouth, never a recording. The
-microphone is open only while the key is held, and its sound does not
-leave the page, which works out from it what the speaker's mouth is
-doing. The signs go to everyone near; the mouth's movements go out only
-while somebody near hears the voice, and to those listeners alone. The
-server checks that both keep to the time that has passed and stores
-neither, and the privacy policy says so. Only signed-in players talk, so
-a banned one cannot.
-
-With wireless headphones on, the page listens through the computer's own
-microphone where there is one, since opening theirs would turn all they
-play into a phone call.
+What is heard is the cube's own mouth, never a recording. The microphone
+is open only while the key is held, and its sound does not leave the
+page, which works out from it what the speaker's mouth is doing. The
+signs go to everyone near; the mouth's movements go only to whoever
+hears the voice. The server stores neither, and the privacy policy says
+so. Only signed-in players talk, so a banned one cannot. With wireless
+headphones on, the page listens through the computer's own microphone
+where there is one, since opening theirs would turn all they play into a
+phone call.
 
 cube.echo() in the browser's console stands a player before you whom
 only your page sees, and who says back aloud whatever you say, so that
