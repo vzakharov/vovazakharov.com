@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 19:58 UTC on 2026-12-31.
+State checked at 20:32 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -196,6 +196,11 @@ yourself, archive the old and start a new (relay take) on 2"
 26. **Vova**: "alright"
     - Agent: merged #368 as `30418260c`; told #361's session to finalize; asked for a
       standing yes to play the slow rehearsals of the branches in the queue on a card.
+27. **Vova**, quoting "May the branches waiting to merge play those three rehearsals on
+    the rented card whenever they need them, without asking you each time?": "that was
+    always the plan"
+    - Agent: noted it as standing; asked to have the rule and the 404 fix put into the
+      repo by the rented GPU session.
 
 ## 3. Intent
 
@@ -368,6 +373,10 @@ of an older `main`, holding nothing unpushed.
 
 ## 8. Next step
 
+- **The card is allowed, standing**: any branch in the queue may play `attack`,
+  `score` and `refuge` on it (`pnpm on:gpu rehearse:<name>`) without asking Vova, one
+  run at a time. Tell #362's and #369's sessions at their turn. Other paid runs are
+  asked for.
 - **After every merge to `main`** that changes `src/cube-board` or `src/board`,
   until #374 lands, message the PDF session, `session_01WLCYzweqwbPX7YHr7s6tQJ`.
 - **Before every merge**, look whether the PR's board files say what it changes.
