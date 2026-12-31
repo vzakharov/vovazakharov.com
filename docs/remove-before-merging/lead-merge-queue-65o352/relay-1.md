@@ -307,7 +307,8 @@ Suite green.
   `src/cube/features/talk/mic/ui/mic.ts` ends the microphone's worker with its error
   listener on, so a worker still loading reports an error, and a player leaving the
   shared floors just then could be told the microphone is missing (read in the code,
-  not seen). The lead gave the fix to #369 at 23:33, as its own commit. The final vet
+  not seen). The fix is in #369 as `e1c9963be`, with a
+  test; three plays of `tax` are running on it. The final vet
   and rehearsals wait for Vova's three answers.
 - **#377** the card's rule for slow rehearsals (`chore:`, publishes nothing; Rented GPU
   scripts review, `session_01WLCYzwCwxs3suAX8DQewp6`) — attested at `a6919946c`, `main`
