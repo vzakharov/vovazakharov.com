@@ -174,6 +174,18 @@ for (const renter of ['island', 'gpu-run'])
     await assert.rejects(decide(f.io, f.env), /already exists/);
   });
 
+it('minds only the renters it is told to', async (t) => {
+  const f = fixture(t, {
+    'GET /api/v1/instances/': {
+      success: true,
+      instances: [{ id: 3, label: 'gpu-run-1-a' }],
+    },
+  });
+  assert.equal((await decide(f.io, f.env, ['island'])).id, offer.id);
+  await assert.rejects(rent(f.io, f.env), /already exists/);
+  assert.equal(f.orders(), 0);
+});
+
 it('arms the shutdown, orders once, and leaves a browser holding no key', async (t) => {
   const f = fixture(t);
   const file = await rent(f.io, f.env);

@@ -133,6 +133,9 @@ const accountSchema = z
   .transform(({ credit, balance }) => credit ?? balance)
   .pipe(z.number());
 
+/** Everyone the one card at a time is shared between. */
+const RENTERS: readonly Renter[] = ['island', 'gpu-run'];
+
 /** A new label, of the shape `isLabel` holds one to. */
 export const newLabel = (renter: Renter, run: string) =>
   `${renter}-${run}-${randomBytes(12).toString('hex')}`;
@@ -168,9 +171,8 @@ export function vast(
     return all;
   }
 
-  /** Fails if the account already rents a machine for a flight or a run. */
-  async function ensureIdle() {
-    const renters: Renter[] = ['island', 'gpu-run'];
+  /** Fails if the account already rents a machine for one of `renters`. */
+  async function ensureIdle(renters: readonly Renter[] = RENTERS) {
     const isBusy = (await instances()).some(({ label }) =>
       renters.some((one) => label?.startsWith(`${one}-`) === true),
     );

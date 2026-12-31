@@ -7,7 +7,7 @@ with a launcher and a Worker of their own ([island-backend](../island-backend)).
 ```sh
 pnpm on:gpu check                          # could a card be had now? rents nothing
 pnpm on:gpu time:cube --against origin/main
-pnpm on:gpu rehearse:tax
+pnpm on:gpu rehearse:attack
 ```
 
 It runs the **pushed** `HEAD`, waits, and leaves what the script wrote in
@@ -27,9 +27,10 @@ or saves a long wait**, not by habit. One run is one card under $0.50 an hour
 for 30 minutes at most, installation included, so $0.25 plus traffic at the
 worst. A script that needs longer on a card fails when the time is up.
 
-It falls back rather than wait: when the credit does not cover two such runs or
-cannot be read, when no eligible card is on offer, when a flight or another run
-has one, or when the card's browser does not prove fit to draw with.
+A run waits for the ones before it, one card at a time. For anything else it
+falls back to software rather than wait: when the credit does not cover two such
+runs or cannot be read, when no eligible card is on offer, when a flight has
+one, or when the card's browser does not prove fit to draw with.
 
 ## How a rental ends
 
