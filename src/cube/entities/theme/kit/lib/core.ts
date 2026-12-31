@@ -57,7 +57,8 @@ struct Surf {
   seed: u32,
   /// Read with litAt, inRestroom and schemeOf.
   flags: u32,
-  /// Where walls stand about the room, read with standsAt and slantOf.
+  /// Where walls stand about the room, read with standsAt, halvesAt and
+  /// slantOf.
   walls: u32,
   around: u32,
   /// The square's column and row on its floor, each modulo 64.
