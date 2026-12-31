@@ -2,7 +2,9 @@
  * Has one player talk to another in the browser, against the cube's Worker on
  * this machine: the first holds the key with the cube's own announcement for a
  * microphone, and the other, before them, sees it written in the bubble beside
- * their head; then from behind; then what is left of it once the key is let go.
+ * their head; turns their voice on, and hears it, how long after it is said
+ * being printed; sees what is left once the key is let go; and, having come
+ * back behind them, hears them still and turns them off.
  *
  *   pnpm rehearse:talk                 # frames to tmp/cube/talk/
  *   pnpm rehearse:talk --out <dir>     # frames there instead
@@ -20,6 +22,7 @@ import type { Pose, Vec3 } from '@/cube/entities/world';
 import { lineFor, utter, voiceOf, wavOf } from '@/cube/features/voice';
 
 import { framesIn, FROM, once } from './lib/rehearsal-cues';
+import { delayBetween, stretchesOn, timed } from './lib/rehearsal-delay';
 import type { PlayerPage } from './lib/rehearsal-page';
 import { eyeOn, openestOn } from './lib/rehearsal-places';
 import { rehearsed } from './lib/rehearsal-rig';
@@ -38,6 +41,8 @@ const TALKING = 0.1;
 const SHOT = 0.6;
 /** How long after the key is let go a frame shows the bubble gone and the signs still in the air, in milliseconds. */
 const POPPED_MS = 420;
+/** How many stretches of talk the delay is told from, some four seconds of them. */
+const STRETCHES = 50;
 
 /** Where the two stand in their room, and how far aside whoever looks from behind. */
 const TALKS = { u: 0.36, v: 0.5 };
@@ -59,6 +64,16 @@ const signsTo = async (page: PlayerPage) => {
   );
   return press.flatMap((said) => (said.talk === 'signs' ? said.signs : []));
 };
+
+/** Whether anybody hears the player of `page`, as it was last told. */
+const isHeard = async (page: PlayerPage): Promise<boolean> =>
+  (await page.heard()).findLast((said) => 'isHeard' in said)?.isHeard ?? false;
+
+/** Whether `page` has been sent anything to sound a talker by. */
+const isSent = async (page: PlayerPage): Promise<boolean> =>
+  (await talkTo(page)).some(
+    (said) => said.talk === 'signs' && said.sound !== undefined,
+  );
 
 /** Resolves once `page` has word of another player standing in its rooms. */
 const met = async (page: PlayerPage): Promise<void> =>
@@ -143,7 +158,22 @@ await rehearsed(
       signs.every(({ at }, i) => at > (signs[i - 1]?.at ?? -1)),
       'the signs of one press come in order',
     );
+    assert.ok(!(await isSent(looks)), 'nobody is sent a voice they have off');
     await shoot('full');
+    await letGo();
+
+    await timed(talks, looks);
+    await talkFor(5);
+    await looks.press('KeyE');
+    await once(
+      async () => (await stretchesOn(looks)) >= STRETCHES,
+      'The one turned on was never heard',
+    );
+    process.stdout.write(
+      `from mouth to ear, ${await delayBetween(talks, looks)}\n`,
+    );
+    assert.ok(await isHeard(talks), 'whoever talks is told somebody hears');
+    await shoot('heard');
     await letGo();
     // A press no frame has held up ends for others when it does.
     await talkFor(15);
@@ -151,8 +181,14 @@ await rehearsed(
     await shoot('hushed', POPPED_MS);
 
     await stands(looks, eyeOn(room, BEHIND.u, BEHIND.v, headAt(TALKS)));
+    // A page sounds nothing before the first key, whichever that is.
+    await looks.press('KeyZ');
     await inTurn([talks, looks], met);
     await talkFor(25);
+    // Who is on is kept, and turned off from behind as well.
+    await once(async () => isSent(looks), 'Who was on was forgotten');
+    await looks.press('KeyE');
+    await once(async () => !(await isHeard(talks)), 'Nobody was turned off');
     await shoot('behind');
     await letGo();
   },

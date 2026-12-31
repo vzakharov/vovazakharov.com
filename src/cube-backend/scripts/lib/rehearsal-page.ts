@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import {
+  audienceSchema,
   base64url,
   newsSchema,
   presenceSchema,
@@ -49,7 +50,13 @@ const DRAWN_BYTES = 8000;
 const IDENTITY_KEY = 'cube.player';
 
 const heardSchema = z.array(
-  z.union([newsSchema, seatedSchema, talkedSchema, presenceSchema]),
+  z.union([
+    newsSchema,
+    seatedSchema,
+    talkedSchema,
+    audienceSchema,
+    presenceSchema,
+  ]),
 );
 /** What a page hears of the world. */
 export type Heard = z.infer<typeof heardSchema>[number];
