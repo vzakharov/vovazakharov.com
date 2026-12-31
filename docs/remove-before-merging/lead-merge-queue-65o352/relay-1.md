@@ -217,7 +217,7 @@ Suite green.
   under it covers its bottom edge: for whoever next edits `arcades.yaml`, #362
   probably.
 - **#375** the dancing one dances through the maze, a lighter cat — merged as
-  `2905072e1` on Vova's "Yup", its deploy and Suite running. Creatures preview
+  `2905072e1` on Vova's "Yup", its deploy and Suite green. Creatures preview
   feedback, `session_01WLCYzzW4wBfgL8BoQXNNg8`: two optional ideas open on the PR,
   nobody has watched the dance in motion but maybe Vova; archive it once Vova is
   happy with it.
