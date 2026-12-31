@@ -7,6 +7,7 @@ import {
   type Command,
   type Cubon,
   type Denial,
+  type Taken,
 } from '@/cube/shared/backend-protocol';
 import { cubonsIn, isTakenIn } from '@/cube/entities/ledger';
 import { roomKey } from '@/cube/entities/world';
@@ -67,10 +68,15 @@ function tellsTaken({ ledger, tell }: Floor, account: string): void {
   tell(account, { news: 'taken', taken: ledger.takenFrom(account) });
 }
 
-/** Has no page of `account`'s say any more that the cubon of ID `cubon` is taken. */
-function heardOf(floor: Floor, account: string, cubon: string): void {
-  if (floor.ledger.unheardBy(cubon) !== account) return;
-  floor.ledger.dropTaken(cubon);
+/**
+ * Has no page of `account`'s say `said` any more, of a cubon taken from them.
+ * One redeemed since their page said that it is taken is still to be heard of.
+ */
+function heardBy(floor: Floor, account: string, said: Taken): void {
+  const taken = floor.ledger.takenOf(said.cubon);
+  if (taken?.account !== account || taken.isHeard) return;
+  if (taken.isRedeemed !== said.isRedeemed) return;
+  floor.ledger.keepHeard(said);
   tellsTaken(floor, account);
 }
 
@@ -98,10 +104,10 @@ export async function claiming(
     const { cubons = [] } = given;
     write({ ...given, cubons: cubons.filter((own) => !isSame(own, claim)) });
     write({ ...pocket, cubons: [{ id, passed: passed + 1 }] });
-    const before = ledger.unheardBy(id);
+    const before = ledger.takenOf(id);
     ledger.keepTaken(giver, id);
     tellsTaken(floor, giver);
-    if (before !== null) tellsTaken(floor, before);
+    if (before?.isHeard === false) tellsTaken(floor, before.account);
     if (was !== null && was.pose.room !== at?.pose.room)
       waived(floor, account, was, epochMs);
     return null;
@@ -117,30 +123,33 @@ function roomOf({ ledger, placeNow }: Floor, cubon: string): string | null {
 }
 
 /**
- * Tells the one a cubon was taken from by whoever has it, and nobody else, which
- * room it is in. The privacy page promises whoever has it that this is told once.
+ * Tells the one a cubon was taken from by whoever redeemed it, and nobody else,
+ * which room it is in: there is a drawing to see, or to see made, only from then
+ * on. The privacy page promises that much, and that it is told once.
  */
 export const following =
   ({ cubon }: About<'follow'>, floor: Floor): Ready =>
   ({ account }) => {
-    if (floor.ledger.unheardBy(cubon) !== account) return 'gone';
+    const taken = floor.ledger.takenOf(cubon);
+    if (taken?.account !== account || !taken.isRedeemed) return 'gone';
     const room = roomOf(floor, cubon);
     if (room === null) return 'gone';
-    heardOf(floor, account, cubon);
+    heardBy(floor, account, taken);
     return { room };
   };
 
 export const hearing =
-  ({ cubon }: About<'heard'>, floor: Floor): Ready =>
+  (said: About<'heard'>, floor: Floor): Ready =>
   ({ account }) => {
-    heardOf(floor, account, cubon);
+    heardBy(floor, account, said);
     return null;
   };
 
 /**
  * Has a cubon become a sheet of paper, and its player stand in the stall of its
  * restroom with it. That one trip costs nothing, whatever it would have been;
- * an earlier one still owed for is paid for first.
+ * an earlier one still owed for is paid for first. Whoever the cubon was taken
+ * from hears of it.
  */
 export async function redeeming(
   { cubon: id }: About<'redeem'>,
@@ -165,6 +174,11 @@ export async function redeeming(
         { room: key, beat: NO_BEAT, cubon: id },
       ],
     });
+    const taken = ledger.takenOf(id);
+    if (taken !== null) {
+      ledger.keepRedeemed(id);
+      tellsTaken(floor, taken.account);
+    }
     const left = at ?? ledger.placeOf(account);
     if (left?.pose.room === key) return null;
     carry(account, pose);

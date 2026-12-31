@@ -6,10 +6,10 @@
  *   what they carry and at one of them, and copies a link to it; opens that link
  *   themselves, to no effect; and then somebody not signed in does, turns up in
  *   a restroom, signs in there, and has the cubon in their hands, the first
- *   player hearing that it is taken and following it there, for the usual tax.
- *   They redeem it, are taken nowhere, being there, and pin its sheet for
- *   nothing. The link, used up, says so on the shore, where whoever has never
- *   been in the cube wakes.
+ *   player hearing that it is taken. They redeem it, are taken nowhere, being
+ *   there, and the first player hears of that too, and follows it there, for the
+ *   usual tax. They pin its sheet for nothing. The link, used up, says so on the
+ *   shore, where whoever has never been in the cube wakes.
  * - `redeemed`: a player granted one redeems it, and is brought to its restroom,
  *   the tax waived.
  * - `tapped`: a player on a phone is granted one, and taps the line that says so.
@@ -228,14 +228,6 @@ async function passed(rig: Rig): Promise<void> {
   // Told of at once, and gone by itself.
   await passes(giver, 'Somebody has taken your cubon');
   await shoot('gone', giver);
-  await taxed(rig, giver, false, async () =>
-    pressed(giver, 'taken your cubon'),
-  );
-  assert.equal(await addressOf(giver), roomKey(stall));
-  await reads(giver, 'Go back');
-  await shoot('followed', giver);
-  await hurry(worldNow(), SLOWLY);
-  await giver.leave();
   await has(taker, 1, 0);
   await isOut(taker);
   await taker.shown();
@@ -245,6 +237,19 @@ async function passed(rig: Rig): Promise<void> {
   say(`redeemed in ${roomKey(stall)}, where they are`);
   await taker.click('Redeem');
   await has(taker, 0, 1);
+
+  say('its giver goes to see');
+  await passes(giver, 'Somebody has redeemed your cubon');
+  await shoot('redeemed', giver);
+  await taxed(rig, giver, false, async () =>
+    pressed(giver, 'redeemed your cubon'),
+  );
+  assert.equal(await addressOf(giver), roomKey(stall));
+  await reads(giver, 'Go back');
+  await shoot('followed', giver);
+  await hurry(worldNow(), SLOWLY);
+  await giver.leave();
+
   await reads(taker, 'A drawing, on your cubon');
   await taker.drawn(4);
   await shoot('at-the-wall', taker);

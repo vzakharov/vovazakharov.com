@@ -216,8 +216,8 @@ items:
     text: 'Why give drawings away? The daily gifts of cubles never take anybody past 400, and the cheapest wall is 499. So for now, on the live site, a cubon is the only way to pin anything'
   - id: restroom-cubon-taken
     type: sticky
-    updated: [2026-12-30T17:25:06.000Z, agent:cube]
+    updated: [2026-12-31T08:06:31.000Z, agent:cube]
     fresh: true
     box: [12856, 18710, 380, pink]
     icon: 🫴
-    text: 'When somebody takes your cubon, you’re told, even if you come back days later on another device. “We know where they are, yes?” said Vova. So there’s a button that takes you there, once, and for the usual tax'
+    text: 'When somebody takes your cubon, you’re told, and told again once they redeem it, even if you come back days later on another device. “We know where they are, yes?” said Vova. So the second time there’s a button that takes you there, once, and for the usual tax. Going there, he said, is “to see how they draw a creature and hang it, and maybe help them”'

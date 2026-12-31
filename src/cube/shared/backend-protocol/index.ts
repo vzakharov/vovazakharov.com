@@ -17,6 +17,7 @@ export {
   CUBON_PATH,
   cubonIdSchema,
   type Shared,
+  type Taken,
 } from './cubon';
 export {
   type Drawing,

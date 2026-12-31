@@ -18,6 +18,7 @@ import {
   type Seated,
   seatedSchema,
   type Seating,
+  type Taken,
 } from '@/cube/shared/backend-protocol';
 import type { Identity } from '@/cube/entities/player';
 
@@ -87,10 +88,10 @@ export type World = WorldLink &
     onPresence: (seen: (presence: Presence) => void) => () => void;
     /** Has the world make a claim on `cubon`, the player's own, for whoever they send it to; throws as `ask` does. */
     share: (cubon: Cubon) => Promise<Answer>;
-    /** Has the world say which room the cubon of ID `cubon`, taken from the player, is in; throws as `ask` does. */
+    /** Has the world say which room the cubon of ID `cubon`, taken from the player and redeemed, is in; throws as `ask` does. */
     follow: (cubon: string) => Promise<Answer>;
-    /** The page has said that the cubon of ID `cubon` is taken: it is said no more, here or there. */
-    takenTold: (cubon: string) => void;
+    /** The page has said how a cubon taken from the player stands: that is said no more, here or there. */
+    takenTold: (taken: Taken) => void;
     /** The player has watched their death through: it is told of no more, here or there. */
     rise: () => void;
     /** The page has said the day's gift is in. */
@@ -245,10 +246,13 @@ export function openWorld(account: Account, baked: Ledger): World {
     ask,
     share: async (cubon) => answerTo({ do: 'share', cubon }),
     follow: async (cubon) => answerTo({ do: 'follow', cubon }),
-    takenTold: (cubon) => {
-      tell({ ...told, taken: told.taken.filter((each) => each !== cubon) });
+    takenTold: ({ cubon, isRedeemed }) => {
+      tell({
+        ...told,
+        taken: told.taken.filter((each) => each.cubon !== cubon),
+      });
       // Where the connection is lost under it, the next hello tells of it again.
-      ask({ do: 'heard', cubon }).catch(() => null);
+      ask({ do: 'heard', cubon, isRedeemed }).catch(() => null);
     },
     onChange: (listener) => heardBy(listeners, listener),
     tend: () => {

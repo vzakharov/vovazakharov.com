@@ -61,7 +61,7 @@ export function useCubons({
 }: Around) {
   const told = useTold();
   const { purse, isCaughtUp } = told;
-  /** The first of those somebody has taken that there is to tell of, by its ID. */
+  /** The first of those somebody has taken that there is to tell of. */
   const [gone = null] = told.taken;
   const cubons = purse?.cubons ?? NONE;
   const kept = useKeptCubons();
@@ -130,7 +130,9 @@ export function useCubons({
     if (lost !== null) return { says: 'refused', why: lost };
     if (!isCaughtUp || due !== null) return null;
     if (sent.length > 0) return { says: 'sent', count: sent.length };
-    return gone === null ? null : { says: 'taken', cubon: gone };
+    if (gone === null) return null;
+    const { cubon, isRedeemed } = gone;
+    return { says: isRedeemed ? 'redeemed' : 'taken', cubon };
   })();
   const onShown = ((): (() => void) => {
     if (said?.says === 'sent') return tellAll;

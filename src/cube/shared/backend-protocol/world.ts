@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { cubonIdSchema, cubonSchema } from './cubon';
+import { cubonIdSchema, cubonSchema, takenSchema } from './cubon';
 import { PIN_LICENCE, strokesSchema } from './drawing';
 import { cublesSchema, entriesSchema, sheetSchema } from './ledger';
 import { locationSchema, roomKeySchema } from './presence';
@@ -16,8 +16,9 @@ import { bytes32Schema, numberedSchema, type Unnumbered } from './wire';
  * one of theirs, in a restroom with `strokes` on it, under the `licence` they
  * have agreed to. `share` has a claim made on a `cubon` of theirs, which its
  * answer carries, and `claim` takes the cubon of another player's claim;
- * `follow` asks which room a cubon somebody has `taken` from them, and still
- * has, is in, which is told once, and `heard` says that they know it is taken.
+ * `follow` asks which room a cubon `taken` from them and redeemed is in, as a
+ * sheet or a drawing, which is told once, and `heard` says that they know how
+ * one taken from them stands.
  * `redeem` has a cubon of theirs be a sheet of paper, and them in a restroom
  * with it. `go` takes the player to a room of theirs, wherever they are, and
  * `back` to where they were before a tax still `owed`. `risen` says the player
@@ -54,7 +55,7 @@ export const commandSchema = z.discriminatedUnion('do', [
   numberedSchema.extend({ do: z.literal('share'), cubon: cubonSchema }),
   numberedSchema.extend({ do: z.literal('claim'), claim: z.string() }),
   numberedSchema.extend({ do: z.literal('follow'), cubon: cubonIdSchema }),
-  numberedSchema.extend({ do: z.literal('heard'), cubon: cubonIdSchema }),
+  numberedSchema.extend({ do: z.literal('heard'), ...takenSchema.shape }),
   numberedSchema.extend({ do: z.literal('redeem'), cubon: cubonIdSchema }),
   numberedSchema.extend({ do: z.literal('go'), room: roomKeySchema }),
   numberedSchema.extend({ do: z.literal('back') }),
@@ -178,8 +179,8 @@ export const GIFT_DAYS = 30;
 /** How many a player set alight that have yet to kill them: a sin each, which a death by it atones for. */
 const sinsSchema = z.object({ sins: z.number().int().nonnegative() });
 
-/** The IDs of the cubons others have taken from a player that they have yet to hear of. */
-const takenSchema = z.object({ taken: cubonIdSchema.array() });
+/** What a player has yet to hear of the cubons others have taken from them. */
+const takenFromSchema = z.object({ taken: takenSchema.array() });
 
 /** Where somebody left: in the cube, or out on the island. */
 export const lastPlaceSchema = z.union([locationSchema, z.literal('ashore')]);
@@ -229,13 +230,13 @@ export const newsSchema = z.discriminatedUnion('news', [
      * player who has had all of a month's.
      */
     giftsFrom: z.number().optional(),
-    ...takenSchema.shape,
+    ...takenFromSchema.shape,
     ...leavingSchema.shape,
   }),
   z.object({ news: z.literal('entries'), entries: entriesSchema }),
   z.object({ news: z.literal('death'), death: deathSchema }),
   sinsSchema.extend({ news: z.literal('sins') }),
-  takenSchema.extend({ news: z.literal('taken') }),
+  takenFromSchema.extend({ news: z.literal('taken') }),
   z.object({ news: z.literal('owed'), owed: owedSchema.nullable() }),
   taxedSchema.extend({ news: z.literal('taxed') }),
 ]);

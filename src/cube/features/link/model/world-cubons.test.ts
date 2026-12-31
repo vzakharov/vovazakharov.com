@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import type { Taken } from '@/cube/shared/backend-protocol';
+
 import { ME, settled, stoodUp, WELCOME_NEWS } from './fake-world';
 
+const takenOne = (cubon: string): Taken => ({ cubon, isRedeemed: false });
+const RUN = takenOne('run-0');
+
 /** A world whose player has been told that the cubons of `taken` are taken from them. */
-async function welcomed(...taken: string[]) {
+async function welcomed(...taken: Taken[]) {
   const stood = stoodUp(ME);
   const server = stood.server();
   server.open();
@@ -28,7 +33,7 @@ describe('the page’s end of a player’s cubons', () => {
   });
 
   it('answers with the room a cubon taken from the player is in', async () => {
-    const { world, server } = await welcomed('run-0');
+    const { world, server } = await welcomed(RUN);
     const following = world.follow('run-0');
     const asked = server.answer({ room: '3/1/1' });
     assert.deepEqual(asked, { do: 'follow', cubon: 'run-0' });
@@ -36,29 +41,47 @@ describe('the page’s end of a player’s cubons', () => {
   });
 
   it('tells which are taken until the page has said so, or another of theirs has', async () => {
-    const { world, server } = await welcomed('run-0');
-    assert.deepEqual(world.told().taken, ['run-0']);
-    server.tell({ news: 'taken', taken: ['run-0', 'run-1', 'run-2'] });
-    world.takenTold('run-0');
-    assert.deepEqual(world.told().taken, ['run-1', 'run-2']);
-    assert.deepEqual(server.answer(), { do: 'heard', cubon: 'run-0' });
-    server.tell({ news: 'taken', taken: ['run-2'] });
-    assert.deepEqual(world.told().taken, ['run-2']);
+    const { world, server } = await welcomed(RUN);
+    assert.deepEqual(world.told().taken, [RUN]);
+    server.tell({
+      news: 'taken',
+      taken: [RUN, takenOne('run-1'), takenOne('run-2')],
+    });
+    world.takenTold(RUN);
+    assert.deepEqual(world.told().taken, [
+      takenOne('run-1'),
+      takenOne('run-2'),
+    ]);
+    assert.deepEqual(server.answer(), { do: 'heard', ...RUN });
+    server.tell({ news: 'taken', taken: [takenOne('run-2')] });
+    assert.deepEqual(world.told().taken, [takenOne('run-2')]);
+  });
+
+  it('tells that one is redeemed after it has said that it is taken', async () => {
+    const { world, server } = await welcomed(RUN);
+    world.takenTold(RUN);
+    server.answer();
+    const redeemed = { ...RUN, isRedeemed: true };
+    server.tell({ news: 'taken', taken: [redeemed] });
+    assert.deepEqual(world.told().taken, [redeemed]);
+    world.takenTold(redeemed);
+    assert.deepEqual(world.told().taken, []);
+    assert.deepEqual(server.answer(), { do: 'heard', ...redeemed });
   });
 
   it('tells of one again where the word that it was told was lost', async () => {
-    const { world, latest, stop } = await welcomed('run-0');
+    const { world, latest, stop } = await welcomed(RUN);
     stop();
-    world.takenTold('run-0');
+    world.takenTold(RUN);
     assert.deepEqual(world.told().taken, []);
     world.tend();
     latest().open();
-    latest().tell({ ...WELCOME_NEWS, taken: ['run-0'] });
-    assert.deepEqual(world.told().taken, ['run-0']);
+    latest().tell({ ...WELCOME_NEWS, taken: [RUN] });
+    assert.deepEqual(world.told().taken, [RUN]);
   });
 
   it('shows them to nobody else', async () => {
-    const { world, signIn } = await welcomed('run-0');
+    const { world, signIn } = await welcomed(RUN);
     signIn(null);
     assert.deepEqual(world.told().taken, []);
   });

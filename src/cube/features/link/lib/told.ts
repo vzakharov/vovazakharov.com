@@ -9,6 +9,7 @@ import {
   overlaid,
   type Owed,
   pocketOwnerOf,
+  type Taken,
   type Taxed,
   type WithDeath,
 } from '@/cube/shared/backend-protocol';
@@ -63,8 +64,8 @@ export type Told = WithGift &
     body: string | null;
     /** How many they set alight that have yet to kill them. */
     sins: number;
-    /** The IDs of the cubons others have taken from them that they have yet to be told of. */
-    taken: readonly string[];
+    /** What they have yet to be told of the cubons others have taken from them. */
+    taken: readonly Taken[];
     /** Where the player left, for a walk to go on from; null where they have never been here, as far as is told. */
     left: LastPlace | null;
     isHunted: boolean;

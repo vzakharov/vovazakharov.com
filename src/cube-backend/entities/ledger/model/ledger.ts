@@ -52,6 +52,7 @@ import {
   taxed,
   waiting,
 } from './table';
+import { takenIn } from './taken';
 
 /** The most gifts a player is given in any `GIFT_DAYS` days. */
 const GIFTS = 15;
@@ -167,32 +168,7 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
       db.insert(granted).values({ cubon }).run();
     },
 
-    /** The IDs of the cubons others have taken from `account` that it has yet to hear of. */
-    takenFrom: (account: string): string[] =>
-      db
-        .select()
-        .from(taken)
-        .where(eq(taken.account, account))
-        .orderBy(asc(taken.cubon))
-        .all()
-        .map(({ cubon }) => cubon),
-
-    /** Who has yet to hear that the cubon of ID `cubon` is taken from them, null for nobody. */
-    unheardBy: (cubon: string): string | null =>
-      db.select().from(taken).where(eq(taken.cubon, cubon)).get()?.account ??
-      null,
-
-    /** Keeps that the cubon of ID `cubon` is taken from `account`, and from nobody before them. */
-    keepTaken: (account: string, cubon: string): void => {
-      db.insert(taken)
-        .values({ account, cubon })
-        .onConflictDoUpdate({ target: taken.cubon, set: { account } })
-        .run();
-    },
-
-    dropTaken: (cubon: string): void => {
-      db.delete(taken).where(eq(taken.cubon, cubon)).run();
-    },
+    ...takenIn(db),
 
     /** The best scores recorded in the game a machine holds, best first. */
     bestAt: (at: ScoredAt): readonly Recorded[] => {

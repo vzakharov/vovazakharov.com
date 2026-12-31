@@ -13,6 +13,14 @@ export const cubonSchema = z.object({
 
 export type Cubon = z.infer<typeof cubonSchema>;
 
+/** A cubon somebody has taken from the player who is told of it, by its ID, and whether it has been redeemed since. */
+export const takenSchema = z.object({
+  cubon: cubonIdSchema,
+  isRedeemed: z.boolean(),
+});
+
+export type Taken = z.infer<typeof takenSchema>;
+
 /** A cubon as its `giver` held it on sharing it: the ledger publishes all of this. */
 const sharedSchema = z.object({
   giver: bytes32Schema,

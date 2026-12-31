@@ -1,0 +1,111 @@
+{
+  "total": {
+    "inputTokens": 39,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 152497,
+    "cacheReadTokens": 2801525,
+    "outputTokens": 26760,
+    "thinkingTokens": 4170,
+    "responses": 19,
+    "costUsd": 2.315637
+  },
+  "estimate": {
+    "at": "2026-12-31T08:01:15.593Z",
+    "subjectLine": "feat: tell a cubon's giver again once it is redeemed",
+    "parts": [
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "a second telling crosses the ledger, the wire and the page, and must hold through passes, takes-back and offline givers"
+      },
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "the rehearsal scene, the vet and the sync with a board that moves under the branch"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-31T08:01:11.907Z",
+    "contextTokens": 126347,
+    "spend": {
+      "inputTokens": 14,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 63482,
+      "cacheReadTokens": 508363,
+      "outputTokens": 1064,
+      "thinkingTokens": 39,
+      "responses": 5,
+      "costUsd": 0.6308646
+    }
+  },
+  "sessionId": "1bb78cf9-66af-552f-8f04-217f5dc552f8",
+  "branch": "claude/cubons-2ot1ai",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "Run `/relay take claude/cubons-2ot1ai` — cubons are built (PR #363), and the one open question is answered. This session was started by the lead session (https:…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzyeK1B75LbmcBeELVN",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-31T08:00:54.621Z",
+  "lastResponseAt": "2026-12-31T08:05:28.574Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 39,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 152497,
+    "cacheReadTokens": 2801525,
+    "outputTokens": 26760,
+    "thinkingTokens": 4170,
+    "responses": 19,
+    "costUsd": 2.315637
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 39,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 152497,
+      "cacheReadTokens": 2801525,
+      "outputTokens": 26760,
+      "thinkingTokens": 4170,
+      "responses": 19,
+      "costUsd": 2.315637
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".yml": 47,
+    ".md": 124,
+    ".json": 360,
+    ".ts": 3791,
+    ".sql": 8,
+    ".js": 2,
+    ".yaml": 31,
+    ".tsx": 412,
+    ".scss": 190
+  }
+}

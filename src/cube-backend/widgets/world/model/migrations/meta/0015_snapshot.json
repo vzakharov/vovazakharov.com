@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "269ee17c-8265-40d2-8cbc-7cac578869fe",
+  "id": "2a8a01f9-91ac-4f2c-9335-1452dfe729fe",
   "prevId": "ff2f9849-df0e-48c8-a42a-a32ea85b9b98",
   "tables": {
     "drawn": {
@@ -191,6 +191,20 @@
         "account": {
           "name": "account",
           "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "isRedeemed": {
+          "name": "isRedeemed",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "isHeard": {
+          "name": "isHeard",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
