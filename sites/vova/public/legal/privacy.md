@@ -1,10 +1,6 @@
 ---
 description: What vovazakharov.com and the cube keep about you, why, and how to have it deleted.
-<<<<<<< HEAD
 date: 2026-12-31
-=======
-date: 2026-12-30
->>>>>>> origin/main
 author: vova
 ---
 

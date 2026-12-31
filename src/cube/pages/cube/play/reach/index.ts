@@ -21,11 +21,8 @@ export type {
   Scripted,
   Walk,
   Way,
-<<<<<<< HEAD
   WithHold,
-  WithWalk,
-=======
   WithSignIn,
->>>>>>> origin/main
+  WithWalk,
 } from './ui/walk-contract';
 export { type Dying, walkDeath } from './ui/walk-death';

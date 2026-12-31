@@ -6,12 +6,8 @@
 
 export { NOBODY_SIGNED_IN } from './lib/nobody';
 export { type Run, runAt, type Spent } from './lib/spent';
-<<<<<<< HEAD
-export { type Owing, type Owned, type Told, toldFrom } from './lib/told';
-export { withEcho } from './model/echo';
-=======
 export { dueIn, type Owing, type Owned, type Told, toldFrom } from './lib/told';
->>>>>>> origin/main
+export { withEcho } from './model/echo';
 export {
   openWorld,
   type Seats,

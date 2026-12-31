@@ -13,13 +13,8 @@ import {
 } from '@/cube/features/happenings';
 import { type Inked, type Talk, talkDrawn } from '@/cube/features/talk';
 
-<<<<<<< HEAD
 import { bodyOn, talkerOf, type Track, type Whoever } from '../../others';
-import type { Settings, Viewed } from './cube-mesh';
-=======
-import { bodyOn, type Track, type Whoever } from '../../others';
 import type { Viewed } from './cube-mesh';
->>>>>>> origin/main
 
 /** The rooms bodies are drawn in, and what is known of them. */
 export type InView = Viewed & Settings;

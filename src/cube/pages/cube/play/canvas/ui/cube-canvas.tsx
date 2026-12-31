@@ -30,18 +30,11 @@ import { Inventory } from '../../inventory';
 import { SheetInHand } from '../../jotter';
 import { HungLines } from '../../lines';
 import { MatchCount } from '../../matchboxes';
-<<<<<<< HEAD
-import { SaleOffer, useOffer } from '../../offer';
-import { useInventory, type Walk } from '../../reach';
-import { useSheet } from '../../sheets';
-import { Talk } from '../../talk';
-=======
 import { SaleOffer } from '../../offer';
-import { Hint } from '../../prompts';
 import type { Walk } from '../../reach';
+import { Talk } from '../../talk';
 import { CubonInHand, CubonLine } from '../../ticket';
 import { useVeil, Veil } from '../../veil';
->>>>>>> origin/main
 import { walk } from '../../walk';
 import { useHold, useWindows, type WithMenu } from '../../windows';
 import { CornerButtons } from './corner-buttons';
@@ -151,21 +144,10 @@ export function CubeCanvas({
     open: openOwnInventory,
     close: closeInventory,
   } = inventory;
-<<<<<<< HEAD
-  const {
-    held,
-    opened: accountOpen,
-    open: openAccount,
-    close: closeAccount,
-  } = useAccount(hold);
   useEcho();
-  const viewer = held.identity?.id ?? null;
-=======
->>>>>>> origin/main
   const told = useTold();
   const { altered, purse } = told;
   const lots = useLots(altered, viewer, sceneRef);
-  const { offer, onClose: closeOffer } = sale;
   const { here, ...timed } = useSceneReads(sceneRef);
   // Thrown while rendering, so the route's error boundary shows it.
   if (failure !== null) throw failure;
@@ -247,13 +229,8 @@ export function CubeCanvas({
   /** Whether the hands are the player's to use, with nothing over the walk. */
   const isPlaying = free && !paused && !inventoryOpen;
   /** Whether the player is at an arcade machine, which no map then covers. */
-<<<<<<< HEAD
   const isSeated = reached.pressing.way === 'leave';
-  const boxes = inventory.held?.matchboxes ?? [];
-=======
-  const isSeated = pressing.way === 'leave';
   const boxes = carried?.matchboxes ?? [];
->>>>>>> origin/main
   const hints = hintsWorded(touch, hintsCopy);
   /** Whether what was paid is told over the walk: seen, indoors and with no menu on it. */
   const isRead = floor !== null && !paused;
@@ -339,22 +316,17 @@ export function CubeCanvas({
           {...pick(offerCopy, 'cubles', 'andTax')}
           told={toldCopy}
           {...{ boxes, presses, out }}
-<<<<<<< HEAD
-        />
-        <PressHints
-          {...reached}
-=======
         >
           {isBare && !paused && cubons.line !== null && (
             <CubonLine {...cubons.line} {...{ denials }} copy={hints.cubon} />
           )}
         </HungLines>
-        <Hint
->>>>>>> origin/main
+        <PressHints
+          {...reached}
           line={prompt?.line ?? null}
           {...{ isHandsUp, isSeated, hints, sceneRef, isHeld }}
           {...pick(offerCopy, 'cubles')}
-          isOffered={offer !== null}
+          isOffered={sale.offer !== null}
         />
         {touch && !toldControls && free && (
           <TouchControls
@@ -370,10 +342,6 @@ export function CubeCanvas({
         {...pick(denials, 'away')}
         known={viewer !== null}
         balance={purse?.balance ?? null}
-        onSignIn={() => {
-          closeOffer();
-          openAccount();
-        }}
         copy={offerCopy}
       />
       <Inventory

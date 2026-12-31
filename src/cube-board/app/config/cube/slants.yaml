@@ -8,190 +8,114 @@ items:
   - id: slants-img-plan-straight
     type: image
     updated: [2026-12-29T17:05:01.000Z, agent:cube]
-<<<<<<< HEAD
-    box: [13884, 13360, 790]
-=======
     box: [14808, -570, 790]
->>>>>>> origin/main
     src: images/slants-plan-straight.webp
     text: 'A corner of floor 42 as it was. In green, five rooms in a row with a turn in every one. The red dot is where the pictures on the right were taken'
   - id: slants-img-plan
     type: image
     updated: [2026-12-29T17:05:02.000Z, agent:cube]
-<<<<<<< HEAD
-    box: [14704, 13360, 790]
-=======
     box: [15628, -570, 790]
->>>>>>> origin/main
     src: images/slants-plan.webp
     text: 'The same corner now. The slanted walls run from the middle of one old wall to the middle of the next, and five rooms make one passage 7 m wide'
   - id: slants-img-walk-straight
     type: image
     updated: [2026-12-29T17:05:03.000Z, agent:cube]
-<<<<<<< HEAD
-    box: [15524, 13360, 790]
-=======
     box: [16448, -570, 790]
->>>>>>> origin/main
     src: images/slants-walk-straight.webp
     text: 'From the red dot, before. You get past one corner to find the next'
   - id: slants-img-walk
     type: image
     updated: [2026-12-29T17:05:04.000Z, agent:cube]
-<<<<<<< HEAD
-    box: [16344, 13360, 790]
-=======
     box: [17268, -570, 790]
->>>>>>> origin/main
     src: images/slants-walk.webp
     text: 'From the same dot, now. The carpets moved to the slanted walls, and the corner map draws them slanted too'
   - id: slants-why
     type: sticky
     updated: [2026-12-29T17:05:05.000Z, agent:cube]
-<<<<<<< HEAD
-    box: [13884, 14000, 380, yellow]
-=======
     box: [14808, 70, 380, yellow]
->>>>>>> origin/main
     icon: 🪜
     text: 'The maze is full of staircases: turn left, turn right, turn left again. On the map they look like one way running aslant, but inside it was one corner after another'
   - id: slants-rule
     type: sticky
     updated: [2026-12-29T17:05:06.000Z, agent:cube]
-<<<<<<< HEAD
-    box: [14294, 14000, 380, blue]
-=======
     box: [15218, 70, 380, blue]
->>>>>>> origin/main
     icon: 📏
     text: 'The maze decides which walls slant, so everyone sees the same ones, and none is there for looks. Restrooms and rooms with doors stay square. On floor 42, about 3 rooms in 100 have a slanted wall'
   - id: slants-slice
     type: sticky
     updated: [2026-12-29T17:05:07.000Z, agent:cube]
-<<<<<<< HEAD
-    box: [14704, 14000, 380, purple]
-=======
     box: [15628, 70, 380, purple]
->>>>>>> origin/main
     icon: 🍰
     text: 'Some slanted walls leave a slice of floor that two rooms could claim. Vova: “whichever of the two rooms is bought first should show the entire slice, without the cuts”. So the first buyer gets it, wallpaper included'
   - id: slants-next-door
     type: sticky
     updated: [2026-12-29T17:05:08.000Z, agent:cube]
-<<<<<<< HEAD
-    box: [15114, 14000, 380, orange]
-=======
     box: [16038, 70, 380, orange]
->>>>>>> origin/main
     icon: 🔒
     text: 'The rooms next to yours are for sale to you alone. Otherwise, says Vova, “the next one buys the adjacent room, and you’re locked out”. A room between two owners can’t be bought by anyone: “well that’s life :)”'
   - id: slants-signs
     type: sticky
     updated: [2026-12-29T17:05:09.000Z, agent:cube]
-<<<<<<< HEAD
-    box: [15524, 14000, 380, green]
-=======
     box: [16448, 70, 380, green]
->>>>>>> origin/main
     icon: 🪧
     text: 'Some signs stood on posts, and Vova wanted those gone, “because these look ugly”. Now only a room for sale without a single wall has one. Rooms of yours that open into each other share one plaque'
   - id: slants-break
     type: sticky
     updated: [2026-12-29T17:05:10.000Z, agent:cube]
-<<<<<<< HEAD
-    box: [15934, 14000, 380, pink]
-=======
     box: [16858, 70, 380, pink]
->>>>>>> origin/main
     icon: 💥
     text: 'Rooms people had already bought changed shape along with the rest. “Things will break” is now the first rule of the cube’s world, and that includes your living room'
   - id: slants-hole
     type: sticky
     updated: [2026-12-29T17:05:11.000Z, agent:cube]
-<<<<<<< HEAD
-    box: [16344, 14000, 380, gray]
-=======
     box: [17268, 70, 380, gray]
->>>>>>> origin/main
     icon: 🕳️
     text: 'The hole to the next floor is never behind a slanted wall. If its quarter of the room is cut off, it moves to another, usually the one opposite'
   - id: slants-switch
     type: sticky
     updated: [2026-12-29T17:05:12.000Z, agent:cube]
-<<<<<<< HEAD
-    box: [16754, 14000, 380, gray]
-=======
     box: [17678, 70, 380, gray]
->>>>>>> origin/main
     icon: 🎚️
     text: 'There’s a way back. Set CUBE_SLANTS to off on GitHub and deploy, and every wall is straight again. Only the signs stay where they moved'
   - id: slants-img-airport
     type: image
     updated: [2026-12-29T17:05:13.000Z, agent:cube]
-<<<<<<< HEAD
-    box: [13884, 14260, 790]
-=======
     box: [14808, 330, 790]
->>>>>>> origin/main
     src: images/slants-airport.webp
     text: 'Floor 32, the airport. It works in glass as well as in wallpaper'
   - id: slants-img-sign
     type: image
     updated: [2026-12-29T17:05:14.000Z, agent:cube]
-<<<<<<< HEAD
-    box: [14704, 14260, 790]
-=======
     box: [15628, 330, 790]
->>>>>>> origin/main
     src: images/slants-sign.webp
     text: 'For sale, and the sign hangs on the slanted wall. It’s the first wall you pass on your way in'
   - id: slants-img-yours
     type: image
     updated: [2026-12-29T17:05:15.000Z, agent:cube]
-<<<<<<< HEAD
-    box: [15524, 14260, 790]
-=======
     box: [16448, 330, 790]
->>>>>>> origin/main
     src: images/slants-yours.webp
     text: 'Two rooms of yours that meet at such a slice. The green line goes round both of them, slice and all'
   - id: slants-img-theirs
     type: image
     updated: [2026-12-29T17:05:16.000Z, agent:cube]
-<<<<<<< HEAD
-    box: [16344, 14260, 790]
-=======
     box: [17268, 330, 790]
->>>>>>> origin/main
     src: images/slants-theirs.webp
     text: 'The same two rooms, bought by somebody else. Vova asked for “smth very faint light silver or smth”, and this is the something'
   - id: slants-img-stub
     type: image
     updated: [2026-12-29T17:20:00.000Z, agent:cube]
-<<<<<<< HEAD
-    box: [13884, 14870, 380]
-=======
     box: [14808, 940, 380]
->>>>>>> origin/main
     src: images/slants-stub.webp
     text: 'Vova’s sketch on the plan above: the scribbled bit goes'
   - id: slants-stub
     type: sticky
     updated: [2026-12-29T17:20:01.000Z, agent:cube]
-<<<<<<< HEAD
-    box: [14294, 14870, 380, yellow]
-=======
     box: [15218, 940, 380, yellow]
->>>>>>> origin/main
     icon: ✂️
     text: 'For later. On floor 42, about 4 slanted walls in 10 have a small triangle behind them that’s shut on all sides, and Vova sees no “reason to keep this part”. One of its two stubs of wall can go without opening a way through, and the floor joins the room there'
   - id: slants-stub-border
     type: sticky
     updated: [2026-12-29T17:20:02.000Z, agent:cube]
-<<<<<<< HEAD
-    box: [14704, 14870, 380, gray]
-=======
     box: [15628, 940, 380, gray]
->>>>>>> origin/main
     icon: ❓
     text: 'To settle first: where the line runs once somebody buys that room. Either round the triangle too, like the slice, or straight past it'

@@ -20,14 +20,11 @@ import {
   type Seated,
   seatedSchema,
   type Seating,
-<<<<<<< HEAD
+  type Taken,
   type Talked,
   talkedSchema,
   type Talking,
   unsounded,
-=======
-  type Taken,
->>>>>>> origin/main
 } from '@/cube/shared/backend-protocol';
 import type { Identity } from '@/cube/entities/player';
 

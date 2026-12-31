@@ -37,11 +37,7 @@ import {
   type Room,
   roomKey,
   type Setting,
-<<<<<<< HEAD
-=======
   type Settings,
-  type Sight,
->>>>>>> origin/main
   sight,
   sightBeyond,
   type Sign,

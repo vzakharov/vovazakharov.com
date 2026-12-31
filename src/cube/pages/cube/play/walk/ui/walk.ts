@@ -47,11 +47,8 @@ import {
   walkDeath,
 } from '../../reach';
 import { walkSheet } from '../../sheets/index.node-safe';
-<<<<<<< HEAD
-import { voiceLine, voicesHeard } from '../../voices';
-=======
 import { NO_PHONE } from '../../telephone';
->>>>>>> origin/main
+import { voiceLine, voicesHeard } from '../../voices';
 import { NOBODYS_LOTS } from '../lib/nobodys-lots';
 import { atHand } from './at-hand';
 import { runTold } from './run-told';
@@ -333,18 +330,12 @@ export function walk(
       hearing?.outside(abroad.eye() ?? at, nowMs);
       const near = others?.bodies() ?? [];
       hearing?.gift(world.told().gift !== null);
-<<<<<<< HEAD
-      const { drawings } = link.altered();
       const { pose: ear } = player;
       voices?.hear(near, ear);
       const bubbles = others?.bubbles() ?? [];
       line.show(bubbles, [ear, eye], nowMs / 1000, aspect());
       if (!abroad.isOut()) {
-        hearing?.rooms(heard, near, drawings, ear, nowMs);
-=======
-      if (!abroad.isOut()) {
-        hearing?.rooms(heard, near, link.altered(), player.pose, nowMs);
->>>>>>> origin/main
+        hearing?.rooms(heard, near, link.altered(), ear, nowMs);
       }
     },
     now,
