@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 08:22 UTC on 2026-12-31.
+State checked at 08:37 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -198,9 +198,11 @@ Worker is deployed and its Suite is green; its site went live at
 - **#357** — merged. Creatures preview feedback, `session_01WLCYzzW4wBfgL8BoQXNNg8`,
   has nothing left to do; archive it once Vova is happy with the live creatures.
 - **#363** cubons → `main` — being built on Vova's yes: a plain line at the
-  taking, "Take me there" with a second line once the cubon is redeemed. Built
-  (`10315dba3`); told the layout is in and that it goes next. Holds migration 0015. `cubon` and `cube` were cut off
-  at 90 minutes and `rooms` failed before #366. It merges itself. (2) Cubons
+  taking, "Take me there" with a second line once the cubon is redeemed. Built, the
+  layout taken in (`bfadccd3c`). Stood down at the gate on a critical proposal: the
+  trip can be spent on an empty room when the taker leaves before drawing. Vova is
+  asked, there and here, whether to fix it first (lead: yes). Holds migration 0015. `cubon` and `cube` were cut off
+  at 90 minutes and `rooms` failed before #366. It merges itself once Vova answers and its gate is green. (2) Cubons
   build and questions, `session_01WLCYzyeK1B75LbmcBeELVN`.
 - **#361** sign-in says what you do is public — draft, 3 files in conflict,
   needs Vova's look. Cube creatures page review,
@@ -214,7 +216,9 @@ Worker is deployed and its Suite is green; its site went live at
   `features/account/model/account.ts`. Ahead of #363 if ready first. A
   proposal there waits for Vova. Cube: account rules into their entity, and the
   slow attack rehearsal, `session_01WLCZ113SaQ32mPgWeL9frh`.
-- **The board as a PDF** — being built, no PR yet. It takes the artifact out of use
+- **#374** the board as a PDF — draft, not finalized, `pnpm board pdf`. **Needs
+  Vova's word**, and an answer on the island board's artifact (lead: retire it
+  too). It takes the artifact out of use
   in the repo, adds a command that prints the board as one PDF page, and sends Vova
   that PDF in its own session after each merge that changes the board; it asks Vova
   about the island board's artifact and before deleting any. Cube board: one PDF
@@ -233,9 +237,11 @@ Worker is deployed and its Suite is green; its site went live at
   proposal, `docs:`, publishes nothing, touches no cube code, so it fits any gap.
   Cloudflare PR deployments and infrastructure,
   `session_01WLCYzzDbVVowyLXVvm6gjk`, which the lead has not written to.
-- **#368** live talk — draft, being built; talk is on the R
-  key, since cubons hold C. Mic through Cube Voice,
-  `session_01WLCZ11MG8VrpwUMPETiGBC`. Goes after #363, #361 and #362.
+- **#368** talk — draft; signs in a bubble are built, hearing (the mic) is being
+  built; on the R key, since cubons hold C. Goes last, after #367 at least; no
+  preview wanted before both halves can be tried. Told what the branches ahead
+  change in its files. Mic through Cube Voice, `session_01WLCYzz1HpKF2oJxZUr3B2U`,
+  which took over from the archived session of the same name.
 
 Outside the queue: 🔄 muthur → vovazakharov.com,
 `session_01WLCYzzMUFhBtGViRV1Hvv9`, waits on the `/five-percent` question.
