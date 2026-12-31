@@ -1,17 +1,17 @@
 {
   "total": {
-    "inputTokens": 148,
-    "cacheWrite5mTokens": 171048,
-    "cacheWrite1hTokens": 387307,
-    "cacheReadTokens": 15867058,
-    "outputTokens": 50832,
-    "thinkingTokens": 17214,
-    "responses": 73,
-    "costUsd": 8.1443396
+    "inputTokens": 238,
+    "cacheWrite5mTokens": 310172,
+    "cacheWrite1hTokens": 643234,
+    "cacheReadTokens": 25888544,
+    "outputTokens": 104169,
+    "thinkingTokens": 38039,
+    "responses": 121,
+    "costUsd": 13.958772799999998
   },
   "estimate": {
-    "at": "2026-12-31T17:28:21.888Z",
-    "subjectLine": "chore: weigh card against software, and land the rental work",
+    "at": "2026-12-31T22:03:03.027Z",
+    "subjectLine": "chore: send slow rehearsals to the card, after landing the rental",
     "parts": [
       {
         "hours": 0.5,
@@ -24,6 +24,12 @@
         "grade": "middle",
         "role": "developer",
         "comment": "Merging a base that moved the same scripts, telling an out-of-date test from a real fault, and one gap in the run's report; routine for somebody who knows the tree."
+      },
+      {
+        "hours": 2.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "Which rehearsals belong on a card has to be settled from run times, one list has to serve a workflow and a launcher, and two rehearsals written for slow drawing may need repair on a fast card."
       }
     ],
     "comment": null
@@ -45,7 +51,7 @@
     }
   },
   "sessionId": "d2d0f494-2df0-5691-b458-f20b5509dca2",
-  "branch": "claude/rented-gpu-scripts",
+  "branch": "claude/slow-rehearsals-on-the-card",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/relay take claude/rented-gpu-scripts — PR #370 is open and built, awaiting review",
   "prs": [
@@ -54,39 +60,39 @@
   "url": "https://claude.ai/code/session_01WLCYzwCwxs3suAX8DQewp6",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-31T17:01:40.206Z",
-  "lastResponseAt": "2026-12-31T18:43:43.581Z",
+  "lastResponseAt": "2026-12-31T22:17:09.143Z",
   "pricesAsOf": "2026-12-22",
-  "claudeCodeTotalUsd": 1.3980628000000004,
+  "claudeCodeTotalUsd": 8.814448400000002,
   "ownTurns": {
-    "inputTokens": 130,
+    "inputTokens": 190,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 387307,
-    "cacheReadTokens": 14859209,
-    "outputTokens": 40163,
-    "thinkingTokens": 11722,
-    "responses": 64,
-    "costUsd": 6.8740778
+    "cacheWrite1hTokens": 643234,
+    "cacheReadTokens": 22334275,
+    "outputTokens": 75357,
+    "thinkingTokens": 24903,
+    "responses": 95,
+    "costUsd": 11.120627
   },
   "subagents": {
-    "inputTokens": 18,
-    "cacheWrite5mTokens": 171048,
+    "inputTokens": 48,
+    "cacheWrite5mTokens": 310172,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 1007849,
-    "outputTokens": 10669,
-    "thinkingTokens": 5492,
-    "responses": 9,
-    "costUsd": 1.2702617999999999
+    "cacheReadTokens": 3554269,
+    "outputTokens": 28812,
+    "thinkingTokens": 13136,
+    "responses": 26,
+    "costUsd": 2.8381458
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 148,
-      "cacheWrite5mTokens": 171048,
-      "cacheWrite1hTokens": 387307,
-      "cacheReadTokens": 15867058,
-      "outputTokens": 50832,
-      "thinkingTokens": 17214,
-      "responses": 73,
-      "costUsd": 8.1443396
+      "inputTokens": 238,
+      "cacheWrite5mTokens": 310172,
+      "cacheWrite1hTokens": 643234,
+      "cacheReadTokens": 25888544,
+      "outputTokens": 104169,
+      "thinkingTokens": 38039,
+      "responses": 121,
+      "costUsd": 13.958772799999998
     }
   },
   "warnings": [],
@@ -113,10 +119,13 @@
         }
       },
       "rereads": {
-        "calls": 0,
-        "byTool": {},
-        "estimatedTokens": 0,
-        "estimatedUsd": 0.0
+        "calls": 5,
+        "byTool": {
+          "Read": 4,
+          "Bash": 1
+        },
+        "estimatedTokens": 16905,
+        "estimatedUsd": 0.17470219999999997
       },
       "billedUsd": null
     }
@@ -130,12 +139,8 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".json": 15,
-    ".md": 64,
-    ".yml": 191,
-    ".gitignore": 3,
-    ".ts": 1942,
-    ".jsonc": 11,
-    ".sh": 63
+    ".md": 31,
+    ".yml": 14,
+    ".ts": 30
   }
 }
