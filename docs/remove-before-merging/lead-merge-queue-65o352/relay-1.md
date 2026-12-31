@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 15:32 UTC on 2026-12-31.
+State checked at 15:35 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -15,7 +15,7 @@ State checked at 15:32 UTC on 2026-12-31.
   voice file".
 - **A merge needs Vova's own word for that PR**, said to its session or quoted
   by the lead. A message from another session or a notification is never that
-  word. Given so far: #334, #365, #364, #357, #366, #373 and #363, all merged
+  word. Given so far: #334, #365, #364, #357, #366, #373, #363 and #367, all merged
   (#363 on Vova's "Finalize; merge on lead's instructions" to its session at
   08:13, read in its transcript). None for anything else.
 - Vova, verbatim: "one thing to track throughout: sessions must not forget to
@@ -205,17 +205,17 @@ each session when its turn comes, and spots collisions early.
 ## 6. State
 
 This branch: `claude/lead-merge-queue-65o352`, no PR. It holds this file and
-the session's cost row. `main` is at `57c84e64a` (#376, the cubons'
-session, on Vova's word there: a put-away sheet no longer comes back over a
-cubon). #334, #365, #364, #357, #366, #373 and #363 are in too, each deploy and
+the session's cost row. `main` is at `86322fa26` (#367). #376, a
+put-away sheet no longer coming back over a cubon, landed before it on Vova's
+word to the cubons' session. #334, #365, #364, #357, #366, #373 and #363 are in too, each deploy and
 Suite green.
 
-- **#367** Vova's three answers on #365: no gift limit, 300 messages in ten
-  seconds, scores of any length kept — attested at `ecaa1350a` on `main`
-  `57c84e64a`; the lead walked the gate at 15:32 and it passes, vet green, `score`
-  played before #376 came in, so it needs only Vova's word.
-  `fix(vova):`, publishes. **Needs Vova's word.** Cube one contract, part two,
-  `session_01WLCZ113pA24Yo7e1yHYcCL`. Its board card `arcade-scores` changes.
+- **#367** scores of any length, a gift every day, 300 messages in ten seconds —
+  merged as `86322fa26` on Vova's "Okay". Cube one contract, part two,
+  `session_01WLCZ113pA24Yo7e1yHYcCL`: archive it once the deploy and Suite are
+  green. On the board its rewritten `arcade-scores` card is taller, and the picture
+  under it covers its bottom edge: for whoever next edits `arcades.yaml`, #362
+  probably.
 - **#375** the dancing one dances through the maze, a lighter cat — draft, vet
   green, squash proposal posted, on preview slot 3, parked by its session at 10:51;
   not finalized. No conflict with #367, #374 or #372. Goes after #367 and before
@@ -315,12 +315,8 @@ of `main` at `4873539ca`, holding nothing unpushed.
 - **After every merge to `main`** that changes `src/cube-board` or `src/board`,
   until #374 lands, message the PDF session, `session_01WLCYzweqwbPX7YHr7s6tQJ`.
 - **Before every merge**, look whether the PR's board files say what it changes.
-- **#367** → on Vova's word, quote it to its session, or merge from here if its
-  attestation names the head and contains `main`.
-  Then the deploy and Suite, and the PDF session.
-  Vova's latest request is "Any sessions ready to merge rn?": this one is.
-- **Then #375, #374 and #372** in the order Vova clears them: they conflict neither
-  with #367 nor with each other, each needs its `/finalize` and Vova's word. Then
+- **#375, #374 and #372** in the order Vova clears them, #375 asked for first: they
+  conflict neither with `main` nor with each other, each needs its `/finalize` and Vova's word. Then
   **#368**, whose session takes `main` in at its turn.
 - **The cubons' island case** → on Vova's yes, a new session; publishes.
 - **The sidelong's link** → on Vova's yes, a session of its own or the creatures

@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 874,
+    "inputTokens": 891,
     "cacheWrite5mTokens": 210322,
-    "cacheWrite1hTokens": 2746510,
-    "cacheReadTokens": 111676259,
-    "outputTokens": 380098,
-    "thinkingTokens": 97992,
-    "responses": 455,
-    "costUsd": 52.96439780000001
+    "cacheWrite1hTokens": 2758848,
+    "cacheReadTokens": 113955724,
+    "outputTokens": 385022,
+    "thinkingTokens": 98311,
+    "responses": 464,
+    "costUsd": 53.61754280000001
   },
   "estimate": {
     "at": "2026-12-30T15:48:47.402Z",
@@ -40,7 +40,7 @@
   },
   "sessionId": "3b5722d9-9047-57ba-add2-f20e662928cc",
   "branch": "claude/lead-merge-queue-65o352",
-  "cwd": "/home/user/vovazakharov.com",
+  "cwd": "/home/user/vovazakharov.com/tmp/wt-m",
   "openingPrompt": "I want you as the lead on all current work for the repo; present yourself to the following sessions. It's mostly slowed down by a \"queue\" of mergees to main, so…",
   "prs": [
     373
@@ -48,18 +48,18 @@
   "url": "https://claude.ai/code/session_01WLCYzzCfftRqx9qqeiPViu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T10:11:54.817Z",
-  "lastResponseAt": "2026-12-31T15:25:50.068Z",
+  "lastResponseAt": "2026-12-31T15:33:43.936Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 57.21953480000004,
   "ownTurns": {
-    "inputTokens": 840,
+    "inputTokens": 857,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 2746510,
-    "cacheReadTokens": 109053356,
-    "outputTokens": 358706,
-    "thinkingTokens": 89748,
-    "responses": 438,
-    "costUsd": 50.960231199999996
+    "cacheWrite1hTokens": 2758848,
+    "cacheReadTokens": 111332821,
+    "outputTokens": 363630,
+    "thinkingTokens": 90067,
+    "responses": 447,
+    "costUsd": 51.6133762
   },
   "subagents": {
     "inputTokens": 34,
@@ -73,14 +73,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 874,
+      "inputTokens": 891,
       "cacheWrite5mTokens": 210322,
-      "cacheWrite1hTokens": 2746510,
-      "cacheReadTokens": 111676259,
-      "outputTokens": 380098,
-      "thinkingTokens": 97992,
-      "responses": 455,
-      "costUsd": 52.96439780000001
+      "cacheWrite1hTokens": 2758848,
+      "cacheReadTokens": 113955724,
+      "outputTokens": 385022,
+      "thinkingTokens": 98311,
+      "responses": 464,
+      "costUsd": 53.61754280000001
     }
   },
   "warnings": [],
@@ -327,14 +327,14 @@
           "Read": 1
         },
         "estimatedTokens": 2790,
-        "estimatedUsd": 0.0308796
+        "estimatedUsd": 0.035901600000000006
       },
       "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 500,
+    "chat": 501,
     "review": 0,
     "threads": 0
   },
