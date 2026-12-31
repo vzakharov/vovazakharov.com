@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 19:35 UTC on 2026-12-31.
+State checked at 19:45 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -189,6 +189,13 @@ yourself, archive the old and start a new (relay take) on 2"
     - Agent: merged #370 as `4c73b80c3`; `pnpm on:gpu check` found an RTX 3080 at
       $0.116 an hour; told #368's session to take `main` in, so the one approved paid
       run can start.
+    - Then, on notifications: the paid run rented nothing; Vova having told #368's
+      session to try the card, it did, and all three slow rehearsals passed there.
+      Showed Vova #361's wording at 17:55. Asked "May I merge pull request 368, the
+      talking players, to the live site now?"
+26. **Vova**: "alright"
+    - Agent: merged #368 as `30418260c`; told #361's session to finalize; asked for a
+      standing yes to play the slow rehearsals of the branches in the queue on a card.
 
 ## 3. Intent
 
@@ -256,8 +263,9 @@ Suite green.
   once Vova has answered, and give the fix to a new session.
 - **#361** says before sign-in that what you do is public, and takes back promises
   on the live site that don't hold — third in Vova's order, so next after #368.
-  `main` at `4c73b80c3` is in it, pushed at `46faf707bb`, quality passes done; the
-  finalize waits until #368 is in. Its wording was shown to Vova at 17:55: the
+  `main` at `4c73b80c3` is in it, pushed at `46faf707bb`, quality passes done; at
+  the front since 19:45 and told to finalize; `attack`, `score` and `refuge` only on a
+  card, if Vova allows it. Its wording was shown to Vova at 17:55: the
   sign-in line ("even if not under your name"; the lead would say "though not under
   your name"), the deletion window, "Your drawings" without Claude, Anthropic and the
   restrooms. One optional proposal is Vova's: say where a cubon's link is copied that
@@ -307,13 +315,9 @@ Suite green.
   proposal, `docs:`, publishes nothing, touches no cube code, so it fits any gap.
   Cloudflare PR deployments and infrastructure,
   `session_01WLCYzzDbVVowyLXVvm6gjk`, which the lead has not written to.
-- **#368** talk — at the front, attested at `dfdd1f1e3c`, `main` `4c73b80c3` in it,
-  gate walked at 19:33: vet green, all eleven rehearsals passed (`attack`, `score`
-  and `refuge` on the card, 6 to 8 minutes each), nothing awaiting an answer, squash
-  check passed. No migration; a new board zone `talk.yaml`. `feat(vova)`, publishes.
-  **Vova was asked for the word at 19:35.** Not tried there: a real microphone,
-  wireless headphones, a real phone. Mic through Cube Voice,
-  `session_01WLCYzz1HpKF2oJxZUr3B2U`.
+- **#368** talk — merged as `30418260c` on Vova's word; deploy 53027583165 and Suite
+  53027583288 watched. Archive Mic through Cube Voice,
+  `session_01WLCYzz1HpKF2oJxZUr3B2U`, once it is live.
 
 Outside the queue: 🔄 muthur → vovazakharov.com,
 `session_01WLCYzzMUFhBtGViRV1Hvv9`, waits on the `/five-percent` question.
@@ -360,8 +364,6 @@ of an older `main`, holding nothing unpushed.
 - **After every merge to `main`** that changes `src/cube-board` or `src/board`,
   until #374 lands, message the PDF session, `session_01WLCYzweqwbPX7YHr7s6tQJ`.
 - **Before every merge**, look whether the PR's board files say what it changes.
-- **#368** → when its session reports the attested head, ask Vova for the word,
-  walk the gate, merge; then message the PDF session, since the board changes.
 - **#361** → tell its session when #368 and #370 are on `main`; once attested, show Vova the
   wording and ask for the word.
 - **Then #372 and #374**, held until those are in so they needn't take `main` in again.
