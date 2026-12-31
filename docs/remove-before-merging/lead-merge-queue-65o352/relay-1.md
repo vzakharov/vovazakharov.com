@@ -286,11 +286,13 @@ Suite green.
   #362, #367, #369) is in #373's description: tell each at its turn. `main` just
   before the layout is `23d235f0d`.
 - **#370** rented GPU scripts — merged as `4c73b80c3` on Vova's word, publishes
-  nothing. **Vova approved one paid run**: `pnpm on:gpu rehearse:refuge` from #368's
-  pushed head once it has `main` in it, started by the lead. Any further run needs a
-  new go-ahead, though `src/rental/README.md` lets an agent start one unasked. Half
-  an hour at most a run, one card at a time. Rented GPU scripts review,
-  `session_01WLCYzwCwxs3suAX8DQewp6`: stays open until that run has gone through.
+  nothing. The lead's one approved run (53010639804) rented nothing: "The lease
+  answered 404", its Worker having just been published for the first time; it plays
+  on in software, for comparison. Vova then told #368's session directly "main has
+  got gpu now, see if it’s useful", so that session runs `refuge` on a card, then
+  `attack` and `score`, one by one; the lead starts none. Rented GPU scripts review,
+  `session_01WLCYzwCwxs3suAX8DQewp6`, is asked for the smallest fix of the 404, no PR:
+  ask Vova whether it is worth one.
 - **#372** DNS work goes to the host the nameservers name — draft with a squash
   proposal, `docs:`, publishes nothing, touches no cube code, so it fits any gap.
   Cloudflare PR deployments and infrastructure,
@@ -300,8 +302,8 @@ Suite green.
   green, marked ready; not attested. Of its rehearsals `refuge` failed at 16:40 with
   "The camera showed nothing" and plays again since 17:11 (run 53005990788);
   `attack` and `score` were cancelled at the job's 90 minutes in run 52996427198;
-  the rest passed. Told to take `main` in, add `rehearse:talk` to the card's list and
-  send the SHA. It reports the attested head. No migration; a new board zone
+  the rest passed. Head now `fd2265df6`, with `main` at `4c73b80c3`. `rehearse:talk`
+  can't play on a card: its microphone is a file the rented machine doesn't get. It reports the attested head. No migration; a new board zone
   `talk.yaml`; a privacy section of its own. `feat(vova)`, publishes. **Needs Vova's
   word to merge.** Mic through Cube Voice, `session_01WLCYzz1HpKF2oJxZUr3B2U`.
 
@@ -352,8 +354,8 @@ of an older `main`, holding nothing unpushed.
 - **Before every merge**, look whether the PR's board files say what it changes.
 - **#368** → when its session reports the attested head, ask Vova for the word,
   walk the gate, merge; then message the PDF session, since the board changes.
-- **The paid run** → on #368's SHA, in `tmp/wt-m` detached there; read `renderer.json`
-  first, and check that the clean-up step confirmed the machine gone.
+- **The card** → #368's session reports `refuge`, `attack` and `score`; once they
+  pass, it attests its head and the lead asks Vova for the word.
 - **#361** → tell its session when #368 and #370 are on `main`; once attested, show Vova the
   wording and ask for the word.
 - **Then #372 and #374**, held until those are in so they needn't take `main` in again.
