@@ -93,6 +93,8 @@ The session was parked again by the keepalive's last wake, and the operator came
 
     **Agent:** Sketched both, then built the first bite of the plan, the signs, and ran it with one page talking to another. Reported: it works live, seen only as stills; a hint that crashed the page was found and fixed; no tape and no loudspeaker until hearing is built; a bubble by a wall swings over the head. Repeated the two open questions about hearing, "a" to both unless the operator objects, and asked whether to publish the branch to a free preview slot once the clean-up is done (verbatim in Last agent turn).
 
+    **Agent**, in two more reports once the clean-up was done: what it caught, the thrown-out player below, and the same question about a preview, now with the choice of waiting for PR 367.
+
 The operator has not written since. The clean-up is done.
 
 ## Intent
@@ -116,6 +118,7 @@ The plan's § "Decisions in force" and § "Eaten so far" state them; only what t
 - **A long hum was taken for the room's own noise and a held "ee" ran away with it**; cured in `writing/model/room.ts`. A vowel held for several seconds still fades a little.
 - **The end of a press lost a sound begun in its last 20 ms**; fixed, with a test.
 - **In a rehearsal, the world's server closes a socket silent for 30 seconds of real time, or one that says over 30 messages in a second of its own clock.** With drawing slowed and the clock stopped, both happened, and looked like a bubble that was not drawn. `rehearsal-clock.ts` keeps both players connected.
+- **A page that stands still for some seconds while its player talks sends all it held back at once, and passes the socket's 30 messages a second**: the world throws the player out. Seen by freezing a page: 34 messages after 4 seconds, thrown out after 8. PR 367 raises the limit to 300 in 10 seconds and lands first, so nothing was changed for it here; until then `pnpm rehearse:talk` can fail on it.
 - **Editing a file under `src/cube` while a rehearsal runs reloads its pages.**
 - **Shell reads and writes of files are refused by a hook here:** use `Read`/`Edit`/`Write`, or `BATCH_EDIT=1` in front of a deliberate batch.
 - **The squash comment** goes only through `scripts/pr-comment.sh squash --update-only 368 <file>`, as a command of its own from the root.
@@ -125,8 +128,8 @@ The plan's § "Decisions in force" and § "Eaten so far" state them; only what t
 - **Branch:** `claude/mic-through-cube-voice-o6rbyo`, pushed. Two commits behind `main` (#357, #364), with one conflict, in `src/cube/pages/cube/room/ui/cube-mesh.ts`. `/finalize` merges `main` in; it was not done here.
 - **PR:** the [draft PR 368](https://github.com/vzakharov/vovazakharov.com/pull/368), its title, body and squash proposal brought to what is built. No review comments.
 - **Plan:** `docs/plans/mic-through-cube-voice-o6rbyo.paused.md`, its first bite eaten.
-- **Checks passed after the last change to the code:** types, knip, type overlap, `check:masd`, `masd:clusters`, `check:cycles`, `check:poison`, eslint on the changed files, the tests of talk, link, speech and presence. `./scripts/vet.sh` has not been run.
-- **Seen working:** `pnpm rehearse:talk` from start to finish, before the clean-up, whose changes to code are small. Never tried: a real microphone in the game, a real phone, anybody's ears on p, t and k in it.
+- **Checks passed:** all tests, `lint:css`, `lint:fsd`, `format:check`, types, knip, type overlap, `check:masd`, `masd:clusters`, `check:cycles`, `check:poison`, and eslint on every file of the branch; after the last fix, in `talking.ts`, its own tests, types and eslint alone. Eslint over the whole repository takes over nine minutes here. `./scripts/vet.sh` has not been run.
+- **Seen working:** `pnpm rehearse:talk` from start to finish on the last code, with PR 367's limit put in by hand and taken out after. Never tried: a real microphone in the game, a real phone, anybody's ears on p, t and k in it.
 - **The PRs that land first** (the lead session's order, information and not the operator's orders): 357 is merged; 367, 363, 361 and 362 are open. The lead writes when `main` should be merged in; merging needs the operator's own word.
 - **The listening page:** the private artifact, slug `a3a51aed-448f-4690-b924-4e3e3deca11d`, still shows the bubble as rows. Nobody asked for it to be brought up to date.
 - **Human-hour estimate:** booked in full on this session: 18 h senior audio-engineer, 14 h middle developer, 5 h senior game-designer, 14 h senior technical-artist, 8 h senior graphics-programmer. Hearing is not in it.
