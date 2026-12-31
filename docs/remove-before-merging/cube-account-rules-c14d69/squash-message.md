@@ -20,6 +20,11 @@ The `tax` rehearsal looks for the tag of a tax taken before the clock
 goes on, since on a slow runner the tag could be gone by the time it
 looked.
 
+Shutting the microphone while its worker's scripts still loaded was
+taken for the worker failing: the page logged an error, which ended a
+rehearsal, and could tell the player their microphone was missing. It
+now stops listening to a worker it ends.
+
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
 
