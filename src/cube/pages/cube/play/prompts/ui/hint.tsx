@@ -11,21 +11,25 @@ import classes from './hint.module.scss';
 import { keyed } from './keyed';
 import { type MatchesCopy, matchesLine } from './matches-line';
 
-type HintProps = WithCubles &
+/** What the player is doing, which settles what the line says and where. */
+export type Hinted = WithCubles &
   WithLine & {
     pill: PillPrompt | null;
     /** Whether the hands are before the eyes, which the line then goes under. */
     isHandsUp: boolean;
     /** Whether they sit before a machine, whose glass the line soon leaves alone. */
     isSeated: boolean;
-    copy: { pill: PillCopy; matches: MatchesCopy };
-    /** A question's answers, each named by its key or by what it does. */
-    answers: Record<Said, string>;
-    onAnswer: (said: Said) => void;
-    /** Hears that the player is done with the matchbox in their hands. */
-    onAway: () => void;
-    children: string;
   };
+
+type HintProps = Hinted & {
+  copy: { pill: PillCopy; matches: MatchesCopy };
+  /** A question's answers, each named by its key or by what it does. */
+  answers: Record<Said, string>;
+  onAnswer: (said: Said) => void;
+  /** Hears that the player is done with the matchbox in their hands. */
+  onAway: () => void;
+  children: string;
+};
 
 /**
  * The line under the view that says what a press does; `children` is the line

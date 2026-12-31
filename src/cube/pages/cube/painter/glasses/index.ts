@@ -1,6 +1,5 @@
 export {
   createGlasses,
-  type Drawable,
   type Glasses,
   MARQUEE,
   type WithGlasses,

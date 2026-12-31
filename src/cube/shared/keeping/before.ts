@@ -2,20 +2,22 @@ import { z } from 'zod';
 
 import { answer, committed, openKept } from '@/scene/shared/lib/indexed-db';
 
-import { type Kept, seenSchema, SWITCHES, type SwitchName } from './sections';
+import { EMPTY_KEPT, type Kept, seenSchema, type SwitchName } from './sections';
 
 /** Where a browser kept its one map, whoever walked it. */
 const OLD_DATABASE = 'cube-map';
 const OLD_STORE = 'seen';
 
 /** Where a browser kept each switch in `localStorage`, and the words for its sides. */
-const OLD_SWITCHES: Record<
-  SwitchName,
-  { key: string; on: string; off: string }
-> = {
-  map: { key: 'cube.map', on: 'on', off: 'off' },
-  run: { key: 'cube.runsUnheld', on: 'run', off: 'walk' },
-};
+const OLD_SWITCHES: ReadonlyArray<{
+  name: SwitchName;
+  key: string;
+  on: string;
+  off: string;
+}> = [
+  { name: 'map', key: 'cube.map', on: 'on', off: 'off' },
+  { name: 'run', key: 'cube.runsUnheld', on: 'run', off: 'walk' },
+];
 
 /**
  * Hands `take` the map a browser kept before it filed anything by player, then
@@ -34,7 +36,7 @@ async function mapBefore(take: (kept: Kept) => Promise<void>): Promise<void> {
   const rows = z
     .array(seenSchema)
     .parse(await answer(reading.objectStore(OLD_STORE).getAll()));
-  await take({ seen: rows, switches: [] });
+  await take({ ...EMPTY_KEPT, seen: rows });
   const emptying = database.transaction(OLD_STORE, 'readwrite');
   emptying.objectStore(OLD_STORE).clear();
   await committed(emptying);
@@ -50,14 +52,13 @@ async function switchesBefore(
   take: (kept: Kept) => Promise<void>,
 ): Promise<void> {
   const old = [];
-  for (const name of SWITCHES) {
-    const { key, on, off } = OLD_SWITCHES[name];
+  for (const { name, key, on, off } of OLD_SWITCHES) {
     const word = localStorage.getItem(key);
     if (word === on || word === off) old.push({ name, on: word === on, at: 0 });
   }
   if (old.length === 0) return;
-  await take({ seen: [], switches: old });
-  for (const { key } of Object.values(OLD_SWITCHES)) {
+  await take({ ...EMPTY_KEPT, switches: old });
+  for (const { key } of OLD_SWITCHES) {
     localStorage.removeItem(key);
   }
 }

@@ -30,19 +30,21 @@ export async function committed(transaction: IDBTransaction): Promise<void> {
 }
 
 /**
- * Database `name` at version 1, `upgrade` building its stores on first open,
- * or `undefined` when the browser keeps nothing: `indexedDB` absent or
- * throwing (an opaque-origin sandbox), the open failing, or no answer within
- * `ANSWER_MS`. An open answering after that is closed, so the game that gave
- * up on it holds no connection it never uses.
+ * Database `name` at `version`, or `undefined` when the browser keeps nothing:
+ * `indexedDB` absent or throwing (an opaque-origin sandbox), the open failing,
+ * or no answer within `ANSWER_MS`. `upgrade` builds its stores on first open,
+ * and whichever a browser lacks once the version goes up. An open answering
+ * too late is closed, so the game that gave up on it holds no connection it
+ * never uses.
  */
 export async function openKept(
   name: string,
   upgrade: (database: IDBDatabase) => void,
+  version = 1,
 ): Promise<IDBDatabase | undefined> {
   let request: IDBOpenDBRequest;
   try {
-    request = globalThis.indexedDB.open(name, 1);
+    request = globalThis.indexedDB.open(name, version);
   } catch {
     return undefined;
   }

@@ -1,6 +1,7 @@
 import type { Pose, Quad } from '@/cube/entities/world';
 import type { Badge } from '@/cube/features/happenings';
 import type { DrawingOf, WithHung } from '@/cube/features/paper';
+import type { Inked } from '@/cube/features/talk';
 
 import type { Heard } from '../../cast';
 import type { Lamplit } from '../../lens';
@@ -19,6 +20,7 @@ type Instant = Bearing &
     among: readonly Quad[];
     walkers: readonly Quad[];
     badges: readonly Badge[];
+    ink: readonly Inked[];
   };
 
 /** The floors whose shaders `mesh`, its `scenery` packed and seen from `pose`, takes. */
@@ -50,7 +52,7 @@ export function performedOn(
   const sheets = openSheets();
   return (
     { mesh, lenses }: Played,
-    { clock, epochMs, among, walkers, badges, ...bearing }: Instant,
+    { clock, epochMs, among, walkers, badges, ink, ...bearing }: Instant,
   ): Lamplit & { heard: Heard[] } => {
     const { cords, ...plaques } = mesh.plaques(epochMs);
     const { world } = bearing;
@@ -74,6 +76,7 @@ export function performedOn(
         mesh.stood(shown),
         mesh.stood(walkers),
         mesh.badges(badges),
+        mesh.inked(ink),
       );
       isMoving = moves;
     }

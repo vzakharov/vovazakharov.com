@@ -15,8 +15,6 @@ export type Tapped = Phased & TapTimed;
 export type Looking = { look: number };
 /** A thing that grows up out of the ground (`emerge`), and when it began to, on the scene's clock. */
 export type Sprouted = { plantedAt: number };
-/** When a thing happened, on its module's clock. */
-export type Stamped = { at: number };
 /** When a span that plays out on the clock began: a shower, a turn of the light. */
 export type Started = { startedAt: number };
 /** A ramp that eases on from where it started, and when: a turn of the light, the eye's rise. */

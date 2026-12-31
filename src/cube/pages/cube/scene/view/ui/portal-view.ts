@@ -138,6 +138,7 @@ export function createPortalView({
         rooms,
         moving: moving.length === 0 ? null : view.stood(moving),
         badges: view.badges(people?.badges ?? []),
+        ink: view.inked(people?.ink ?? []),
         seen: {
           ...seenBeyond(placing, seen),
           fire: litFrom(roomBeyond(shown.far), people?.fires ?? []),

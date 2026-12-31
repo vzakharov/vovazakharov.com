@@ -1,3 +1,5 @@
+import { fft, ifft } from '@/scene/shared/lib/fft';
+
 import {
   cellArea,
   LEGENDRE_00,
@@ -8,7 +10,6 @@ import {
   type RingGrid,
   ringGrid,
 } from '../../grid';
-import { fft, ifft } from './fft';
 
 /**
  * A real spherical-harmonic series `f = Σ_{l ≤ L} Σ_{|m| ≤ l} c_lm Y_lm` in

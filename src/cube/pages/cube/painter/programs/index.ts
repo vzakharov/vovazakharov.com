@@ -5,7 +5,7 @@
  */
 
 export { type BoardsDrawn, createBoardsDrawn } from './ui/boards-drawn';
-export { type Drawn, drawnOf, drawRuns } from './ui/drawn';
+export { type Drawable, type Drawn, drawnOf, drawRuns } from './ui/drawn';
 export {
   createPrograms,
   type Lensed,
