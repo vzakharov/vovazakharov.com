@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 20:32 UTC on 2026-12-31.
+State checked at 21:22 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -268,19 +268,15 @@ Suite green.
   `session_01WLCYzyeK1B75LbmcBeELVN`, its context four fifths full: archive it
   once Vova has answered, and give the fix to a new session.
 - **#361** says before sign-in that what you do is public, and takes back promises
-  on the live site that don't hold — third in Vova's order, so next after #368.
-  `main` at `4c73b80c3` is in it, pushed at `46faf707bb`, quality passes done; at
-  the front since 19:45 and told to finalize; head `b36bffdf28` has `30418260c` in
-  it; vet green, `drawing`, `cubon` and `talk` passed; `rooms` failed on slowness ("No
-  button says Buy": up to 38 seconds in software, 20 allowed; `main` fails there too)
-  and plays again in software since 20:24 (run 53032882028). Asked Vova at 20:35
-  whether any rehearsal may use the card, `rooms` first. Head now `33eaf9b52`. Its wording was shown to Vova at 17:55: the
-  sign-in line ("even if not under your name"; the lead would say "though not under
-  your name"), the deletion window, "Your drawings" without Claude, Anthropic and the
-  restrooms. One optional proposal is Vova's: say where a cubon's link is copied that
-  it carries your player ID (discussion_r5111453366). `feat(vova)`, publishes.
-  **Needs Vova's word.** Cube creatures page review,
-  `session_01WLCYzvx3mz8FqEtArmR5Vy`.
+  on the live site that don't hold — at the front, attested at `bd6c8fb3c`, `main`
+  `30418260c` in it. Gate walked at 21:20: vet green, `drawing`, `cubon` and `talk`
+  passed, `rooms` passed on its second play, nothing awaiting an answer, squash check
+  passed (body in the scratchpad, `sq361.body`), board files current. The sign-in line
+  keeps Vova's "even if not under your name"; another wording means a new commit and
+  attestation. Three optional proposals open, one of them saying where a cubon's link
+  is copied that it carries your player ID (discussion_r5111453366). `feat(vova)`,
+  publishes. **Vova was asked for the word at 21:22.** Then tell the PDF session, since
+  the board changes. Cube creatures page review, `session_01WLCYzvx3mz8FqEtArmR5Vy`.
 - **#362** arcade hunters, move to `/cube/arcade` — draft, 5 files in conflict.
   Arcade oversize boards, `session_01WLCYzw6ndPKv5izxmtQbrX`. Both this and #361
   change the privacy page.
