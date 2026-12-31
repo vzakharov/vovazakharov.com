@@ -212,9 +212,8 @@ word to the cubons' session. #334, #365, #364, #357, #366, #373 and #363 are in 
 Suite green.
 
 - **#367** scores of any length, a gift every day, 300 messages in ten seconds —
-  merged as `86322fa26` on Vova's "Okay". Cube one contract, part two,
-  `session_01WLCZ113pA24Yo7e1yHYcCL`: archive it once the deploy and Suite are
-  green. On the board its rewritten `arcade-scores` card is taller, and the picture
+  merged as `86322fa26` on Vova's "Okay". Deploy and Suite green, its
+  session, Cube one contract, part two, archived. On the board its rewritten `arcade-scores` card is taller, and the picture
   under it covers its bottom edge: for whoever next edits `arcades.yaml`, #362
   probably.
 - **#375** the dancing one dances through the maze, a lighter cat — draft, vet
