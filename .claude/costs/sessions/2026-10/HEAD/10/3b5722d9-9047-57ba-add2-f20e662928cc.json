@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 983,
+    "inputTokens": 992,
     "cacheWrite5mTokens": 210322,
-    "cacheWrite1hTokens": 2972019,
-    "cacheReadTokens": 126305795,
-    "outputTokens": 421801,
-    "thinkingTokens": 104975,
-    "responses": 513,
-    "costUsd": 58.52887300000001
+    "cacheWrite1hTokens": 2980957,
+    "cacheReadTokens": 127323716,
+    "outputTokens": 425233,
+    "thinkingTokens": 105680,
+    "responses": 518,
+    "costUsd": 58.872637200000014
   },
   "estimate": {
     "at": "2026-12-30T15:48:47.402Z",
@@ -48,18 +48,18 @@
   "url": "https://claude.ai/code/session_01WLCYzzCfftRqx9qqeiPViu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T10:11:54.817Z",
-  "lastResponseAt": "2026-12-31T17:44:21.547Z",
+  "lastResponseAt": "2026-12-31T17:47:18.110Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 62.10424920000005,
   "ownTurns": {
-    "inputTokens": 949,
+    "inputTokens": 958,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 2972019,
-    "cacheReadTokens": 123682892,
-    "outputTokens": 400409,
-    "thinkingTokens": 96731,
-    "responses": 496,
-    "costUsd": 56.5247064
+    "cacheWrite1hTokens": 2980957,
+    "cacheReadTokens": 124700813,
+    "outputTokens": 403841,
+    "thinkingTokens": 97436,
+    "responses": 501,
+    "costUsd": 56.8684706
   },
   "subagents": {
     "inputTokens": 34,
@@ -73,14 +73,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 983,
+      "inputTokens": 992,
       "cacheWrite5mTokens": 210322,
-      "cacheWrite1hTokens": 2972019,
-      "cacheReadTokens": 126305795,
-      "outputTokens": 421801,
-      "thinkingTokens": 104975,
-      "responses": 513,
-      "costUsd": 58.52887300000001
+      "cacheWrite1hTokens": 2980957,
+      "cacheReadTokens": 127323716,
+      "outputTokens": 425233,
+      "thinkingTokens": 105680,
+      "responses": 518,
+      "costUsd": 58.872637200000014
     }
   },
   "warnings": [],
@@ -372,6 +372,6 @@
   "branchLines": {
     ".cjs": 57,
     ".py": 45,
-    ".md": 382
+    ".md": 384
   }
 }
