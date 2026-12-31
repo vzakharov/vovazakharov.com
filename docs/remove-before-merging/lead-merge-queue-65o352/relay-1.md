@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 22:55 UTC on 2026-12-31.
+State checked at 23:12 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -301,12 +301,18 @@ Suite green.
   Vet green on `8eb8e4ab1`. Its attack run 53046113004 found the card taken by the GPU
   session's `rooms` ("A rental already exists") and went on in software; told at 22:55
   to cancel it and play attack, score and refuge on the card, one after another.
-- **#377** the card's rule for slow rehearsals (`chore:`, draft, Rented GPU scripts
-  review, `session_01WLCYzwCwxs3suAX8DQewp6`) — vet green on `d310dddd3`; on the card
-  `cube` passed in 12.6 min, `rooms` in 3.5. A run that finds the card taken waits its
-  turn, which works only once merged, since card runs use `main`'s workflow: worth
-  landing early. No more card runs to make; an outside read of the diff is under way,
-  then the attested head. **Needs Vova's word.**
+  Attack passed on the card (53051675446); score playing since 23:05 (53052897962).
+- **#377** the card's rule for slow rehearsals (`chore:`, publishes nothing; Rented GPU
+  scripts review, `session_01WLCYzwCwxs3suAX8DQewp6`) — attested at `a6919946c`, `main`
+  `b0f9706ca` in it, gate walked at 23:12 (squash body in the scratchpad, `sq377.body`),
+  merges cleanly with #372. **Vova was asked for the word at 23:12.** Card runs wait for
+  each other once it is merged; not seen working yet, the first two overlapping runs
+  will show it. Three optional proposals for Vova: draw small between pictures
+  (discussion_r5113382821; `refuge` then passed in software in 11 min, `score` tripped —
+  lead: yes, next); end a slow run at once when it gets no card (discussion_r5113382827
+  — lead: yes); rent side by side (discussion_r5113382832, changes the spending guard —
+  lead: not now). Seen on the card, unconfirmed: in `cube`'s shots the door still shows
+  the old room 150 ms after the portal, right by 500 ms.
 - **#374** the cube board served at `vovazakharov.com/cube/board`, and boards
   printed as a PDF — draft, not finalized, parked by its session at 16:38. A
   `feat(vova)`, publishes, and makes any merge that changes the board publish vova
