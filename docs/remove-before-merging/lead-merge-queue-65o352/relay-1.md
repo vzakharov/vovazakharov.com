@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 08:37 UTC on 2026-12-31.
+State checked at 09:16 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -15,10 +15,9 @@ State checked at 08:37 UTC on 2026-12-31.
   voice file".
 - **A merge needs Vova's own word for that PR**, said to its session or quoted
   by the lead. A message from another session or a notification is never that
-  word. Given so far: #334, #365, #364, #357, #366 and #373, all merged. For #363
-  Vova told its session, as that session quotes it: "Finalize; merge on lead's
-  instructions"; the lead has given it the go, once its gate is green. None for
-  anything else.
+  word. Given so far: #334, #365, #364, #357, #366, #373 and #363, all merged
+  (#363 on Vova's "Finalize; merge on lead's instructions" to its session at
+  08:13, read in its transcript). None for anything else.
 - Vova, verbatim: "one thing to track throughout: sessions must not forget to
   update the cube board where applicable. let them not bother with building the
   artifact, to avoid conflicts -- but you can do this on every merge to main,
@@ -57,6 +56,7 @@ State checked at 08:37 UTC on 2026-12-31.
    - 14:52: #363 caught up; #365 and #364 still wait for "merge".
    - 15:55: parked; recommended #334, #364, #365, saying that #365 would have to
      catch up with #334 before it publishes.
+
 3. **Vova**: "thinking about the name for the game, which one do you like more:
    "into the cube" or "down the cube"?"
    - Agent: "Down the Cube", because the floors halve going down, and for its
@@ -86,55 +86,70 @@ State checked at 08:37 UTC on 2026-12-31.
      #363 that #357 lands next. Asked for the word on #357 itself.
 
 10. **Vova**: "status?"
-   - Agent: a table; asked for the word on #357 over its red rehearsals, and for
-     a yes to the lamp fix's draft PR.
-11. **Vova**: "okay let's merge the critters. we need to find a way for these long
-   rehearsals to run faster smh"
-   - Agent: checked first why `rooms` fails with the creatures (slow drawing, see
-     § 5), merged #357 as `bffda8cde` at 21:07, updated the board's artifact,
-     told #363 it is next.
-12. **Vova**: "I feel like the cube board is getting too much southward, let's
-   make it relatively uniform (no need to pack it on in a rectangle, but spread
-   it in a way that makes sense)", then "(in a new session)"
-   - Agent: started that session (§ 6), which shows Vova pictures before any PR.
-13. **Vova**, on "May I tell Diagonal pathways to open a draft pull request with
-   the lamp fix?": "start a new one, that one's gone cold"
-   - Agent: started it, with leave to open the draft PR and none to merge (§ 6).
-14. **Vova**, on the brief's "Don't touch PR #366 or the old session's branch":
-   "hm, why? that branch is not merged yet, why not continue from there?"
-   - Agent: agreed, since #366 has to be attested again on the new `main` anyway;
-     told the session to put the lamp fix on #366's branch, one PR for both.
-15. **Vova**, on whether "Take me there" leads to Anna or to Boris: "why would we
-   want to go to Anna if she isn't doing anything with the coupon? the purpose of
-   "going there" is to see how they draw a creature and hang it, and maybe help
-   them. I imagine, if Anna passed hers, we just don't need to be told anything
-   when Boris uses it (Anna does)"
-   - Agent: passed it to the cubons' session as settled (only the latest giver is
-     told), and asked Vova when: at the taking, or once the taker redeems it.
-16. **Vova**: "I followed the link to the sidelong on preview3 (from
-   cube/creatures) and didn't find it here", then "found it (but not where the
-   link in the /creatures page said)"
-   - Agent: the link leads to its next stop, 12 minutes ahead then. Offered to
-     have it lead just ahead of it on its way when the stop is over a minute off.
-     No answer yet, and no session has this work.
 
-   The agent's next replies answered notifications: #363 is parked on Vova's
-   answer (22:39, asked again); #366 took the lamp fix in (22:47); then, at
-   22:55, #366 is ready, checked against the gate, and Vova is asked for the word
-   to merge it.
-17. The agent parked and asked three things: the word for #366; whether "Take me
-   there" comes only once the cubon is redeemed; the verdict on the board's
-   layout. **Vova**: "Yes to all three; merge 1 yourself, finalize & merge 3
-   yourself, archive the old and start a new (relay take) on 2"
-   - Agent: merged #366 as `23d235f0d`; started (2) Cubons build and questions and
-     archived the old one; opened #373 for the layout, to finalize and merge.
+- Agent: a table; asked for the word on #357 over its red rehearsals, and for
+  a yes to the lamp fix's draft PR.
+
+11. **Vova**: "okay let's merge the critters. we need to find a way for these long
+    rehearsals to run faster smh"
+
+- Agent: checked first why `rooms` fails with the creatures (slow drawing, see
+  § 5), merged #357 as `bffda8cde` at 21:07, updated the board's artifact,
+  told #363 it is next.
+
+12. **Vova**: "I feel like the cube board is getting too much southward, let's
+    make it relatively uniform (no need to pack it on in a rectangle, but spread
+    it in a way that makes sense)", then "(in a new session)"
+
+- Agent: started that session (§ 6), which shows Vova pictures before any PR.
+
+13. **Vova**, on "May I tell Diagonal pathways to open a draft pull request with
+    the lamp fix?": "start a new one, that one's gone cold"
+
+- Agent: started it, with leave to open the draft PR and none to merge (§ 6).
+
+14. **Vova**, on the brief's "Don't touch PR #366 or the old session's branch":
+    "hm, why? that branch is not merged yet, why not continue from there?"
+
+- Agent: agreed, since #366 has to be attested again on the new `main` anyway;
+  told the session to put the lamp fix on #366's branch, one PR for both.
+
+15. **Vova**, on whether "Take me there" leads to Anna or to Boris: "why would we
+    want to go to Anna if she isn't doing anything with the coupon? the purpose of
+    "going there" is to see how they draw a creature and hang it, and maybe help
+    them. I imagine, if Anna passed hers, we just don't need to be told anything
+    when Boris uses it (Anna does)"
+
+- Agent: passed it to the cubons' session as settled (only the latest giver is
+  told), and asked Vova when: at the taking, or once the taker redeems it.
+
+16. **Vova**: "I followed the link to the sidelong on preview3 (from
+    cube/creatures) and didn't find it here", then "found it (but not where the
+    link in the /creatures page said)"
+
+- Agent: the link leads to its next stop, 12 minutes ahead then. Offered to
+  have it lead just ahead of it on its way when the stop is over a minute off.
+  No answer yet, and no session has this work.
+
+The agent's next replies answered notifications: #363 is parked on Vova's
+answer (22:39, asked again); #366 took the lamp fix in (22:47); then, at
+22:55, #366 is ready, checked against the gate, and Vova is asked for the word
+to merge it. 17. The agent parked and asked three things: the word for #366; whether "Take me
+there" comes only once the cubon is redeemed; the verdict on the board's
+layout. **Vova**: "Yes to all three; merge 1 yourself, finalize & merge 3
+yourself, archive the old and start a new (relay take) on 2"
+
+- Agent: merged #366 as `23d235f0d`; started (2) Cubons build and questions and
+  archived the old one; opened #373 for the layout, to finalize and merge.
+
 18. **Vova**: "Can you render me a full size png of the board, and also start a new
-   session that retires the artifact and only provides the same (full size png) any
-   time the board changes?", then, the PNG being 87 MB: "Wow 87mb. No we gotta find
-   a different way then:) pdf?"
-   - Agent: sent the board as a one-page PDF, 23 MB; started Cube board: one PDF
-     instead of the artifact (§ 6). Merged #373 as `813af31f2` and archived its
-     session.
+    session that retires the artifact and only provides the same (full size png) any
+    time the board changes?", then, the PNG being 87 MB: "Wow 87mb. No we gotta find
+    a different way then:) pdf?"
+
+- Agent: sent the board as a one-page PDF, 23 MB; started Cube board: one PDF
+  instead of the artifact (§ 6). Merged #373 as `813af31f2` and archived its
+  session.
 
 ## 3. Intent
 
@@ -185,25 +200,24 @@ each session when its turn comes, and spots collisions early.
 ## 6. State
 
 This branch: `claude/lead-merge-queue-65o352`, no PR. It holds this file and
-the session's cost row. `main` is at `813af31f2` (#373). #334, #365, #364, #357, #366 and #373 are in. #357's
-Worker is deployed and its Suite is green; its site went live at
-21:15, the three drawings hanging in the live ledger (floors 58, 38, 21).
+the session's cost row. `main` is at `4873539ca` (#363). #334, #365, #364, #357,
+#366, #373 and #363 are in, each deploy and Suite green.
 
 - **#367** Vova's three answers on #365: no gift limit, 300 messages in ten
-  seconds, scores of any length kept — finalized
-  at `6fcf408ef`, then parked, so its head is past that; waits for #363 to land,
-  then takes `main` in and is finalized again. A message wakes its session.
+  seconds, scores of any length kept — told at 09:15 that it is next: the
+  layout's script, `main` (conflicts in the world's `players.ts` and `world.ts`,
+  `arcades.yaml`, `slants.yaml`), finalize, report, no merge.
   `fix(vova):`, publishes. **Needs Vova's word.** Cube one contract, part two,
   `session_01WLCZ113pA24Yo7e1yHYcCL`. Its board card `arcade-scores` changes.
 - **#357** — merged. Creatures preview feedback, `session_01WLCYzzW4wBfgL8BoQXNNg8`,
   has nothing left to do; archive it once Vova is happy with the live creatures.
-- **#363** cubons → `main` — being built on Vova's yes: a plain line at the
-  taking, "Take me there" with a second line once the cubon is redeemed. Built, the
-  layout taken in (`bfadccd3c`). Stood down at the gate on a critical proposal: the
-  trip can be spent on an empty room when the taker leaves before drawing. Vova is
-  asked, there and here, whether to fix it first (lead: yes). Holds migration 0015. `cubon` and `cube` were cut off
-  at 90 minutes and `rooms` failed before #366. It merges itself once Vova answers and its gate is green. (2) Cubons
-  build and questions, `session_01WLCYzyeK1B75LbmcBeELVN`.
+- **#363** cubons — merged as `4873539ca`, live, migration 0015 applied. Nobody
+  has yet signed in, or granted, passed or redeemed a cubon, on the live site; the
+  grant is the workflow `cube-cubon.yml`. Vova is asked whether to fix one gap: a
+  friend out on the island makes "Take me there" say "There's no telling where it
+  is now" and spends the trip. (2) Cubons build and questions,
+  `session_01WLCYzyeK1B75LbmcBeELVN`, its context four fifths full: archive it
+  once Vova has answered, and give the fix to a new session.
 - **#361** sign-in says what you do is public — draft, 3 files in conflict,
   needs Vova's look. Cube creatures page review,
   `session_01WLCYzvx3mz8FqEtArmR5Vy`.
@@ -289,10 +303,8 @@ of `main` at `813af31f2`, holding nothing unpushed.
 - **After every merge to `main`** that changes `src/cube-board` or `src/board`,
   message the PDF session, `session_01WLCYzweqwbPX7YHr7s6tQJ`.
 - **Before every merge**, look whether the PR's board files say what it changes.
-- **#363** → its session merges it once its gate is green, and reports. After it
-  lands: message the PDF session, and tell **#367** to run the layout's script, take
-  `main` in (its pins need `licence: PIN_LICENCE`), vet and attest again, and ask
-  for its word.
+- **#367** → when its session reports it attested, walk the gate and merge it if
+  Vova has given the word.
 - **The sidelong's link** → on Vova's yes, a session of its own or the creatures
   one; publishes.
 - **#361 or #362**, whichever Vova has looked at, then the other; #334's rename
