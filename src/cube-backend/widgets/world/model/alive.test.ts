@@ -16,22 +16,12 @@ import {
   holder,
   hungIn,
   littered,
-  PEN,
+  ONE,
   pin,
   pinned,
 } from './drawings.test-kit';
 import { standing } from './world.test-kit';
 
-const ONE: Creature = {
-  name: 'one',
-  lines: { nose: { ...PEN, points: [5, 5, 9, 9] } },
-  climbTakes: 10,
-  leaves: { nose: 5 },
-  strolls: null,
-  whatItIs: 'One.',
-  restroom: HERE,
-  pinnedAt: 5000,
-};
 const homeRoom = homeOf(rolled, ONE, () => false);
 const HOME = roomKey(homeRoom);
 

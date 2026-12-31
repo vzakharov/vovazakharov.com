@@ -5,21 +5,23 @@ import {
   plus,
   SHEET_SIZE,
   SHEET_TACK,
+  type SheetCut,
   type ThingAt,
   times,
   turnedAbout,
   UP,
   type Vec3,
   type WhichHand,
+  WHOLE_SHEET,
 } from '@/cube/entities/world';
 
 import type { View } from '../../../body';
 import { palmFor } from '../../hold';
 import { type Hold, LEFT_ELBOW, type Looked } from './hold';
 
-/** How far in from its edges a sheet is held, and how far under its middle. */
+/** How far in from its edges a sheet is held, and how far under its middle, of its length. */
 const EDGE = 0.003;
-const LOW = 0.29 * SHEET_SIZE.long;
+const LOW = 0.29;
 const ASIDE = SHEET_SIZE.wide / 2 - EDGE;
 /** How far off a sheet just taken is held up, and how much wider than it the screen is to be there for the hands. */
 const OFF = 0.062;
@@ -32,23 +34,25 @@ const DROOPS = 0.5;
 const upTo = (most: number, value: number): number =>
   Math.min(most, Math.max(-most, value));
 
-/** How far up its own length from its middle a sheet `turned` so far over is held: always low, as the eye has it. */
-const heldUp = (turned: number): number =>
-  -LOW * Math.cos(2 * Math.PI * turned);
+/** How far up its own length from its middle a sheet `cut` so and `turned` so far over is held: always low, as the eye has it. */
+const heldUp = (turned: number, { tall }: SheetCut): number =>
+  -LOW * tall * Math.cos(2 * Math.PI * turned);
 
-/** Where a hand at a sheet's right edge, or its left, has a sheet that is `shown`, `turned` so far over. */
+/** Where a hand at a sheet's right edge, or its left, has one `cut` so that is `shown`, `turned` so far over. */
 export function edgeOf(
   { centred, lengthwise, faceward }: ThingAt,
   side: WhichHand,
   turned: number,
   scale: number,
+  cut = WHOLE_SHEET,
 ): Vec3 {
   const outward = turnedAbout(
     lengthwise,
     faceward,
     ((side === 'right' ? -1 : 1) * Math.PI) / 2,
   );
-  const out = plus(times(outward, ASIDE), times(lengthwise, heldUp(turned)));
+  const up = heldUp(turned, cut);
+  const out = plus(times(outward, ASIDE), times(lengthwise, up));
   return plus(centred, times(out, scale));
 }
 
@@ -63,8 +67,8 @@ export const tackOf = ({ centred, lengthwise }: ThingAt, scale: number): Vec3 =>
   );
 
 /**
- * How a sheet is held: by its edges low down, one in each hand, square to the
- * eye, and turned over between them, its head away from the eye and down.
+ * How a sheet `cut` so is held: by its edges low down, one in each hand, square
+ * to the eye, and turned over between them, its head away from the eye and down.
  */
 export function sheetHeld(
   view: View,
@@ -72,6 +76,7 @@ export function sheetHeld(
   halfAcross: number,
   at: Vec3 | null,
   { turned, placed }: Looked,
+  cut = WHOLE_SHEET,
 ): Hold {
   const { ahead, right, up } = view;
   const toEye = times(ahead, -1);
@@ -79,8 +84,9 @@ export function sheetHeld(
   const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
   const off = Math.max(OFF, (SHEET_SIZE.wide / 2 + CLEAR) / halfAcross);
   const middle = blended([off, 0, 0], at ?? [off, 0, 0], placed);
-  /** Where it is held, up its length, as the eye has that: ahead, then up. */
-  const [forth, over] = [heldUp(turned) * sin, heldUp(turned) * cos];
+  const held = heldUp(turned, cut);
+  /** Where that is, as the eye has it: ahead, then up. */
+  const [forth, over] = [held * sin, held * cos];
   return {
     // By the edge nearest the shoulder, the thumb over it.
     takenBy: ({ centred, lengthwise, faceward }, shoulder) => {
@@ -88,7 +94,7 @@ export function sheetHeld(
       const across = turnedAbout(lengthwise, faceward, -Math.PI / 2);
       const [acrossBy, alongBy] = [
         upTo(ASIDE, dot(to, across)),
-        upTo(SHEET_SIZE.long / 2 - EDGE, dot(to, lengthwise)),
+        upTo(cut.tall / 2 - EDGE, dot(to, lengthwise)),
       ];
       const out = plus(times(across, acrossBy), times(lengthwise, alongBy));
       return plus(centred, out);
@@ -101,10 +107,7 @@ export function sheetHeld(
     ],
     inPinch: (by) => {
       const lengthwise = plus(times(up, cos), times(ahead, sin));
-      const toMiddle = plus(
-        times(right, -ASIDE),
-        times(lengthwise, -heldUp(turned)),
-      );
+      const toMiddle = plus(times(right, -ASIDE), times(lengthwise, -held));
       return {
         centred: plus(by, times(toMiddle, scale)),
         lengthwise,
@@ -114,7 +117,7 @@ export function sheetHeld(
     isAlike: false,
     quads: () => [],
     help: {
-      to: (shown) => edgeOf(shown, 'left', turned, scale),
+      to: (shown) => edgeOf(shown, 'left', turned, scale, cut),
       palm: (along) => palmFor(along, toEye, 'left'),
       grip: 1,
       elbow: LEFT_ELBOW,

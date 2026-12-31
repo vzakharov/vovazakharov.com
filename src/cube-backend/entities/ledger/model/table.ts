@@ -69,6 +69,18 @@ export const retired = sqliteTable('retired', {
   until: integer().notNull(),
 });
 
+/** Every cubon ever granted, by its ID, so that none is granted twice. */
+export const granted = sqliteTable('granted', { cubon: text().primaryKey() });
+
+/** The cubons somebody has taken by a link, each by its ID, until `account`, whoever passed it on last, has heard that it is redeemed. */
+export const taken = sqliteTable('taken', {
+  cubon: text().primaryKey(),
+  account: text().notNull(),
+  isRedeemed: integer({ mode: 'boolean' }).notNull(),
+  /** Whether `account` has heard how it stands: redeemed, or only taken. */
+  isHeard: integer({ mode: 'boolean' }).notNull(),
+});
+
 /** The deaths their players have yet to watch through. */
 export const waiting = sqliteTable('waiting', {
   account: text().primaryKey(),

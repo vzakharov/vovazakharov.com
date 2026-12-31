@@ -4,5 +4,7 @@
  * is `start`'s; what the canvas shows is `scene`'s.
  */
 
-export { CubeCanvas, onEscape, Veil } from './canvas';
+export { CubeCanvas } from './canvas';
 export { Sins } from './inventory';
+export { Veil } from './veil';
+export { onEscape } from './windows';

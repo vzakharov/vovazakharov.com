@@ -9,6 +9,7 @@ export { BOARD_NIB, paintStrokes, type Pen } from './paint-strokes';
 export {
   bounds,
   isLoop,
+  mapped,
   placedAt,
   type Point,
   type Polyline,

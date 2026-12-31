@@ -6,6 +6,20 @@
 
 export { base64url, base64urlBytes, digest, random32 } from './base64url';
 export {
+  type Claim,
+  type Claimable,
+  claimableSchema,
+  claimIn,
+  claimOf,
+  claimPathOf,
+  claimText,
+  type Cubon,
+  CUBON_PATH,
+  cubonIdSchema,
+  type Shared,
+  type Taken,
+} from './cubon';
+export {
   type Drawing,
   DRAWING_PATH,
   drawingPathOf,
@@ -24,6 +38,7 @@ export {
 } from './drawing';
 export {
   type CarriedPen,
+  type CarriedSheet,
   doerOf,
   entriesSchema,
   type Entry,
@@ -81,11 +96,8 @@ export {
   ARCADE_KEY,
   type AtMachine,
   type Coin,
-  isKeepable,
-  LONGEST_PLAY,
   machineIn,
   MOST_AT_ONCE,
-  MOST_KEPT,
   type Pressed,
   roomOfMachine,
   type Seated,
