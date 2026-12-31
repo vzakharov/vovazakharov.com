@@ -288,10 +288,15 @@ Suite green.
   #369. Needs #334's rename script and the layout recipe. Arcade oversize boards,
   `session_01WLCYzw6ndPKv5izxmtQbrX`.
 - **#369** keeps an old session from deleting the player who came after it, and moves
-  the account's rules into their entity — at the front since 21:30, told to take `main`
-  in (3 files in conflict, the layout recipe) and finalize. `fix(vova)`, publishes.
-  **Needs Vova's word**, and Vova's answer whether a new key also clears the old
-  player's map from Google Drive (lead: yes). Cube: account rules into their entity,
+  the account's rules into their entity — at the front, `main` `b0f9706ca` in it at
+  `8eb8e4ab1`; vet and rehearsals running since 22:08, the attested head to come.
+  `fix(vova)`, publishes. **Needs Vova's word**, and three answers, none built, put to
+  Vova at 22:10 (lead: yes to all, in #369): a new key also clears the old player's map
+  and mutes from Google Drive; one more sentence on the privacy page, "If you have
+  started over since, and press it on a page still signed in as the old player, only
+  the old player is deleted: the new one keeps its key and its files in your Drive.";
+  "Start over" pressed in a second browser retires the new key for good (read in the
+  code, not tried) — try the key in Drive first. Cube: account rules into their entity,
   and the slow attack rehearsal, `session_01WLCZ113SaQ32mPgWeL9frh`.
 - **#374** the cube board served at `vovazakharov.com/cube/board`, and boards
   printed as a PDF — draft, not finalized, parked by its session at 16:38. A
