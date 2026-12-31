@@ -1,0 +1,107 @@
+{
+  "total": {
+    "inputTokens": 57,
+    "cacheWrite5mTokens": 181312,
+    "cacheWrite1hTokens": 197106,
+    "cacheReadTokens": 5343419,
+    "outputTokens": 36077,
+    "thinkingTokens": 8810,
+    "responses": 30,
+    "costUsd": 4.273859800000001
+  },
+  "estimate": {
+    "at": "2026-12-31T08:21:06.185Z",
+    "subjectLine": "feat: print a board as a PDF and stop publishing the cube's",
+    "parts": [
+      {
+        "hours": 6.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "a print layout mode of the board page, a browser-driven PDF export with size limits, image conversion and tests"
+      },
+      {
+        "hours": 2.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "untangling artifact publishing for one of two boards that share tooling: build notice, hook, rule"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-31T08:15:56.966Z",
+    "contextTokens": 205257,
+    "spend": {
+      "inputTokens": 12,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 122443,
+      "cacheReadTokens": 720959,
+      "outputTokens": 5699,
+      "thinkingTokens": 1635,
+      "responses": 6,
+      "costUsd": 1.2377638000000002
+    }
+  },
+  "sessionId": "75adf173-df20-50c7-8637-d408e154a082",
+  "branch": "claude/board-pdf-1d15fc",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "Run `/task` on the work below. It comes from the lead session (https://claude.ai/code/session_01WLCYzzCfftRqx9qqeiPViu), which Vova asked to start you. Vova's w…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzweqwbPX7YHr7s6tQJ",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-31T08:15:00.486Z",
+  "lastResponseAt": "2026-12-31T08:24:17.001Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 44,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 197106,
+    "cacheReadTokens": 4419063,
+    "outputTokens": 25851,
+    "thinkingTokens": 6395,
+    "responses": 22,
+    "costUsd": 2.9778566000000004
+  },
+  "subagents": {
+    "inputTokens": 13,
+    "cacheWrite5mTokens": 181312,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 924356,
+    "outputTokens": 10226,
+    "thinkingTokens": 2415,
+    "responses": 8,
+    "costUsd": 1.2960032000000001
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 57,
+      "cacheWrite5mTokens": 181312,
+      "cacheWrite1hTokens": 197106,
+      "cacheReadTokens": 5343419,
+      "outputTokens": 36077,
+      "thinkingTokens": 8810,
+      "responses": 30,
+      "costUsd": 4.273859800000001
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".py": 1,
+    ".md": 5,
+    ".scss": 12,
+    ".ts": 237,
+    ".json": -4
+  }
+}
