@@ -48,7 +48,7 @@ jobs:
           ' package.json)
           echo "names=$names" >> "$GITHUB_OUTPUT"
           if [ -z "$ONLY" ]; then
-            echo "::notice title=Not played, too slow without a card::$SLOW. Play each with pnpm on:gpu rehearse:<name>"
+            echo "::notice title=Not played for being too slow without a card::$SLOW. Play each with pnpm on:gpu rehearse:<name>"
           fi
 
   rehearse:
