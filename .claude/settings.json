@@ -2,6 +2,7 @@
   "permissions": {
     "allow": [
       "Bash(pnpm music:masters *)",
+      "Bash(pnpm on:gpu *)",
       "Bash(scripts/pr-comment.sh *)",
       "Bash(./scripts/pr-comment.sh *)"
     ]

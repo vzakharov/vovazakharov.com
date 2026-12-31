@@ -8,7 +8,8 @@ import { setImmediate } from 'node:timers/promises';
 import { z } from 'zod';
 
 import { launch } from './lib/flight.ts';
-import type { Runtime } from './lib/runtime.ts';
+
+import type { Runtime } from '@/rental/scripts/lib/runtime';
 
 export const target = {
   public_ipaddr: '1.1.1.1',
@@ -143,9 +144,10 @@ export function fixture(t: TestContext) {
     assert.notEqual(reply, undefined);
     return reply;
   };
-  t.mock.method(globalThis, 'fetch', async (url: string, asked: Asked) =>
-    Response.json(await answer(url, asked)),
-  );
+  t.mock.method(globalThis, 'fetch', async (url: string, asked: Asked) => {
+    const reply = await answer(url, asked);
+    return reply instanceof Response ? reply : Response.json(reply);
+  });
   return {
     env,
     log,

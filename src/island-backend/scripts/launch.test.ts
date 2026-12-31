@@ -11,8 +11,9 @@ import {
   sent,
   target,
 } from './launch.fixture.ts';
-import { sshTarget } from './lib/desktop.ts';
-import { choose } from './lib/vast.ts';
+
+import { sshTarget } from '@/rental/scripts/lib/reach';
+import { choose } from '@/rental/scripts/lib/vast';
 
 // test-reads: none -- a temporary directory, and stand-ins for every command
 
@@ -73,9 +74,9 @@ it('lists all missing or invalid settings without exposing values or starting wo
   f.env['ISLAND_SSH_KEY'] = '   ';
   f.env['ISLAND_EMAIL_FROM'] = 'private-invalid-value';
   await assert.rejects(f.run(), {
-    name: 'FlightError',
+    name: 'PublicError',
     message:
-      'Missing or invalid flight settings: VAST_API_KEY, ISLAND_EMAIL_FROM, ISLAND_SSH_KEY',
+      'Missing or invalid settings: VAST_API_KEY, ISLAND_EMAIL_FROM, ISLAND_SSH_KEY',
   });
   assert.deepEqual(f.calls, []);
   assert.deepEqual(f.commands, []);

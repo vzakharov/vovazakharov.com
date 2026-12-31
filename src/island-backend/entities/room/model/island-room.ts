@@ -5,12 +5,18 @@ import { bearerOf, opens } from '@/backend/shared/auth';
 import { answering, RefusedError } from '@/backend/shared/http';
 import { errorFields, logger } from '@/backend/shared/log';
 
+import {
+  isLabel,
+  type LauncherEnv,
+  released,
+  RENTAL_MS,
+  rentalSchema,
+} from '@/rental/shared/lease';
+
 import { FLIGHT_SIGNAL } from '@/island/shared/flight-protocol';
 
 import { iceServers, type TurnEnv } from './ice';
-import { release, rentalSchema } from './rental';
 import {
-  FLIGHT_MS,
   type leaseStatusSchema,
   reservationSchema,
   type reservedSchema,
@@ -20,14 +26,13 @@ import {
 declare const WebSocketPair: typeof CF.WebSocketPair;
 declare const Response: typeof CF.Response;
 
-export type RoomEnv = TurnEnv & {
-  HOST_KEY?: string;
-  LAUNCH_TOKEN?: string;
-  VAST_CLEANUP_KEY?: string;
-  FLIGHT_LABEL?: string;
-  LOCAL_DEMO?: string;
-  LEASE_END_MS?: string;
-};
+export type RoomEnv = TurnEnv &
+  LauncherEnv & {
+    HOST_KEY?: string;
+    FLIGHT_LABEL?: string;
+    LOCAL_DEMO?: string;
+    LEASE_END_MS?: string;
+  };
 
 const CLEANUP_RETRY_MS = 30_000;
 const { protocol, leave, lost } = FLIGHT_SIGNAL;
@@ -97,7 +102,7 @@ export class IslandRoom {
     const { storage } = this.state;
     if (
       label === undefined ||
-      !/^island-\d+-[\da-f]{24}$/.test(label) ||
+      !isLabel(label, 'island') ||
       (token ?? '') === ''
     )
       throw new RefusedError(503, 'Missing configuration');
@@ -113,7 +118,7 @@ export class IslandRoom {
       this.state.getWebSockets().length === 0
     ) {
       storage.kv.delete('reservation');
-      await arm(Date.now() + FLIGHT_MS);
+      await arm(Date.now() + RENTAL_MS);
     } else if (method === 'DELETE' && rental?.label === label) {
       await arm(Date.now());
     } else if (method !== 'GET' || (rental && rental.label !== label)) {
@@ -163,7 +168,7 @@ export class IslandRoom {
     const reservation = this.reservation() ?? {
       id: crypto.randomUUID(),
       invite: crypto.randomUUID(),
-      deadline: cutoff ?? Date.now() + FLIGHT_MS,
+      deadline: cutoff ?? Date.now() + RENTAL_MS,
     };
     this.state.storage.kv.put('reservation', reservation);
     return reservation;
@@ -328,7 +333,7 @@ export class IslandRoom {
       }
       await storage.setAlarm(Date.now() + CLEANUP_RETRY_MS);
       this.hangUp();
-      if (!(await this.released(rental.label))) return;
+      if (!(await released(rental.label, this.env.VAST_CLEANUP_KEY))) return;
       storage.kv.delete('rental');
       storage.kv.delete('reservation');
       await storage.deleteAlarm();
@@ -341,22 +346,5 @@ export class IslandRoom {
       storage.kv.delete('reservation');
       this.hangUp();
     } else await storage.setAlarm(deadline);
-  }
-
-  /**
-   * Whether Vast confirms the rental is gone. A failure is logged and answers
-   * no rather than propagating: the runtime gives up on an alarm that keeps
-   * throwing, and this one has to outlast any outage, since the GPU bills
-   * until it is gone.
-   */
-  private async released(label: string): Promise<boolean> {
-    const token = this.env.VAST_CLEANUP_KEY;
-    if (token === undefined) return false;
-    try {
-      return await release(label, token);
-    } catch (error) {
-      LOG.error('release unconfirmed', errorFields(error));
-      return false;
-    }
   }
 }

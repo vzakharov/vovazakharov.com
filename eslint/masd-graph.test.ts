@@ -130,6 +130,7 @@ describe('insignificantApps', () => {
           'arcade',
           'cube',
           'cube-backend',
+          'rental',
           'hide-and-seek',
           'clip',
           'tsim-demo',

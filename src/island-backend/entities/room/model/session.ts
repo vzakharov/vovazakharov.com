@@ -1,10 +1,7 @@
 import type * as CF from '@cloudflare/workers-types';
 import { z } from 'zod';
 
-import { withDeadlineSchema } from './rental';
-
-/** How long a flight lasts, which is also how long its GPU is rented for. */
-export const FLIGHT_MS = 30 * 60_000;
+import { withDeadlineSchema } from '@/rental/shared/lease';
 
 /**
  * Who holds a socket, as the socket itself remembers it while the room
