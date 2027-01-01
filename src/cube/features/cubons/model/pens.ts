@@ -15,10 +15,10 @@ import {
   toHex,
 } from '@/cube/shared/lib/colour';
 
-/** How many inks each pen is the best of: with more, sets are farther apart inside and more like one another. */
+/** How many inks each pen's is the best of: with more, the inks of a set are farther apart, and the sets more alike. */
 const OFFERED = 16;
 
-/** How light an ink each kind may have: the thinner its line, the darker it has to be to show on paper. */
+/** How light an ink each kind may have, by OKLab: a thin line has to be darker than a broad one to show on paper. */
 const LIGHTEST: Record<PenKind, number> = {
   ballpoint: 0.5,
   pencil: 0.6,
@@ -30,7 +30,7 @@ const LIGHTEST: Record<PenKind, number> = {
 /** How much a step in light counts for beside one in hue: two shades of blue are less to draw with than a blue and a red. */
 const LIGHT_COUNTS = 0.5;
 
-/** How far off grey an ink has half the hue it could, by OKLab: past that, a pale lilac is as much a purple as a strong one. */
+/** How far off grey, by OKLab, an ink's hue counts for half of what it ever can: past that, a pale lilac is nearly as much a purple as a strong one. */
 const HALF_HUED = 0.05;
 
 const Inks = roll.over(
