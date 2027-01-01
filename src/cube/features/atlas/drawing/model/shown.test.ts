@@ -10,6 +10,8 @@ import {
   shownOf,
   SIDE,
   type Side,
+  SIZE,
+  slanting,
   type Standing,
 } from './shown.test-kit';
 
@@ -60,6 +62,72 @@ describe('what a map shows at a side of a room', () => {
 
   it('is a shut door unless the player opened it, though a look went through', () => {
     assert.deepEqual(eastward({ crossed: [EAST] }, 'door'), ['shut', 'door']);
+  });
+});
+
+/** How many corners slanted walls take from each of `rooms`, and how many they add. */
+const cornersOf = (rooms: ReturnType<typeof shown>) =>
+  rooms.map(({ less, more }) => [less.length, more.length]);
+
+describe('a slanted wall on a map', () => {
+  /** That of the room east of the middle one, across its south-west corner: the room south of it has the floor behind it. */
+  const SLANT = { at: [1, 0], corner: 1, isSealed: false } as const;
+  const JOINED: readonly Side[] = [EAST, [1, 0, 'south']];
+  const standing: Standing = JOINED.map((side) => [side, 'wall']);
+  /** The rooms along the bend it was cut for. */
+  const bend: Mapped['walked'] = [
+    [0, 0],
+    [0, 1],
+    [1, 1],
+  ];
+  const slanted = (mapped: Mapped) =>
+    shown({ walked: bend, ...mapped }, standing, SIZE, slanting(SLANT));
+
+  it('takes a corner from its room and gives it to one beside it', () => {
+    const rooms = slanted({ seen: [[1, 0]], sides: JOINED, crossed: [EAST] });
+    assert.deepEqual(cornersOf(rooms), [
+      [0, 0],
+      [0, 0],
+      [0, 1],
+    ]);
+    const all = slanted({ walked: [...bend, [1, 0]], sides: JOINED });
+    assert.deepEqual(cornersOf(all), [
+      [0, 0],
+      [0, 0],
+      [0, 1],
+      [1, 0],
+    ]);
+    const [taken] = all[2]?.more ?? [];
+    const [given] = all[3]?.less ?? [];
+    assert.ok(taken !== undefined && given !== undefined);
+    const { isAlone, ...cut } = taken;
+    assert.ok(!isAlone);
+    assert.deepEqual(cut, given);
+    assert.deepEqual(given.at, all[3]?.at);
+  });
+
+  it('is there once both the sides it joins were looked at', () => {
+    for (const side of JOINED) {
+      assert.deepEqual(cornersOf(slanted({ sides: [side] })), [
+        [0, 0],
+        [0, 0],
+        [0, 0],
+      ]);
+    }
+  });
+
+  it('is drawn by the room that has the floor behind it, where its own is not on the map', () => {
+    const taker = slanted({ sides: JOINED }).at(-1);
+    assert.deepEqual(
+      taker?.more.map(({ isAlone }) => isAlone),
+      [true],
+    );
+  });
+
+  it('leaves of the walls it joins the halves away from the corner', () => {
+    const [middle, , last] = slanted({ sides: JOINED });
+    assert.deepEqual(middle?.ways[0]?.halves, [true, false]);
+    assert.deepEqual(last?.ways[3]?.halves, [false, true]);
   });
 });
 

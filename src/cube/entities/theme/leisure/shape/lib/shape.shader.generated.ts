@@ -79,9 +79,16 @@ fn fading(s: Surf, reach: f32) -> f32 {
 /// x metres along the wall, running on from room to room, and y metres up.
 fn behind(s: Surf, depth: f32) -> vec2f {
   let world = vec2f(s.cell) * ROOM.xz + s.p.xz;
+  // Along the wall, eastward, or southward where it does not run east.
   let eastward = abs(s.normal.z) > 0.5;
-  let along = select(world.y, world.x, eastward);
-  let slide = select(s.view.z, s.view.x, eastward);
+  let way =
+    select(
+      vec2f(0.0, 1.0),
+      vec2f(abs(s.normal.z), -s.normal.x * sign(s.normal.z)),
+      eastward,
+    );
+  let along = dot(world, way);
+  let slide = dot(s.view.xz, way);
   let into = max(-dot(s.view, s.normal), 0.05);
   return vec2f(along + slide / into * depth, s.p.y + s.view.y / into * depth);
 }

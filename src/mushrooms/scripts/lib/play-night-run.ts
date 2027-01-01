@@ -14,7 +14,11 @@ import { DUSK_MS } from '@/mushrooms/shared/world';
 import { NIGHT_GAP } from '@/mushrooms/features/mice-run/index.node-safe';
 
 import {
+<<<<<<< HEAD
   type controlsSchema,
+=======
+  type Controls,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   runsSchema,
   stateSchema,
 } from './mushroom-probe-answers.ts';
@@ -131,10 +135,14 @@ export async function shootNightRun(
 }
 
 /** `GROWN` mushrooms grown with `+`, each given a door while it is the one selected, then let go; returns their ids. */
+<<<<<<< HEAD
 async function growDoored(
   page: Page,
   controls: z.infer<typeof controlsSchema>,
 ): Promise<string[]> {
+=======
+async function growDoored(page: Page, controls: Controls): Promise<string[]> {
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   const door = controls.housePicker.at(-1);
   const grown: string[] = [];
   await inTurn(controls.picker.slice(0, GROWN), async (cap) => {
@@ -160,7 +168,11 @@ async function growDoored(
  */
 export async function playGrownRuns(
   page: Page,
+<<<<<<< HEAD
   controls: z.infer<typeof controlsSchema>,
+=======
+  controls: Controls,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {

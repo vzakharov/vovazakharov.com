@@ -9,18 +9,29 @@ import {
   type Quad,
   type Room,
   roomKey,
+  type Step,
+  STEPS,
+  wallAcross,
   type WallMounted,
 } from '../../room';
+import { placed } from '../../setting';
 import { PILL_RADIUS, pillQuads } from '../../thing';
-import { eastKind, holeMiddle, type Quarter, southKind } from '../../wall';
-import { placed } from './frame';
+import {
+  eastKind,
+  type Half,
+  holeMiddle,
+  type Quarter,
+  type Slants,
+  southKind,
+} from '../../wall';
 
 /**
  * Where a holed room's shelf is mounted: on the hole quarter's outer wall
  * across `u` (the x-wall), else on the one across `v` (the y-wall), else,
  * neither being a plain wall, on a post standing in that corner. A wall
  * holding a door is not plain: a shelf level with a hole in its quarter would
- * stand over the doorway's jamb, in the leaf's swing.
+ * stand over the doorway's jamb, in the leaf's swing. Nor is one whose half
+ * by the hole gave way to a slanted wall.
  */
 type Mount = 'x-wall' | 'y-wall' | 'post';
 
@@ -29,6 +40,8 @@ type Mount = 'x-wall' | 'y-wall' | 'post';
  * wall or the post's face.
  */
 export type Shelf = WallMounted & { mount: Mount };
+
+const [EAST, SOUTH, WEST, NORTH] = STEPS;
 
 /** Whether `room`'s pill is the one `taken`, the one pill off its shelf if any is. */
 export const takenIn = (taken: InRoomOf | null, room: Room): boolean =>
@@ -57,9 +70,10 @@ function yWallPlain(
   return y === roomsAcross(n) - 1n || southKind(rolled, n, x, y) === 'wall';
 }
 
-/** The shelf of `room`, whose hole is in `quarter`, level with the hole. */
+/** The shelf of `room`, whose hole is in `quarter`, level with the hole, on a floor with `slants`. */
 export function shelfOf(
   rolled: RolledMaze,
+  slants: Slants,
   room: Room,
   quarter: Quarter,
 ): Shelf {
@@ -67,14 +81,16 @@ export function shelfOf(
   const { u: holeU, v: holeV } = holeMiddle(quarter);
   const intoU = 1 - 2 * qx;
   const intoV = 1 - 2 * qy;
-  if (xWallPlain(rolled, room, qx)) {
+  const stands = (step: Step, half: Half): boolean =>
+    slants.stands(wallAcross(room, step), half);
+  if (xWallPlain(rolled, room, qx) && stands(qx === 0 ? WEST : EAST, qy)) {
     return {
       mount: 'x-wall',
       at: { u: qx, v: holeV },
       facing: { u: intoU, v: 0 },
     };
   }
-  if (yWallPlain(rolled, room, qy)) {
+  if (yWallPlain(rolled, room, qy) && stands(qy === 0 ? NORTH : SOUTH, qx)) {
     return {
       mount: 'y-wall',
       at: { u: holeU, v: qy },
@@ -231,6 +247,7 @@ export function shelfFaces(
 /** The shelf of `room` in the eye's frame, if `room` has a hole. */
 export function shelfSeen(
   rolled: RolledMaze,
+  slants: Slants,
   eye: Room,
   room: Room,
   quarter: Quarter | null,
@@ -239,7 +256,7 @@ export function shelfSeen(
   if (quarter === null) return [];
   const { origin, roomSide: side } = placed(eye, room);
   return shelfFaces(
-    shelfOf(rolled, room, quarter),
+    shelfOf(rolled, slants, room, quarter),
     room,
     origin,
     side,

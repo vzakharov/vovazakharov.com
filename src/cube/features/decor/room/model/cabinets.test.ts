@@ -3,11 +3,17 @@ import { describe, it } from 'node:test';
 
 import type { Sides } from '@/cube/shared/lib/sides';
 import { themeOf } from '@/cube/entities/theme';
-import type { Facet, Setting, Vec3 } from '@/cube/entities/world';
+import {
+  type Facet,
+  type Setting,
+  squareWalls,
+  type Vec3,
+} from '@/cube/entities/world';
 
 import {
   boundsOf,
   clearZones,
+  column,
   INSIDE,
   isClear,
   overlap,
@@ -26,7 +32,7 @@ const OPEN: Sides = [false, false, false, false];
 
 const shut = (n: number, grain: number): Setting => ({
   room: { n, x: 3n, y: 5n },
-  closed: SHUT,
+  ...squareWalls(SHUT),
   doors: OPEN,
   hole: null,
   grain,
@@ -84,7 +90,7 @@ describe('the cabinets of an arcade', () => {
 
 describe('the cabinets of an arcade’s room with no walls', () => {
   const rooms = GRAINS.slice(0, 60).map((grain) =>
-    equipped({ ...shut(ARCADE, grain), closed: OPEN }, themeOf(ARCADE)),
+    equipped({ ...shut(ARCADE, grain), ...squareWalls(OPEN) }, themeOf(ARCADE)),
   );
 
   it('stand in the middle of its floor', () => {
@@ -93,7 +99,7 @@ describe('the cabinets of an arcade’s room with no walls', () => {
   });
 
   it('leave its very middle, where bodies arrive, clear', () => {
-    const body = { least: [0.45, 0, 0.45], most: [0.55, 1, 0.55] } as const;
+    const body = column(0.45, 0.45, 0.55, 0.55);
     for (const { quads } of rooms) {
       for (const quad of quads) assert.ok(!overlap(boundsOf([quad]), body));
     }
@@ -135,7 +141,7 @@ describe('a stray cabinet', () => {
       for (const lying of [find, penIn(setting, find, themeOf(OFFICE))]) {
         if (lying === null) continue;
         const [x, , z] = lying.at;
-        assert.ok(!overlap(bounds, { least: [x, 0, z], most: [x, 1, z] }));
+        assert.ok(!overlap(bounds, column(x, z, x, z)));
       }
     }
   });

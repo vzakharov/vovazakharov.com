@@ -20,5 +20,6 @@ export {
   purseOf,
   UNALTERED,
   type WithAltered,
+  type WorldAt,
 } from './model/altered';
 export type { Deed, Deeds, GameAt, WithDeeds } from './model/deeds';

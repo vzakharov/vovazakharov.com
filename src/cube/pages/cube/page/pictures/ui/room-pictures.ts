@@ -5,13 +5,14 @@ import { clockAt } from '@/cube/shared/lib/clock';
 import { eyeInFrame, planted } from '@/cube/entities/world';
 import { POINTS_WITHIN } from '@/cube/features/happenings';
 import type { World } from '@/cube/features/link';
+import { worldDrawings } from '@/cube/features/paper';
 
 import { shaderOf } from '../../../floor';
 import { litFrom, viewProjection } from '../../../lens';
 import { openPortalsNear, readyAhead } from '../../../maze';
 import { airAt } from '../../../mesh';
 import { createRenderer, type Stage } from '../../../painter';
-import { worldDrawings } from '../../../paper';
+import { drawingsMade } from '../../../pinned';
 import {
   build,
   type Building,
@@ -76,7 +77,7 @@ export async function openRoomPictures(
   const rooms = new Map<Take, Staged | null>();
   const search = openPortalsNear(planted, POINTS_WITHIN, onError);
   const beings = filmed(world);
-  const drawingOf = worldDrawings({ onError });
+  const drawingOf = drawingsMade(worldDrawings({ onError }));
   let isDisposed = false;
   let frame = 0;
 

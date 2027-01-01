@@ -11,7 +11,11 @@ import { z } from 'zod';
 import { FURNISHINGS } from '@/mushrooms/entities/mushroom/index.node-safe';
 
 import {
+<<<<<<< HEAD
   type controlsSchema,
+=======
+  type Controls,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   mouseSchema,
   pointSchema,
   runsSchema,
@@ -31,7 +35,11 @@ const SETTLE = 45;
 
 export async function playHouse(
   page: Page,
+<<<<<<< HEAD
   controls: z.infer<typeof controlsSchema>,
+=======
+  controls: Controls,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {

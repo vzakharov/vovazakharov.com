@@ -14,12 +14,14 @@ import {
   type Takeable,
 } from '@/cube/entities/world';
 import type { PinSpot } from '@/cube/features/decor';
+import { boxed } from '@/cube/features/decor/index.test-only';
 import type { WorldLink } from '@/cube/features/link';
 import type { Aim, Player } from '@/cube/features/player';
 
 import type { Charge, MatchesPrompt } from '../../../matches';
 import {
   AT_NOTHING,
+  DEEP,
   handAt,
   handOver,
   holding,
@@ -124,6 +126,12 @@ function saysTax(aim: Aim, on: Charge['on'], price: number): void {
   assert.deepEqual(owingAt(withSheet(both - 1), aim), { ...tag, tax: null });
 }
 
+/** Asserts that the tag at `aim` says nothing of a tax beside `price`, which is too much for one. */
+function waivesTax(aim: Aim, on: Charge['on'], price: number): void {
+  const tag = owingAt(withSheet(price + TAX), aim);
+  assert.deepEqual(tag, { on, price, tax: null });
+}
+
 describe('worldHand by a sheet of paper', () => {
   const find: LooseSheet = { ...LYING, as: 'haunted-sheet', beat: 5 };
   const sheet: Aim = { at: 'find', find };
@@ -137,8 +145,10 @@ describe('worldHand by a sheet of paper', () => {
     assert.deepEqual(jotted, []);
   });
 
-  it('says the tax its taking takes as well', () => {
-    saysTax(sheet, 'haunted-sheet', price);
+  it('says the tax its taking takes as well, unless it is dear itself', () => {
+    const deep: Aim = { at: 'find', find: { ...find, room: DEEP } };
+    saysTax(deep, 'haunted-sheet', priceOf('haunted-sheet', DEEP.n));
+    waivesTax(sheet, 'haunted-sheet', price);
   });
 
   it('asks for it, and has it gone from the floor before the world says so', async () => {
@@ -214,8 +224,10 @@ describe('worldHand by a pen', () => {
     assert.deepEqual(next.line, { says: 'needs-sheet' });
   });
 
-  it('says the tax its taking takes as well, a gift’s too', () => {
-    saysTax({ at: 'find', find: lying }, 'ballpoint', price);
+  it('says the tax its taking takes as well, a gift’s too, unless it is dear itself', () => {
+    const deep: Aim = { at: 'find', find: { ...lying, room: DEEP } };
+    saysTax(deep, 'ballpoint', priceOf('pen', DEEP.n));
+    waivesTax({ at: 'find', find: lying }, 'ballpoint', price);
     saysTax({ at: 'find', find: first }, 'first-pen', 0);
   });
 
@@ -253,10 +265,8 @@ describe('worldHand by the place for a drawing', () => {
     assert.equal(press(), false);
   });
 
-  it('says the tax the pinning takes as well, where there is a sheet to pin', () => {
-    saysTax(pin, 'pin', price);
-    const bare = owingAt(holding(price + TAX), pin);
-    assert.deepEqual(bare, { on: 'pin', price, tax: null });
+  it('says nothing of a tax, which so dear a thing has waived', () => {
+    waivesTax(pin, 'pin', price);
   });
 
   it('asks once for what is drawn to be pinned, and hangs it when it is', async () => {
@@ -292,7 +302,8 @@ describe('worldHand by the place for a drawing', () => {
       return told;
     };
     assert.equal(await press(), 'done');
-    assert.deepEqual(asked, [{ do: 'pin', room, ...PUT }]);
+    const licence = 'CC0-1.0';
+    assert.deepEqual(asked, [{ do: 'pin', room, licence, ...PUT }]);
     assert.deepEqual(hung, [[room, SHEET, DRAWN]]);
     assert.equal(await press(), 'refused');
     assert.equal(hung.length, 1);
@@ -308,7 +319,7 @@ describe('worldHand by the place for a drawing', () => {
       at: { u, v: v - 0.2 },
       facing: { u: 0, v: 1 },
       hungAt: 0.29,
-      stall: { least: [u - 0.1, 0, v - 0.2], most: [u + 0.1, 0.46, v + 0.1] },
+      stall: boxed([u - 0.1, 0, v - 0.2], [u + 0.1, 0.46, v + 0.1]),
     };
     const known = { ...NOTHING_NEAR, pinIn: () => spot };
     const pinSeen = (drawings: Altered['drawings'], aside = 0) => {

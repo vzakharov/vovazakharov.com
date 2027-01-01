@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+<<<<<<< HEAD
 import { strokesSchema } from './drawing';
 import {
   cublesSchema,
@@ -7,6 +8,10 @@ import {
   mountSchema,
   sheetSchema,
 } from './ledger';
+=======
+import { PIN_LICENCE, strokesSchema } from './drawing';
+import { cublesSchema, entriesSchema, sheetSchema } from './ledger';
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 import { locationSchema, roomKeySchema } from './presence';
 import { bytes32Schema, numberedSchema, type Unnumbered } from './wire';
 
@@ -17,12 +22,12 @@ import { bytes32Schema, numberedSchema, type Unnumbered } from './wire';
  * the player is, and `light` puts the one still burning to the room's
  * mannequin. `pick` pockets `what` a room has for drawing: the sheet of paper
  * that is blowing through it or the pen that lies there. `pin` hangs `sheet`,
- * one of theirs, in a restroom with `strokes` on it. `go` takes the player to
- * a room of theirs, wherever they are, and `back` to where they were before a
- * tax still `owed`. `risen` says the player has watched their death through;
- * `free` gives cubles, where the server's world is a preview. `record` puts the
- * score of the play they were last at on the machine they sit at, whether it
- * was lost or got up from.
+ * one of theirs, in a restroom with `strokes` on it, under the `licence` they
+ * have agreed to. `go` takes the player to a room of theirs, wherever they
+ * are, and `back` to where they were before a tax still `owed`. `risen` says
+ * the player has watched their death through; `free` gives cubles, where the
+ * server's world is a preview. `record` puts the score of the play they were
+ * last at on the machine they sit at, whether it was lost or got up from.
  */
 export const commandSchema = z.discriminatedUnion('do', [
   numberedSchema.extend({
@@ -30,11 +35,15 @@ export const commandSchema = z.discriminatedUnion('do', [
     session: z.string().optional(),
     since: z.number().int().nonnegative(),
   }),
+<<<<<<< HEAD
   numberedSchema.extend({
     do: z.literal('buy'),
     room: roomKeySchema,
     mount: mountSchema,
   }),
+=======
+  numberedSchema.extend({ do: z.literal('buy'), room: roomKeySchema }),
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   numberedSchema.extend({ do: z.literal('take'), room: roomKeySchema }),
   numberedSchema.extend({ do: z.literal('strike'), box: roomKeySchema }),
   numberedSchema.extend({
@@ -52,6 +61,10 @@ export const commandSchema = z.discriminatedUnion('do', [
     room: roomKeySchema,
     sheet: sheetSchema,
     strokes: strokesSchema,
+<<<<<<< HEAD
+=======
+    licence: z.literal(PIN_LICENCE),
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   }),
   numberedSchema.extend({ do: z.literal('go'), room: roomKeySchema }),
   numberedSchema.extend({ do: z.literal('back') }),
@@ -149,6 +162,17 @@ const giftSchema = z.object({
 
 /** Cubles given for showing up, `isFirst` where it was the first time ever. */
 export type Gift = z.infer<typeof giftSchema>;
+<<<<<<< HEAD
+=======
+
+/** What a player is given on the first day ever, and on a later one. */
+export const FIRST_GIFT = 400;
+export const DAILY_GIFT = 100;
+/** The most a gift may leave a player with: short of any room above floor 10. */
+export const GIFTED_TO = 400;
+/** The most gifts a player may have is counted over any this many days in a row. */
+export const GIFT_DAYS = 30;
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 
 /** How many a player set alight that have yet to kill them: a sin each, which a death by it atones for. */
 const sinsSchema = z.object({ sins: z.number().int().nonnegative() });
@@ -171,7 +195,7 @@ const leavingSchema = z.object({
 export type Leaving = z.infer<typeof leavingSchema>;
 
 /**
- * What the world tells a page, a body's `PRESENCE` aside. `welcome` says who
+ * What the world tells a page, a body's `Presence` aside. `welcome` says who
  * the session was good for. `entries` are everyone's but for players', which
  * go to that player alone, as do their `sins` whenever those change, any tax
  * they have paid, and the one they are `owed` for, null once it is not to be.

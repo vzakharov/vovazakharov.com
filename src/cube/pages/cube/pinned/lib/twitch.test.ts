@@ -5,13 +5,16 @@ import { isDeepStrictEqual } from 'node:util';
 import {
   type Drawing,
   JOTTED_ON,
+<<<<<<< HEAD
   pointsIn,
+=======
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   strokesSchema,
 } from '@/cube/shared/backend-protocol';
+import { waveIn } from '@/cube/features/paper/index.test-only';
 
-import { waveIn } from '../../paper/index.test-only';
 import { HOUR_MS, SHEET, TRUE } from './nights.test-kit';
-import { firstOf, jerked, type Twitch, twitchAt } from './twitch';
+import { jerked, type Twitch, twitchAt } from './twitch';
 
 const DRAWING: Drawing = [
   waveIn('ballpoint'),
@@ -119,18 +122,4 @@ await test('some of the strokes keep their place at first, and none do at night'
   const evening = movedAt(18.5);
   assert.ok(evening > 5 && evening < 50, String(evening));
   assert.equal(movedAt(21), 100);
-});
-
-await test('the last strokes are the first to go, the one going from its end', () => {
-  assert.deepEqual(firstOf(DRAWING, 1), DRAWING);
-  assert.deepEqual(firstOf(DRAWING, 0), []);
-  const half = firstOf(DRAWING, 0.5);
-  assert.equal(pointsIn(half), Math.round(pointsIn(DRAWING) / 2));
-  const [whole, broken, ...rest] = half;
-  assert.deepEqual(whole, DRAWING[0]);
-  assert.deepEqual(rest, []);
-  assert.deepEqual(
-    broken?.points,
-    DRAWING[1]?.points.slice(0, broken?.points.length),
-  );
 });

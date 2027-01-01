@@ -1,10 +1,10 @@
 // `service-corridor.ts` adds this floor's light and lens, `lamps()` among them.
 
-import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, Surf, toNearestSide, Material, polished, embossed};
+import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, Surf, Material, polished, embossed};
+import package::cube::entities::theme::kit::lib::walls::{toNearestSide, toNearestWall};
 import package::gpu::shared::shader::hash::{unitOf, cellHash, valueNoise, fbm, worley};
 import package::cube::entities::theme::kit::lib::finish::{band, damp};
 import package::cube::entities::theme::kit::lib::stuff::stuff;
-import package::cube::entities::theme::workplace::stencil::lib::stencil::wallInset;
 import package::cube::entities::theme::kit::lib::light::lampGlow;
 
 fn blockwork(s: Surf) -> Material {
@@ -83,7 +83,7 @@ fn epoxy(s: Surf) -> Material {
 
   // A yellow line keeps trolleys off every wall there is.
   let line =
-    band(wallInset(s), 0.4, 0.09) * smoothstep(
+    band(toNearestWall(s), 0.4, 0.09) * smoothstep(
       0.3,
       0.5,
       fbm(s.uv * 3.0, 116u, 3) + 0.2 * fleck,

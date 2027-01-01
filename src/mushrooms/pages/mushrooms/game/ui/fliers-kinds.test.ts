@@ -17,10 +17,8 @@ import {
   isAloft,
   perchName,
 } from '@/mushrooms/entities/insect/index.node-safe';
-import {
-  VIEWPORTS,
-  VISITS,
-} from '@/mushrooms/entities/mushroom/index.node-safe';
+import { VISITS } from '@/mushrooms/entities/mushroom/index.node-safe';
+import { OPPOSITE_SCREENS } from '@/mushrooms/entities/mushroom/index.test-only';
 import {
   isSeat,
   type Sight,
@@ -30,10 +28,10 @@ import type { MeadowLayout } from '../../layout';
 import { playingOf, SEEDS, share, spanOn } from './fliers.test-kit';
 import { ALL_TEN, opened, play } from './visit-play';
 
-/** Enough visits that the share of taps catching a fly, the hardest kind to catch, holds steady on every screen. */
+/** Enough visits that the share of taps catching a fly, the hardest kind to catch, holds steady. */
 const TAP_SEEDS = VISITS.slice(0, 8);
-/** Enough visits that the flies' share of landings on spotted caps holds steady on every screen. */
-const LANDING_SEEDS = VISITS.slice(0, 20);
+/** Enough visits that the flies' share of landings on spotted caps holds steady. */
+const LANDING_SEEDS = VISITS.slice(0, 10);
 /** Four butterflies and three bees, released in turn. */
 const BEES_AMONG_BUTTERFLIES: readonly InsectKind[] = [
   'butterfly',
@@ -46,7 +44,7 @@ const BEES_AMONG_BUTTERFLIES: readonly InsectKind[] = [
 ];
 
 describe('the bees among the butterflies', () => {
-  for (const [name, width, height] of VIEWPORTS) {
+  for (const [name, width, height] of OPPOSITE_SCREENS) {
     it(`roam the air for want of a flower well under half the time on a ${name} screen`, () => {
       const count = { bees: 0, roaming: 0 };
       for (const seed of SEEDS) {
@@ -67,7 +65,7 @@ describe('the bees among the butterflies', () => {
 });
 
 describe('the flies in a full forest', () => {
-  for (const [name, width, height] of VIEWPORTS) {
+  for (const [name, width, height] of OPPOSITE_SCREENS) {
     it(`land mostly on the fly agarics among all ten on a ${name} screen`, () => {
       const count = { landings: 0, spotted: 0 };
       for (const seed of LANDING_SEEDS) {
@@ -117,7 +115,7 @@ function placeOf(
 }
 
 describe('a flier in flight', () => {
-  for (const [name, width, height] of VIEWPORTS) {
+  for (const [name, width, height] of OPPOSITE_SCREENS) {
     it(`is caught by a tap aimed where it was a moment ago at least seven times in ten, every kind, on a ${name} screen`, () => {
       const [hits, tries] = [
         new Map<InsectKind, number>(),

@@ -6,10 +6,11 @@ import type { Scaling } from '@/scene/shared/lib/plane';
 import type { Death, Location } from '@/cube/shared/backend-protocol';
 import { RUN_SPEED } from '@/cube/shared/lib/body';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
-import { shortTurn } from '@/cube/shared/lib/turn';
+import { shortTurn, yawBetween } from '@/cube/shared/lib/turn';
 import type { Altered } from '@/cube/entities/ledger';
 import {
   type InRoom,
+  isPast,
   offTo,
   type Pose,
   type Posed,
@@ -19,6 +20,7 @@ import {
   type Spotted,
 } from '@/cube/entities/world';
 import { IDLING, type Someone } from '@/cube/features/happenings';
+import { plantedWalls } from '@/cube/features/player';
 
 import { type Caught, seedOf } from './visitors';
 
@@ -127,12 +129,26 @@ export function dyingEye(death: Death, eye: Pose): Pose {
 const isWithin = (at: number): boolean =>
   at >= CLEARANCE.wall && at <= 1 - CLEARANCE.wall;
 
+/** Whether `at`, a point of the room of `eye`, is clear of any wall that slants there, on the eye's side of it. */
+const isShortOfSlants = (eye: Spotted, at: InRoom): boolean =>
+  plantedWalls.slants
+    .cutsOf(eye)
+    .every(
+      ({ corner }) =>
+        !isPast(eye, corner) && !isPast(at, corner, CLEARANCE.wall),
+    );
+
 /** Whether a body `far` from `eye` along `way` is within the walls. */
-const isStandable = ({ u, v }: InRoom, way: number, far: number): boolean =>
-  isWithin(u + far * Math.cos(way)) && isWithin(v + far * Math.sin(way));
+function isStandable(eye: Spotted, way: number, far: number): boolean {
+  const at = {
+    u: eye.u + far * Math.cos(way),
+    v: eye.v + far * Math.sin(way),
+  };
+  return isWithin(at.u) && isWithin(at.v) && isShortOfSlants(eye, at);
+}
 
 /** The way from `eye` nearest to `yaw` that has room for a body within the walls. */
-function clearWay(eye: InRoom, yaw: number): number {
+function clearWay(eye: Spotted, yaw: number): number {
   for (let step = 0; step <= WAYS / 2; step += 1) {
     for (const side of [1, -1]) {
       const way = yaw + (side * step * TURN) / WAYS;
@@ -143,7 +159,7 @@ function clearWay(eye: InRoom, yaw: number): number {
 }
 
 /** How far off along `way` a being can come at `eye` from. */
-function clearFor(eye: InRoom, way: number): number {
+function clearFor(eye: Spotted, way: number): number {
   const { ahead, farthest } = CLEARANCE;
   let far: number = ahead;
   while (far < farthest && isStandable(eye, way, far + 0.04)) far += 0.04;
@@ -186,12 +202,14 @@ export function stagedDeath(death: Death, staging: Staging): DeathScene {
     const on = still ? 0 : (speed * contact) / 2;
     return isWithin(at + on) ? on : 0;
   };
+  const slides = [slide(eye.u, pace[0]), slide(eye.v, pace[1])] as const;
+  const slidTo = { u: eye.u + slides[0], v: eye.v + slides[1] };
   return {
     ...staging,
     contact,
     comesFrom,
     outset,
-    slides: [slide(eye.u, pace[0]), slide(eye.v, pace[1])],
+    slides: isShortOfSlants(eye, slidTo) ? slides : [0, 0],
     scale,
     // Whoever comes back to a death never saw whose it was.
     seed: by?.seed ?? seedOf(`death/${String(death.at)}`),
@@ -224,7 +242,7 @@ function killerAt(
   return {
     room,
     feet: [u, 0, v],
-    yaw: by === null ? facing : by.yaw + share * shortTurn(facing - by.yaw),
+    yaw: by === null ? facing : yawBetween(by.yaw, facing, share),
     scale,
     going: still || t < 0 ? IDLING : { footfalls: steps, swiftness: RUN_SPEED },
     // One nobody saw come stands there till it does.
@@ -269,7 +287,7 @@ export function dyingAt(
     ...eye,
     u: u + slid * slides[0] + into * Math.cos(comesFrom),
     v: v + slid * slides[1] + into * Math.sin(comesFrom),
-    yaw: yaw + share * shortTurn(comesFrom - yaw) + shivers * Math.sin(43 * t),
+    yaw: yawBetween(yaw, comesFrom, share) + shivers * Math.sin(43 * t),
     elevation: lerp(elevation, raised, share) + shivers * Math.sin(31 * t),
   };
   // Off the eye before it goes into the mouth, which the being does not back away from.

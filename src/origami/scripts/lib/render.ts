@@ -1,8 +1,8 @@
 /**
  * Renders folded models to PNGs in headless Chromium: bundles `render-page.ts`
  * into a page under the output directory, opens it over CDP, and screenshots
- * one `show` per shot. Any exception or `console.error` on the page fails
- * the run — a WebGL page that broke draws a blank PNG otherwise, and exits 0.
+ * one `show` per shot. Any error the page throws or logs fails the run — a
+ * WebGL page that broke draws a blank PNG otherwise, and exits 0.
  */
 import { build } from 'esbuild';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -17,6 +17,7 @@ import type { Framing, RenderInput } from './render-page.ts';
 import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import { launch, openTab } from '@/scene/scripts/lib/cdp';
+import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
 
 /** One frame's size, not the page's. */
 const WIDTH = 900;
@@ -32,6 +33,7 @@ export type Shot = {
   readonly frames: readonly Framing[];
 };
 
+<<<<<<< HEAD
 const consoleCallSchema = z.object({
   type: z.string(),
   args: z.array(
@@ -39,6 +41,8 @@ const consoleCallSchema = z.object({
   ),
 });
 
+=======
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 async function page(): Promise<string> {
   const bundle = await build({
     entryPoints: [path.resolve(import.meta.dirname, 'render-page.ts')],
@@ -83,8 +87,9 @@ export async function render(
   const browser = await launch();
   try {
     const errors: string[] = [];
-    const tab = await openTab(browser, (message) => {
+    const report = (message: string) => {
       errors.push(message);
+<<<<<<< HEAD
     });
     tab.on('Runtime.consoleAPICalled', (params) => {
       const { type, args } = consoleCallSchema.parse(params);
@@ -100,6 +105,11 @@ export async function render(
         );
       }
     });
+=======
+    };
+    const tab = await openTab(browser, report);
+    await watchPageErrors(tab, report);
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
     const healthy = () => {
       if (errors.length > 0) {
         throw new Error(`render page failed:\n${errors.join('\n')}`);

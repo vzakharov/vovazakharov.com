@@ -26,9 +26,9 @@ import {
   standingAt,
   tappedMushroom,
   tapTarget,
-  VIEWPORTS,
   VISITS,
 } from '@/mushrooms/entities/mushroom/index.node-safe';
+import { OPPOSITE_SCREENS } from '@/mushrooms/entities/mushroom/index.test-only';
 
 import { opened } from './visit-play';
 
@@ -179,7 +179,7 @@ describe('a mushroom’s tap area', () => {
     }
   });
 
-  for (const [name, width, height] of VIEWPORTS) {
+  for (const [name, width, height] of OPPOSITE_SCREENS) {
     for (const [seen, eye] of EYES) {
       it(`answers a tap on a meadow grown to six only where each mushroom is drawn, seen from ${seen} on a ${name} screen`, (t) => {
         let shown = 0;

@@ -10,7 +10,15 @@
 
 import { z } from 'zod';
 
+<<<<<<< HEAD
 import { type controlsSchema, pointSchema } from './mushroom-probe-answers.ts';
+=======
+import {
+  type Controls,
+  type Point,
+  pointSchema,
+} from './mushroom-probe-answers.ts';
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 import { type Expect, type Page, walkAndTurn } from './mushroom-probe-drive.ts';
 
 /** The meadow's planting as the page holds it. */
@@ -72,7 +80,11 @@ export const NEWEST = `(() => {
  * `tapMeadow` judges it, and whether that tuft takes a flower: a refused
  * tap's failure says which of the two turned it away.
  */
+<<<<<<< HEAD
 const tuftAt = (at: z.infer<typeof pointSchema>) => `(() => {
+=======
+const tuftAt = (at: Point) => `(() => {
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   const world = __probe.toWorld(${JSON.stringify(at)});
   const sprout = __probe.scene.grass.at(world);
   const refused = __probe.scene.grass.refused;
@@ -88,8 +100,13 @@ const tuftAt = (at: z.infer<typeof pointSchema>) => `(() => {
  */
 async function firstOpening(
   page: Page,
+<<<<<<< HEAD
   [tuft, ...rest]: ReadonlyArray<z.infer<typeof pointSchema>>,
 ): Promise<z.infer<typeof pointSchema> | undefined> {
+=======
+  [tuft, ...rest]: readonly Point[],
+): Promise<Point | undefined> {
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   if (!tuft) return undefined;
   await page.tap(tuft);
   await page.step(30);
@@ -104,19 +121,29 @@ async function firstOpening(
 const TRIES = 16;
 
 /** The `tries` nearest of `tufts`, nearest first, `TUFTS` listing them farthest first. */
+<<<<<<< HEAD
 const nearestOf = (
   tufts: ReadonlyArray<z.infer<typeof pointSchema>>,
   tries = TRIES,
 ): ReadonlyArray<z.infer<typeof pointSchema>> =>
+=======
+const nearestOf = (tufts: readonly Point[], tries = TRIES): readonly Point[] =>
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   tufts.toReversed().slice(0, tries);
 
 /** Of the `tries` nearest of `tufts`, the nearest that opens the flower picker. */
 export const nearestOpening = async (
   page: Page,
+<<<<<<< HEAD
   tufts: ReadonlyArray<z.infer<typeof pointSchema>>,
   tries = TRIES,
 ): Promise<z.infer<typeof pointSchema> | undefined> =>
   firstOpening(page, nearestOf(tufts, tries));
+=======
+  tufts: readonly Point[],
+  tries = TRIES,
+): Promise<Point | undefined> => firstOpening(page, nearestOf(tufts, tries));
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 
 /** A stage's buttons where they stand. */
 export const buttonsOf = (picker: 'colourPicker' | 'shapePicker') =>
@@ -149,7 +176,11 @@ const CLOSE = 200;
 
 export async function playTufts(
   page: Page,
+<<<<<<< HEAD
   _controls: z.infer<typeof controlsSchema>,
+=======
+  _controls: Controls,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {

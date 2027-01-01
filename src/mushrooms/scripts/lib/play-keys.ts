@@ -21,7 +21,11 @@ import {
 } from '@/mushrooms/entities/flower/index.node-safe';
 
 import {
+<<<<<<< HEAD
   type controlsSchema,
+=======
+  type Controls,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   flowerSchema,
   pointSchema,
 } from './mushroom-probe-answers.ts';
@@ -159,7 +163,11 @@ async function playMelody(
 
 export async function playKeys(
   page: Page,
+<<<<<<< HEAD
   _controls: z.infer<typeof controlsSchema>,
+=======
+  _controls: Controls,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {

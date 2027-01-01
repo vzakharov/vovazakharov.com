@@ -1,7 +1,7 @@
 /**
- * What the cube's page and its Worker say to each other: the requests, the
- * messages over the socket and the entries of the ledger, each as the schema
- * both sides read it by. What the entries come to is `entities/ledger`'s.
+ * What the cube's page and its Worker say to each other, as the schemas both
+ * read it by, and the limits and amounts both hold to. What the ledger's
+ * entries come to is `entities/ledger`'s.
  */
 
 export { base64url, base64urlBytes, digest, random32 } from './base64url';
@@ -16,6 +16,7 @@ export {
   MOST_JOTTED,
   PEN_KINDS,
   type PenKind,
+  PIN_LICENCE,
   pointsIn,
   type Stroke,
   strokesSchema,
@@ -28,7 +29,10 @@ export {
   type Entry,
   entrySchema,
   type Hung,
+<<<<<<< HEAD
   hungDrawingSchema,
+=======
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   isOfScores,
   type Ledger,
   LEDGER_PATH,
@@ -63,7 +67,10 @@ export {
   filmingSchema,
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
+<<<<<<< HEAD
   floorOf,
+=======
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   type Location,
   locationSchema,
   type Movement,
@@ -75,15 +82,21 @@ export {
   type Pushed,
   roomKeySchema,
   SCREAM_CARRIES,
+<<<<<<< HEAD
+=======
+  SOCKET_LIMITS,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   wayThroughSchema,
 } from './presence';
 export {
   ARCADE_KEY,
   type AtMachine,
   type Coin,
+  isKeepable,
   LONGEST_PLAY,
   machineIn,
   MOST_AT_ONCE,
+  MOST_KEPT,
   type Pressed,
   roomOfMachine,
   type Seated,
@@ -94,6 +107,10 @@ export {
 export { initialsOf, shownId, syllablesOf } from './shown-id';
 export {
   bytes32Schema,
+<<<<<<< HEAD
+=======
+  FORGET_PATH,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   forgetRequestSchema,
   GOOGLE_CLIENT_ID,
   GOOGLE_PATH,
@@ -102,6 +119,10 @@ export {
   type Refusal,
   REFUSALS,
   refusalSchema,
+<<<<<<< HEAD
+=======
+  SESSION_PATH,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   sessionRequestSchema,
   sessionSchema,
   SIGNED_IN_PATH,
@@ -110,10 +131,20 @@ export {
   type Asked,
   type Command,
   commandSchema,
+<<<<<<< HEAD
+=======
+  DAILY_GIFT,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   type Death,
   deathSchema,
   type Denial,
+  FIRST_GIFT,
   type Gift,
+<<<<<<< HEAD
+=======
+  GIFT_DAYS,
+  GIFTED_TO,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   type LastPlace,
   lastPlaceSchema,
   type Leaving,

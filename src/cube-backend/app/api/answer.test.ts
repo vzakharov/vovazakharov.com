@@ -5,7 +5,14 @@ import { z } from 'zod';
 import {
   DRAWING_PATH,
   drawingPathOf,
+<<<<<<< HEAD
   refusalSchema,
+=======
+  LEDGER_PATH,
+  refusalSchema,
+  RESET_PATH,
+  SESSION_PATH,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 } from '@/cube/shared/backend-protocol';
 
 import {
@@ -39,7 +46,7 @@ describe('answer', () => {
   it('refuses a second key for the same Google account, and logs why', async () => {
     const { call, signIn, lines } = worker();
     await signIn(keyOf(1));
-    const response = await call('/session', { token, key: keyOf(2) });
+    const response = await call(SESSION_PATH, { token, key: keyOf(2) });
     assert.equal(response.status, 403);
     assert.deepEqual(refusalSchema.parse(await response.json()), {
       reason: 'other',
@@ -52,7 +59,7 @@ describe('answer', () => {
         {
           level: 'info',
           event: 'refused',
-          route: '/session',
+          route: SESSION_PATH,
           ray: 'r1',
           reason: 'other',
         },
@@ -70,7 +77,7 @@ describe('answer', () => {
     const { call } = worker();
     const answers = await Promise.all(
       [FOREIGN_TOKEN, 'made-up'].map(async (stranger) =>
-        call('/session', { token: stranger, key: keyOf(1) }),
+        call(SESSION_PATH, { token: stranger, key: keyOf(1) }),
       ),
     );
     assert.deepEqual(
@@ -81,7 +88,7 @@ describe('answer', () => {
 
   it('logs its own failure and answers a 500 the site can read', async () => {
     const { call, lines } = worker();
-    const response = await call('/session', {
+    const response = await call(SESSION_PATH, {
       token: DRIVE_DOWN_TOKEN,
       key: keyOf(1),
     });
@@ -97,7 +104,7 @@ describe('answer', () => {
         {
           level: 'error',
           event: 'failed',
-          route: '/session',
+          route: SESSION_PATH,
           ray: 'r1',
           name: 'Error',
           message: 'Google Drive answered 503',
@@ -108,18 +115,21 @@ describe('answer', () => {
 
   it('answers 400 to a malformed body, and 404 off its routes', async () => {
     const { call } = worker();
-    assert.equal((await call('/session', { token, key: 'short' })).status, 400);
+    assert.equal(
+      (await call(SESSION_PATH, { token, key: 'short' })).status,
+      400,
+    );
     assert.equal((await call('/elsewhere', {})).status, 404);
-    const read = await call('/session', null, { method: 'GET' });
+    const read = await call(SESSION_PATH, null, { method: 'GET' });
     assert.equal(read.status, 404);
   });
 
   it('tells the ledger to anybody who asks', async () => {
     const { call } = worker();
-    const response = await call('/ledger', null, { method: 'GET' });
+    const response = await call(LEDGER_PATH, null, { method: 'GET' });
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), []);
-    assert.equal((await call('/ledger', {})).status, 404);
+    assert.equal((await call(LEDGER_PATH, {})).status, 404);
   });
 
   it('shows anybody what is drawn in a restroom, and 400s what is no room', async () => {
@@ -134,25 +144,25 @@ describe('answer', () => {
 
   it('empties a preview’s world for anybody who asks, and no other', async () => {
     const live = worker();
-    assert.equal((await live.call('/reset', {})).status, 404);
+    assert.equal((await live.call(RESET_PATH, {})).status, 404);
     assert.equal(live.resets.times, 0);
     const preview = worker({ isPreview: true });
-    const read = await preview.call('/reset', null, { method: 'GET' });
+    const read = await preview.call(RESET_PATH, null, { method: 'GET' });
     assert.equal(read.status, 404);
     assert.equal(preview.resets.times, 0);
-    assert.equal((await preview.call('/reset', {})).status, 204);
+    assert.equal((await preview.call(RESET_PATH, {})).status, 204);
     assert.equal(preview.resets.times, 1);
   });
 
   it('lets the site read its answers, and no other page', async () => {
     const { call } = worker();
     const allowed = 'Access-Control-Allow-Origin';
-    const response = await call('/session', { token, key: keyOf(1) });
+    const response = await call(SESSION_PATH, { token, key: keyOf(1) });
     assert.equal(response.headers.get(allowed), SITE);
-    const preflight = await call('/session', null, { method: 'OPTIONS' });
+    const preflight = await call(SESSION_PATH, null, { method: 'OPTIONS' });
     assert.equal(preflight.status, 204);
     assert.equal(preflight.headers.get(allowed), SITE);
-    const stranger = await call('/session', null, {
+    const stranger = await call(SESSION_PATH, null, {
       method: 'OPTIONS',
       origin: 'https://evil.example',
     });

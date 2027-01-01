@@ -1,0 +1,35 @@
+{
+  "pr": 349,
+  "verdicts": [
+    {
+      "comment": 5088206842,
+      "about": "The map goes by who bought first in everything, not just in the border",
+      "verdict": 1,
+      "why": "\"yes let's fix it\", said in the session of the one critical proposal, with nothing changed or added: colours, sight and visited rooms now go by the order of purchase as the border did."
+    },
+    {
+      "comment": 5081106454,
+      "about": "Stop recording where a sale's sign hung",
+      "verdict": 1,
+      "why": "\"optionals: 1 yes\", said in the session: new sales leave the field out, and entries that have it go on loading, as proposed."
+    },
+    {
+      "comment": 5085485490,
+      "about": "The plaque says how many joined rooms it stands for",
+      "verdict": 0,
+      "why": "\"2 no need\", said in the session, with no reason given."
+    },
+    {
+      "comment": 5085634206,
+      "about": "\"Your rooms\" counts two rooms sharing an open corner as one home",
+      "verdict": 0.9,
+      "why": "\"if they look adjoined then yes\", said in the session: taken, on the condition that the two look like one place, which rooms round an open corner do."
+    },
+    {
+      "comment": 5094363360,
+      "about": "Take the place of a room's sign out of the ledger's schema altogether",
+      "verdict": 1,
+      "why": "\"yes\", said in the session to dropping it, with the public ledger losing where the first six signs hung told as the cost."
+    }
+  ]
+}

@@ -10,10 +10,6 @@ name: Vet
 on:
   workflow_dispatch:
     inputs:
-      meadow:
-        description: The game's tests and plays too (VET_MEADOW=1)
-        type: boolean
-        default: false
       tests:
         description: Which tests — those the branch can affect, or all (VET_TESTS=all)
         type: choice
@@ -135,8 +131,8 @@ jobs:
           path: tmp/run-parallel/
           retention-days: 14
 
-  # The tests the branch can affect, less the game's, sharded by file: a change
-  # under every test still picks them all, which in one job would hold up the run.
+  # The tests the branch can affect, sharded by file: a change under every test
+  # picks them all, which in one job would hold up the run.
   tests:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -145,7 +141,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ['1/3', '2/3', '3/3']
+        shard: ['1/4', '2/4', '3/4', '4/4']
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -166,27 +162,13 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: ./.github/scripts/fetch-merge-base.sh
 
+      # For scripts/test-opens.ts; without it the run warns and goes on.
+      - name: Install strace
+        continue-on-error: true
+        run: command -v strace || sudo apt-get install -y strace
+
       - name: Tests, shard ${{ matrix.shard }}
         run: ./scripts/vet.sh tests ${{ matrix.shard }}
-
-  # The game's tests, sharded by file: whole, they take over half an hour.
-  meadow:
-    if: inputs.meadow
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: ['1/6', '2/6', '3/6', '4/6', '5/6', '6/6']
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up the toolchain
-        uses: ./.github/actions/setup-toolchain
-
-      - name: The game's tests, shard ${{ matrix.shard }}
-        run: ./scripts/vet.sh meadow ${{ matrix.shard }}
 
   # The plays are off while they are cut down: they were written to build the
   # game, and 22 of their 30 groups fail on checks the game has outgrown.
@@ -194,7 +176,6 @@ jobs:
   # # The probe export the plays drive, named outside `out-*` so `built` does
   # # not wait on it.
   # probe:
-  #   if: inputs.meadow
   #   runs-on: ubuntu-latest
   #   steps:
   #     - name: Checkout
@@ -215,7 +196,6 @@ jobs:
 
   # # Each screen's plays in groups, every group on a fresh export of its own.
   # play:
-  #   if: inputs.meadow
   #   needs: probe
   #   runs-on: ubuntu-latest
   #   strategy:

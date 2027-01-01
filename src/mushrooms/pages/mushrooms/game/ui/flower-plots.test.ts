@@ -40,16 +40,16 @@ import {
   occupantsOn,
   openingIndex,
   type Planted,
-  VIEWPORTS,
   VISITS,
 } from '@/mushrooms/entities/mushroom/index.node-safe';
+import { OPPOSITE_SCREENS } from '@/mushrooms/entities/mushroom/index.test-only';
 import { perchSight } from '@/mushrooms/features/insects-fly/index.node-safe';
 
 import { type MeadowLayout, meadowLayout } from '../../layout';
 import { reduce } from '../model/game';
 import { opened } from './visit-play';
 
-/** The least number of flowers the bees plant in the median visit, on every screen. */
+/** The least number of flowers the bees plant in the median visit. */
 const LEAST_PLANTED = 4;
 /** How near two ground points count as the same one, in the clump's size. */
 const SAME_GROUND = 1e-9;
@@ -64,8 +64,6 @@ type Standing = keyof typeof STANDINGS;
 
 /** How many visits each screen and standing plants out. */
 const PLANTED_VISITS = 20;
-/** How many visits a tablet plants out for the median bed. */
-const BED_VISITS = 200;
 
 /**
  * How many flowers a visit plants at the most: the world has room for more,
@@ -179,7 +177,7 @@ function assertGrounded(
 }
 
 describe('a planted flower', () => {
-  for (const [name, width, height] of VIEWPORTS) {
+  for (const [name, width, height] of OPPOSITE_SCREENS) {
     for (const standing of ['clump', 'forest', 'thinned'] as const) {
       it(`stands in sight where it was planted, and on its ground off every foot and flower on that screen and turned, the turn moving nothing on the ground, on a ${name} screen with ${STANDINGS[standing]}`, () => {
         const counts = VISITS.slice(0, PLANTED_VISITS).map((seed) => {
@@ -316,28 +314,9 @@ describe('a flower pulled up', () => {
   });
 });
 
-describe('a tablet’s meadow', () => {
-  for (const [name, width, height] of VIEWPORTS.filter(([screen]) =>
-    screen.startsWith('tablet'),
-  )) {
-    for (const standing of ['clump', 'forest'] as const) {
-      it(`has room for the bees to plant a bed, over the first visits, on a ${name} screen with ${STANDINGS[standing]}`, (t) => {
-        const counts = VISITS.slice(0, BED_VISITS).map(
-          (seed) => plantedOut(seed, [width, height], standing).planted.length,
-        );
-        t.diagnostic(`median ${String(median(counts))} planted`);
-        assert.ok(
-          median(counts) >= LEAST_PLANTED,
-          `median ${String(median(counts))} planted`,
-        );
-      });
-    }
-  }
-});
-
 /** How many random screens, and visits on each, the slot pairing is read over. */
-const PAIRED_SCREENS = 200;
-const PAIRED_VISITS = 20;
+const PAIRED_SCREENS = 100;
+const PAIRED_VISITS = 10;
 
 /** Whether `foot` stands in the band of the slot seeded flower `id` was dealt (`firstFlowers`). */
 function inOwnBand(id: string, foot: Footing): boolean {

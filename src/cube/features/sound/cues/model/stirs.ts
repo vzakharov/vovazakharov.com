@@ -130,3 +130,30 @@ export function mew(seed: number, rate: number): Float32Array<ArrayBuffer> {
     return 1.4 * swell(x) ** 0.5 * vowel;
   });
 }
+
+/** How many times feet come down in one patter, and the seconds between. */
+const PATTER = { feet: 6, apart: 0.075 } as const;
+
+/**
+ * Thin feet with nothing on them running by: dry taps two and two, each a click
+ * and what is under it answering, none quite in time.
+ */
+export function patter(seed: number, rate: number): Float32Array<ArrayBuffer> {
+  const noise = noiseOf(seed);
+  const taps = Array.from({ length: PATTER.feet }, (_, nth) => ({
+    at: PATTER.apart * (nth + 0.25 * chance(noise)),
+    force: (nth % 2 === 0 ? 1 : 0.7) * (0.7 + 0.3 * chance(noise)),
+    hz: 900 + 700 * chance(noise),
+  }));
+  const click = filterOf('high', rate);
+  return sampled(PATTER.feet * PATTER.apart + 0.06, rate, (t) => {
+    let struck = 0;
+    let rung = 0;
+    for (const { at, force, hz } of taps) {
+      if (t < at) continue;
+      struck += force * dying(t - at, 0.004);
+      rung += force * Math.sin(CYCLE * hz * (t - at)) * dying(t - at, 0.013);
+    }
+    return 0.5 * click(noise() * struck, 2200, 0.8) + 0.4 * rung;
+  });
+}

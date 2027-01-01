@@ -21,6 +21,7 @@ import { after } from 'node:test';
 
 // test-reads: scripts/test-changed.sh scripts/vet-test.sh
 // test-reads: scripts/lib/test-files.sh scripts/test-selection.ts
+// test-reads: scripts/test-opens.ts
 // test-reads: src/kernel/scripts/lib/changed-files.sh
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -34,7 +35,6 @@ type Run = { status: number | null; stdout: string; stderr: string };
 export const named = (name: string): string =>
   `import { it } from 'node:test';\nit('${name}', () => {});\n`;
 
-export const PASSING = named('passes');
 export const FAILING = `import { it } from 'node:test';\nit('fails', () => { throw new Error('ran'); });\n`;
 
 /**
@@ -42,7 +42,7 @@ export const FAILING = `import { it } from 'node:test';\nit('fails', () => { thr
  * they start. `NODE_TEST_CONTEXT` would turn a nested runner's report into the
  * outer one's wire format.
  */
-const OUTER = ['MERGE_BASE', 'NODE_TEST_CONTEXT', 'TEST_SHARD', 'VET_MEADOW'];
+const OUTER = ['MERGE_BASE', 'NODE_TEST_CONTEXT', 'TEST_SHARD'];
 
 const made: string[] = [];
 

@@ -21,7 +21,7 @@ pnpm format:check               # prettier --check ., md wrap too │
 pnpm lint:css                   # stylelint, check-only         │
 pnpm lint:fsd                   # steiger per app root          │
 pnpm check:masd                 # the app graph, slices across apps │
-pnpm masd:clusters              # no slice hiding a sub-slice   │
+pnpm masd:clusters              # no hidden slice or sub-slice  │
 pnpm check:cycles               # madge: no import cycle in src/ │
 pnpm check:poison               # runtime axes across import chains │
 pnpm check:shaders              # every shader, on a real compiler │
@@ -209,17 +209,13 @@ Twenty things about that list are deliberate:
   libraries and the pure functions under `src/`; CLAUDE.md § "Testing" says what
   belongs in it next. **Vet runs the tests the branch can affect, sharded by
   file across the `tests` jobs, through `scripts/vet-test.sh affected`**;
-  `.claude/rules/testing.md` says how they are picked, and how to ask for them
-  all. Those jobs hold one commit, so `.github/scripts/fetch-merge-base.sh` gets
-  them the one the branch is read against. **A test the picking wrongly leaves
-  out shows only on `main`**, where `.github/workflows/suite.yml` runs them all
-  after each merge. The mushroom meadow's tests run only when `VET_MEADOW=1`
-  asks — they take over half an hour, and the game changes rarely — so a branch
-  that works on the game runs them by asking, or alone through
-  `pnpm test:meadow`; the bare run says how many the branch can affect. Asked,
-  it passes that on as `vet.yml`'s `meadow` input, which shards those tests
-  across runners. The game's plays (`pnpm play:mushrooms`, every screen in
-  groups, hours in one container) sit commented out there while they are cut
+  `.claude/rules/testing.md` says how they are picked, how `strace` checks that
+  against the files they open, and how to ask for them all. Those jobs hold one
+  commit, so `.github/scripts/fetch-merge-base.sh` gets them the one the branch
+  is read against. **A test the picking wrongly leaves out shows only on
+  `main`**, where `.github/workflows/suite.yml` runs them all after each merge.
+  The mushroom game's plays (`pnpm play:mushrooms`, every screen in groups,
+  hours in one container) sit commented out in `vet.yml` while they are cut
   down, `vet.sh`'s `probe` and `play` phases running them by hand. Seven Python
   suites sit beside it: `src/kernel/scripts/lib/test_hearing.py`, for
   `src/kernel/scripts/transcribe.py`'s pure half, which reads only its fixtures;
@@ -285,9 +281,9 @@ is unfinished until all four agree:
    lockfile once the toolchain is there.
 3. **CI**: `.github/actions/setup-toolchain` pins pnpm and Node for every
    workflow, and `.github/workflows/vet.yml` adds what only vet needs — Python
-   with numpy, a git identity for the tests that commit. A runner starts bare,
-   so a system dependency the container happens to carry is one that the vet run
-   lacks.
+   with numpy, `strace` and a git identity for the tests (`suite.yml` too). A
+   runner starts bare, so a system dependency the container happens to carry is
+   one that the vet run lacks.
 4. **The environment setup script** installs and pins the toolchain for remote
    sessions. No API, MCP tool or in-repo file stands behind it, so no agent can
    change it: **say in your report what the operator must add there**, or the

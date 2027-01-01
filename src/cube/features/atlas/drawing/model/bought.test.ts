@@ -6,7 +6,6 @@ import type { Lots } from '@/cube/entities/world';
 import { boughtFrom } from './bought';
 
 const ME = 'me';
-const MOUNT = { at: { u: 1, v: 0.5 }, facing: { u: -1, v: 0 }, onPost: false };
 
 /** The rooms of `owners`, by key, as `viewer` sees them. */
 const lotsOf = (
@@ -15,9 +14,9 @@ const lotsOf = (
 ): Lots => ({
   viewer,
   sold: new Map(
-    Object.entries(owners).map(([key, owner]) => [
+    Object.entries(owners).map(([key, owner], at) => [
       key,
-      { mount: MOUNT, owner },
+      { owner, seq: at + 1 },
     ]),
   ),
 });

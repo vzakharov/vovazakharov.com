@@ -107,7 +107,7 @@ describe('searched', () => {
   it('promises the run the beings make, whenever in that time it is lit', () => {
     const plan = standing(from);
     assert.ok(plan);
-    const lit = litFrom({ room, plan }, senses);
+    const lit = litFrom({ setting, plan }, senses);
     const first = watched(lit, from);
     assert.deepEqual(first.floors, [room.n, SHOWER_FLOOR]);
     assert.ok(Math.abs(first.portal - run.portal) < 0.2);
@@ -133,7 +133,10 @@ describe('searched', () => {
         aside: Math.abs(shortTurn(Math.atan2(v, u) - yaw)),
       };
     };
-    const [lying, stood] = [off(find.at), off(mannequinFeet(plan.chance))];
+    const [lying, stood] = [
+      off(find.at),
+      off(mannequinFeet(setting, plan.chance)),
+    ];
     assert.ok(lying.far < 0.2 && lying.aside < 0.45, JSON.stringify(lying));
     assert.ok(stood.aside < Math.PI / 4 + 0.1, JSON.stringify(stood));
   });

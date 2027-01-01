@@ -1,0 +1,130 @@
+// A sheet of paper, pinned to the wall.
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 44px 22px 22px;
+  background: var(--paper);
+  box-shadow:
+    0 2px 1px rgb(0 0 0 / 33%),
+    0 14px 26px rgb(0 0 0 / 40%);
+  color: var(--pen);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 14px;
+    left: calc(50% - 8px);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 38% 34%,
+      #f7dfa1,
+      #c08a2c 55%,
+      #6f4a12
+    );
+    box-shadow: 1px 3px 3px rgb(0 0 0 / 40%);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.2;
+  }
+
+  small {
+    display: block;
+    color: var(--faint);
+    font-size: 15px;
+    font-weight: 400;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 7%),
+      0 1px 3px rgb(0 0 0 / 20%);
+  }
+
+  a {
+    display: block;
+    margin-top: auto;
+    padding: 11px 14px;
+    background: var(--pen);
+    color: var(--paper);
+    font-weight: 500;
+    text-align: center;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--stirs);
+      outline-offset: 3px;
+    }
+  }
+
+  &[data-state='out'] a {
+    background: var(--out);
+    color: #fff;
+  }
+
+  &[data-state='stirring'] canvas {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: tug 3.1s steps(1) infinite;
+    }
+  }
+}
+
+.title {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.now {
+  font-size: 30px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+
+  [data-state='out'] & {
+    color: var(--out);
+  }
+}
+
+.next {
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+
+@keyframes tug {
+  0%,
+  62%,
+  100% {
+    transform: none;
+  }
+
+  66% {
+    transform: rotate(-0.5deg) translateX(1px);
+  }
+
+  72% {
+    transform: rotate(0.4deg);
+  }
+
+  78% {
+    transform: rotate(-0.3deg);
+  }
+
+  84% {
+    transform: translate(1px, -1px);
+  }
+}

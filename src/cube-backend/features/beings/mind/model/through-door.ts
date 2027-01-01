@@ -8,7 +8,9 @@ import {
   isRoom,
   type Room,
   roomAt,
+  roomBefore,
   roomKey,
+  roomsTo,
   type Spotted,
 } from '@/cube/entities/world';
 
@@ -17,8 +19,6 @@ import {
   DOOR_MIDDLE,
   endOf,
   type Plan,
-  roomBefore,
-  roomsTo,
   standing,
 } from '../../course';
 import type { Jump } from '../../jumps';

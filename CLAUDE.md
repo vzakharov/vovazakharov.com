@@ -242,7 +242,7 @@ prose. `@.claude/skills/plan/SKILL.md` owns both.
   **directly** — answered in chat, **requested code changes implemented** —
   without re-writing the plan file or reopening a plan cycle. A `/from-branch`
   or `/handle` launch is routed from the start: no plan cycle unless the
-  operator asks to plan fresh work.
+  operator asks for one, or the PR has merged, its review then a new `/task`.
 - Outside web/remote sessions (local CLI), native plan mode and
   `AskUserQuestion` work fine.
 

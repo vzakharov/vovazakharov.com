@@ -56,7 +56,7 @@ function isStaffed(setting: Setting): boolean {
   return [0, 45, 90].every((after) => {
     const plan = mannequinIn(setting, room.n, LISTED / 1000 + after, new Map());
     if (plan === null) return false;
-    const [u, , v] = mannequinFeet(plan.chance);
+    const [u, , v] = mannequinFeet(setting, plan.chance);
     const aside = Math.atan2(v - 0.5, u - 0.5) - yaw;
     return Math.cos(aside) > 0.6 && Math.hypot(u - 0.5, v - 0.5) > 0.25;
   });

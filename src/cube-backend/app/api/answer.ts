@@ -9,13 +9,24 @@ import {
   digest,
   DRAWING_PATH,
   drawingRoomOf,
+<<<<<<< HEAD
+=======
+  FORGET_PATH,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   forgetRequestSchema,
   GOOGLE_PATH,
   googleRequestSchema,
   LEDGER_PATH,
   type Refusal,
+  type refusalSchema,
   RESET_PATH,
+<<<<<<< HEAD
   sessionRequestSchema,
+=======
+  SESSION_PATH,
+  sessionRequestSchema,
+  type sessionSchema,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   SIGNED_IN_PATH,
 } from '@/cube/shared/backend-protocol';
 
@@ -25,18 +36,16 @@ import {
   UnverifiedError,
   verifiedGoogleId,
 } from '@/cube-backend/shared/google';
-import { markOf, opened, sealed } from '@/cube-backend/shared/session';
+import {
+  markOf,
+  opened,
+  sealed,
+  type Serving,
+} from '@/cube-backend/shared/session';
 import { type Tending, tendingIn } from '@/cube-backend/shared/tending';
 import type { AskAccount } from '@/cube-backend/entities/account';
 
 import type { Forgotten } from '../live/asked';
-
-/** What every end of the Worker works with. */
-export type Serving = {
-  /** S, the key every ID and token is made under. */
-  secret: string;
-  log: Logger;
-};
 
 /**
  * What answering a request reads beyond the request itself, its `log` the
@@ -46,9 +55,9 @@ export type Answering = Serving & {
   ask: AskAccount;
   /** The cube's client secret at Google; null where the deploy put none. */
   googleSecret: string | null;
-  /** The whole ledger, as the JSON of `ENTRIES`. */
+  /** The whole ledger, as the JSON `entriesSchema` reads. */
   ledger: () => Promise<string>;
-  /** What is drawn in the restroom of a room key, as the JSON of `STROKES`, `null` where there is nothing to show. */
+  /** What is drawn in the restroom of a room key, as the JSON of a `Drawing`, `null` where there is nothing to show. */
   drawn: (room: string) => Promise<string>;
   /** Has the world do something to a drawing; false where it is not as it was then. */
   tend: (tending: Tending) => Promise<boolean>;
@@ -107,20 +116,22 @@ async function session(
   );
   if (refusal !== null) return refused(refusal, context);
   const publicId = await keyed(context.secret, 'id', googleId, bytes);
-  return Response.json({
+  const opening: z.input<typeof sessionSchema> = {
     publicId,
     session: await sealed(
       context.secret,
       { publicId, mark: await markOf(context.secret, hash) },
       context.now,
     ),
-  });
+  };
+  return Response.json(opening);
 }
 
 /** Turns a key or a session away for `reason`, and logs it. */
 function refused(reason: Refusal, { log }: Answering): Response {
   log.info('refused', { reason });
-  return Response.json({ reason }, { status: 403 });
+  const refusal: z.input<typeof refusalSchema> = { reason };
+  return Response.json(refusal, { status: 403 });
 }
 
 /**
@@ -195,17 +206,14 @@ const drawing = async (
 /** What the log says of `tending`, which is none of the strokes. */
 function toldOf(tending: Tending) {
   if ('fate' in tending) return pick(tending, 'room', 'fate');
-  if ('strokes' in tending) {
-    const { room, strokes } = tending;
-    return { room, isRedrawn: strokes !== null };
-  }
-  const { room, adopted } = tending;
-  return { room, from: adopted?.from ?? null };
+  const { room, strokes } = tending;
+  return { room, isRedrawn: strokes !== null };
 }
 
 /**
  * `POST /drawing`: does to a drawing what `token`, a `signedTending`, says. A
- * 409 where it was changed since that was signed, or has been done already.
+ * 409 where it was changed since that was signed, or has been done already, and
+ * where the code has its strokes.
  */
 async function tend(request: Request, context: Answering): Promise<Response> {
   const { token } = tendRequestSchema.parse(await request.json());
@@ -216,7 +224,10 @@ async function tend(request: Request, context: Answering): Promise<Response> {
   return isDone
     ? new Response(null, { status: 204 })
     : Response.json(
-        { error: 'The drawing is not as it was when this was signed' },
+        {
+          error:
+            'The drawing is not as it was when this was signed, or its strokes are in the code',
+        },
         { status: 409 },
       );
 }
@@ -237,8 +248,8 @@ const ROUTES: Record<
   string,
   (request: Request, context: Answering) => Promise<Response>
 > = {
-  'POST /session': session,
-  'POST /forget': forget,
+  [`POST ${SESSION_PATH}`]: session,
+  [`POST ${FORGET_PATH}`]: forget,
   [`POST ${GOOGLE_PATH}`]: google,
   [`GET ${LEDGER_PATH}`]: ledger,
   [`GET ${DRAWING_PATH}`]: drawing,

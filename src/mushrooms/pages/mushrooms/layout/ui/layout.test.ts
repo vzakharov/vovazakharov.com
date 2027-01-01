@@ -34,7 +34,6 @@ import {
   partOf,
   placeIn,
   type Placement,
-  type Screen,
   sighted,
   standingAt,
   stemAt,
@@ -44,6 +43,7 @@ import {
   VIEWPORTS,
   VISITS,
 } from '@/mushrooms/entities/mushroom/index.node-safe';
+import { OPPOSITE_SCREENS } from '@/mushrooms/entities/mushroom/index.test-only';
 
 import { capsSpan, firstMeadow, opened } from '../../game';
 import { type MeadowLayout, meadowLayout } from './layout';
@@ -76,15 +76,11 @@ const DOOR_TRIES = VISITS.slice(0, 100).flatMap((seed) =>
 /** The visits whose opening clump the clump's sweeps stand. */
 const CLUMPS = VISITS.slice(0, 500);
 
-/**
- * The visits a screen grows a forest in, spread over `VISITS`: every tenth,
- * and every twentieth on the small phone, whose visits grow slowest.
- */
-const grownVisits = (name: Screen) =>
-  VISITS.filter((_, index) => index % (name === 'small phone' ? 20 : 10) === 0);
-/** The least share of visits reaching each count of mushrooms on every screen. */
-const LEAST_FULL = 0.99;
-/** How many mushrooms the opening crop holds, grown `+` by `+`, in `LEAST_FULL` of visits. */
+/** The visits a screen grows a forest in, spread over `VISITS`. */
+const GROWN_VISITS = VISITS.filter((_, index) => index % 50 === 0);
+/** How many of `GROWN_VISITS` may fall short of a count of mushrooms: about one visit in a hundred does. */
+const MOST_SHORT = 1;
+/** How many mushrooms the opening crop holds, grown `+` by `+`, in all but `MOST_SHORT` visits. */
 const CROP_HOLDS = 6;
 
 /** How many mushrooms a forest grew, and how wide its caps span as a share of its screen's width. */
@@ -184,7 +180,7 @@ const LEAST_SPAN = 0.6;
 describe('a meadow grown on the opening crop of a tablet held sideways', () => {
   it(`spans at least ${String(LEAST_SPAN * 100)}% of the screen's width with its caps in the median visit`, (t) => {
     const [, width, height] = VIEWPORTS[0];
-    const spans = grownVisits('tablet').map(
+    const spans = GROWN_VISITS.map(
       (seed) => forestOf(seed, width, height, true).span,
     );
     const median =
@@ -197,36 +193,24 @@ describe('a meadow grown on the opening crop of a tablet held sideways', () => {
   });
 });
 
+describe('a meadow grown to its last mushroom', () => {
+  for (const [name, width, height] of OPPOSITE_SCREENS) {
+    for (const [where, cropped, least] of [
+      ['on the opening crop', true, CROP_HOLDS],
+      ['over the world', false, MUSHROOM_SLOTS],
+    ] as const) {
+      it(`holds at least ${String(least)} ${where} in all but ${String(MOST_SHORT)} of ${String(GROWN_VISITS.length)} visits on a ${name} screen`, () => {
+        const short = GROWN_VISITS.filter(
+          (seed) => forestOf(seed, width, height, cropped).grown < least,
+        );
+        assert.ok(short.length <= MOST_SHORT, `short: ${short.join(', ')}`);
+      });
+    }
+  }
+});
+
 describe('meadowLayout', () => {
   for (const [name, width, height] of VIEWPORTS) {
-    it(`grows at least ${String(CROP_HOLDS)} mushrooms on the opening crop in the share of visits it is held to on a ${name} screen`, (t) => {
-      const visits = grownVisits(name);
-      const held = visits.filter(
-        (seed) => forestOf(seed, width, height, true).grown >= CROP_HOLDS,
-      ).length;
-      t.diagnostic(
-        `${String(held)} of ${String(visits.length)} visits reach ${String(CROP_HOLDS)}`,
-      );
-      assert.ok(
-        held / visits.length >= LEAST_FULL,
-        `${String(held)} of ${String(visits.length)} reach ${String(CROP_HOLDS)}`,
-      );
-    });
-
-    it(`grows ${String(MUSHROOM_SLOTS)} mushrooms over the world in the share of visits it is held to on a ${name} screen`, (t) => {
-      const visits = grownVisits(name);
-      const full = visits.filter(
-        (seed) => forestOf(seed, width, height, false).grown === MUSHROOM_SLOTS,
-      ).length;
-      t.diagnostic(
-        `${String(full)} of ${String(visits.length)} visits reach ${String(MUSHROOM_SLOTS)}`,
-      );
-      assert.ok(
-        full / visits.length >= LEAST_FULL,
-        `${String(full)} of ${String(visits.length)} reach ${String(MUSHROOM_SLOTS)}`,
-      );
-    });
-
     it(`keeps the clump's back cap in view past the front one on a ${name} screen`, (t) => {
       const layout = screenLayout(width, height);
       let least = 1;

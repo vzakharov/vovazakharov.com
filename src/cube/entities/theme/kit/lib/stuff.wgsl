@@ -1,7 +1,9 @@
 // The stuffs things in a room are made of, the same on every floor: a theme
 // draws its own walls, floor and ceiling and hands every other kind here.
 
-import super::core::{Surf, Material, ROOM, toSides, embossed, polished, matte, glowing, PLATE, HANDLE, METAL, WOOD, PLASTIC, FABRIC, GLASS, SCREEN, PAPER, FOLIAGE, RUBBER, SKIN, FLAME};
+import super::core::{Surf, Material, ROOM, toSides, wayOut, cutCorner, givenThrough, embossed, polished, matte, glowing, PLATE, HANDLE, METAL, WOOD, PLASTIC, FABRIC, GLASS, SCREEN, PAPER, FOLIAGE, RUBBER, SKIN, FLAME};
+import super::luma::luma;
+import super::walls::{cornerAt, slantStands, toHalves, toSlant};
 import package::gpu::shared::shader::hash::{valueNoise, fbm, unitOf, hashOf, cellHash};
 
 /// The face's paint, or `fallback` where it carries none.
@@ -9,32 +11,113 @@ fn painted(s: Surf, fallback: vec3f) -> vec3f {
   return select(fallback, s.paint, dot(s.paint, vec3f(1.0)) > 0.0);
 }
 
-/// Metres from the point to where the suite of its room ends, `joined` having
-/// a bit for each room around that is of it: through side `n` bit `n`, across
-/// corner `n`, between that side and the next, bit `n + 4`.
+/// Whether the floor through half of side `side` of the point's room, the one
+/// at its north or west end (`end` 0) or the other (1), is of its suite.
+fn joinsBeside(joined: u32, side: u32, end: u32) -> bool {
+  return extractBits(joined, side + 4u * end, 1u) == 1u;
+}
+
+/// Whether the floor across corner `corner` of the point's room is of its
+/// suite: past the room's own slanted wall there, or in the room across.
+fn joinsAcross(joined: u32, corner: u32) -> bool {
+  return extractBits(joined, corner + 8u, 1u) == 1u;
+}
+
+/// Whether the point's room, a bought one, is the viewer's.
+fn isViewers(bought: u32) -> bool {
+  return extractBits(bought, 12u, 1u) == 1u;
+}
+
+/// Metres from the point to where the suite of its room ends, `joined` saying,
+/// by joinsBeside and joinsAcross, what of the floor around the room is of it.
 fn toEnd(s: Surf, joined: u32) -> f32 {
+  if (any(s.square != vec2i(0))) {
+    return toEndPast(s, joined);
+  }
   let away = toSides(s);
   var near = ROOM.x;
+  // The corners by which the suite goes on both ways.
+  var turning = 15u;
   for (var side = 0u; side < 4u; side++) {
-    let next = (side + 1u) & 3u;
-    let beside = extractBits(joined, side, 1u) == 1u;
-    let besideNext = extractBits(joined, next, 1u) == 1u;
-    let across = extractBits(joined, side + 4u, 1u) == 1u;
-    if (!beside) {
-      near = min(near, away[side]);
-    } else if (besideNext && !across) {
-      near = min(near, max(away[side], away[next]));
+    let first = cornerAt(side, 0u);
+    let second = cornerAt(side, 1u);
+    let endsFirst = !joinsBeside(joined, side, 0u);
+    let endsSecond = !joinsBeside(joined, side, 1u);
+    if (endsFirst) {
+      turning &= ~(1u << first);
+    }
+    if (endsSecond) {
+      turning &= ~(1u << second);
+    }
+    let isFirst = endsFirst && !slantStands(s, first);
+    let isSecond = endsSecond && !slantStands(s, second);
+    if (isFirst || isSecond) {
+      near = min(near, toHalves(s, side, isFirst, isSecond));
+    }
+    // A square half the suite's has its slanted wall between the halves, and
+    // the end goes on along it.
+    let isWhole = !slantStands(s, first) && !slantStands(s, second);
+    if (endsFirst != endsSecond && isWhole) {
+      let beside = wayOut(side);
+      near = min(near, toSlant(s, beside, cutCorner(s, beside)));
+    }
+  }
+  for (var corner = 0u; corner < 4u; corner++) {
+    if (joinsAcross(joined, corner)) {
+      continue;
+    }
+    if (slantStands(s, corner)) {
+      near = min(near, toSlant(s, s.square, corner));
+    } else if (extractBits(turning, corner, 1u) == 1u) {
+      near = min(near, max(away[corner], away[(corner + 1u) & 3u]));
     }
   }
   return near;
 }
 
-/// A floor the viewer bought: `m` inside a border of the green their map
-/// marks the room in, lit from within so a dark room shows it too. Rooms that
-/// adjoin, as `joined` has them, have one border about them all.
-fn ownedMark(s: Surf, joined: u32, m: Material) -> Material {
-  let off = abs(toEnd(s, joined) - 0.16);
+/// `toEnd` for a point its room has behind the slanted wall of a room beside.
+fn toEndPast(s: Surf, joined: u32) -> f32 {
+  let away = toSides(s);
+  let corner = cutCorner(s, s.square);
+  // The corner is between two sides of the point's square: `back`, which its
+  // room is through, and `on`, in line with that room's side of that number.
+  let back = givenThrough(s, s.square);
+  let on = select(corner, (corner + 1u) & 3u, back == corner);
+  let side = back ^ 2u;
+  let end = u32(cornerAt(back, 1u) == corner);
+  let past = cornerAt(side, end);
+  var near = ROOM.x;
+  if (!joinsBeside(joined, side, 1u - end)) {
+    near = toSlant(s, s.square, corner);
+  }
+  if (!joinsAcross(joined, past)) {
+    near = min(near, away[on]);
+  } else if (!joinsBeside(joined, on, u32(cornerAt(on, 1u) == past))) {
+    near = min(near, max(away[on], away[back]));
+  }
+  return near;
+}
+
+/// A bought floor: `m` inside a border, lit from within so a dark room shows it
+/// too, one about all the rooms of its buyer that adjoin, as `bought` has them.
+/// The viewer's own is the green their map marks the room in, aglow; anybody
+/// else's a silver one just made out.
+fn ownedMark(s: Surf, bought: u32, m: Material) -> Material {
+  let off = abs(toEnd(s, bought) - 0.16);
   let line = 1.0 - smoothstep(0.045, 0.05, off);
+  if (!isViewers(bought)) {
+    // Lighter than a dark floor, darker than a pale one, or ice would hide it.
+    let isPale = luma(m.albedo) > 0.28;
+    let silver = select(0.65, 0.12, isPale) * vec3f(0.92, 0.97, 1.05);
+    let share = select(0.35, 0.6, isPale);
+    return
+      Material(
+        mix(m.albedo, silver, share * line),
+        m.emission + silver * (0.03 * line),
+        mix(m.gloss, 0.6, line),
+        m.relief,
+      );
+  }
   let halo = exp(-off * 9.0);
   let green = vec3f(0.19, 0.67, 0.16);
   return

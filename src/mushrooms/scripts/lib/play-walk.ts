@@ -20,24 +20,25 @@
 
 import { z } from 'zod';
 
-import { GLIDE_TAU } from '@/mushrooms/shared/lib/glide';
 import {
   BOB_SHARE,
   browRow,
   pinholeOf,
-  planeSeen,
-  sidewaysOf,
   SLOP,
-  STRIDE_FLING_FASTEST,
   TURN_CRUISE,
-  walking,
 } from '@/mushrooms/shared/world';
 import { cloudAt } from '@/mushrooms/entities/landscape/index.node-safe';
 
 import {
   cameraSchema,
+<<<<<<< HEAD
   type controlsSchema,
   eyeSchema,
+=======
+  type Controls,
+  eyeSchema,
+  type Point,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   pointSchema,
   sunSchema,
 } from './mushroom-probe-answers.ts';
@@ -54,21 +55,18 @@ import {
   checkPops,
   checkTurn,
   checkWalk,
-  goneAlong,
-  type Seen,
+  DRAG_MOVES,
+  SETTLE_FRAMES,
   turned,
   WALKING,
   walkingSchema,
 } from './play-walk-checks.ts';
 import { playFlightDrag } from './play-walk-flight.ts';
+import { playStrafes } from './play-walk-strafe.ts';
 import { playHorizonSwipe } from './play-walk-swipe.ts';
 
-/** Frames enough for a held key's ease and a glide to come to rest. */
-const SETTLE_FRAMES = 150;
 /** How near, in CSS px, a bed object back where it stood counts as there. */
 const SAME_PX = 0.5;
-/** Moves a drag's finger makes, a frame each, from its press to its lift. */
-const DRAG_MOVES = 12;
 
 /** Every bed object drawn, mushrooms and flowers, where it stands on the screen. */
 const BEDS = `(() => {
@@ -115,9 +113,13 @@ const skySchema = z.object({
  * A point in the sky a drag can start from: nothing drawn over it and no
  * cloud, whose tap would start a shower; `undefined` where none is.
  */
+<<<<<<< HEAD
 async function skyStart(
   page: Page,
 ): Promise<z.infer<typeof pointSchema> | undefined> {
+=======
+async function skyStart(page: Page): Promise<Point | undefined> {
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   const { points, clouds } = await page.evaluate(SKY, skySchema);
   const placed = clouds.map((cloud) => cloud ?? undefined);
   return points.find((point) => cloudAt(point, placed) === undefined);
@@ -140,7 +142,11 @@ function moved(
 
 export async function playWalk(
   page: Page,
+<<<<<<< HEAD
   controls: z.infer<typeof controlsSchema>,
+=======
+  controls: Controls,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
@@ -320,6 +326,7 @@ export async function playWalk(
   await page.turn();
   await page.step(2);
 }
+<<<<<<< HEAD
 
 /**
  * A strafe: a swipe leftward from bare ground, 150 px or to the screen's
@@ -437,3 +444,5 @@ async function playStrafes(
   checkWalk(keyed, held, bob, 'KeyC', expect, note);
   checkSquare(keyed, held, 'c');
 }
+=======
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b

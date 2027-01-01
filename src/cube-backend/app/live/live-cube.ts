@@ -19,18 +19,22 @@ import {
   RESET_PATH,
 } from '@/cube/shared/backend-protocol';
 import { planted, type Setting } from '@/cube/entities/world';
+import { CREATURES } from '@/cube/features/creatures';
 import { lyingIn, penLyingIn, welcomeIn } from '@/cube/features/decor';
-import { CREATURES, SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
+import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
 import { tendingSchema } from '@/cube-backend/shared/tending';
 import { sensed } from '@/cube-backend/features/beings';
 import { beingsIn } from '@/cube-backend/features/beings/index.no-browser';
+import { migrations, World } from '@/cube-backend/widgets/world';
 
 import { FORGOTTEN_PATH, forgottenSchema, PREVIEW, TENDED_PATH } from './asked';
+<<<<<<< HEAD
 import migrations from './migrations/migrations';
+=======
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 import { admit } from './socket';
 import { waker } from './waker';
-import { World } from './world';
 
 declare const WebSocketPair: typeof Pair;
 
@@ -63,15 +67,33 @@ export class LiveCube {
   readonly #state: DurableObjectState;
   readonly #secret: string;
   readonly #isPreview: boolean;
-  /** A migration that failed fails each request. */
-  #awake: Promise<Awake>;
+  #woken: Promise<PromiseSettledResult<Awake>>;
 
   constructor(state: DurableObjectState, env: unknown) {
     const { CUBE_SECRET: secret, WORLD: kind } = envSchema.parse(env);
     this.#state = state;
     this.#secret = secret;
     this.#isPreview = kind === PREVIEW;
-    this.#awake = state.blockConcurrencyWhile(async () => this.#wake());
+    this.#woken = state.blockConcurrencyWhile(async () => this.#rouse());
+  }
+
+  /**
+   * A world that cannot be woken, as when a migration fails, takes the object
+   * down, for the runtime to start over at the next request. A preview's stays
+   * up, for `#reset` to mend: its tables may be of another branch's making,
+   * which no start over changes.
+   */
+  async #rouse(): Promise<PromiseSettledResult<Awake>> {
+    const [woken] = await Promise.allSettled([this.#wake()]);
+    if (woken.status === 'rejected' && !this.#isPreview) throw woken.reason;
+    return woken;
+  }
+
+  /** The world awake; throws what kept it from waking. */
+  async #awake(): Promise<Awake> {
+    const woken = await this.#woken;
+    if (woken.status === 'rejected') throw woken.reason;
+    return woken.value;
   }
 
   async #wake(): Promise<Awake> {
@@ -98,31 +120,40 @@ export class LiveCube {
   }
 
   /**
-   * Forgets all that was ever done in the world. Its pages lose their sockets,
-   * and go on showing what they knew until they are loaded again.
+   * Forgets all that was ever done in the world, one that could not be woken
+   * included. Its pages lose their sockets, and go on showing what they knew
+   * until they are loaded again.
    */
   async #reset(): Promise<void> {
-    const { world, waking } = await this.#awake;
-    world.disperse();
-    // Last, since everybody's leaving had the beings look round.
-    waking.wake(null, nothing);
-    this.#awake = this.#state.blockConcurrencyWhile(async () => {
+    const woken = await this.#woken;
+    if (woken.status === 'fulfilled') {
+      const { world, waking } = woken.value;
+      world.disperse();
+      // Last, since everybody's leaving had the beings look round.
+      waking.wake(null, nothing);
+    }
+    this.#woken = this.#state.blockConcurrencyWhile(async () => {
       await this.#state.storage.deleteAll();
-      return this.#wake();
+      return this.#rouse();
     });
-    await this.#awake;
+    await this.#awake();
   }
 
   /** The runtime's call when the alarm rings, made again where it throws. */
   async alarm(): Promise<void> {
-    const { world, waking } = await this.#awake;
+    const { world, waking } = await this.#awake();
     waking.rang();
     world.tick();
   }
 
   async fetch(request: Request): Promise<Response> {
-    const { world } = await this.#awake;
     const { pathname } = new URL(request.url);
+    // Before the world is asked for, which is what a reset may have to mend.
+    if (pathname === RESET_PATH && this.#isPreview) {
+      await this.#reset();
+      return new Response(null, { status: 204 });
+    }
+    const { world } = await this.#awake();
     if (pathname === LEDGER_PATH) return Response.json(world.entries());
     if (pathname === DRAWING_PATH)
       return Response.json(world.drawnIn(drawingRoomOf(request.url)));
@@ -133,10 +164,6 @@ export class LiveCube {
     if (pathname === FORGOTTEN_PATH) {
       const { marks, account } = forgottenSchema.parse(await request.json());
       world.forget(marks, account);
-      return new Response(null, { status: 204 });
-    }
-    if (pathname === RESET_PATH && this.#isPreview) {
-      await this.#reset();
       return new Response(null, { status: 204 });
     }
     const { 0: client, 1: socket } = new WebSocketPair();

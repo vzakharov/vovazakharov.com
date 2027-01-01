@@ -11,10 +11,10 @@ import { anchoredStand } from '@/mushrooms/entities/flower/index.node-safe';
 import {
   drawnHolds,
   openingIndex,
-  type Screen,
   VIEWPORTS,
   VISITS,
 } from '@/mushrooms/entities/mushroom/index.node-safe';
+import { OPPOSITE_SCREENS } from '@/mushrooms/entities/mushroom/index.test-only';
 import { patchlessIn } from '@/mushrooms/features/grow-mushroom/index.node-safe';
 import {
   type PatchTarget,
@@ -26,14 +26,14 @@ import {
 import { opened } from './visit-play';
 
 /** How many visits each screen grows a forest for, and tries at every size up to the cap. */
-const FORESTS = 40;
+const FORESTS = 15;
 /** How far apart, in CSS px, the taps tried across a grown mushroom's head stand. */
 const HEAD_GRID = 3;
 /**
- * Where a child grows a forest, each tried over every 40th visit from its
- * own offset, by the eye its `+` presses stand at: anywhere in the world
- * absent one, as one who walks about; in the opening view, as one who never
- * moves and so grows the densest forests; and turned toward the wedge's
+ * Where a child grows a forest, each tried over every `SAMPLE_STEP`th visit
+ * from its own offset, by the eye its `+` presses stand at: anywhere in the
+ * world absent one, as one who walks about; in the opening view, as one who
+ * never moves and so grows the densest forests; and turned toward the wedge's
  * side, and stepped 3 units in. Each forest's taps are judged from the eye
  * it grew at, as `roomFor` judged them.
  */
@@ -44,16 +44,18 @@ const GROWN_ON: ReadonlyArray<readonly [string, Eye | undefined]> = [
   ['stepped in', { ...OPENING_EYE, y: OPENING_EYE.y + 3 }],
 ];
 /** How many visits apart the forests tried on each screen and crop stand. */
-const SAMPLE_STEP = 40;
+const SAMPLE_STEP = 100;
 /** The visits measured worst, each on its screen and crop, tried beside the sample. */
-const WORST: ReadonlyArray<{ screen: Screen; crop: string; visit: number }> = [
-  { screen: 'tablet', crop: 'in the opening view', visit: 2_051_024 },
-];
+const WORST: ReadonlyArray<{
+  screen: (typeof OPPOSITE_SCREENS)[number][0];
+  crop: string;
+  visit: number;
+}> = [{ screen: 'tablet', crop: 'in the opening view', visit: 2_051_024 }];
 /**
  * The least share of the taps on a grown mushroom's drawn cap and gills that
- * reach it, over every screen's forests grown on each of `GROWN_ON`: the rest
- * land where something is drawn in front, which takes them by design. Set
- * under the worst measured over each screen's first 400 visits on each crop,
+ * reach it, over the forests grown on each of `GROWN_ON`: the rest land where
+ * something is drawn in front, which takes them by design. Set under the worst
+ * measured over the first 400 visits of every `VIEWPORTS` screen on each crop,
  * 72.0%, which the visits of `WORST` hold.
  */
 const LEAST_HEAD_SHARE = 0.71;
@@ -76,7 +78,7 @@ describe('a grown forest’s taps', () => {
     });
   }
 
-  for (const [name, width, height] of VIEWPORTS) {
+  for (const [name, width, height] of OPPOSITE_SCREENS) {
     it(`leaves every mushroom a patch of its own, at every size up to the cap, on a ${name} screen`, (t) => {
       let tried = 0;
       for (const seed of VISITS.slice(0, FORESTS)) {

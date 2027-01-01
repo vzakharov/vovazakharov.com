@@ -9,9 +9,8 @@ import {
   type Step,
   stepped,
   STEPS,
-  type Suite,
 } from '../../room';
-import { type Doored, doorSides, opens } from '../../wall';
+import { type Doored, doorSides, opens, type Suite } from '../../wall';
 import type { SignMount } from './mount';
 
 /**
@@ -32,7 +31,7 @@ export const arrivedOn = (n: number): Pose => ({
 
 /**
  * A whole body arriving in a `room` of its own by no hole: in the middle of
- * it, before the `board` that says it is theirs.
+ * it, looking to where `lotMount` has its `board`.
  */
 export function arrivedHome(room: Room, board: SignMount): Pose {
   const pose = { ...arrivedOn(room.n), ...room };

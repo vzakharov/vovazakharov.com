@@ -13,10 +13,10 @@ items:
     text: "Idea, for the next replanting: plant every hole in a dead end, so the street from the landing ends in a cul-de-sac and a blind search has to turn off for it. Dead ends are ~28% of a floor's rooms, so the lock loses ~1.8 bits a floor of its 2(n−1). Costs every stored URL, and floor 3's joke, which Vova likes: kept as it is for now"
   - id: one-1
     type: sticky
-    updated: [2026-11-11T16:10:00.000Z, agent:cube]
+    updated: [2026-12-29T17:05:18.000Z, agent:cube]
     box: [7308, 110, 244, blue]
     icon: ✅
-    text: "Built: floor 2's hole two steps from its landing, so exactly one room there is for sale; the lever swings down when pulled; the floor in a corner; the URL keeps the last hatch and, lightly hidden, where you stand. A room for sale shows «For sale, $9,999,999» on its far wall, or on a post where no wall is left; E opens a stub offer, and a bought room reads «Sold / Yours», its floor a shade lighter"
+    text: "Built: floor 2's hole two steps from its landing, so exactly one room there is for sale; the lever swings down when pulled; the floor in a corner; the URL keeps the last hatch and, lightly hidden, where you stand. A room for sale shows «For sale, $9,999,999» on the wall just inside its way in; E opens a stub offer, and a bought room reads «Sold / Yours», its floor a shade lighter"
   - id: one-2
     type: sticky
     updated: [2026-11-11T13:40:00.000Z, agent:cube]
@@ -31,10 +31,10 @@ items:
     text: 'Our floor 3 is a joke: you land in room (3,1) and the hole is in (3,2), right behind the south wall, three steps round by the maze. Four rooms are the whole walk; the other 12 of 16 stand idle, every one for sale'
   - id: one-4
     type: sticky
-    updated: [2026-11-11T15:40:00.000Z, agent:cube]
+    updated: [2026-12-29T17:05:19.000Z, agent:cube]
     box: [7308, 450, 244, blue]
     icon: ➕
-    text: 'Buy more: once a room is bought, its neighbour through the one opening is a dead end in turn if every other side is a wall or a bought room, and its sign reads «buy more» to the owner. A neighbour with another opening stays unsold, no sign. Tried now with purchases kept only while the page is open, a bought room marked a little apart'
+    text: 'Buy more: once a room is bought, its neighbour through the one opening is a dead end in turn if every other side is a wall or a bought room, and its sign reads «buy more» to the owner, the only one it is for sale to. A neighbour with another opening stays unsold, no sign. Tried now with purchases kept only while the page is open, a bought room marked a little apart'
   - id: one-5
     type: sticky
     updated: [2026-11-11T17:00:00.000Z, agent:cube]

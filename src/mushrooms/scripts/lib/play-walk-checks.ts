@@ -18,7 +18,11 @@ import {
   TURN_CRUISE,
 } from '@/mushrooms/shared/world';
 
+<<<<<<< HEAD
 import { eyeSchema, type pointSchema } from './mushroom-probe-answers.ts';
+=======
+import { eyeSchema, type Point } from './mushroom-probe-answers.ts';
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 import {
   type Arrow,
   type Expect,
@@ -28,6 +32,10 @@ import {
 
 /** How far over a cruise a frame's pace may run, for the float left over. */
 export const OVER = 1.02;
+/** Frames enough for a held key's ease and a glide to come to rest. */
+export const SETTLE_FRAMES = 150;
+/** Moves a drag's finger makes, a frame each, from its press to its lift. */
+export const DRAG_MOVES = 12;
 
 /**
  * How much more than the sliver a sunk thing is hidden at (`SHOWN_LEAST` of
@@ -154,11 +162,15 @@ export const BACK_HELD = 12;
 const BACK_SLACK = 0.05;
 
 /** How far the eye went from `from` to `to` along `heading`, in plane units. */
+<<<<<<< HEAD
 export function goneAlong(
   from: z.infer<typeof pointSchema>,
   to: z.infer<typeof pointSchema>,
   heading: number,
 ): number {
+=======
+export function goneAlong(from: Point, to: Point, heading: number): number {
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   const way = forwardOf(heading);
   return (to.x - from.x) * way.x + (to.y - from.y) * way.y;
 }

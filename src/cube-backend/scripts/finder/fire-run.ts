@@ -1,15 +1,12 @@
-import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import {
-  type InRoomOf,
+  type InSetting,
   portalNear,
   PORTALS,
   roomAt,
-  roomKey,
 } from '@/cube/entities/world';
 import {
   type lightableIn,
-  mannequinFeet,
-  mannequinYaw,
+  mannequinLocation,
   POINTS_WITHIN,
   SHOWER_FLOOR,
 } from '@/cube/features/happenings';
@@ -25,7 +22,7 @@ import {
 export type Senses = ReturnType<typeof sensed>;
 
 /** A mannequin on its stand: its room, and the act it is there by. */
-export type Stood = InRoomOf & {
+export type Stood = InSetting & {
   plan: NonNullable<ReturnType<typeof lightableIn>>;
 };
 
@@ -44,22 +41,12 @@ const WHOLE = 125;
 const nothing = (): void => undefined;
 
 /** `stood` as the server hands it to its beings when somebody sets it alight. */
-export function litFrom({ room, plan }: Stood, { rolled }: Senses): Lit {
+export function litFrom({ setting, plan }: Stood, { rolled }: Senses): Lit {
+  const { room } = setting;
   const { beat, chance } = plan;
-  const [u, , v] = mannequinFeet(chance);
-  return {
-    room,
-    beat,
-    feet: {
-      room: roomKey(room),
-      u,
-      v,
-      eyeAbove: EYE_HEIGHT,
-      scale: 1,
-      yaw: mannequinYaw(room, chance, portalNear(rolled, room, POINTS_WITHIN)),
-    },
-    by: 'whoever',
-  };
+  const portal = portalNear(rolled, room, POINTS_WITHIN);
+  const feet = mannequinLocation(setting, chance, portal);
+  return { room, beat, feet, by: 'whoever' };
 }
 
 /** Whether one who follows it through the portal at `epochMs`, `portal` seconds from the match, can. */

@@ -3,7 +3,11 @@ import { z } from 'zod';
 import { LISTED, type WithScore } from '@/arcade/shared/scores';
 
 import { base64url } from './base64url';
+<<<<<<< HEAD
 import { tendedSchema, withInkSchema } from './drawing';
+=======
+import { PIN_LICENCE, tendedSchema, withInkSchema } from './drawing';
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 import { roomKeySchema } from './presence';
 import { machineSchema, seedSchema, sentenceSchema } from './seat';
 import { bytes32Schema, type Unnumbered } from './wire';
@@ -22,6 +26,7 @@ const carriedBoxSchema = z.object({
 });
 
 export type Matchbox = z.infer<typeof carriedBoxSchema>;
+<<<<<<< HEAD
 
 const pointSchema = z.object({ u: z.number(), v: z.number() });
 
@@ -39,6 +44,8 @@ const lotSchema = z.object({ owner: bytes32Schema, mount: mountSchema });
 export type Sold = ReadonlyMap<string, z.infer<typeof lotSchema>>;
 
 export type WithSold = { sold: Sold };
+=======
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 
 /** Whole, and never below nothing. */
 export const cublesSchema = z.number().int().nonnegative();
@@ -73,6 +80,17 @@ export type ScoredAt = z.infer<typeof scoredSchema>;
 /** Grows with every entry written, so that the later of two can be told. */
 const writtenSchema = z.object({ seq: z.number().int().positive() });
 const ofRoomSchema = writtenSchema.extend({ room: roomKeySchema });
+<<<<<<< HEAD
+=======
+
+/** What a room's sale leaves of it: whose it is, by public ID, and its turn among the rooms sold. */
+const lotSchema = writtenSchema.extend({ owner: bytes32Schema });
+
+/** The rooms anybody has bought, by `roomKey`. */
+export type Sold = ReadonlyMap<string, z.infer<typeof lotSchema>>;
+
+export type WithSold = { sold: Sold };
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 
 /** One of the beats a room's happenings keep. */
 const beatSchema = z.number().int();
@@ -109,18 +127,26 @@ const carriedPenSchema = withInkSchema.extend({ room: roomKeySchema });
 export type CarriedPen = z.infer<typeof carriedPenSchema>;
 
 /**
- * A drawing pinned in a restroom, what has been done to it since, and how many
- * of the cubles paid for it are only `reserved`: all of them until a creature
- * climbs out of it, and none from then on, when it outlives its player's data
- * as nobody's. In a preview it may be a copy of one that hangs in another
- * world, `from` that world's name: nobody's too, with nothing paid for it.
+ * A drawing pinned in a restroom, what has become of it since, and how many of
+ * the cubles paid for it are only `reserved`: all of them until a creature climbs
+ * out of it, and none from then on. A creature's, its lines being in the code,
+ * hangs as nobody's once its player's data is gone, or where no player pinned
+ * it. One pinned before its player was asked for a `licence` has none.
  */
+<<<<<<< HEAD
 export const hungDrawingSchema = ofRoomSchema.extend({
+=======
+const hungDrawingSchema = ofRoomSchema.extend({
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   ...tendedSchema.shape,
   about: z.literal('drawing'),
   receipt: receiptSchema,
   reserved: cublesSchema,
+<<<<<<< HEAD
   from: z.string().min(1).optional(),
+=======
+  licence: z.literal(PIN_LICENCE).optional(),
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 });
 
 export type Hung = z.infer<typeof hungDrawingSchema>;
@@ -131,7 +157,7 @@ export type Hung = z.infer<typeof hungDrawingSchema>;
  * room's `mannequin`, once lit — out, or back for good, posed as in the
  * lingering act of that `beat`; the last `haunted-sheet` picked up in a room,
  * and the beat it lay there in; a room's `pen`, once taken; a `drawing`, as
- * `HUNG_DRAWING` has it; a `player`'s balance, their matchboxes, in the order
+ * `Hung` has it; a `player`'s balance, their matchboxes, in the order
  * they found or refilled them, their pens and their haunted sheets, in the order
  * they found them; the best `scores` recorded at an arcade machine in one game,
  * for another the machine comes to hold has its own, each under the public ID of

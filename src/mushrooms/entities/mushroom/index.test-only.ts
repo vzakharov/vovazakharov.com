@@ -33,6 +33,7 @@ export {
   extremes,
   feetOver,
   gridOver,
+  OPPOSITE_SCREENS,
   placeOf,
   WORLD_ACROSS,
   ZOOM_FLOOR,

@@ -11,6 +11,7 @@ import {
   type Denial,
   initialsOf,
   LONGEST_PLAY,
+  MOST_KEPT,
   overlaid,
   type Recorded,
   SCORE_PRICE,
@@ -194,17 +195,24 @@ describe('the score of a play', () => {
     });
   });
 
-  it('is not asked about where it has no place, or no server can judge it', () => {
+  it('is not asked about where it has no place', () => {
     const better = Array.from({ length: LISTED }, () => SCORE);
     assert.equal(lost({ before: better }).offered, null);
     const { records, over } = lost();
-    const unasked: Playing[] = [
-      { ...over, standing: () => ({ score: 0 }) },
-      { ...over, ticks: () => LONGEST_PLAY + 1 },
-    ];
-    for (const play of unasked) {
-      assert.equal(records.offer(SAT_AT, play), null);
-    }
+    const worthless: Playing = { ...over, standing: () => ({ score: 0 }) };
+    assert.equal(records.offer(SAT_AT, worthless), null);
+  });
+
+  it('is asked about up to the longest play the world keeps, and of none longer', () => {
+    const { records, over } = lost();
+    const isOffered = (ticks: number, pressed: number): boolean => {
+      const presses = Array.from({ length: pressed }, () => 32);
+      const play: Playing = { ...over, presses, ticks: () => ticks };
+      return records.offer(SAT_AT, play) !== null;
+    };
+    assert.ok(isOffered(LONGEST_PLAY - 1, MOST_KEPT));
+    assert.ok(!isOffered(LONGEST_PLAY, 0));
+    assert.ok(!isOffered(0, MOST_KEPT + 1));
   });
 
   it('says why the world would not have it', async () => {

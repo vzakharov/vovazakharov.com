@@ -10,10 +10,15 @@
 source "$(dirname "${BASH_SOURCE[0]}")/../../src/kernel/scripts/lib/changed-files.sh"
 
 SELECTION="$(dirname "${BASH_SOURCE[0]}")/../test-selection.ts"
+OPENS="$(dirname "${BASH_SOURCE[0]}")/../test-opens.ts"
 
-# The mushroom game's layers, whose tests take minutes a file; its scripts' own
-# are quick and count with the rest.
-MEADOW='^src/mushrooms/(shared|entities|features|widgets|pages)/'
+RUNNER=(node --import tsx --test)
+
+# Logs every file the command opens, by its full path, and every process it
+# starts. `?` passes over a call this machine does not have; `--seccomp-bpf`
+# stops the command at these calls alone, which keeps a run about a fifth longer.
+WATCH=(strace -f -y -z -qq --seccomp-bpf -e signal=none
+  -e 'trace=?open,?creat,openat,?openat2,?fork,?vfork,clone,?clone3')
 
 # Every `*.test.ts` in the tree. The list comes from git rather than a glob so an
 # agent's scratch worktree or an ignored directory never joins the run.
@@ -29,30 +34,52 @@ test_files() {
     done
 }
 
+# Reads the lines on stdin into the caller's `files`. Not `mapfile`, which the
+# bash 3.2 macOS ships lacks.
+read_files() {
+  local file
+  files=()
+  while IFS= read -r file; do files+=("$file"); done
+}
+
 # The tests the changed paths on stdin reach. Fails with the selection, whose
 # flags it takes, and with no merge base.
 affected_tests() {
-  local base tests
+  local base files
   base="$(merge_base_with_default)" || return 1
-  mapfile -t tests < <(test_files)
-  node "$SELECTION" "$@" --base "$base" "${tests[@]}"
+  read_files < <(test_files)
+  node "$SELECTION" "$@" --base "$base" "${files[@]}"
 }
 
-# The tests on stdin less the meadow's, saying on stderr how many that leaves out
-# and that `$1` runs them.
-without_meadow() {
-  local tests skipped
-  tests="$(cat)"
-  skipped="$(grep -cE "$MEADOW" <<<"$tests")"
-  if [ "$skipped" -gt 0 ]; then
-    printf '%s: %d of the meadow'\''s tests are skipped; %s runs them.\n' "$(basename "$0" .sh)" "$skipped" "$1" >&2
-  fi
-  grep -vE "$MEADOW" <<<"$tests"
+# `TEST_SHARD`'s part (`<k>/<n>`) of the lines on stdin; all of them with none set.
+shard() {
+  awk -v shard="${TEST_SHARD:-1/1}" 'BEGIN { split(shard, of, "/") } NR % of[2] == of[1] % of[2]'
 }
 
-# Runs the files named, or `TEST_SHARD`'s part of them, a flag node reads only
-# ahead of the files. None at all is the caller's to handle: Node would then look
-# for tests itself.
+# Runs the files on stdin, or `TEST_SHARD`'s part of them, under strace, and
+# fails as well when a test opened a file it does not say it reads
+# (scripts/test-opens.ts). Where strace cannot run — no Linux, a container that
+# forbids it, a run already under strace — it says so and runs them unwatched.
 run_tests() {
-  exec node --import tsx --test ${TEST_SHARD:+--test-shard="$TEST_SHARD"} "$@"
+  local files status=0
+  read_files < <(shard)
+  # Handed no file, Node would look for tests itself.
+  if [ "${#files[@]}" -eq 0 ]; then exit 0; fi
+  if ! "${WATCH[@]}" -o /dev/null true 2>/dev/null; then
+    unwatched
+    exec "${RUNNER[@]}" "${files[@]}"
+  fi
+  # Not `local`: the trap reads it after the function is gone.
+  WATCH_LOG="$(mktemp)"
+  trap 'rm -f "$WATCH_LOG"' EXIT
+  "${WATCH[@]}" -o "$WATCH_LOG" -- "${RUNNER[@]}" "${files[@]}" || status=$?
+  node "$OPENS" "$WATCH_LOG" "${files[@]}" || status=1
+  exit "$status"
+}
+
+# Of a GitHub run's warnings, scripts/vet.sh prints only those with a title.
+unwatched() {
+  local prefix='test-files: '
+  if [ "${GITHUB_ACTIONS:-}" = true ]; then prefix='::warning title=Test reads unchecked::'; fi
+  printf '%sstrace cannot run here, so nothing checks that each test says which files it opens.\n' "$prefix" >&2
 }

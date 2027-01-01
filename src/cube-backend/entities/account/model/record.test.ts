@@ -44,7 +44,7 @@ describe('retiring', () => {
   });
 });
 
-describe('RECORD', () => {
+describe('recordSchema', () => {
   it('reads a record off its table row', () => {
     const record = { current: MINE, retired: ['old', 'older'], banned: true };
     assert.deepEqual(recordSchema.parse({ id: 1, ...record }), record);

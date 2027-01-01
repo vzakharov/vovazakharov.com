@@ -21,9 +21,16 @@ import { INSECT_LIMITS } from '@/mushrooms/features/insects-fly/index.node-safe'
 import { againstBudget, budgetReport } from './frame-budget.ts';
 import {
   cameraSchema,
+<<<<<<< HEAD
   type controlsSchema,
   eyeSchema,
   hitchesSchema,
+=======
+  type Controls,
+  eyeSchema,
+  hitchesSchema,
+  type Point,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   pointSchema,
   stateSchema,
   tendFramesSchema,
@@ -109,7 +116,11 @@ const outsides = (id: string) => `(() => {
 
 export async function playApproach(
   page: Page,
+<<<<<<< HEAD
   controls: z.infer<typeof controlsSchema>,
+=======
+  controls: Controls,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
@@ -167,7 +178,11 @@ export async function playApproach(
 
   // Its haziest mushroom on the screen, away from the controls and not the
   // one selected, is the back row the walk goes up to.
+<<<<<<< HEAD
   const onScreen = ({ x, y }: z.infer<typeof pointSchema>) =>
+=======
+  const onScreen = ({ x, y }: Point) =>
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
     x > 0.15 * screen.width && x < 0.85 * screen.width && y < screen.height;
   const [target] = (await stands())
     .filter((stand) => onScreen(stand) && stand.id !== grown.selected)
@@ -239,7 +254,11 @@ export async function playApproach(
   const outside = (
     await page.evaluate(outsides(target.id), z.array(pointSchema))
   ).find((point) => reachable(point, controls, screen));
+<<<<<<< HEAD
   const reachedThere = async (point: z.infer<typeof pointSchema>) =>
+=======
+  const reachedThere = async (point: Point) =>
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
     page.evaluate(
       `__probe.topAt(${JSON.stringify(point)})`,
       z.string().nullable(),
@@ -341,11 +360,15 @@ function noteHitches(
 }
 
 /** Whether a finger at `point` reaches the meadow: on the screen and off every control's tap reach. */
+<<<<<<< HEAD
 function reachable(
   point: z.infer<typeof pointSchema>,
   controls: z.infer<typeof controlsSchema>,
   screen: Sized,
 ): boolean {
+=======
+function reachable(point: Point, controls: Controls, screen: Sized): boolean {
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   const buttons = [
     controls.plus,
     controls.minus,

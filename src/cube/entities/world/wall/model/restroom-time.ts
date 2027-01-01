@@ -1,6 +1,6 @@
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
-import type { AtEpoch } from '@/cube/shared/lib/clock';
+import { type AtEpoch, HOUR_MS } from '@/cube/shared/lib/clock';
 
 import { depthOf } from '../../maze';
 import type { Room } from '../../room';
@@ -16,8 +16,6 @@ const Rolls = roll.struct({
 /** The share of the clocks on the deepest floor that go backwards; none do on the first. */
 const BACKWARDS_AT_MOST = 0.5;
 
-const HOUR_MS = 3_600_000;
-
 /** The hours of a restroom's day, by its own clock. */
 export const DAY_HOURS = 24;
 
@@ -27,6 +25,9 @@ export const DAY_HOURS = 24;
  * same hours of it from the far end.
  */
 export const NIGHT = { falls: 20, hours: 8 };
+
+/** How many hours before its night, by its own clock, a drawing that hangs in it first stirs. */
+export const STIRS_BEFORE = 2;
 
 /**
  * How a restroom's clock runs: how many times too fast, how many hours of its
@@ -39,12 +40,13 @@ export type RestroomPace = {
   isBackwards: boolean;
 };
 
+/** Which of a restroom's nights it is, or by day the next one: they count up from the epoch. */
+export type OfNight = { night: number };
+
 /** What a restroom's clock tells at an instant. */
-export type RestroomTime = {
+export type RestroomTime = OfNight & {
   /** The hour of its day, from 0 up to `DAY_HOURS`. */
   oclock: number;
-  /** Which of its nights it is, or by day the next one: they count up from the epoch. */
-  night: number;
   /** The hours of its own left until that night falls, 0 through it. */
   untilNight: number;
   /** How far through that night it is, from 0 up to 1, and null by day. */
@@ -65,6 +67,10 @@ export function restroomPace({ n }: Room, grain: number): RestroomPace {
     isBackwards: way < BACKWARDS_AT_MOST * depthOf(n),
   };
 }
+
+/** How many seconds a night takes by a clock that runs at `pace`. */
+export const nightLasting = ({ speedup }: RestroomPace): number =>
+  (NIGHT.hours * HOUR_MS) / 1000 / speedup;
 
 /** `hours` as an hour of the day, from 0 up to `DAY_HOURS`. */
 const ofDay = (hours: number): number =>

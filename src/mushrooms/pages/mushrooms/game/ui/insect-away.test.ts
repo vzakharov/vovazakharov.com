@@ -49,6 +49,7 @@ import {
   type Planted,
   VIEWPORTS,
 } from '@/mushrooms/entities/mushroom/index.node-safe';
+import { OPPOSITE_SCREENS } from '@/mushrooms/entities/mushroom/index.test-only';
 import {
   onscreenOf,
   ScenePerches,
@@ -64,11 +65,6 @@ const AWAY = { span: 40, drop: 150 };
 
 /** `AWAY`, as `legEnd` asks for it. */
 const standsAway = () => AWAY;
-
-/** The screens the legs' timing is swept over: a whole visit's perches on each. */
-const LEG_SCREENS = VIEWPORTS.filter(
-  ([name]) => name === 'tablet' || name === 'phone',
-);
 
 /** `stand`'s perches, seen with no beds behind them, and each one's foot row. */
 function perchedOn(stand: Stand<MeadowLayout, Planted>) {
@@ -187,7 +183,7 @@ describe('entryAloft', () => {
     }
   });
 
-  for (const [name, width, height] of LEG_SCREENS) {
+  for (const [name, width, height] of OPPOSITE_SCREENS) {
     it(`sets a release off into every cap in view as far as its leg is timed (entryOf), from an eye walked and turned, on a ${name} screen`, () => {
       const stand = opened(3, width, height, true);
       const { layout, mushrooms } = stand;
@@ -248,7 +244,7 @@ function framedLength(view: View, from: Aloft, to: Aloft): number {
 }
 
 describe('leavingAloft', () => {
-  for (const [name, width, height] of LEG_SCREENS) {
+  for (const [name, width, height] of OPPOSITE_SCREENS) {
     it(`is as far from every cap in view as a leg out to it is timed, at either end of the band, on a ${name} screen`, () => {
       const stand = opened(3, width, height, true);
       const { layout, mushrooms } = stand;
@@ -344,7 +340,7 @@ describe('legEnd', () => {
 });
 
 describe('onscreenOf, for a release', () => {
-  for (const [name, width, height] of LEG_SCREENS) {
+  for (const [name, width, height] of OPPOSITE_SCREENS) {
     it(`times a release's way out of view to where it flies out by, at its own span and height, on a ${name} screen`, () => {
       const { layout } = opened(3, width, height, true);
       const unit = layout.insectSize;

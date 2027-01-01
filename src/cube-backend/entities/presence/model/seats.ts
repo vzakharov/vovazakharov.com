@@ -4,8 +4,12 @@ import {
   type AtMachine,
   type Coin,
   FIRST_SHARED_FLOOR,
+<<<<<<< HEAD
   floorOf,
   LONGEST_PLAY,
+=======
+  isKeepable,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   MOST_AT_ONCE,
   type Movement,
   type Pressed,
@@ -18,9 +22,6 @@ import type { Rooms, Send } from './rooms';
 
 /** A play so far, whole: enough to have it over again. */
 type Kept = Coin & Pressed;
-
-/** The most presses kept of one play: an hour's, at nine a second. */
-export const MOST_KEPT = 1 << 15;
 
 /** A play, and the machine it is on. */
 export type Playing = AtMachine & { play: Kept };
@@ -107,12 +108,9 @@ export class Seats {
     const press = (taken: Seat, { presses, until }: Pressed): void => {
       const { machine, play } = taken;
       if (play === null) return;
-      if (
-        until < play.until ||
-        until >= LONGEST_PLAY ||
-        play.presses.length + presses.length > MOST_KEPT
-      ) {
-        // Too long to keep: it goes on for its player alone.
+      const pressCount = play.presses.length + presses.length;
+      if (until < play.until || !isKeepable({ ticks: until, pressCount })) {
+        // The play goes on for its player alone.
         taken.play = null;
         this.#tell(taken, { seat: 'taken', machine });
         return;

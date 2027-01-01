@@ -147,7 +147,7 @@ export const roomUnder = ({ n, x, y }: Room, [east, south]: Point): string =>
     y: y + BigInt(Math.floor(south)),
   });
 
-/** What is left of one coordinate past whole rooms, as `LOCATION` has it. */
+/** What is left of one coordinate past whole rooms, as `locationSchema` has it. */
 const pastRooms = (w: number): number =>
   // The difference rounds to 1 for a `w` a hair under a room's edge.
   Math.min(w - Math.floor(w), 1 - Number.EPSILON);

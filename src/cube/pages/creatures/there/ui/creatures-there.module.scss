@@ -1,0 +1,25 @@
+.ahead {
+  background: var(--grout);
+}
+
+.nights {
+  background: var(--wall);
+}
+
+.heading {
+  margin-bottom: 18px;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.sheets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
+  gap: clamp(20px, 3vw, 40px);
+}
+
+.foot {
+  margin-top: 40px;
+  color: var(--dim);
+}

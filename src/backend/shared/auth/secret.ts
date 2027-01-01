@@ -9,7 +9,7 @@ const encoder = new TextEncoder();
 
 /**
  * Whether `given` is `secret`, in a time that says nothing of where the two
- * part. A secret that is missing or shorter than `SECRET` allows matches
+ * part. A secret that is missing or shorter than `secretSchema` allows matches
  * nothing, so a Worker deployed without one stays shut.
  *
  * Synchronous, unlike WebCrypto's digests: a Durable Object checks a secret

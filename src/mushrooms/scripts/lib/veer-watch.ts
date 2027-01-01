@@ -83,7 +83,11 @@ export const VEER = `(() => {
 })()`;
 
 const kindSchema = z.enum(INSECT_KINDS);
+<<<<<<< HEAD
 export const sampleSchema = z.object({
+=======
+const sampleSchema = z.object({
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   frame: z.number(),
   now: z.number(),
   heading: z.number(),

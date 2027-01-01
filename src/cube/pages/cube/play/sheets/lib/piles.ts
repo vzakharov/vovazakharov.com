@@ -1,7 +1,7 @@
 import type { Drawing, Sheet } from '@/cube/shared/backend-protocol';
 import { sheetKey } from '@/cube/entities/world';
+import type { WithDrawing } from '@/cube/features/paper';
 
-import type { WithDrawing } from '../../../paper';
 import { type Drawn, type Jotted, UNDRAWN } from './jottings';
 
 /** One of a player's own sheets of paper. */

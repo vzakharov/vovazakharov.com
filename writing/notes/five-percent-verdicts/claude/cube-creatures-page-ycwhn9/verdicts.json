@@ -1,0 +1,23 @@
+{
+  "pr": 354,
+  "verdicts": [
+    {
+      "comment": 5089308525,
+      "about": "Stop promising nobody can trace a player's ID, in three sentences",
+      "verdict": 1,
+      "why": "Taken as proposed: \"ok\"."
+    },
+    {
+      "comment": 5089308532,
+      "about": "Say where players sign in, too, that what they do in the cube is public",
+      "verdict": 0.9,
+      "why": "Taken, with one phrase of the suggested copy reworded: \"ok (“even if not under your name”)\"."
+    },
+    {
+      "comment": 5089308541,
+      "about": "Keep a hidden creature's card on the page, with its away note on it",
+      "verdict": 0.2,
+      "why": "The premise was turned down: with three creatures about to be merged, a hidden one is never the only one, so the page won't claim there are none. The note it quoted got an edit of its own, called unrelated."
+    }
+  ]
+}

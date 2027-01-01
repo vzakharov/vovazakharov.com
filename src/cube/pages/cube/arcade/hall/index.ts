@@ -4,5 +4,5 @@
  * place before one is `seat`'s, what is heard of the rest `sound`'s.
  */
 
-export { type Arcade, openArcade } from './ui/arcade';
+export { openArcade, type WithArcade } from './ui/arcade';
 export { ArcadeTouch } from './ui/arcade-touch';

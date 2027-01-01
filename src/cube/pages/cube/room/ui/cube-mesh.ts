@@ -1,3 +1,4 @@
+import { pick } from '@/kernel/shared/lib/collections';
 import type { WithOnError } from '@/kernel/shared/typings';
 
 import type { Emptied } from '@/cube/entities/ledger';
@@ -5,6 +6,7 @@ import { themeOf } from '@/cube/entities/theme';
 import {
   type Ajar,
   boardFacets,
+  boughtFirst,
   doorLeaf,
   DOORWAY_DEEP,
   faces,
@@ -17,7 +19,6 @@ import {
   type InRoomOf,
   isBeyond,
   isSameWall,
-  isViewers,
   landingsSeen,
   type Lots,
   lyingAt,
@@ -39,12 +40,15 @@ import {
   type Room,
   roomKey,
   type Setting,
+  type Settings,
   type Sight,
   sight,
   type Sign,
   signPost,
   signsSeen,
+  type Slanted,
   times,
+  turnsIn,
   type Vec3,
   type WithLots,
   withOpen,
@@ -90,14 +94,14 @@ import { roomLooks } from '../lib/room-look';
 
 type LookOf = (room: Room) => RoomLook;
 
-/**
- * The sign of a room on the eye's floor, null where the room has none or the
- * scene has not resolved it yet.
- */
-type SignOf = (room: Room) => Sign | null;
+const rolled = maze(planted);
+const walls = mazeDoored(rolled);
 
-/** The setting of each room drawn, null where the scene has not resolved it yet. */
-export type Settings = { settingOf: (room: Room) => Setting | null };
+/**
+ * The sign of each room on the eye's floor, null where it has none or the scene
+ * has not resolved it yet, and the slanted walls that say which room one is in.
+ */
+export type WithSigns = Slanted & { signOf: (room: Room) => Sign | null };
 
 /**
  * What the rooms drawn hold for the hand, each null where a room has none or
@@ -105,17 +109,18 @@ export type Settings = { settingOf: (room: Room) => Setting | null };
  * it, taken or not, the place for a drawing in it, taken or not, and its
  * setting.
  */
-type KnownOfRooms = Settings & {
-  signOf: SignOf;
-  lyingIn: (room: Room) => Find | null;
-  penIn: (room: Room) => LyingPen | null;
-  pinIn: (room: Room) => PinSpot | null;
-};
+type KnownOfRooms = Settings &
+  WithSigns & {
+    lyingIn: (room: Room) => Find | null;
+    penIn: (room: Room) => LyingPen | null;
+    pinIn: (room: Room) => PinSpot | null;
+  };
 
 /** What a frame knows: of its rooms, and which portals are near them. */
 export type Known = KnownOfRooms & NearPortals;
 
 export const NOTHING_KNOWN: KnownOfRooms = {
+  ...pick(walls, 'slants'),
   signOf: () => null,
   lyingIn: () => null,
   penIn: () => null,
@@ -163,9 +168,6 @@ export type Selling = WithLots & { copy: SignCopy };
 
 /** What a mesh is built by, and where a failure to build it goes. */
 export type Building = Selling & WithOnError;
-
-const rolled = maze(planted);
-const walls = mazeDoored(rolled);
 
 const pillarOf = (n: number): number => themeOf(n).pillar;
 
@@ -285,12 +287,12 @@ export async function build(
       .filter(({ room }) => room.n === pose.n)
       .map(({ room, sign }) => [roomKey(room), sign]),
   );
-  const isOwn = (key: string) => isViewers(lots, key);
-  const owns = (room: Room) => isOwn(roomKey(room));
+  const isBought = (room: Room) => lots.sold.has(roomKey(room));
   const posts = signed.flatMap(({ room, sign }) =>
     signPost(sign, room, placed(pose, room)),
   );
-  const lookOf = roomLooks(pose, walls, rolledTraits, isOwn);
+  const slants = boughtFirst(walls.slants, turnsIn(lots));
+  const lookOf = roomLooks(pose, { ...walls, slants }, rolledTraits, lots);
   const paper = (facets: readonly Facet[]) => asPaper(facets, lookOf);
   const welcome = await plantedWelcome();
   const held = furnishedRooms(full).map((room) =>
@@ -317,7 +319,17 @@ export async function build(
     faces: (taken, emptied) =>
       pack(
         kept([
-          ...faces(rolled, pose, full, holeOf, taken, owns, pillarOf, opened),
+          ...faces(
+            rolled,
+            slants,
+            pose,
+            full,
+            holeOf,
+            taken,
+            isBought,
+            pillarOf,
+            opened,
+          ),
           ...posts,
           ...things,
           ...left(finds, emptied.taken),
@@ -365,6 +377,7 @@ export async function build(
               : { ...opened, angle: 0 },
           ),
     signOf: (room) => onFloor.get(roomKey(room)) ?? null,
+    slants,
     lyingIn: (room) => finds.get(roomKey(room)) ?? null,
     penIn: (room) => pens.get(roomKey(room)) ?? null,
     pinIn: (room) => pins.get(roomKey(room)) ?? null,

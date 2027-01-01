@@ -2,9 +2,9 @@ items:
   - id: z-restrooms
     type: zone
     updated: [2026-12-26T19:03:00.000Z, agent:cube]
-    box: [10450, 15800, 3306, 2350, purple]
+    box: [10450, 15800, 3306, 2900, purple]
     icon: 🚽
-    text: 'Restrooms, and drawings pinned in their stalls. Still to come: the drawings coming alive'
+    text: 'Restrooms, and drawings pinned in their stalls. At night, by the restroom’s clock, some of the drawings climb out'
   - id: restroom-img-first-pen
     type: image
     updated: [2026-12-25T10:00:00.000Z, agent:cube]
@@ -106,7 +106,7 @@ items:
     updated: [2026-12-29T02:10:00.000Z, agent:cube]
     box: [11134, 17470, 626]
     src: images/restroom-twitch.webp
-    text: 'One cry of a pinned drawing at night, from start to end. The lines jerk, the lamps falter, and the paper bulges, “as if something is trying to break out”. It starts about two hours before dark by the restroom’s clock. Nothing gets out yet'
+    text: 'One cry of a pinned drawing at night, from start to end. The lines jerk, the lamps falter, and the paper bulges, “as if something is trying to break out”. It starts about two hours before dark by the restroom’s clock'
   - id: restroom-cries
     type: sticky
     updated: [2026-12-29T01:30:01.000Z, agent:cube]
@@ -133,13 +133,63 @@ items:
     text: 'Whom may a creature kill? Only whoever made a monster of it: its maker, if the drawing asks for that in so many words, or a player who did it harm, the way people set mannequins alight. “That wrongdoer becomes a valid target,” said Vova. Everybody else it can only frighten'
   - id: restroom-next
     type: sticky
+<<<<<<< HEAD
     updated: [2026-12-29T13:20:01.000Z, agent:cube]
+=======
+    updated: [2026-12-29T20:00:00.000Z, agent:cube]
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
     box: [11790, 17720, 380, yellow]
     icon: 📖
-    text: 'Next: the creatures themselves. There’s a runbook for making them now, and it gives no example of one, or every creature would come out like it. A new Claude session tries it out on what Vova and his sons drew on the preview, and he plays each one before it goes on the site'
+    text: 'How the creatures get made: there’s a runbook, and it gives no example of one, or every creature would come out like it. A new Claude session follows it, a separate Claude makes each creature knowing nothing of the others, and Vova plays each one before it goes on the site'
   - id: restroom-img-note
     type: image
     updated: [2026-12-29T13:21:00.000Z, agent:cube]
     box: [12200, 17720, 626]
     src: images/restroom-note.webp
     text: 'When a creature breaks something, its drawing is taken down until that’s mended, and this hangs there instead. “How about ‘gon out. backson’?” said Vova: it’s the note Christopher Robin leaves on his door in the Winnie-the-Pooh books'
+  - id: restroom-img-sidelong
+    type: image
+    updated: [2026-12-29T20:01:00.000Z, agent:cube]
+    box: [10478, 18190, 626]
+    src: images/restroom-sidelong.webp
+    text: 'The first of what climbs out, beside the drawing it was made of. Its long neck is folded into a tied sack, so its face lies on its side, and it has only ever seen the world sideways. Once a night it gets the knot undone and stands its head up'
+  - id: restroom-img-dancing-one
+    type: image
+    updated: [2026-12-29T20:02:00.000Z, agent:cube]
+    box: [11134, 18190, 626]
+    src: images/restroom-dancing-one.webp
+    text: '“The dancing one”, it says on the paper, and there was no room left on it for the feet, so they were drawn over the head. At night the feet dance on their own, and the rest of him tries to learn how'
+  - id: restroom-img-cat-in-a-mug
+    type: image
+    updated: [2026-12-29T20:03:00.000Z, agent:cube]
+    box: [11790, 18190, 626]
+    src: images/restroom-cat-in-a-mug.webp
+    text: 'A mug with a cat in it, or a cat with a mug on: the mug’s handle holds it by the ear, just as it was drawn. All night the mug fills itself at the basin and goes looking for somebody thirsty. The cat would rather be dry'
+  - id: restroom-img-roam
+    type: image
+    updated: [2026-12-30T12:35:00.000Z, agent:cube]
+    fresh: true
+    box: [12446, 18190, 626]
+    src: images/restroom-roam.webp
+    text: 'Creatures leave their restrooms now: every night each sets off through the maze by some new way, and it’s home by morning. The cat plods, the dancing one dances, and this one takes to walls and ceilings, “given its insectial vibes,” said Vova'
+  - id: restroom-jukebox
+    type: sticky
+    updated: [2026-12-30T12:35:01.000Z, agent:cube]
+    fresh: true
+    box: [13102, 18190, 380, pink]
+    icon: 📻
+    text: 'The dancing one brings its own music, though nobody is seen playing it. Vova wanted “a jukebox with a different song every time”, so the songs are made up as they go, from disco to doom, and every step lands on the beat'
+  - id: restroom-meet
+    type: sticky
+    updated: [2026-12-30T12:35:02.000Z, agent:cube]
+    fresh: true
+    box: [13102, 18440, 380, blue]
+    icon: 👋
+    text: 'The maze is far too big to bump into anybody by luck, so the page with all the creatures has a button that takes you to the room each one is in right now. And if one opens a door before you, you can slip through after it'
+  - id: restroom-consent
+    type: sticky
+    updated: [2026-12-30T12:35:03.000Z, agent:cube]
+    fresh: true
+    box: [12856, 17720, 380, green]
+    icon: 🤝
+    text: 'What you pin may come alive, and then it’s part of the game’s code, which is public. So before a drawing goes up, you’re asked to give it away. “Let’s start with the most lenient possible,” said Vova, so it’s for everybody, for anything, with no name on it'

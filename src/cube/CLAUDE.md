@@ -1,8 +1,12 @@
 # The cube's world
 
-Four rules hold for everything drawn, heard or simulated here, and no checker
+Five rules hold for everything drawn, heard or simulated here, and no checker
 catches a breach of any of them:
 
+- **Things will break.** The cube changes under whoever is in it, and what that
+  does to them is the game: a change to the world reaches every room at once,
+  bought ones included. It is the world that breaks, never the code: a page
+  loads every entry the ledger holds, however old.
 - **Nothing authored.** Every surface is a procedure of place and clock: no
   image is drawn by hand, shipped or stored. A map the GPU computes at run time
   from formulas — a wave field, a sky, the frame's own screen-space targets — is
@@ -10,10 +14,12 @@ catches a breach of any of them:
   lettering of signs, posters and badges, which a canvas draws because WebGPU
   draws no text, and with it the ID photo on a badge. **A player's own drawing
   is theirs, not ours**: it is kept as the strokes their pens made, never as an
-  image, and drawn anew from them on every page. The one exception is one that
-  is obscene or leads to a real person, by a phone number, an address, an email
-  or a social media account, which hangs with other strokes in place of theirs,
-  put there by `pnpm tend:drawing`; what is only crude hangs as it is.
+  image, and drawn anew from them on every page. Those of one a creature climbs
+  out of are in the code, line for line, as the creature is. The one exception
+  is a drawing that is obscene or leads to a real person, by a phone number, an
+  address, an email or a social media account, which hangs with other strokes in
+  place of theirs, put there by `pnpm tend:drawing`; what is only crude hangs as
+  it is.
 - **The same thing looks and sounds identical to two players at one point at one
   moment, on any machine.** The world's state is a pure function of place, the
   shared clock — a wave arrives for everyone at once — and the ledger, what

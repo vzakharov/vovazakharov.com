@@ -100,7 +100,7 @@ describe('readKept', () => {
   });
 });
 
-describe('KeptSchema', () => {
+describe('keptSchema', () => {
   it('keeps the shape pinned for its version', () => {
     // `undefined` is the schema's only type JSON Schema cannot express; it reads as `{}`.
     const shape = z.toJSONSchema(keptSchema, { unrepresentable: 'any' });

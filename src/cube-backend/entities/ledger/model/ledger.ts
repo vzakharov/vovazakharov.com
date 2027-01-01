@@ -9,20 +9,29 @@ import {
   notLike,
   or,
   type SQL,
-  sql,
 } from 'drizzle-orm';
 import type { DrizzleSqliteDODatabase } from 'drizzle-orm/durable-sqlite';
 import { createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 
 import {
+<<<<<<< HEAD
+=======
+  DAILY_GIFT,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   type Death,
   deathSchema,
   doerOf,
   type Drawing,
   type Entry,
   entrySchema,
+<<<<<<< HEAD
+=======
+  FIRST_GIFT,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   type Gift,
+  GIFT_DAYS,
+  GIFTED_TO,
   type Hung,
   locationSchema,
   POCKET_PREFIX,
@@ -40,14 +49,8 @@ import { SESSION_MS } from '@/cube-backend/shared/session';
 
 import { drawn, entry, gift, place, retired, taxed, waiting } from './table';
 
-/** What a player is given on the first day ever, and on a later one. */
-const FIRST_GIFT = 400;
-const DAILY_GIFT = 100;
-/** The most a gift may leave a player with: short of any room above floor 10. */
-const GIFTED_TO = 400;
-/** A player is given `GIFTS` of them at most in any `GIFT_DAYS` days. */
+/** The most gifts a player is given in any `GIFT_DAYS` days. */
 const GIFTS = 15;
-const GIFT_DAYS = 30;
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -215,6 +218,7 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
       const row = db.select().from(drawn).where(eq(drawn.room, room)).get();
       if (row === undefined || pinnedIn(room)?.fate === 'hidden') return null;
       return strokesSchema.parse(row.redrawn ?? row.strokes);
+<<<<<<< HEAD
     },
 
     /** Drops a player's own strokes in the restroom of key `room` where others hang in place of them. */
@@ -224,6 +228,8 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
         .set({ strokes: shown, redrawn: null })
         .where(eq(drawn.room, room))
         .run();
+=======
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
     },
 
     /** Drops the drawing in the restroom of key `room`. */
@@ -347,3 +353,14 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
 }
 
 export type ServerLedger = ReturnType<typeof ledgerIn>;
+
+/** The world's own ledger. */
+export type WithLedger = { ledger: ServerLedger };
+
+export type WithWrite = {
+  /** Writes an entry, and has whoever it concerns told of it once it has held. */
+  write: (writing: Writing) => void;
+};
+
+/** The ledger, and the one way to change what it tells of, inside one transaction. */
+export type OpenLedger = WithLedger & WithWrite;

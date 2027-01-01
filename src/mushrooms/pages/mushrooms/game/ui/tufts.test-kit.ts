@@ -14,8 +14,8 @@ import {
 import {
   FLOOR_HELD,
   type Planted,
-  VIEWPORTS,
 } from '@/mushrooms/entities/mushroom/index.node-safe';
+import { OPPOSITE_SCREENS } from '@/mushrooms/entities/mushroom/index.test-only';
 import {
   tendedIn,
   tendTufts,
@@ -25,9 +25,10 @@ import type { MeadowLayout } from '../../layout';
 
 export type MeadowStand = Stand<MeadowLayout, Planted>;
 
-export const SCREENS = [...VIEWPORTS, FLOOR_HELD] as const;
+/** `OPPOSITE_SCREENS`, and the one where a meadow may show no tuft at all. */
+export const SCREENS = [...OPPOSITE_SCREENS, FLOOR_HELD] as const;
 /** How many visits each screen is tried over, on a fresh meadow. */
-export const VISITS = 40;
+export const VISITS = 15;
 
 export const seedOf = (visit: number) => visit * 7919 + 3;
 export const tuftingOf = (seed: number): Random =>

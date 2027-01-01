@@ -15,7 +15,12 @@ import { INSECT_LIMITS } from '@/mushrooms/features/insects-fly/index.node-safe'
 
 import { checkWatch } from './flier-bounds.ts';
 import {
+<<<<<<< HEAD
   type controlsSchema,
+=======
+  type Controls,
+  type Point,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   pointSchema,
   topSchema,
 } from './mushroom-probe-answers.ts';
@@ -119,9 +124,13 @@ async function tapAtRest(
   await page.shoot(`f2-${resting.kind}-resting`);
   // Another insect flying over it takes the tap first, as it should, so the
   // tap waits for a moment when this one is on top where it is drawn.
+<<<<<<< HEAD
   const onTop = async (
     looks: number,
   ): Promise<z.infer<typeof pointSchema> | undefined> => {
+=======
+  const onTop = async (looks: number): Promise<Point | undefined> => {
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
     const drawn = await shown(resting.id);
     const still = (await insects()).find((each) => each.id === resting.id);
     if (!drawn || still?.legs !== resting.legs) return undefined;
@@ -170,9 +179,13 @@ async function tapFlying(
   /** Steps until a fly is mid-flight and drawn on the screen, where a child could tap it; `undefined` if none ever is. */
   const flyingInSight = async (
     looks: number,
+<<<<<<< HEAD
   ): Promise<
     { fly: Insect; point: z.infer<typeof pointSchema> } | undefined
   > => {
+=======
+  ): Promise<{ fly: Insect; point: Point } | undefined> => {
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
     const fly = await waitFor((all, at) =>
       all.find(
         (insect) =>
@@ -241,7 +254,11 @@ async function flowerSight(page: Page) {
  */
 export async function playBuzzers(
   page: Page,
+<<<<<<< HEAD
   controls: z.infer<typeof controlsSchema>,
+=======
+  controls: Controls,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
@@ -300,7 +317,11 @@ export async function playBuzzers(
  */
 export async function playPlanting(
   page: Page,
+<<<<<<< HEAD
   controls: z.infer<typeof controlsSchema>,
+=======
+  controls: Controls,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {

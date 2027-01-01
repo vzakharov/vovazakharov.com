@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mock } from 'node:test';
 import { z } from 'zod';
 
+import { GOOGLE_PATH } from '@/cube/shared/backend-protocol';
 import { unpack } from '@/cube/shared/console';
 import { keptCopySchema } from '@/cube/shared/keeping';
 
@@ -107,7 +108,7 @@ export function fakeGoogle(): FakeGoogle {
     async (input: RequestInfo | URL, init?: RequestInit) => {
       const request = new Request(input, init);
       const { pathname, hostname } = new URL(request.url);
-      if (pathname === '/google') return granted(request);
+      if (pathname === GOOGLE_PATH) return granted(request);
       if (pathname === '/revoke') {
         changes.push('REVOKE');
         return new Response(null, { status: 200 });

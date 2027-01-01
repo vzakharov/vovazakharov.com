@@ -17,8 +17,7 @@ and says in its header what counts as a change. Arguments replace the selection
 scripts — has vet run them all, and `pnpm test` only say so. The whole suite is
 `pnpm test:all`; don't start it by hand. `VET_TESTS=all ./scripts/vet.sh` has
 vet run it, and `.github/workflows/suite.yml` runs it on `main` after each
-merge. The mushroom meadow's half-hour tests stay out of all of these unless
-`VET_MEADOW=1` asks, or, for `pnpm test`, the branch changes the game.
+merge.
 
 # What a test reads
 
@@ -39,9 +38,13 @@ in a comment after its imports, since no import shows it:
   points it at a temporary tree.
 - **Without one, a test that can read files runs on every branch**: slower,
   never wrong. The report's `undeclared:` names the file that lacks it.
-- **A declaration that leaves something out is the one mistake nothing catches
-  before the merge**, so list what the code opens, not what the test is about. A
-  name that matches no file fails the run.
+- **List what the code opens, not what the test is about.** The tests run under
+  `strace`, and the run fails on a file one opened that it neither imports nor
+  names; `scripts/test-opens.ts`'s header says what that cannot see. Where
+  `strace` cannot run — a Mac, a container that forbids it — the run warns and
+  goes on unchecked. `pnpm test <path>` runs without it, so its green says
+  nothing of the declaration.
+- A name that matches no file fails the run.
 
 # Splitting a test file
 

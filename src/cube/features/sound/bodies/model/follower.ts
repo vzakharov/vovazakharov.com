@@ -2,13 +2,13 @@ import type { Rendering } from '@/sound/shared/signal';
 
 import type { Positioned, Reverberant } from '../../cues';
 
+/** Told of the pitch, in hertz, above which it is not heard. */
+export type Dulled = { dulledAt: number };
+
 /** Where a source is, and how it is heard there. */
 type Placing<Strand extends string> = Positioned &
-  Reverberant & {
-    /** The pitch, in hertz, above which it is not heard. */
-    dulledAt: number;
-    levels: Record<Strand, number>;
-  };
+  Reverberant &
+  Dulled & { levels: Record<Strand, number> };
 
 /** When a sound on a source begins. */
 export type Begins = {

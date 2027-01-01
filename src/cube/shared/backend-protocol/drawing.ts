@@ -67,6 +67,15 @@ export const strokesSchema = z
   );
 
 export type Drawing = z.infer<typeof strokesSchema>;
+<<<<<<< HEAD
+=======
+
+/**
+ * The licence whoever pins a drawing has agreed to, by its SPDX name: they give
+ * up every right to it, and nobody has to name them, which nobody could.
+ */
+export const PIN_LICENCE = 'CC0-1.0';
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 
 /**
  * What may be done to a drawing that hangs, short of undoing its purchase:
@@ -75,17 +84,26 @@ export type Drawing = z.infer<typeof strokesSchema>;
  */
 export const FATES = ['hidden'] as const;
 
+<<<<<<< HEAD
 /** What has been done to a pinned drawing since, if anything: its `fate`, and when its strokes were last changed, in milliseconds since the epoch. */
+=======
+/**
+ * What has become of a pinned drawing since, if anything: its `fate`, when its
+ * strokes were last changed, in milliseconds since the epoch, and the `creature`
+ * that climbs out of it, by the name it goes by in the code.
+ */
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 export const tendedSchema = z.object({
   fate: z.enum(FATES).optional(),
   redrawn: z.number().int().positive().optional(),
+  creature: z.string().min(1).optional(),
 });
 
 export type Tended = z.infer<typeof tendedSchema>;
 
 /**
- * Where the Worker answers anybody with the `STROKES` that hang in the restroom
- * `room` names, null where there are none to show, and where it is told what to
+ * Where the Worker answers anybody with the `Drawing` that hangs in the restroom
+ * `room` names, null where there is none to show, and where it is told what to
  * do to one of them by whoever can sign for it.
  */
 export const DRAWING_PATH = '/drawing';

@@ -17,8 +17,8 @@ import {
 } from '@/cube/entities/world';
 
 import {
-  type Bounds,
   boundsOf,
+  boxed,
   clearZones,
   column,
   INSIDE,
@@ -146,18 +146,18 @@ describe('pinSpotIn', () => {
       const [wide, tall] = half.map((each) => each / ROOM_METRES);
       assert.ok(wide !== undefined && tall !== undefined);
       const [du, dv] = [Math.abs(facing.v) * wide, Math.abs(facing.u) * wide];
-      const seen: Bounds = {
-        least: [
+      const seen = boxed(
+        [
           Math.min(near.u, far.u) - du,
           hungAt - tall,
           Math.min(near.v, far.v) - dv,
         ],
-        most: [
+        [
           Math.max(near.u, far.u) + du,
           hungAt + tall,
           Math.max(near.v, far.v) + dv,
         ],
-      };
+      );
       for (const { thing, quads } of restroomThings(setting)) {
         for (const quad of quads) {
           assert.ok(!overlap(boundsOf([quad]), seen, -1e-6), thing);

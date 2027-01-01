@@ -16,7 +16,11 @@ import {
 
 import {
   boxSchema,
+<<<<<<< HEAD
   type controlsSchema,
+=======
+  type Controls,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   pointSchema,
   stateSchema,
 } from './mushroom-probe-answers.ts';
@@ -44,7 +48,11 @@ const PIECES = 5;
 
 export async function playSpecies(
   page: Page,
+<<<<<<< HEAD
   controls: z.infer<typeof controlsSchema>,
+=======
+  controls: Controls,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {

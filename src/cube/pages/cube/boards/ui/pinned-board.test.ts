@@ -13,8 +13,8 @@ import {
   whenItSays,
 } from '@/cube/entities/world';
 import { pinSpotIn, restroomClockIn } from '@/cube/features/decor';
+import { awayNote } from '@/cube/features/paper';
 
-import { awayNote } from '../../paper';
 import { type SheetHanging, sheetId } from '../../pinned';
 import { pinnedAt } from './pinned-board';
 

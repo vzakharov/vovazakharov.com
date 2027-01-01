@@ -6,9 +6,13 @@ import { LANGUAGE_VERSION } from '@/arcade/entities/game';
 
 import {
   type Denial,
+<<<<<<< HEAD
   floorOf,
   initialsOf,
   LONGEST_PLAY,
+=======
+  isKeepable,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   type Recorded,
   roomOfMachine,
   SCORE_PRICE,
@@ -53,12 +57,16 @@ export function recordsOf(world: WorldLink & WithTold) {
     }));
   /**
    * What machine `id` asks whoever is done with `play` at it, and puts its
-   * score on the table by; null for a score that has no place there.
+   * score on the table by; null for a score that has no place there, or of a
+   * play the world does not keep.
    */
   const offer = (id: string, play: Playing) => {
     const { score } = play.standing();
-    const isJudged = play.ticks() <= LONGEST_PLAY;
-    if (!isJudged || !isListed(recordedAt(id, play), score)) return null;
+    const isKept = isKeepable({
+      ticks: play.ticks(),
+      pressCount: play.presses.length,
+    });
+    if (!isKept || !isListed(recordedAt(id, play), score)) return null;
     if (!world.isSignedIn()) return { asks: SIGN_IN, record: null };
     if (world.death() !== null) return { asks: DEAD, record: null };
     // Where the world has yet to say what they have, it says so when it is asked.

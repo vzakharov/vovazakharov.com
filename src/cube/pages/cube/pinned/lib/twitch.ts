@@ -1,4 +1,4 @@
-import { clamp, clamp01, lerp } from '@/scene/shared/lib/ease';
+import { clamp, lerp } from '@/scene/shared/lib/ease';
 import type { Point } from '@/scene/shared/lib/plane';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
@@ -6,14 +6,13 @@ import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 import {
   type Drawing,
   JOTTED_ON,
-  pointsIn,
   type Stroke,
 } from '@/cube/shared/backend-protocol';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import { drawnWhen, type Pinned } from '@/cube/entities/ledger';
 import type { RestroomPace } from '@/cube/entities/world';
+import { placesOf } from '@/cube/features/paper';
 
-import { placesOf } from '../../paper';
 import { stirAt, strainingAt } from './cry';
 
 /** For how long a frame of a drawing's twitching stays, in ms. */
@@ -151,15 +150,5 @@ export function jerked(
       ];
     });
     return { ...stroke, points };
-  });
-}
-
-/** What is on the paper once only `left` of `drawing`, 0 to 1, still is: its first strokes, the last of them broken off where that much of it ends. */
-export function firstOf(drawing: Drawing, left: number): Drawing {
-  let room = Math.round(clamp01(left) * pointsIn(drawing));
-  return drawing.flatMap((stroke) => {
-    const points = stroke.points.slice(0, 2 * room);
-    room -= points.length / 2;
-    return points.length === 0 ? [] : [{ ...stroke, points }];
   });
 }

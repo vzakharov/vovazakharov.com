@@ -5,9 +5,8 @@
  * move, read at flight's eye height; the button then flips it back to steps.
  */
 
-import type { z } from 'zod';
-
 import {
+  type Camera,
   crossingOf,
   gaitHeight,
   planeSeen,
@@ -17,9 +16,15 @@ import {
 } from '@/mushrooms/shared/world';
 
 import {
+<<<<<<< HEAD
   type cameraSchema,
   type controlsSchema,
   eyeSchema,
+=======
+  type Controls,
+  eyeSchema,
+  type Point,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   pointSchema,
 } from './mushroom-probe-answers.ts';
 import {
@@ -29,12 +34,10 @@ import {
   type Page,
 } from './mushroom-probe-drive.ts';
 import { BARE_START } from './play-taps.ts';
-import type { Seen } from './play-walk-checks.ts';
+import { DRAG_MOVES, type Seen } from './play-walk-checks.ts';
 
 /** How far off the finger, as a share of its swipe, the ground under it may stand while it is down. */
 const UNDER_SHARE = 0.03;
-/** Moves the drag takes, one a frame. */
-const DRAG_MOVES = 12;
 /** Frames past the rise's ease for the far things' repaints to settle. */
 const RISEN = Math.ceil(RISE_EASE * FPS) + 30;
 
@@ -45,10 +48,17 @@ const RISEN = Math.ceil(RISE_EASE * FPS) + 30;
  * stands at the finger's row within `UNDER_SHARE` of the swipe.
  */
 function checkUnderFinger(
+<<<<<<< HEAD
   camera: z.infer<typeof cameraSchema>,
   pressed: Seen,
   start: z.infer<typeof pointSchema>,
   fingers: ReadonlyArray<z.infer<typeof pointSchema>>,
+=======
+  camera: Camera,
+  pressed: Seen,
+  start: Point,
+  fingers: readonly Point[],
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   eyes: readonly Seen[],
   expect: Expect,
   note: (line: string) => void,
@@ -80,8 +90,13 @@ function checkUnderFinger(
 
 export async function playFlightDrag(
   page: Page,
+<<<<<<< HEAD
   controls: z.infer<typeof controlsSchema>,
   camera: z.infer<typeof cameraSchema>,
+=======
+  controls: Controls,
+  camera: Camera,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {

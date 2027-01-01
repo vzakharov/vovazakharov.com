@@ -8,12 +8,17 @@
 import { z } from 'zod';
 
 import {
+<<<<<<< HEAD
   type controlsSchema,
+=======
+  type Controls,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   insectsSchema,
   shownInsectSchema,
   stateSchema,
 } from './mushroom-probe-answers.ts';
 import { type Expect, FRAME_MS, type Page } from './mushroom-probe-drive.ts';
+import type { Insect } from './play-fliers.ts';
 
 /** Frames a released butterfly is left to fly in before the sun's tap. */
 const FLY_IN = 240;
@@ -30,12 +35,19 @@ const SHUT = 0.15;
 /** Margin round the butterfly's drawn span in its close frame, as a share of it. */
 const MARGIN = 1.6;
 
+<<<<<<< HEAD
 type Insect = z.infer<typeof insectsSchema>[number];
 
 /** Releases a butterfly and lets it fly in; its id, or `undefined` where none came. */
 export async function releaseButterfly(
   page: Page,
   controls: z.infer<typeof controlsSchema>,
+=======
+/** Releases a butterfly and lets it fly in; its id, or `undefined` where none came. */
+export async function releaseButterfly(
+  page: Page,
+  controls: Controls,
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 ): Promise<string | undefined> {
   await page.tap(controls.releases.butterfly);
   await page.step(FLY_IN);

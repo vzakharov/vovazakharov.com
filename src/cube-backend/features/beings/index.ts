@@ -7,12 +7,14 @@
 export {
   distance,
   endOf,
-  firstOf,
   headingTo,
   type Life,
   lifeSchema,
+<<<<<<< HEAD
   roomBefore,
   route,
+=======
+>>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   sampled,
   sensed,
 } from './course';

@@ -64,6 +64,7 @@ import noRelativeEscape from './eslint/rules/no-relative-escape';
 import noSplitJsxSpreads from './eslint/rules/no-split-jsx-spreads';
 import noUncausedRethrow from './eslint/rules/no-uncaused-rethrow';
 import preferShorthandSpread from './eslint/rules/prefer-shorthand-spread';
+import schemaName from './eslint/rules/schema-name';
 import subSliceEntry from './eslint/rules/sub-slice-entry';
 
 const eslintConfig = defineConfig([
@@ -109,6 +110,7 @@ const eslintConfig = defineConfig([
           'no-split-jsx-spreads': noSplitJsxSpreads,
           'no-uncaused-rethrow': noUncausedRethrow,
           'prefer-shorthand-spread': preferShorthandSpread,
+          'schema-name': schemaName,
           'sub-slice-entry': subSliceEntry,
         },
       },
@@ -222,7 +224,7 @@ const eslintConfig = defineConfig([
     // The cube's migrations, written by `pnpm db:cube:codegen`: each
     // `migrations.js` is drizzle-kit's, and a lint fix would edit generated code.
     'src/cube-backend/entities/account/model/migrations/**',
-    'src/cube-backend/app/live/migrations/**',
+    'src/cube-backend/widgets/world/model/migrations/**',
   ]),
 ]);
 

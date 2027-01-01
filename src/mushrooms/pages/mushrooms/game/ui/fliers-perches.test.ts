@@ -17,6 +17,7 @@ import {
   VIEWPORTS,
   VISITS,
 } from '@/mushrooms/entities/mushroom/index.node-safe';
+import { OPPOSITE_SCREENS } from '@/mushrooms/entities/mushroom/index.test-only';
 import {
   airAlofts,
   blockedFor,
@@ -175,7 +176,7 @@ describe('the air', () => {
 });
 
 describe('all ten fliers of a visit', () => {
-  for (const [name, width, height] of VIEWPORTS) {
+  for (const [name, width, height] of OPPOSITE_SCREENS) {
     for (const forest of [false, true]) {
       const grown = forest ? 'a full forest' : 'the opening clump';
       it(`never leave and never crowd each other's perches, over five minutes on a ${name} screen with ${grown}`, () => {
@@ -203,10 +204,6 @@ describe('all ten fliers of a visit', () => {
 const RAIN_AT = 10_000;
 const SHOWERED = 30_000;
 const UNDER_COVER = 4000;
-/** The screens a shower is played on: a tablet held sideways and a phone held upright. */
-const SHOWER_SCREENS = VIEWPORTS.filter(
-  ([name]) => name === 'tablet' || name === 'phone',
-);
 
 /** Whether `perch` is one the rain offers: a seat under a cap, or a spot in the air. */
 const isShelterOrAir = ({ kind }: Flight['leg']['to']) =>
@@ -286,7 +283,7 @@ function showerBreaks(
 }
 
 describe('a shower', () => {
-  for (const [name, width, height] of SHOWER_SCREENS) {
+  for (const [name, width, height] of OPPOSITE_SCREENS) {
     for (const forest of [false, true]) {
       const grown = forest ? 'a full forest' : 'the opening clump';
       it(`sends all ten fliers under the caps it can, none crowded, and lets them out one by one, on a ${name} screen with ${grown}`, () => {

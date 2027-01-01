@@ -1,6 +1,7 @@
 import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, ROOM, Surf, Material, matte, Lens};
 import package::gpu::shared::shader::hash::{fbm, worley};
-import package::cube::entities::theme::edge::pattern::lib::pattern::{luma, spectrum, fromMiddle};
+import package::cube::entities::theme::edge::pattern::lib::pattern::{spectrum, fromMiddle};
+import package::cube::entities::theme::kit::lib::luma::luma;
 import package::cube::entities::theme::edge::screen::lib::screen::shown;
 import package::cube::entities::theme::kit::lib::stuff::stuff;
 import package::cube::entities::theme::kit::lib::grade::{through, grain, vignette};
