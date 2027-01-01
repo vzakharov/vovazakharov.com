@@ -3,22 +3,17 @@
 
 // The sign's hint, under the crosshair's place, letting pointers through.
 .hint {
-  @include lines.line;
+  @include lines.hung-line;
 
-  position: fixed;
   bottom: 18%;
   left: 50%;
-  width: max-content;
-  max-width: calc(100vw - 32px);
   transform: translateX(-50%);
-  font-size: 15px;
-  pointer-events: none;
   user-select: none;
 }
 
-// With a matchbox in the hands, under them.
+// With a matchbox in the hands, under them, over the player's own talk.
 .hintLow {
-  bottom: 5%;
+  bottom: max(5%, 52px);
 }
 
 // Before a machine, gone by itself.

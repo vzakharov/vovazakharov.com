@@ -6,7 +6,6 @@
 
 export {
   cubeAt,
-  plantedRoom,
   type Waking,
   type WakingAt,
   wakingOf,

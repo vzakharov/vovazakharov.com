@@ -1,11 +1,6 @@
 import type { WithId } from '@/kernel/shared/typings';
 
-import type {
-  Leaving,
-  News,
-  Presence,
-  Seated,
-} from '@/cube/shared/backend-protocol';
+import type { Heard, Leaving } from '@/cube/shared/backend-protocol';
 
 import type { WithAfter } from '@/cube-backend/shared/sql';
 import type {
@@ -16,18 +11,21 @@ import type {
 import type { Seats } from '@/cube-backend/entities/presence';
 import type { Beings } from '@/cube-backend/features/beings';
 import type {
+  Answered,
+  Followed,
   Placing,
-  WithClock,
   WithPast,
 } from '@/cube-backend/features/orders';
 
+import type { WithClock } from './parts';
+
 /** One socket. */
 type Line = WithId & {
-  send: (event: News | Presence | Seated) => void;
+  send: (event: Heard) => void;
   /** Closes its socket, once the world is done with it. */
   leave: () => void;
   /** Its body, told of by its `id`, and what that does at an arcade machine. */
-  body: ReturnType<Seats['join']>;
+  body: ReturnType<Seats<Followed>['join']>;
 };
 
 /** One socket and whoever is on it: `account` null while nobody is signed in. */
@@ -62,6 +60,12 @@ export const stranger = (line: Line): Guest => ({
   was: null,
   closed: false,
 });
+
+/** Tells `guest` how what it asked for as `ask` came out. */
+export function answers({ send }: Guest, ask: number, answer: Answered): void {
+  const said = typeof answer === 'string' ? { denied: answer } : answer;
+  send({ news: 'answer', ask, ...said });
+}
 
 /** A player none of whose pages has said where they are. */
 export const newcomer = (dead: boolean): Player => ({

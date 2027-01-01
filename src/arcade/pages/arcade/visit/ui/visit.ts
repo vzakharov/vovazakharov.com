@@ -1,10 +1,6 @@
-import { PAD } from '@/arcade/entities/game';
+import { PAD, type Trouble } from '@/arcade/entities/game';
 import { bestIn, shelf } from '@/arcade/features/shelf';
-import {
-  createMachines,
-  type Keeper,
-  type Trouble,
-} from '@/arcade/widgets/machine';
+import { createMachines, type Keeper } from '@/arcade/widgets/machine';
 
 import { handsOn, leaning, swipesOn } from '../../hands';
 import { addressOf, FARTHEST, placeAt } from '../../language';

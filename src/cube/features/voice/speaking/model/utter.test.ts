@@ -3,12 +3,8 @@ import { describe, it } from 'node:test';
 
 import { peakOf } from '@/sound/shared/signal';
 import { powerIn } from '@/sound/shared/signal/index.test-only';
-import type { Phone } from '@/sound/shared/speech';
-import {
-  FRAME_SECONDS,
-  SOURCES,
-  trackOf,
-} from '@/sound/shared/speech/index.test-only';
+import { FRAME_SECONDS, type Phone } from '@/sound/shared/speech';
+import { SOURCES, trackOf } from '@/sound/shared/speech/index.test-only';
 
 import { lineFor, spoken } from '../../lines';
 import type { Line } from './line';

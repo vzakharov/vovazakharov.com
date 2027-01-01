@@ -30,8 +30,8 @@ import { SheetInHand } from '../../jotter';
 import { HungLines } from '../../lines';
 import { MatchCount } from '../../matchboxes';
 import { SaleOffer } from '../../offer';
-import { Hint } from '../../prompts';
 import type { Walk } from '../../reach';
+import { Talk, useEcho } from '../../talk';
 import { CubonInHand, CubonLine } from '../../ticket';
 import { useVeil, Veil } from '../../veil';
 import { walk } from '../../walk';
@@ -40,7 +40,8 @@ import { CornerButtons } from './corner-buttons';
 import classes from './cube.module.scss';
 import { FrameRate } from './frame-rate';
 import { HandButtons } from './hand-buttons';
-import { type HintsCopy, hintsWorded, pressHint } from './hints-worded';
+import { type HintsCopy, hintsWorded } from './hints-worded';
+import { PressHints } from './press-hints';
 import { TouchControls } from './touch-controls';
 import { useTouchScreen } from './touch-screen';
 import { useLots } from './use-lots';
@@ -98,7 +99,7 @@ export function CubeCanvas({
   // Set every frame, which renders anew only on a new floor, as in `useReach`.
   const [floor, setFloor] = useState<number | null>(null);
   const sceneRef = useRef<Walk | null>(null);
-  const { pressing, pill, matches, hooks: reachHooks } = useReach(sceneRef);
+  const { reached, matches, hooks: reachHooks } = useReach(sceneRef);
   const { isHandsUp, out, presses, lower, hooks: boxHooks } = useMatchboxes();
   const touch = useTouchScreen();
   /** Whether a touch screen's controls have been shown their while. */
@@ -142,10 +143,10 @@ export function CubeCanvas({
     open: openOwnInventory,
     close: closeInventory,
   } = inventory;
+  useEcho();
   const told = useTold();
   const { altered, purse } = told;
   const lots = useLots(altered, viewer, sceneRef);
-  const { offer, onClose: closeOffer } = sale;
   const { here, ...timed } = useSceneReads(sceneRef);
   // Thrown while rendering, so the route's error boundary shows it.
   if (failure !== null) throw failure;
@@ -227,7 +228,7 @@ export function CubeCanvas({
   /** Whether the hands are the player's to use, with nothing over the walk. */
   const isPlaying = free && !paused && !inventoryOpen;
   /** Whether the player is at an arcade machine, which no map then covers. */
-  const isSeated = pressing.way === 'leave';
+  const isSeated = reached.pressing.way === 'leave';
   const boxes = carried?.matchboxes ?? [];
   const hints = hintsWorded(touch, hintsCopy);
   /** Whether what was paid is told over the walk: seen, indoors and with no menu on it. */
@@ -271,6 +272,14 @@ export function CubeCanvas({
           />
         )}
         <FrameRate {...timed} />
+        <Talk
+          {...{ floor, isHeld }}
+          isSignedIn={viewer !== null}
+          isFree={isPlaying}
+          hasButton={touch && !isSeated}
+          copy={hints.talk}
+          onGuest={openAccount}
+        />
         {isSeated ? (
           touch && <ArcadeTouch copy={tapped.arcade} sitting={sceneRef} />
         ) : (
@@ -311,21 +320,13 @@ export function CubeCanvas({
             <CubonLine {...cubons.line} {...{ denials }} copy={hints.cubon} />
           )}
         </HungLines>
-        <Hint
+        <PressHints
+          {...reached}
           line={prompt?.line ?? null}
-          {...{ pill, isHandsUp, isSeated }}
-          copy={hints}
+          {...{ isHandsUp, isSeated, hints, sceneRef, isHeld }}
           {...pick(offerCopy, 'cubles')}
-          {...pick(hints, 'answers')}
-          onAnswer={(said) => {
-            sceneRef.current?.answer(said);
-          }}
-          onAway={() => {
-            if (!isHeld()) sceneRef.current?.order('away');
-          }}
-        >
-          {offer === null ? pressHint(hints, pressing) : ''}
-        </Hint>
+          isSaleOpen={sale.offer !== null}
+        />
         {touch && !toldControls && free && (
           <TouchControls
             copy={controls}
@@ -340,10 +341,6 @@ export function CubeCanvas({
         {...pick(denials, 'away')}
         known={viewer !== null}
         balance={purse?.balance ?? null}
-        onSignIn={() => {
-          closeOffer();
-          openAccount();
-        }}
         copy={offerCopy}
       />
       <Inventory

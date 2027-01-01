@@ -7,6 +7,7 @@ import {
 } from '@/arcade/shared/headings';
 
 import { type Control, TICKS, YOU } from '../../../design';
+import { isOffBeat } from '../../drive';
 import { type Bump, guidePiece, PULL, setOff } from '../../law';
 import {
   AT,
@@ -43,7 +44,6 @@ import {
   X,
   Y,
 } from '../../world';
-import { isOffBeat } from './drives';
 
 const QUARTER = HEADINGS / 4;
 const HALF = HEADINGS / 2;

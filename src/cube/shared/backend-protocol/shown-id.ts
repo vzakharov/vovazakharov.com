@@ -21,3 +21,27 @@ export function shownId(id: string): string {
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(' ');
 }
+
+/** The syllables of `name`, a `shownId`, three letters each from its end, so only the first may be short. */
+export const syllablesOf = (name: string): string[] =>
+  name
+    .toLowerCase()
+    .replace(' ', '')
+    .match(/[a-z]{1,3}(?=(?:[a-z]{3})*$)/g) ?? [];
+
+/** Slurs without their vowels, which borrow a `J` for their first letter, as `dahnencode` has its syllables do. */
+const SLURS = new Set(['FGT', 'KKK', 'NGG', 'NGR']);
+
+/**
+ * What the player of public ID `id` signs a table of scores with: the
+ * consonants their `shownId`'s syllables begin with, `SNM` for `Som Nahmen`.
+ * About one in 2000 has fewer than three. Many a player shares theirs with
+ * another.
+ */
+export function initialsOf(id: string): string {
+  const initials = syllablesOf(shownId(id))
+    .map((syllable) => /[^aeiou]/.exec(syllable)?.[0] ?? syllable.charAt(0))
+    .join('')
+    .toUpperCase();
+  return SLURS.has(initials) ? `J${initials.slice(1)}` : initials;
+}

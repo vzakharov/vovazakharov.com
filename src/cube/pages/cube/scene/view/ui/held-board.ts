@@ -8,8 +8,7 @@ import {
   WHOLE_SHEET,
 } from '@/cube/entities/world';
 import {
-  drawInk,
-  drawSheet,
+  drawInkedSheet,
   drawSheetBack,
   type Paints,
   type Print,
@@ -39,8 +38,7 @@ const painted =
 const jotted = (name: string, drawing: Drawing): Print => ({
   cut: WHOLE_SHEET,
   face: (context, sized) => {
-    drawSheet(context, sized, name);
-    drawInk(context, drawing, sized);
+    drawInkedSheet(context, sized, name, drawing);
   },
   back: (context, sized) => {
     drawSheetBack(context, sized, name);

@@ -16,5 +16,5 @@ export {
   type WithPast,
 } from './floor';
 export { type Order, readied } from './order';
-export { recordingOn, type WithClock } from './scores';
+export { type Followed, followingOf, recordingOn } from './scores';
 export { arrived, isKept, owedBy, settledBy } from './taxes';

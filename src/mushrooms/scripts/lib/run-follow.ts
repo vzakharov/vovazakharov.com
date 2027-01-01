@@ -6,9 +6,8 @@
 
 import { z } from 'zod';
 
-import type { Named } from '@/kernel/shared/typings';
+import type { Named, Stamped } from '@/kernel/shared/typings';
 
-import type { Stamped } from '@/mushrooms/shared/lib/motion';
 import {
   type Opened,
   runAt,

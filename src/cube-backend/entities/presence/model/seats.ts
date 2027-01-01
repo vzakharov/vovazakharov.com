@@ -4,7 +4,7 @@ import {
   type AtMachine,
   type Coin,
   FIRST_SHARED_FLOOR,
-  isKeepable,
+  floorOfRoom,
   MOST_AT_ONCE,
   type Movement,
   type Pressed,
@@ -13,27 +13,48 @@ import {
   type Seating,
 } from '@/cube/shared/backend-protocol';
 
-import { floorOf, type Rooms, type Send } from './rooms';
+import type { Rooms, Send } from './rooms';
 
-/** A play so far, whole: enough to have it over again. */
-type Kept = Coin & Pressed;
+/** The most presses a play is kept with, to tell it over again: an hour's, at nine a second. */
+export const MOST_KEPT = 1 << 15;
+
+/** What runs a play along with its player. */
+export type Following = {
+  /** Takes in what was pressed since the last of it. */
+  press: (pressed: Pressed) => void;
+  /** Stops following it. */
+  drop: () => void;
+};
+
+/** A play by its coin, and what runs it. */
+type Begun<F> = { coin: Coin; followed: F };
 
 /** A play, and the machine it is on. */
-export type Playing = AtMachine & { play: Kept };
+export type Playing<F> = AtMachine & Begun<F>;
+
+type Play<F> = Begun<F> & {
+  until: Pressed['until'];
+  /** All that was pressed in it; null where that is more than is kept. */
+  presses: number[] | null;
+};
 
 /** Somebody at a machine, and what they play there. */
-type Seat = AtMachine & { sitter: string; play: Kept | null };
+type Seat<F> = AtMachine & { sitter: string; play: Play<F> | null };
 
 /** The room others see who is at `machine` in, one player to it; null where each has it to themselves. */
 function sharedRoomOf(machine: string): string | null {
   const room = roomOfMachine(machine);
-  return room !== null && floorOf(room) >= FIRST_SHARED_FLOOR ? room : null;
+  return room !== null && floorOfRoom(room) >= FIRST_SHARED_FLOOR ? room : null;
 }
 
-/** What tells of `play` on `machine` from its beginning, however long it is. */
-function* retold(machine: string, play: Kept): Generator<Seated> {
-  yield { seat: 'coin', machine, ...pick(play, 'seed', 'text') };
-  const { presses, until } = play;
+/** What tells whoever comes later of the seat at `machine`: the play there from its beginning, or that there is somebody. */
+function* retold<F>({ machine, play }: Seat<F>): Generator<Seated> {
+  if (!play?.presses) {
+    yield { seat: 'taken', machine };
+    return;
+  }
+  const { coin, presses, until } = play;
+  yield { seat: 'coin', machine, ...coin };
   for (let at = 0; at <= presses.length; at += MOST_AT_ONCE) {
     const isLast = at + MOST_AT_ONCE > presses.length;
     yield {
@@ -48,20 +69,23 @@ function* retold(machine: string, play: Kept): Generator<Seated> {
 
 /**
  * Who sits at which arcade machine, first come, and what they play there: told
- * to whoever watches its room, the play so far to whoever comes later. Nothing
+ * to whoever watches its room, the play so far to whoever comes later. Each
+ * play is `follow`ed from its coin until its player is done with it. Nothing
  * here outlives the sockets. On a floor where players do not meet, and at the
  * arcade, each has every machine to themselves.
  */
-export class Seats {
+export class Seats<F extends Following> {
   readonly #rooms: Rooms;
+  readonly #follow: (coin: Coin) => F;
   /** By machine, and, where players do not meet, by whose it is as well. */
-  readonly #seats = new Map<string, Seat>();
+  readonly #seats = new Map<string, Seat<F>>();
 
-  constructor(rooms: Rooms) {
+  constructor(rooms: Rooms, follow: (coin: Coin) => F) {
     this.#rooms = rooms;
+    this.#follow = follow;
   }
 
-  #tell({ machine, sitter }: Seat, event: Seated): void {
+  #tell({ machine, sitter }: Seat<F>, event: Seated): void {
     const room = sharedRoomOf(machine);
     if (room !== null) this.#rooms.tell(room, sitter, event);
   }
@@ -71,14 +95,20 @@ export class Seats {
     const body = this.#rooms.join(id, send);
     /** The room it stands in; null before its first move, and on the island. */
     let room: string | null = null;
-    let seat: Seat | null = null;
+    let seat: Seat<F> | null = null;
     let watched = body.watched();
 
     const keyOf = (machine: string): string =>
       sharedRoomOf(machine) === null ? `${machine} ${id}` : machine;
 
+    /** Has nothing more come of what is played at a seat. */
+    const end = (taken: Seat<F>): void => {
+      taken.play?.followed.drop();
+      taken.play = null;
+    };
     const leave = (): void => {
       if (seat === null) return;
+      end(seat);
       const { machine } = seat;
       this.#seats.delete(keyOf(machine));
       this.#tell(seat, { seat: 'free', machine });
@@ -100,18 +130,21 @@ export class Seats {
       this.#seats.set(key, seat);
       this.#tell(seat, { seat: 'taken', machine });
     };
-    const press = (taken: Seat, { presses, until }: Pressed): void => {
+    const press = (taken: Seat<F>, { presses, until }: Pressed): void => {
       const { machine, play } = taken;
       if (play === null) return;
-      const pressCount = play.presses.length + presses.length;
-      if (until < play.until || !isKeepable({ ticks: until, pressCount })) {
+      if (until < play.until) {
         // The play goes on for its player alone.
-        taken.play = null;
+        end(taken);
         this.#tell(taken, { seat: 'taken', machine });
         return;
       }
-      play.presses.push(...presses);
+      const { presses: before, followed } = play;
+      if (before !== null && before.length + presses.length <= MOST_KEPT)
+        before.push(...presses);
+      else play.presses = null;
       play.until = until;
+      followed.press({ presses, until });
       this.#tell(taken, { seat: 'press', machine, presses, until });
     };
     /** Tells of the machines that came into sight, and left it. */
@@ -119,24 +152,26 @@ export class Seats {
       const before = watched;
       watched = body.watched();
       if (watched === before) return;
-      for (const { machine, sitter, play } of this.#seats.values()) {
-        const there = sharedRoomOf(machine);
-        if (there === null || sitter === id) continue;
-        if (watched.has(there) === before.has(there)) continue;
-        if (before.has(there)) send({ seat: 'free', machine });
-        else if (play === null) send({ seat: 'taken', machine });
-        else for (const event of retold(machine, play)) send(event);
+      for (const there of this.#seats.values()) {
+        const { machine, sitter } = there;
+        const its = sharedRoomOf(machine);
+        if (its === null || sitter === id) continue;
+        if (watched.has(its) === before.has(its)) continue;
+        if (before.has(its)) send({ seat: 'free', machine });
+        else for (const event of retold(there)) send(event);
       }
     };
 
-    const begin = (taken: Seat, coin: Coin): void => {
+    const begin = (taken: Seat<F>, coin: Coin): void => {
       const { machine } = taken;
-      taken.play = { ...coin, presses: [], until: 0 };
+      end(taken);
+      const followed = this.#follow(coin);
+      taken.play = { coin, followed, presses: [], until: 0 };
       this.#tell(taken, { seat: 'coin', machine, ...coin });
     };
 
     return {
-      ...pick(body, 'film', 'wear'),
+      ...pick(body, 'film', 'hear', 'talk', 'wear'),
       move: (movement: Movement): void => {
         body.move(movement);
         const { pose, ashore } = movement;
@@ -153,10 +188,12 @@ export class Seats {
         }
       },
       /** What its player plays; null for nothing. */
-      playing: (): Playing | null => {
+      playing: (): Playing<F> | null => {
         if (!seat?.play) return null;
-        const { machine, play } = seat;
-        return { machine, play };
+        return {
+          ...pick(seat, 'machine'),
+          ...pick(seat.play, 'coin', 'followed'),
+        };
       },
       /** Takes the body out of its room, its eye staying on what it watches. */
       leave: (): void => {

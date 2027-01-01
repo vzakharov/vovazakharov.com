@@ -14,6 +14,7 @@ export type {
 } from './lib/drawings';
 export { drawInk, drawPart, lastPoint, LOOKS_AHEAD } from './lib/ink';
 export { placesOf } from './lib/ink-line';
+export { drawInkedSheet } from './lib/inked-sheet';
 export {
   added,
   isOnSheet,

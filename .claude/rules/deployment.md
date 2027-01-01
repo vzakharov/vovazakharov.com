@@ -89,10 +89,9 @@ writes the copy at night and publishes nothing, so a purchase reaches the pages
 themselves at the next deploy; `scripts/cube-ledger.sh` carries the contract.
 
 **Each custom domain's DNS lives outside the repository**, and without it the
-site is dark whatever CI reports — but it is reachable from here where the
-registrar has an API, and Porkbun, which holds these domains, has one. Two
-preconditions gate it, keys and a per-domain toggle, and absent either the
-records are the operator's to write; `.claude/skills/stand-up-site/SKILL.md` §
-"Step 2" carries both routes and what each takes. `scripts/publish-site.sh` and
-each site's own `CNAME` stay the whole of what this repository can say about
-where it is served.
+site is dark whatever CI reports. Its records are at the host its nameservers
+name, which is not always Porkbun, where the domains are registered;
+`.claude/skills/stand-up-site/SKILL.md` § "Step 2" says how to tell, and what
+writing them from here takes at each host. `scripts/publish-site.sh` and each
+site's own `CNAME` stay the whole of what this repository can say about where it
+is served.

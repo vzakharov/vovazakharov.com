@@ -71,7 +71,13 @@ export function useWindows({
     },
     viewer,
     openOffer,
-    sale,
+    sale: {
+      ...sale,
+      onSignIn: (): void => {
+        sale.onClose();
+        account.open();
+      },
+    },
     isUncovered,
     isPaperOut,
     /** Whether nothing at all is open. */

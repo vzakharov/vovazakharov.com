@@ -118,7 +118,7 @@ export function goingTold(
 ): Told | null {
   const shape = kinds[kind];
   if (shape?.form !== 'body') return null;
-  const { drive } = shape;
+  const { drive, pack } = shape;
   const say = (
     patterns: readonly string[],
     figures: Figures,
@@ -126,7 +126,11 @@ export function goingTold(
   ): Told => tell(need, figures, patterns, { K: kind, W: whom });
   switch (drive.do) {
     case 'chase': {
-      return say(GOES.chase, [kind, 'after', drive.whom], drive.whom);
+      const { whom } = drive;
+      const { sides: [first] = [], waves = null } = pack ?? {};
+      return waves === null || first === 'at'
+        ? say(GOES.chase, [kind, 'after', whom], whom)
+        : say(GOES.waves, [kind, 'time', 'after', whom], whom);
     }
     case 'flee': {
       return say(GOES.flee, [kind, 'away', drive.whom], drive.whom);

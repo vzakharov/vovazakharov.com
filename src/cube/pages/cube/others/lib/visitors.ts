@@ -129,7 +129,7 @@ const footfallsOf = ({ walked, receivedAt }: Track, now: number): number =>
   lerp(walked.started, walked.arrived, clamp01((now - receivedAt) / MOVE_MS));
 
 /** A body somebody told the page of, at the place it is drawn at. */
-export type Body = WithId & Gaited & Partial<Living> & { at: Visitor };
+export type Body = WithId & Gaited & Badged & Partial<Living> & { at: Visitor };
 
 /** Everybody the page has word of, each where it is drawn. */
 export function* standing(
@@ -137,10 +137,9 @@ export function* standing(
   now: number,
 ): Generator<Body> {
   for (const [id, track] of tracks) {
-    const { being } = track;
-    const at = between(track, now);
-    const gait = footfallsOf(track, now);
-    yield being === undefined ? { id, at, gait } : { id, at, gait, being };
+    const { being, badge } = track;
+    const body = { id, at: between(track, now), gait: footfallsOf(track, now) };
+    yield being === undefined ? { ...body, badge } : { ...body, being };
   }
 }
 

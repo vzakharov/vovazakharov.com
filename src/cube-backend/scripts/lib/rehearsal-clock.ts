@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { PACED_RATE } from '@/gpu/shared/frame';
 
-import { PRESENCE_SOCKET } from '@/cube/shared/backend-protocol';
+import { PRESENCE_SOCKET, SOCKET_LIMITS } from '@/cube/shared/backend-protocol';
 
 /**
  * A clock that can be hurried, slowed and stopped: at the machine's instant
@@ -32,6 +32,9 @@ export const readAt = (
  */
 const REFRESH_MS = 750 / PACED_RATE;
 
+/** How often a page says it is there, by the machine's time, in milliseconds. */
+const THERE_MS = SOCKET_LIMITS.silence / 6;
+
 /**
  * Page source that has a page's dates and what it times its frames by read
  * `clock`, till `window.hurry` gives it another: where that is behind what they
@@ -39,7 +42,11 @@ const REFRESH_MS = 750 / PACED_RATE;
  * machine's while that stands still, so the cube draws at every refresh.
  * `window.drawn` counts the frames handed out, one for each loop that asked:
  * the scene's and the map's alike. The page keeps what it hears from the world
- * in `window.told` and what it says of arcade machines in `window.sat`.
+ * in `window.told` and what it says of arcade machines in `window.sat`. It
+ * tells the world it is there by the machine's time, as the world waits for
+ * that: by its own, it would say nothing while its clock stands still, and be
+ * taken for gone. A microphone does not stand still with it, and what comes of
+ * one meanwhile is not told: to the world it would be a flood in no time.
  */
 export const pageOnClock = (clock: RehearsalClock): string => `(() => {
   const now = Date.now.bind(Date);
@@ -82,18 +89,24 @@ export const pageOnClock = (clock: RehearsalClock): string => `(() => {
   window.told = [];
   window.sat = [];
   const Socket = WebSocket;
+  const isWorlds = ({ url }) => url.endsWith('${PRESENCE_SOCKET.path}');
   globalThis.WebSocket = class extends Socket {
     constructor(...given) {
       super(...given);
+      if (!isWorlds(this)) return;
       this.addEventListener('message', ({ data }) => {
-        if (!this.url.endsWith('${PRESENCE_SOCKET.path}') || data === '${PRESENCE_SOCKET.pong}') return;
-        window.told.push(JSON.parse(data));
+        if (data !== '${PRESENCE_SOCKET.pong}') window.told.push(JSON.parse(data));
       });
+      const there = setInterval(() => {
+        if (this.readyState === Socket.OPEN) this.send('${PRESENCE_SOCKET.ping}');
+      }, ${String(THERE_MS)});
+      this.addEventListener('close', () => { clearInterval(there); });
     }
     send(data) {
+      const isSaid = isWorlds(this) && data !== '${PRESENCE_SOCKET.ping}';
+      const said = isSaid ? JSON.parse(data) : {};
+      if ('talk' in said && clock.rate === 0) return;
       super.send(data);
-      if (!this.url.endsWith('${PRESENCE_SOCKET.path}') || data === '${PRESENCE_SOCKET.ping}') return;
-      const said = JSON.parse(data);
       if ('seat' in said) window.sat.push(said);
     }
   };

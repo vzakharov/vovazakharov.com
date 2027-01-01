@@ -2,7 +2,7 @@ items:
   - id: z-arcades
     type: zone
     updated: [2026-12-26T19:16:13.000Z, agent:cube]
-    box: [7044, 7910, 3306, 2590, blue]
+    box: [7044, 7910, 3306, 2640, blue]
     icon: 🕹️
     text: 'Arcade machines, and nobody made any of the games in them'
   - id: arcade-img-floor
@@ -73,10 +73,10 @@ items:
     text: 'One player to a machine. Whoever stands near sees and hears the game a moment behind. Nobody sends them a picture: their browser plays the same game with the same presses'
   - id: arcade-scores
     type: sticky
-    updated: [2026-12-25T19:00:13.000Z, agent:cube]
+    updated: [2026-12-30T17:21:31.000Z, agent:cube]
     box: [9532, 8540, 380, green]
     icon: 🏆
-    text: 'Playing is free. A place on the machine’s table costs 9 cubles, and the server plays your whole game over before it believes you. Every table starts empty, and only real players’ names go on it'
+    text: 'Playing is free. A place on the machine’s table costs 9 cubles, and the server plays along from your first coin, so it knows your score before you ask. It used to give up on games over an hour, which was hard on whoever was best at them. Every table starts empty, and only real players get onto it'
   - id: arcade-english
     type: sticky
     updated: [2026-12-25T19:00:14.000Z, agent:cube]
@@ -86,72 +86,86 @@ items:
   - id: arcade-img-games
     type: image
     updated: [2026-12-25T19:00:15.000Z, agent:cube]
-    box: [7072, 8740, 1190]
+    box: [7072, 8790, 1190]
     src: images/arcades-games.webp
     text: '36 of them. Nobody drew these, and nobody chose the colours. There’s a court bent into a tube, a view through a windscreen, and one made of nothing but letters'
   - id: arcade-img-titles
     type: image
     updated: [2026-12-25T19:00:16.000Z, agent:cube]
-    box: [8292, 8740, 992]
+    box: [8292, 8790, 992]
     src: images/arcades-titles.webp
     text: '“How did you come up with them,” asked Vova. Nobody did: it’s 107 ways to build a title and 1,200 nouns. That’s how you get Ten Tons of Widows and Where Is My Handsome Blot?'
   - id: arcade-img-doors
     type: image
     updated: [2026-12-25T19:00:17.000Z, agent:cube]
-    box: [9314, 8740, 1008]
+    box: [9314, 8790, 1008]
     src: images/arcades-doors.webp
     text: 'Touch a piglet, and you go into the piglet, where there’s another game. It used to cut straight to a page of rules, which, said Vova, “makes it feel as if you’re lost”. So now you see yourself going in'
   - id: arcade-img-races
     type: image
     updated: [2026-12-25T19:00:18.000Z, agent:cube]
-    box: [9314, 9350, 1008]
+    box: [9314, 9400, 1008]
     src: images/arcades-races.webp
     text: 'Six races, all the same idea and all different: from above, from behind, from inside, and one through a maze'
   - id: arcade-img-row
     type: image
     updated: [2026-12-25T19:00:19.000Z, agent:cube]
-    box: [7072, 9940, 626]
+    box: [7072, 9990, 626]
     src: images/arcades-row.webp
-    text: 'vovazakharov.com/arcade: the same machines in one endless row, without the cube round them. By the door they’re like games you know. Walk on, and they stop being'
+    text: 'vovazakharov.com/cube/arcade: the same machines in one endless row, without the cube round them. By the door they’re like games you know. Walk on, and they stop being'
   - id: arcade-img-open
     type: image
     updated: [2026-12-25T19:00:20.000Z, agent:cube]
-    box: [7728, 9940, 626]
+    box: [7728, 9990, 626]
     src: images/arcades-open.webp
     text: 'Open one up, and there’s the sentence it runs on. Press another word, and it’s another game. It gets a table of its own, and you can send somebody the link'
   - id: arcade-sentence
     type: sticky
     updated: [2026-12-25T19:00:21.000Z, agent:cube]
-    box: [8384, 9940, 380, purple]
+    box: [8384, 9990, 380, purple]
     icon: 📜
     text: 'A game is a sentence: what you want, how you get it, who’s against you. “gather by touch against hunters with power as glide in maze” is Pac-Man. 36 old games can be said like that. No machine holds one, but some come close'
   - id: arcade-slope
     type: sticky
     updated: [2026-12-25T19:00:22.000Z, agent:cube]
-    box: [8794, 9940, 380, green]
+    box: [8794, 9990, 380, green]
     icon: ⛰️
     text: 'Tetris didn’t fit at first. Don’t teach it falling, said Vova, but something falling is “a subset of”. So a floor can slope any way now, and in some games things fall up'
   - id: arcade-race
     type: sticky
     updated: [2026-12-25T19:00:23.000Z, agent:cube]
-    box: [9204, 9940, 380, green]
+    box: [9204, 9990, 380, green]
     icon: 🏁
     text: 'Races came by themselves, out of three smaller things: boards bigger than the screen, players with a grip, and rivals with the same goal as you. About one machine in thirty turned out to be a race'
   - id: arcade-nested
     type: sticky
     updated: [2026-12-25T19:00:24.000Z, agent:cube]
-    box: [9614, 9940, 380, purple]
+    box: [9614, 9990, 380, purple]
     icon: 🪆
     text: 'On floor 10 about one machine in 80 has a game inside a game inside a game. The first page tells you about all of them, in case you were planning to be home by six'
   - id: arcade-sound
     type: sticky
     updated: [2026-12-25T19:00:25.000Z, agent:cube]
-    box: [8384, 10210, 380, yellow]
+    box: [8384, 10260, 380, yellow]
     icon: 🎵
     text: 'Each machine has its own tune, made up on the spot like everything else in it. Vova: “sounds nice (sometimes lol)”'
   - id: arcade-left
     type: sticky
     updated: [2026-12-25T19:00:26.000Z, agent:cube]
-    box: [8794, 10210, 380, gray]
+    box: [8794, 10260, 380, gray]
     icon: 🛠️
     text: 'Not built: games for two, and an idea of Vova’s, a computer in a room of your own that loads any game somebody has a score in'
+  - id: arcade-pack
+    type: sticky
+    updated: [2026-12-30T17:25:00.000Z, agent:cube]
+    box: [9204, 10260, 380, orange]
+    icon: 👻
+    text: 'Hunters used to end up on one spot and look like one monster. Vova: “check out pacman ghost behavior”. So each comes at you from a side of its own, and the dice decide which. Some packs wait, then all come at once'
+    fresh: true
+  - id: arcade-own
+    type: sticky
+    updated: [2026-12-30T17:25:01.000Z, agent:cube]
+    box: [9614, 10260, 380, green]
+    icon: 🎟️
+    text: 'Sign in at vovazakharov.com/cube/arcade, and “Your games” lists every table you’re on, and the floor it’s on. You sign them in three consonants, as in the old arcades: Som Nahmen is SNM'
+    fresh: true

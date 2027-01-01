@@ -1,6 +1,7 @@
 import { headingOf } from '@/arcade/shared/headings';
 
 import { type KindId, NOTHING, TICKS, YOU } from '../../../design';
+import { driveOn, isHeldBy, marshal } from '../../drive';
 import {
   carry,
   clearRows,
@@ -17,6 +18,7 @@ import {
   stir,
   tracedAt,
 } from '../../law';
+import { closeIn, comeIn } from '../../round';
 import {
   AT,
   bring,
@@ -56,10 +58,7 @@ import {
   X,
   Y,
 } from '../../world';
-import { closeIn } from './arena';
-import { comeIn } from './begin';
 import { act, isHushing, isStirring } from './deeds';
-import { driveOn, isHeldBy, marshal } from './drives';
 import { steerPlayer } from './steering';
 
 /** Leaves the trail behind the player, and closes it where they have come round. */

@@ -90,7 +90,43 @@
   "door": {
     "open": "Press {E} to open the door"
   },
+  "talk": {
+    "notes": {
+      "how": "Hold {R} to talk: players near you hear you, and see it in signs",
+      "early": "The microphone is ready. Hold {R} while you talk",
+      "refused": "Your browser keeps the microphone from this page. Allow it to talk",
+      "missing": "No microphone is heard",
+      "high": "Players meet from floor 7 down. Up here nobody hears you",
+      "away": "The world is out of reach. Try again in a moment"
+    },
+    "button": "Hold to talk",
+    "own": "What you say, in signs",
+    "heard": "Somebody hears you",
+    "unheard": "Nobody hears you"
+  },
+  "voices": {
+    "talks": "{name} is talking. {X} to mute",
+    "muted": "{name} is muted. {X} to unmute",
+    "undo": "{name} muted. {X} to undo, hold it to mute everyone",
+    "nobody": "Everyone is muted. Hold {X} to unmute",
+    "everybody": "Everyone is unmuted. Hold {X} to mute",
+    "brief": "{name} {loudspeaker} {X}",
+    "on": "You hear them",
+    "off": "Muted"
+  },
   "tapped": {
+    "talk": {
+      "how": "Hold the microphone button to talk: players near you hear you, and see it in signs",
+      "early": "The microphone is ready. Hold the button while you talk"
+    },
+    "voices": {
+      "talks": "{name} is talking. Tap to mute",
+      "muted": "{name} is muted. Tap to unmute",
+      "undo": "{name} muted. Tap to undo, hold to mute everyone",
+      "nobody": "Everyone is muted. Hold to unmute",
+      "everybody": "Everyone is unmuted. Hold to mute",
+      "brief": "{name} {loudspeaker}"
+    },
     "ways": {
       "wake": "Tap anywhere",
       "climb": "Tap to climb the ladder",

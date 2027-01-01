@@ -1,8 +1,17 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import { type Rolls, rollsOf } from '@/arcade/shared/rolls';
 
 import type { Design, KindId } from '../../design';
 import { compile, type Compiled } from '../../grammar';
-import { type Act, diceInside, diceOfAct, type Script } from './script';
+import {
+  type Act,
+  completeScript,
+  diceInside,
+  diceOfAct,
+  readScript,
+  type Script,
+} from './script';
 
 /** An act's design, and that of what is behind its doors. */
 export type Designed = Compiled & { inside: Designed | null };
@@ -44,6 +53,31 @@ export function designsOf({
   const dice = rollsOf(number);
   const all = acts.map((act, nth) => designed(act, diceOfAct(dice, nth)));
   return all.includes(null) ? null : all.filter((one) => one !== null);
+}
+
+/** Why a sentence says no game: words nobody knows, or a gene where it does not fit. */
+export type Trouble =
+  | { unknown: readonly string[] }
+  | { gene: string; fits: readonly string[] };
+
+/** What a sentence says, the dice having filled in what it leaves open, with the designs of its acts. */
+type GameSaid = Script & { designs: readonly Designed[] };
+
+/** The game `text` says, or why it says none. */
+export function gameSaid(text: string): GameSaid | Trouble {
+  const reading = readScript(text);
+  if (reading.unknown.length > 0) return pick(reading, 'unknown');
+  const script = completeScript(reading);
+  if ('gene' in script) return script;
+  const designs = designsOf(script);
+  return designs === null ? { gene: '', fits: [] } : { ...script, designs };
+}
+
+/** The game `text` says, for a `text` that a machine holds, and so surely says one. */
+export function gameSurelySaid(text: string): GameSaid {
+  const said = gameSaid(text);
+  if ('designs' in said) return said;
+  throw new Error(`Says no game: ${text}`);
 }
 
 /** Every one of `acts` and of what is behind their doors, in the order a script has them. */

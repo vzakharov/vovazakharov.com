@@ -6,6 +6,7 @@ import {
   type Drawing,
   type Entry,
   type Movement,
+  saidSchema,
   shownId,
 } from '@/cube/shared/backend-protocol';
 
@@ -22,10 +23,10 @@ import {
 import { Rooms, Seats } from '@/cube-backend/entities/presence';
 import type { Beings } from '@/cube-backend/features/beings';
 import {
-  type Answered,
   arrived,
   cubonsOn,
   type Floor,
+  followingOf,
   isKept,
   type Order,
   owedBy,
@@ -38,8 +39,9 @@ import { comesAlive, drawnThere } from './alive';
 import { chronicleIn, type Tell } from './chronicle';
 import { type Figures, figuresIn } from './figures';
 import { forgets } from './forgetting';
-import { saidSchema, type WorldParts } from './parts';
+import type { WorldParts } from './parts';
 import {
+  answers,
   type Guest,
   leftBy,
   newcomer,
@@ -62,7 +64,7 @@ export class World {
   readonly #commit: Commits['commit'];
   readonly #after: Commits['after'];
   readonly #rooms = new Rooms();
-  readonly #seats = new Seats(this.#rooms);
+  readonly #seats = new Seats(this.#rooms, followingOf());
   readonly #ledger: ServerLedger;
   readonly #beings: Beings;
   readonly #floor: Floor;
@@ -118,7 +120,7 @@ export class World {
         players: this.#players,
       }),
     };
-    this.#record = recordingOn(this.#floor, parts);
+    this.#record = recordingOn(this.#floor);
     this.cubons = cubonsOn(this.#floor, commit);
     commit(() => {
       comesAlive(this.#floor, parts.creatures);
@@ -139,10 +141,12 @@ export class World {
         if ('film' in said) {
           guest.body.film(said);
           this.tick();
-        } else if ('seat' in said) guest.body.sit(said);
+        } else if ('hears' in said) guest.body.hear(said);
+        else if ('seat' in said) guest.body.sit(said);
+        else if ('talk' in said) guest.body.talk(said, this.#parts.clock());
         else if (!('do' in said)) {
           this.#move(guest, said);
-          if (said.ask !== undefined) this.#answer(guest, said.ask, null);
+          if (said.ask !== undefined) answers(guest, said.ask, null);
         } else if (said.do === 'hello') await this.#hello(guest, said);
         else await this.#order(guest, said);
       },
@@ -290,16 +294,11 @@ export class World {
     const entries = this.#ledger.toldTo(account, since);
     if (entries.length > 0) guest.send({ news: 'entries', entries });
     guest.greeted = true;
-    this.#answer(
+    answers(
       guest,
       ask,
       session !== undefined && account === null ? 'signed-out' : null,
     );
-  }
-
-  #answer({ send }: Guest, ask: number, answer: Answered): void {
-    const said = typeof answer === 'string' ? { denied: answer } : answer;
-    send({ news: 'answer', ask, ...said });
   }
 
   /** Has `guest` be `account`'s, and answers with the death that waits for it. */
@@ -375,7 +374,7 @@ export class World {
   async #order(guest: Guest, order: Order): Promise<void> {
     const { account: orderer, body } = guest;
     if (orderer === null) {
-      this.#answer(guest, order.ask, 'signed-out');
+      answers(guest, order.ask, 'signed-out');
       return;
     }
     const ready = await (order.do === 'record'
@@ -393,7 +392,7 @@ export class World {
     this.#parts.log.info('ordered', { ...pick(order, 'do'), denied });
     const player = this.#players.get(account);
     if (order.do === 'risen' && player !== undefined) player.dead = false;
-    this.#answer(guest, order.ask, answer);
+    answers(guest, order.ask, answer);
     // A fire lit, a room bought, a match struck: each is news to a being.
     if (denied === null) this.tick();
   }

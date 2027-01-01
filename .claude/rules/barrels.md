@@ -1,9 +1,20 @@
 ---
-description: The docstring a barrel under src/ opens with — what it says, how long, and when to reread it
+description: What a barrel under src/ holds — re-exports alone — and the docstring it opens with, what it says, how long, and when to reread it
 paths:
   - src/**/index.ts
   - src/**/index.*.ts
 ---
+
+# A barrel only re-exports
+
+**A barrel holds `export … from` and nothing it declares itself**, a segment of
+one module included, which `vova/barrel-reexports-only` holds. Code in a barrel
+is out of its own slice's reach: a sibling or a test needing it imports the
+slice's entry from inside, a cycle as soon as the barrel re-exports that
+sibling. So it goes in a module named for what it holds: in one of the slice's
+segments, or beside the barrel where the folder is itself a segment, of `shared`
+or `app`. A bare import may stay — `import 'server-only'`, a stylesheet — since
+it binds nothing to re-export.
 
 # A barrel says what its group is
 

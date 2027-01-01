@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 import { entriesSchema, overlaid } from '@/cube/shared/backend-protocol';
 import { expire, heldNow, renew, subscribe } from '@/cube/features/account';
-import { openWorld, type Told, toldFrom } from '@/cube/features/link';
+import { openWorld, type Told, toldFrom, withEcho } from '@/cube/features/link';
 
 /**
  * The ledger as the build had it, which the server's later entries go over. A
@@ -14,9 +14,11 @@ const BAKED = overlaid(
 );
 
 /** The page's world, as its account is one: connected while a walk tends it. */
-export const world = openWorld(
-  { identity: () => heldNow().identity, renew, expire, subscribe },
-  BAKED,
+export const world = withEcho(
+  openWorld(
+    { identity: () => heldNow().identity, renew, expire, subscribe },
+    BAKED,
+  ),
 );
 
 const untold = toldFrom(BAKED);

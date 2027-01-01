@@ -15,6 +15,7 @@ import {
   handsOf,
   type Input,
   NONE_AROUND,
+  plantedMaze,
   plantedWalls,
   play,
   type Player,
@@ -24,7 +25,6 @@ import {
 } from '@/cube/features/player';
 
 import { eyeOn, mannequinOn } from './hands-stage';
-import { rolledMaze } from './planted-rooms';
 
 /** Seconds of a frame of what is played. */
 export const PLAYED_FRAME = 1 / 60;
@@ -159,7 +159,7 @@ export function setAlight(n: number, seconds: number) {
     {
       setting,
       epochNow: at,
-      portalNear: (room) => portalNear(rolledMaze, room, POINTS_WITHIN),
+      portalNear: (room) => portalNear(plantedMaze, room, POINTS_WITHIN),
       ...pick(UNALTERED, 'mannequins'),
     },
     start,

@@ -50,7 +50,6 @@ items:
   - id: restroom-price
     type: sticky
     updated: [2026-12-30T17:25:01.000Z, agent:cube]
-    fresh: true
     box: [10888, 8840, 380, orange]
     icon: 📌
     text: 'Pinning costs 499 cubles on the deep floors, half of what it used to, and it’s for good. They’re held back rather than spent, until the drawing is alive'
@@ -189,35 +188,30 @@ items:
   - id: restroom-img-cubon
     type: image
     updated: [2026-12-30T17:25:02.000Z, agent:cube]
-    fresh: true
     box: [10478, 11120, 626]
     src: images/restroom-cubon.webp
     text: 'A cubon: a gift good for one drawing, pinned for free. Vova picked the cloakroom ticket out of five designs, and said, “I don’t think we need to put colors on it.” The pens beside it come with it, and work on its own sheet of paper only'
   - id: restroom-img-cubon-offer
     type: image
     updated: [2026-12-30T17:25:03.000Z, agent:cube]
-    fresh: true
     box: [11134, 11120, 626]
     src: images/restroom-cubon-offer.webp
     text: 'Share a cubon, and you get a link. Whoever opens it gets the cubon, and if they aren’t signed in yet, they wake up in a restroom stall and are asked to. Opening your own link does nothing, or else, said Vova, “they might click it just to test, and redeem it instantly”'
   - id: restroom-img-cubon-waived
     type: image
     updated: [2026-12-30T17:25:04.000Z, agent:cube]
-    fresh: true
     box: [11790, 11120, 626]
     src: images/restroom-cubon-waived.webp
     text: 'Redeem it, and you’re in a restroom with a wall to pin to, free of the usual tax. “The tax label should strike through the price and say ‘waived’ over it,” said Vova. You can still go back to where you were'
   - id: restroom-cubon-why
     type: sticky
     updated: [2026-12-30T17:25:05.000Z, agent:cube]
-    fresh: true
     box: [12446, 11120, 380, yellow]
     icon: 🎁
     text: 'Why give drawings away? The daily gifts of cubles never take anybody past 400, and the cheapest wall is 499. So for now, on the live site, a cubon is the only way to pin anything'
   - id: restroom-cubon-taken
     type: sticky
     updated: [2026-12-31T08:06:31.000Z, agent:cube]
-    fresh: true
     box: [12856, 11120, 380, pink]
     icon: 🫴
     text: 'When somebody takes your cubon, you’re told, and told again once they redeem it, even if you come back days later on another device. “We know where they are, yes?” said Vova. So the second time there’s a button that takes you there, once, and for the usual tax. Going there, he said, is “to see how they draw a creature and hang it, and maybe help them”'

@@ -13,11 +13,13 @@ import { about, turned } from '@/cube/features/happenings';
 import {
   inked,
   nth,
-  penned,
   type Pens,
   type Placing,
+  putDown,
+  settled,
   type Skin,
   skinOf,
+  strokesOf,
   unitOf,
 } from './ink';
 import type { Stance } from './pose';
@@ -92,15 +94,21 @@ function onFace([across, down]: Penned): Vec3 {
 }
 
 /** A line of the drawing laid on the face, in steps short enough to go round it. */
-const laidOn = (points: readonly Penned[]): Vec3[] =>
-  points.flatMap((to, leg) => {
-    const from = points[leg - 1] ?? to;
-    const steps = Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / 16);
-    return Array.from({ length: Math.max(1, steps) }, (_, step) => {
-      const share = (step + 1) / Math.max(1, steps);
-      return onFace([lerp(from[0], to[0], share), lerp(from[1], to[1], share)]);
-    });
-  });
+const laidOn = (points: readonly Penned[]) =>
+  strokesOf(
+    points.flatMap((to, leg) => {
+      const from = points[leg - 1] ?? to;
+      const long = Math.hypot(to[0] - from[0], to[1] - from[1]);
+      const steps = Math.max(1, Math.ceil(long / 16));
+      return Array.from({ length: steps }, (_, step) => {
+        const share = (step + 1) / steps;
+        return onFace([
+          lerp(from[0], to[0], share),
+          lerp(from[1], to[1], share),
+        ]);
+      });
+    }),
+  );
 
 /** The green pen's lines: the eye gone over twice, the one left open, and what is in them. */
 const EYES = {
@@ -150,27 +158,27 @@ const EYES = {
   ],
 } as const satisfies Record<string, unknown>;
 
-const MOUTH: readonly Penned[] = [
+const MOUTH = laidOn([
   [436, 641],
   [438, 655],
   [456, 662],
   [514, 668],
   [533, 659],
   [554, 638],
-];
+]);
 
 /** The blue pen's lines that went on into the head: the end of the small ear, and of the big. */
-const OVERSHOT: ReadonlyArray<readonly Penned[]> = [
-  [
+const OVERSHOT = [
+  ...laidOn([
     [425, 402],
     [441, 414],
     [458, 431],
-  ],
-  [
+  ]),
+  ...laidOn([
     [702, 540],
     [664, 588],
     [623, 641],
-  ],
+  ]),
 ];
 
 /** An ear between two roots on the head, and where its tip is laid back, as drawn, and pricked. */
@@ -270,8 +278,8 @@ function faceOf(
 ): Quad[] {
   const [open, right, up] = eyes;
   const lid = clamp(open, 0.04, 1.35);
-  const line = (points: readonly Penned[], pen = ink) =>
-    penned(room, laidOn(points), pen, place);
+  const line = (points: readonly Penned[]) =>
+    putDown(room, laidOn(points), ink, place);
   const lidded = ([across, down]: Penned): Penned => [
     across,
     EYES.level + (down - EYES.level) * lid,
@@ -289,7 +297,7 @@ function faceOf(
             ),
           ),
         )),
-    ...line(MOUTH),
+    ...putDown(room, MOUTH, ink, place),
   ];
 }
 
@@ -309,15 +317,13 @@ export function headOf(
   green: number,
 ): Quad[] {
   const own = headed(pose);
-  const place: Placing = (point) => placed(own(point));
+  const place = settled((point) => placed(own(point)));
   const [small, big, pulled] = pose.ears;
   return [
     ...inked(room, HEAD, pens, place),
     ...inked(room, earOf(SMALL_EAR, small, 0, 20), pens, place),
     ...inked(room, earOf(BIG_EAR, big, pulled, 26), pens, place),
-    ...OVERSHOT.flatMap((points) =>
-      penned(room, laidOn(points), pens.ink, place),
-    ),
+    ...putDown(room, OVERSHOT, pens.ink, place),
     ...faceOf(room, pose, green, place),
   ];
 }

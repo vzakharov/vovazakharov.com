@@ -8,6 +8,7 @@ export const vovaRules = {
   ...withSeverity('error', [
     'vova/alias-namesake-imports', // a name a file imports from two modules takes an `as` on every import of it, so none reads as the only one
     'vova/barrel-docstring', // a barrel of two functions or more opens with one paragraph saying what they are together and where the group ends
+    'vova/barrel-reexports-only', // a barrel under src/ declares nothing, so a module of its slice never has to import the slice's own entry
     'vova/error-class-name', // `errorClass(name)` takes the name of the constant it initializes, so a stack trace names the class the code reads
     'vova/no-default-true', // boolean params must default off — invert (enabled=true → disabled=false) instead of defaulting true
     'vova/no-export-namesake', // a module-level value may not share its name with another in its app when either is exported, since an import binds by name and a wrong constant of the right type passes tsc (type-aware)

@@ -34,11 +34,10 @@ import {
 } from '@/cube/features/account';
 import type { Owned } from '@/cube/features/link';
 
-import type { AccountCopy } from '../config/account-copy';
+import type { WithAccountCopy } from '../config/account-copy';
 import { formatDay } from '../lib/format-day';
 import { GoogleButton } from './google-button';
-
-type WithAccountCopy = { copy: AccountCopy };
+import { PublicLine, PublicLink } from './public-line';
 
 /** Who is playing, as the account feature tells it, and what they own. */
 type WithAccount = {
@@ -162,7 +161,9 @@ function Stepped({
     case 'erasing': {
       return (
         <Stage {...{ copy }} action={erasing}>
-          {copy.eraseWhy}
+          {fillSlots(copy.eraseWhy, {
+            list: <PublicLink>{copy.publicList}</PublicLink>,
+          })}
         </Stage>
       );
     }
@@ -192,7 +193,11 @@ function Stepped({
       );
     }
     case 'erased': {
-      return <Text size="sm">{copy.erased}</Text>;
+      return (
+        <Text size="sm">
+          {step.isBegunAnew ? copy.erasedEarlier : copy.erased}
+        </Text>
+      );
     }
     case 'failed': {
       return (
@@ -222,6 +227,9 @@ export function AccountDialog({
     identity === null ? (
       <>
         <Text size="sm">{copy.why}</Text>
+        <Text size="sm">
+          <PublicLine {...{ copy }} />
+        </Text>
         <GoogleButton label={copy.google} onClick={signIn} />
       </>
     ) : (

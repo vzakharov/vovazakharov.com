@@ -2,11 +2,11 @@ import type { CanDispose } from '@/kernel/shared/typings';
 
 import type { Glass } from '@/arcade/shared/glass';
 import type { Row } from '@/arcade/shared/scores';
-import type { Slot } from '@/arcade/entities/game';
+import type { Slot, Trouble } from '@/arcade/entities/game';
 import type { Glyphs } from '@/arcade/features/picture';
 
 import type { Moment } from '../../asks';
-import type { Held, Trouble } from '../../holding';
+import type { Held } from '../../holding';
 import type { Heard, Play, Playing } from '../../play';
 
 /** A machine, as whoever stands it somewhere has it. */

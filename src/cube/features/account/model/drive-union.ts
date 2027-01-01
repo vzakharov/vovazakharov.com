@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { pick } from '@/kernel/shared/lib/collections';
+
 import { pack, unpack } from '@/cube/shared/console';
 import {
   isEmpty,
@@ -7,6 +9,7 @@ import {
   keptCopySchema,
   mergeKept,
   newTo,
+  type Settings,
   taking,
 } from '@/cube/shared/keeping';
 
@@ -17,6 +20,10 @@ const FILE = 'kept.json';
 /** What `kept.json` holds: everything kept, as `pack` packs it. */
 const heldSchema = z.object({ kept: z.string() }).nullable();
 
+/** Deletes the Drive's copy of everything kept. */
+export const dropKept = async (drive: string): Promise<void> =>
+  folder.drop(drive, FILE);
+
 /** Whatever is of one player, by their public ID. */
 export type WithPlayer = { player: string };
 
@@ -24,11 +31,11 @@ export type WithPlayer = { player: string };
 export type UnionAsked = WithPlayer & { drive: string; isLast: boolean };
 
 /**
- * What came of it: the switches among what this browser gained, null where it
+ * What came of it: the settings among what this browser gained, null where it
  * gained nothing, and all that both copies now hold, null unless asked for: a
  * long walk takes a page several frames to be handed.
  */
-export type Union = { gained: Kept['switches'] | null; both: Kept | null };
+export type Union = { gained: Settings | null; both: Kept | null };
 
 /**
  * Makes one of the player's two copies. The Drive's is read and merged in
@@ -51,7 +58,7 @@ export async function united({
   if (!isEmpty(lacked))
     await folder.write(drive, FILE, { kept: await pack(both) });
   return {
-    gained: isEmpty(gained) ? null : gained.switches,
+    gained: isEmpty(gained) ? null : pick(gained, 'switches', 'voices'),
     both: isLast ? both : null,
   };
 }
