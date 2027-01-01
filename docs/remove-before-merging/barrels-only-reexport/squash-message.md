@@ -15,8 +15,9 @@ stops at src/, since under scripts/ and eslint/ an index.ts is its
 folder's main module rather than a slice's public API.
 
 deploy.yml reads the live cube Worker's address out of the source, now
-in backend-protocol/backend.ts. worldOf leaves the cube's public API,
-nothing outside its segment reading it.
+in backend-protocol/backend.ts. This merge publishes nothing, so that
+path first runs at the next one that does. worldOf leaves the cube's
+public API, nothing outside its segment reading it.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
