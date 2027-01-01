@@ -4,11 +4,13 @@
  * does there is the page's `creatures`; what else stirs is `happenings`.
  */
 
+export { KAREN } from './config/karen';
 export { asDrawing } from './model/drawn';
-export type { Climber, Trailing } from './model/habits';
+export type { Climber, Kicking, Trailing } from './model/habits';
 export { homeOf } from './model/home';
-export { type Creature, CREATURES } from './model/made';
+export { type Creature, CREATURES, FISH_IN_SHOES } from './model/made';
 export {
+  type Climbed,
   type Climbing,
   type IntoNight,
   madeOf,

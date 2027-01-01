@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import { type Altered, UNALTERED } from '@/cube/entities/ledger';
 import {
   NIGHT,
@@ -7,6 +9,7 @@ import {
   restroomsFrom,
   restroomTime,
   type Room,
+  roomAt,
   roomKey,
   type Setting,
   type Vec3,
@@ -32,9 +35,21 @@ import {
 /** The room a creature is in at an instant, what it shows there, and about where that is. */
 export type Caught = WithQuads & { within: Setting; whereabouts: Vec3 };
 
-/** The first night a creature is out from the page's own instant on, in the restroom it hangs in where nobody has pinned it. */
-export async function firstNight(creature: Creature, isHidden: boolean) {
-  const home = homeOf(plantedMaze, creature, () => false);
+/** Which night of a creature to look at: one its drawing is hidden in, and one out of a restroom nobody pinned it in. */
+type Looked = { asHidden: boolean; isElsewhere: boolean };
+
+/**
+ * The first night a creature is out from the page's own instant on, in the
+ * restroom its player pinned it in, or elsewhere: in one rolled by its name, on
+ * whatever floor, its `homeFloor` or not.
+ */
+export async function firstNight(
+  creature: Creature,
+  { asHidden, isElsewhere }: Looked,
+) {
+  const home = isElsewhere
+    ? homeOf(plantedMaze, pick(creature, 'name'), () => false)
+    : roomAt(creature.restroom);
   const [restroom] = restroomsFrom(plantedMaze, home, 1);
   if (restroom === undefined || roomKey(restroom.room) !== roomKey(home))
     throw new Error(`${roomKey(home)} is no restroom`);
@@ -48,7 +63,7 @@ export async function firstNight(creature: Creature, isHidden: boolean) {
     pinnedAt,
     creature: name,
     drawing: asDrawing(lines),
-    ...(isHidden ? { fate: 'hidden' as const } : {}),
+    ...(asHidden ? { fate: 'hidden' as const } : {}),
   };
   const world: Altered = worldWith(UNALTERED, pinned);
   // A millisecond in, whichever way the instant it falls at was rounded.

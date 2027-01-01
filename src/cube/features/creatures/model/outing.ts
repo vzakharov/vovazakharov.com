@@ -19,13 +19,14 @@ export type Climbing = OfCreature & { climbedFor: number };
 /** Told of the seconds since a night fell. */
 export type IntoNight = { sinceDusk: number };
 
+/** How far out it is at a second of some night. */
+export type Climbed = Climbing & OfNight & IntoNight;
+
 /** A creature's night out, as it stands at an instant. */
-export type Outing = Climbing &
-  OfNight &
-  IntoNight & {
-    /** Seconds until the night is over. */
-    untilDawn: number;
-  };
+export type Outing = Climbed & {
+  /** Seconds until the night is over. */
+  untilDawn: number;
+};
 
 /** The creature that climbs out of what is `pinned`; null while nobody has made one, and for a drawing with any `fate`. */
 export function madeOf(

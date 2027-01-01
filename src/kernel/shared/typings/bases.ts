@@ -175,6 +175,9 @@ export type Routed = { route: string };
 /** Rendered or authored text, as opposed to a title or a label. */
 export type WithText = { text: string };
 
+/** The sentences a piece opens with, there to make one want the rest. */
+export type WithLede = { lede: string };
+
 /** What was typed, as typed — before anything is made of it. */
 export type Typed = { typed: string };
 

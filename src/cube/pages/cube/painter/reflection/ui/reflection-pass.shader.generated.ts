@@ -4,6 +4,9 @@
 import { wgsl } from '@/gpu/shared/shader';
 import { SIGHT_LINE } from '@/gpu/shared/view';
 
+import { WATER_LIGHT } from '@/nature/shared/water';
+
+import { FLOOD } from './flood.shader.generated';
 import { REFLECTION_NUMBERS } from './reflection-numbers';
 
 export const REFLECTION_PASS = wgsl(
@@ -17,6 +20,7 @@ struct View {
   eye: vec4f,
   /// The screen in pixels, focal length (zero without walkers), top blur level.
   size: vec4f,
+  flood: Flood,
 }
 
 @group(0) @binding(0) var<uniform> view: View;
@@ -45,6 +49,9 @@ const OFF = -1e9;
 /// Levels below the one a blur that wide would pick: a level is a box, and
 /// a box blurs harder than an edge spread that wide.
 const SHARPEN = 1.0;
+/// Units of the frame past a face of the water at which what is seen through
+/// it is looked for, where that is no nearer.
+const BEYOND = 0.35;
 /// Samples along the blur's long side, and the longest it runs, as a share
 /// of the screen's height.
 const TAPS = 5;
@@ -153,6 +160,11 @@ fn walk(start: vec3f, ray: vec3f, origin: vec2f) -> vec4f {
   return vec4f(0.0);
 }
 
+/// Where on the screen the middle of \`texel\` is.
+fn uvAt(texel: vec2i) -> vec2f {
+  return (vec2f(texel) + 0.5) / view.size.xy;
+}
+
 /// The way from the eye through \`uv\` on the screen, unit length.
 fn sightAt(uv: vec2f) -> vec3f {
   return sightThrough(view.inverse, view.eye.xyz, uv);
@@ -161,8 +173,7 @@ fn sightAt(uv: vec2f) -> vec3f {
 /// What the scene shows at \`texel\`, as a point of the frame.
 fn shownAt(texel: vec2i) -> vec3f {
   let at = onFrame(texel);
-  let uv = (vec2f(at) + 0.5) / view.size.xy;
-  return view.eye.xyz + sightAt(uv) * (metresAt(at) / view.eye.w);
+  return view.eye.xyz + sightAt(uvAt(at)) * (metresAt(at) / view.eye.w);
 }
 
 /// Metres the face shown at \`texel\` runs across one pixel along \`axis\`,
@@ -228,9 +239,8 @@ fn walkerLight(uv: vec2f, soft: f32, room: vec3f) -> vec3f {
   return sum / f32(neighbours + 1);
 }
 
-@fragment
-fn reflectionMain(@builtin(position) pixel: vec4f) -> @location(0) vec4f {
-  let texel = vec2i(pixel.xy);
+/// The scene at \`texel\`, its mirror filled in.
+fn mirrored(texel: vec2i) -> vec4f {
   let lit = textureLoad(scene, texel, 0);
   let left = textureLoad(mirror, texel, 0);
   if (left.a < 0.0) {
@@ -240,7 +250,7 @@ fn reflectionMain(@builtin(position) pixel: vec4f) -> @location(0) vec4f {
     return lit;
   }
   let facing = textureLoad(plane, texel, 0);
-  let uv = pixel.xy / view.size.xy;
+  let uv = uvAt(texel);
   let sight = sightAt(uv);
   let start = view.eye.xyz + sight * (metresAt(texel) / view.eye.w);
   let struck = walk(start, reflect(sight, normalize(facing.xyz)), uv);
@@ -255,7 +265,121 @@ fn reflectionMain(@builtin(position) pixel: vec4f) -> @location(0) vec4f {
   }
   return vec4f(lit.rgb + left.a * shown, lit.a);
 }
+
+/// Metres from the eye to whoever or whatever is shown at \`texel\`.
+fn nearestAt(texel: vec2i) -> f32 {
+  let walker = -textureLoad(mirror, texel, 0).a;
+  return select(metresAt(texel), walker, walker > 0.0);
+}
+
+/// How much light there is about the eye: the whole frame's, run together.
+fn about() -> f32 {
+  var sum = vec3f(0.0);
+  for (var i = 0; i < 4; i++) {
+    let at = vec2f(0.25) + 0.5 * vec2f(f32(i & 1), f32(i >> 1u));
+    sum += textureSampleLevel(scene, blurSampler, at, view.size.w).rgb;
+  }
+  return dot(sum * 0.25, vec3f(0.2126, 0.7152, 0.0722));
+}
+
+/// What is shown at \`texel\`, seen through the water from where the sight to
+/// it is \`enters\` metres long to where that is \`leaves\`.
+fn inWater(texel: vec2i, enters: f32, leaves: f32, body: vec3f) -> vec3f {
+  let light = mirrored(texel);
+  let at = view.eye.xyz + sightAt(uvAt(texel)) * (light.a / view.eye.w);
+  let lit = light.rgb * webbed(view.flood, at);
+  return through(view.flood, lit, min(light.a, leaves) - enters, body);
+}
+
+/// Where on the screen a sight through \`uv\` lands that goes on from \`on\` by
+/// \`bent\`, \`far\` units more: bent less the nearer the edge of the screen, past
+/// which nothing is known.
+fn aside(uv: vec2f, on: vec3f, bent: vec3f, far: f32) -> vec2f {
+  let at = onScreen(on + bent * min(far, BEYOND));
+  let edge = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
+  return mix(uv, at.xy, at.z * smoothstep(0.0, 0.2, edge));
+}
+
+/// The scene at \`texel\`, seen through the water that stands in it.
+fn flooded(texel: vec2i) -> vec4f {
+  let unit = view.eye.w;
+  let uv = uvAt(texel);
+  let sight = sightAt(uv);
+  let wade = wading(view.flood, view.eye.xyz, sight, unit);
+  let shown = nearestAt(texel) / unit;
+  if (wade.leaves <= wade.enters || shown <= wade.enters) {
+    return mirrored(texel);
+  }
+  let body = view.flood.tint.rgb * about() * 2.2;
+  let isUnder = wade.enters * unit <= MASK * 1.001;
+  if (isUnder && shown <= wade.leaves) {
+    return vec4f(inWater(texel, 0.0, shown * unit, body), shown * unit);
+  }
+  // Out of the water, or into it, through one face.
+  let crosses = select(wade.enters, wade.leaves, isUnder);
+  let on = view.eye.xyz + sight * crosses;
+  let calm = select(wade.inBy, -wade.outBy, isUnder);
+  let face =
+    select(
+      leaning(view.flood, on, wade.inBy),
+      -leaning(view.flood, on, wade.outBy),
+      isUnder,
+    );
+  let slowed = select(1.0 / BENDS, BENDS, isUnder);
+  let bent = refract(sight, face, slowed);
+  // From under water all of it is mirrored but what comes in overhead.
+  let steep = dot(bent, bent) > 0.0;
+  let cosine = select(dot(-sight, face), dot(bent, -face), isUnder);
+  let share = select(1.0, fresnel(cosine), steep);
+  var light = vec3f(0.0);
+  var metres = shown * unit;
+  if (share < 1.0) {
+    let far = shown - crosses;
+    var seen = onFrame(vec2i(aside(uv, on, bent, far) * view.size.xy));
+    if (nearestAt(seen) < crosses * unit) {
+      seen = texel;
+    }
+    // As far off as through water at rest, and that between the texels: a lens
+    // that draws a line where depth breaks would draw one round each ripple.
+    let still = aside(uv, on, refract(sight, calm, slowed), far);
+    let rests = textureSampleLevel(scene, blurSampler, still, 0.0).a;
+    metres = select(metres, rests, rests > crosses * unit);
+    if (isUnder) {
+      let over = mirrored(seen);
+      let beyond = view.eye.xyz + sight * (over.a / unit);
+      light = over.rgb * webbed(view.flood, beyond);
+    } else {
+      light = inWater(seen, crosses * unit, wade.leaves * unit, body);
+    }
+  }
+  let struck = walk(on, reflect(sight, face), uv);
+  var back = body;
+  if (struck.w > 0.0) {
+    let ran = abs(struck.z) * unit;
+    var there = blurred(struck.xy, 0.035 * ran);
+    if (isUnder) {
+      there = through(view.flood, there, ran, body);
+    }
+    back = mix(body, there, struck.w);
+  }
+  light = mix(light, back, share);
+  if (isUnder) {
+    light = through(view.flood, light, crosses * unit, body);
+  }
+  return vec4f(light, metres);
+}
+
+@fragment
+fn reflectionMain(@builtin(position) pixel: vec4f) -> @location(0) vec4f {
+  let texel = vec2i(pixel.xy);
+  if (view.flood.corner.w > 0.0) {
+    return flooded(texel);
+  }
+  return mirrored(texel);
+}
 `,
   REFLECTION_NUMBERS,
+  FLOOD,
   SIGHT_LINE,
+  WATER_LIGHT,
 );

@@ -21,6 +21,7 @@ export {
   OVER_BALL,
   padOf,
   PRESSING,
+  type Ring,
   turnedAbout,
   type WhichHand,
 } from './hand';
@@ -120,6 +121,7 @@ export {
   type Step,
   stepped,
   STEPS,
+  type Stuff,
   type ThingAt,
   UP,
   wallAcross,

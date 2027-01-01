@@ -73,14 +73,25 @@ type Errand = { way: readonly Passing[]; stay: number };
 /** The errands of a stroll, one after another, that leave time for the way home, and that way. */
 function errandsOf(
   rolled: RolledMaze,
-  { name, night, hangsIn: home, outFor, speed, stays }: StrollAsked,
+  {
+    name,
+    night,
+    hangsIn: home,
+    outFor,
+    speed,
+    stays,
+    withinRooms = Infinity,
+  }: StrollAsked,
   barred: ReadonlySet<string>,
 ): Errand[] {
   const rolls = rollWith(Rolls, (path) =>
     pathHash('0')(`cube/creatures/${name}/stroll/${path}`),
   );
   const perRoom = CROSSES / speed;
-  const reach = Math.max(LEAST_REACH, outFor / perRoom / OF_ALL_ROOMS);
+  const reach = Math.min(
+    withinRooms,
+    Math.max(LEAST_REACH, outFor / perRoom / OF_ALL_ROOMS),
+  );
   /** The way from `from` to `to`, null where it is longer than `most` rooms or leads through one that is barred. */
   const wayTo = (from: Room, to: Room, most: number): Passing[] | null => {
     if (most < 1 || roomsTo(rolled, from, to, most) === Infinity) return null;
@@ -107,7 +118,9 @@ function errandsOf(
     // The rooms between home and home, neither end of which is walked across.
     const most = Math.floor((left - stay) / perRoom) + 1;
     const isThere = roomKey(to) === roomKey(home) || !isRoom(to.n, to.x, to.y);
-    const steps = isThere ? null : wayTo(at, to, most - 1);
+    const steps = isThere
+      ? null
+      : wayTo(at, to, Math.min(most - 1, withinRooms));
     const back = steps && wayTo(to, home, most - steps.length);
     if (steps === null || back === null) {
       failed += 1;

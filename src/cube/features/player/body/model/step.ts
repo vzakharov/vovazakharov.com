@@ -1,3 +1,5 @@
+import { clamp01 } from '@/scene/shared/lib/ease';
+
 import { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
 import { positiveTurn } from '@/cube/shared/lib/turn';
 import type {
@@ -180,18 +182,20 @@ export function strideOf(
   return [forward * cos - right * sin, forward * sin + right * cos];
 }
 
+/** The share of its pace water up to its eyes takes from a body. */
+const WADES = 0.5;
+
 /**
  * `pose` after `dt` seconds of `input` among `walls`, standing on its slab:
- * walking, colliding and eye height go by its scale, turning does not.
+ * walking, colliding and eye height go by its scale, turning does not, and it
+ * is slower the deeper it wades.
  */
 export function step(pose: Pose, input: Input, dt: number, walls: Ways): Pose {
   const gaze = turned(pose, input, dt);
   const speed = input.running ? RUN_SPEED : WALK_SPEED;
-  const [east, south] = strideOf(input, gaze.yaw, speed * pose.scale * dt);
-  return walk(
-    { ...pose, ...gaze, eyeAbove: EYE_HEIGHT * pose.scale },
-    east,
-    south,
-    walls,
-  );
+  const eyeAbove = EYE_HEIGHT * pose.scale;
+  const wades = 1 - WADES * clamp01((walls.wading ?? 0) / eyeAbove);
+  const reach = speed * wades * pose.scale * dt;
+  const [east, south] = strideOf(input, gaze.yaw, reach);
+  return walk({ ...pose, ...gaze, eyeAbove }, east, south, walls);
 }

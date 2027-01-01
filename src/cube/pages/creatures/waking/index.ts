@@ -9,6 +9,6 @@ export {
   type Waking,
   type WakingAt,
   wakingOf,
+  type WakingsAt,
   type WithWaking,
-  type WithWakings,
 } from './lib/waking';

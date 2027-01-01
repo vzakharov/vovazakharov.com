@@ -39,7 +39,7 @@ export {
   SOUNDING_ISLAND,
   surfAt,
 } from './outdoors';
-export { type Running, tapLasts, tapRunning } from './repertoire';
+export { type Running, tapLasts, tapRunning, waterMoved } from './repertoire';
 export {
   air,
   bufferOf,

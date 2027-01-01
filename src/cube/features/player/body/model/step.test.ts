@@ -183,6 +183,16 @@ describe('step controls', () => {
     const end = step(pose(), { ...ahead, running: true }, dt, allOpen);
     assert.ok(Math.abs(end.u - 0.5 - RUN_SPEED * dt) < NEAR);
   });
+
+  it('wades the slower the deeper, never under half its pace', () => {
+    const dt = 0.1;
+    const went = (deep: number): number =>
+      step(pose(), ahead, dt, { ...allOpen, wading: deep }).u - 0.5;
+    assert.ok(Math.abs(went(0) - WALK_SPEED * dt) < NEAR);
+    assert.ok(went(EYE_HEIGHT / 2) < went(0));
+    assert.ok(went(EYE_HEIGHT) < went(EYE_HEIGHT / 2));
+    assert.ok(Math.abs(went(0.46) - (WALK_SPEED * dt) / 2) < NEAR);
+  });
 });
 
 /** mulberry32: a seeded stream, so the walk is the same walk every run. */

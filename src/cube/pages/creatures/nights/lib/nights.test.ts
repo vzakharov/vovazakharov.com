@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { restroomTime, STIRS_BEFORE } from '@/cube/entities/world';
 
-import { nightsFrom } from './nights';
+import { ASKED_FOR, isAmong, nightsFrom, stateOf } from './nights';
 
 const NOW = Date.UTC(2026, 11, 29, 12);
 const MINUTE = 60_000;
@@ -41,5 +41,20 @@ describe('the nights of a restroom', () => {
         assert.equal(first.outAt <= epochMs, isNight);
       }
     }
+  });
+
+  it('have a creature awake while it is out, and soon to be for the hour before', () => {
+    const night = {
+      stirsAt: 50 * MINUTE,
+      outAt: 60 * MINUTE,
+      backAt: 90 * MINUTE,
+    };
+    const among = (now: number) =>
+      ASKED_FOR.filter((askedFor) => isAmong(askedFor, night, now));
+    assert.deepEqual(among(-1), ['all']);
+    assert.deepEqual(among(0), ['all', 'soon']);
+    assert.deepEqual(among(night.outAt - 1), ['all', 'soon']);
+    assert.deepEqual(among(night.outAt), ['all', 'awake']);
+    assert.equal(stateOf(night, night.outAt), 'out');
   });
 });

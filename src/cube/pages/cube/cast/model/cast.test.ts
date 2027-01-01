@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import { type Pinned, UNALTERED } from '@/cube/entities/ledger';
 import {
   NIGHT,
@@ -30,6 +31,7 @@ import {
   creaturesOut,
   doorsAjar,
   type Heard,
+  waterIn,
 } from './cast';
 
 /** One night of `creature` out of its own restroom, its stroll found, and what a page is shown of it `since` seconds after dusk. */
@@ -86,6 +88,8 @@ await Promise.all(
             creaturesOut(known, hidden(since)),
             creaturesOut(known, never(since)),
           );
+          const { room } = stayAt(stays, since);
+          assert.equal(waterIn(room, inside, hidden(since)), 0);
         }
       });
 
@@ -94,7 +98,7 @@ await Promise.all(
           const seen = creaturesOut(known, now(since));
           assert.deepEqual(seen, creaturesOut(known, now(since)));
           if (since < 0 || since > lasts) {
-            assert.deepEqual(seen, { quads: [], heard: [] });
+            assert.deepEqual(seen, { quads: [], heard: [], flooded: null });
           }
         }
         const { quads } = creaturesOut(known, now(lasts / 2));
@@ -158,26 +162,52 @@ await Promise.all(
   }),
 );
 
-await describe('what a creature is long at', async () => {
-  const cat = CREATURES.find(({ name }) => name === 'cat-in-a-mug');
-  assert.ok(cat);
-  const { lasts, stays, now } = await nightOut(cat);
+const LONG_AT = new Set(['cat-in-a-mug', 'nobody-in-it']);
 
-  await it('is told of ahead of its time, alike until it is over, and only near', () => {
-    const told = new Map<string, Set<string>>();
-    for (const since of seconds(0, lasts, 2)) {
+await describe('what a creature is long at', async () => {
+  await Promise.all(
+    CREATURES.filter(({ name }) => LONG_AT.has(name)).map(async (creature) => {
+      const { lasts, stays, now } = await nightOut(creature);
+
+      await it(`is told of ahead of its time, alike until it is over, and only near: ${creature.name}`, () => {
+        const told = new Map<string, Set<string>>();
+        for (const since of seconds(0, lasts, 2)) {
+          const { room } = stayAt(stays, since);
+          for (const sound of creaturesLasting(room, inside, now(since))) {
+            const { id, cue, sinceEpoch, seconds: goesOn, source } = sound;
+            // Water runs where it does, and a voice goes about with whoever has it.
+            const where = cue === 'voice' ? null : source;
+            const at = JSON.stringify([sinceEpoch, goesOn, where]);
+            told.set(id, (told.get(id) ?? new Set()).add(at));
+            const until = sinceEpoch - now(since).epochMs / 1000;
+            assert.ok(until <= 8.1 && until >= -goesOn - 0.1);
+          }
+          const upstairs = { ...room, n: room.n + 1 };
+          const heard = creaturesLasting(upstairs, inside, now(since));
+          assert.equal(heard.length, 0);
+        }
+        assert.ok(told.size > 0);
+        for (const [id, tellings] of told) assert.equal(tellings.size, 1, id);
+      });
+    }),
+  );
+});
+
+await describe('the water a creature lets stand', async () => {
+  const fish = CREATURES.find(({ name }) => name === 'fish-in-shoes');
+  assert.ok(fish);
+  const { lasts, stays, now } = await nightOut(fish);
+
+  await it('is as deep to wade in as it is seen to be, and in the one room it is in', () => {
+    let deepest = 0;
+    for (const since of seconds(0, lasts, 5)) {
       const { room } = stayAt(stays, since);
-      for (const sound of creaturesLasting(room, inside, now(since))) {
-        const { id, sinceEpoch, seconds: goesOn, source } = sound;
-        const at = JSON.stringify([sinceEpoch, goesOn, source]);
-        told.set(id, (told.get(id) ?? new Set()).add(at));
-        const until = sinceEpoch - now(since).epochMs / 1000;
-        assert.ok(until <= 8.1 && until >= -goesOn - 0.1);
-      }
-      const upstairs = { ...room, n: room.n + 1 };
-      assert.equal(creaturesLasting(upstairs, inside, now(since)).length, 0);
+      const deep = waterIn(room, inside, now(since));
+      const { flooded } = creaturesOut(known, now(since));
+      assert.equal(flooded?.waterline ?? 0, deep);
+      assert.equal(waterIn({ ...room, x: room.x + 1n }, inside, now(since)), 0);
+      deepest = Math.max(deepest, deep);
     }
-    assert.ok(told.size > 0);
-    for (const [id, tellings] of told) assert.equal(tellings.size, 1, id);
+    assert.ok(deepest > EYE_HEIGHT);
   });
 });

@@ -12,9 +12,9 @@ import { ClockFace } from './clock-face';
 import { PinnedSheet } from './pinned-sheet';
 import classes from './waking-card.module.scss';
 
-/** A creature's card: how things stand with it at an instant, its drawing, and the way to it. */
+/** A creature's card: who it is, its drawing, how things stand with it at an instant, and the way to it. */
 export function WakingCard({ waking, epochMs }: WakingAt) {
-  const { name, whatItIs, room, pace } = waking;
+  const { name, title, byline, lede, room, pace } = waking;
   const cardRef = useRef<HTMLElement>(null);
   // The browser looks for what the URL names before there is any card.
   useEffect(() => {
@@ -55,16 +55,17 @@ export function WakingCard({ waking, epochMs }: WakingAt) {
       className={classes['card']}
       data-state={state}
     >
-      <div className={classes['title']}>
-        <h2>
-          {whatItIs}
-          <small>
-            <Place {...{ room }} />
-          </small>
-        </h2>
-        <ClockFace {...{ waking, epochMs }} />
-      </div>
-      <div>
+      <header>
+        <h2>{title}</h2>
+        <p className={classes['byline']}>{byline}</p>
+      </header>
+      <PinnedSheet {...{ waking }} />
+      <p className={classes['lede']}>{lede}</p>
+      <div className={classes['home']}>
+        <div className={classes['place']}>
+          <Place {...{ room }} />
+          <ClockFace {...{ waking, epochMs }} />
+        </div>
         <div className={classes['now']}>{told.now}</div>
         <div className={classes['next']}>{told.next}</div>
         {meeting && (
@@ -75,11 +76,10 @@ export function WakingCard({ waking, epochMs }: WakingAt) {
             })}
           </div>
         )}
+        <Link {...pick(meeting ?? waking, 'href')}>
+          {COPY.go[meeting === null ? 'sheet' : met]}
+        </Link>
       </div>
-      <PinnedSheet {...{ waking }} />
-      <Link {...pick(meeting ?? waking, 'href')}>
-        {COPY.go[meeting === null ? 'sheet' : met]}
-      </Link>
     </article>
   );
 }

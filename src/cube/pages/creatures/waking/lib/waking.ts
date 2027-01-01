@@ -21,7 +21,7 @@ export type WithWaking = { waking: Waking };
 
 export type WakingAt = AtEpoch & WithWaking;
 
-export type WithWakings = { wakings: readonly Waking[] };
+export type WakingsAt = AtEpoch & { wakings: readonly Waking[] };
 
 /** The address of the cube that puts one where `at` says. */
 export async function cubeAt(at: Standing): Promise<string> {

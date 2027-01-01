@@ -49,6 +49,16 @@ export type Lasting<Cue extends string> = Resounding<Cue> &
     made: (rate: number) => Rendering;
   };
 
+/** How deep water stands on the floor of a room, in the room's sides. */
+export type Waterlined = { waterline: number };
+
+/**
+ * Water standing in a room, on the whole of its floor, which an open doorway
+ * holds back as glass would. White light comes to its `dye`, `0xRRGGBB`, on its
+ * way through two rooms' length of it.
+ */
+export type Flooding = InSetting & Waterlined & { dye: number };
+
 /** What a room shows and sounds like at one instant, in its own frame. */
 export type Happening = {
   quads: readonly Quad[];
