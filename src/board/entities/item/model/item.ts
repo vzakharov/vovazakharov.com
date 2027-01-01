@@ -1,4 +1,3 @@
-/** The board's items: one schema for the files in the repo and what the page draws. */
 import { z } from 'zod';
 
 const idSchema = z.string().regex(/^[\w-]{1,64}$/);

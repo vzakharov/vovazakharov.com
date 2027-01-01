@@ -9,8 +9,7 @@ paths:
 **A board is a page of the site**, unlisted and read-only, at the address the
 `served.json` beside its file gives: `vovazakharov.com/cube/board` and
 `vovazakharov.com/island/board`. Every merge that changes a board publishes it
-(`.claude/rules/deployment.md`), and the file in the repo is the only copy, so a
-board is edited there and nowhere else.
+(`.claude/rules/deployment.md`).
 
 **A new board is its app with the YAML and a `served.json`, and two route files
 at that address** calling `hostedBoard` with its name, as the cube board's under

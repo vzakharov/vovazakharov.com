@@ -16,8 +16,7 @@
  * each type's one text field: a zone's title, an image's caption, a line's
  * label. A sticky or zone may carry `icon:`, an emoji or `icons/<name>.svg`
  * from the board's `icons/` directory. Any item may carry `fresh: true`, marking
- * it among what was added last. This is the codec only: decoded,
- * every item is the page's `Item`.
+ * it among what was added last.
  */
 import {
   type Document,
