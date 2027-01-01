@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 17:26 UTC on 2027-01-01.
+State checked at 18:25 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -298,6 +298,15 @@ yourself, archive the old and start a new (relay take) on 2"
     merge the cube board pull request, number 374, and publish it?": "pressed"
     - Agent: merged #374 as `e657e9e946`, and started the island session,
       Island board: its own page, and the artifact retired, `session_01WLCYzx4Bt88i9Z7G6EXvjL`.
+44. **Vova**, with a screenshot of the workflow runs: "so many pending's -- intended?"
+    - Agent: yes, the GPU session's tries on the card, which went one at a time.
+45. **Vova** asked about the cube's floor 20, its size, its regions and how long a player
+    takes to leave one, then: "This is for an actual metro train network I want to make on
+    that floor. can you create a branch with your findings so far, I want to continue
+    (relay-take) further explorations from there", on another account.
+    - Agent: made `cube-metro-network`, whose own `relay-1.md` holds those messages in full.
+46. Since then no message from Vova. The agent called #379 to the front and reported it.
+    (verbatim in Last agent turn)
 
 ## 3. Intent
 
@@ -498,10 +507,11 @@ worktree at `main`, holding nothing unpushed.
 ## 8. Next step
 
 **#362 is live as `471fa3e66`**, `/cube/arcade` answers, Suite green, its session archived.
-**#374 is merged** as `e657e9e946`, § 2, item 43. **#379 is at the front**: told at 17:26 to
-catch up with `main` and finalize without merging, it sends its attested head, and then Vova
-is asked for the merge (and for the "Ready for review" button, if it is still a draft). Then
-**#380**, the island board, which waits for Vova to try it. The two touch no file in common. Go on dispatching the merges: "I want you to dispatch the merging order".
+**#374 is merged** as `e657e9e946`, § 2, item 43. **#379 is at the front**: at
+`305732f44d`, caught up with `main`, vet green, ten of its eleven rehearsals passed; it waits
+for the last, cubon, then attests and messages the lead. **First thing to do: see whether it
+has**, walk the merge gate, and ask Vova for the merge (and for the "Ready for review" button,
+if it is still a draft). Then **#380**, the island board, which waits for Vova to try it. The two touch no file in common. Go on dispatching the merges: "I want you to dispatch the merging order".
 
 - **The card is allowed, standing**: any branch in the queue may play a rehearsal too
   slow for the free runners on it (`pnpm on:gpu rehearse:<name>`) without asking Vova;
@@ -536,6 +546,21 @@ is asked for the merge (and for the "Ready for review" button, if it is still a 
   answered); then it catches up with `main` at the lead's word and finalizes. To watch at its
   merge: the deploy gate now matches `src/board` and any `src/*-board`; `.claude/settings.json`
   loses the board-notice hook.
+- **#381 and #382 joined the queue from sessions on another account** of Vova's, seen here at
+  18:24 by their branches; both drafts, neither finalized, and neither session known to have
+  been told of the lead. Both publish.
+  - **#381** tells players when a creature they drew first wakes, branch
+    `claude/creature-wakes-notice-0f7mu8`, `session_01DaohkEVHu1oka3iu774qYb`. Its "waking"
+    rehearsal failed on all three runs so far, the last at 17:51; it is at work on that.
+  - **#382** cubons bring five far-apart pens and can be marked shared, branch
+    `claude/cubon-pens-rx0zc2`, `session_01DaohkCfvopnZuM8UwT1bpd`.
+  - **They collide with each other** in four files (`order/model/readied.ts`, `pin-consent.tsx`
+    and its stylesheet, `backend-protocol/world.ts`) and with nothing else here. Lead's order:
+    #379, #380 once tried, then whichever of these two is finalized first, the other catching
+    up after it. Their sessions are out of this account's reach (`send_message` at
+    18:27: not found), so Vova passes their turn on, or it is told from that account.
+- **`claude/creatures-of-live-drawings-h5796t`**, `session_01DaohkBftYxUbFw4JWEu2L1`, same other
+  account: parked while three makers build creatures from live drawings, no PR yet.
 - **A metro on floor 20** is Vova's own exploration, to go on from another account: branch
   `cube-metro-network` (`31ff8fc423`), with its own `relay-1.md` and `findings.md`. No PR, not
   in the queue, nothing for the lead to do. Vova asked for it here on 1 January, after questions
@@ -576,32 +601,7 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-Seventeen, and my boast was ahead of my notes: some were only in the pull requests until I gathered them just now. None is urgent, so answer by number, or not at all.
+[Rented GPU: a card for each rehearsal, all at once](https://claude.ai/code/session_01WLCYzwFAfbMzNWrbY5HsPh) has all three parts working on real cards, and the slowest rehearsal now takes under 5 minutes instead of nearly 12. It's next to merge, so I've told it to catch up with `main` and run its final checks; I'll ask for your go-ahead once they pass ([#379](https://github.com/vzakharov/vovazakharov.com/pull/379)).
 
-**In the cube**
-1. **A friend on the island:** "Take me there" spends the trip and says there's no telling where it is ([#363](https://github.com/vzakharov/vovazakharov.com/pull/363)). Fix: yes.
-2. **The sidelong's link:** it leads to its next stop, which can be many minutes ahead, as you found. Lead to just ahead of it instead: yes.
-3. **The line about the public list:** only signed-out people see it ([#361](https://github.com/vzakharov/vovazakharov.com/pull/361)). Show it to signed-in players too: yes.
-4. **Copying a cubon's link:** say there that whoever has the link can find you on the public list (#361). Yes.
-5. **Stutter when a creature enters a room:** work out its next room early, in the background ([#375](https://github.com/vzakharov/vovazakharov.com/pull/375)). Yes, after 1–4.
-6. **The dancing one:** let the song pick its moves, with head-banging for doom metal (#375). Later, sadly.
-7. **Latecomers at an arcade machine:** past 32,768 presses they see a player but no game ([#367](https://github.com/vzakharov/vovazakharov.com/pull/367)). Not now.
-
-**Only you can do or decide**
-
-8. **Talking:** try it with a real microphone and AirPods ([#368](https://github.com/vzakharov/vovazakharov.com/pull/368)).
-9. **Two wordings:** are "under the name the cube gives you" and "The old one can't be opened again" fine (#361)?
-10. **Cloudflare:** let sessions edit your main domain's DNS records ([#372](https://github.com/vzakharov/vovazakharov.com/pull/372))? I'd say no: too much risk to save a few clicks.
-
-**Workshop**
-
-11. **Unanswered comments:** our own review pass counts as an answer to them, so a merge can bury one ([#360](https://github.com/vzakharov/vovazakharov.com/pull/360)). The only one marked critical; fix it, in muthur first.
-12. **A preview address per pull request:** open an issue so the research isn't lost (#372). Yes.
-13. **Slow rehearsals:** the three ideas you put off ([#377](https://github.com/vzakharov/vovazakharov.com/pull/377)).
-14. **Mannequin rehearsals:** have them count frames, not seconds ([#364](https://github.com/vzakharov/vovazakharov.com/pull/364)). Only if they start failing.
-15. **Board cards:** measure them from their zone's corner, so moving a zone is a one-line change ([#373](https://github.com/vzakharov/vovazakharov.com/pull/373)). Yes, once #362 and #374 are in.
-16. **The board's talking picture:** it shows somebody muted, which is no longer the default (#368). Retake it in #374.
-17. **Two code moves players won't notice** (#361, #368). No hurry.
-
-May I start one new session for fixes 1 to 4 once 369 is merged, and may 369 make its own three changes now: the clean slate for new players, the "Start over" check and the privacy sentence?
+The [island board](https://claude.ai/code/session_01WLCYzx4Bt88i9Z7G6EXvjL) is after that, once you've tried [its page](https://preview2.vovazakharov.com/island/board) on your phone ([#380](https://github.com/vzakharov/vovazakharov.com/pull/380)).
 ```
