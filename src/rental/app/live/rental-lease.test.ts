@@ -40,8 +40,7 @@ function due(t: TestContext, answers: ReadonlyArray<Response | Error>) {
       kept.clear();
     },
   };
-  // A later run's deploy has put its own label in the environment by now.
-  const env = { RENTAL_LABEL: 'gpu-run-89-other', VAST_CLEANUP_KEY: 'key' };
+  const env = { VAST_CLEANUP_KEY: 'key' };
   return { lease: new RentalLease({ storage }, env), kept, alarms, calls };
 }
 const listing = (...instances: object[]) =>

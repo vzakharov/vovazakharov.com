@@ -44,6 +44,13 @@ export const FAILING = `import { it } from 'node:test';\nit('fails', () => { thr
  */
 const OUTER = ['MERGE_BASE', 'NODE_TEST_CONTEXT', 'TEST_SHARD'];
 
+/** The environment for a command started in one of these repositories. */
+export function innerEnv(): NodeJS.ProcessEnv {
+  const env = { ...process.env };
+  for (const name of OUTER) delete env[name];
+  return env;
+}
+
 const made: string[] = [];
 
 after(() => {
@@ -95,11 +102,9 @@ export async function run(
   args: readonly string[] = [],
   variables: Record<string, string> = {},
 ): Promise<Run> {
-  const env = { ...process.env };
-  for (const name of OUTER) delete env[name];
   const child = spawn('bash', [path.join(ROOT, script), ...args], {
     cwd: dir,
-    env: { ...env, ...variables },
+    env: { ...innerEnv(), ...variables },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   const [stdout, stderr, status] = await Promise.all([

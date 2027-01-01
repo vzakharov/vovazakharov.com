@@ -5,7 +5,9 @@
 
 export {
   isLabel,
+  labelAsked,
   type LauncherEnv,
+  leasePath,
   leaseSchema,
   released,
   RENTAL_MS,

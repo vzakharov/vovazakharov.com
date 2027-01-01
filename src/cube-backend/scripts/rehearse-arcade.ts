@@ -58,7 +58,8 @@ const MOVES = [
 const machinesTo = async (page: PlayerPage): Promise<Seated[]> =>
   (await page.heard()).filter((said) => 'seat' in said);
 
-await rehearsed(async ({ hurry, player, worldNow }) => {
+await rehearsed(async ({ hurry, paced, player, worldNow }) => {
+  const goOn = async () => hurry(worldNow(), paced(SLOWED));
   await hurry(FROM, 1);
   const [plays, watches] = [await player(), await player()];
   // Neither page takes the other's being looked at for its own being left.
@@ -78,7 +79,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     await inTurn([plays, watches], async (page) => page.drawn(3));
     await plays.shoot(path.join(FRAMES, `together-${what}-player.jpg`));
     await watches.shoot(path.join(FRAMES, `together-${what}-watcher.jpg`));
-    await hurry(worldNow(), SLOWED);
+    await goOn();
   };
   const played = async (): Promise<void> =>
     inTurn(MOVES, async ([key, ms]) => {
@@ -89,7 +90,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
 
   // At the full rate a page that takes ten seconds over a frame loses its
   // connection, and what is told meanwhile never reaches it.
-  await hurry(worldNow(), SLOWED);
+  await goOn();
   await plays.press('KeyE');
   await once(
     async () => (await machinesTo(watches)).some(({ seat }) => seat === 'coin'),
@@ -113,7 +114,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
 
   await hurry(worldNow(), 1);
   await watches.standAt(beside);
-  await hurry(worldNow(), SLOWED);
+  await goOn();
   await passes(1500);
   // A page too slow to answer pings is let go of, and told anew.
   await reads(watches, 'Somebody is playing');

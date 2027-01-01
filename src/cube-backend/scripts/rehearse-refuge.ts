@@ -38,7 +38,7 @@ import { inTurn } from '@/scene/scripts/lib/in-turn';
 await rehearsed(async (rig) => {
   const { hurry, worldNow } = rig;
   const stage = stageOf(rig);
-  const { shoot, until } = stage;
+  const { closely, shoot, until } = stage;
   await hurry(FROM, 1);
   const { page } = await lit(stage, 0, 2);
 
@@ -68,7 +68,7 @@ await rehearsed(async (rig) => {
     ),
   );
   assert.ok(await onTo(rig, isStandingBy));
-  await minuteOn(rig, [page, other]);
+  await minuteOn(stage, [page, other]);
   await shoot(page, 'it-stands-outside');
   await shoot(other, 'it-stands-outside-seen-by-another');
   const seen = await beingSeenBy(page);
@@ -101,23 +101,26 @@ await rehearsed(async (rig) => {
 
   // A match lit, and out at it.
   await heldUp(page);
-  await page.press('Space');
-  await once(
-    async () => (await beingSeenBy(page))?.pose.u !== seen.pose.u,
-    'It never backed off',
-  );
-  const struck = worldNow();
-  const backsOff = async (after: number): Promise<void> => {
+  const backsOff = async (struck: number, after: number): Promise<void> => {
     await until(struck + after);
     await shoot(page, `it-backs-off-${String(after)}`);
     await shoot(other, `it-backs-off-${String(after)}-seen-by-another`);
   };
-  await page.hold('KeyW');
-  await inTurn([700, 2000], backsOff);
-  // Any longer and, where frames are quick, they are up against the far wall,
-  // with no step left to set it off by.
-  await page.release('KeyW');
-  await inTurn([3500, 5500], backsOff);
+  const struck = await closely(async () => {
+    await page.press('Space');
+    await once(
+      async () => (await beingSeenBy(page))?.pose.u !== seen.pose.u,
+      'It never backed off',
+    );
+    const began = worldNow();
+    await page.hold('KeyW');
+    await inTurn([700, 2000], async (after) => backsOff(began, after));
+    // Any longer and, where frames are quick, they are up against the far wall,
+    // with no step left to set it off by.
+    await page.release('KeyW');
+    return began;
+  });
+  await inTurn([3500, 5500], async (after) => backsOff(struck, after));
   await other.leave();
   assert.deepEqual(await newsOf(page, 'death'), []);
 
@@ -129,19 +132,21 @@ await rehearsed(async (rig) => {
   );
   await until(struck + 11_500);
   assert.ok(await onTo(rig, isStandingBy));
-  await minuteOn(rig, [page]);
+  await minuteOn(stage, [page]);
   assert.deepEqual(await newsOf(page, 'death'), []);
 
   // And a step at it sets it off.
-  const stepped = worldNow();
-  await page.hold('KeyW');
-  await once(
-    async () => (await beingSeenBy(page))?.being.state === 'lunging',
-    'It never lunged',
-  );
-  say(
-    `it lunged ${((worldNow() - stepped) / 1000).toFixed(1)} s after the step`,
-  );
-  await page.release('KeyW');
-  await shoot(page, 'the-match-out');
+  await closely(async () => {
+    const stepped = worldNow();
+    await page.hold('KeyW');
+    await once(
+      async () => (await beingSeenBy(page))?.being.state === 'lunging',
+      'It never lunged',
+    );
+    say(
+      `it lunged ${((worldNow() - stepped) / 1000).toFixed(1)} s after the step`,
+    );
+    await page.release('KeyW');
+    await shoot(page, 'the-match-out');
+  });
 });
