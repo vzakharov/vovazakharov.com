@@ -61,7 +61,19 @@ force from the project's files and the session's harness:
    fixed, and put two questions: **should a push wait for an hour near the one
    the player was last in the cube at** (recommended yes), and **do they want
    the branch on preview**, the only way to see a real push in a real browser.
-   (verbatim in Last agent turn)
+   Then parked, with the same two questions. (verbatim in Last agent turn)
+
+4. **Operator:**
+
+   > 1- but push only works with an open browser?
+
+   **Agent:** on a computer mostly yes, and a push missed there is sent again at
+   the next waking, so the night matters little there. Android wakes the browser
+   for a push, and Safari on a Mac need not be running, so those can still show
+   one at 3 a.m. Took back its recommendation of the two-hour window, which
+   would only make computers wait, and proposed instead to hold pushes back
+   **between 22:00 and 9:00 by the browser's own time zone**, at the cost of
+   keeping that zone and a line on the privacy page. Asked for a yes or no.
 
 Neither question is answered yet.
 
@@ -89,11 +101,16 @@ The plan's § "Decisions" has them all with what each beat. Settled since:
   room, the address `/cube/creatures` in three places, and the push worker's
   address and scope, spelled in `features/push` and in the rehearsal. They have
   not been put to the operator.
-- **The night push is open.** `/five-percent` posted it as its one proposal,
-  graded critical (review comment 5118339435 on the PR, unanswered): push only
-  within two hours of the time of day the player was last in the cube. It names
-  what to touch: `browsersOf` handing over `seenAt`, and `due` in
-  `src/cube-backend/features/orders/waking/model/pushing.ts`.
+- **The night push is open.** `/five-percent` posted a proposal (review comment
+  5118339435 on the PR, unanswered): push only within two hours of the time of
+  day the player was last in the cube. The agent no longer recommends it: most
+  computers show nothing while the browser is shut, and the push is repeated
+  until one is shown, so the window would only delay those. What it recommends
+  is no push from 22:00 to 9:00 by the browser's own time zone, which is one
+  more field in `notify`, one more column beside the address, a line on the
+  privacy page, and `due` in
+  `src/cube-backend/features/orders/waking/model/pushing.ts` passing over a
+  waking in those hours.
 
 ## Errors and dead ends
 
@@ -155,13 +172,28 @@ None.
 
 ## Next step
 
-Wait for the operator. Two questions are with them: whether a push waits for an
-hour near the one they were last in the cube at, and whether to publish the
-branch on a preview. On a yes to the first, build it in `pushing.ts` with its
-tests, bring the plan's decision 5, the privacy page and the squash draft in
-line (`/squash-message update-only`), answer comment 5118339435, and run
-`/polish`. On a yes to the second, `/preview live vova 3`. Landing it is
-`/finalize`, on their word.
+Wait for the operator. Two questions are with them: whether pushes are held back
+from 22:00 to 9:00 by the browser's own time zone, and whether to publish the
+branch on a preview. On a yes to the first, build that, not the two-hour window,
+with its tests; bring the plan's decision 5, the privacy page and the squash
+draft in line (`/squash-message update-only`), answer comment 5118339435, and
+run `/polish`. On a no, answer the comment with their reason. On a yes to the
+second, `/preview live vova 3`. Landing it is `/finalize`, on their word.
+
+## Last agent turn
+
+The agent's last turn before the relay, verbatim, appended by
+`scripts/relay-last-reply.py`. It includes the turn's interim messages, usually
+unneeded but harmless; the reply proper is usually its last paragraphs.
+
+```text
+All three tests passed on GitHub: waking, drawing and cubon. I've since tightened one check in the waking test, and that scene passes here.
+
+So [PR #381](https://github.com/vzakharov/vovazakharov.com/pull/381) is ready for you to review. Two things are yours to decide:
+
+1. **Should a push wait for a reasonable hour**, close to the time of day the player was last in the cube? I'd say yes, so nobody's one notification lands at 3 a.m.
+2. **Do you want it on preview?** That's the only way to see a real push arrive in a real browser. You'd need a creature there, made from a drawing pinned on that preview.
+```
 
 ## Last agent turn
 
