@@ -89,40 +89,18 @@ the run, in the same pull request.
   same tree, and the runbook has it start over when none is open.
 - **The makers run on this session's own model**: the work is design, which
   `.claude/skills/go/delegation.md` keeps off cheaper ones.
-- **The card of the one still to land**, in the fields `title`, `byline` and
-  `lede` of `CREATURES`, which its branch does not have yet: `fish-in-shoes`,
-  `homeFloor: 32` — "Sole" / "A fish that has to go on foot" / "Both its eyes
-  are on one side, and all the water it has is in its laced-up shoes. It tries
-  the air of one room after another with a toe, and is very hard to please." It
-  floods rooms, which the card must not give away.
-- **Judged by notes made before anything was seen of the results.** Those are in
-  the gitignored `tmp/cube/judging.md`, so, in short:
-  - `32/188901643/337147660`: a raspberry fish, both eyes on the side we see,
-    one huge, wet and white-rimmed, the other small and scribbled shut; a long
-    mouth turned down; a magenta comb of a fin with black ticks and one long
-    spike, magenta gills; a body that crosses itself into the tail; two thin
-    dark blue legs close together, mid-stride, in blue shoes with big loose
-    bows.
-  - Asked of each: would whoever drew it know it at once; is the climb line by
-    line with no part on the sheet and off it at once; is a whole night worth
-    following in more than one room; is it none of the others; is it harmless to
-    whoever did nothing.
-- **What the creatures have to do with each other is the run's alone to add**,
-  after the makers report. Nothing is decided.
+- **Board and page differ on purpose**: the fish floods rooms, which the cube
+  board's card may tell and the one at `/cube/creatures` must not.
+- **All three passed** against notes made before anything was seen of them.
+- **Nothing is added of what the creatures have to do with each other**: each
+  spends its night on its own floor (14, 25, 32; the older ones on 58, 38, 21), so
+  no two can meet.
 
 ## Errors and dead ends
 
 - Merging a maker's branch conflicts in the cost ledger's JSON under
   `.claude/costs/sessions/`: after `git merge --squash`,
   `git restore --staged --worktree .claude/costs`.
-- The makers' branches conflict with this one in the lists each creature joins:
-  `features/creatures/config/habits.ts`, `features/creatures/model/made.ts`,
-  `features/voice/shut-in/model/shut-in.ts` and its test,
-  `pages/cube/cast/model/cast.ts`, `pages/cube/creatures/index.ts`, all under
-  `src/cube/`. Every side is kept.
-- Both makers were told to leave their own `--pinned` option out of
-  `src/cube/scripts/creature-cube.ts` and `lib/creature-night.ts`. The fish's
-  `945b3e206` has changes there: this branch's version wins.
 
 ## State
 
@@ -136,31 +114,26 @@ the run, in the same pull request.
     with the types, lint, styles, layering, overlap and cube tests, not yet with
     `./scripts/vet.sh`.
   - `70d4e498b` — the walking faults, in `creatures/roam/lib/goings.ts`, which
-    no maker had touched. The fish's tests are to be run on it once merged.
+    no maker had touched.
   - `5e75d5eb6` — `karen`, drawing `14/5438/4282`, judged, passed and squashed
     in, its workspace removed. Types, lint, structure checks and all the cube's
     tests pass on it.
   - `cd7eb3bb8` — the board's cards for those two and for the page, and the
     pictures of their nights for the pull request, in
-    `docs/remove-before-merging/creatures/`. The fish's card goes at
-    `[11790, 11640, 626]`, the place left for it in that row.
+    `docs/remove-before-merging/creatures/`.
+  - `bb7099d3e` and `1137f2dec` — `fish-in-shoes`, drawing
+    `32/188901643/337147660`, and its card and pictures. All checks and the 2566
+    tests of the cube, nature and gpu pass with the three in.
 - **`main` has moved on**: `0868cfee5` and `25821c31f` came after `e657e9e94`,
   where `creatures` and this branch still stand. The runbook's step 6 brings
   `creatures` up to it after the landing.
-- **The fish's maker was running when this was written, and its work is in this
-  container only**, unpushed, under `.claude/worktrees/`:
-  `agent-a44f7a10c379530b9`, drawing `32/188901643/337147660`, `fish-in-shoes`,
-  committed up to `b73bf6a1e`. Its report wakes this session. If this container
-  is gone, so is it, and that one starts again at the runbook's step 3.
-- The estimate is for the whole run and stays with this session while the makers
-  report here: game-designer 9, gameplay-programmer 36, technical-artist 21,
-  audio-engineer 7, producer 5, developer 5, designer 2, copywriter 2, all
-  senior. A successor that only lands them takes the producer's 5.
+- The estimate is for the whole run. A successor takes the producer's 5 hours of
+  it at most.
 - No artifact was published or watched.
 
 ## Pointers
 
-- `src/cube/features/creatures/RUNBOOK.md` — the run, steps 5 to 9 being left.
+- `src/cube/features/creatures/RUNBOOK.md` — the run, the rest of step 6 to 9 being left.
 - `docs/drawn-creatures/plan.md` — why the runbook is as it is; this is item 1
   of its "Rest of the elephant".
 - `src/cube-board/app/config/cube/restrooms.yaml` — where the creatures' cards
@@ -178,11 +151,10 @@ the run, in the same pull request.
 ## Next step
 
 Go on with the operator's "go per src/cube/features/creatures/RUNBOOK.md (live
-site)" from the runbook's step 5: once the fish's maker has reported, judge the
-fish by its drawing, land it if it passes with its card's words and `homeFloor`,
-then `/polish`, `/pr` into `creatures`, publish and open the draft pull request
-into `main` as steps 6 to 9 say. Where the worktree is gone, that drawing starts
-again from step 3, and all the rest is on the branch already.
+site)" from the middle of the runbook's step 6: `/polish` where no `polish:`
+commit follows `1137f2dec`, `/pr` into `creatures`, vet, squash-merge, bring
+`creatures` up to `main` and vet that, then publish and open the draft pull
+request into `main` as steps 7 to 9 say.
 
 ## Last agent turn
 
@@ -191,24 +163,25 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-The only test that failed was the line count, and I've already fixed that. Everything else passes, so I'm committing.
+Karen has reported in. First the drawing she came from, then her.
 
-Pushed. While the makers work, I'll free the machine of what's no longer needed: my page server and the finished first creature's workspace.
+Every conflict is two creatures joining the same list, so both stay.
 
-Only the cat has it; the disguise's maker had already built theirs around it. Now to measure the jump on real nights.
+Karen is merged in and under test; meanwhile I'm picturing her and Nobody beside their drawings for the board and the pull request.
 
-No snaps left in any of the eight nights. I'll make sure the new test really fails on the old code, and run every creature's own tests against the change.
+Karen's picture is right. Nobody's frames are a different size, so the map got into the crop.
 
-The fish's maker has just met the same snap and fixed it too. I'll check that we haven't fixed it in two different ways.
+Types and lint are fine with Karen in; the long nights are still being walked. Running the structure checks meanwhile.
 
-The fish's fix is in its own swimming code, so the two don't overlap.
+A dozen of the player's tests failed. Probably my own 250-second limit cut them off, but that's a guess until they've run without it.
 
-The creatures page is pushed. While waiting for the last two creatures, I followed up something the first maker had noticed and found two faults in how creatures walk. Both are fixed and pushed too:
+It was my limit: nothing failed, 161 were cancelled when it ran out, and all 969 tests in those files pass when left to finish. Landing Karen.
 
-- **The cat's snap, on the live site now:** about a minute into every night it left its stall and jumped a quarter turn in a single frame. I saw it in all eight nights I checked; now there are none.
-- **A rarer half-turn flip:** if a creature came in by a door and its first errand was at that same door, it overshot and faced the other way at once. Now it sidles back. Every creature walks by this code, so it would have caught the new ones too.
+Karen is in. Whoever drew her would know her at once: the one-line scowl, the dizzy eye, legs that start at the neck. In the car park she looks like someone who asked for the manager some hours ago and has since decided to go and find them.
 
-The new test fails on the old code, and all 89 creature tests pass on the new one.
+- **Checks:** types, lint and every cube test pass with her, Nobody and the new creatures page together. Nobody has heard her huffs and squeaks by ear yet, so that one is for you on the preview.
+- **On the board:** Nobody, Karen and the zoo-like page have their cards, with a gap left in the row for the fish.
+- **Still to come:** the fish. Its maker is on the last tidying-up, and its report will wake me.
 
-Karen has her new name and is being filmed again. The fish is on its finishing touches. I'll judge both against their drawings as they come in.
+**Next:** I judge the fish, land it if it passes, then polish the lot, publish it to a preview slot and open the pull request for you.
 ```
