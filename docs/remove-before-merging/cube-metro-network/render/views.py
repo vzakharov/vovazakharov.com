@@ -230,7 +230,10 @@ def own(n):
 
 
 # Real ones, from names.ts.
-NAMES = ['Xezluk Central', 'Hezcod Park', 'Fokdos Hill', 'Nesvat Wharf', 'Kulfav End', 'Yorbip Square', 'Dogbus Court', 'Ludwul Gate', 'Lewhik Bridge', 'Vimgub Lane', 'Sacgoy Gate', 'Telxex Hill']
+NAMES = ['Xezluk Central', 'Hezcod Park', 'Fokdos Hill', 'Nesvat Wharf', 'Kulfav End', 'Yorbip Square', 'Dogbus Court', 'Ludwul Gate', 'Lewhik Bridge', 'Vimgub Lane', 'Sacgoy Gate', 'Telxex Hill',
+         'Duhteh Fields', 'Koxrin Yard']
+
+
 def view_nursery(s):
     nursery.nursery(s, 'Hezcod Park')
     for x in (1.2, 4.2, 8.0):
