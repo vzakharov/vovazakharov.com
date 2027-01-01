@@ -7,10 +7,10 @@ items:
     text: 'Talking to other players, in signs and in the cube’s voice'
   - id: talk-img-near
     type: image
-    updated: [2026-12-31T09:20:01.000Z, agent:cube]
+    updated: [2027-01-01T14:45:07.000Z, agent:cube]
     box: [12838, 5430, 890]
     src: images/talk-near.webp
-    text: 'Somebody talks to you. Each sign is drawn as its sound is made, and lasts as long. The loudspeaker on the bubble’s corner is crossed out: you have muted them'
+    text: 'Somebody talks to you. Each sign is drawn as its sound is made, and lasts as long. The loudspeaker on the bubble’s corner is green: you hear them'
   - id: talk-img-back
     type: image
     updated: [2026-12-31T09:20:02.000Z, agent:cube]
