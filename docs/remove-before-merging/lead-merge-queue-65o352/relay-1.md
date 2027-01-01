@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 10:50 UTC on 2027-01-01.
+State checked at 11:32 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -223,14 +223,15 @@ yourself, archive the old and start a new (relay take) on 2"
       sentence?" It told the catch of the first one: somebody who only lost their key
       would lose the map saved in Drive too.
     - Then, on a notification: `main` green, `score` passing on the card, the three
-      changes asked for again (verbatim in Last agent turn)
+      changes asked for again
 31. **Vova**: "Almost all sub sessions are archived, is that intended?"
     - Agent: yes; named the three still open and what each waits for; asked for #369's
       three changes again.
 32. **Vova**, quoting "I've kept their open questions in my notes": "Which are?"
     - Agent: the numbered list (§ 6, "Open questions of the archived sessions"); some had
-      been missing from these notes. Asked whether to start a session on the four small
-      cube fixes once #369 is in, and for #369's three changes.
+      been missing from these notes, and it said so. Asked whether to start one session on
+      its items 1 to 4, the small cube fixes, once #369 is in, and for #369's three changes
+      (verbatim in Last agent turn)
 
 ## 3. Intent
 
@@ -384,7 +385,8 @@ evenly.
 
 ### Open questions of the archived sessions
 
-Given to Vova as one numbered list at 10:50 on 1 January; the lead's view in brackets.
+Given to Vova as one numbered list at 10:50 on 1 January, to be answered by number: the
+numbers are in Last agent turn. The lead's view in brackets.
 
 - Cube: a friend on the island spends the trip of "Take me there", #363 [yes]; the
   sidelong's link leads far ahead of it [yes]; the public line for signed-in players,
@@ -451,8 +453,9 @@ merges: "I want you to dispatch the merging order".
 - **#369's three questions** → on Vova's answers, pass them to its session, which then
   takes `main` in once, vets, plays everything and attests; then the word and the merge.
 - **#374** waits for Vova to try the board on the iPhone.
-- **The cubons' island case** → on Vova's yes, a new session; publishes.
-- **The sidelong's link** → on Vova's yes, a new session; publishes.
+- **The list's items 1 to 4** (the island case, the sidelong's link, the public line for
+  signed-in players, the word where a cubon's link is copied) → on Vova's yes, one new
+  session once #369 is in; publishes.
 - **#362** → brief its session once #369 is in.
 
 Asked and unanswered, none of it blocking: an issue for a URL per PR (#372); #377's
@@ -467,7 +470,32 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-`main`'s tests are green after both merges. The mended score rehearsal also passed three times out of three on the card for [Cube: account rules into their entity](https://claude.ai/code/session_01WLCZ113SaQ32mPgWeL9frh) ([#369](https://github.com/vzakharov/vovazakharov.com/pull/369)). In between, one rented machine failed to install Chrome, so it was given back and the run repeated.
+Seventeen, and my boast was ahead of my notes: some were only in the pull requests until I gathered them just now. None is urgent, so answer by number, or not at all.
 
-369 now waits only for your answer: may it make the three changes from my last message, the clean slate, the "Start over" check and the privacy sentence?
+**In the cube**
+1. **A friend on the island:** "Take me there" spends the trip and says there's no telling where it is ([#363](https://github.com/vzakharov/vovazakharov.com/pull/363)). Fix: yes.
+2. **The sidelong's link:** it leads to its next stop, which can be many minutes ahead, as you found. Lead to just ahead of it instead: yes.
+3. **The line about the public list:** only signed-out people see it ([#361](https://github.com/vzakharov/vovazakharov.com/pull/361)). Show it to signed-in players too: yes.
+4. **Copying a cubon's link:** say there that whoever has the link can find you on the public list (#361). Yes.
+5. **Stutter when a creature enters a room:** work out its next room early, in the background ([#375](https://github.com/vzakharov/vovazakharov.com/pull/375)). Yes, after 1–4.
+6. **The dancing one:** let the song pick its moves, with head-banging for doom metal (#375). Later, sadly.
+7. **Latecomers at an arcade machine:** past 32,768 presses they see a player but no game ([#367](https://github.com/vzakharov/vovazakharov.com/pull/367)). Not now.
+
+**Only you can do or decide**
+
+8. **Talking:** try it with a real microphone and AirPods ([#368](https://github.com/vzakharov/vovazakharov.com/pull/368)).
+9. **Two wordings:** are "under the name the cube gives you" and "The old one can't be opened again" fine (#361)?
+10. **Cloudflare:** let sessions edit your main domain's DNS records ([#372](https://github.com/vzakharov/vovazakharov.com/pull/372))? I'd say no: too much risk to save a few clicks.
+
+**Workshop**
+
+11. **Unanswered comments:** our own review pass counts as an answer to them, so a merge can bury one ([#360](https://github.com/vzakharov/vovazakharov.com/pull/360)). The only one marked critical; fix it, in muthur first.
+12. **A preview address per pull request:** open an issue so the research isn't lost (#372). Yes.
+13. **Slow rehearsals:** the three ideas you put off ([#377](https://github.com/vzakharov/vovazakharov.com/pull/377)).
+14. **Mannequin rehearsals:** have them count frames, not seconds ([#364](https://github.com/vzakharov/vovazakharov.com/pull/364)). Only if they start failing.
+15. **Board cards:** measure them from their zone's corner, so moving a zone is a one-line change ([#373](https://github.com/vzakharov/vovazakharov.com/pull/373)). Yes, once #362 and #374 are in.
+16. **The board's talking picture:** it shows somebody muted, which is no longer the default (#368). Retake it in #374.
+17. **Two code moves players won't notice** (#361, #368). No hurry.
+
+May I start one new session for fixes 1 to 4 once 369 is merged, and may 369 make its own three changes now: the clean slate for new players, the "Start over" check and the privacy sentence?
 ```
