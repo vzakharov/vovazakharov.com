@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 37782,
-    "cacheWrite5mTokens": 608775,
-    "cacheWrite1hTokens": 928129,
-    "cacheReadTokens": 42659182,
-    "outputTokens": 238947,
+    "inputTokens": 38447,
+    "cacheWrite5mTokens": 609006,
+    "cacheWrite1hTokens": 930746,
+    "cacheReadTokens": 43546612,
+    "outputTokens": 239766,
     "thinkingTokens": 73281,
-    "responses": 230,
-    "costUsd": 23.78545954
+    "responses": 234,
+    "costUsd": 23.99880834
   },
   "estimate": {
     "at": "2027-01-01T16:38:59.501Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01DaohkCfvopnZuM8UwT1bpd",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-01T15:43:57.765Z",
-  "lastResponseAt": "2027-01-01T19:25:13.708Z",
+  "lastResponseAt": "2027-01-01T19:38:19.505Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 260,
+    "inputTokens": 264,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 928129,
-    "cacheReadTokens": 28995181,
-    "outputTokens": 144730,
+    "cacheWrite1hTokens": 930746,
+    "cacheReadTokens": 29582940,
+    "outputTokens": 145164,
     "thinkingTokens": 44779,
-    "responses": 134,
-    "costUsd": 16.119708199999994
+    "responses": 136,
+    "costUsd": 16.26689199999999
   },
   "subagents": {
     "inputTokens": 112,
@@ -79,24 +79,24 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 31093,
-      "cacheWrite5mTokens": 608775,
-      "cacheWrite1hTokens": 928129,
-      "cacheReadTokens": 42516628,
-      "outputTokens": 233452,
+      "inputTokens": 31636,
+      "cacheWrite5mTokens": 609006,
+      "cacheWrite1hTokens": 930746,
+      "cacheReadTokens": 43397048,
+      "outputTokens": 234058,
       "thinkingTokens": 73281,
-      "responses": 209,
-      "costUsd": 23.780617600000003
+      "responses": 212,
+      "costUsd": 23.9937776
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 6689,
+      "inputTokens": 6811,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 142554,
-      "outputTokens": 5495,
+      "cacheReadTokens": 149564,
+      "outputTokens": 5708,
       "thinkingTokens": 0,
-      "responses": 21,
-      "costUsd": 0.00484194
+      "responses": 22,
+      "costUsd": 0.0050307400000000006
     }
   },
   "warnings": [],
@@ -191,36 +191,36 @@
           "Bash": 2
         },
         "estimatedTokens": 2702,
-        "estimatedUsd": 0.03837
+        "estimatedUsd": 0.0394508
       },
       "billedUsd": 0.37088280000000007
     }
   ],
   "telemetry": {
-    "events": 230,
-    "matched": 190,
-    "matchedTableUsd": 22.2836484,
-    "matchedEventUsd": 22.2836484,
+    "events": 234,
+    "matched": 192,
+    "matchedTableUsd": 22.430832199999998,
+    "matchedEventUsd": 22.430832199999998,
     "unseen": {
       "agent_classifier": {
-        "inputTokens": 6689,
+        "inputTokens": 6811,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 142554,
-        "outputTokens": 5495,
+        "cacheReadTokens": 149564,
+        "outputTokens": 5708,
         "thinkingTokens": 0,
-        "responses": 21,
-        "costUsd": 0.00484194
+        "responses": 22,
+        "costUsd": 0.0050307400000000006
       },
       "prompt_suggestion": {
-        "inputTokens": 8085,
-        "cacheWrite5mTokens": 4991,
+        "inputTokens": 8624,
+        "cacheWrite5mTokens": 5222,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 3257247,
-        "outputTokens": 1085,
+        "cacheReadTokens": 3549908,
+        "outputTokens": 1257,
         "thinkingTokens": 0,
-        "responses": 15,
-        "costUsd": 0.7454173999999999
+        "responses": 16,
+        "costUsd": 0.8113935999999999
       },
       "compact": {
         "inputTokens": 22636,
@@ -233,7 +233,7 @@
         "costUsd": 0.7515518000000001
       }
     },
-    "lastAt": "2027-01-01T19:25:14.798Z"
+    "lastAt": "2027-01-01T19:38:20.892Z"
   },
   "operatorWords": {
     "chat": 251,
