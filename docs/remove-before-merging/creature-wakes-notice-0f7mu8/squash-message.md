@@ -28,6 +28,9 @@ A player who ticked "Don't ask me again" on the CC0 dialog now reads
 under the pin button that pinning gives the drawing away under CC0, so
 every drawing goes up with its terms in view.
 
+"You are back in your own room" no longer comes up after trips that end
+in other rooms.
+
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
 
