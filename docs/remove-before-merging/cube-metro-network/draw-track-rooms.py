@@ -1,5 +1,5 @@
 # Smooth tracks laid through a window's real rooms: which rooms they take, which they leave with no way out.
-#   draw-track-rooms.py <rooms.ts's JSON> <out> <close-up's out> touch|cross [<turn, 16>]
+#   draw-track-rooms.py <rooms.ts's JSON> <out> <close-up's out> touch|cross [<turn, 16> [<a service passage's out>]]
 # Either way a track follows its border, eased over 8 rooms, and each opening the borders had becomes a service
 # passage across it. `touch`: at a corner each of two lines turns away from the other, the turn eased over `turn`
 # rooms, with a hall between them. `cross`: every line goes straight on, and where two meet is one station.
@@ -61,23 +61,26 @@ def reached(blocked):   # from the window's rim, through whatever is open
 lost=reached(np.zeros_like(taken))&~reached(taken)&~taken
 im=Image.new('RGB',(WIDE*C,HIGH*C),'white'); d=ImageDraw.Draw(im); px=lambda q:[((x-1)*C,(y-1)*C) for x,y in q]
 WALL,BORDER,ROCK,LOST,PLATFORM,DARK,SERVICE=(196,200,204),(232,160,142),(205,201,194),(255,214,150),(255,243,205),(58,66,74),(150,90,175)
-for y in range(1,HIGH+1):
-    for x in range(1,WIDE+1):
-        i,j=map(int,R[y][x].split('/')); X,Y=(x-1)*C,(y-1)*C
-        d.rectangle([X,Y,X+C,Y+C],fill=ROCK if taken[y,x] else LOST if lost[y,x] else (246,249,252) if (i+j)%2 else (255,255,255))
-gone=0
-for y in range(1,HIGH+1):
-    for x in range(1,WIDE+1):
-        for way,nx,ny,a,b in ((E[y][x],x+1,y,(x*C,(y-1)*C),(x*C,y*C)),(S[y][x],x,y+1,((x-1)*C,y*C),(x*C,y*C))):
-            if nx>WIDE or ny>HIGH: continue
-            edge=R[y][x]!=R[ny][nx]; n=taken[y,x]+0+taken[ny,nx]
-            gone+=bool(edge and way and n)
-            if n==2: continue
-            kind=0 if n==1 else way   # what opened onto a room now gone is walled up
-            colour,width=((150,146,138),5) if n==1 else (BORDER,7) if edge else (WALL,3)
-            at=lambda t:(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t)
-            if kind==0: d.line([a,b],fill=colour,width=width)
-            elif kind==2: d.line([a,at(.3)],fill=colour,width=width); d.line([at(.7),b],fill=colour,width=width)
+def rooms(d,taken,lost):   # the maze with those rooms out of it; how many ways through a border went with them
+    for y in range(1,HIGH+1):
+        for x in range(1,WIDE+1):
+            i,j=map(int,R[y][x].split('/')); X,Y=(x-1)*C,(y-1)*C
+            d.rectangle([X,Y,X+C,Y+C],fill=ROCK if taken[y,x] else LOST if lost[y,x] else (246,249,252) if (i+j)%2 else (255,255,255))
+    gone=0
+    for y in range(1,HIGH+1):
+        for x in range(1,WIDE+1):
+            for way,nx,ny,a,b in ((E[y][x],x+1,y,(x*C,(y-1)*C),(x*C,y*C)),(S[y][x],x,y+1,((x-1)*C,y*C),(x*C,y*C))):
+                if nx>WIDE or ny>HIGH: continue
+                edge=R[y][x]!=R[ny][nx]; n=taken[y,x]+0+taken[ny,nx]
+                gone+=bool(edge and way and n)
+                if n==2: continue
+                kind=0 if n==1 else way   # what opened onto a room now gone is walled up
+                colour,width=((150,146,138),5) if n==1 else (BORDER,7) if edge else (WALL,3)
+                at=lambda t:(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t)
+                if kind==0: d.line([a,b],fill=colour,width=width)
+                elif kind==2: d.line([a,at(.3)],fill=colour,width=width); d.line([at(.7),b],fill=colour,width=width)
+    return gone
+gone=rooms(d,taken,lost)
 def strip(q,half,fill): d.line(px(q),fill=fill,width=round(2*half*C),joint='curve')
 def body(region):   # the region's largest piece in view, rather than a sliver a track has cut off it
     left={(x,y) for y in range(1,HIGH+1) for x in range(1,WIDE+1) if R[y][x]==region and not taken[y,x] and not lost[y,x]}; pieces=[]
@@ -90,7 +93,7 @@ def body(region):   # the region's largest piece in view, rather than a sliver a
         pieces.append(piece)
     pieces.sort(key=len); print('region',region,'in view, rooms by piece:',[len(p) for p in pieces[::-1]]); return pieces[-1]
 bodies={r:body(r) for r in sorted({r for row in R for r in row}) if any(R[y][x]==r for y in range(1,HIGH+1) for x in range(1,WIDE+1))}
-doors=[]; passages=[]
+doors=[]; passages=[]; openings=[]
 rails=np.concatenate([q for _,q,_ in tracks])
 for y in range(1,HIGH):
     for x in range(1,WIDE):
@@ -98,7 +101,7 @@ for y in range(1,HIGH):
             if not way or R[y][x]==R[ny][nx]: continue
             at=np.array([(x+nx+1)/2,(y+ny+1)/2]); m=rails[np.hypot(*(rails-at).T).argmin()]; ends=[]
             for r in (R[y][x],R[ny][nx]): ends.append(min(((a+.5-m[0])**2+(b+.5-m[1])**2,a+.5,b+.5) for a,b in bodies[r])[1:])
-            strip(np.array([ends[0],m,ends[1]]),.28,SERVICE); passages+=ends
+            strip(np.array([ends[0],m,ends[1]]),.28,SERVICE); passages+=ends; openings.append((at,m,ends))
             print('service passage at',at,'of',[round(float(np.hypot(*(m-e)))*5) for e in ends],'m to the track;','opening',round(float(np.hypot(*(m-at)))*5),'m from it')
 for hall,sides in stations:
     floors=[hall[8:-8]]
@@ -132,3 +135,23 @@ inside=taken[1:HIGH+1,1:WIDE+1]
 print('rooms taken',inside.sum(),'of',WIDE*HIGH,'; left with no way out',lost.sum(),'; ways through a border taken',gone,
     '; halls, m',[round(float(np.hypot(*(h[-1]-h[0])))*5) for h,_ in stations],'; tightest bend in view, m',
     [round(float(radii(q)[(q>1).all(1)&(q[:,0]<WIDE)&(q[:,1]<HIGH)].min())) for _,q,_ in tracks])
+
+if len(sys.argv)>6:   # the first service passage: the border's opening as it is, and with the track laid over it
+    none=np.zeros_like(taken); was=Image.new('RGB',im.size,'white'); rooms(ImageDraw.Draw(was),none,none)
+    at,m,ends=openings[0]; N,K=13,90; a,b=int(at[0]-N/2),int(at[1]-N/2)
+    a,b=int(np.clip(a,1,WIDE-N+1)),int(np.clip(b,1,HIGH-N+1)); M,T=60,120
+    spot=lambda q:((q[0]-a)*K,(q[1]-b)*K)
+    def panel(of):
+        v=of.crop(((a-1)*C,(b-1)*C,(a-1+N)*C,(b-1+N)*C)).resize((N*K,N*K),Image.LANCZOS); return v,ImageDraw.Draw(v)
+    (one,k1),(two,k2)=panel(was),panel(im)
+    X,Y=spot(at); r=.62*K; k1.ellipse([X-r,Y-r,X+r,Y+r],outline=SERVICE,width=9)
+    for u,v in zip((ends[0],m),(m,ends[1])):   # the way across, in dashes over the rails
+        u,v=np.array(u),np.array(v); far=float(np.hypot(*(v-u))); steps=np.arange(0,far,.3)
+        for t in steps: k2.line([spot(u+(v-u)*t/far),spot(u+(v-u)*min(t+.17,far)/far)],fill=(205,150,230),width=13)
+    for e in ends: X,Y=spot(e); r=.2*K; k2.ellipse([X-r,Y-r,X+r,Y+r],fill=SERVICE,outline='white',width=5)
+    o=Image.new('RGB',(2*N*K+3*M,N*K+T+110),'white'); k=ImageDraw.Draw(o)
+    for n,(v,name) in enumerate(((one,'Today: a way through the border'),(two,'With the track: a service passage'))):
+        x=M+n*(N*K+M); o.paste(v,(x,T)); k.rectangle([x-2,T-2,x+N*K+1,T+N*K+1],outline=DARK,width=3); k.text((x,T-52),name,font=F(44),fill=DARK,anchor='lm')
+    y=T+N*K+56; bar=round(10*.28*K); k.line([(M,y),(M+bar,y)],fill=DARK,width=6); k.text((M+bar+20,y),'10 seconds’ walk',font=F(36),fill=DARK,anchor='lm')
+    o.save(sys.argv[6],quality=88,method=6)
+    for at,m,ends in openings: print('passage: door to door, rooms',round(sum(float(np.hypot(*(np.array(e)-m))) for e in ends),1),'; its two doors open from',ends)

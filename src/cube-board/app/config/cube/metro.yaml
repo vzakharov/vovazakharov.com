@@ -171,7 +171,7 @@ items:
     updated: [2027-01-01T18:20:23.000Z, agent:cube]
     box: [20674, 770, 380, orange]
     icon: 🔥
-    text: 'Stepping onto the tracks will be a sin. A train is nobody’s revenant, and the rule here is that you only die for what you did. Vova used to put it as “the only monsters are the ones you create yourself”'
+    text: 'Being on the tracks will be a sin, whether you jumped off a platform or only cross by a service passage. A train is nobody’s revenant, and the rule here is that you only die for what you did. Vova used to put it as “the only monsters are the ones you create yourself”'
     fresh: true
   - id: metro-crimes
     type: sticky
