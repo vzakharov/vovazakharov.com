@@ -108,7 +108,11 @@ How long a player who keeps a heading runs before they stand at a border with a 
 
 - **This run leaves floor 21 as it is, "a beautiful plot hole"** (Vova). So the depth costs nothing for now, and the track lies 1 m down all along the line, as in the renderings: a real platform's edge, with stairs at the service passages, which Vova likes. A track that dips only at platforms is out: "counternatural".
 - The hole shows in one place only. Nobody sees floors 20 and 21 at once except at the one hatch between them (`src/cube/entities/world/wall/model/rooms.ts`, `withBelow`); elsewhere just the room numbers, `4k - 3` to `4k` under room `k`, give it away.
-- **A line must not take the room with the hatch**, or floor 21 is out of reach. Nothing here checks that yet, and this run has to.
+- **A line must not take or seal off a hatch's room**, neither the one with the hatch down nor the one under the hatch from floor 19. A hole in a bed a metre down would come out 25 cm over the nursery's floor, and whoever fell from floor 19 would be on the tracks through no fault of their own.
+  - How likely: a line takes some 3.5 rooms per room of its length and seals off 0.8 more (the window's three), so with a quarter of the 64-room borders laid it is 1 in 25 for either hatch, 1 in 13 for the two.
+  - Nobody has to know where the hatches are. The game asks of every room it draws whether it holds one (`holeQuarter`, `isLanding`: a SHA-256 of the room against the commitment), and a line can ask that of its own rooms: some 1,600 hashes for a stretch between two corners, 60 ms at the 27,000 a second Node makes them the game's way.
+  - My proposal, not confirmed: a stretch that would take a hatch's room is not laid, and the line stops at a station on either side. The map on a station's wall shows too many stretches to ask for them all, so it draws the missing one as if it were there, which makes it a clue.
+  - Finding the hatches outright is within reach of a machine like this one, at 13.5 million hashes a second on its four cores: floor 19's among 2^38 rooms in under 6 hours, floor 20's among 2^40 in under a day. Not run, as it would give the place away.
 
 **Floor 21 later** (`nursery`; Vova, of the picture: "this is genius"): a toy railway on the nursery's floor just under the real line, its toy stations bearing the real ones' names, which makes the nursery a map of the metro and needs nothing but the line's own formula.
 
