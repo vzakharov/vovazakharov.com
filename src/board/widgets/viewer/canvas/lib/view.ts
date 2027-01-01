@@ -1,7 +1,7 @@
 /**
- * What of a board is drawn: the part of it around the screen, and how finely
- * its pictures need to be. Both hold for a stretch of panning and zooming, so
- * the cards are drawn again only once the camera leaves it.
+ * Where a board's pictures are sharp: the part of it around the screen, and how
+ * finely they are drawn there. Both hold for a stretch of panning and zooming,
+ * so pictures are swapped only once the camera leaves it.
  */
 import type { Sized } from '@/kernel/shared/typings';
 
@@ -10,7 +10,7 @@ import type { Zoomed } from '@/scene/shared/lib/plane';
 import { type Rect, toWorld } from '@/board/shared/lib/camera';
 
 export type View = {
-  /** The part of the board drawn, in its own units. */
+  /** The part of the board with sharp pictures, in its own units. */
   area: Rect;
   /** Picture pixels wanted per unit of the board. */
   picturePixels: number;
@@ -22,17 +22,10 @@ export const WHOLE_BOARD: View = {
   picturePixels: Infinity,
 };
 
-/** How far past each edge of the screen is drawn, in screens. */
-const DRAWN_PAST = 0.5;
-/** How far past each edge has to stay drawn, in screens, before more is. */
+/** How far past each edge of the screen pictures are sharp, in screens. */
+const SHARP_PAST = 0.5;
+/** How far past each edge has to stay sharp, in screens, before more is. */
 const KEPT_PAST = 0.15;
-
-/**
- * The zoom up to which the whole board is drawn wherever the camera is: a swipe
- * there crosses hundreds of cards, and putting them in and taking them out
- * stutters, while their pictures are small enough to keep.
- */
-const FAR = 0.12;
 
 /** A picture is as sharp at two pixels to a point as an eye needs, and three cost twice the memory. */
 const MAX_DENSITY = 2;
@@ -70,7 +63,7 @@ const holds = (outer: Rect, inner: Rect): boolean =>
   outer.x + outer.width >= inner.x + inner.width &&
   outer.y + outer.height >= inner.y + inner.height;
 
-/** What to draw for `camera`: `view` itself while it still does. */
+/** What `camera` needs: `view` itself while it still does. */
 export function viewFor(
   camera: Zoomed,
   screen: Sized,
@@ -81,11 +74,5 @@ export function viewFor(
   return view?.picturePixels === picturePixels &&
     holds(view.area, around(camera, screen, KEPT_PAST))
     ? view
-    : {
-        area:
-          camera.zoom <= FAR
-            ? WHOLE_BOARD.area
-            : around(camera, screen, DRAWN_PAST),
-        picturePixels,
-      };
+    : { area: around(camera, screen, SHARP_PAST), picturePixels };
 }

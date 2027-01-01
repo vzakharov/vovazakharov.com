@@ -7,7 +7,7 @@ const SCREEN = { width: 400, height: 800 };
 const CAMERA = { x: 0, y: 0, zoom: 1 };
 
 describe('viewFor', () => {
-  it('draws the screen and half a screen past each edge, in board units', () => {
+  it('is sharp on the screen and half a screen past each edge, in board units', () => {
     assert.deepEqual(viewFor(CAMERA, SCREEN, 1).area, {
       x: -200,
       y: -400,
@@ -28,13 +28,6 @@ describe('viewFor', () => {
     const far = viewFor({ ...CAMERA, x: -180 }, SCREEN, 1, view);
     assert.notEqual(far, view);
     assert.equal(far.area.x, -20);
-  });
-
-  it('draws the whole board from afar, wherever the camera goes', () => {
-    const far = { ...CAMERA, zoom: 0.05 };
-    const view = viewFor(far, SCREEN, 1);
-    assert.equal(view.area, WHOLE_BOARD.area);
-    assert.equal(viewFor({ ...far, x: -9000 }, SCREEN, 1, view), view);
   });
 
   it('asks for pictures at least as fine as the screen shows, at most √2 finer', () => {

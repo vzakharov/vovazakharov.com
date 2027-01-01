@@ -1,26 +1,33 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { cx } from '@/kernel/shared/lib/class-names';
 
-import { type Rect, union } from '@/board/shared/lib/camera';
+import { union } from '@/board/shared/lib/camera';
 import { PRINT } from '@/board/shared/lib/print-address';
 import type { Item, LineItem, PlacedItem } from '@/board/entities/item';
 import { freshIds, layered, matching, stepped } from '@/board/features/drawing';
 import type { PictureSizes } from '@/board/features/pictures';
 
 import { drawnLines } from '../lib/strokes.ts';
-import { grown, overlaps, type View, WHOLE_BOARD } from '../lib/view.ts';
+import { grown, type View, WHOLE_BOARD } from '../lib/view.ts';
 import classes from './board-viewer.module.scss';
 import { DrawnCards } from './drawn-cards.tsx';
 import { createGlass, type Glass } from './glass.ts';
 import { Lines } from './lines.tsx';
-import { MeasuredCards } from './measured-cards.tsx';
 import { Sheet } from './sheet.tsx';
 import { Toolbar } from './toolbar.tsx';
+import { useRects } from './use-rects.ts';
 
-/** How far tape, tilted corners and bowed lines reach past the items' rects. */
+/** How far tape and tilted corners reach past an item's rect. */
 const EDGE = 400;
 
 /** Room around an item the camera goes to, in pixels. */
@@ -30,9 +37,10 @@ const isPlaced = (item: Item): item is PlacedItem => item.kind !== 'line';
 const isLine = (item: Item): item is LineItem => item.kind === 'line';
 
 /**
- * A board to look at, over the whole screen. Only what is around the screen is
- * in the page, its pictures no finer than they are seen, and the camera moves
- * one transform: it renders nothing until what is drawn has to change.
+ * A board to look at, over the whole screen. Its cards stay in the
+ * page, pictures sharp around the screen alone and no finer than they are seen,
+ * and the camera moves one transform: it renders nothing until pictures have to
+ * change.
  */
 export function BoardViewer({
   items,
@@ -54,7 +62,7 @@ export function BoardViewer({
   const inkRef = useRef<SVGSVGElement>(null);
   const glassRef = useRef<Glass>(null);
   const nextFreshRef = useRef(0);
-  const [rects, setRects] = useState<ReadonlyMap<string, Rect>>();
+  const rects = useRects(worldRef);
   const [view, setView] = useState<View>();
   const [search, setSearch] = useState({ query: '', match: 0 });
   const isPrinted = view === WHOLE_BOARD;
@@ -78,6 +86,11 @@ export function BoardViewer({
   );
 
   const bounds = useMemo(() => rects && union([...rects.values()]), [rects]);
+  const extent = useMemo(() => {
+    const drawn =
+      bounds && union([bounds, ...lines.map((line) => line.bounds)]);
+    return drawn && grown(drawn, EDGE);
+  }, [bounds, lines]);
 
   const fit = useCallback((): void => {
     if (bounds !== undefined) glassRef.current?.show(bounds);
@@ -92,7 +105,10 @@ export function BoardViewer({
       return;
     const isPrinting = location.hash === PRINT;
     const made = createGlass(stageRef.current, lensRef.current, (next) => {
-      setView(isPrinting ? WHOLE_BOARD : next);
+      // Swapping pictures gives way to the finger that is moving the board.
+      startTransition(() => {
+        setView(isPrinting ? WHOLE_BOARD : next);
+      });
     });
     glassRef.current = made;
     fit();
@@ -135,28 +151,16 @@ export function BoardViewer({
         )}
       >
         <div ref={lensRef} className={classes['lens']}>
-          {rects === undefined && (
-            <MeasuredCards
+          <Sheet {...{ extent }}>
+            <DrawnCards
+              ref={worldRef}
               items={stacked}
-              {...{ address, pictures }}
-              onRects={setRects}
+              {...{ rects, view, address, pictures }}
+              found={new Set(found)}
+              current={found[match]}
             />
-          )}
-          {rects !== undefined && bounds !== undefined && view && (
-            <Sheet extent={grown(bounds, EDGE)}>
-              <DrawnCards
-                ref={worldRef}
-                items={stacked}
-                {...{ rects, view, address, pictures }}
-                found={new Set(found)}
-                current={found[match]}
-              />
-              <Lines
-                ref={inkRef}
-                lines={lines.filter((line) => overlaps(view.area, line.bounds))}
-              />
-            </Sheet>
-          )}
+            <Lines ref={inkRef} {...{ lines }} />
+          </Sheet>
         </div>
       </div>
       <Toolbar
