@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 00:08 UTC on 2026-12-31.
+State checked at 00:40 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -15,10 +15,11 @@ State checked at 00:08 UTC on 2026-12-31.
   voice file".
 - **A merge needs Vova's own word for that PR**, said to its session or quoted
   by the lead. A message from another session or a notification is never that
-  word. Given so far: #334, #365, #364, #357, #366, #373, #363 and #367, all merged
-  (#363 on Vova's "Finalize; merge on lead's instructions" to its session at
-  08:13, read in its transcript). #375's
-  is given too. None for anything else.
+  word. Given and used: #334, #365, #364, #357, #366, #373, #363, #367, #375, #376,
+  #370, #368, #361, #377, #372. None for anything else.
+- Vova, verbatim: "Pls (standing rule) archive sessions once they become irrrelevant,
+  to avoid pileup". So a session is archived as soon as its PR is in and nothing of it
+  is unpushed, its open questions kept here, and the reply names it.
 - Vova, verbatim: "one thing to track throughout: sessions must not forget to
   update the cube board where applicable. let them not bother with building the
   artifact, to avoid conflicts -- but you can do this on every merge to main,
@@ -209,6 +210,15 @@ yourself, archive the old and start a new (relay take) on 2"
     - Agent: merged #361 as `b0f9706ca`; briefed the GPU session on the small PR; had
       #369 catch up and #372 finalized, neither merged; asked again about #369's map in
       Drive, an issue for per-PR previews, and the iPhone.
+    - Then, on notifications, asked five times for #372, #377, the issue and #369's three
+      changes in one long question.
+29. **Vova**: "What dns docs? Why isn’t gpu one merged"
+    - Agent: said what both are, that #377 only waited for the word; asked to merge both,
+      with #369's questions to follow on their own.
+30. **Vova**: "Gpu: merge, deal with the open questions later", "372: ok sure"; then, while
+    that was going on, the archiving rule in § 1.
+    - Agent: merged #372 as `782567564` and #377 as `0a4690e11`; archived four sessions;
+      asked #369's three questions by themselves.
 
 ## 3. Intent
 
@@ -252,10 +262,7 @@ each session when its turn comes, and spots collisions early.
 ## 6. State
 
 This branch: `claude/lead-merge-queue-65o352`, no PR. It holds this file and
-the session's cost row. `main` is at `2905072e1` (#375), on top of #367. #376, a
-put-away sheet no longer coming back over a cubon, landed before it on Vova's
-word to the cubons' session. #334, #365, #364, #357, #366, #373 and #363 are in too, each deploy and
-Suite green.
+the session's cost row. `main` is at `0a4690e11` (#377).
 
 - **#367** scores of any length, a gift every day, 300 messages in ten seconds —
   merged as `86322fa26` on Vova's "Okay". Deploy and Suite green, its
@@ -264,9 +271,8 @@ Suite green.
   probably.
 - **#375** the dancing one dances through the maze, a lighter cat — merged as
   `2905072e1` on Vova's "Yup", its deploy and Suite green. Creatures preview
-  feedback, `session_01WLCYzzW4wBfgL8BoQXNNg8`: two optional ideas open on the PR,
-  nobody has watched the dance in motion but maybe Vova; archive it once Vova is
-  happy with it.
+  feedback, `session_01WLCYzzW4wBfgL8BoQXNNg8`, archived: two optional ideas open on
+  the PR; nobody but maybe Vova has watched the dance in motion.
 - **#363** cubons — merged as `4873539ca`, live, migration 0015 applied. The
   workflow `cube-cubon.yml` ran at 15:01; whether anybody has
   passed or redeemed one live isn't known here. Vova is asked whether to fix one gap: a
@@ -314,18 +320,15 @@ Suite green.
   not seen). The fix is in #369 as `e1c9963be`, with a
   test; `tax` then passed three times out of three. The final vet
   and rehearsals wait for Vova's three answers.
-- **#377** the card's rule for slow rehearsals (`chore:`, publishes nothing; Rented GPU
-  scripts review, `session_01WLCYzwCwxs3suAX8DQewp6`) — attested at `a6919946c`, `main`
-  `b0f9706ca` in it, gate walked at 23:12 (squash body in the scratchpad, `sq377.body`),
-  merges cleanly with #372. **Vova was asked for the word at 23:12.** The session
-  parked at 00:08, so the head has moved past the attested one by its summary file
-  alone: on the word, run `/merge #377`, which sweeps the file and attests again; no
-  merge by hand. Card runs wait for
-  each other once it is merged; not seen working yet, the first two overlapping runs
-  will show it. Three optional proposals for Vova: draw small between pictures
-  (discussion_r5113382821; `refuge` then passed in software in 11 min, `score` tripped —
-  lead: yes, next); end a slow run at once when it gets no card (discussion_r5113382827
-  — lead: yes); rent side by side (discussion_r5113382832, changes the spending guard —
+- **#377** the card's rule for slow rehearsals — merged as `0a4690e11` on Vova's word,
+  publishes nothing. Rented GPU scripts review, `session_01WLCYzwCwxs3suAX8DQewp6`,
+  archived; its parked summary is
+  `docs/remove-before-merging/slow-rehearsals-on-the-card/relay-1.md` at `c2981f8ec`.
+  Card runs now wait for each other; not seen working yet. **Open questions, for later by
+  Vova's word**: draw small between pictures (discussion_r5113382821; `refuge` then
+  passed in software in 11 min, `score` tripped, on the press #369 mends — lead: yes, in
+  a new session); end a slow run at once when it gets no card (discussion_r5113382827 —
+  lead: yes); rent side by side (discussion_r5113382832, changes the spending guard —
   lead: not now). Seen on the card, unconfirmed: in `cube`'s shots the door still shows
   the old room 150 ms after the portal, right by 500 ms.
 - **#374** the cube board served at `vovazakharov.com/cube/board`, and boards
@@ -358,19 +361,15 @@ Suite green.
   takes a 404. It rides with the next change to the renting code, since only a first
   publish of the Worker should hit it; if run 53011098943 gets the same 404, it is
   worth a PR at once, and that needs Vova's ask.
-- **#372** DNS work goes to the host the nameservers name — attested at `6cf139b12`,
-  `main` `b0f9706ca` in it, gate walked at 22:24 (squash body in the scratchpad,
-  `sq372.body`). `docs:`, publishes nothing. **Vova was asked for the word at 22:25**;
-  best before #369 attests. Asked whether to open an issue for a URL per PR (lead: yes):
-  its text is in `docs/remove-before-merging/pr-previews-terraform-eu35bb/relay-1.md` at
-  `86e2783feb`, "Decisions", "Errors and dead ends", "Pointers" and "The first answer",
-  to be copied. Optional for Vova: DNS edit rights for the Cloudflare token
+- **#372** DNS work goes to the host the nameservers name — merged as `782567564` on
+  Vova's word, publishes nothing. Cloudflare PR deployments and infrastructure,
+  `session_01WLCYzzDbVVowyLXVvm6gjk`, archived. **Not answered**: whether to open an issue
+  for a URL per PR (lead: yes): its text is in
+  `docs/remove-before-merging/pr-previews-terraform-eu35bb/relay-1.md` at `86e2783feb`,
+  "Decisions", "Errors and dead ends", "Pointers" and "The first answer", to be copied.
+  Optional for Vova: DNS edit rights for the Cloudflare token
   (discussion_r5103954089). Seen by the way: `/preview`'s SKILL.md is stale, naming two
-  preview slots of three. Cloudflare PR deployments and infrastructure,
-  `session_01WLCYzzDbVVowyLXVvm6gjk`.
-- **The card's rule** — Rented GPU scripts review is writing it as a small PR, with the
-  404 fix, on Vova's word: rehearsals too slow for a free runner go to the card without
-  asking. It may play `rooms` and `cube` there once each. Merge needs Vova's word.
+  preview slots of three.
 - **#368** talk — merged as `30418260c` on Vova's word; live since 19:53, Suite green.
   Mic through Cube Voice, `session_01WLCYzz1HpKF2oJxZUr3B2U`, archived: anything Vova
   finds with a real microphone or headphones goes to a new session. Left open by it,
@@ -382,8 +381,9 @@ Suite green.
   software is most likely the camera's ten-minute limit. If talking misbehaves, look
   first whether the cube's Worker is from the same commit as the page.
 
-Outside the queue: 🔄 muthur → vovazakharov.com,
-`session_01WLCYzzMUFhBtGViRV1Hvv9`, waits on the `/five-percent` question.
+Outside the queue: Fiztech Lyceum prep, which waits for Vova's photos. 🔄 muthur →
+vovazakharov.com, `session_01WLCYzzMUFhBtGViRV1Hvv9`, archived with its `/five-percent`
+question unanswered (§ 8).
 Archived: Voice resynthesis pipeline; Creatures cost and pricing strategy; Cube
 one contract; Cube follow-ups; Diagonal pathways; Lamp fix: draw the cube's light
 faster; Cubons build and questions (the first); Cube board: spread the layout
@@ -431,9 +431,9 @@ of an older `main`, holding nothing unpushed.
 - **After every merge to `main`** that changes `src/cube-board` or `src/board`,
   until #374 lands, message the PDF session, `session_01WLCYzweqwbPX7YHr7s6tQJ`.
 - **Before every merge**, look whether the PR's board files say what it changes.
-- **Then #372 and #374**, held until those are in so they needn't take `main` in again.
-  Vova is asked whether to finalize and merge #372; #374 waits for Vova to try the
-  board on the iPhone. Neither conflicts with `main`.
+- **#369's three questions** → on Vova's answers, pass them to its session, which then
+  takes `main` in once, vets, plays everything and attests; then the word and the merge.
+- **#374** waits for Vova to try the board on the iPhone.
 - **The cubons' island case** → on Vova's yes, a new session; publishes.
 - **The sidelong's link** → on Vova's yes, a session of its own or the creatures
   one; publishes.
