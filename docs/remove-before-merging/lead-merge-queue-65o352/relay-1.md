@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 15:16 UTC on 2027-01-01.
+State checked at 15:25 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -515,12 +515,19 @@ catches up with `main` at the lead's word and merges at Vova's. Go on dispatchin
   built-in selector instead of the custom rule [lead: no; the rule works and has 21 tests].
   `deploy.yml` now reads the Worker's address from `backend-protocol/backend.ts`: watch that
   step at the next publishing merge, which is #374's.
-- **#374** → watching its deploy (run 53157218204: the new checkout in `gate`, the Worker's
-  address step) and Suite (53157218197). Both green and `https://vovazakharov.com/cube/board`
-  answering: archive (1) Cube board: one PDF instead of the artifact,
-  `session_01WLCYzwWk2t5eJU9Ta2wG5R`. Its two optional proposals ("New" since your last visit;
-  the date of the last change in the "Read-only copy." line) wait for Vova, as a follow-up.
-  Marking a PR ready doesn't work from any session (`pulls/<n>/ccr/…` answers 404 since about
+- **#374** → live: deploy and Suite green, `https://vovazakharov.com/cube/board` opened at
+  phone size in Chromium with no errors. (1) Cube board: one PDF instead of the artifact,
+  `session_01WLCYzwWk2t5eJU9Ta2wG5R`, archived. Two optional ideas of its wait for Vova:
+  "New" steps through what changed since your last visit; the "Read-only copy." line gives
+  the date of the last change.
+- **#379** rehearsals on a card each, draft, by Rented GPU: a card for each rehearsal, all at
+  once, `session_01WLCYzwFAfbMzNWrbY5HsPh`. Ten of its thirty allowed tries started; those on
+  `main` wait in the old one-at-a-time queue until about 16:10. Vova asked at 15:24 whether
+  the pending ones are intended: yes. Three optional proposals wait for Vova: rent a second
+  card when the first is a dud (r5117287227, lead: yes), play the six free-runner rehearsals
+  after a merge too (r5117287230), move the world frame by frame in scenes that need timing
+  (r5117287234).
+- Marking a PR ready doesn't work from any session (`pulls/<n>/ccr/…` answers 404 since about
   15:00): ask Vova to press the button together with the merge question.
 - **The island session's brief**, given to `session_01WLCYzx4Bt88i9Z7G6EXvjL` at 15:16,
   address `/island/board` suggested; from #374's session, read off the imports:
