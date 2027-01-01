@@ -1,3 +1,4 @@
+import { pick } from '@/kernel/shared/lib/collections';
 import type { Timed, WithSpeed } from '@/kernel/shared/typings';
 
 import { clamp01, lerp, smooth } from '@/scene/shared/lib/ease';
@@ -46,6 +47,8 @@ const TURNS_IN = 1.2;
 const GATHERS = 1.6;
 /** Nearer than this it goes without turning to where it is going, in room sides. */
 const SIDLED = 0.12;
+/** The cosine of how far off the straight way back to a threshold a place still counts as back from it. */
+const TURNS_BACK = 0.7;
 /** How much slower than it likes it goes, where there is time, before it would rather stand still a while. */
 const DAWDLES = 1.25;
 /** Seconds it is not worth standing still for. */
@@ -54,6 +57,13 @@ const A_MOMENT = 4;
 const isThreshold = (end: End): end is Threshold => 'on' in end;
 
 const isSame = (a: InRoom, b: InRoom): boolean => gapBetween(a, b) < 1e-6;
+
+/** Whether `place` lies so straight back towards the line of a threshold from its inside that a way there would turn right round. */
+function isBackFrom({ inside, inwards }: Threshold, place: InRoom): boolean {
+  const [east, south] = [place.u - inside.u, place.v - inside.v];
+  const inward = east * inwards.u + south * inwards.v;
+  return inward < -TURNS_BACK * Math.hypot(east, south);
+}
 
 /** One who goes nowhere, but stands at `at`. */
 export const standingStill = (at: Standing): Stepped => ({
@@ -204,7 +214,11 @@ export function routed(
     isThreshold(to) ? [to.on] : [],
   ];
   const isBeside =
-    !isThreshold(from) && !isThreshold(to) && gapBetween(sets, comes) < SIDLED;
+    (isThreshold(from) && isBackFrom(from, comes)) ||
+    (isThreshold(to) && isBackFrom(to, sets)) ||
+    (!isThreshold(from) &&
+      !isThreshold(to) &&
+      gapBetween(sets, comes) < SIDLED);
   const legs: Planned[] = [];
   let at: Standing;
   if (isThreshold(from)) {
@@ -213,11 +227,23 @@ export function routed(
     at = { ...from.at };
     const share = isThreshold(to) ? 1 : 0.5;
     legs.push({ rests: at, share }, sidling(at, sets, speed));
-    at = { ...at, ...sets };
+    at = { ...at, ...pick(sets, 'u', 'v') };
   }
   if (isBeside) {
+    if (isThreshold(from)) {
+      const into = walkable([from.on, sets]);
+      legs.push(walking(into, 0, into.measures, speed));
+      at = into.at(into.measures);
+    }
     legs.push(sidling(at, comes, speed));
-    at = { ...at, ...comes };
+    at = { ...at, ...pick(comes, 'u', 'v') };
+    if (isThreshold(to)) {
+      const out = walkable([comes, to.on]);
+      legs.push(
+        turning(at, out.at(0).yaw),
+        walking(out, 0, out.measures, speed),
+      );
+    }
   } else {
     const path = walkable([
       ...starts,
