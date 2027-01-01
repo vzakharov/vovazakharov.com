@@ -92,6 +92,41 @@ How long a player who keeps a heading runs before they stand at a border with a 
 
 **No metres on a map** (Vova, 1 January): a schema, if it tells distance at all, tells it in minutes or hours on foot, as the game's own map does (`src/cube/features/atlas/scale/model/scale.ts`), because "our" distances break the idea that it is all inside a 5 × 5 × 5 m cube. The pictures the board uses follow it; the older ones here do not.
 
+**Everything from its place alone** (Vova, 1 January: the whole thing with every feature talked of, and later trains and timetables too, is to be worked out locally, with no knowledge of the whole map). What each part has to read:
+
+- the lines: one town of 16 × 16 regions, from its own number and its four gates, each gate rolled for the side it is on (under 70 ms a town in the sketch, and it can be kept);
+- a track: 32 rooms of border to either side, 64 at a turn;
+- a station, its hall and its doors: the corner and the two tracks at it; a service passage: the opening and the track beside it;
+- **whether a room is sealed off**: flood from it and stop after 32 rooms. The drawings flood from the picture's rim instead, which an endless floor has not got. Set against that (`render/pockets.py`), 6 rooms of 16,703 come out otherwise; the largest pocket has 25 rooms;
+- a schema on a wall: as many towns as it shows.
+- **What is not local is a line as a whole.** Each town's two through lines go on into the next towns without an end in sight, so nothing may ask a line for its name, its colour, its length or its terminus. A name or a colour has to belong to a town's stretch and change at the gate.
+- **Trains, an idea of mine for later**: the clock belongs to the gates. Each gate rolls its own minute, a train passes it then and every so many minutes after, and a town, knowing both its gates and the run between them, has its trains wait the difference out at its stations. Any place then knows its next train from its own town, and no train is ever followed across the floor; a train's number, like a line's name, changes at the gate.
+
+**How wide it is**: two tracks in one tunnel, one each way, 9 m in all. Every room that touches is taken whole, so wall to wall it is 15 m in the median, three rooms, and 10 to 17.5 in nine places of ten (`render/place.py`, the window's three tracks, stations left out).
+
+**How high it is, and floor 21 below** (`src/cube/shared/lib/room-shape.ts`): slab to slab is 2.5 m, the ceiling 2.3. Each floor is half the size of the one over it, so floor 21, the nursery, is 1.25 m high in floor 20's metres, and the slab between the two is its own, 10 cm of ours. Whatever the track sinks by comes off the nursery's ceiling, twice over in the nursery's metres. Undecided, with these to choose from:
+
+- **25 cm**: the nursery's ceiling comes down from 2.3 m to 1.8 under the tracks, the least an eye at 1.6 m walks under, there being no crouching in the game. With the platform raised by another 15 cm its edge is 40 cm high, under 2.15 m of ceiling (`platform-low`). My recommendation.
+- **50 cm**, the deep end of what Vova named (0.5–1 m in floor 21's scale): 1.3 m is left below, so crouching would have to come first.
+- **1 m**, a real platform's edge, as the other renderings have it: 30 cm is left below, so the nursery has solid walls there.
+- **1.25 m**: the track bed is floor 21's own floor, and its visitors could walk out onto the same rails at half the size. "Weirdness overload" (Vova).
+- **Nothing**: rails at the rooms' floor and no edge at all (`tunnel-flat`).
+- Vova's idea for the lowered ceiling is to "creatively outplay this somehow". Mine for how (`nursery`): a toy railway on the nursery's floor just under the real one, its toy stations bearing the real ones' names. It needs nothing but the line's own formula, and it makes the nursery a map of the metro.
+
+A footbridge doesn't fit under the ceiling and an underpass would take all of the nursery's height, so there is no innocent way across but round a line's end, or through a portal.
+
+**Every station its own** (Vova, 1 January: "make every platform procedurally different", as in the Moscow metro). `render/looks.py`'s `rolled(n)` throws for the colours (8 sets), the wall's pattern (6) with its medallions and dado, the lamps (5), the columns (4, in several sizes), the floor (4), the ceiling and the edge. It is a sketch of the idea, its station numbers picked in a row.
+
+**Names** (`names.ts`; Vova: Dahnencode, six letters, "a bit of usual-station-name-likeness"). A station is a corner of the region grid, so its place is its number: the corner's place along the curve that fills the floor square by square, times a constant so that neighbours don't sound alike, taken out of the 4 million words of two whole syllables. Xezluk, Hezcod, Yorbip. A word comes up 17 times on the floor, the nearest two at least 758 corners apart, two days' walk.
+
+- The second word is true where there is something to tell: Central is where a town's two long lines touch, Gate where a line leaves the town, End where it stops. Elsewhere it is thrown from fourteen that mean nothing (Park, Hill, Wharf).
+- It says nothing of what the name of a line could be, a line not being local.
+- "Dogbus Court" is a real one.
+
+**The word for stepping on the tracks**: Vova wants one in place of both "sin", too harsh, and "crime", "a bit of a banal gta-ish air". My proposal is "trespass": railway signs say it, and so does the Lord's Prayer. Not answered yet.
+
+**The schema on a wall** shows only the straightened lines (Vova, 1 January), never the bent ones beside them. `render/schema.py` draws one town and what is about it, every station named.
+
 **Not in this run** (Vova, 1 January): killing trains, or any trains, there being no moving parts yet. For later: the backrooms hold goods of better odds or value, since players risk their lives to get there; stepping onto the tracks is a sin, since a player dies only of their own; and perhaps sins are to be called crimes. Being on the tracks is what counts, whether by a service passage or off a platform: a train kills there either way.
 
 What the track does to getting about is not measured: the times above are in the maze as it is, no room taken out of it.
@@ -110,6 +145,8 @@ All run from the repository's root, by seed, so a run repeats; each is given its
 - `hiding.py <rooms.ts's JSON>` finds where a body can stand clear of a train along those same tracks.
 - `warned.py [<metres to keep clear of the train>]` times a warned player's run to a corner, and how far off a train is seen, over the 72 km in `w2-*.bin`.
 - `straights.py` sets the bare wall against the track's direction and its bends, over the same 72 km.
+- `names.ts <tx> <ty> > tmp/regions/names.json` names the stations of a town and its eight neighbours; the schema is of 255 255.
+- `render/views.py <out> <width> <samples> <view>…` takes the renderings in Blender (`pip install bpy shapely scipy OpenEXR` on Python 3.13; 2 to 4 minutes a view at 1,200 pixels and two at a time). `place.py` has the blank's real rooms and tracks, `sets.py` the tunnel, the office and floor 20's rooms, `station.py` and `looks.py` the stations, `nursery.py` floor 21, `paint.py` the surfaces, `lens.py` the game's lens. It needs `rooms.json` and `w2-*.bin` as `draw-track-rooms.py` does, and for `map` first `render/schema.py tmp/regions/names.json tmp/regions/schema.png`. **Only the rooms, walls, doors and tracks are the game's own**: its surfaces are formulas the graphics card works out, and here they are painted over by eye from its pictures. `plan.py` draws a plan to find a place for the camera on; `pockets.py` and `place.py` alone print the numbers above.
 - `rooms.ts <x> <y> <wide> <high> > <json>`, then `draw-rooms.py <json> <out>`, draws any window's real walls.
 - `spacing.py <rooms>…` measures from the same traces how unevenly the bending spaces the regions.
 - `draw-regions.py` draws the whole floor's 10 km regions and a close-up. **It has never been run**, and neither have all its traces: `o-<axis>-<from>.bin` with `<axis> 2048 256 <from> <to> 0 524288 7`, lines 1–65, 65–129, 129–193, 193–256; and `c-<axis>-<from>.bin` with `<axis> 512 32 <from> <to> 243712 280576 4`, lines 476–495, 495–513, 513–531, 531–549. They take several minutes.
