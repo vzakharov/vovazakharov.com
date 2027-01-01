@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 00:40 UTC on 2027-01-01.
+State checked at 01:46 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -218,7 +218,12 @@ yourself, archive the old and start a new (relay take) on 2"
 30. **Vova**: "Gpu: merge, deal with the open questions later", "372: ok sure"; then, while
     that was going on, the archiving rule in § 1.
     - Agent: merged #372 as `782567564` and #377 as `0a4690e11`; archived four sessions;
-      asked #369's three questions by themselves.
+      asked #369's three questions by themselves, recommending yes to each: "May 369 make
+      these three changes: the clean slate, the "Start over" check and the privacy
+      sentence?" It told the catch of the first one: somebody who only lost their key
+      would lose the map saved in Drive too.
+    - Then, on a notification: `main` green, `score` passing on the card, the three
+      changes asked for again (verbatim in Last agent turn)
 
 ## 3. Intent
 
@@ -294,32 +299,27 @@ the session's cost row. `main` is at `0a4690e11` (#377).
   #369. Needs #334's rename script and the layout recipe. Arcade oversize boards,
   `session_01WLCYzw6ndPKv5izxmtQbrX`.
 - **#369** keeps an old session from deleting the player who came after it, and moves
-  the account's rules into their entity — at the front, `main` `b0f9706ca` in it at
-  `8eb8e4ab1`; vet and rehearsals running since 22:08, the attested head to come.
-  `fix(vova)`, publishes. **Needs Vova's word**, and three answers, none built, put to
-  Vova at 22:10 (lead: yes to all, in #369): a new key also clears the old player's map
-  and mutes from Google Drive; one more sentence on the privacy page, "If you have
-  started over since, and press it on a page still signed in as the old player, only
-  the old player is deleted: the new one keeps its key and its files in your Drive.";
-  "Start over" pressed in a second browser retires the new key for good (read in the
-  code, not tried) — try the key in Drive first. Cube: account rules into their entity,
-  and the slow attack rehearsal, `session_01WLCZ113SaQ32mPgWeL9frh`.
-  Vet green on `8eb8e4ab1`. Its attack run 53046113004 found the card taken by the GPU
-  session's `rooms` ("A rental already exists") and went on in software; told at 22:55
-  to cancel it and play attack, score and refuge on the card, one after another.
-  Every rehearsal has passed at least once on the branch by 00:06, attack, refuge, rooms
-  and score on the card. Score failed once there first (53053866842): `tap` in
-  `rehearse-score.ts` holds a key for five frames, too short for a game's tick when
-  frames are quick (likely, not proven; the GPU session's trial failed alike). The fix
-  is in #369 as `55dff367b`: a press lasts three of the game's ticks. `score` then
-  passed there three times out of three. Head `b5812ffc1`, nothing running.
-  `tax` failed twice on a fault of #368's, live on `main`: `dispose` in
-  `src/cube/features/talk/mic/ui/mic.ts` ends the microphone's worker with its error
-  listener on, so a worker still loading reports an error, and a player leaving the
-  shared floors just then could be told the microphone is missing (read in the code,
-  not seen). The fix is in #369 as `e1c9963be`, with a
-  test; `tax` then passed three times out of three. The final vet
-  and rehearsals wait for Vova's three answers.
+  the account's rules into their entity — `fix(vova)`, publishes; first in the queue,
+  a draft at `78264e529`, which is `b5812ffc1` plus its own parking summary,
+  `docs/remove-before-merging/cube-account-rules-c14d69/relay-1.md` on
+  `claude/cube-account-rules-c14d69`. Cube: account rules into their entity, and the slow
+  attack rehearsal, `session_01WLCZ113SaQ32mPgWeL9frh`, parked itself at 01:43 with
+  nothing running; a message still wakes it.
+  **Waits for Vova's three answers**, none built (lead: yes to all, in #369):
+  1. a new key also clears the old player's map and mutes from Google Drive;
+  2. "Start over" pressed in a second browser retires the new key for good (read in the
+     code, not tried): try the key in Drive first;
+  3. one more sentence on the privacy page: "If you have started over since, and press it
+     on a page still signed in as the old player, only the old player is deleted: the new
+     one keeps its key and its files in your Drive."
+  Then it takes `main` in once (`0a4690e11` or later; `b0f9706ca` is in it), vets, plays
+  every rehearsal, the five slow ones on the card, two card runs together to see whether
+  the second waits, and attests; then **Vova's word**. So far vet was green on
+  `8eb8e4ab1`, before the two fixes below, and every rehearsal has passed at least once.
+  It also carries two fixes for faults met on the way: `e1c9963be`, the microphone's
+  worker from #368 (live on `main`: a player leaving the shared floors while it loads
+  could be told the microphone is missing; read in the code, not seen; it failed `tax` at
+  random), and `55dff367b`, `score`'s press lasting three of the game's ticks.
 - **#377** the card's rule for slow rehearsals — merged as `0a4690e11` on Vova's word,
   publishes nothing. Rented GPU scripts review, `session_01WLCYzwCwxs3suAX8DQewp6`,
   archived; its parked summary is
@@ -343,24 +343,10 @@ the session's cost row. `main` is at `0a4690e11` (#377).
 - **The layout's recipe** for the branches that also change the board (#363, #361,
   #362, #367, #369) is in #373's description: tell each at its turn. `main` just
   before the layout is `23d235f0d`.
-- **#370** rented GPU scripts — merged as `4c73b80c3` on Vova's word, publishes
-  nothing. The lead's one approved run (53010639804) rented nothing: "The lease
-  answered 404", its Worker having just been published for the first time; it plays
-  on in software, for comparison. Vova then told #368's session directly "main has
-  got gpu now, see if it’s useful", so that session runs `refuge` on a card, then
-  `attack` and `score`, one by one; the lead starts none. The first real rental
-  (53011098943, RTX 3080, about 19 minutes at $0.116 an hour, machine confirmed gone)
-  showed that `refuge`'s "The camera showed nothing" is slowness: 10 seconds on the
-  card, 8 of the 10 minutes allowed in software. It then failed on the rehearsal's
-  own walk being too long for a fast card, fixed in `afe9b1169`. `attack` failed
-  once for the rehearsal's sake too (fixed in `5f51313a6`; `main`'s has the same
-  fault) and passed on the second card run (53017433358) in 7 minutes, against over
-  90 in software. `refuge` plays again (53019114245), then `score`. Rented GPU scripts review,
-  `session_01WLCYzwCwxs3suAX8DQewp6`, has a one-line fix for the 404, tried with a
-  test and not pushed: `isRefusal` in `src/rental/scripts/lib/runtime.ts:33` also
-  takes a 404. It rides with the next change to the renting code, since only a first
-  publish of the Worker should hit it; if run 53011098943 gets the same 404, it is
-  worth a PR at once, and that needs Vova's ask.
+- **#370** rented GPU scripts — merged as `4c73b80c3` on Vova's word, publishes nothing.
+  The card is an RTX 3080 at $0.116 an hour. A machine that fails to rent or to install
+  Chrome (53062348002) sends the run to software: cancel it and start again. What its
+  first runs showed is in #368 and #377.
 - **#372** DNS work goes to the host the nameservers name — merged as `782567564` on
   Vova's word, publishes nothing. Cloudflare PR deployments and infrastructure,
   `session_01WLCYzzDbVVowyLXVvm6gjk`, archived. **Not answered**: whether to open an issue
@@ -404,8 +390,8 @@ Estimate: this session 3 h, senior, producer. The remainder for the successor:
 - https://claude.ai/artifact/WHqj35rgBpwz7SGu751BYR — the board's copy; its
   comment wake is off, and it is being retired, so it needs no watch.
 
-Nothing of this session's is running. `tmp/wt-m` in its container is a worktree
-of an older `main`, holding nothing unpushed.
+Nothing of this session's is running. `tmp/wt-m` in its container is a detached
+worktree at `main`, holding nothing unpushed.
 
 ## 7. Pointers
 
@@ -424,9 +410,12 @@ of an older `main`, holding nothing unpushed.
 
 ## 8. Next step
 
+**Wait for Vova's answer on #369's three changes** (§ 6), then go on dispatching the
+merges: "I want you to dispatch the merging order".
+
 - **The card is allowed, standing**: any branch in the queue may play a rehearsal too
-  slow for the free runners on it (`pnpm on:gpu rehearse:<name>`) without asking Vova, one
-  run at a time. Tell #362's and #369's sessions at their turn. Other paid runs are
+  slow for the free runners on it (`pnpm on:gpu rehearse:<name>`) without asking Vova;
+  runs queue for it. Tell #362's and #369's sessions at their turn. Other paid runs are
   asked for.
 - **After every merge to `main`** that changes `src/cube-board` or `src/board`,
   until #374 lands, message the PDF session, `session_01WLCYzweqwbPX7YHr7s6tQJ`.
@@ -435,12 +424,11 @@ of an older `main`, holding nothing unpushed.
   takes `main` in once, vets, plays everything and attests; then the word and the merge.
 - **#374** waits for Vova to try the board on the iPhone.
 - **The cubons' island case** → on Vova's yes, a new session; publishes.
-- **The sidelong's link** → on Vova's yes, a session of its own or the creatures
-  one; publishes.
+- **The sidelong's link** → on Vova's yes, a new session; publishes.
 - **#362** → brief its session once #369 is in.
 
-Asked and unanswered, none of it blocking: whether starting over after a deletion
-clears the old player's map from Google Drive (#369); the game's name; whether to
+Asked and unanswered, none of it blocking: an issue for a URL per PR (#372); #377's
+three proposals, later by Vova's word; #361's optional ones; the game's name; whether to
 fix the `/five-percent` gap in muthur first (agent: yes); what to do with #318,
 #293, #230, #185 and #155.
 
@@ -454,4 +442,16 @@ unneeded but harmless; the reply proper is usually its last paragraphs.
 [Mic through Cube Voice](https://claude.ai/code/session_01WLCYzz1HpKF2oJxZUr3B2U) ([#368](https://github.com/vzakharov/vovazakharov.com/pull/368)) is finalizing, as you told it to, and it already has the newest `main`. I'm holding everything else until it lands, so it doesn't have to catch up twice.
 
 Once its checks pass, may I merge pull request 368, the talking players, to the live site?
+```
+
+## Last agent turn
+
+The agent's last turn before the relay, verbatim, appended by
+`scripts/relay-last-reply.py`. It includes the turn's interim messages, usually
+unneeded but harmless; the reply proper is usually its last paragraphs.
+
+```text
+`main`'s tests are green after both merges. The mended score rehearsal also passed three times out of three on the card for [Cube: account rules into their entity](https://claude.ai/code/session_01WLCZ113SaQ32mPgWeL9frh) ([#369](https://github.com/vzakharov/vovazakharov.com/pull/369)). In between, one rented machine failed to install Chrome, so it was given back and the run repeated.
+
+369 now waits only for your answer: may it make the three changes from my last message, the clean slate, the "Start over" check and the privacy sentence?
 ```
