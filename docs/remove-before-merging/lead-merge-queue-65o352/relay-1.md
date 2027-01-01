@@ -311,8 +311,8 @@ the session's cost row. `main` is at `0a4690e11` (#377).
   and score on the card. Score failed once there first (53053866842): `tap` in
   `rehearse-score.ts` holds a key for five frames, too short for a game's tick when
   frames are quick (likely, not proven; the GPU session's trial failed alike). The fix
-  is in #369 as `55dff367b`: a press lasts three of the game's ticks. Three plays of
-  `score` on the card follow.
+  is in #369 as `55dff367b`: a press lasts three of the game's ticks. `score` then
+  passed there three times out of three. Head `b5812ffc1`, nothing running.
   `tax` failed twice on a fault of #368's, live on `main`: `dispose` in
   `src/cube/features/talk/mic/ui/mic.ts` ends the microphone's worker with its error
   listener on, so a worker still loading reports an error, and a player leaving the
