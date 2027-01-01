@@ -12,6 +12,7 @@ export {
   type Redeemable,
   rolled,
   type Rules,
+  type Somebody,
   type Stirring,
   type WithPast,
 } from './floor';

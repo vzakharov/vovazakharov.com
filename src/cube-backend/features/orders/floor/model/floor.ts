@@ -120,8 +120,11 @@ export const WIRE_S = 5;
  */
 export type WithPast = WithPlace & { was: Place | null };
 
-/** Who gives an order, from where, and when in milliseconds since the epoch. */
-export type Orderer = WithPast & AtEpoch & { account: string };
+/** A signed-in player, at a moment in milliseconds since the epoch. */
+export type Somebody = AtEpoch & { account: string };
+
+/** Who gives an order, from where, and when. */
+export type Orderer = WithPast & Somebody;
 
 /** What an order comes to: null once done, or what it had made for whoever gave it; denied, it has changed nothing. */
 export type Answered = Denial | { claim: string } | { room: string } | null;

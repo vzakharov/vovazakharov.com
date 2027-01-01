@@ -16,6 +16,7 @@ export {
   rolled,
   type Rules,
   settingAt,
+  type Somebody,
   type Stirring,
   type Tax,
   WIRE_S,

@@ -15,7 +15,6 @@ import { opened, sealed } from '@/cube-backend/shared/session';
 import { type Commits, commitsIn } from '@/cube-backend/shared/sql';
 import type { Tending } from '@/cube-backend/shared/tending';
 import {
-  gifted,
   ledgerIn,
   type Place,
   type ServerLedger,
@@ -29,7 +28,6 @@ import {
   followingOf,
   isKept,
   type Order,
-  owedBy,
   readied,
   recordingOn,
   settledBy,
@@ -43,7 +41,6 @@ import type { WorldParts } from './parts';
 import {
   answers,
   type Guest,
-  leftBy,
   newcomer,
   placingIn,
   type Player,
@@ -53,6 +50,7 @@ import { reachIn } from './reaching';
 import { REDEEMABLE } from './redeemable';
 import { stirringOver } from './stirring';
 import { tends } from './tending';
+import { welcomes } from './welcoming';
 
 /**
  * The one world every player shares, over the sockets and the SQL it is given.
@@ -274,22 +272,12 @@ export class World {
     if (death !== null) guest.send({ news: 'death', death });
     guest.greeted = false;
     if (account !== null && renewed !== null) {
-      guest.send({
-        news: 'welcome',
-        player: account,
-        body: guest.id,
-        session: renewed,
-        sins: this.#beings.sins(account),
-        taken: this.#ledger.takenFrom(account),
-        ...this.#commit(() => gifted(this.#floor, account, at)),
-        ...leftBy(account, {
-          ledger: this.#ledger,
-          beings: this.#beings,
-          players: this.#players,
-        }),
+      const arrival = { account, session: renewed, epochMs: at };
+      welcomes(guest, arrival, this.#floor, {
+        commit: this.#commit,
+        beings: this.#beings,
+        players: this.#players,
       });
-      const owed = owedBy(this.#floor, account, at);
-      if (owed !== null) guest.send({ news: 'owed', owed });
     }
     const entries = this.#ledger.toldTo(account, since);
     if (entries.length > 0) guest.send({ news: 'entries', entries });
