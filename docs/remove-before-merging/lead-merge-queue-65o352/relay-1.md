@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 13:05 UTC on 2027-01-01.
+State checked at 13:20 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -339,10 +339,10 @@ the session's cost row. `main` is at `3fd691b08` (#369).
   open across its deploy plays the old hunters while the server replays the new, so its
   score could come out different (read in the code; lead: leave it).
 - **#369** keeps an old session from deleting the player who came after it — merged as
-  `3fd691b08` on Vova's word, publishes; its deploy and Suite were running at 13:05. All
+  `3fd691b08` on Vova's word, live, its deploy and Suite green. All
   three changes of item 34 are in, every rehearsal passed first time, and card runs do wait
   for each other. Cube: account rules into their entity, and the slow attack rehearsal,
-  `session_01WLCZ113SaQ32mPgWeL9frh`: archive it once the deploy and Suite are green. Left
+  `session_01WLCZ113SaQ32mPgWeL9frh`, archived. Left
   open: nobody has tried a deletion against the real Google; two presses of "Start over"
   within a second can still cross; a Drive folder half-deleted before this is not cleared;
   moving `tends` into `features/orders/drawings` (r5094299523) waits for Vova's yes.
@@ -476,6 +476,10 @@ word, merge, then go on dispatching the merges: "I want you to dispatch the merg
   lands, tell both: its lint rule holds their index files too, and `deploy.yml` reads the
   live Worker's address from `backend-protocol/backend.ts`. Index files: only re-exports, and
   a lint rule for it, `session_01WLCYzwPMHpCUVFSr5BMZ2M`, to be archived then.
+- **#374** → rebuilt as a React page at `1ff10769c9`, vet green, on preview2 at
+  `/cube/board` (no trailing slash: that answers 404). I opened it at iPhone size in
+  Chromium: draws, "Fit" and "New 6" work, no errors. Not finalized. Waits for Vova's try
+  on the iPhone and two optional proposals on the PR.
 - **#374** → on Vova's answer about the island board, pass it on; its turn is after #362.
 - **The list's items 1 to 4** (the island case, the sidelong's link, the public line for
   signed-in players, the word where a cubon's link is copied) → on Vova's yes, one new
