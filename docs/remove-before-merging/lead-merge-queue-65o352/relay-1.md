@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 15:25 UTC on 2027-01-01.
+State checked at 17:26 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -498,9 +498,10 @@ worktree at `main`, holding nothing unpushed.
 ## 8. Next step
 
 **#362 is live as `471fa3e66`**, `/cube/arcade` answers, Suite green, its session archived.
-**#374 is merged** as `e657e9e946`, § 2, item 43. Next in the queue are the GPU session's one
-PR (`several-rented-cards`) and the island session's, whichever is finalized first; each
-catches up with `main` at the lead's word and merges at Vova's. Go on dispatching the merges: "I want you to dispatch the merging order".
+**#374 is merged** as `e657e9e946`, § 2, item 43. **#379 is at the front**: told at 17:26 to
+catch up with `main` and finalize without merging, it sends its attested head, and then Vova
+is asked for the merge (and for the "Ready for review" button, if it is still a draft). Then
+**#380**, the island board, which waits for Vova to try it. The two touch no file in common. Go on dispatching the merges: "I want you to dispatch the merging order".
 
 - **The card is allowed, standing**: any branch in the queue may play a rehearsal too
   slow for the free runners on it (`pnpm on:gpu rehearse:<name>`) without asking Vova;
@@ -520,13 +521,26 @@ catches up with `main` at the lead's word and merges at Vova's. Go on dispatchin
   `session_01WLCYzwWk2t5eJU9Ta2wG5R`, archived. Two optional ideas of its wait for Vova:
   "New" steps through what changed since your last visit; the "Read-only copy." line gives
   the date of the last change.
-- **#379** rehearsals on a card each, draft, by Rented GPU: a card for each rehearsal, all at
-  once, `session_01WLCYzwFAfbMzNWrbY5HsPh`. Ten of its thirty allowed tries started; those on
-  `main` wait in the old one-at-a-time queue until about 16:10. Vova asked at 15:24 whether
-  the pending ones are intended: yes. Three optional proposals wait for Vova: rent a second
-  card when the first is a dud (r5117287227, lead: yes), play the six free-runner rehearsals
-  after a merge too (r5117287230), move the world frame by frame in scenes that need timing
-  (r5117287234).
+- **#379** rehearsals on a card each, branch `several-rented-cards`, by Rented GPU: a card for
+  each rehearsal, all at once, `session_01WLCYzwFAfbMzNWrbY5HsPh`. All three parts tried on
+  real cards, 15 of some 30 allowed runs used: cube 4:46 (was 11:41), attack 4:36, refuge 2:26,
+  score 2:45, pack 3:00, cubon 1:49, arcade 1:23. Fixes two bugs: score could play on without
+  end, and a 400 from Vast cost a run its card. **Right after the merge** go through the steps
+  its description lists: five cards at once, the next card after a 400, and
+  `rehearse-after-merge.yml` can be tried on `main` only. It says Vova said yes to a follow-up
+  PR after the merge, another card when one can't draw (r5117287227). Two optional proposals
+  wait for Vova: r5117287230, r5117287234.
+- **#380** `feat(vova)`, the island board at `/island/board` and the artifact's tooling gone,
+  draft, branch `island-board-page`, by `session_01WLCYzx4Bt88i9Z7G6EXvjL`. **Waits for Vova to
+  try** https://preview2.vovazakharov.com/island/board on the phone (told at 16:20, not
+  answered); then it catches up with `main` at the lead's word and finalizes. To watch at its
+  merge: the deploy gate now matches `src/board` and any `src/*-board`; `.claude/settings.json`
+  loses the board-notice hook.
+- **A metro on floor 20** is Vova's own exploration, to go on from another account: branch
+  `cube-metro-network` (`31ff8fc423`), with its own `relay-1.md` and `findings.md`. No PR, not
+  in the queue, nothing for the lead to do. Vova asked for it here on 1 January, after questions
+  about the floor's size, its regions and how long a player takes to leave one; those messages
+  are in that branch's summary, not in § 2.
 - Marking a PR ready doesn't work from any session (`pulls/<n>/ccr/…` answers 404 since about
   15:00): ask Vova to press the button together with the merge question.
 - **The island session's brief**, given to `session_01WLCYzx4Bt88i9Z7G6EXvjL` at 15:16,
