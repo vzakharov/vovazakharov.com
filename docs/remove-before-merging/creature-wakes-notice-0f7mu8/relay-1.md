@@ -75,7 +75,9 @@ force from the project's files and the session's harness:
    **between 22:00 and 9:00 by the browser's own time zone**, at the cost of
    keeping that zone and a line on the privacy page. Asked for a yes or no.
 
-Neither question is answered yet.
+5. **Operator:**
+
+   > Nah. At least not now. Let’s merge
 
 ## Intent
 
@@ -101,16 +103,9 @@ The plan's § "Decisions" has them all with what each beat. Settled since:
   room, the address `/cube/creatures` in three places, and the push worker's
   address and scope, spelled in `features/push` and in the rehearsal. They have
   not been put to the operator.
-- **The night push is open.** `/five-percent` posted a proposal (review comment
-  5118339435 on the PR, unanswered): push only within two hours of the time of
-  day the player was last in the cube. The agent no longer recommends it: most
-  computers show nothing while the browser is shut, and the push is repeated
-  until one is shown, so the window would only delay those. What it recommends
-  is no push from 22:00 to 9:00 by the browser's own time zone, which is one
-  more field in `notify`, one more column beside the address, a line on the
-  privacy page, and `due` in
-  `src/cube-backend/features/orders/waking/model/pushing.ts` passing over a
-  waking in those hours.
+- **Pushes are not held back at night**: the operator turned down both the
+  two-hour window and a pause by the browser's own time zone, "at least not
+  now". Answered on the PR's thread, and recorded as a verdict.
 
 ## Errors and dead ends
 
@@ -172,13 +167,7 @@ None.
 
 ## Next step
 
-Wait for the operator. Two questions are with them: whether pushes are held back
-from 22:00 to 9:00 by the browser's own time zone, and whether to publish the
-branch on a preview. On a yes to the first, build that, not the two-hour window,
-with its tests; bring the plan's decision 5, the privacy page and the squash
-draft in line (`/squash-message update-only`), answer comment 5118339435, and
-run `/polish`. On a no, answer the comment with their reason. On a yes to the
-second, `/preview live vova 3`. Landing it is `/finalize`, on their word.
+The operator's last words: "Let’s merge". `/merge`.
 
 ## Last agent turn
 
