@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 19:35 UTC on 2027-01-01.
+State checked at 19:48 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -468,7 +468,9 @@ numbers are in Last agent turn. The lead's view in brackets.
   discussion_r5103954099 [yes]; #377's three [yes, yes, not now]; the mannequin
   rehearsals wait in frames, discussion_r5096337445 on #364 [only if they fail]; the
   board's cards measured from their zone's corner, discussion_r5107291785 on #373 [yes,
-  once #362 and #374 are in]; `talk-near.webp` again, discussion_r5110627086 [with #374];
+  once #362 and #374 are in]; the boards' cards drop the stamp of when and by whom they
+  were changed, discussion_r5117574044 on #380 [yes, in a calm moment: git keeps both, and
+  the stamps are typed by hand]; `talk-near.webp` again, discussion_r5110627086 [with #374];
   `walls.ts`, discussion_r5094663148, and the page's `others` part moved [no hurry].
 
 **The cube board's copy on this account**:
@@ -508,20 +510,19 @@ worktree at `main`, holding nothing unpushed.
 
 **#362 is live as `471fa3e66`**, `/cube/arcade` answers, Suite green, its session archived.
 **#374 is merged** as `e657e9e946`, § 2, item 43. **#380, the island board, is merged** as `0868cfee50`, by its
-own session on Vova's "let's merge" there, 19:34; its deploy and Suite were running at 19:35.
-Once they are green and both /island/board and /cube/board open on the live site, archive
-`session_01WLCYzx4Bt88i9Z7G6EXvjL`. **#379 is next**: told at 19:35 to catch up with that
-`main`, vet and attest again; it was attested at `79da2376a5` before, its gate clear and out of
-draft. When its new head comes: walk the gate, and merge only on Vova's word, asked for at
-18:36 and since, **not given yet**. The merge publishes nothing and starts
+own session on Vova's "let's merge" there, 19:34; deploy and Suite green, both boards opened at
+phone size on the live site without errors, its session archived.
+**#379 is next and waits only for Vova's word**, asked for at 18:36 and since, **not given
+yet**: attested at `629893a473` on `main` `0868cfee50`, out of draft, vet green on that head, its
+own diff the same as before the catch-up, the gate walked and clear at 19:48; the eleven
+rehearsals carry over, since #380 can affect none. Merge with the last "Proposed squash body:"
+comment there, unchanged since. The merge publishes nothing and starts
 `rehearse-after-merge.yml`, five rehearsals on cards (about 10 cents, by Vova's "Yes sure"). Go on dispatching the merges: "I want you to dispatch the merging order".
 
 - **The card is allowed, standing**: any branch in the queue may play a rehearsal too
   slow for the free runners on it (`pnpm on:gpu rehearse:<name>`) without asking Vova;
   runs queue for it. Tell #362's and #369's sessions at their turn. Other paid runs are
   asked for.
-- **After every merge to `main`** that changes `src/board` or `src/island-board`, until the
-  island's PR lands, message its session.
 - **Before every merge**, look whether the PR's board files say what it changes.
 - **#378** is merged as `d52f9d426` on Vova's word (item 37), publishes nothing; Suite green.
   Index files: only re-exports, and a lint rule for it, `session_01WLCYzwPMHpCUVFSr5BMZ2M`,
@@ -565,23 +566,6 @@ draft. When its new head comes: walk the gate, and merge only on Vova's word, as
   are in that branch's summary, not in § 2.
 - Marking a PR ready doesn't work from any session (`pulls/<n>/ccr/…` answers 404 since about
   15:00): ask Vova to press the button together with the merge question.
-- **The island session's brief**, given to `session_01WLCYzx4Bt88i9Z7G6EXvjL` at 15:16,
-  address `/island/board` suggested; from #374's session, read off the imports:
-  - Takes: a `served.json` beside `island.yaml`, a slice as thin as
-    `src/cube-board/pages/board` calling `hostedBoard(BOARD)` from `src/board/widgets/viewer`
-    (`hosted` there stays: it is what makes a board a page), two route files, its directories
-    in `deploy.yml`'s rule that a board change publishes its site.
-  - Dead after it: `src/board/pages/board`, maybe `src/board/app/styles` and parts of
-    `features/drawing` and `shared/lib`; `scripts/lib/build-board.ts`, `copies.ts` and its
-    test, `snapshot.ts`; in `board.ts` the `build`, `sync` and `snapshot` commands, the branch
-    for a board without `served.json`, and `failOnRussian`; `parseDbRow` and `newerThan` in
-    `entities/item`; `src/island-board/app/config/copies.json`; `.claude/hooks/board-notice.py`,
-    its test and its entry in `settings.json`; the artifact paragraph of
-    `.claude/rules/boards.md`; `copies.json` in the root `CLAUDE.md`. `pdf` and `refile` stay.
-    knip says the rest.
-  - Nothing to sync from the live board (item 42).
-  - Seen by the way: `pnpm talk:cube --only heard` alone shoots an empty bubble; with another
-    view in the same run (`--only back,heard`) it is right.
 - **The list's items 1 to 4** (the island case, the sidelong's link, the public line for
   signed-in players, the word where a cubon's link is copied) → on Vova's yes, one new
   session once #369 is in; publishes.
