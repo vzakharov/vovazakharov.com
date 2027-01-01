@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 18:35 UTC on 2027-01-01.
+State checked at 18:56 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -509,10 +509,13 @@ worktree at `main`, holding nothing unpushed.
 **#362 is live as `471fa3e66`**, `/cube/arcade` answers, Suite green, its session archived.
 **#374 is merged** as `e657e9e946`, § 2, item 43. **#379 waits only for Vova's word**:
 attested at `79da2376a51e6362c2b540c861c0f7cc02cf91c3`, the gate walked and clear at 18:35, all
-eleven rehearsals passed. Vova was asked then for the "Ready for review" button and for the
-merge. At the yes: check head, `main` and new comments again, merge (publishes nothing), watch
+eleven rehearsals passed. Vova has pressed "Ready for review" and was asked for the merge. At the yes: check head, `main` and new comments again, merge (publishes nothing), watch
 Suite and `rehearse-after-merge.yml`, which plays five rehearsals on cards (about 10 cents, by
-Vova's "Yes sure"); its own session starts five cards at once right after. Then **#380**, the island board, which waits for Vova to try it. The two touch no file in common. Go on dispatching the merges: "I want you to dispatch the merging order".
+Vova's "Yes sure"); its own session starts five cards at once right after. Then **#380**, the island board, also
+finalized, on Vova's ask in its own session: attested at `5e22cda5a7`, out of draft, the gate
+clear at 18:56. It goes second because its catch-up costs one vet of six minutes, where #379's
+would cost its rehearsals again. After #379 lands, tell it to catch up; then ask Vova. At its
+merge open both /island/board and /cube/board on the live site: one route serves the two now. The two touch no file in common. Go on dispatching the merges: "I want you to dispatch the merging order".
 
 - **The card is allowed, standing**: any branch in the queue may play a rehearsal too
   slow for the free runners on it (`pnpm on:gpu rehearse:<name>`) without asking Vova;
