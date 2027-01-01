@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import { memo } from '@/dice/shared/lib/memo';
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
@@ -12,7 +14,6 @@ import {
   type Look,
   lookGap,
   oklab,
-  type Rgb,
   toHex,
 } from '@/cube/shared/lib/colour';
 
@@ -67,10 +68,8 @@ const worthOf = (kind: PenKind, look: Look, taken: readonly Look[]): number => {
       );
 };
 
-type Offer = { rgb: Rgb; look: Look; worth: number };
-
 /** What any ink offered is better than. */
-const NO_INK: Offer = { rgb: [0, 0, 0], look: [0, 0, 0], worth: -Infinity };
+const NO_INK = { ink: 0, look: WHITE, worth: -Infinity };
 
 /**
  * The pens that come with the cubon of ID `cubon` and with no other: one of
@@ -89,10 +88,10 @@ export const pensOf = (cubon: string): readonly Inked[] =>
         const rgb = hsl(hue, saturation, lightness);
         const look = oklab(rgb);
         const worth = worthOf(kind, look, taken);
-        if (worth > best.worth) best = { rgb, look, worth };
+        if (worth > best.worth) best = { ink: toHex(rgb), look, worth };
       }
       taken.push(best.look);
-      return { kind, ink: toHex(best.rgb) };
+      return { kind, ...pick(best, 'ink') };
     });
   });
 
