@@ -1,14 +1,14 @@
 import {
   type Arm,
   cellsAt,
-  type RolledMaze,
   spotIn,
   STEPS_ROUND,
   type Wall,
   wallAt,
   wallBetween,
   type WallKind,
-} from '../../maze';
+} from '../../floor';
+import type { RolledMaze } from '../../maze';
 import { type Cell, isSameCell } from '../../room';
 import type { Facing } from './door';
 import { kindOf } from './wall-kinds';

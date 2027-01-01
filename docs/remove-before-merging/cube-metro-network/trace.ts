@@ -5,9 +5,9 @@
 //   rough x <least> <count>                   how far skipping the bends narrower than 2^least puts a border off
 // Distances are in rooms. `least` 7 is good for the whole floor (20 rooms off at most), 4 for a close-up (3 at most).
 import { writeFileSync } from 'node:fs';
-import { diceOf } from '@/cube/entities/world/maze/model/maze-dice';
-import { lenses } from '@/cube/entities/world/maze/model/maze-lens';
-import { bends, TILE_SPAN } from '@/cube/entities/world/maze/model/maze-bends';
+import { diceOf } from '@/cube/entities/world/floor/model/dice';
+import { lenses } from '@/cube/entities/world/floor/model/lens';
+import { bends, TILE_SPAN } from '@/cube/entities/world/floor/model/bends';
 import { maze } from '@/cube/entities/world/maze/model/maze';
 import { planted } from '@/cube/entities/world/wall/model/planted';
 import { CELL, N, SIDE } from './floor';

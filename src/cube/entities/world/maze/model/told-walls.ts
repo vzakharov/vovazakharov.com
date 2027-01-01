@@ -1,10 +1,18 @@
+import {
+  assertWall,
+  CELL_SIDE,
+  cornerOf,
+  type Cutter,
+  farRoom,
+  type GridSquare,
+  plotCellOf,
+  type Wall,
+  WALL_KINDS,
+  type WallKind,
+  wallsFrom,
+} from '../../floor';
+import { type Ground, type Grounds, ROOM_GROUNDS } from '../../metro';
 import { isRoom, type Room } from '../../room';
-import { type Cutter, WALL_KINDS, type WallKind } from './doorways';
-import type { GridSquare } from './maze-bends';
-import { CELL_SIDE } from './maze-lens';
-import { cornerOf, plotCellOf } from './maze-owners';
-import { assertWall, farRoom, type Wall, wallsFrom } from './maze-regions';
-import { type Ground, type Grounds, ROOM_GROUNDS } from './metro-rooms';
 
 /** How many squares are kept told: a long walk's, and what its portals lead to, in 2 MB. */
 const KEPT_SQUARES = 2 ** 12;

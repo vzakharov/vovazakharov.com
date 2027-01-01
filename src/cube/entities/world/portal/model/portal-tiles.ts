@@ -8,11 +8,10 @@ import {
   type GridSquare,
   PORTAL_TILE,
   PORTAL_TILE_LEVEL,
-  type RolledMaze,
-  squareHolding,
   type Wall,
   wallsFrom,
-} from '../../maze';
+} from '../../floor';
+import { type RolledMaze, squareHolding } from '../../maze';
 import { type Cell, cellsFrom, isRoom } from '../../room';
 
 export const tileOf = ({ x, y }: Cell): Cell => ({

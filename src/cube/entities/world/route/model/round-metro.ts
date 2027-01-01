@@ -1,8 +1,9 @@
-import { CheapestFirst } from '@/cube/shared/lib/cheapest-first';
+import { CheapestFirst, type Costed } from '@/cube/shared/lib/cheapest-first';
 
 import type { RolledMaze } from '../../maze';
 import {
   type Cell,
+  type InRoomOf,
   isInnerWall,
   isSameCell,
   type Room,
@@ -19,13 +20,8 @@ const MOST_AHEAD = 4 * AHEAD;
 const MOST_SEARCHED = 2 ** 15;
 
 /** A room come to, by what, and from where; what it costs is the least a walk by it may be. */
-type Reached = {
-  room: Room;
-  by: Passing | null;
-  was: Reached | null;
-  steps: number;
-  cost: number;
-};
+type Reached = InRoomOf &
+  Costed & { by: Passing | null; was: Reached | null; stepped: number };
 
 /** The shortest walk from `from` to `to` through what stands open, doors among it. */
 function shortest(rolled: RolledMaze, from: Room, to: Cell): Passing[] {
@@ -35,7 +31,7 @@ function shortest(rolled: RolledMaze, from: Room, to: Cell): Passing[] {
     room: from,
     by: null,
     was: null,
-    steps: 0,
+    stepped: 0,
     cost: sidesBetween(from, to),
   });
   for (;;) {
@@ -61,13 +57,13 @@ function shortest(rolled: RolledMaze, from: Room, to: Cell): Passing[] {
       if (found.has(roomKey(room))) continue;
       const kind = kindIn(rolled, wall);
       if (kind === 'wall') continue;
-      const steps = at.steps + 1;
+      const stepped = at.stepped + 1;
       open.add({
         room,
         by: passingBy({ ...wall, kind }),
         was: at,
-        steps,
-        cost: steps + sidesBetween(room, to),
+        stepped,
+        cost: stepped + sidesBetween(room, to),
       });
     }
   }

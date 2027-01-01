@@ -19,7 +19,7 @@
  *    rooms of the cell alone, so only rooms by a border can be stranded.
  * 2. The rooms on the line between the middles of two cells side by side land
  *    within 4 of it, so each belongs to one of the two, or is stranded by the
- *    middle of their side, where `maze-regions.ts` leaves it to those two. Going
+ *    middle of their side, where `regions.ts` leaves it to those two. Going
  *    along the line, somewhere a room of the one is next to a room of the other.
  * 3. A gate therefore stands wherever it is rolled, and three of them join the
  *    four parts of a block. One cell is one piece, so every block is.
@@ -34,8 +34,8 @@ import {
   NARROWEST_BEND,
   type Tile,
   TILE_SPAN,
-} from './maze-bends';
-import type { Push } from './maze-dice';
+} from './bends';
+import type { Push } from './dice';
 
 /** How many rooms across a cell of the grid is, as a power of two and as a number. */
 export const CELL_LEVEL = 4;

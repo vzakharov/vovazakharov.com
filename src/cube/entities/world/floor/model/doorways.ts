@@ -12,9 +12,9 @@ import {
   drawnBelow,
   meetingAt,
   slotDraws,
-} from './maze-arms';
-import type { Dice } from './maze-dice';
-import { BEYOND, cellBy, STEPS_ROUND } from './maze-owners';
+} from './arms';
+import type { Dice } from './dice';
+import { BEYOND, cellBy, STEPS_ROUND } from './owners';
 import {
   assertWall,
   farRoom,
@@ -32,7 +32,7 @@ import {
   type Wall,
   wallBetween,
   wallSpotIn,
-} from './maze-regions';
+} from './regions';
 
 /**
  * What stands between two neighbouring rooms: the maze's own `passage` or

@@ -6,15 +6,8 @@ import { roomsAcross } from '@/cube/shared/lib/room-shape';
 import { maze } from '../../maze';
 import { roomsOn } from '../../maze/index.test-only';
 import { portalsOf } from '../../portal';
-import { type Room, roomKey } from '../../room';
-import {
-  type HoleOf,
-  holesOf,
-  mazeDoored,
-  planted,
-  straightSteps,
-  under,
-} from '../../wall';
+import { type Room, roomKey, straightSteps } from '../../room';
+import { type HoleOf, holesOf, mazeDoored, planted, under } from '../../wall';
 import { steps } from '../../wall/index.test-only';
 import { hintsBeside } from './hint';
 import { endsOf, lotSign } from './sale';

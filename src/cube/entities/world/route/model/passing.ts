@@ -1,4 +1,4 @@
-import type { WallKind } from '../../maze';
+import type { WallKind } from '../../floor';
 import type { Cell, Room } from '../../room';
 import { type Facing, fromOtherSide, roomBeyond } from '../../wall';
 

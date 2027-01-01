@@ -1,10 +1,18 @@
+import type { WithKey } from '@/kernel/shared/typings';
+
 import { memo } from '@/dice/shared/lib/memo';
 
 import { isRoom, type Room, roomKey, type Step, STEPS } from '../../room';
-import { type Area, areaKey, areasOf, gapsOf } from './areas';
-import { STRAIGHT } from './corner';
+import {
+  type Area,
+  areaKey,
+  areasOf,
+  gapsOf,
+  opens,
+  STRAIGHT,
+  type Walls,
+} from '../../wall';
 import type { Point } from './sight-lines';
-import { opens, type Walls } from './walls';
 
 /**
  * A rectangle of floor with nothing standing in it, so that a straight line
@@ -12,8 +20,7 @@ import { opens, type Walls } from './walls';
  * to one another, or an area by itself. Its rooms are by their north-west
  * corners.
  */
-export type Bay = {
-  key: string;
+export type Bay = WithKey & {
   areas: readonly Area[];
   rooms: ReadonlyArray<{ room: Room; key: string; at: Point }>;
 };
@@ -28,8 +35,8 @@ export type Bays = {
   openingsOf: (bay: Bay) => readonly Opening[];
 };
 
-/** A rectangle of rooms, by how far east and south of the eye's the ones at its ends are. */
-type Span = { west: number; east: number; north: number; south: number };
+/** A rectangle of rooms, by where its north-west one and its south-east one are. */
+type Span = { first: Point; last: Point };
 
 const [EAST, SOUTH, WEST, NORTH] = STEPS;
 
@@ -45,7 +52,10 @@ const isSame = ([ax, ay]: Point, [bx, by]: Point): boolean =>
 const offAt = ([east, south]: Point): number =>
   Math.hypot(Math.max(0, Math.abs(east) - 1), Math.max(0, Math.abs(south) - 1));
 
-const roomsIn = ({ west, east, north, south }: Span): Point[] =>
+const roomsIn = ({
+  first: [west, north],
+  last: [east, south],
+}: Span): Point[] =>
   Array.from({ length: south - north + 1 }, (_, down) =>
     Array.from(
       { length: east - west + 1 },
@@ -54,21 +64,16 @@ const roomsIn = ({ west, east, north, south }: Span): Point[] =>
   ).flat();
 
 /** The line of rooms next to `span` towards a step. */
-const besideOn = (span: Span, [dx, dy]: Step): Span => {
-  const [over, down] = [
-    dx > 0 ? span.east + 1 : span.west - 1,
-    dy > 0 ? span.south + 1 : span.north - 1,
-  ];
+const besideOn = ({ first, last }: Span, [dx, dy]: Step): Span => {
+  const [east, south] = dx + dy > 0 ? last : first;
   return dx === 0
-    ? { ...span, north: down, south: down }
-    : { ...span, west: over, east: over };
+    ? { first: [first[0], south + dy], last: [last[0], south + dy] }
+    : { first: [east + dx, first[1]], last: [east + dx, last[1]] };
 };
 
 const spanning = (a: Span, b: Span): Span => ({
-  west: Math.min(a.west, b.west),
-  east: Math.max(a.east, b.east),
-  north: Math.min(a.north, b.north),
-  south: Math.max(a.south, b.south),
+  first: [Math.min(a.first[0], b.first[0]), Math.min(a.first[1], b.first[1])],
+  last: [Math.max(a.last[0], b.last[0]), Math.max(a.last[1], b.last[1])],
 });
 
 /**
@@ -120,9 +125,9 @@ export function baysAbout(seat: Room, far: number, walls: Walls): Bays {
   }
 
   /** The widest rectangle about a room, as growing one each way in turn finds it. */
-  function grown([east, south]: Point): Span {
-    const alone = { west: east, east, north: south, south };
-    if (!isFree([east, south])) return alone;
+  function grown(at: Point): Span {
+    const alone = { first: at, last: at };
+    if (!isFree(at)) return alone;
     let span: Span | null = null;
     for (const [aside, on] of SQUARES) {
       const two = widened(alone, aside);

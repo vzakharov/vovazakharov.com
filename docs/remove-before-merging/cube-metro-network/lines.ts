@@ -3,11 +3,13 @@
 // The rolls here stand in for the game's own. Run to hand the lines to draw-lines.py:
 //   node --import tsx <this> <from> <to>     towns, along both axes; JSON to stdout
 
+import type { Named } from '@/kernel/shared/typings';
+
 /** Regions a side of a town: 16 of 128 rooms make 10.24 km, one region of the maze's own. */
 export const TOWN = 16;
 
 export type Crossing = readonly [number, number];
-export type Line = { name: string; path: Crossing[] };
+export type Line = Named & { path: Crossing[] };
 
 /** Dice of a name, each throw from 0 to 1. */
 export function dice(name: string): () => number {

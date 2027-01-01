@@ -6,7 +6,8 @@ import {
   WALL_HALF,
 } from '@/cube/shared/lib/room-shape';
 
-import { isPassable, type RolledMaze } from '../../maze';
+import { isPassable } from '../../floor';
+import type { RolledMaze } from '../../maze';
 import {
   type DoorWall,
   face,

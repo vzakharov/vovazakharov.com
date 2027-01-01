@@ -7,19 +7,24 @@
  * metro runs now, so that two regions have theirs across the tunnel from each
  * other, and one at each station by it.
  */
+import type { Centred } from '@/scene/shared/lib/plane';
+
 import { memo } from '@/dice/shared/lib/memo';
 
-import { type Cell, isRoom } from '../../room';
-import type { Doorways } from './doorways';
-import { cornerOf, eastOf, southOf } from './maze-owners';
 import {
+  cornerOf,
+  type Doorways,
+  eastOf,
   farRoom,
   mazeWallKey,
   type Region,
   type Regions,
+  southOf,
   type Wall,
   wallAt,
-} from './maze-regions';
+} from '../../floor';
+import { type Spot, squaredBetween, type Tracks } from '../../line';
+import { type Cell, isRoom } from '../../room';
 import {
   METRO_FLOOR,
   METRO_SIDE,
@@ -28,10 +33,9 @@ import {
   metroRoomAt,
   type MetroRooms,
   metroWallBetween,
+  middleOfWall,
   placeOfMetroRoom,
-} from './metro-rooms';
-import { middleOfWall, type Spot, squaredBetween } from './metro-spots';
-import type { Tracks } from './metro-tracks';
+} from './rooms';
 
 /** How many cells a side of a region of the metro's is, as a power of two and as a number. */
 const LEVEL = 2n;
@@ -41,9 +45,8 @@ const CELLS_ACROSS = 1 << Number(LEVEL);
 const NEAR_STATION = 14;
 
 /** A wall between a room left to the maze and one of the metro's. */
-type Shore = {
-  wall: Wall;
-  middle: Spot;
+type Shore = Centred<Spot> & {
+  onto: Wall;
   isOpened: boolean;
   isStation: boolean;
 };
@@ -54,14 +57,14 @@ type Piece = { rooms: MetroRoom[]; shores: Shore[] };
 const numberOf = ({ x, y }: Cell): MetroRoom =>
   metroRoomAt(Number(x), Number(y));
 
-/** The one of `things` nearest to `to` by its `middle`, the first of those as near. */
-function nearest<T extends { middle: Spot }>(
+/** The one of `things` nearest to `to` by its `centre`, the first of those as near. */
+function nearest<T extends Centred<Spot>>(
   things: readonly T[],
   to: Spot,
 ): T | null {
   let [best, least]: [T | null, number] = [null, Infinity];
   for (const thing of things) {
-    const away = squaredBetween(thing.middle, to);
+    const away = squaredBetween(thing.centre, to);
     if (away < least) [best, least] = [thing, away];
   }
   return best;
@@ -161,8 +164,8 @@ export function metroDoors(
           if (beside.has(to) || isMaze(to)) continue;
           const wall = metroWallBetween(room, to);
           shores.push({
-            wall,
-            middle: middleOfWall(wall),
+            onto: wall,
+            centre: middleOfWall(wall),
             isOpened: on.includes(to),
             isStation: groundAt(to) === 'station',
           });
@@ -191,8 +194,8 @@ export function metroDoors(
         wanted.push(middle);
         continue;
       }
-      const spots = spotsBy(numberOf(wall)).map((spot) => ({ middle: spot }));
-      wanted.push(nearest(spots, middle)?.middle ?? middle);
+      const spots = spotsBy(numberOf(wall)).map((spot) => ({ centre: spot }));
+      wanted.push(nearest(spots, middle)?.centre ?? middle);
     }
     return wanted;
   }
@@ -222,18 +225,18 @@ export function metroDoors(
       [1, 1],
     ] as const) {
       const at = [Number(region.x) + i, Number(region.y) + j] as const;
-      const middle = stationAt(at)?.middle;
+      const middle = stationAt(at)?.centre;
       if (middle === undefined) continue;
       const door = nearest(stations, middle);
       if (
         door &&
-        squaredBetween(door.middle, middle) < NEAR_STATION * NEAR_STATION
+        squaredBetween(door.centre, middle) < NEAR_STATION * NEAR_STATION
       )
         cut.push(door);
     }
     if (main.shores.length > 0 && cut.length === rest.length)
       cut.push(byRight(main));
-    return new Set(cut.map(({ wall }) => mazeWallKey(wall)));
+    return new Set(cut.map(({ onto }) => mazeWallKey(onto)));
   }
 
   return {

@@ -1,9 +1,12 @@
+export { laidBy } from './model/maze';
 export {
   adjacency,
   type Kinded,
+  nativeWallsOf,
   numbered,
   roomsOf,
   roomsOn,
   sideOf,
+  treeDistance,
   wallsOf,
-} from './model/doorways.test-kit';
+} from './model/maze.test-kit';

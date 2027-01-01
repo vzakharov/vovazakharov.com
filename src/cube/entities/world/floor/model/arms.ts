@@ -3,8 +3,8 @@ import { mulberry32, type Random } from '@/kernel/shared/lib/mulberry32';
 import { memo } from '@/dice/shared/lib/memo';
 
 import { type Cell, isSameCell } from '../../room';
-import { type Dice, drawBelow, type Leveled } from './maze-dice';
-import { BEYOND, isOnFloor } from './maze-owners';
+import { type Dice, drawBelow, type Leveled } from './dice';
+import { BEYOND, isOnFloor } from './owners';
 import {
   farRoom,
   isSameMazeWall,
@@ -16,7 +16,7 @@ import {
   type Wall,
   wallAt,
   wallSpotIn,
-} from './maze-regions';
+} from './regions';
 
 /** The arms of the cross that quarters a block of cells, in the order the dice number them. */
 export const EDGES = ['north', 'south', 'west', 'east'] as const;

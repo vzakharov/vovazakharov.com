@@ -1,0 +1,12 @@
+/**
+ * What the metro takes of its floor: the rooms its tunnels, platforms and halls
+ * run through, and the doors onto them. Where its lines go is `line`'s.
+ */
+
+export { metro } from './model/metro';
+export {
+  type Ground,
+  type Grounds,
+  METRO_FLOOR,
+  ROOM_GROUNDS,
+} from './model/rooms';

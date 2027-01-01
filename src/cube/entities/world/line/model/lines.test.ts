@@ -8,8 +8,8 @@ import {
   isInTown,
   placeOfCorner,
   TOWN,
-} from './metro-lattice';
-import { gateBy, type Pass, type Town, townBy } from './metro-lines';
+} from './lattice';
+import { gateBy, type Pass, type Town, townBy } from './lines';
 
 const TOWNS: readonly Town[] = Array.from({ length: 50 }, (_, nth) => {
   const gate = (side: number): number => gateBy(7919 * nth + side);
@@ -22,7 +22,10 @@ const TOWNS: readonly Town[] = Array.from({ length: 50 }, (_, nth) => {
 });
 
 /** The steps a line comes to a corner by and leaves it by; null where it ends there. */
-const stepsAt = ({ line, nth }: Pass): readonly [number, number] | null => {
+const stepsAt = ({
+  line,
+  nthCorner: nth,
+}: Pass): readonly [number, number] | null => {
   const [before, at, after] = [-1, 0, 1].map((by) => line.corners[nth + by]);
   return before === undefined || at === undefined || after === undefined
     ? null

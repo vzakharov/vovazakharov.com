@@ -3,8 +3,8 @@ import { memo } from '@/dice/shared/lib/memo';
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
 import type { Cell } from '../../room';
-import type { GridSquare } from './maze-bends';
-import { CELL_LEVEL, CELL_SIDE, type Lens, type Lenses } from './maze-lens';
+import type { GridSquare } from './bends';
+import { CELL_LEVEL, CELL_SIDE, type Lens, type Lenses } from './lens';
 
 /**
  * A step across a floor as one number, so many rooms or cells east and south:

@@ -3,7 +3,8 @@ import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
-import { drawBelow, isPassable, type RolledMaze } from '../../maze';
+import { drawBelow, isPassable } from '../../floor';
+import type { RolledMaze } from '../../maze';
 import { portalAt } from '../../portal';
 import {
   type DoorWall,

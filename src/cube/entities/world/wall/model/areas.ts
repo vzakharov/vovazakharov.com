@@ -115,3 +115,32 @@ export const gapsOf = (walls: Walls, { room, corner }: Area): Gap[] =>
       },
     ];
   });
+
+/** The rooms of its floor a body in `room` may step into, wherever in it it stands. */
+export const openNeighbours = (walls: Walls, room: Room): Room[] => [
+  ...new Map(
+    areasOf(walls, room)
+      .flatMap((area) => gapsOf(walls, area).map(({ into }) => into.room))
+      .map((next) => [roomKey(next), next]),
+  ).values(),
+];
+
+/**
+ * The rooms of `from`'s floor by how few steps through open walls lead there:
+ * itself, then ring by ring.
+ */
+export function* ringsFrom(walls: Walls, from: Room): Generator<Room[]> {
+  const seen = new Set([roomKey(from)]);
+  let ring = [from];
+  while (ring.length > 0) {
+    yield ring;
+    ring = ring.flatMap((room) =>
+      openNeighbours(walls, room).filter((next) => {
+        const key = roomKey(next);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      }),
+    );
+  }
+}

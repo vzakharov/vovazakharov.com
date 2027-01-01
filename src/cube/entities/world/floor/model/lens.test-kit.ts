@@ -1,7 +1,7 @@
 import type { Random } from '@/kernel/shared/lib/mulberry32';
 
-import { drawnBelow } from './maze-arms';
-import { type Dice, diceOf } from './maze-dice';
+import { drawnBelow } from './arms';
+import { type Dice, diceOf } from './dice';
 
 const farthest = (value: number): number => (value < 0 ? -1 : 1);
 

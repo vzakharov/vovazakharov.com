@@ -1,9 +1,7 @@
-import { type Pose, type Room, roomKey } from '../../room';
-import { areasOf, gapsOf } from './areas';
+import { parent, type Pose, type Room, roomKey } from '../../room';
+import { areasOf, type HoleOf, openNeighbours, type Walls } from '../../wall';
 import { type Bay, baysAbout } from './bays';
-import type { HoleOf } from './hole';
 import { ANY_LINE, goOver, type Lines, linesThrough } from './sight-lines';
-import type { Walls } from './walls';
 
 /** What an eye sees on its own floor and up, which no hole decides. */
 export type Sight = {
@@ -35,19 +33,6 @@ export const furnishedRooms = ({ near, below }: View): Room[] => [
 const unique = (rooms: readonly Room[]): Room[] => [
   ...new Map(rooms.map((room) => [roomKey(room), room])).values(),
 ];
-
-/** The room of floor `n − 1` over `room`. */
-export const parent = ({ n, x, y }: Room): Room => ({
-  n: n - 1,
-  x: x >> 1n,
-  y: y >> 1n,
-});
-
-const across = (a: bigint, b: bigint): bigint => (a > b ? a - b : b - a);
-
-/** How many rooms on from `a` its floor's room `b` is, going straight whatever stands between. */
-export const straightSteps = (a: Room, b: Room): bigint =>
-  across(a.x, b.x) + across(a.y, b.y);
 
 const children = ({ n, x, y }: Room): Room[] =>
   [0n, 1n].flatMap((j) =>
@@ -90,34 +75,6 @@ export function seenFrom(seat: Room, far: number, walls: Walls): Room[] {
   };
   for (const area of areasOf(walls, seat)) walk(bayOf(area), ANY_LINE);
   return [...seen.values()];
-}
-
-/** The rooms of its floor a body in `room` may step into, wherever in it it stands. */
-const openNeighbours = (walls: Walls, room: Room): Room[] =>
-  unique(
-    areasOf(walls, room).flatMap((area) =>
-      gapsOf(walls, area).map(({ into }) => into.room),
-    ),
-  );
-
-/**
- * The rooms of `from`'s floor by how few steps through open walls lead there:
- * itself, then ring by ring.
- */
-export function* ringsFrom(walls: Walls, from: Room): Generator<Room[]> {
-  const seen = new Set([roomKey(from)]);
-  let ring = [from];
-  while (ring.length > 0) {
-    yield ring;
-    ring = ring.flatMap((room) =>
-      openNeighbours(walls, room).filter((next) => {
-        const key = roomKey(next);
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      }),
-    );
-  }
 }
 
 /**

@@ -2,12 +2,22 @@ import { memo } from '@/dice/shared/lib/memo';
 
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
+import {
+  CELL_SIDE,
+  type Cutter,
+  farRoom,
+  type Lenses,
+  MOST_STRETCH,
+  type Wall,
+} from '../../floor';
+import {
+  type Crossroads,
+  REGION,
+  type Spot,
+  TRACK_BY,
+  type Tracks,
+} from '../../line';
 import type { Room } from '../../room';
-import type { Cutter } from './doorways';
-import { CELL_SIDE, type Lenses, MOST_STRETCH } from './maze-lens';
-import type { Wall } from './maze-regions';
-import type { Spot } from './metro-spots';
-import { type Crossroads, REGION, TRACK_BY, type Tracks } from './metro-tracks';
 
 /** The floor the metro runs on. */
 export const METRO_FLOOR = 20;
@@ -74,7 +84,7 @@ export type MetroRooms = {
 };
 
 /** What tracks take of the square of rooms of a cell's side, by `ROOM_GROUNDS`, and their points in reach of it. */
-type Bored = { taken: Uint8Array; spots: readonly Spot[] };
+type Bored = { taken: Uint8Array; middles: readonly Spot[] };
 
 const AS_TUNNEL = ROOM_GROUNDS.indexOf('tunnel');
 const AS_STATION = ROOM_GROUNDS.indexOf('station');
@@ -176,7 +186,7 @@ export function metroRooms(
       for (const isUpright of [false, true]) {
         const track = trackBy(from, isUpright);
         if (track === null) continue;
-        for (const [nth, spot] of track.spots.entries()) {
+        for (const [nth, spot] of track.points.entries()) {
           const by = track.by[nth];
           if (by === TRACK_BY.nothing) continue;
           if (isInReach(spot[0] - west) && isInReach(spot[1] - north)) {
@@ -189,11 +199,11 @@ export function metroRooms(
       }
       const station = stationAt(from);
       for (const end of station?.halls ?? []) {
-        for (const spot of between(station?.middle ?? end, end))
+        for (const spot of between(station?.centre ?? end, end))
           take(spot, TAKEN_WITHIN.hall, AS_STATION);
       }
     }
-    return { taken, spots };
+    return { taken, middles: spots };
   }
 
   const boredBy = (room: MetroRoom): Bored => {
@@ -228,5 +238,13 @@ export function metroRooms(
     return scraps(`${room}`, () => (isScrap(room) ? 'niche' : 'maze'));
   };
 
-  return { groundAt, spotsBy: (room) => boredBy(room).spots };
+  return { groundAt, spotsBy: (room) => boredBy(room).middles };
 }
+
+export const middleOfWall = (wall: Wall): Spot => {
+  const far = farRoom(wall);
+  return [
+    (Number(wall.x) + Number(far.x) + 1) / 2,
+    (Number(wall.y) + Number(far.y) + 1) / 2,
+  ];
+};

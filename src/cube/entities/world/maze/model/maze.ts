@@ -2,21 +2,23 @@ import type { WithNumber } from '@/kernel/shared/typings';
 
 import { memo } from '@/dice/shared/lib/memo';
 
-import { type Doorways, doorways } from './doorways';
-import { type Arms, arms } from './maze-arms';
 import {
+  type Arms,
+  arms,
   type Dice,
   diceOf,
+  type Doorways,
+  doorways,
   type FixedDice,
   fixedDiceOf,
+  lenses,
   mazeNumber,
+  owners,
+  type Regions,
+  regions,
   type Sown,
-} from './maze-dice';
-import { lenses } from './maze-lens';
-import { owners } from './maze-owners';
-import { type Regions, regions } from './maze-regions';
-import { metro } from './metro';
-import { METRO_FLOOR } from './metro-rooms';
+} from '../../floor';
+import { metro, METRO_FLOOR } from '../../metro';
 import { type Names, names } from './room-names';
 import { type Told, toldFirst } from './told-walls';
 

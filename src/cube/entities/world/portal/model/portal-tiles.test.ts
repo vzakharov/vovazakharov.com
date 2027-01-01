@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { maze, PORTALS } from '../../maze';
+import { PORTALS } from '../../floor';
+import { maze } from '../../maze';
 import { numberOf, tileNumbered, tileOf, wallOfTile } from './portal-tiles';
 
 const { first, last } = PORTALS;

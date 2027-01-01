@@ -4,10 +4,11 @@ import { describe, it } from 'node:test';
 import type { Sold } from '@/cube/shared/backend-protocol';
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
-import { DEEPEST_FLOOR, maze, PORTALS, type RolledMaze } from '../../maze';
+import { DEEPEST_FLOOR, PORTALS } from '../../floor';
+import { maze, type RolledMaze } from '../../maze';
 import { roomsOn } from '../../maze/index.test-only';
 import { endsOf, lotSign } from '../../place';
-import { roomKey, stepped, STEPS } from '../../room';
+import { parent, roomKey, stepped, STEPS } from '../../room';
 import { mazeDoored, wallsAround } from './doorway';
 import { holesOf } from './hole';
 import { planted } from './planted';
@@ -18,7 +19,6 @@ import {
   restroomsFrom,
   restroomSomewhere,
 } from './restroom';
-import { parent } from './rooms';
 import { opens } from './walls';
 
 const SEEDS = [planted.seed, '1', '8675309', '42'];

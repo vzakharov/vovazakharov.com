@@ -1,9 +1,5 @@
-import {
-  isPassable,
-  type RolledMaze,
-  type Wall,
-  type WallKind,
-} from '../../maze';
+import { isPassable, type Wall, type WallKind } from '../../floor';
+import type { RolledMaze } from '../../maze';
 import type { DoorWall } from '../../room';
 import { isRestroomDoor } from './restroom';
 

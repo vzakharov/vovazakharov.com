@@ -1,7 +1,6 @@
 import { type Memo, memo } from '@/dice/shared/lib/memo';
 
 import {
-  distinctSquares,
   drawBelow,
   type GridSquare,
   hasPortals,
@@ -13,8 +12,8 @@ import {
   type Numbered,
   portalCount,
   PORTALS,
-  type RolledMaze,
-} from '../../maze';
+} from '../../floor';
+import { distinctSquares, type RolledMaze } from '../../maze';
 import {
   type Cell,
   type DoorWall,

@@ -3,17 +3,17 @@ import { describe, it } from 'node:test';
 
 import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
 
-import { laidBy } from './maze';
-import { fixedDiceOf } from './maze-dice';
+import { laidBy } from '../../maze/index.test-only';
+import { fixedDiceOf } from './dice';
 import {
   type Lens,
   type Lenses,
   lenses,
   MOST_STRETCH,
   type Point,
-} from './maze-lens';
-import { diceBy, FLOORS, somewhere } from './maze-lens.test-kit';
-import { BEYOND } from './maze-owners';
+} from './lens';
+import { diceBy, FLOORS, somewhere } from './lens.test-kit';
+import { BEYOND } from './owners';
 
 /** How many times over the lens stretches the ground right at `(east, south)`. */
 function steepness({ lensed }: Lenses, lens: Lens, [east, south]: Point) {

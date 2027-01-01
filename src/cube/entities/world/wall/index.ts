@@ -10,7 +10,15 @@ export {
   encodeAddress,
   type Hatched,
 } from './model/address';
-export { type Gap, gapsOf } from './model/areas';
+export {
+  type Area,
+  areaKey,
+  areasOf,
+  type Gap,
+  gapsOf,
+  openNeighbours,
+  ringsFrom,
+} from './model/areas';
 export { boughtFirst, type TurnOf, turnsIn } from './model/bought-first';
 export { type Shut, shutOf } from './model/chart';
 export {
@@ -85,7 +93,6 @@ export {
   wayAcross,
   wayWithin,
 } from './model/maze-ways';
-export { pastWall, sightBeyond } from './model/past-portal';
 export { plant } from './model/plant';
 export { planted, plantedWord } from './model/planted';
 export {
@@ -93,8 +100,10 @@ export {
   beyondOf,
   carried,
   farSideOf,
+  isBeyond,
   isPortal,
   maintenanceOf,
+  pastDoorway,
   roomBeyond,
   wayThrough,
 } from './model/portal';
@@ -118,18 +127,6 @@ export {
   STIRS_BEFORE,
   whenItSays,
 } from './model/restroom-time';
-export {
-  furnishedRooms,
-  parent,
-  ringsFrom,
-  seenFrom,
-  type Sight,
-  sight,
-  slabRooms,
-  straightSteps,
-  type View,
-  withBelow,
-} from './model/rooms';
 export { SLANTS_TOLD_BY } from './model/slant';
 export { type Suite, suiteOf, suitesOf } from './model/suite';
 export { eastKind, kindIn, southKind } from './model/wall-kinds';

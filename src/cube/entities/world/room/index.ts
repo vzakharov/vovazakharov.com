@@ -42,6 +42,7 @@ export {
   type InRoomOf,
   isRoom,
   isSameCell,
+  parent,
   type Room,
   roomAt,
   roomKey,
@@ -49,6 +50,7 @@ export {
   type Step,
   stepped,
   STEPS,
+  straightSteps,
 } from './model/room';
 export { roomNumber } from './model/room-number';
 export {

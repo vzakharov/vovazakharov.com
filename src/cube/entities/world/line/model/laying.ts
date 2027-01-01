@@ -1,6 +1,6 @@
 import type { Random } from '@/kernel/shared/lib/mulberry32';
 
-import { CheapestFirst } from '@/cube/shared/lib/cheapest-first';
+import { CheapestFirst, type Costed } from '@/cube/shared/lib/cheapest-first';
 
 import {
   type Border,
@@ -17,7 +17,7 @@ import {
   WAY_BACK,
   WAY_STEP,
   WAY_STRIDE,
-} from './metro-lattice';
+} from './lattice';
 
 /** How much a turn adds to a way's cost, and a border's own dice at most, a border costing 1. */
 const COST = { turn: 0.5, grain: 0.8 } as const;
@@ -63,7 +63,7 @@ export class Laying {
     own: ReadonlySet<Corner> = NO_CORNERS,
     out: Way | null = null,
   ): Corner[] | null {
-    type Step = { corner: Corner; way: Way; cost: number; was: Step | null };
+    type Step = Costed & { to: Corner; way: Way; was: Step | null };
     const open = new CheapestFirst<Step>();
     const done = new Set<number>();
     const goOn = (was: Step | null, corner: Corner, way: Way, cost: number) => {
@@ -76,7 +76,7 @@ export class Laying {
       if (!isInTown(next) && !isEnd(next, way)) return;
       const grain = this.grain[border] ?? 0;
       open.add({
-        corner: next,
+        to: next,
         way,
         cost: cost + 1 + grain * COST.grain,
         was,
@@ -87,13 +87,13 @@ export class Laying {
     for (;;) {
       const at = open.take();
       if (at === null) return null;
-      const state = at.corner * LATTICE_WAYS.length + at.way;
+      const state = at.to * LATTICE_WAYS.length + at.way;
       if (done.has(state)) continue;
       done.add(state);
-      if (isEnd(at.corner, at.way)) {
+      if (isEnd(at.to, at.way)) {
         const path: Corner[] = [];
         for (let back: Step | null = at; back !== null; back = back.was)
-          path.push(back.corner);
+          path.push(back.to);
         path.push(from);
         // A way that comes back on itself is no line.
         return new Set(path).size === path.length ? path.toReversed() : null;
@@ -101,9 +101,9 @@ export class Laying {
       for (const way of LATTICE_WAYS) {
         const isTurn = way !== at.way;
         // Straight on past another line would cross it.
-        if (way === WAY_BACK[at.way] || (!isTurn && this.met.has(at.corner)))
+        if (way === WAY_BACK[at.way] || (!isTurn && this.met.has(at.to)))
           continue;
-        goOn(at, at.corner, way, at.cost + (isTurn ? COST.turn : 0));
+        goOn(at, at.to, way, at.cost + (isTurn ? COST.turn : 0));
       }
     }
   }

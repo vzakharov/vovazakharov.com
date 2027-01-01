@@ -3,11 +3,14 @@ import { describe, it } from 'node:test';
 
 import { maze } from '../../maze';
 import { cellsFrom, type Room, roomKey } from '../../room';
-import { mazeDoored } from './doorway';
-import { planted } from './planted';
-import { seenFrom } from './rooms';
-import { meets, type Point, standing } from './standing.test-kit';
-import { drawsFrom } from './walls.test-kit';
+import { mazeDoored, planted } from '../../wall';
+import {
+  drawsFrom,
+  meets,
+  type Point,
+  standing,
+} from '../../wall/index.test-only';
+import { seenFrom } from './sight';
 
 const walls = mazeDoored(maze(planted));
 

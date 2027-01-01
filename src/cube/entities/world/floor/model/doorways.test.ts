@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { isSameCell } from '../../room';
-import { eastKind, southKind } from '../../wall';
-import { DOORWAYS } from './doorways';
+import { maze } from '../../maze';
 import {
   adjacency,
   type Kinded,
@@ -12,15 +10,12 @@ import {
   sideOf,
   treeDistance,
   wallsOf,
-} from './doorways.test-kit';
-import { maze } from './maze';
-import { type Arm, armKey, armLength, EDGES } from './maze-arms';
-import {
-  farRoom,
-  isOneRegion,
-  isSameMazeWall,
-  mazeWallKey,
-} from './maze-regions';
+} from '../../maze/index.test-only';
+import { isSameCell } from '../../room';
+import { eastKind, southKind } from '../../wall';
+import { type Arm, armKey, armLength, EDGES } from './arms';
+import { DOORWAYS } from './doorways';
+import { farRoom, isOneRegion, isSameMazeWall, mazeWallKey } from './regions';
 
 const SEEDS = ['1', '8675309', '42'];
 

@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import {
+  CELL_SIDE,
+  DEEPEST_FLOOR,
+  farRoom,
+  PORTAL_TILE,
+  wallsFrom,
+} from '../../floor';
+import { METRO_FLOOR } from '../../metro';
 import { type Cell, cellsFrom, type Room, roomKey } from '../../room';
 import { maze, mazeAfresh, type RolledMaze } from './maze';
-import { DEEPEST_FLOOR } from './maze-dice';
-import { CELL_SIDE } from './maze-lens';
-import { farRoom, wallsFrom } from './maze-regions';
-import { METRO_FLOOR } from './metro-rooms';
-import { PORTAL_TILE } from './portal-counts';
 import { squareHolding, wallsToTell } from './told-walls';
 
 const WORLD = { seed: '20261114', maze: 7 };

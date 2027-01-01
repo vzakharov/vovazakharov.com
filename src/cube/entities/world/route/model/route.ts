@@ -2,14 +2,9 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { memo } from '@/dice/shared/lib/memo';
 
-import {
-  type Arm,
-  CELL_SIDE,
-  cellsAt,
-  type Edge,
-  METRO_FLOOR,
-  type RolledMaze,
-} from '../../maze';
+import { type Arm, CELL_SIDE, cellsAt, type Edge } from '../../floor';
+import type { RolledMaze } from '../../maze';
+import { METRO_FLOOR } from '../../metro';
 import { type Cell, type Room, roomKey } from '../../room';
 import {
   alongOf,

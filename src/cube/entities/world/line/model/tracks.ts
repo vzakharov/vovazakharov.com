@@ -5,8 +5,10 @@
  * is told from a border or two to either side of it.
  *
  * Only sums, products, quotients and square roots may enter, as in
- * `maze-lens.ts`.
+ * `floor`'s lens.
  */
+import type { Centred, WithAlong } from '@/scene/shared/lib/plane';
+
 import { memo } from '@/dice/shared/lib/memo';
 
 import {
@@ -16,9 +18,9 @@ import {
   isInTown,
   placeOfCorner,
   TOWN,
-} from './metro-lattice';
-import type { Line, Pass, Town } from './metro-lines';
-import { type Spot, lengthBetween } from './metro-spots';
+} from './lattice';
+import type { Pass, Town } from './lines';
+import { lengthBetween, type Spot } from './spots';
 
 /** How many rooms across a region with lines about it is, were nothing bent. */
 export const REGION = 64;
@@ -46,18 +48,18 @@ export const STATION = {
 } as const;
 
 /** A stretch of a line from one of its corners to the next, by the town it is in. */
-type Leg = { at: Spot; town: Town; line: Line; nth: number };
+type Leg = Pass & { at: Spot; town: Town };
 /** A leg gone along from its first corner on, or back. */
-type Going = { leg: Leg; isOnward: boolean };
+type Going = { on: Leg; isOnward: boolean };
 
 /** What a point of a track is by. */
 export const TRACK_BY = { nothing: 0, tunnel: 1, platform: 2 } as const;
 
 /** A leg's track: its points, in turn, and what each is by, nothing where a line stops short. */
-export type Track = { spots: readonly Spot[]; by: Uint8Array };
+export type Track = { points: readonly Spot[]; by: Uint8Array };
 
 /** A station: its middle, and where the tracks that meet there are, a hall going to each from there. */
-export type Station = { middle: Spot; halls: readonly Spot[] };
+export type Station = Centred<Spot> & { halls: readonly Spot[] };
 
 export type Tracks = {
   /** The track along the border that goes east or south of a crossroads; null for one that carries none. */
@@ -88,20 +90,25 @@ const meanOf = (spots: readonly Spot[]): Spot => [
   spots.reduce((sum, [, y]) => sum + y, 0) / spots.length,
 ];
 
-/** The border about a leg: samples of it, each standing for `long` rooms of it `along` from the leg's start. */
-type Sample = { spot: Spot; along: number; long: number };
+/** A spot of the border about a leg, so many rooms along it from the leg's start. */
+type OnBorder = WithAlong & { spotThere: Spot };
+/** One that stands for so many rooms of the border about it. */
+type Sample = OnBorder & { roomsAbout: number };
 
 /** What is read of a border on one side of a leg: where its turns are, and its end if the line has one there. */
 type Read = {
   samples: Sample[];
   turns: number[];
-  end: { spot: Spot; along: number } | null;
+  end: OnBorder | null;
 };
 
-const isUprightFrom = ({ line, nth }: Leg): boolean =>
+const isUprightFrom = ({ line, nthCorner: nth }: Leg): boolean =>
   Math.abs((line.corners[nth + 1] ?? 0) - (line.corners[nth] ?? 0)) !== 1;
 
-const cornersOf = ({ line, nth }: Leg): readonly [Corner, Corner] => {
+const cornersOf = ({
+  line,
+  nthCorner: nth,
+}: Leg): readonly [Corner, Corner] => {
   const [from, to] = [line.corners[nth], line.corners[nth + 1]];
   if (from === undefined || to === undefined) {
     throw new RangeError(`A line has no leg ${nth}`);
@@ -133,11 +140,11 @@ export function tracks({ townAt, towns, placeOf }: Towns): Tracks {
   }
 
   /** The leg a line goes on by after one, into the next town where it leaves its own; null at its end. */
-  function beyond({ leg, isOnward }: Going): Going | null {
-    const { at, line, nth } = leg;
+  function beyond({ on: leg, isOnward }: Going): Going | null {
+    const { at, line, nthCorner: nth } = leg;
     const next = isOnward ? nth + 1 : nth - 1;
     if (next >= 0 && next < line.corners.length - 1) {
-      return { leg: { ...leg, nth: next }, isOnward };
+      return { on: { ...leg, nthCorner: next }, isOnward };
     }
     const end = cornersOf(leg)[isOnward ? 1 : 0];
     if (isInTown(end)) return null;
@@ -151,9 +158,14 @@ export function tracks({ townAt, towns, placeOf }: Towns): Tracks {
     if (pass === undefined) {
       throw new Error(`No line goes on into town (${beside.join(', ')})`);
     }
-    const isFirst = pass.nth === 0;
+    const isFirst = pass.nthCorner === 0;
     return {
-      leg: { ...pass, at: beside, town, nth: isFirst ? 0 : pass.nth - 1 },
+      on: {
+        ...pass,
+        at: beside,
+        town,
+        nthCorner: isFirst ? 0 : pass.nthCorner - 1,
+      },
       isOnward: isFirst,
     };
   }
@@ -164,16 +176,16 @@ export function tracks({ townAt, towns, placeOf }: Towns): Tracks {
     let [at, from]: [Going, number] = [going, along];
     for (;;) {
       const next = beyond(at);
-      const spots = borderOf(at.leg);
+      const spots = borderOf(at.on);
       const end = spots.at(at.isOnward ? -1 : 0);
       if (next === null) {
-        if (end !== undefined) read.end = { spot: end, along: from };
+        if (end !== undefined) read.end = { spotThere: end, along: from };
         return read;
       }
-      if (isUprightFrom(next.leg) !== isUprightFrom(at.leg))
+      if (isUprightFrom(next.on) !== isUprightFrom(at.on))
         read.turns.push(from);
       if (from - along > TURNS) return read;
-      const on = borderOf(next.leg);
+      const on = borderOf(next.on);
       from = sampled(next.isOnward ? on : on.toReversed(), from, read.samples);
       at = next;
     }
@@ -182,8 +194,8 @@ export function tracks({ townAt, towns, placeOf }: Towns): Tracks {
   function trackOf(leg: Leg): Track {
     const samples: Sample[] = [];
     const long = sampled(borderOf(leg), 0, samples);
-    const after = readOn({ leg, isOnward: true }, long);
-    const before = readOn({ leg, isOnward: false }, 0);
+    const after = readOn({ on: leg, isOnward: true }, long);
+    const before = readOn({ on: leg, isOnward: false }, 0);
     samples.push(
       ...after.samples,
       ...before.samples.map((one) => ({ ...one, along: -one.along })),
@@ -194,25 +206,28 @@ export function tracks({ townAt, towns, placeOf }: Towns): Tracks {
       before.end && { ...before.end, along: -before.end.along },
     ].filter((end) => end !== null);
     // Mirrored about an end, a border is eased to a track that ends where it does.
-    const mirrored = ends.flatMap(({ spot: [x, y], along }) =>
+    const mirrored = ends.flatMap(({ spotThere: [x, y], along }) =>
       samples.map((one) => ({
         ...one,
-        spot: [2 * x - one.spot[0], 2 * y - one.spot[1]] as const,
+        spotThere: [
+          2 * x - one.spotThere[0],
+          2 * y - one.spotThere[1],
+        ] as const,
         along: 2 * along - one.along,
       })),
     );
     const all = [...samples, ...mirrored];
     const count = Math.ceil(long / APART);
-    const spots = Array.from({ length: count + 1 }, (_, nth) =>
+    const points = Array.from({ length: count + 1 }, (_, nth) =>
       easedAt((nth * long) / count, all, turns),
     );
     // A border winds about its track, so platforms are measured out along that.
     let gone = 0;
-    const alongs = spots.map(
-      (spot, nth) => (gone += lengthBetween(spot, spots[nth - 1] ?? spot)),
+    const alongs = points.map(
+      (spot, nth) => (gone += lengthBetween(spot, points[nth - 1] ?? spot)),
     );
     const isBy = standingBy(leg, gone);
-    return { spots, by: Uint8Array.from(alongs, (along) => isBy(along)) };
+    return { points, by: Uint8Array.from(alongs, (along) => isBy(along)) };
   }
 
   const trackAlong = (leg: Leg): Track =>
@@ -228,15 +243,15 @@ export function tracks({ townAt, towns, placeOf }: Towns): Tracks {
   };
 
   /** Where the track of `pass`, a line at a corner, is there: its last point by anything where it ends. */
-  function spotAt(at: Spot, town: Town, { line, nth }: Pass): Spot {
+  function spotAt(at: Spot, town: Town, { line, nthCorner: nth }: Pass): Spot {
     const isLast = nth === line.corners.length - 1;
-    const { spots, by } = trackAlong({
+    const { points, by } = trackAlong({
       at,
       town,
       line,
-      nth: isLast ? nth - 1 : nth,
+      nthCorner: isLast ? nth - 1 : nth,
     });
-    const there = spots.filter((_, one) => by[one] !== TRACK_BY.nothing);
+    const there = points.filter((_, one) => by[one] !== TRACK_BY.nothing);
     const spot = there.at(isLast ? -1 : 0);
     if (spot === undefined) throw new Error('A line with no track');
     return spot;
@@ -251,9 +266,10 @@ export function tracks({ townAt, towns, placeOf }: Towns): Tracks {
       const town = townAt(at);
       const passes = town.at.get(cornerAt(i - TOWN * at[0], j - TOWN * at[1]));
       if (passes === undefined) return null;
-      if (!passes.some(({ line, nth }) => line.stops.has(nth))) return null;
+      if (!passes.some(({ line, nthCorner }) => line.stops.has(nthCorner)))
+        return null;
       const spots = passes.map((pass) => spotAt(at, town, pass));
-      return { middle: meanOf(spots), halls: spots.length > 1 ? spots : [] };
+      return { centre: meanOf(spots), halls: spots.length > 1 ? spots : [] };
     });
 
   return { trackBy, stationAt };
@@ -269,9 +285,9 @@ function sampled(spots: readonly Spot[], from: number, into: Sample[]): number {
     for (let one = 0; one < READ.between; one += 1) {
       const share = (one + 0.5) / READ.between;
       into.push({
-        spot: [a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share],
+        spotThere: [a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share],
         along: along + long * share,
-        long: long / READ.between,
+        roomsAbout: long / READ.between,
       });
     }
     along += long;
@@ -292,10 +308,11 @@ function easedAt(
   const reach = EASED.straight + (EASED.turning - EASED.straight) * turning;
   let [x, y, sum] = [0, 0, 0];
   for (const sample of samples) {
-    const weight = sample.long * fading(Math.abs(sample.along - along), reach);
+    const weight =
+      sample.roomsAbout * fading(Math.abs(sample.along - along), reach);
     if (weight === 0) continue;
-    x += sample.spot[0] * weight;
-    y += sample.spot[1] * weight;
+    x += sample.spotThere[0] * weight;
+    y += sample.spotThere[1] * weight;
     sum += weight;
   }
   return [x / sum, y / sum];
@@ -306,7 +323,7 @@ const rankOf = (by: number): number => (by === TRACK_BY.nothing ? 3 : by);
 
 /** What a leg's track is by, so many rooms along it, all of it being `long`. */
 function standingBy(
-  { town, line, nth }: Leg,
+  { town, line, nthCorner: nth }: Leg,
   long: number,
 ): (along: number) => number {
   const ends = [nth, nth + 1].map((one) => {

@@ -20,7 +20,7 @@ function exits(from: number, pull: number, head: readonly [number, number]): Rec
       if (!isIn) out[k] = { ...at };
       return isIn;
     });
-    if (left.length === 0 || at.steps >= CAP) break;
+    if (left.length === 0 || at.trodden >= CAP) break;
   }
   return out;
 }

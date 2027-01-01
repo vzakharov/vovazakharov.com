@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { maze, METRO_FLOOR } from '../../maze';
+import { maze } from '../../maze';
+import { METRO_FLOOR } from '../../metro';
 import { type Room, roomKey } from '../../room';
 import { eastKind, kindIn, planted, roomBeyond } from '../../wall';
 import { roomBefore, sidesBetween } from './passing';

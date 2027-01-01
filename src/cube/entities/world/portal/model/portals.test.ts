@@ -4,14 +4,11 @@ import { describe, it } from 'node:test';
 import {
   headCount,
   type Listed,
-  maze,
   membersOf,
   portalCount,
   PORTALS,
-  type RolledMaze,
-  squareHolding,
-  squareKey,
-} from '../../maze';
+} from '../../floor';
+import { maze, type RolledMaze, squareHolding, squareKey } from '../../maze';
 import { wallsOf } from '../../maze/index.test-only';
 import { isRoom } from '../../room';
 import {

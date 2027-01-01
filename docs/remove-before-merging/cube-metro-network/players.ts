@@ -21,14 +21,14 @@ export function shortest(from: number, k: number): number {
 
 export type Walked = {
   here: number;
-  steps: number;
+  trodden: number;
   /** Steps over rooms already entered: the way back out of dead ends. */
-  again: number;
+  retraced: number;
   /** Rooms entered with no way on. */
   dead: number;
   /** Doors gone through for the first time, portals among them. */
   doors: number;
-  rooms: number;
+  visited: number;
 };
 
 /**
@@ -39,7 +39,7 @@ export type Walked = {
 export function* explore(from: number, pull: number, head: readonly [number, number]): Generator<Walked> {
   const gain = (room: number) => (room % SIDE) * head[0] + Math.floor(room / SIDE) * head[1];
   const entered = new Set([from]);
-  const at: Walked = { here: from, steps: 0, again: 0, dead: 0, doors: 0, rooms: 1 };
+  const at: Walked = { here: from, trodden: 0, retraced: 0, dead: 0, doors: 0, visited: 1 };
   for (;;) {
     const back = new Map<number, number>([[at.here, at.here]]);
     let [ring, best, cost, far] = [[at.here], -1, Infinity, 0];
@@ -59,9 +59,9 @@ export function* explore(from: number, pull: number, head: readonly [number, num
     if (between(back.get(best)!, best) === 2) at.doors += 1;
     entered.add(best);
     at.here = best;
-    at.steps += far;
-    at.again += far - 1;
-    at.rooms = entered.size;
+    at.trodden += far;
+    at.retraced += far - 1;
+    at.visited = entered.size;
     if (nexts(best).length === 1) at.dead += 1;
     yield at;
   }

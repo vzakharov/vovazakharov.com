@@ -56,3 +56,16 @@ export function roomAt(key: string): Room {
     throw new Error(`Not a room's key: ${key}`);
   return { n: Number(n), x: BigInt(x), y: BigInt(y) };
 }
+
+/** The room of floor `n − 1` over `room`. */
+export const parent = ({ n, x, y }: Room): Room => ({
+  n: n - 1,
+  x: x >> 1n,
+  y: y >> 1n,
+});
+
+const across = (a: bigint, b: bigint): bigint => (a > b ? a - b : b - a);
+
+/** How many rooms on from `a` its floor's room `b` is, going straight whatever stands between. */
+export const straightSteps = (a: Room, b: Room): bigint =>
+  across(a.x, b.x) + across(a.y, b.y);

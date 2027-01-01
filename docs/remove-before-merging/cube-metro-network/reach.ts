@@ -56,7 +56,7 @@ if (first === 'sum') {
     afresh();
     const entered = new Set([start]);
     const found: Record<string, (number | null)[]> = Object.fromEntries(Object.keys(SCHEMES).map((name) => [name, [null, null]]));
-    for (const { here, steps } of explore(start, 0.7, [Math.cos(angle), Math.sin(angle)])) {
+    for (const { here, trodden: steps } of explore(start, 0.7, [Math.cos(angle), Math.sin(angle)])) {
       if (steps >= CAP) break;
       const came = nexts(here).find((room) => entered.has(room))!;
       entered.add(here);

@@ -1,5 +1,8 @@
+/** What a way, or a step on one, costs to take. */
+export type Costed = { cost: number };
+
 /** Things waited on, each at a cost, the cheapest handed out first: a binary heap. */
-export class CheapestFirst<T extends { cost: number }> {
+export class CheapestFirst<T extends Costed> {
   private readonly heap: T[] = [];
 
   private costAt(nth: number): number {

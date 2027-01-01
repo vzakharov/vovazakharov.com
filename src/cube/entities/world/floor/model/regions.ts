@@ -5,7 +5,7 @@ import { memo } from '@/dice/shared/lib/memo';
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
 import { type Cell, cellsFrom, isRoom, isSameCell } from '../../room';
-import { DEEPEST_FLOOR, type Dice } from './maze-dice';
+import { DEEPEST_FLOOR, type Dice } from './dice';
 import {
   BEYOND,
   cellBy,
@@ -20,7 +20,7 @@ import {
   roomBy,
   southOf,
   STEPS_ROUND,
-} from './maze-owners';
+} from './owners';
 
 /** A wall, named by the room west (`east`) or north (`south`) of it. */
 export type Wall = Cell & { across: 'east' | 'south' };

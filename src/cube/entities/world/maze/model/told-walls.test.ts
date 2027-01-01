@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import {
+  CELL_SIDE,
+  DEEPEST_FLOOR,
+  type GridSquare,
+  WALL_KINDS,
+} from '../../floor';
+import { type Ground, METRO_FLOOR } from '../../metro';
 import { cellsFrom } from '../../room';
-import { WALL_KINDS } from './doorways';
-import { type Kinded, wallsOf } from './doorways.test-kit';
 import { mazeAfresh } from './maze';
-import type { GridSquare } from './maze-bends';
-import { DEEPEST_FLOOR } from './maze-dice';
-import { CELL_SIDE } from './maze-lens';
-import { type Ground, METRO_FLOOR } from './metro-rooms';
+import { type Kinded, wallsOf } from './maze.test-kit';
 import { distinctSquares, squareHolding, wallsToTell } from './told-walls';
 
 const WORLD = { seed: '20261114', maze: 7 };

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { maze } from '../../maze';
 import { ledTo } from '../../portal/index.test-only';
 import { planted } from '../../wall';
 import { jumpOdds } from './jump-odds';
-import { maze } from './maze';
 import { portalCount, PORTALS } from './portal-counts';
 
 const rolled = maze(planted);

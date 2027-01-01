@@ -10,17 +10,16 @@ import {
   STEPS,
 } from '../../room';
 import type { Placed } from '../../setting';
+import { furnishedRooms, type View } from '../../sight';
 import {
   boughtFirst,
   type Doored,
-  furnishedRooms,
   type HoleOf,
   opens,
   STRAIGHT,
   throughCorners,
   type TurnOf,
   turnsIn,
-  type View,
 } from '../../wall';
 import { isLanding } from './landing';
 import {

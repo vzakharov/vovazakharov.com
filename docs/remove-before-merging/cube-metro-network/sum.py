@@ -13,12 +13,12 @@ if mode == "ways":
     k = max((key for r in rows for key in r["heads"]), key=int)
     told("knows the way", [r["knows"] for r in rows])
     for who in ("heads", "wanders"):
-        told(who, [r[who][k]["steps"] if k in r[who] else math.inf for r in rows])
+        told(who, [r[who][k]["trodden"] if k in r[who] else math.inf for r in rows])
     told("blind", [r["blind"].get("out", math.inf) for r in rows])
     loops = [r["hand"]["loop"] for r in rows if "loop" in r["hand"]]
     print("hand on the wall: out", sum("out" in r["hand"] for r in rows), "; caught in rounds of", at(loops, 0.5), "rooms, half of them")
 else:
     for k in sorted({key for r in rows for key in r["heads"]}, key=int):
         out = [r["heads"][k] for r in rows if k in r["heads"]]
-        told(f"{int(k) * 16} rooms, {int(k) * 80} m", [r["heads"][k]["steps"] if k in r["heads"] else math.inf for r in rows])
-        print(" " * 22, "steps retraced", round(sum(o["again"] for o in out) / sum(o["steps"] for o in out), 2), "; dead ends, half under", at([o["dead"] for o in out], 0.5), "; doors gone through", at([o["doors"] for o in out], 0.5))
+        told(f"{int(k) * 16} rooms, {int(k) * 80} m", [r["heads"][k]["trodden"] if k in r["heads"] else math.inf for r in rows])
+        print(" " * 22, "steps retraced", round(sum(o["retraced"] for o in out) / sum(o["trodden"] for o in out), 2), "; dead ends, half under", at([o["dead"] for o in out], 0.5), "; doors gone through", at([o["doors"] for o in out], 0.5))

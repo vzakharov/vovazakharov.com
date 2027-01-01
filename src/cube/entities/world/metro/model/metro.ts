@@ -7,21 +7,32 @@
  */
 import { memo } from '@/dice/shared/lib/memo';
 
-import { type Cell, cellsFrom } from '../../room';
-import type { Cutter, Doorways } from './doorways';
-import type { Dice } from './maze-dice';
-import { CELL_SIDE, type Lenses } from './maze-lens';
 import {
   assertWall,
+  CELL_SIDE,
+  type Cutter,
+  type Dice,
+  type Doorways,
   farRoom,
   isSameMazeWall,
+  type Lenses,
+  PORTAL_TILE,
   type Regions,
   type Wall,
   wallsFrom,
-} from './maze-regions';
-import { metroDoors } from './metro-doors';
-import { TOWN } from './metro-lattice';
-import { gateBy, type Town, townBy } from './metro-lines';
+} from '../../floor';
+import {
+  gateBy,
+  REGION,
+  type Spot,
+  squaredBetween,
+  TOWN,
+  type Town,
+  townBy,
+  tracks,
+} from '../../line';
+import { type Cell, cellsFrom } from '../../room';
+import { metroDoors } from './doors';
 import {
   type Ground,
   type Grounds,
@@ -29,10 +40,8 @@ import {
   METRO_SIDE,
   metroRoomAt,
   metroRooms,
-} from './metro-rooms';
-import { middleOfWall, type Spot, squaredBetween } from './metro-spots';
-import { REGION, tracks } from './metro-tracks';
-import { PORTAL_TILE } from './portal-counts';
+  middleOfWall,
+} from './rooms';
 
 /** What tells the floors with nothing of the metro's yet in them. */
 type Land = {

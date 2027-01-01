@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import type { Sown } from '../../floor';
 import { eastKind, planted, southKind } from '../../wall';
-import { adjacency, nativeWallsOf, sideOf } from './doorways.test-kit';
 import { maze, mazeAfresh, type RolledMaze } from './maze';
-import type { Sown } from './maze-dice';
+import { adjacency, nativeWallsOf, sideOf } from './maze.test-kit';
 
 const WORLDS: readonly Sown[] = [
   planted,

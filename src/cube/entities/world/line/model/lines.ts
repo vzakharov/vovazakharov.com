@@ -26,9 +26,9 @@ import {
   type Way,
   WAY_BACK,
   WEST,
-} from './metro-lattice';
-import { type IsEnd, Laying, NO_CORNERS } from './metro-laying';
-import { lengthBetween, type Spot } from './metro-spots';
+} from './lattice';
+import { type IsEnd, Laying, NO_CORNERS } from './laying';
+import { lengthBetween, type Spot } from './spots';
 
 /** A line of a town's: its corners in turn, each a border from the last. */
 export type Line = {
@@ -37,11 +37,11 @@ export type Line = {
   stops: ReadonlySet<number>;
 };
 
-/** A line at one of its corners, `nth` of them. */
-export type Pass = { line: Line; nth: number };
+/** A line at one of its corners, `nthCorner` of them. */
+export type Pass = { line: Line; nthCorner: number };
 
 type Passing = {
-  /** The line along each border that carries one, `nth` the corner it comes from there. */
+  /** The line along each border that carries one, `nthCorner` the one it comes from there. */
   along: ReadonlyMap<Border, Pass>;
   /** The lines at each corner that has any. */
   at: ReadonlyMap<Corner, readonly Pass[]>;
@@ -129,10 +129,11 @@ const pickedBy = (random: Random, corners: readonly Corner[]): Corner => {
   return picked;
 };
 
-type AheadByParams = { from: Corner; to: Corner };
-
 /** How much of the way from one corner to another is along `heading`, 1 being all of it. */
-function aheadBy([east, south]: Spot, { from, to }: AheadByParams): number {
+function aheadBy(
+  [east, south]: Spot,
+  [from, to]: readonly [Corner, Corner],
+): number {
   const [a, b] = [placeOfCorner(from), placeOfCorner(to)];
   const on = (b[0] - a[0]) * east + (b[1] - a[1]) * south;
   return on / lengthBetween(a, b);
@@ -170,7 +171,7 @@ function legOn(
     const [x, y] = placeOfCorner(corner);
     const away = Math.abs(x - lastX) + Math.abs(y - lastY);
     const isLeg = away >= OWN.leg[0] && away <= OWN.leg[1];
-    const isAhead = aheadBy(heading, { from: last, to: corner }) > OWN.ahead;
+    const isAhead = aheadBy(heading, [last, corner]) > OWN.ahead;
     return borders > FARTHEST && isLeg && isAhead;
   });
   if (next.length === 0) return null;
@@ -200,9 +201,7 @@ function halfLine(
   const home = laying.route(last, isHomeOf(laying), new Set(half));
   const end = home?.at(-1);
   const isNear = home !== null && home.length <= OWN.home;
-  return isNear &&
-    end !== undefined &&
-    aheadBy(heading, { from: last, to: end }) > 0
+  return isNear && end !== undefined && aheadBy(heading, [last, end]) > 0
     ? gone(half, home)
     : half;
 }
@@ -239,7 +238,7 @@ function passing(lines: readonly Line[]): Passing {
   const at = new Map<Corner, Pass[]>();
   for (const line of lines) {
     for (const [nth, corner] of line.corners.entries()) {
-      const pass = { line, nth };
+      const pass = { line, nthCorner: nth };
       at.set(corner, [...(at.get(corner) ?? []), pass]);
       const next = line.corners[nth + 1];
       if (next !== undefined) along.set(borderBetween(corner, next), pass);

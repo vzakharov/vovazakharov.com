@@ -3,13 +3,12 @@ import { describe, it } from 'node:test';
 
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
-import { type Ground, maze, METRO_FLOOR } from '../../maze';
+import { maze } from '../../maze';
+import { type Ground, METRO_FLOOR } from '../../metro';
 import { cellsFrom, type Pose, type Room, roomKey } from '../../room';
-import type { HoleOf } from './hole';
-import { planted } from './planted';
-import { seenFrom, sight, withBelow } from './rooms';
-import { mazeWalls, type Walls } from './walls';
-import { drawsFrom, pathWalls } from './walls.test-kit';
+import { type HoleOf, planted, type Walls } from '../../wall';
+import { drawsFrom, mazeWalls, pathWalls } from '../../wall/index.test-only';
+import { seenFrom, sight, withBelow } from './sight';
 
 const pose: Pose = {
   n: 66,
