@@ -1,17 +1,17 @@
 {
   "total": {
-    "inputTokens": 365,
+    "inputTokens": 372,
     "cacheWrite5mTokens": 780606,
-    "cacheWrite1hTokens": 972090,
-    "cacheReadTokens": 37824353,
-    "outputTokens": 159447,
-    "thinkingTokens": 36553,
-    "responses": 177,
-    "costUsd": 22.435020600000005
+    "cacheWrite1hTokens": 986417,
+    "cacheReadTokens": 38946793,
+    "outputTokens": 164614,
+    "thinkingTokens": 36618,
+    "responses": 181,
+    "costUsd": 22.877492600000007
   },
   "estimate": {
-    "at": "2026-12-30T18:23:38.628Z",
-    "subjectLine": "fix: old key's session deletes its own player alone, time attack",
+    "at": "2027-01-01T01:43:34.231Z",
+    "subjectLine": "fix: old key's session deletes its own player alone, rehearsal races",
     "parts": [
       {
         "hours": 6.0,
@@ -20,10 +20,10 @@
         "comment": "Authorization code with permanent IDs, moved to its entity and then corrected across server, wire and page: a mistake deletes a live player's key for good, so every refusal and retry needs a test"
       },
       {
-        "hours": 3.5,
+        "hours": 4.5,
         "grade": "senior",
         "role": "developer",
-        "comment": "Telling a slower renderer from a slower runner takes paired runs on shared CI machines and a reading of their noise; the tag's race in the tax rehearsal is of the same kind"
+        "comment": "Telling a slower renderer from a slower runner takes paired runs and a reading of their noise; three races of the same kind, the tax's tag, a worker ended mid-load and a tap between two ticks, each needed its cause proven"
       }
     ],
     "comment": null
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01WLCZ113SaQ32mPgWeL9frh",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T17:27:03.559Z",
-  "lastResponseAt": "2027-01-01T00:47:53.654Z",
+  "lastResponseAt": "2027-01-01T01:43:37.743Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 13.203707200000006,
   "ownTurns": {
-    "inputTokens": 267,
+    "inputTokens": 274,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 972090,
-    "cacheReadTokens": 32161878,
-    "outputTokens": 117056,
-    "thinkingTokens": 23412,
-    "responses": 135,
-    "costUsd": 16.551283599999994
+    "cacheWrite1hTokens": 986417,
+    "cacheReadTokens": 33284318,
+    "outputTokens": 122223,
+    "thinkingTokens": 23477,
+    "responses": 139,
+    "costUsd": 16.993755599999993
   },
   "subagents": {
     "inputTokens": 98,
@@ -79,14 +79,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 365,
+      "inputTokens": 372,
       "cacheWrite5mTokens": 780606,
-      "cacheWrite1hTokens": 972090,
-      "cacheReadTokens": 37824353,
-      "outputTokens": 159447,
-      "thinkingTokens": 36553,
-      "responses": 177,
-      "costUsd": 22.435020600000005
+      "cacheWrite1hTokens": 986417,
+      "cacheReadTokens": 38946793,
+      "outputTokens": 164614,
+      "thinkingTokens": 36618,
+      "responses": 181,
+      "costUsd": 22.877492600000007
     }
   },
   "warnings": [],
@@ -145,13 +145,13 @@
         }
       },
       "rereads": {
-        "calls": 6,
+        "calls": 7,
         "byTool": {
-          "Read": 4,
+          "Read": 5,
           "Bash": 2
         },
-        "estimatedTokens": 20197,
-        "estimatedUsd": 0.3054256
+        "estimatedTokens": 22077,
+        "estimatedUsd": 0.3373752
       },
       "billedUsd": null
     }
@@ -165,7 +165,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 121,
+    ".md": 127,
     ".ts": 431,
     ".yaml": 0,
     ".json": 24,
