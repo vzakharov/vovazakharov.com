@@ -60,6 +60,16 @@ How long a player who keeps a heading runs before they stand at a border with a 
 
 "Towns" is the sketch in `lines.ts`: to each 16 × 16 regions two lines that go on into the next towns, one to three of its own and sometimes a ring, 83 borders of 512 in all. A town's lines are worked out from its own place, so no more than one town is ever read. `floor-20-railways.webp` has it beside every border, `floor-20-schema.webp` with the bending undone. `floor-20-border-blank.png` is one border with the real walls, rooms (264450, 261278) to 160 × 112 on, for Vova to draw on.
 
+**Vova's sketch of the track** (drawn on the blank): it follows the bending function itself; its walls are room walls, and inside is a dark, very poorly lit tunnel; where a horizontal and a vertical meet the walls open and there is a station; where the border had an opening there is a service passage («служебный проход») across the track. One border carries one line at most.
+
+- The bending is continuous but not smooth: a sum of straight-sided patches from 4 rooms wide up, so a border kinks by up to 60°. Eased along itself by a Gaussian of 8 rooms it is a railway: within 1.4 rooms of the border 95% of the time (3.5 at the most), 1% of it tighter than 100 m and 0.1% than 50 m, over 72 km of borders. That reads 32 rooms of border to either side, so a track is worked out from its place alone.
+- **The picture Vova and I have come to** is `floor-20-tracks-touching.webp` with its close-up: the track on the border, and at a corner each of the two lines turning away, eased over 16 rooms there, with curved platforms and a hall between. Vova likes these interchanges. In the blank's window the halls are 56 and 82 m and the tightest bend 59 m; a tunnel for two tracks, 9 m wide, and the stations take 1,217 rooms of 17,920 and leave 266 more in pockets with no way out. Turning over 10 rooms instead: halls of 32 and 50 m, a bend of 42 m, 125 rooms in pockets.
+- Both openings in view are under the track, and become service passages of about 20 m.
+- The other way, `floor-20-tracks-crossing.webp`: lines go straight on and cross on the level. 115 rooms in pockets, a bend of 83 m, no hall. Borders meet at 17° at the least, at under 30° in 1% of corners, at 68° in the middle (8,836 corners of 128 rooms).
+- `floor-20-touching.webp` is a network of such lines that touch and never cross, 64-room borders, a quarter of them laid. A player is at its track in 4 / 20 / 70 min (101 starts).
+
+What the track does to getting about is not measured: the times above are in the maze as it is, no room taken out of it.
+
 ## The scripts
 
 All run from the repository's root, by seed, so a run repeats; each is given its seconds, and four seeds at once fit this container's four cores.
@@ -69,6 +79,8 @@ All run from the repository's root, by seed, so a run repeats; each is given its
 - `trace.ts` traces borders and checks them against the game: 1,500 of 1,500 places right at 1.28 km, 300 of 300 at 10 km.
 - `draw-middle.py <rooms> [<view>]` draws the middle of the floor cut to regions of 256, 128 or 64 rooms: `floor-20-middle-1km.webp`, `-128-rooms-41km`, `-64-rooms-41km` (drawn 3,900 pixels wide) and `-64-rooms-10km`, a close-up of 2,048 rooms. Its input is four traces, 80 s all at once: `trace.ts trace tmp/regions/m-<axis>-<from>.bin <axis> 64 16 <from> <to> 256000 268288 4`, axes 0 and 1, lines 4000 to 4097 and 4097 to 4193. 400 of 400 places on borders checked right at 64 rooms, and at 128.
 - `lines.ts 126 130 > tmp/regions/lines.json`, then `draw-lines.py`, draws the railways over the same traces; `reach.ts <seed> <seconds>` times the players to them, and `reach.ts sum <file>…` sums them up.
+- `touching.ts 253 259 1 > <json>`, then `draw-touching.py <json> <out> 16`, draws the network that touches, and counts where eased tracks cross (none; 153 with the lines cut at each town's side and run up to the corners). `tracks.py` eases borders into tracks.
+- `draw-track-rooms.py <rooms.ts's JSON> <out> <close-up> touch|cross` lays tracks through the blank's real rooms. It needs the exact borders: `trace.ts trace tmp/regions/w2-0.bin 0 128 1 2064 2070 260224 261376 2` and `… w2-1.bin 1 128 1 2035 2042 264064 264960 2`, a few seconds each.
 - `rooms.ts <x> <y> <wide> <high> > <json>`, then `draw-rooms.py <json> <out>`, draws any window's real walls.
 - `spacing.py <rooms>…` measures from the same traces how unevenly the bending spaces the regions.
 - `draw-regions.py` draws the whole floor's 10 km regions and a close-up. **It has never been run**, and neither have all its traces: `o-<axis>-<from>.bin` with `<axis> 2048 256 <from> <to> 0 524288 7`, lines 1–65, 65–129, 129–193, 193–256; and `c-<axis>-<from>.bin` with `<axis> 512 32 <from> <to> 243712 280576 4`, lines 476–495, 495–513, 513–531, 531–549. They take several minutes.

@@ -20,7 +20,7 @@ export function dice(name: string): () => number {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-const from = (roll: () => number, least: number, most: number) => least + Math.floor(roll() * (most - least + 1));
+export const from = (roll: () => number, least: number, most: number) => least + Math.floor(roll() * (most - least + 1));
 
 /** From `a` to `b`, leaving and arriving along `axis`, the way across taken in up to three jogs. */
 function stairs(a: Crossing, b: Crossing, axis: 0 | 1, roll: () => number): Crossing[] {
@@ -40,7 +40,7 @@ function stairs(a: Crossing, b: Crossing, axis: 0 | 1, roll: () => number): Cros
 }
 
 /** Where the lines between two towns cross their common side: rolled for the side, so both towns know it. */
-const gate = (axis: 0 | 1, tx: number, ty: number): Crossing => {
+export const gate = (axis: 0 | 1, tx: number, ty: number): Crossing => {
   const g = from(dice(`gate/${axis}/${tx}/${ty}`), 3, TOWN - 3);
   return axis === 0 ? [TOWN * tx, TOWN * ty + g] : [TOWN * tx + g, TOWN * ty];
 };

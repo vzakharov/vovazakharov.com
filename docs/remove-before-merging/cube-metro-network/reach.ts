@@ -5,19 +5,23 @@
 // `… <this> sum <file>…` sums them up.
 import { readFileSync } from 'node:fs';
 import { afresh, cellOf, nexts, seeded, SIDE } from './floor';
-import { bordersOf, dice, linesOf, TOWN } from './lines';
+import { bordersOf, dice, linesOf, TOWN, type Line } from './lines';
 import { explore } from './players';
+import { touchingIn } from './touching';
 
 const CAP = 25_000;
-const towns = new Map<string, Set<string>>();
-/** Whether the town network lays a line along a border, read from that border's own town alone. */
-function isInTown(border: string): boolean {
-  const [, i, j] = border.split('/').map(Number) as [number, number, number];
-  const [tx, ty] = [Math.floor(i / TOWN), Math.floor(j / TOWN)];
-  let laid = towns.get(`${tx}/${ty}`);
-  if (!laid) towns.set(`${tx}/${ty}`, (laid = new Set(linesOf(tx, ty).flatMap((line) => bordersOf(line.path)))));
-  return laid.has(border);
+/** Whether a network of towns lays a line along a border, read from that border's own town alone. */
+function laidBy(linesIn: (tx: number, ty: number) => Line[]): (border: string) => boolean {
+  const towns = new Map<string, Set<string>>();
+  return (border) => {
+    const [, i, j] = border.split('/').map(Number) as [number, number, number];
+    const [tx, ty] = [Math.floor(i / TOWN), Math.floor(j / TOWN)];
+    let laid = towns.get(`${tx}/${ty}`);
+    if (!laid) towns.set(`${tx}/${ty}`, (laid = new Set(linesIn(tx, ty).flatMap((line) => bordersOf(line.path)))));
+    return laid.has(border);
+  };
 }
+const isInTown = laidBy(linesOf);
 /** Cells a side of a region, and which of its borders carry a railway. */
 const SCHEMES: Record<string, [number, (border: string) => boolean]> = {
   'every border, 64 rooms': [4, () => true],
@@ -25,6 +29,7 @@ const SCHEMES: Record<string, [number, (border: string) => boolean]> = {
   'towns, 64 rooms': [4, isInTown],
   'every border, 128 rooms': [8, () => true],
   'towns, 128 rooms': [8, isInTown],
+  'touching, 64 rooms': [4, laidBy(touchingIn)],
 };
 
 /** Whether a railway runs between two neighbouring rooms. */
