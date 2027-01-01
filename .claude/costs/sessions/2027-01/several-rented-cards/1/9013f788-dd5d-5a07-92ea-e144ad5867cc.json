@@ -1,0 +1,83 @@
+{
+  "total": {
+    "inputTokens": 25,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 218701,
+    "cacheReadTokens": 2392551,
+    "outputTokens": 52116,
+    "thinkingTokens": 14629,
+    "responses": 13,
+    "costUsd": 3.2705382000000007
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2027-01-01T14:16:12.808Z",
+    "contextTokens": 175038,
+    "spend": {
+      "inputTokens": 11,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 69139,
+      "cacheReadTokens": 411119,
+      "outputTokens": 1909,
+      "thinkingTokens": 23,
+      "responses": 4,
+      "costUsd": 0.6735598
+    }
+  },
+  "sessionId": "9013f788-dd5d-5a07-92ea-e144ad5867cc",
+  "branch": "several-rented-cards",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "Use the `task` skill on this: let several rented-card runs go at the same time, each on a card of its own, so that the five rehearsals too slow for GitHub's fre…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzwFAfbMzNWrbY5HsPh",
+  "operator": "vzakharov",
+  "firstResponseAt": "2027-01-01T14:14:40.552Z",
+  "lastResponseAt": "2027-01-01T14:22:25.601Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 25,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 218701,
+    "cacheReadTokens": 2392551,
+    "outputTokens": 52116,
+    "thinkingTokens": 14629,
+    "responses": 13,
+    "costUsd": 3.2705382000000007
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 25,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 218701,
+      "cacheReadTokens": 2392551,
+      "outputTokens": 52116,
+      "thinkingTokens": 14629,
+      "responses": 13,
+      "costUsd": 3.2705382000000007
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}

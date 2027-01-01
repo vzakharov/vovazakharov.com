@@ -13,9 +13,10 @@ the rehearsals too slow to draw without a card**, and decides where each plays:
 - **Those not in it play on free runners**, all at once:
   `gh api -X POST repos/vzakharov/vovazakharov.com/actions/workflows/rehearsals.yml/dispatches -f ref=<branch> -f 'inputs[only]=drawing, pack'`.
   Without `only` it plays every one of them.
-- **Those in it play on a rented card**, `pnpm on:gpu rehearse:<name>`, one
-  after another and without asking anyone. `src/rental/README.md` says what a
-  run spends and when it falls back to software.
+- **Those in it play on a rented card**, `pnpm on:gpu rehearse:<name>`, without
+  asking anyone. Start all you need at once, each as a background command of its
+  own: each gets its own card. `src/rental/README.md` says what a run spends,
+  the credit several need, and when one falls back to software.
 
 **Where its `renderer.json` says that no card drew a rehearsal, a cut-off or a
 wait that ran out says nothing of the branch**: play it again later.

@@ -90,7 +90,8 @@ function fixture(t: TestContext, answers: Record<string, unknown> = {}) {
     'fetch',
     async (url: string, { method, body }: FixtureParams) => {
       await setImmediate();
-      const call = `${method} ${new URL(url).pathname}`;
+      const { pathname } = new URL(url);
+      const call = `${method} ${pathname.replace(/^\/lease\/.+/, '/lease')}`;
       calls.push(call);
       if (method === 'PUT')
         ({ label } = z
@@ -129,12 +130,15 @@ function fixture(t: TestContext, answers: Record<string, unknown> = {}) {
 }
 
 it('says why nothing may be rented, the credit first', () => {
-  const because = (credit: number, isOffered: boolean) =>
+  const because = (credit: number, isOffered: boolean, cards = 0) =>
     reasonAgainst({
       credit,
+      cards,
       offer: isOffered ? choose([offer], 'container') : undefined,
     });
   assert.equal(because(0.5, true), undefined);
+  assert.equal(because(1.5, true, 4), undefined);
+  assert.match(because(1.49, true, 4) ?? '', /short of credit/);
   assert.match(because(0.49, true) ?? '', /short of credit/);
   assert.match(because(0.49, false) ?? '', /short of credit/);
   assert.match(because(4, false) ?? '', /No eligible card/);
@@ -163,27 +167,19 @@ for (const [what, offers] of [
     await assert.rejects(decide(f.io, f.env), /No eligible card/);
   });
 
-for (const renter of ['island', 'gpu-run'])
-  it(`declines while the account rents for ${renter}`, async (t) => {
-    const f = fixture(t, {
-      'GET /api/v1/instances/': {
-        success: true,
-        instances: [{ id: 3, label: `${renter}-1-a` }],
-      },
-    });
-    await assert.rejects(decide(f.io, f.env), /already exists/);
-  });
+const renting = (renter: string) => ({
+  'GET /api/v1/instances/': {
+    success: true,
+    instances: [{ id: 3, label: `${renter}-1-a` }],
+  },
+});
 
-it('minds only the renters it is told to', async (t) => {
-  const f = fixture(t, {
-    'GET /api/v1/instances/': {
-      success: true,
-      instances: [{ id: 3, label: 'gpu-run-1-a' }],
-    },
-  });
-  assert.equal((await decide(f.io, f.env, ['island'])).id, offer.id);
-  await assert.rejects(rent(f.io, f.env), /already exists/);
-  assert.equal(f.orders(), 0);
+it('declines beside a flight, and not beside another run', async (t) => {
+  const beside = fixture(t, renting('island'));
+  await assert.rejects(rent(beside.io, beside.env), /Island flight has a card/);
+  assert.equal(beside.orders(), 0);
+  const { io, env } = fixture(t, renting('gpu-run'));
+  assert.equal((await decide(io, env)).id, offer.id);
 });
 
 it('arms the shutdown, orders once, and leaves a browser holding no key', async (t) => {
@@ -212,6 +208,25 @@ it('asks again while the last deploy still answers, and still orders once', asyn
   await rent(f.io, f.env);
   assert.equal(f.calls.filter((call) => call === 'POST /lease').length, 3);
   assert.equal(f.orders(), 1);
+});
+
+it('asks again what Vast turned away for asking too often', async (t) => {
+  const often = new Response('too frequent', { status: 429 });
+  const f = fixture(t, {
+    'GET /api/v0/users/current/': [often, { credit: 4 }],
+    'PUT /api/v0/asks/17/': [often, { success: true, new_contract: 21 }],
+  });
+  await rent(f.io, f.env);
+  assert.equal(f.orders(), 2);
+});
+
+it('orders nothing more once an order may have gone through', async (t) => {
+  const f = fixture(t, {
+    'PUT /api/v0/asks/17/': new Response('bad gateway', { status: 502 }),
+  });
+  await assert.rejects(rent(f.io, f.env), /order answered 502/);
+  assert.equal(f.orders(), 1);
+  assert.ok(existsSync(nodePath.join(f.temp, 'gpu-run.json')));
 });
 
 it('never orders where the shutdown cannot be armed', async (t) => {

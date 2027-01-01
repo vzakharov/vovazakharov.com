@@ -3,14 +3,12 @@ import type * as CF from '@cloudflare/workers-types';
 import { answering, RefusedError } from '@/backend/shared/http';
 
 import {
-  isLabel,
+  labelAsked,
   type LauncherEnv,
   released,
   RENTAL_MS,
   rentalSchema,
 } from '@/rental/shared/lease';
-
-export type LeaseEnv = LauncherEnv & { RENTAL_LABEL?: string };
 
 const RETRY_MS = 30_000;
 
@@ -30,13 +28,14 @@ type LeaseState = {
 /**
  * One rental's lease, in the Durable Object named by its label: once armed, its
  * alarm destroys the machine on time and asks again until Vast lists it no
- * more. The label is kept here, since a later deploy brings another in `env`.
+ * more. Each rental has an object of its own, so any number are armed at once,
+ * and publishing the Worker again leaves their alarms standing.
  */
 export class RentalLease {
   private readonly state: LeaseState;
-  private readonly env: LeaseEnv;
+  private readonly env: LauncherEnv;
 
-  constructor(state: LeaseState, env: LeaseEnv) {
+  constructor(state: LeaseState, env: LauncherEnv) {
     this.state = state;
     this.env = env;
   }
@@ -45,15 +44,21 @@ export class RentalLease {
     return rentalSchema.optional().parse(this.state.storage.kv.get('rental'));
   }
 
-  /** POST arms the alarm, once; GET says when it goes off. */
+  /**
+   * POST arms the alarm, GET says when it goes off. A second POST changes
+   * nothing and answers as the first did, so a launcher that lost the answer
+   * can ask again.
+   */
   @answering
-  async fetch({ method }: CF.Request): Promise<unknown> {
-    const { RENTAL_LABEL: label = '', VAST_CLEANUP_KEY: token = '' } = this.env;
-    if (!isLabel(label, 'gpu-run') || token === '')
+  async fetch({ method, url }: CF.Request): Promise<unknown> {
+    const label = labelAsked(url);
+    if (label === undefined) throw new RefusedError(404, 'Not found');
+    if ((this.env.VAST_CLEANUP_KEY ?? '') === '')
       throw new RefusedError(503, 'Missing configuration');
+    if (method !== 'GET' && method !== 'POST')
+      throw new RefusedError(405, 'Method not allowed');
     const rental = this.rental();
-    if (method === 'GET') return { deadline: rental?.deadline };
-    if (method !== 'POST' || rental) throw new RefusedError(409, 'Busy');
+    if (method === 'GET' || rental) return { deadline: rental?.deadline };
     const deadline = Date.now() + RENTAL_MS;
     this.state.storage.kv.put('rental', { label, deadline });
     await this.state.storage.setAlarm(deadline);

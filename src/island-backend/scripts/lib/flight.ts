@@ -17,6 +17,7 @@ import {
 } from '@/rental/scripts/lib/lease-worker';
 import {
   api,
+  isRefusal,
   PublicError,
   type Runtime,
   runtime,
@@ -175,7 +176,13 @@ async function prepare(io: Runtime, env: NodeJS.ProcessEnv, directory: string) {
     io,
     config,
     directory,
-    { name: 'island-flights', config: wranglerConfig, token },
+    {
+      name: 'island-flights',
+      config: wranglerConfig,
+      token,
+      path: '/lease',
+      again: isRefusal,
+    },
     leaseStatusSchema,
     {
       HOST_KEY: hostKey,

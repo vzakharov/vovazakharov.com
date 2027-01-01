@@ -20,21 +20,60 @@ export class PublicError extends Error {
 /** What names the caller to an API, as a bearer token. */
 export type Bearing = { token: string };
 
-type Call = WithUrl &
-  Bearing & {
-    /** What is being asked, in words for the public log. */
-    subject: string;
-    method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
-    body?: unknown;
-  };
+export type Question = WithUrl & {
+  /** What is being asked, in words for the public log. */
+  subject: string;
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  body?: unknown;
+};
+
+/** The HTTP status `api` failed on, or `undefined` where it failed otherwise. */
+export function statusOf(error: unknown): number | undefined {
+  if (!(error instanceof PublicError)) return undefined;
+  const status = / answered (\d{3})$/.exec(error.message)?.[1];
+  return status === undefined ? undefined : Number(status);
+}
 
 /** Whether `error` is an API turning the caller away, before doing anything it asked. */
 export const isRefusal = (error: unknown) =>
-  error instanceof PublicError && / answered 40[34]$/.test(error.message);
+  [403, 404].includes(statusOf(error) ?? 0);
+
+/**
+ * Whether `error` may pass by itself. What was asked may have been done all the
+ * same, so only a call that is harmless twice is made again on this.
+ */
+export const isPassing = (error: unknown) =>
+  isRefusal(error) ||
+  (statusOf(error) ?? 0) >= 500 ||
+  (error instanceof PublicError && error.message.endsWith(' did not answer'));
+
+type RetryingParams<T> = {
+  act: () => T | Promise<T>;
+  /** Whether a failure is worth another try. */
+  again: (error: unknown) => boolean;
+  tries: number;
+};
+
+/**
+ * What `act` answers, tried up to `tries` times. The pause between varies, so
+ * that runs started together do not keep asking together.
+ */
+export async function retrying<T>(
+  io: Runtime,
+  { act, again, tries }: RetryingParams<T>,
+): Promise<T> {
+  try {
+    return await act();
+  } catch (error) {
+    if (tries <= 1 || !again(error)) throw error;
+  }
+  await io.sleep(3000 * (1 + Math.random()));
+  return retrying(io, { act, again, tries: tries - 1 });
+}
 
 /** Asks an API, and answers with what `schema` makes of its JSON. */
 export async function api<T>(
-  { subject, url, token, method = 'GET', body }: Call,
+  { subject, url, token, method = 'GET', body }: Question & Bearing,
   schema: z.ZodType<T>,
 ): Promise<T> {
   try {

@@ -91,10 +91,7 @@ function report() {
 const steps: Record<string, () => Promise<void> | void> = {
   decide: async () =>
     orFallBack(async () => {
-      // Flights only: behind another run, `rent` waits in the workflow's queue.
-      const { gpu_name, dph_total } = await decide(runtime, process.env, [
-        'island',
-      ]);
+      const { gpu_name, dph_total } = await decide(runtime, process.env);
       runtime.log(`On offer: ${gpu_name} at $${dph_total.toFixed(3)}/h`);
     }),
   rent: async () =>
