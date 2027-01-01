@@ -44,7 +44,7 @@ type Account = {
 };
 
 /** What the world answers to something asked of it: that it is done, or why it is not. */
-type Answer = Extract<News, { news: 'answer' }>;
+export type Answer = Extract<News, { news: 'answer' }>;
 
 type Settling = PromiseWithResolvers<Answer>;
 

@@ -32,6 +32,8 @@ export type HintsCopy = {
   voices: (typeof COPY)['voices'];
   /** The lines about a cubon, and what is said round one in the hands. */
   cubon: (typeof COPY)['cubon'];
+  /** The lines about a creature that came alive out of the player's own drawing. */
+  waking: (typeof COPY)['waking'];
 };
 
 /** The hints as keys are pressed for them, or, by `touch`, as taps are. */
@@ -49,6 +51,7 @@ export function hintsWorded(
     talk,
     voices,
     cubon,
+    waking,
   }: HintsCopy,
 ) {
   const keyed = {
@@ -61,6 +64,7 @@ export function hintsWorded(
     talk,
     voices,
     cubon,
+    waking,
     /** What a question's answers are pressed by. */
     answers: { yes: 'Y', no: 'N' },
   };
@@ -76,6 +80,7 @@ export function hintsWorded(
     talk: { ...talk, notes: { ...talk.notes, ...tapped.talk } },
     voices: { ...voices, ...tapped.voices },
     cubon: { ...cubon, ...tapped.cubon },
+    waking,
     ...pick(tapped, 'answers'),
   };
 }

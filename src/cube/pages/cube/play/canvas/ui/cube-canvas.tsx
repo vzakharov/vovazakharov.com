@@ -46,7 +46,7 @@ import { useTouchScreen } from './touch-screen';
 import { useLots } from './use-lots';
 import { useReach } from './use-reach';
 import { useSceneReads } from './use-scene-reads';
-import { WalkLines } from './walk-lines';
+import { WalkLines, type WithWoken } from './walk-lines';
 
 /** Puts away nothing, before the first render has something to. */
 const NOTHING_OPEN = (): void => undefined;
@@ -54,6 +54,7 @@ const NOTHING_OPEN = (): void => undefined;
 type CubeCanvasProps = AccountWorded &
   Gone &
   WithMenu &
+  WithWoken &
   WithTold &
   HintsCopy & {
     /** The canvas's accessible name. */
@@ -88,6 +89,7 @@ export function CubeCanvas({
   paused,
   onMenu,
   gone,
+  woken,
   veil: veilCopy,
   ...hintsCopy
 }: CubeCanvasProps) {
@@ -301,7 +303,7 @@ export function CubeCanvas({
           </Atlas>
         )}
         <WalkLines
-          {...{ windows, hints, paused, denials, prompt, isRead }}
+          {...{ windows, woken, hints, paused, denials, prompt, isRead }}
           copy={hints.matches}
           onBack={goOn}
           isHome={visit.start?.ashore === null}

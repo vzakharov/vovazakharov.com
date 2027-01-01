@@ -1,16 +1,8 @@
-import { useSyncExternalStore } from 'react';
-
-const SECOND_MS = 1000;
-
-function everySecond(onChange: () => void): () => void {
-  const timer = setInterval(onChange, SECOND_MS);
-  return () => {
-    clearInterval(timer);
-  };
-}
+import { SECOND_MS } from '@/cube/shared/lib/clock';
+import { useEachSecond } from '@/cube/shared/lib/each-second';
 
 const thisSecond = (): number => Math.floor(Date.now() / SECOND_MS) * SECOND_MS;
 
 /** The second it is, in milliseconds since the epoch; null in the static HTML, which knows no time. */
 export const useNow = (): number | null =>
-  useSyncExternalStore(everySecond, thisSecond, () => null);
+  useEachSecond<number | null>(thisSecond, null);

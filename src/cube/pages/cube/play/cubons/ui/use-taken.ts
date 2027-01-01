@@ -1,11 +1,7 @@
-import { useState } from 'react';
-
 import type { Taken } from '@/cube/shared/backend-protocol';
-import { roomAt } from '@/cube/entities/world';
 import { world } from '@/cube/widgets/session';
 
-import type { Refusal } from '../../../matches';
-import { arrivingIn, type Start } from '../../../start';
+import { arrivingIn, type Start, useTrip } from '../../../start';
 
 /**
  * What to say of `taken`, a cubon somebody has taken from the player, null for none.
@@ -13,31 +9,22 @@ import { arrivingIn, type Start } from '../../../start';
  * why it could not; `told` hears that whichever of these was up has been read.
  */
 export function useTaken(taken: Taken | null, goOn: (start: Start) => void) {
-  const [why, setWhy] = useState<Refusal | null>(null);
-  const [isAsking, setIsAsking] = useState(false);
+  const { why, go, forget } = useTrip();
   const told = (): void => {
-    if (why !== null) setWhy(null);
+    if (why !== null) forget();
     else if (taken !== null) world.takenTold(taken);
   };
   const follow = (): void => {
-    if (isAsking || taken === null) return;
-    setIsAsking(true);
-    const answered = async (): Promise<void> => {
-      const { room, denied = 'gone' } = await world.follow(taken.cubon);
-      if (room !== undefined) {
-        goOn(arrivingIn(roomAt(room)));
-        return;
-      }
-      world.takenTold(taken);
-      setWhy(denied);
-    };
-    answered()
-      .catch(() => {
-        setWhy('away');
-      })
-      .finally(() => {
-        setIsAsking(false);
-      });
+    if (taken === null) return;
+    go({
+      ask: async () => world.follow(taken.cubon),
+      arrive: (room) => {
+        goOn(arrivingIn(room));
+      },
+      refused: () => {
+        world.takenTold(taken);
+      },
+    });
   };
   return { why, told, follow };
 }

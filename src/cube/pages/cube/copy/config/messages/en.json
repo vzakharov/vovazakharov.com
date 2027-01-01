@@ -311,6 +311,13 @@
     "byHand": "Copy this link. The cubon is yours until somebody takes it.",
     "link": "The link to this cubon"
   },
+  "waking": {
+    "stirring": "Something you drew is about to wake up.\n{follow}",
+    "out": "Something you drew is up and about.\n{follow}",
+    "follow": "Take me there",
+    "met": "It keeps its own hours.\n{timetable}",
+    "timetable": "See its timetable"
+  },
   "veil": {
     "loading": "Loading"
   },

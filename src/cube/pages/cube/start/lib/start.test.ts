@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import { encodeAddress, isPast, planted, roomKey } from '@/cube/entities/world';
 
 import { startOf, startsItself } from './start';
+import { WOKEN } from './woken-link';
 
 const NO_QUERY = new URLSearchParams();
 
@@ -58,6 +59,12 @@ describe('startOf', () => {
 describe('startsItself', () => {
   it('leaves a bare /cube to the start menu', () => {
     assert.equal(startsItself(NO_QUERY, ''), false);
+  });
+
+  it('leaves a push’s link to the menu, till the world says where it leads', async () => {
+    assert.equal(startsItself(NO_QUERY, WOKEN), false);
+    const start = await startOf(NO_QUERY, WOKEN);
+    assert.equal(start?.ashore, 'asleep');
   });
 
   it('passes the menu by for a script, a cheat or a fragment', () => {

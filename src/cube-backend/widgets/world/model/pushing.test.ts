@@ -111,14 +111,14 @@ describe('a push about a creature', () => {
 
   it('goes out for two weeks at most, and then the page tells of it', async () => {
     const { world, bornAt } = await sent();
-    const { services } = world;
+    const { services, signedIn } = world;
     await until(world, bornAt + 14 * DAY_MS - 1000);
-    assert.deepEqual(wokenOf(await world.signedIn(ANNA)), []);
+    assert.deepEqual(wokenOf(await signedIn(ANNA)), []);
     await until(world, bornAt + 14 * DAY_MS + 1000);
-    const { length } = services.sent;
+    const sentThen = services.sent.length;
     await until(world, bornAt + 15 * DAY_MS);
-    assert.equal(services.sent.length, length);
-    assert.deepEqual(wokenOf(await world.signedIn(ANNA)), ['one']);
+    assert.equal(services.sent.length, sentThen);
+    assert.deepEqual(wokenOf(await signedIn(ANNA)), ['one']);
   });
 
   it('has the page tell of it where no browser answers any more', async () => {
