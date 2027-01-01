@@ -1,8 +1,8 @@
-import { smoothstep } from '@/scene/shared/lib/ease';
+import { amid, smoothstep } from '@/scene/shared/lib/ease';
 
 import type { Vec3 } from '@/cube/entities/world';
 
-import { type Gesture, gestured, swayed, upAndBack } from '../../figure';
+import { type Gesture, gestured, swayed } from '../../figure';
 import { soleAt } from './being';
 import { AT_BOW, atBow, footOn, PUT_AHEAD } from './bows';
 import type { Act } from './dry';
@@ -25,7 +25,7 @@ export const trying: Act = (being, at, t) => {
   const { out, tries, tried } = TOE_TRIES;
   const undone = atBow(being, 'front', { opens: 0, ties: Infinity }, t);
   const watches = smoothstep(out, tries, t);
-  const dabs = upAndBack(t, tries, tried, 0.8) * Math.sin(3.4 * (t - tries));
+  const dabs = amid(t, tries, tried, 0.8) * Math.sin(3.4 * (t - tries));
   const foot = footOn(
     at,
     'front',
@@ -75,7 +75,7 @@ export const dip: Act = (being, at, t) => {
   const { shivers, from, in: back, ties } = PUTS_BACK;
   if (t < shivers) return trying(being, at, t);
   const tried = trying(being, at, t);
-  const shakes = upAndBack(t, shivers, from, 0.5);
+  const shakes = amid(t, shivers, from, 0.5);
   const isOn = t >= back;
   const tying = atBow(being, 'front', { opens: -Infinity, ties }, t);
   const gives = smoothstep(from, back, t);

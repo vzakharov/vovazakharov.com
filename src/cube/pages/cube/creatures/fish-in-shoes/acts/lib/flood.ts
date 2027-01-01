@@ -2,6 +2,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 import type { Timed } from '@/kernel/shared/typings';
 
 import {
+  amid,
   clamp,
   clamp01,
   lerp,
@@ -23,7 +24,6 @@ import {
   type Leg,
   type Stance,
   swayed,
-  upAndBack,
 } from '../../figure';
 import { FLOOD_BRIM, floodAt, FLOODS, type Swim } from '../../night';
 import { type Being, soleAt } from './being';
@@ -158,7 +158,7 @@ function undressing(being: Being, at: Standing, t: number): Being {
   const tried = trying(being, at, t);
   const beams = smoothstep(knows, knows + 1, t);
   const calms = smoothstep(knows + 1, down, t);
-  const nods = upAndBack(t, knows, down, 0.5) * Math.sin(9 * (t - knows));
+  const nods = amid(t, knows, down, 0.5) * Math.sin(9 * (t - knows));
   const before = {
     ...being,
     stance: swayed(gestured(tried.holds, [calms, being.holds], [beams, GLAD]), {
@@ -202,7 +202,7 @@ function undressing(being: Being, at: Standing, t: number): Being {
 
 /** Standing barefoot behind its shoes, looking at what comes out of them and treading in that. */
 function paddling(being: Being, at: Standing, t: number, level: number): Being {
-  const treads = upAndBack(t, 28, FLOODS.swims, 2);
+  const treads = amid(t, 28, FLOODS.swims, 2);
   const beat = Math.sin(2.6 * t);
   const wet = smoothstep(0.1, 0.24, level);
   const lifted = (leg: Leg, share: number): Foot => {
@@ -210,7 +210,7 @@ function paddling(being: Being, at: Standing, t: number, level: number): Being {
     const up = 34 * treads * Math.max(0, share);
     return { ...soleAt(at, leg, [ahead, up, aside]), hangs: 0.012 * up };
   };
-  const eyes = upAndBack(t, UNDRESSES.out + 1, 38, 1.5);
+  const eyes = amid(t, UNDRESSES.out + 1, 38, 1.5);
   return {
     ...being,
     holds: swayed(
@@ -247,14 +247,14 @@ function dressing(being: Being, at: Standing, t: number, left: number): Being {
   };
   const glum = smoothstep(-50, -38, -left);
   const sorry = glum * (1 - smoothstep(-5, -2, -left));
-  const gasps = upAndBack(-left, -32, -24, 1.5);
+  const gasps = amid(-left, -32, -24, 1.5);
   const stood = {
     ...being,
     stance: swayed(
       gestured(being.holds, [1 - glum, pick(GLAD, 'mouth')], [sorry, SORRY]),
       {
         mouth: [0, 0.4 * gasps * (1 + Math.sin(4.2 * t)), 0.5 * gasps],
-        eyes: [0, 0, 0.5 * upAndBack(-left, -46, -34, 2)],
+        eyes: [0, 0, 0.5 * amid(-left, -46, -34, 2)],
       },
     ),
     feet: {

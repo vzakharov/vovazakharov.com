@@ -1,7 +1,4 @@
-import { clamp01, lerp, smooth } from '@/scene/shared/lib/ease';
-
-import type { Vec3 } from '@/cube/entities/world';
-
+import { steppingBy } from '../../../roam';
 import type { Held, Part, Placing, Stance, Stepping } from '../../figure';
 
 /** It as it is at an instant: how it holds itself, and where in the room that is. */
@@ -20,18 +17,12 @@ const PICKS_UP = 34;
 
 export const NO_STEPS: Stepping = { right: [0, 0, 0], left: [0, 0, 0] };
 
-/** Its feet `gone` pixels into a way, `way` radians to the right of where it looks, at `pace` of its walk: one stands while the other is put forward. */
+const feetBy = steppingBy({ twoSteps: WADDLE_LONG, lifts: PICKS_UP });
+
+/** Its feet on their way, as `steppingBy` has them, in pixels. */
 export function stepping(gone: number, way: number, pace: number): Stepping {
-  const reach = (WADDLE_LONG / 2) * Math.min(1, 2.5 * pace);
-  const foot = (phase: number): Vec3 => {
-    const into = phase - Math.floor(phase);
-    const swing = clamp01(2 * into - 1);
-    const along = into < 0.5 ? 0.5 - 2 * into : lerp(-0.5, 0.5, smooth(swing));
-    const up = Math.sin(Math.PI * swing) * PICKS_UP * Math.min(1, 4 * pace);
-    return [reach * along * Math.cos(way), up, reach * along * Math.sin(way)];
-  };
-  const phase = gone / WADDLE_LONG;
-  return { right: foot(phase), left: foot(phase + 0.5) };
+  const [right, left] = feetBy(gone, way, pace);
+  return { right, left };
 }
 
 /** `pose` waddling: rocked over whichever foot stands, `pace` as in `stepping`. */

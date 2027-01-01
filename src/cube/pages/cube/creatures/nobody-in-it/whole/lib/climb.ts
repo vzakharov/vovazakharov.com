@@ -11,7 +11,7 @@ import { blended, plus, type Vec3 } from '@/cube/entities/world';
 import type { Creature } from '@/cube/features/creatures';
 
 import { facingYaw } from '../../../roam';
-import { offSheet, PAPER_PIXEL } from '../../../scene';
+import { JUST_OFF, lineLeaves, offSheet, PAPER_PIXEL } from '../../../scene';
 import { heldOn, UNLEANING } from '../../acts';
 import {
   hairPlaced,
@@ -37,8 +37,7 @@ import { type Being, facesOf } from './being';
 const ON_PAPER = 1.6 * PAPER_PIXEL;
 const [, MIDDLE_UP, MIDDLE_RIGHT] = offPaper({ x: 350, y: 500 }, 0);
 
-/** How far off its wall what has just left the paper is, and how much of its depth it has there: enough for one line to be before another. */
-const JUST_OFF = 0.002;
+/** How much of its depth what has just left the paper has: enough for one line to be before another. */
 const FLAT = 0.08;
 
 /** How a line leaves the paper: seconds from its first point to its last, seconds each of them is on its way, and how high that bows. */
@@ -108,7 +107,7 @@ export function climbing(
   wayOut: WayOut,
   followed: Followed,
 ): Being {
-  const { lines, leaves } = creature;
+  const { lines } = creature;
   const { spot } = wayOut;
   const posture = followed.postureAt(now);
   const stands = placedAs(posture.held);
@@ -118,11 +117,8 @@ export function climbing(
       spot.hungAt + (up - MIDDLE_UP) * ON_PAPER,
       (right - MIDDLE_RIGHT) * ON_PAPER,
     ]);
-  const leavesAt = (part: string): number => {
-    const at = leaves[LINE_OF.get(part) ?? part];
-    if (at === undefined) throw new Error(`No line to climb out of: ${part}`);
-    return at;
-  };
+  const leavesAt = (part: string): number =>
+    lineLeaves(creature, LINE_OF.get(part) ?? part);
   /** Out of the paper at second `at`, and on its way to where `to` has it. */
   const leaving =
     (at: number, { unwinds, wafts, bows }: Leaving, to: Placing): Placing =>

@@ -12,7 +12,14 @@ import type { Climbing } from '@/cube/features/creatures';
 import { heading } from '@/cube/features/happenings';
 
 import { facingYaw, type Spot } from '../../../roam';
-import { fromSheet, offSheet, type OverPan, PAPER_PIXEL } from '../../../scene';
+import {
+  fromSheet,
+  JUST_OFF,
+  lineLeaves,
+  offSheet,
+  type OverPan,
+  PAPER_PIXEL,
+} from '../../../scene';
 import { idling } from '../../acts';
 import {
   AS_DRAWN,
@@ -31,8 +38,7 @@ import { type Being, stepping, waddled } from './being';
 /** The sheet's middle, from the soles and from the mug's own middle, as it was drawn on it. */
 const SHEET_MIDDLE = { up: 745, right: -80 };
 
-/** How far off its wall what has just left the paper is, and how much of its depth it has: enough for one line to be before another. */
-const JUST_OFF = 0.002;
+/** How much of its depth what has just left the paper has: enough for one line to be before another. */
 const FLAT = 0.05;
 
 /** Seconds a part takes to be as thick as it is. */
@@ -164,11 +170,8 @@ export function climbing(
     ) *
       (1 - leaps),
   ]);
-  const leavesAt = (part: keyof typeof LINES): number => {
-    const at = creature.leaves[LINES[part]];
-    if (at === undefined) throw new Error(`No line to climb out of: ${part}`);
-    return at;
-  };
+  const leavesAt = (part: keyof typeof LINES): number =>
+    lineLeaves(creature, LINES[part]);
   const thickOf = (part: keyof typeof LINES): number => {
     const at = leavesAt(part);
     return lerp(FLAT, 1, smoothstep(at, at + THICKENS, t));

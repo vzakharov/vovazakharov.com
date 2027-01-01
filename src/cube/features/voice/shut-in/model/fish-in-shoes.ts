@@ -15,6 +15,7 @@ import {
   wander,
 } from '../../straining';
 import { heaveOn, heavesOf, rollsOf, strainOf } from '../../undecided';
+import { untilOver } from './ending';
 
 const LOUDEST = 0.55;
 
@@ -126,7 +127,7 @@ export function fishInShoes(
         : smoothstep(0, 0.16, x) *
           (0.3 + 0.7 * strained ** 0.7) *
           (1 - smoothstep(0.7, 1, after)) *
-          (1 - smoothstep(seconds - 0.05, seconds - 0.01, t));
+          untilOver(t, seconds);
   };
 
   return steered(seconds, rate, steer, (i) => {
@@ -138,7 +139,7 @@ export function fishInShoes(
       loud *
       (1 - 0.6 * clamp01(2 * Math.abs(burst))) *
       even(clear(head.run(folded(strain))));
-    const ends = 1 - smoothstep(seconds - 0.05, seconds - 0.01, t);
+    const ends = untilOver(t, seconds);
     return LOUDEST * Math.tanh(0.5 * moaned + 2.2 * ends * burst);
   });
 }

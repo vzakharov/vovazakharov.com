@@ -6,19 +6,16 @@ import type { InRoom, Setting } from '@/cube/entities/world';
 import {
   cellMiddle,
   CELLS,
-  fittedIn,
   type Floor,
   freePlace,
   groundIn,
-  pinSpotIn,
 } from '@/cube/features/decor';
 
 import {
   type End,
-  facingYaw,
   movedBy,
+  outsideStall,
   type Spot,
-  spotBy,
   type Standing,
 } from '../../../roam';
 import type { Deed, Doing } from './doings';
@@ -115,13 +112,5 @@ const OUTSIDE = 0.1;
 
 /** Just outside its stall, its back to that as it comes out and its face as it goes in; null in a room with no sheet of its own. */
 export function beforeStall(setting: Setting, isOut: boolean): Spot | null {
-  const [pinned, fitted] = [pinSpotIn(setting), fittedIn(setting)];
-  if (pinned === null || fitted === null) return null;
-  const { at } = spotBy(pinned, {
-    standsOff: fitted.stallsDeep + OUTSIDE,
-    sidles: 0,
-    veers: 0,
-  });
-  const yaw = facingYaw(pinned) + (isOut ? 0 : PI);
-  return { at: { ...at, yaw }, via: at };
+  return outsideStall(setting, { beyond: OUTSIDE, veers: isOut ? 0 : PI });
 }

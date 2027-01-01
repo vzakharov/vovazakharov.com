@@ -61,12 +61,12 @@ const lookingFrom = (at: InRoom, to: InRoom): number =>
 /** Where on `night` it does `deed`, coming from `from`, having `worn` some of the heads there are already; what it does in its stead where there is nothing to do it with. */
 export function errandIn(
   { setting, floor, heads }: Around,
-  { does, inNight }: Deed,
+  { does, inOrder }: Deed,
   night: number,
   from: End,
   worn: ReadonlySet<Head>,
 ): Errand {
-  const { which, where, yaw } = placed.at({ night, nth: inNight });
+  const { which, where, yaw } = placed.at({ night, nth: inOrder });
   const one = <T>(all: readonly T[]): T | undefined =>
     all[Math.floor(which * all.length)];
   if (does === 'wear') {

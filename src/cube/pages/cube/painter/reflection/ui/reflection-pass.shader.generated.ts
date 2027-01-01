@@ -160,6 +160,11 @@ fn walk(start: vec3f, ray: vec3f, origin: vec2f) -> vec4f {
   return vec4f(0.0);
 }
 
+/// Where on the screen the middle of \`texel\` is.
+fn uvAt(texel: vec2i) -> vec2f {
+  return (vec2f(texel) + 0.5) / view.size.xy;
+}
+
 /// The way from the eye through \`uv\` on the screen, unit length.
 fn sightAt(uv: vec2f) -> vec3f {
   return sightThrough(view.inverse, view.eye.xyz, uv);
@@ -168,8 +173,7 @@ fn sightAt(uv: vec2f) -> vec3f {
 /// What the scene shows at \`texel\`, as a point of the frame.
 fn shownAt(texel: vec2i) -> vec3f {
   let at = onFrame(texel);
-  let uv = (vec2f(at) + 0.5) / view.size.xy;
-  return view.eye.xyz + sightAt(uv) * (metresAt(at) / view.eye.w);
+  return view.eye.xyz + sightAt(uvAt(at)) * (metresAt(at) / view.eye.w);
 }
 
 /// Metres the face shown at \`texel\` runs across one pixel along \`axis\`,
@@ -246,7 +250,7 @@ fn mirrored(texel: vec2i) -> vec4f {
     return lit;
   }
   let facing = textureLoad(plane, texel, 0);
-  let uv = (vec2f(texel) + 0.5) / view.size.xy;
+  let uv = uvAt(texel);
   let sight = sightAt(uv);
   let start = view.eye.xyz + sight * (metresAt(texel) / view.eye.w);
   let struck = walk(start, reflect(sight, normalize(facing.xyz)), uv);
@@ -282,8 +286,7 @@ fn about() -> f32 {
 /// it is \`enters\` metres long to where that is \`leaves\`.
 fn inWater(texel: vec2i, enters: f32, leaves: f32, body: vec3f) -> vec3f {
   let light = mirrored(texel);
-  let uv = (vec2f(texel) + 0.5) / view.size.xy;
-  let at = view.eye.xyz + sightAt(uv) * (light.a / view.eye.w);
+  let at = view.eye.xyz + sightAt(uvAt(texel)) * (light.a / view.eye.w);
   let lit = light.rgb * webbed(view.flood, at);
   return through(view.flood, lit, min(light.a, leaves) - enters, body);
 }
@@ -300,7 +303,7 @@ fn aside(uv: vec2f, on: vec3f, bent: vec3f, far: f32) -> vec2f {
 /// The scene at \`texel\`, seen through the water that stands in it.
 fn flooded(texel: vec2i) -> vec4f {
   let unit = view.eye.w;
-  let uv = (vec2f(texel) + 0.5) / view.size.xy;
+  let uv = uvAt(texel);
   let sight = sightAt(uv);
   let wade = wading(view.flood, view.eye.xyz, sight, unit);
   let shown = nearestAt(texel) / unit;

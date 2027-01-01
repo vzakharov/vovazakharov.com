@@ -1,6 +1,6 @@
 import { clamp01, lerp, smooth, smoothstep } from '@/scene/shared/lib/ease';
 
-import type { Vec3 } from '@/cube/entities/world';
+import { blended, type Vec3 } from '@/cube/entities/world';
 
 import type { Standing } from '../../../roam';
 import {
@@ -89,10 +89,8 @@ export function footOn(at: Standing, leg: Leg, path: Path, t: number): Foot {
   const [since, a, hung = 0] = from;
   const [by, b, hangs = 0] = to;
   const share = by > since ? smooth(clamp01((t - since) / (by - since))) : 1;
-  const off: Vec3 = [
-    lerp(a[0], b[0], share),
-    lerp(a[1], b[1], share),
-    lerp(a[2], b[2], share),
-  ];
-  return { ...soleAt(at, leg, off), hangs: lerp(hung, hangs, share) };
+  return {
+    ...soleAt(at, leg, blended(a, b, share)),
+    hangs: lerp(hung, hangs, share),
+  };
 }

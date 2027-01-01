@@ -6,7 +6,7 @@ import { blended, type Vec3 } from '@/cube/entities/world';
 import type { PinSpot } from '@/cube/features/decor';
 
 import { facingYaw } from '../../../roam';
-import { offSheet, PAPER_PIXEL } from '../../../scene';
+import { JUST_OFF, offSheet, PAPER_PIXEL } from '../../../scene';
 import type { Being } from '../../acts';
 import {
   bodyPlacing,
@@ -30,7 +30,7 @@ import {
 const MIDDLE = { right: 560, down: 800 };
 
 /** How far off its wall what has just left the paper is, and how much of its depth it has. */
-export const OFF_PAPER = { out: 0.002, thickness: 0.08 };
+export const OFF_PAPER = { out: JUST_OFF, thickness: 0.08 };
 
 /** Where of the sheet something drawn so far right and so far down is, before the wall: how high, and how far to the right of whoever comes out. */
 const onPaper = ({ hungAt }: PinSpot, right: number, down: number) =>

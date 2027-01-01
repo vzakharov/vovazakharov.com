@@ -1,13 +1,7 @@
-import { lerp, ramp, smoothstep } from '@/scene/shared/lib/ease';
+import { amid, lerp, ramp, smoothstep } from '@/scene/shared/lib/ease';
 
 import type { Standing } from '../../../roam';
-import {
-  type Gesture,
-  gestured,
-  type Stance,
-  swayed,
-  upAndBack,
-} from '../../figure';
+import { type Gesture, gestured, type Stance, swayed } from '../../figure';
 import { type Being, soleAt, tippedBy } from './being';
 import { atBow, footOn, PUT_AHEAD } from './bows';
 
@@ -42,14 +36,14 @@ export const SIPS = { from: 3.1, to: 6.6 };
 export const sip: Act = (being, at, t) => {
   const { from, to } = SIPS;
   const up = smoothstep(1.3, from, t) * (1 - smoothstep(to, 8.2, t));
-  const drinks = upAndBack(t, from - 0.2, to + 0.2, 0.5);
+  const drinks = amid(t, from - 0.2, to + 0.2, 0.5);
   const gulps = Math.sin(7 * (t - from));
   const foot = soleAt(at, 'front', [
     TO_MOUTH[0] * smoothstep(0, 0.8, up),
     TO_MOUTH[1] * up,
     TO_MOUTH[2] * up,
   ]);
-  const gasps = upAndBack(t, 0, 2.6, 0.6);
+  const gasps = amid(t, 0, 2.6, 0.6);
   const stance = swayed(
     gestured(gasping(being.holds, gasps, t), [drinks, DRINKING]),
     {
@@ -118,7 +112,7 @@ export const spill: Act = (being, at, t) => {
     smoothstep(sucks - 2, sucks, t) * (1 - smoothstep(sucked, 21.4, t));
   const lifts =
     smoothstep(21.6, spits - 0.3, t) * (1 - smoothstep(spat, 27.6, t));
-  const blinks = upAndBack(t, 8, 8.4, 0.16) + upAndBack(t, 8.9, 9.3, 0.16);
+  const blinks = amid(t, 8, 8.4, 0.16) + amid(t, 8.9, 9.3, 0.16);
   const sips = Math.sin(8 * t);
   const out = ramp(t, treads + 0.3, spilt) - ramp(t, spits, spat);
   const gone = smoothstep(sucks, sucked, t);
@@ -126,7 +120,7 @@ export const spill: Act = (being, at, t) => {
     gestured(
       t < ties ? being.holds : undone.holds,
       [lurches, LURCHING],
-      [upAndBack(t, 5.6, 12, 1.2), LOOKING_DOWN],
+      [amid(t, 5.6, 12, 1.2), LOOKING_DOWN],
       [bends, AT_FLOOR],
       [lifts, SPITTING],
     ),
@@ -134,7 +128,7 @@ export const spill: Act = (being, at, t) => {
       eyes: [-0.9 * blinks, 0, 0],
       mouth: [
         0,
-        0.35 * bends * (1 + sips) + 0.7 * upAndBack(t, spits, spat, 0.3),
+        0.35 * bends * (1 + sips) + 0.7 * amid(t, spits, spat, 0.3),
         0.5 * bends * (1 - sips) + 0.3 * lifts,
       ],
       spine: [0, 0.3 * lurches * Math.sin(11 * t), 0],
@@ -222,10 +216,10 @@ export const flop: Act = (being, at, t) => {
         (1 - ramp(t, lands - 0.14, lands)),
     0,
   );
-  const bounce = upAndBack(t, down, down + 0.5, 0.2);
-  const totters = upAndBack(t, 0, goes + 0.4, 0.8) * Math.sin(5 * t);
-  const shakes = upAndBack(t, up, up + 1.9, 0.4) * Math.sin(20 * t);
-  const wheezes = Math.max(upAndBack(t, 0, 2.6, 0.5), lies);
+  const bounce = amid(t, down, down + 0.5, 0.2);
+  const totters = amid(t, 0, goes + 0.4, 0.8) * Math.sin(5 * t);
+  const shakes = amid(t, up, up + 1.9, 0.4) * Math.sin(20 * t);
+  const wheezes = Math.max(amid(t, 0, 2.6, 0.5), lies);
   const stance = swayed(
     gestured(gasping(being.holds, 0.9 * wheezes, t), [lies, LYING]),
     {
@@ -233,7 +227,7 @@ export const flop: Act = (being, at, t) => {
       lean: [0, 0.08 * totters + 0.05 * shakes, 0],
       // What is to its left is up, as it lies.
       spine: [-0.45 * clap, -1.15 * clap + 0.35 * shakes, 0],
-      eyes: [-0.9 * upAndBack(t, 13, 14.2, 0.4) * lies, 0, 0],
+      eyes: [-0.9 * amid(t, 13, 14.2, 0.4) * lies, 0, 0],
     },
   );
   const slid = 92 * lies;

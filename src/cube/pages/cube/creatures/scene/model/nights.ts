@@ -1,7 +1,7 @@
 import type { Ranged } from '@/kernel/shared/typings';
 
-import type { Setting } from '@/cube/entities/world';
-import type { Creature, Stay } from '@/cube/features/creatures';
+import type { OfNight, Setting } from '@/cube/entities/world';
+import type { Climber, Creature, Stay } from '@/cube/features/creatures';
 
 /** Told which of a creature's stays it is. */
 export type During = { during: Stay };
@@ -28,6 +28,35 @@ export type RoundOf<Stretch> = { course: readonly Stretch[] };
 export type NightOf<Planned, Round> = WithRounds<Round> & {
   planned: readonly Planned[];
 };
+
+/** One of the stays of one of a creature's nights, counted from dusk. */
+export type WhichStay = OfNight & { stayOfNight: number };
+
+/** The seconds of a stay in which a creature is out and about: all of it but what it climbs out of its paper in, or back. */
+export const outOfPaper = (
+  { from, to, enters, leaves }: Stay,
+  { climbTakes }: Climber,
+): Ranged => ({
+  from: from + (enters === null ? climbTakes : 0),
+  to: to - (leaves === null ? climbTakes : 0),
+});
+
+/** What one `does` between two seconds, each for as long as it `takes`, and the ways there and out again sharing the rest; the first is the night's `inOrder`th. */
+export function spreadOver<Doing extends string>(
+  does: readonly Doing[],
+  { from, to }: Ranged,
+  takes: (doing: Doing) => number,
+  inOrder: number,
+): Array<DeedOf<Doing>> {
+  const taken = does.reduce((sum, doing) => sum + takes(doing), 0);
+  const walks = (to - from - taken) / (does.length + 1);
+  let now = from;
+  return does.map((doing, nth) => {
+    const begins = now + walks;
+    now = begins + takes(doing);
+    return { does: doing, from: begins, to: now, inOrder: inOrder + nth };
+  });
+}
 
 type ByNight<T> = (
   creature: Creature,
@@ -70,3 +99,25 @@ export function eachNight<Told extends object, Round>(
     return made;
   };
 }
+
+/** The same of a night all of which is planned before any room of it is seen, one plan to a stay. */
+export const eachPlannedNight = <Planned, Round>(
+  plansOf: ByNight<readonly Planned[]>,
+  roundIn: (
+    setting: Setting,
+    plan: Planned,
+    creature: Creature,
+    which: WhichStay,
+  ) => Round,
+): ByNight<NightOf<Planned, Round>> =>
+  eachNight((creature, night, stays) => {
+    const planned = plansOf(creature, night, stays);
+    return [
+      { planned },
+      (setting, _, nth) => {
+        const plan = planned[nth];
+        if (plan === undefined) throw new Error('A stay with no plan');
+        return roundIn(setting, plan, creature, { night, stayOfNight: nth });
+      },
+    ];
+  });

@@ -1,10 +1,11 @@
 import { isOneOf } from '@/kernel/shared/lib/collections';
+import type { Ranged } from '@/kernel/shared/typings';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import type { Creature, Stay } from '@/cube/features/creatures';
 
-import type { PlannedOf } from '../../../scene';
+import { outOfPaper, type PlannedOf, spreadOver } from '../../../scene';
 import { type Deed, type Doing, type Filled, fullIn, TAKES } from './doings';
 
 /** Seconds between two things it does, and before the first and after the last in a room: what the way there and out again is walked in. */
@@ -126,24 +127,15 @@ function doneIn(
   }
 }
 
-/** `does` between seconds `from` and `to`, whatever is left of them slept through or walked slower, the first of them the night's `inOrder`th. */
-function spread(
-  does: readonly Doing[],
-  from: number,
-  to: number,
-  inOrder: number,
-): Deed[] {
+/** What it `does` within `out`, whatever is left of that slept through or walked slower, the first of them the night's `inOrder`th. */
+function spread(does: readonly Doing[], out: Ranged, inOrder: number): Deed[] {
   const least = does.reduce((sum, doing) => sum + TAKES[doing], 0);
   const naps = does.filter((doing) => doing === 'nap').length;
-  const spare = to - from - least - WALKS * (does.length + 1);
+  const spare = out.to - out.from - least - WALKS * (does.length + 1);
   const oversleeps = naps === 0 ? 0 : Math.min(OVERSLEEPS, spare / naps);
-  const walks = (to - from - least - naps * oversleeps) / (does.length + 1);
-  let now = from;
-  return does.map((doing, nth) => {
-    const begins = now + walks;
-    now = begins + TAKES[doing] + (doing === 'nap' ? oversleeps : 0);
-    return { does: doing, from: begins, to: now, inOrder: inOrder + nth };
-  });
+  const takes = (doing: Doing): number =>
+    TAKES[doing] + (doing === 'nap' ? oversleeps : 0);
+  return spreadOver(does, out, takes, inOrder);
 }
 
 /**
@@ -152,26 +144,25 @@ function spread(
  * comes of that. In a room it only crosses it does nothing.
  */
 export function timetableOf(
+  creature: Creature,
   night: number,
   stays: readonly Stay[],
-  { climbTakes }: Creature,
 ): Planned[] {
   const rolled = rollsFor(night);
   let mind = FRESH;
   return stays.map((stay, nth) => {
-    const { from, to, enters, leaves, isErrand, isRestroom } = stay;
+    const { isErrand, isRestroom } = stay;
     const brimful = mind.isFull ? 1 : 0;
     if (!isErrand) return { during: stay, brimful, deeds: [] };
-    const begins = from + (enters === null ? climbTakes : 0);
-    const ends = to - (leaves === null ? climbTakes : 0);
+    const out = outOfPaper(stay, creature);
     const { deeds: before } = mind;
     const { does, next } = doneIn(
       mind,
-      ends - begins,
+      out.to - out.from,
       { hasWater: isRestroom, endsHere: nth === stays.length - 1 },
       rolled,
     );
     mind = next;
-    return { during: stay, brimful, deeds: spread(does, begins, ends, before) };
+    return { during: stay, brimful, deeds: spread(does, out, before) };
   });
 }

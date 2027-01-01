@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { CEILING_HEIGHT, WALL_HALF } from '@/cube/shared/lib/room-shape';
-import { type Quad, roomKey } from '@/cube/entities/world';
-import { stayAt } from '@/cube/features/creatures';
+import { WALL_HALF } from '@/cube/shared/lib/room-shape';
+import type { Quad } from '@/cube/entities/world';
 
 import {
   type Acted,
   bodyAt,
   climbsLineByLine,
-  jumped,
+  keepsToItsRoom,
+  movesSmoothly,
   nightsOut,
   runsInto,
   seconds,
@@ -65,21 +65,7 @@ await describe('Karen', async () => {
 
   await it('is in the room she is said to be in, on the floor and under the ceiling', () => {
     for (const acted of nights) {
-      const { nightLasts, stays } = acted.night;
-      for (const since of seconds(3, nightLasts - 3, 61.7)) {
-        const here = roomKey(stayAt(stays, since).room);
-        const body = bodyAt(acted, since);
-        assert.ok(body.length > 0);
-        for (const { room, corners } of body) {
-          assert.equal(roomKey(room), here);
-          for (const [, up] of corners) {
-            assert.ok(
-              up > -0.004 && up < CEILING_HEIGHT,
-              `${String(up)} at ${String(since)}`,
-            );
-          }
-        }
-      }
+      keepsToItsRoom(acted, { every: 61.7, sinks: 0.004 });
     }
   });
 
@@ -124,24 +110,17 @@ await describe('Karen', async () => {
   await it('moves without a jump, over a threshold too', () => {
     const step = 0.01;
     for (const acted of nights.slice(0, 2)) {
-      const { night, nightLasts, stays } = acted.night;
+      const { nightLasts } = acted.night;
       const between = roundsOf(acted).flatMap(({ round }) =>
         round.map(({ from }) => from - step / 2),
       );
-      const thresholds = stays.slice(1).map(({ from }) => from - step / 2);
-      for (const since of [
+      const instants = [
         ...seconds(1.6, 26, 0.23),
         ...seconds(26, nightLasts - 26, 14.9),
         ...seconds(nightLasts - 26, nightLasts - 1.6, 0.23),
         ...between,
-        ...thresholds,
-      ]) {
-        const farthest = jumped(acted, since, step);
-        assert.ok(
-          farthest === null || farthest < 0.035,
-          `${String(farthest)} at ${String(since)} of ${String(night)}`,
-        );
-      }
+      ];
+      movesSmoothly(acted, instants, { step, most: 0.035 });
     }
   });
 

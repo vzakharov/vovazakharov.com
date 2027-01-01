@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { roomKey } from '@/cube/entities/world';
 
-import { nightsOut } from '../../../scene/index.test-only';
+import { goesWithoutGap, nightsOut } from '../../../scene/index.test-only';
 import { headsIn } from '../../heads';
 import { nobodysNight } from './stretches';
 import { timetableOf } from './timetable';
@@ -12,18 +12,7 @@ const nights = await nightsOut('nobody-in-it', 10);
 
 await describe('a night of the disguise', async () => {
   await it('goes from its paper back to it without a gap, a room at a time', () => {
-    for (const { creature, night, nightLasts, stays, inside } of nights) {
-      const { planned, roundOf } = nobodysNight(creature, night, stays);
-      let now = creature.climbTakes;
-      for (const { during: stay } of planned) {
-        for (const { from, to } of roundOf(stay, inside(stay.room)).spells) {
-          assert.ok(Math.abs(from - now) < 1e-6);
-          assert.ok(to >= from);
-          now = to;
-        }
-      }
-      assert.ok(Math.abs(now - (nightLasts - creature.climbTakes)) < 1e-6);
-    }
+    for (const night of nights) goesWithoutGap(night, nobodysNight);
   });
 
   await it('is of several things, out of its restroom too, and like no other', () => {
@@ -31,15 +20,15 @@ await describe('a night of the disguise', async () => {
       timetableOf(stays, creature),
     );
     for (const plans of told) {
-      const did = plans.flatMap(({ acts }) => acts.map(({ does }) => does));
+      const did = plans.flatMap(({ deeds }) => deeds.map(({ does }) => does));
       assert.ok(new Set(did).size >= 3, String(did));
       assert.equal(did[0], 'mirror');
-      const at = plans.filter(({ acts }) => acts.length > 0);
+      const at = plans.filter(({ deeds }) => deeds.length > 0);
       const rooms = new Set(at.map(({ during }) => roomKey(during.room)));
       assert.ok(rooms.size >= 2);
     }
     const alike = new Set(
-      told.map((plans) => JSON.stringify(plans.map(({ acts }) => acts))),
+      told.map((plans) => JSON.stringify(plans.map(({ deeds }) => deeds))),
     );
     assert.equal(alike.size, nights.length);
   });
@@ -50,8 +39,8 @@ await describe('a night of the disguise', async () => {
       let worn = 0;
       for (const { during: stay } of planned) {
         const setting = inside(stay.room);
-        const { spells } = roundOf(stay, setting);
-        const heads = spells.flatMap((stretch) =>
+        const { course } = roundOf(stay, setting);
+        const heads = course.flatMap((stretch) =>
           stretch.does === 'wear' ? [stretch.head] : [],
         );
         const most = headsIn(setting, creature).length;

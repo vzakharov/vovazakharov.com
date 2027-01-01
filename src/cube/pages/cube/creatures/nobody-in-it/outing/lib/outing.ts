@@ -38,7 +38,7 @@ export function followedIn(
   wayOut: WayOut | null,
 ): Followed {
   const { lines, climbTakes } = creature;
-  const [first, last] = [round.spells[0], round.spells.at(-1)];
+  const [first, last] = [round.course[0], round.course.at(-1)];
   if (first === undefined || last === undefined) {
     throw new Error('A stay with nothing to it');
   }

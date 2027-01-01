@@ -18,6 +18,7 @@ import {
   rollsOf,
   strainOf,
 } from '../../undecided';
+import { untilOver } from './ending';
 import { type Knock, type Rung, struck } from './struck';
 
 const LOUDEST = 0.6;
@@ -132,7 +133,7 @@ export function nobodyInIt(
           (0.3 + 0.7 * strained) *
           lerp(1, flaps, strained) *
           (1 - smoothstep(0.85, 1, x)) *
-          (1 - smoothstep(seconds - 0.05, seconds - 0.01, t));
+          untilOver(t, seconds);
   };
 
   return steered(seconds, rate, steer, (i) => {

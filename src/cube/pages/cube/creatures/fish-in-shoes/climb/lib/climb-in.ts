@@ -1,6 +1,6 @@
 import type { Ranged } from '@/kernel/shared/typings';
 
-import { lerp, ramp, smooth, smoothstep } from '@/scene/shared/lib/ease';
+import { amid, lerp, ramp, smooth, smoothstep } from '@/scene/shared/lib/ease';
 
 import type { Creature } from '@/cube/features/creatures';
 import type { PinSpot } from '@/cube/features/decor';
@@ -22,7 +22,6 @@ import {
   type Stance,
   STANCE_DRAWN,
   swayed,
-  upAndBack,
 } from '../../figure';
 import { leaving } from './climb-out';
 import { LEAVES_STALL } from './gone';
@@ -77,7 +76,7 @@ function hangs(spot: PinSpot, out: number, left: number): Hangs {
     passing(left, LIES_DOWN),
   ];
   const near = passing(left, { from: 28, to: 24 });
-  const sways = upAndBack(-left, -33, -19, 2) * Math.sin(2.3 * left);
+  const sways = amid(-left, -33, -19, 2) * Math.sin(2.3 * left);
   return {
     out: lerp(lerp(out, 0.045, near), paper.out, lies),
     high: lerp(lerp(HIPS_HIGH * FISH_PER_UNIT, HIGH, rises), paper.high, lies),
@@ -93,12 +92,12 @@ function hangs(spot: PinSpot, out: number, left: number): Hangs {
 function posed(stood: Stance, left: number): Stance {
   const puffs =
     passing(left, DWINDLES) * (1 - passing(left, { from: 25, to: 23.6 }));
-  const wriggles = upAndBack(-left, -25.5, -18.6, 1.4);
+  const wriggles = amid(-left, -25.5, -18.6, 1.4);
   return swayed(
     gestured(
       stood,
       [passing(left, { from: 34, to: 30 }), STANCE_DRAWN],
-      [upAndBack(-left, -LEAVES_STALL, -30.5, 1.2), LOOKING_UP],
+      [amid(-left, -LEAVES_STALL, -30.5, 1.2), LOOKING_UP],
       [puffs * (0.6 + 0.4 * Math.sin(6 * left)), LETTING_OUT],
     ),
     {
@@ -107,7 +106,7 @@ function posed(stood: Stance, left: number): Stance {
         0.5 * wriggles * Math.sin(3.7 * left - 1),
         0,
       ],
-      swims: [0.3 * upAndBack(-left, -33.5, -24, 1.5), 0, 0],
+      swims: [0.3 * amid(-left, -33.5, -24, 1.5), 0, 0],
       lean: [0, 0.16 * wriggles * Math.sin(5.1 * left), 0],
     },
   );
@@ -116,7 +115,7 @@ function posed(stood: Stance, left: number): Stance {
 /** A foot where it stands, wiped there. */
 function wiped(foot: Foot, leg: Leg, left: number): Foot {
   const { from, to } = WIPES[leg];
-  const rubs = upAndBack(-left, -from, -to, 0.3);
+  const rubs = amid(-left, -from, -to, 0.3);
   const turn = heading(foot.yaw);
   const [ahead, up] = [0.016 * rubs * Math.sin(8 * left), 0.004 * rubs];
   const [u, , v] = turn([ahead, 0, 0]);

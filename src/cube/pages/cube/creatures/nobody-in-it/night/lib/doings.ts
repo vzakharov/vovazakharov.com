@@ -1,4 +1,4 @@
-import type { Ranged } from '@/kernel/shared/typings';
+import type { DeedOf } from '../../../scene';
 
 /** Seconds each thing it does takes, wherever it does it. */
 export const DEED_TAKES = {
@@ -15,12 +15,8 @@ export const DEED_TAKES = {
 /** What it does where it stands. */
 export type Pursuit = keyof typeof DEED_TAKES;
 
-/** Something it does, `from` when `to` when in seconds since dusk. */
-export type Deed = Ranged & {
-  does: Pursuit;
-  /** Which of all its deeds of the night it is. */
-  inNight: number;
-};
+/** Something it does in a night. */
+export type Deed = DeedOf<Pursuit>;
 
 /** The seconds into putting itself on a thing at which each part of that begins, or is over. */
 export const WEARS = {

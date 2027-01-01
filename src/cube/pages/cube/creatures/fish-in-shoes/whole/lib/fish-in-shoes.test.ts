@@ -7,9 +7,9 @@ import { stayAt } from '@/cube/features/creatures';
 
 import {
   type Acted,
-  bodyAt,
   climbsLineByLine,
-  jumped,
+  keepsToItsRoom,
+  movesSmoothly,
   nightsOut,
   runsInto,
   seconds,
@@ -54,18 +54,7 @@ await describe('the fish in shoes', async () => {
 
   await it('is in the room it is said to be in, on the floor and under the ceiling', () => {
     for (const acted of nights) {
-      const { nightLasts, stays } = acted.night;
-      for (const since of seconds(3, nightLasts - 3, 23.7)) {
-        const { room } = stayAt(stays, since);
-        const body = bodyAt(acted, since);
-        assert.ok(body.length > 0);
-        for (const quad of body) {
-          assert.deepEqual(quad.room, room);
-          for (const [, up] of quad.corners) {
-            assert.ok(up > -0.0025 && up < CEILING_HEIGHT, String(since));
-          }
-        }
-      }
+      keepsToItsRoom(acted, { every: 23.7, sinks: 0.0025 });
     }
   });
 
@@ -86,22 +75,14 @@ await describe('the fish in shoes', async () => {
   });
 
   await it('moves without a jump, over a threshold too', () => {
-    const step = 0.05;
     for (const acted of nights.slice(0, 3)) {
-      const { night, nightLasts, stays } = acted.night;
-      const thresholds = stays.slice(1).map(({ from }) => from - step / 2);
-      for (const since of [
+      const { nightLasts } = acted.night;
+      const instants = [
         ...seconds(0.5, 43, 0.61),
         ...seconds(43, nightLasts - 43, 11.37),
         ...seconds(nightLasts - 43, nightLasts - 1, 0.61),
-        ...thresholds,
-      ]) {
-        const farthest = jumped(acted, since, step);
-        assert.ok(
-          farthest === null || farthest < 0.05,
-          `${String(farthest)} at ${String(since)} of ${String(night)}`,
-        );
-      }
+      ];
+      movesSmoothly(acted, instants, { step: 0.05, most: 0.05 });
     }
   });
 

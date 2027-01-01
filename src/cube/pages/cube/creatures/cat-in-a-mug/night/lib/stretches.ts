@@ -4,21 +4,28 @@ import { smoothstep } from '@/scene/shared/lib/ease';
 
 import type { InRoom, Setting } from '@/cube/entities/world';
 import { begunBy, type Creature } from '@/cube/features/creatures';
-import { fittedIn, groundIn, pinSpotIn } from '@/cube/features/decor';
+import { groundIn } from '@/cube/features/decor';
 
 import {
   type End,
   gapBetween,
   type Going,
   goingOver,
+  outsideStall,
   type Spot,
   standingStill,
   type Stepped,
   thresholdOf,
 } from '../../../roam';
-import { eachNight, type NightOf, type RoundOf } from '../../../scene';
+import {
+  eachPlannedNight,
+  type NightOf,
+  outOfPaper,
+  type RoundOf,
+  type WhichStay,
+} from '../../../scene';
 import { type Filled, fullIn } from './doings';
-import { besideStall, type Errand, errandIn, SIZE } from './spots';
+import { type Errand, errandIn, SIZE } from './spots';
 import { type Planned, timetableOf } from './timetable';
 
 /** Room sides a second, empty and full. */
@@ -31,11 +38,9 @@ export type Stretch = Ranged &
     inTurn: number;
   } & (Errand | { does: 'walk'; going: Going });
 
-/** Where it is once it is out of its stall, `null` in any room it has none in. */
+/** Where it is once it is out of its stall, its left side to that; `null` in any room it has none in. */
 export function stallSpotIn(setting: Setting): Spot | null {
-  const [pinned, fitted] = [pinSpotIn(setting), fittedIn(setting)];
-  if (pinned === null || fitted === null) return null;
-  return besideStall(pinned, fitted.stallsDeep);
+  return outsideStall(setting, { beyond: 0.108, veers: Math.PI / 2 });
 }
 
 /** How near a basin, in room sides, it folds its arm in, and at what distance it starts to. */
@@ -50,12 +55,13 @@ export type Round = RoundOf<Stretch> & {
 function roundIn(
   setting: Setting,
   { during, deeds, brimful: comes }: Planned,
-  { climbTakes }: Creature,
-  night: number,
+  creature: Creature,
+  { night }: WhichStay,
 ): Round {
   const floor = groundIn(setting, SIZE);
   const { elbows } = SIZE;
-  const { from, to, enters, leaves } = during;
+  const { enters, leaves } = during;
+  const { from, to } = outOfPaper(during, creature);
   const stallEnd = (): End => {
     const spot = stallSpotIn(setting);
     if (spot === null) throw new Error('A cat out of no drawing');
@@ -63,7 +69,7 @@ function roundIn(
   };
   const stretches: Stretch[] = [];
   let at = enters === null ? stallEnd() : thresholdOf(enters, true);
-  let now = from + (enters === null ? climbTakes : 0);
+  let now = from;
   let brimful = comes;
   const walk = (end: End, until: number): void => {
     const speed = brimful > 0.5 ? SPEED.full : SPEED.empty;
@@ -92,10 +98,7 @@ function roundIn(
     now = until;
     brimful = fullIn(errand.does, Infinity, brimful);
   }
-  walk(
-    leaves === null ? stallEnd() : thresholdOf(leaves, false),
-    to - (leaves === null ? climbTakes : 0),
-  );
+  walk(leaves === null ? stallEnd() : thresholdOf(leaves, false), to);
   return {
     course: stretches,
     foldedAt: (place) => {
@@ -108,17 +111,7 @@ function roundIn(
 /** One night of it: all it means to do, and each room of it as it is gone about. */
 export type Night = NightOf<Planned, Round>;
 
-export const catsNight = eachNight((creature, night, stays) => {
-  const planned = timetableOf(night, stays, creature);
-  return [
-    { planned },
-    (setting, _, nth): Round => {
-      const plan = planned[nth];
-      if (plan === undefined) throw new Error('A stay with no plan');
-      return roundIn(setting, plan, creature, night);
-    },
-  ];
-});
+export const catsNight = eachPlannedNight(timetableOf, roundIn);
 
 /** The stretch of a round that `t` falls in. */
 export function stretchAt({ course }: Round, t: number): Stretch {

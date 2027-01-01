@@ -1,7 +1,7 @@
 import type { InRoomOf, Quad, Vec3 } from '@/cube/entities/world';
 import type { Climbed } from '@/cube/features/creatures';
 
-import type { Cried, OnSheet } from '../../../scene';
+import { type Cried, lineLeaves, type OnSheet } from '../../../scene';
 import { figured, type Footing, type Part } from '../../figure';
 import { type Wait, waitHeard, waiting } from '../../temper';
 import {
@@ -90,11 +90,7 @@ export function climbing({
 }: Climb): { quads: Quad[]; cries: Cried[]; source: Vec3 } {
   const mark = { ...home, yaw: home.yaw - Math.PI * (1 - facingSheet(t)) };
   const placeOf = placesOf({ spot, mark }, offBy(t));
-  const isOut = (part: Part): boolean => {
-    const leaves = creature.leaves[LINES[part]];
-    if (leaves === undefined) throw new Error(`No line of ${part}`);
-    return t >= leaves;
-  };
+  const isOut = (part: Part): boolean => t >= lineLeaves(creature, LINES[part]);
   const isWaiting = !isBack && t >= AWAITS.from && t < AWAITS.to;
   const wait = forHair(night);
   let pose = isBack ? inward(t) : outward(t);

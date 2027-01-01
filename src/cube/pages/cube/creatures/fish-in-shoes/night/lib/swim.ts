@@ -6,7 +6,13 @@ import { nearestTurn, shortTurn } from '@/cube/shared/lib/turn';
 import type { InRoom, OfNight, Setting } from '@/cube/entities/world';
 import { type Floor, freePlace } from '@/cube/features/decor';
 
-import { gapBetween, type Spot, type Standing, wayOver } from '../../../roam';
+import {
+  gapBetween,
+  reachedIn,
+  type Spot,
+  type Standing,
+  wayOver,
+} from '../../../roam';
 import type { InOrder } from '../../../scene';
 import { FISH_SIZE, insideOf } from './spots';
 
@@ -172,16 +178,8 @@ export function swimIn(
   const measures = gones.at(-1) ?? 0;
   /** Where it is so far along, and which way it looks there. */
   const placeAt = (gone: number): Standing => {
-    const held = clamp(gone, 0, measures);
-    let [low, high] = [0, dots.length - 1];
-    while (high - low > 1) {
-      const middle = Math.floor((low + high) / 2);
-      if ((gones[middle] ?? 0) <= held) low = middle;
-      else high = middle;
-    }
+    const { low, high, share } = reachedIn(gones, gone);
     const [a, b] = [dots[low] ?? spot.at, dots[high] ?? spot.at];
-    const [from, to] = [gones[low] ?? 0, gones[high] ?? 0];
-    const share = to > from ? (held - from) / (to - from) : 0;
     return {
       u: lerp(a.u, b.u, share),
       v: lerp(a.v, b.v, share),

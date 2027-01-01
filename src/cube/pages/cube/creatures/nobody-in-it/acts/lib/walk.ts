@@ -1,8 +1,6 @@
-import { clamp01, lerp, smooth } from '@/scene/shared/lib/ease';
-
 import type { Vec3 } from '@/cube/entities/world';
 
-import type { Stepped } from '../../../roam';
+import { type Stepped, steppingBy } from '../../../roam';
 import { PER_UNIT } from '../../figure';
 import {
   atEase,
@@ -21,23 +19,7 @@ const PICKS_UP = 0.007;
 /** Room sides its feet go for a radian it turns on the spot. */
 const TURNS = 0.022;
 
-/** Its feet `gone` room sides into a way, `way` radians to the right of where it looks, at `pace` of its walk: one stands while the other is put forward. */
-function stepping(
-  gone: number,
-  way: number,
-  pace: number,
-): readonly [Vec3, Vec3] {
-  const reach = (STRIDES / 2) * Math.min(1, 2.5 * pace);
-  const foot = (phase: number): Vec3 => {
-    const into = phase - Math.floor(phase);
-    const swing = clamp01(2 * into - 1);
-    const along = into < 0.5 ? 0.5 - 2 * into : lerp(-0.5, 0.5, smooth(swing));
-    const up = Math.sin(Math.PI * swing) * PICKS_UP * Math.min(1, 4 * pace);
-    return [reach * along * Math.cos(way), up, reach * along * Math.sin(way)];
-  };
-  const phase = gone / STRIDES;
-  return [foot(phase), foot(phase + 0.5)];
-}
+const stepping = steppingBy({ twoSteps: STRIDES, lifts: PICKS_UP });
 
 /** `stance` on its way, as far and as fast as `stepping` has it: down on the short leg at every second step. */
 function limped(stance: Stance, gone: number, pace: number): Stance {

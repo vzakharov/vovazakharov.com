@@ -5,7 +5,7 @@ import { clamp } from '@/scene/shared/lib/ease';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
-import type { OfNight, Setting } from '@/cube/entities/world';
+import type { Setting } from '@/cube/entities/world';
 import { begunBy, type Creature } from '@/cube/features/creatures';
 import { groundIn } from '@/cube/features/decor';
 
@@ -18,7 +18,13 @@ import {
   type Standing,
   thresholdOf,
 } from '../../../roam';
-import { eachNight, type NightOf, type RoundOf } from '../../../scene';
+import {
+  eachPlannedNight,
+  type NightOf,
+  outOfPaper,
+  type RoundOf,
+  type WhichStay,
+} from '../../../scene';
 import { type Doing, DOING_TAKES, FLOODS } from './doings';
 import { beforeStall, FISH_SIZE, placeFor } from './spots';
 import { type Swim, swimIn } from './swim';
@@ -49,9 +55,6 @@ const sips = rollWith(
   ),
   (path) => pathHash('0')(`cube/creatures/fish-in-shoes/sip/${path}`),
 );
-
-/** One of the rooms of one of its nights, counted from dusk. */
-type WhichStay = OfNight & { stayOfNight: number };
 
 /** How many of the rooms it crosses it stops in, and how near the middle of the way, as a share of that. */
 const STOPS = 0.6;
@@ -88,13 +91,14 @@ function sipOnWay(
 function roundIn(
   setting: Setting,
   plan: Planned,
-  { climbTakes }: Creature,
+  creature: Creature,
   which: WhichStay,
 ): Round {
   const { during, deeds } = plan;
   const { night } = which;
   const floor = groundIn(setting, FISH_SIZE);
-  const { from, to, enters, leaves, isErrand } = during;
+  const { enters, leaves, isErrand } = during;
+  const { from, to } = outOfPaper(during, creature);
   const stallEnd = (isOut: boolean): End => {
     const spot = beforeStall(setting, isOut);
     if (spot === null) throw new Error('A fish out of no drawing');
@@ -102,7 +106,7 @@ function roundIn(
   };
   const course: Stretch[] = [];
   let at = enters === null ? stallEnd(true) : thresholdOf(enters, true);
-  let now = from + (enters === null ? climbTakes : 0);
+  let now = from;
   const walk = (end: End, until: number): void => {
     const goer = { speed: SPEED, ...pick(FISH_SIZE, 'elbows') };
     const before = 'on' in at ? 0 : STANDS;
@@ -129,27 +133,14 @@ function roundIn(
     } else course.push({ does, spot, from: now, to: until });
     now = until;
   }
-  walk(
-    leaves === null ? stallEnd(false) : thresholdOf(leaves, false),
-    to - (leaves === null ? climbTakes : 0),
-  );
+  walk(leaves === null ? stallEnd(false) : thresholdOf(leaves, false), to);
   return { course };
 }
 
 /** One night of it: all it means to do, and each room of it as it is gone about. */
 export type Night = NightOf<Planned, Round>;
 
-export const fishsNight = eachNight((creature, night, stays) => {
-  const planned = timetableOf(night, stays, creature);
-  return [
-    { planned },
-    (setting, _, nth): Round => {
-      const plan = planned[nth];
-      if (plan === undefined) throw new Error('A stay with no plan');
-      return roundIn(setting, plan, creature, { night, stayOfNight: nth });
-    },
-  ];
-});
+export const fishsNight = eachPlannedNight(timetableOf, roundIn);
 
 /** The stretch of a round that `t` falls in. */
 export const stretchAt = ({ course }: Round, t: number): Stretch =>

@@ -1,4 +1,4 @@
-import { mixing } from '@/scene/shared/lib/mixing';
+import { type Layer, layered, mixing } from '@/scene/shared/lib/mixing';
 
 import { blended, type Vec3 } from '@/cube/entities/world';
 
@@ -60,14 +60,9 @@ export type Gesture = Partial<Stance>;
 /** `pose` with each of `gestures` laid over it in turn, by its share: 0 not at all, 1 wholly. */
 export function gestured(
   pose: Stance,
-  ...gestures: ReadonlyArray<readonly [share: number, gesture: Gesture]>
+  ...gestures: ReadonlyArray<Layer<Stance>>
 ): Stance {
-  let now = pose;
-  for (const [share, gesture] of gestures) {
-    if (share <= 0) continue;
-    now = stanceBetween(now, { ...now, ...gesture }, share);
-  }
-  return now;
+  return layered(pose, gestures, stanceBetween);
 }
 
 /** The paw over the mug's rim, holding on. */

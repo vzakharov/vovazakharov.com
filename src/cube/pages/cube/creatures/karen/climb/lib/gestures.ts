@@ -1,4 +1,4 @@
-import { clamp01, lerp, ramp, smoothstep } from '@/scene/shared/lib/ease';
+import { amid, clamp01, lerp, ramp, smoothstep } from '@/scene/shared/lib/ease';
 
 import {
   type Bearing,
@@ -27,10 +27,6 @@ export const HOPS_ROUND = { from: 15.3, to: 15.95 };
 export const AWAITS = { from: 16.1, to: 18.9 };
 export const HAIR_FLIES = { leaves: 19, lands: 20.3 };
 
-/** 1 between `from` and `to`, `takes` seconds after the one and before the other. */
-const whileOn = (t: number, from: number, to: number, takes: number): number =>
-  smoothstep(from, from + takes, t) * (1 - smoothstep(to - takes, to, t));
-
 /** How hard she heaves, 0 to 1: slowly out, and back at once. */
 const heaving = (t: number): number =>
   Math.max(
@@ -45,7 +41,7 @@ export function offBy(t: number): Off {
   const given = ramp(t, HEAD_GIVES, ON_HER_FEET);
   return {
     left:
-      0.14 * whileOn(t, 1.5, 4, 0.7) +
+      0.14 * amid(t, 1.5, 4, 0.7) +
       smoothstep(LEFT_FOOT.leaves, LEFT_FOOT.lands, t),
     right: smoothstep(RIGHT_FOOT.leaves, RIGHT_FOOT.lands, t),
     arch: 0.22 * heaving(t) + 1 - (1 - given) ** 3,
@@ -56,22 +52,22 @@ export function offBy(t: number): Off {
 /** What her feet do until they are on the floor, each feeling for it with its toe. */
 function feeling(t: number): Bearing {
   const left = smoothstep(LEFT_FOOT.lands - 0.5, LEFT_FOOT.lands, t);
-  const wags = Math.sin(7.5 * (t - 1.5)) * whileOn(t, 1.5, 6, 0.5);
-  const right = whileOn(t, RIGHT_FOOT.leaves, RIGHT_FOOT.lands, 0.6);
+  const wags = Math.sin(7.5 * (t - 1.5)) * amid(t, 1.5, 6, 0.5);
+  const right = amid(t, RIGHT_FOOT.leaves, RIGHT_FOOT.lands, 0.6);
   return posed(poseBetween(DRAWN_POSE, STOOD, left), {
     leftTip: 0.42 * wags,
     rightTip: right * (0.5 + 0.3 * Math.sin(8 * (t - RIGHT_FOOT.leaves))),
-    leftTurn: 0.3 * Math.sin(3.1 * (t - 1.5)) * whileOn(t, 1.5, 4, 0.5),
+    leftTurn: 0.3 * Math.sin(3.1 * (t - 1.5)) * amid(t, 1.5, 4, 0.5),
   });
 }
 
 /** What the rest of her does, whichever way she is going: off the paper with a crouch, and round in the air. */
 const sprung = (t: number): Array<Partial<Bearing>> => {
-  const crouch = heaving(t) + whileOn(t, HEAD_GIVES, ON_HER_FEET + 0.5, 0.45);
+  const crouch = heaving(t) + amid(t, HEAD_GIVES, ON_HER_FEET + 0.5, 0.45);
   const hop = Math.sin(Math.PI * ramp(t, HOPS_ROUND.from, HOPS_ROUND.to));
   const gathers =
-    whileOn(t, HOPS_ROUND.from - 0.3, HOPS_ROUND.from + 0.1, 0.18) +
-    whileOn(t, HOPS_ROUND.to - 0.05, AWAITS.from, 0.07);
+    amid(t, HOPS_ROUND.from - 0.3, HOPS_ROUND.from + 0.1, 0.18) +
+    amid(t, HOPS_ROUND.to - 0.05, AWAITS.from, 0.07);
   return [
     { hipsUp: -70 * crouch, bow: 0.16 * crouch },
     { hipsUp: 170 * hop - 46 * gathers, leftUp: 150 * hop, rightUp: 150 * hop },
@@ -81,11 +77,11 @@ const sprung = (t: number): Array<Partial<Bearing>> => {
 
 /** How she holds herself at second `t` of the climb, on her way out. */
 export function outward(t: number): Bearing {
-  const bare = whileOn(t, 14.3, HOPS_ROUND.from + 0.1, 0.35);
-  const wearing = whileOn(t, HAIR_FLIES.lands - 0.05, 22.6, 0.25);
+  const bare = amid(t, 14.3, HOPS_ROUND.from + 0.1, 0.35);
+  const wearing = amid(t, HAIR_FLIES.lands - 0.05, 22.6, 0.25);
   const shaken = t - HAIR_FLIES.lands;
   const shakes = wearing * Math.sin(11 * shaken) * Math.exp(-0.9 * shaken);
-  const catches = whileOn(t, HAIR_FLIES.leaves, HAIR_FLIES.lands + 0.3, 0.4);
+  const catches = amid(t, HAIR_FLIES.leaves, HAIR_FLIES.lands + 0.3, 0.4);
   return posed(
     feeling(t),
     ...sprung(t),
@@ -102,12 +98,12 @@ export function outward(t: number): Bearing {
       tilt: 0.16 * shakes,
       swing: -150 * shakes,
       fly: 60 * Math.abs(shakes),
-      lids: whileOn(t, HAIR_FLIES.lands, 22.3, 0.3),
+      lids: amid(t, HAIR_FLIES.lands, 22.3, 0.3),
     },
     // And her chin up.
     {
-      nod: -0.16 * whileOn(t, 22, 24, 0.5),
-      brow: 24 * whileOn(t, 22, 24, 0.5),
+      nod: -0.16 * amid(t, 22, 24, 0.5),
+      brow: 24 * amid(t, 22, 24, 0.5),
     },
   );
 }
@@ -118,11 +114,11 @@ const ALONE = { from: 9.7, to: 12.7 };
 /** How she holds herself on her way back, `t` seconds before dawn. */
 export function inward(t: number): Bearing {
   // Down with her head, and up with it: that is how hair is thrown.
-  const bends = whileOn(t, HAIR_FLIES.lands - 0.1, 21.4, 0.45);
-  const throws = whileOn(t, HAIR_FLIES.leaves, HAIR_FLIES.lands + 0.1, 0.35);
-  const bald = whileOn(t, HOPS_ROUND.to, HAIR_FLIES.leaves, 0.4);
-  const sits = whileOn(t, HEAD_GIVES, HOPS_ROUND.from, 0.5);
-  const alone = whileOn(t, ALONE.from, ALONE.to, 0.3);
+  const bends = amid(t, HAIR_FLIES.lands - 0.1, 21.4, 0.45);
+  const throws = amid(t, HAIR_FLIES.leaves, HAIR_FLIES.lands + 0.1, 0.35);
+  const bald = amid(t, HOPS_ROUND.to, HAIR_FLIES.leaves, 0.4);
+  const sits = amid(t, HEAD_GIVES, HOPS_ROUND.from, 0.5);
+  const alone = amid(t, ALONE.from, ALONE.to, 0.3);
   const beat = (t * 2.4) % 2;
   const taps = (nth: number) =>
     0.34 * alone * Math.sin(Math.PI * clamp01(beat - nth)) ** 2;

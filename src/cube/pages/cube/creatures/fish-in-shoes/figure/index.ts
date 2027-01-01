@@ -23,7 +23,6 @@ export {
   STANCE_DRAWN,
   type Stands,
   swayed,
-  upAndBack,
   type WithPerUnit,
 } from './fish';
 export {

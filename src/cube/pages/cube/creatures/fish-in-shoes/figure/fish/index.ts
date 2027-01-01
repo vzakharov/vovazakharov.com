@@ -23,5 +23,4 @@ export {
   type Stance,
   STANCE_DRAWN,
   swayed,
-  upAndBack,
 } from './lib/stance';

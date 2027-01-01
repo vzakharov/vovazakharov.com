@@ -73,12 +73,12 @@ const mirroring = (night: number, isFirst: boolean): Saying[] =>
   }));
 
 /** What it says doing `deed` the way `errand` has it, by the seconds into that. */
-function saidAt(errand: Errand, { inNight }: Deed, night: number): Saying[] {
-  if (errand.does === 'wear') return wearing(night, inNight, errand.head.as);
+function saidAt(errand: Errand, { inOrder }: Deed, night: number): Saying[] {
+  if (errand.does === 'wear') return wearing(night, inOrder, errand.head.as);
   const { does } = errand;
-  if (does === 'offer') return offering(night, inNight);
-  if (does === 'count') return counting(night, inNight);
-  return mirroring(night, inNight === 0);
+  if (does === 'offer') return offering(night, inOrder);
+  if (does === 'count') return counting(night, inOrder);
+  return mirroring(night, inOrder === 0);
 }
 
 /** The same by the seconds since dusk. */

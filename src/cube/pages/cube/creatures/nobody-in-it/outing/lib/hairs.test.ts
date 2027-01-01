@@ -45,7 +45,7 @@ function astray(
 
 describe('the hairs of the disguise', () => {
   const stretches = rounds.flatMap(({ round, followed }) =>
-    round.spells.map((stretch) => ({ stretch, followed })),
+    round.course.map((stretch) => ({ stretch, followed })),
   );
 
   it('are ten as it counts them, and eleven once the straight one has come after', () => {

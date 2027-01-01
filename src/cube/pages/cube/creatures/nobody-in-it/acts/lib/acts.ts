@@ -80,7 +80,7 @@ function leftIn({ does, from }: Stretch, before: number): Left[] {
 }
 
 /** The same of a whole round. */
-export const allLeft = ({ spells }: Round): Left[] =>
-  spells.flatMap((stretch, nth) =>
-    leftIn(stretch, spells[nth - 1]?.from ?? stretch.from),
+export const allLeft = ({ course }: Round): Left[] =>
+  course.flatMap((stretch, nth) =>
+    leftIn(stretch, course[nth - 1]?.from ?? stretch.from),
   );

@@ -7,10 +7,14 @@ export {
   type DeedOf,
   type During,
   eachNight,
+  eachPlannedNight,
   type InOrder,
   type NightOf,
+  outOfPaper,
   type PlannedOf,
   type RoundOf,
+  spreadOver,
+  type WhichStay,
   type WithRounds,
 } from './model/nights';
 export {
@@ -24,5 +28,11 @@ export {
   type OutAllNight,
   type OverPan,
 } from './model/scene';
-export { fromSheet, offSheet, PAPER_PIXEL } from './model/sheet';
+export {
+  fromSheet,
+  JUST_OFF,
+  lineLeaves,
+  offSheet,
+  PAPER_PIXEL,
+} from './model/sheet';
 export { type Cried, secondOf, soundingAt } from './model/sounding';

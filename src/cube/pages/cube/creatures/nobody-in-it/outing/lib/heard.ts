@@ -83,8 +83,8 @@ const HEARD_CLIMBING: readonly Cried[] = [
 ];
 
 /** Everything it is heard doing in a room, by when. */
-export const heardDoing = ({ spells }: Round): Cried[] =>
-  spells.flatMap((stretch) => {
+export const heardDoing = ({ course }: Round): Cried[] =>
+  course.flatMap((stretch) => {
     const { does, from, to } = stretch;
     return does === 'walk'
       ? Array.from(
@@ -122,13 +122,13 @@ const climbSaid = (lasts: number): Saying[] =>
 /** Everything it says in a stay of a night that `lasts` so long, in order. */
 export function saidIn(
   { enters, leaves }: Stay,
-  { spells }: Round,
+  { course }: Round,
   lasts: number,
 ): Saying[] {
   const climb = climbSaid(lasts);
   return [
     ...(enters === null ? climb.filter(({ at }) => at < lasts / 2) : []),
-    ...spells.flatMap(({ says }) => says),
+    ...course.flatMap(({ says }) => says),
     ...(leaves === null ? climb.filter(({ at }) => at > lasts / 2) : []),
   ];
 }

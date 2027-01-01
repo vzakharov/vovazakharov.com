@@ -1,4 +1,4 @@
-import { lerp, ramp, smoothstep } from '@/scene/shared/lib/ease';
+import { amid, lerp, ramp, smoothstep } from '@/scene/shared/lib/ease';
 
 import { blended } from '@/cube/entities/world';
 import type { Creature } from '@/cube/features/creatures';
@@ -6,7 +6,7 @@ import type { PinSpot } from '@/cube/features/decor';
 import { heading } from '@/cube/features/happenings';
 
 import { facingYaw } from '../../../roam';
-import { PAPER_PIXEL } from '../../../scene';
+import { lineLeaves, PAPER_PIXEL } from '../../../scene';
 import { fishAs, type Gone, trudging } from '../../acts';
 import {
   bodyPlacing,
@@ -22,7 +22,6 @@ import {
   type Stance,
   STANCE_DRAWN,
   swayed,
-  upAndBack,
 } from '../../figure';
 import { LEAVES_STALL } from './gone';
 import {
@@ -47,14 +46,11 @@ const LINES = {
 } as const;
 
 /** The second of its climb at which each part of it is off the sheet, which is also how long before its end that is back on. */
-export function leaving({
-  leaves,
-}: Creature): Record<keyof typeof LINES, number> {
-  const at = (part: keyof typeof LINES): number => {
-    const second = leaves[LINES[part]];
-    if (second === undefined) throw new Error(`No line for its ${part}`);
-    return second;
-  };
+export function leaving(
+  creature: Creature,
+): Record<keyof typeof LINES, number> {
+  const at = (part: keyof typeof LINES): number =>
+    lineLeaves(creature, LINES[part]);
   return {
     front: at('front'),
     back: at('back'),
@@ -109,9 +105,8 @@ function shodBy(
 /** How hard it tugs, 0 to 1, each time harder. */
 const tuggingAt = (t: number): number =>
   TAIL_TUGS.reduce(
-    (sum, at, nth) =>
-      sum + (0.6 + 0.2 * nth) * upAndBack(t, at, at + 1.15, 0.45),
-    upAndBack(t, FREE - 0.5, FREE + 0.3, 0.4),
+    (sum, at, nth) => sum + (0.6 + 0.2 * nth) * amid(t, at, at + 1.15, 0.45),
+    amid(t, FREE - 0.5, FREE + 0.3, 0.4),
   );
 
 /** Where it hangs `t` seconds into the climb. */
@@ -125,11 +120,10 @@ function hangs(spot: PinSpot, t: number, body: number): Hangs {
     1,
     smoothstep(SWELLS.from, SWELLS.to, t),
   );
-  const wobbles =
-    upAndBack(t, SWELLS.from, SWELLS.to + 0.6, 0.8) * Math.sin(7 * t);
+  const wobbles = amid(t, SWELLS.from, SWELLS.to + 0.6, 0.8) * Math.sin(7 * t);
   const settles = smoothstep(SETTLES.from, SETTLES.to, t);
   const stands = HIPS_HIGH * FISH_PER_UNIT;
-  const sways = upAndBack(t, FREE, FREE + 4, 0.3) * Math.sin(3.4 * (t - FREE));
+  const sways = amid(t, FREE, FREE + 4, 0.3) * Math.sin(3.4 * (t - FREE));
   return {
     out: lerp(OFF_PAPER.out + 0.017 * tug + 0.06 * off, 0.238, out),
     high: lerp(lerp(paper.high, DANGLES, out), stands, settles),
@@ -151,23 +145,22 @@ function hangs(spot: PinSpot, t: number, body: number): Hangs {
 function posed(stood: Stance, t: number): Stance {
   const tug = tuggingAt(t);
   const thrash =
-    upAndBack(t, FREE, FREE + 3.2, 0.15) * (1 - ramp(t, FREE, FREE + 3.2));
-  const looks = upAndBack(t, 19, 20, 0.35) - upAndBack(t, 20.1, 21.3, 0.35);
-  const blinks =
-    upAndBack(t, 18.5, 18.9, 0.16) + upAndBack(t, 30.3, 30.7, 0.16);
-  const gulps = upAndBack(t, 28, 33.4, 0.8) * (0.55 + 0.45 * Math.sin(5 * t));
+    amid(t, FREE, FREE + 3.2, 0.15) * (1 - ramp(t, FREE, FREE + 3.2));
+  const looks = amid(t, 19, 20, 0.35) - amid(t, 20.1, 21.3, 0.35);
+  const blinks = amid(t, 18.5, 18.9, 0.16) + amid(t, 30.3, 30.7, 0.16);
+  const gulps = amid(t, 28, 33.4, 0.8) * (0.55 + 0.45 * Math.sin(5 * t));
   return swayed(
     gestured(
       STANCE_DRAWN,
       [tug, STRAINING],
-      [upAndBack(t, FREE, FREE + 1.5, 0.2), STARTLED],
+      [amid(t, FREE, FREE + 1.5, 0.2), STARTLED],
       [gulps, GULPING],
       [smoothstep(SETTLES.from, LEAVES_STALL, t), stood],
     ),
     {
       eyes: [-0.9 * blinks, 0.9 * looks, 0],
       // Its tail is kept over the pan for as long as it is before that.
-      spine: [-0.35 * tug, 0, 0.5 * upAndBack(t, 31, 38.4, 2)],
+      spine: [-0.35 * tug, 0, 0.5 * amid(t, 31, 38.4, 2)],
       swims: [0.9 * thrash + 0.12 * tug, 0, 0],
       lean: [0, 0.1 * tug * Math.sin(19 * t), 0],
     },
@@ -179,7 +172,7 @@ function treading(foot: Foot, leg: Leg, t: number): Foot {
   const { from, to, every } = TREADS;
   const beat = Math.sin((Math.PI * (t - from)) / every);
   const up =
-    Math.max(0, leg === 'front' ? beat : -beat) * upAndBack(t, from, to, 0.3);
+    Math.max(0, leg === 'front' ? beat : -beat) * amid(t, from, to, 0.3);
   const [u, , v] = foot.at;
   return { ...foot, at: [u, 0.02 * up, v], tips: 0.35 * up };
 }

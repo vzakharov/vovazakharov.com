@@ -10,12 +10,10 @@ import {
   type Floor,
   freePlace,
   groundIn,
-  type PinSpot,
 } from '@/cube/features/decor';
 
 import {
   type AtSpot,
-  facingYaw,
   gapBetween,
   mountedAs,
   movedBy,
@@ -210,13 +208,3 @@ export function errandIn(
   }
   return { does, spot: about() };
 }
-
-/** Just outside its stall, with its left side to it: where its nights in the room begin and end. */
-export const besideStall = (pinned: PinSpot, stallsDeep: number): Spot => {
-  const { at } = spotBy(pinned, {
-    standsOff: stallsDeep + 0.108,
-    sidles: 0,
-    veers: 0,
-  });
-  return { at: { ...at, yaw: facingYaw(pinned) + PI / 2 }, via: at };
-};

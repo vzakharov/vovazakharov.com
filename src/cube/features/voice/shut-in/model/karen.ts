@@ -11,6 +11,7 @@ import {
   rollsOf,
   strainOf,
 } from '../../undecided';
+import { untilOver } from './ending';
 import { type Knock, type Rung, struck } from './struck';
 
 const LOUDEST = 0.62;
@@ -148,7 +149,7 @@ export function karen(seed: number, seconds: number, rate: number): Rendering {
         : smoothstep(0, 0.1, x) *
           (0.25 + 0.75 * strained) *
           (1 - smoothstep(0.55, 1, after)) *
-          (1 - smoothstep(seconds - 0.05, seconds - 0.01, t));
+          untilOver(t, seconds);
   };
 
   return steered(seconds, rate, steer, (i) => {

@@ -2,20 +2,23 @@ import type { Ranged } from '@/kernel/shared/typings';
 
 import type { Setting } from '@/cube/entities/world';
 import { begunBy, type Creature } from '@/cube/features/creatures';
-import { fittedIn, pinSpotIn } from '@/cube/features/decor';
 
 import {
   type End,
-  facingYaw,
   type Going,
   goingOver,
-  outFromWall,
+  outsideStall,
   type Spot,
   standingStill,
   type Stepped,
   thresholdOf,
 } from '../../../roam';
-import { eachNight } from '../../../scene';
+import {
+  eachPlannedNight,
+  outOfPaper,
+  type RoundOf,
+  type WhichStay,
+} from '../../../scene';
 import { FIGURE_SIZE, type Head } from '../../heads';
 import type { Saying } from '../../speech';
 import { aroundIn, type Errand, errandIn } from './errands';
@@ -28,32 +31,26 @@ export type Stretch = Ranged & { says: readonly Saying[] } & (
     | { does: 'walk'; going: Going }
   );
 
-/** How far before the stall its sheet is in its nights in that room begin and end. */
-const BEFORE_STALL = 0.105;
-
-/** Where it is once it is out of its stall, `null` in any room it has none in. */
+/** Where it is once it is out of its stall, its left side to that; `null` in any room it has none in. */
 export function stallSpotIn(setting: Setting): Spot | null {
-  const [pinned, fitted] = [pinSpotIn(setting), fittedIn(setting)];
-  if (pinned === null || fitted === null) return null;
-  const at = outFromWall(pinned, fitted.stallsDeep + BEFORE_STALL);
-  return { at: { ...at, yaw: facingYaw(pinned) + Math.PI / 2 }, via: at };
+  return outsideStall(setting, { beyond: 0.105, veers: Math.PI / 2 });
 }
 
 /** A room on its way as it goes about it: one stretch after another from its coming in, or out of its stall, to its going. */
-export type Round = { spells: readonly Stretch[] };
+export type Round = RoundOf<Stretch>;
 
 function roundIn(
   setting: Setting,
-  { during, acts }: Planned,
+  { during, deeds }: Planned,
   creature: Creature,
-  night: number,
-  nth: number,
+  { night, stayOfNight }: WhichStay,
 ): Round {
-  const { climbTakes, strolls } = creature;
+  const { strolls } = creature;
   const { elbows } = FIGURE_SIZE;
   const around = aroundIn(setting, creature);
   const gait = { speed: strolls?.speed ?? 0, elbows };
-  const { from, to, enters, leaves } = during;
+  const { enters, leaves } = during;
+  const { from, to } = outOfPaper(during, creature);
   const stallEnd = (): End => {
     const spot = stallSpotIn(setting);
     if (spot === null) throw new Error('A disguise out of no drawing');
@@ -61,19 +58,19 @@ function roundIn(
   };
   const course: Stretch[] = [];
   let at = enters === null ? stallEnd() : thresholdOf(enters, true);
-  let now = from + (enters === null ? climbTakes : 0);
+  let now = from;
   const walk = (end: End, until: number): void => {
     const way = { from: now, to: until };
     course.push({
       ...way,
       does: 'walk',
       going: goingOver(around.floor, [at, end], gait, until - now),
-      says: mutteredOn(way, night, nth, course.length),
+      says: mutteredOn(way, night, stayOfNight, course.length),
     });
     now = until;
   };
   const worn = new Set<Head>();
-  for (const deed of acts) {
+  for (const deed of deeds) {
     const errand = errandIn(around, deed, night, at, worn);
     if (errand.does === 'wear') worn.add(errand.head);
     const { from: begins, to: ends } = deed;
@@ -83,29 +80,19 @@ function roundIn(
     at = errand.after;
     now = ends;
   }
-  walk(
-    leaves === null ? stallEnd() : thresholdOf(leaves, false),
-    to - (leaves === null ? climbTakes : 0),
-  );
-  return { spells: course };
+  walk(leaves === null ? stallEnd() : thresholdOf(leaves, false), to);
+  return { course };
 }
 
 /** One night of it: all it means to do, and each room of it as it is gone about. */
-export const nobodysNight = eachNight((creature, night, stays) => {
-  const planned = timetableOf(stays, creature);
-  return [
-    { planned },
-    (setting, _, nth): Round => {
-      const plan = planned[nth];
-      if (plan === undefined) throw new Error('A stay with no plan');
-      return roundIn(setting, plan, creature, night, nth);
-    },
-  ];
-});
+export const nobodysNight = eachPlannedNight(
+  (creature, _, stays) => timetableOf(stays, creature),
+  roundIn,
+);
 
 /** The stretch of a round that `t` falls in. */
-export function stretchAt({ spells }: Round, t: number): Stretch {
-  return begunBy(spells, t);
+export function stretchAt({ course }: Round, t: number): Stretch {
+  return begunBy(course, t);
 }
 
 /** Where it stands at `t` of a stretch, or is about to go from. */

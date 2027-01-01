@@ -3,7 +3,11 @@ import { describe, it } from 'node:test';
 
 import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
 
-import { nightsOut, seconds } from '../../../scene/index.test-only';
+import {
+  goesWithoutGap,
+  nightsOut,
+  seconds,
+} from '../../../scene/index.test-only';
 import { FLOOD_BRIM, FLOOD_LEAST, floodAt, FLOODS } from './doings';
 import { fishsNight } from './stretches';
 import { timetableOf } from './timetable';
@@ -12,24 +16,12 @@ const nights = await nightsOut('fish-in-shoes', 10);
 
 await describe('a night of the fish in shoes', async () => {
   await it('goes from its paper back to it without a gap, a room at a time', () => {
-    for (const { creature, night, nightLasts, stays, inside } of nights) {
-      const { planned, roundOf } = fishsNight(creature, night, stays);
-      let now = creature.climbTakes;
-      for (const { during: stay } of planned) {
-        for (const { from, to } of roundOf(stay, inside(stay.room)).course) {
-          assert.ok(Math.abs(from - now) < 1e-6);
-          assert.ok(to >= from);
-          now = to;
-        }
-        if (stay.leaves !== null) assert.ok(Math.abs(stay.to - now) < 1e-6);
-      }
-      assert.ok(Math.abs(now - (nightLasts - creature.climbTakes)) < 1e-6);
-    }
+    for (const night of nights) goesWithoutGap(night, fishsNight);
   });
 
   await it('floods some room every night, and never the one its sheet hangs in', () => {
     for (const { creature, night, stays } of nights) {
-      const flooded = timetableOf(night, stays, creature).filter(({ deeds }) =>
+      const flooded = timetableOf(creature, night, stays).filter(({ deeds }) =>
         deeds.some(({ does }) => does === 'flood'),
       );
       assert.ok(flooded.length > 0, `none on night ${String(night)}`);
@@ -45,7 +37,7 @@ await describe('a night of the fish in shoes', async () => {
 
   await it('is of several things, and like no other', () => {
     const told = nights.map(({ creature, night, stays }) =>
-      timetableOf(night, stays, creature).flatMap(({ deeds }) => deeds),
+      timetableOf(creature, night, stays).flatMap(({ deeds }) => deeds),
     );
     for (const deeds of told) {
       assert.ok(new Set(deeds.map(({ does }) => does)).size >= 3);

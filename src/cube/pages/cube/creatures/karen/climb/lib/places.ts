@@ -3,7 +3,7 @@ import { clamp01, lerp, smoothstep } from '@/scene/shared/lib/ease';
 import { blended, minus, plus, type Vec3 } from '@/cube/entities/world';
 import type { PinSpot } from '@/cube/features/decor';
 
-import { offSheet, type OnSheet, PAPER_PIXEL } from '../../../scene';
+import { JUST_OFF, offSheet, type OnSheet, PAPER_PIXEL } from '../../../scene';
 import {
   ANKLES,
   HER_PIXEL,
@@ -19,8 +19,7 @@ export type Off = Record<'left' | 'right' | 'arch' | 'hair', number>;
 /** Where the climb is: the sheet, and where and how she stands before it. */
 export type Between = OnSheet & OnMark;
 
-/** How far off its wall what has just left the paper is, and how much of its depth it has there. */
-const JUST_OFF = 0.002;
+/** How much of its depth what has just left the paper has. */
 const FLAT = 0.07;
 
 /** The middle of the sheet, in its own pixels. */
