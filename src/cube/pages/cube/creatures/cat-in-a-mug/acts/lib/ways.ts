@@ -1,7 +1,6 @@
-import { smoothstep } from '@/scene/shared/lib/ease';
+import { amid, smoothstep } from '@/scene/shared/lib/ease';
 
 import {
-  amid,
   type Gesture,
   gestured,
   HANDLE_DOWN,

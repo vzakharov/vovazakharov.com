@@ -58,6 +58,10 @@ wrong is how the thing is built. No drawing is too poor to be made something of,
 and none is only decoration: something in it wants to get out. Then read the
 sentences in `CREATURES`, so that it is not one of those again.
 
+**A drawing of only a face, or of any other part of somebody, may be given the
+rest**: a body, limbs, whatever it takes to live there, in the pens its sheet
+has. It need not be, and whoever drew it has to know it at once either way.
+
 Its line in `CREATURES` is all that is fixed about its code. Where the code
 goes, MASD decides. What it has to be:
 

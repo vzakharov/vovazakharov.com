@@ -1,6 +1,7 @@
 import type { Habits } from '../model/habits';
 import type { CAT_IN_A_MUG } from './cat-in-a-mug';
 import type { DANCING_ONE } from './dancing-one';
+import type { NOBODY_IN_IT } from './nobody-in-it';
 import type { SIDELONG } from './sidelong';
 
 /** When sidelong's sack is out of the paper, and the head in that, and whatever hangs from its body. */
@@ -100,5 +101,50 @@ export const CAT_IN_A_MUG_HABITS = {
     stays: { from: 110, to: 180 },
     before: 170,
     after: 200,
+  },
+} satisfies Habits;
+
+/** When the nose of `nobody-in-it` is out of the paper, and its first hair, and how long each next one waits. */
+const NOSE = 21;
+const HAIRS = { first: 33, apart: 0.6 };
+const hair = (nth: number): number => HAIRS.first + nth * HAIRS.apart;
+
+/** What `nobody-in-it` is like: in no hurry, with one hair always a little behind. */
+export const NOBODY_IN_IT_HABITS = {
+  climbTakes: 56,
+  leaves: {
+    'left-leg': 2,
+    'right-leg': 4.5,
+    bowl: 7.5,
+    beard: 9.5,
+    moustache: NOSE,
+    nose: NOSE,
+    'left-frame-side': 23.5,
+    'left-frame': 23.5,
+    'right-frame': 24.5,
+    bridge: 25.5,
+    'left-eye': 27,
+    'right-eye': 28.5,
+    lips: 30.5,
+    smirk: 31.7,
+    'hair-5': hair(0),
+    'hair-7': hair(1),
+    'hair-2': hair(2),
+    'hair-9': hair(3),
+    'hair-4': hair(4),
+    'hair-10': hair(5),
+    'hair-6': hair(6),
+    'hair-1': hair(7),
+    'hair-8': hair(8),
+    'hair-3': hair(9),
+    'straight-hair': 41,
+  } satisfies Record<keyof typeof NOBODY_IN_IT, number>,
+  strolls: {
+    speed: 0.06,
+    trails: 0.1,
+    stays: { from: 180, to: 250 },
+    withinRooms: 5,
+    before: 190,
+    after: 190,
   },
 } satisfies Habits;

@@ -1,4 +1,3 @@
-import { clamp01, smooth } from '@/scene/shared/lib/ease';
 import { mixing } from '@/scene/shared/lib/mixing';
 
 import { blended, type Vec3 } from '@/cube/entities/world';
@@ -70,15 +69,6 @@ export function gestured(
   }
   return now;
 }
-
-/** From 0 to 1 over `takes` seconds from `from` on, and back to 0 by `to`. */
-export const amid = (
-  t: number,
-  from: number,
-  to: number,
-  takes = 1.2,
-): number =>
-  smooth(clamp01((t - from) / takes)) * smooth(clamp01((to - t) / takes));
 
 /** The paw over the mug's rim, holding on. */
 export const HOLDING_ON: Gesture = {

@@ -14,6 +14,7 @@ import {
 } from '@/cube/features/decor';
 
 import {
+  type AtSpot,
   facingYaw,
   gapBetween,
   mountedAs,
@@ -45,12 +46,13 @@ const MOVES_OVER = 0.05;
 const TURNED = { back: 0, left: -PI / 2, face: PI } as const;
 
 /** Where a thing is done, with whatever it is done to. */
-export type Errand = { spot: Spot } & (
-  | { does: 'fill'; basin: Basin }
-  | { does: 'pour'; drain: WallMounted }
-  | { does: 'dry'; dryer: NonNullable<Fitted['dryer']> }
-  | { does: Exclude<Doing, 'fill' | 'pour' | 'dry'> }
-);
+export type Errand = AtSpot &
+  (
+    | { does: 'fill'; basin: Basin }
+    | { does: 'pour'; drain: WallMounted }
+    | { does: 'dry'; dryer: NonNullable<Fitted['dryer']> }
+    | { does: Exclude<Doing, 'fill' | 'pour' | 'dry'> }
+  );
 
 /** Where it finds a place for each of what it does on a night. */
 const placed = rollWith(

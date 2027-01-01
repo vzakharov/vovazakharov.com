@@ -14,6 +14,7 @@ export {
   type Wanting,
 } from './lib/goings';
 export {
+  type AtSpot,
   facingYaw,
   gapBetween,
   movedBy,

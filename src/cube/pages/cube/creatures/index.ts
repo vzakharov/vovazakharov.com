@@ -5,6 +5,7 @@
 
 export { catInAMug, tapHeard } from './cat-in-a-mug';
 export { dancedTo, dancersCry, dancingOne } from './dancing-one';
+export { nobodyHeard, nobodyInIt } from './nobody-in-it';
 export { swingsOf, swung, thresholdOf } from './roam';
 export {
   type CreatureAct,

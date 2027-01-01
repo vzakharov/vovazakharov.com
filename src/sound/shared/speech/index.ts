@@ -7,6 +7,7 @@
 export { endless, type Moment, type Stretch } from './endless';
 export { sounded, spelt } from './letters';
 export { type Line, PAUSE, type Tune, type Uttered } from './line';
+export { type Lips, lipsOf } from './lips';
 export { CONSONANTS, isPhone, isVowel, type Phone, VOWELS } from './phone';
 export { type Curve, FRAME_SECONDS } from './track';
 export { mouthed, settled, uttering } from './utter';

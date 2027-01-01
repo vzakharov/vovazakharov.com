@@ -40,6 +40,8 @@ import {
   dancingOne,
   type LastingAct,
   type NightScene,
+  nobodyHeard,
+  nobodyInIt,
   type OutAllNight,
   sidelong,
   soundingAt,
@@ -67,6 +69,7 @@ const CAST: ReadonlyMap<string, Part> = new Map([
   ['sidelong', { act: sidelong }],
   ['dancing-one', { act: dancingOne, songs: dancedTo, cry: dancersCry }],
   ['cat-in-a-mug', { act: catInAMug, lasting: tapHeard }],
+  ['nobody-in-it', { act: nobodyInIt, lasting: nobodyHeard }],
 ]);
 
 function partOf({ name }: Creature): Part {
@@ -219,7 +222,7 @@ export const bandsOut = (
   });
 
 /** Room sides past which nothing a creature is long at is heard. */
-const HEARD_WITHIN = 1 + LAWS.water.carries;
+const HEARD_WITHIN = 1 + Math.max(LAWS.water.carries, LAWS.voice.carries);
 
 const isNear = (ear: Room, { n, x, y }: Room): boolean =>
   n === ear.n &&

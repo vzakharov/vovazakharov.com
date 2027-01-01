@@ -7,8 +7,10 @@ import { DANCING_ONE } from '../config/dancing-one';
 import {
   CAT_IN_A_MUG_HABITS,
   DANCING_ONE_HABITS,
+  NOBODY_IN_IT_HABITS,
   SIDELONG_HABITS,
 } from '../config/habits';
+import { NOBODY_IN_IT } from '../config/nobody-in-it';
 import { SIDELONG } from '../config/sidelong';
 import type { Drawn } from './drawn';
 import type { Habits } from './habits';
@@ -59,5 +61,14 @@ export const CREATURES: readonly Creature[] = [
     pinnedAt: 1_798_190_325_888,
     whatItIs:
       'A mug with a cat in it, which it holds by the ear, that fills itself at the basin all night and goes about looking for somebody thirsty.',
+  },
+  {
+    name: 'nobody-in-it',
+    lines: NOBODY_IN_IT,
+    ...NOBODY_IN_IT_HABITS,
+    restroom: '25/7311889/7530304',
+    pinnedAt: 1_798_730_571_014,
+    whatItIs:
+      'Glasses, a nose, a beard, lips and eleven hairs on two short legs, a whole disguise whose maker never drew the head: it puts itself on whatever in a room has no face, holds forth as that until it slips off, and goes to look for a head that fits.',
   },
 ];

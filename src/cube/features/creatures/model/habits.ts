@@ -4,7 +4,11 @@ import type { Ranged, WithSpeed } from '@/kernel/shared/typings';
 export type Trailing = { trails: number };
 
 /** How a creature strolls: `speed` in room sides a second, and the seconds it stays where it went to. */
-export type Strolling = WithSpeed & { stays: Ranged };
+export type Strolling = WithSpeed & {
+  stays: Ranged;
+  /** The most rooms it goes through to get to the next, that one counted; whatever its night is long enough for where it says none. */
+  withinRooms?: number;
+};
 
 /** Told of the seconds it takes to climb out of a drawing at nightfall, and to climb back in before dawn. */
 export type Climber = { climbTakes: number };

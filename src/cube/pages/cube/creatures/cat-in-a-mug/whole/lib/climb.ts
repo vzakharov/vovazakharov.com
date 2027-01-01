@@ -1,4 +1,5 @@
 import {
+  amid,
   clamp01,
   lerp,
   ramp,
@@ -14,7 +15,6 @@ import { facingYaw, type Spot } from '../../../roam';
 import { fromSheet, offSheet, type OverPan, PAPER_PIXEL } from '../../../scene';
 import { idling } from '../../acts';
 import {
-  amid,
   AS_DRAWN,
   type Gesture,
   gestured,

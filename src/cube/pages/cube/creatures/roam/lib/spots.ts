@@ -7,6 +7,7 @@ export type Standing = InRoom & Heading;
 
 /** Where a thing is done, and `via` where one turns to it before sidling up. */
 export type Spot = Placed<Standing> & { via: InRoom };
+export type AtSpot = { spot: Spot };
 
 /** The place so far `out` from whatever is mounted on a wall, and so far `aside`, to the right of whoever comes from there. */
 export const outFromWall = (

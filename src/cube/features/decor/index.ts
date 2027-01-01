@@ -18,6 +18,7 @@ export {
   type Measured,
   offPillars,
   reaching,
+  type WithFloor,
 } from './ground';
 export { SLANT_LONG } from './place';
 export {
@@ -43,6 +44,7 @@ export {
   cctvsIn,
   equipped,
   findIn,
+  frontedIn,
   furnish,
   lyingIn,
   penLyingIn,
