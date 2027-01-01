@@ -6,10 +6,10 @@ import { LANGUAGE_VERSION } from '@/arcade/entities/game';
 import {
   ARCADE_KEY,
   type Entry,
+  initialsOf,
   overlaid,
-  shownId,
 } from '@/cube/shared/backend-protocol';
-import { NOBODY_SIGNED_IN, toldFrom } from '@/cube/features/link';
+import { NOBODY_SIGNED_IN, type Told, toldFrom } from '@/cube/features/link';
 import {
   clockHeld,
   playSaid,
@@ -22,10 +22,13 @@ import { keeperBy } from './keeper';
 const ANNA = 'A'.repeat(43);
 const SCORE = 1240;
 
+const nothing = (): void => undefined;
+
 type Visitor = { isSignedIn: boolean; isCaughtUp: boolean };
 
 /** The arcade's keeper for a visitor who has just lost a play, Anna's score being on the table of its game there and in the cube. */
 function kept({ isSignedIn, isCaughtUp }: Visitor) {
+  const listeners: Array<() => void> = [];
   const goOnBy = clockHeld();
   const { seats, said } = worldOfSeats();
   const { play, goOn } = playSaid();
@@ -38,7 +41,7 @@ function kept({ isSignedIn, isCaughtUp }: Visitor) {
     seq,
     best: [{ player: ANNA, score, seed: seq }],
   });
-  const told = {
+  let told: Told = {
     ...toldFrom(
       overlaid(new Map(), [
         scored(ARCADE_KEY, 1, SCORE),
@@ -46,19 +49,29 @@ function kept({ isSignedIn, isCaughtUp }: Visitor) {
       ]),
     ),
     isCaughtUp,
+    player: isSignedIn ? ANNA : null,
   };
   const keeper = keeperBy({
     ...NOBODY_SIGNED_IN,
     ...seats,
     isSignedIn: () => isSignedIn,
     told: () => told,
+    onChange: (listener) => {
+      listeners.push(listener);
+      return nothing;
+    },
   });
+  /** Has the world tell the same again of whoever is `player` now. */
+  const tellOf = (player: string | null) => {
+    told = { ...told, player };
+    for (const listener of listeners) listener();
+  };
   const lost = {
     ...play,
     isLost: () => true,
     standing: () => ({ score: SCORE }),
   };
-  return { keeper, said, lost, goOn, goOnBy };
+  return { keeper, said, lost, goOn, goOnBy, tellOf };
 }
 
 const PLAYER = { isSignedIn: true, isCaughtUp: true };
@@ -73,10 +86,25 @@ describe('who keeps the arcade’s scores', () => {
   it('has the table of a sentence there, and none of the cube’s, for everybody', () => {
     for (const visitor of [PLAYER, KEPT_OUT, NOBODY]) {
       const { keeper, lost } = kept(visitor);
-      const table = [{ who: shownId(ANNA), score: SCORE }];
+      const table = [{ who: initialsOf(ANNA), score: SCORE }];
       assert.deepEqual(keeper.kept(lost), table);
       assert.deepEqual(keeper.kept({ text: 'another' }), []);
     }
+  });
+
+  it('lists the scores of the player there and in the cube, until they sign out', () => {
+    const { keeper, tellOf } = kept(PLAYER);
+    const floors = () => keeper.own().map(({ floor }) => floor);
+    const seen: Array<Array<number | null>> = [];
+    keeper.follow(() => {
+      seen.push(floors());
+    });
+    assert.deepEqual(floors(), [Number(SAT_AT.split('/')[0]), null]);
+    // React reads it on each render, and takes another array for news.
+    assert.equal(keeper.own(), keeper.own());
+    tellOf(null);
+    assert.deepEqual(seen, [[]]);
+    assert.deepEqual(kept(NOBODY).keeper.own(), []);
   });
 
   it('offers to keep the score of a player let in', () => {

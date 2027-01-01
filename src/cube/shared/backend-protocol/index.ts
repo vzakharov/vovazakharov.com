@@ -78,6 +78,7 @@ export {
   type Filming,
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
+  floorOfRoom,
   type Location,
   locationSchema,
   type Movement,
@@ -104,7 +105,7 @@ export {
   type Seating,
   seatingSchema,
 } from './seat';
-export { shownId } from './shown-id';
+export { initialsOf, shownId, syllablesOf } from './shown-id';
 export {
   type Heard,
   heardSchema,

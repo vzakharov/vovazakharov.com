@@ -1,12 +1,13 @@
 /**
  * Has a player lose at an arcade machine in the browser, against the cube's
  * Worker on this machine, and put the score on it: the glass asks, one answer
- * has the cubles go, and the machine's table has it under their name. What the
- * ledger then says is held against the page's own presses, played over here.
- * In the cube they then play once more and get up in the middle, which the
- * glass has them wait with until it is answered. On `/arcade` they lose at the
- * same game, whose table there is another, and find the score on it when they
- * open the page anew, signed in or out.
+ * has the cubles go, and the machine's table has it under their initials. What
+ * the ledger then says is held against the page's own presses, played over
+ * here. In the cube they then play once more and get up in the middle, which
+ * the glass has them wait with until it is answered. On `/cube/arcade` they
+ * lose at the same game, whose table there is another, and find the score on it
+ * when they open the page anew, signed in or out; signed in, both scores are
+ * listed among their games.
  *
  *   pnpm rehearse:score                 # frames to tmp/cube/score/
  *   pnpm rehearse:score --out <dir>     # frames there instead
@@ -217,12 +218,12 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   // It asks nothing of a GPU, so its frames come as fast here as anywhere.
   pace = 1;
   await hurry(worldNow(), pace);
-  const address = `/arcade#${encodeURIComponent(text)}`;
+  const address = `/cube/arcade#${encodeURIComponent(text)}`;
   await page.open(address);
   await once(async () => {
     await tap('Space');
     return (await lastPlay(page)) !== null;
-  }, 'No play ever began on /arcade');
+  }, 'No play ever began on /cube/arcade');
   const there = await recorded('arcade', LOSING);
   assert.deepEqual(pick(there, 'machine', 'text'), {
     machine: ARCADE_KEY,
@@ -243,6 +244,15 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   const { balance } = await pocket();
   const corner = onButton(shownId(page.id), String(balance));
   assert.ok(await isSo(page, corner), 'The corner does not say who they are');
+  await page.click('Your games');
+  await inTurn(['Floor 10', 'Arcade'], async (where) =>
+    once(
+      async () => isSo(page, onButton(where, '1st')),
+      `Their games say nothing of: ${where}`,
+    ),
+  );
+  await shoot('arcade-own');
+  say('Their games list both scores');
   await foundAnew('guest');
   const out = onButton('Sign in');
   assert.ok(await isSo(page, out), 'The guest is signed in');

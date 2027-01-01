@@ -138,6 +138,35 @@ export type Drive =
   /** Keeps to its own side and is where `whom` will come to it, out by up to `errs` times its reach. */
   | { do: 'rally'; whom: KindId; errs: number };
 
+/** Where one of a pack comes at its prey from. */
+export const SIDES = [
+  /** Straight for them. */
+  'at',
+  /** From where they are going. */
+  'ahead',
+  /** From where they were. */
+  'behind',
+  /** From the side of them it is on already. */
+  'flank',
+  /** From the other side of them than the first of the pack. */
+  'across',
+  /** From a corner of the board, each from the next. */
+  'corner',
+] as const;
+export type Side = (typeof SIDES)[number];
+
+/** How those of a kind go about getting what they are after, between them. */
+export type Pack = {
+  /** The side each in turn comes from, begun again where they are more. */
+  sides: readonly Side[];
+  /** How many cells off those sides are. */
+  standoff: number;
+  /** How near its prey one forgets its side and goes straight for it. */
+  pounce: number;
+  /** The ticks they take their sides for, and those they then all go straight for their prey; null where they keep to their sides. */
+  waves: { gather: number; rush: number } | null;
+};
+
 /** How a thing goes about, and how fast. */
 export type Driven = WithSpeed & { drive: Drive };
 
@@ -168,6 +197,8 @@ export type Body = Being &
     hued: boolean;
     /** Whether hitting a solid ends it, as a shot, rather than turning it back. */
     brittle: boolean;
+    /** How those who are after somebody share the ways to them; where nothing says, each goes straight. */
+    pack?: Pack;
   };
 
 /** What a tile does by itself. */

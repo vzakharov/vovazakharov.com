@@ -18,7 +18,7 @@ const HELD = [
     number: '85',
     strangeness: 0,
     text: 'gather by touch against hunters with power and bags as walk in solid #538492',
-    verdicts: 3_280_456_082,
+    verdicts: 1_790_948_696,
   },
   {
     number: '50',
@@ -48,7 +48,7 @@ const HELD = [
     number: '57',
     strangeness: 0.5,
     text: 'hunt by shoot as walk in blocks #567745 heat 1.27',
-    verdicts: 880_426_196,
+    verdicts: 1_057_907_601,
   },
   {
     number: '78',

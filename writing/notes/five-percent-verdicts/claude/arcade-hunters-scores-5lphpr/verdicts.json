@@ -1,0 +1,17 @@
+{
+  "pr": 362,
+  "verdicts": [
+    {
+      "comment": 5095103102,
+      "about": "Keep the language's version with browser bests, and mark the older ones",
+      "verdict": 0.05,
+      "why": "Turned down with its frame: if it only keeps scores of easier games from going unmarked, \"no need to mark anything, it's not fifa world cup\". The mark the list of high scores already had went too."
+    },
+    {
+      "comment": 5095103111,
+      "about": "Have the card say when one hunter charges and the rest wait",
+      "verdict": 0,
+      "why": "Turned down: \"i'd say it's internal mechanism so no\". How a pack goes about it is the machine's own business, not the card's."
+    }
+  ]
+}

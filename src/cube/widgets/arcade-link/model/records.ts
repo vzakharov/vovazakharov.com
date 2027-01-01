@@ -1,3 +1,4 @@
+import { pick } from '@/kernel/shared/lib/collections';
 import type { WithText } from '@/kernel/shared/typings';
 
 import { isListed, type Row } from '@/arcade/shared/scores';
@@ -5,10 +6,12 @@ import { LANGUAGE_VERSION } from '@/arcade/entities/game';
 
 import {
   type Denial,
+  floorOfRoom,
+  initialsOf,
   type Recorded,
+  roomOfMachine,
   SCORE_PRICE,
   scoresAt,
-  shownId,
 } from '@/cube/shared/backend-protocol';
 import type { WithTold, WorldLink } from '@/cube/features/link';
 
@@ -44,7 +47,7 @@ export function recordsOf(world: WorldLink & WithTold) {
   /** The table of machine `id` in the game of a sentence. */
   const at = (id: string, game: WithText): readonly Row[] =>
     recordedAt(id, game).map(({ player, score }) => ({
-      who: shownId(player),
+      who: initialsOf(player),
       score,
     }));
   /**
@@ -74,5 +77,28 @@ export function recordsOf(world: WorldLink & WithTold) {
     };
   };
 
-  return { at, offer };
+  /** The best score of `player` on every table they are on, those they stand highest on first. */
+  const heldBy = (player: string) =>
+    [...world.told().ledger.values()]
+      .flatMap((entry) => {
+        if (entry.about !== 'scores') return [];
+        const { machine, text, best } = entry;
+        const nth = best.findIndex((one) => one.player === player);
+        const row = best[nth];
+        if (row === undefined) return [];
+        const room = roomOfMachine(machine);
+        return {
+          table: scoresAt(entry),
+          text,
+          ...pick(row, 'score'),
+          outdoneBy: nth,
+          floor: room === null ? null : floorOfRoom(room),
+        };
+      })
+      .toSorted(
+        (one, other) =>
+          one.outdoneBy - other.outdoneBy || other.score - one.score,
+      );
+
+  return { at, offer, heldBy };
 }

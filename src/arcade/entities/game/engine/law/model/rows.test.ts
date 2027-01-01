@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { type Design, NOTHING, stockOf, tileOf } from '../../../design';
 import { WELL, WELLS } from '../../../design/index.test-only';
-import { begin } from '../../play';
+import { begin } from '../../round';
 import {
   AT,
   type Game,

@@ -4,10 +4,10 @@ import type { Seeded, Ticked, WithText } from '@/kernel/shared/typings';
 import type { WithScore } from '@/arcade/shared/scores';
 
 import { gameOf, TELL_NOBODY, type WithGame } from '../../engine';
-import { type Designed, designsOf } from './designs';
+import { type Designed, gameSaid } from './designs';
 import { playthroughOf, type Ticks } from './playthrough';
 import { type Hands, pressesRead, type Replayable } from './presses';
-import { completeScript, readScript, spellScript } from './script';
+import { spellScript } from './script';
 
 /** An act nobody looks at. */
 export type Bare = WithGame & { inside: Bare | null };
@@ -42,13 +42,10 @@ export function rerunOf(
   { text, seed }: WithText & Seeded,
   hands: Hands,
 ): Rerun | null {
-  const reading = readScript(text);
-  if (reading.unknown.length > 0) return null;
-  const script = completeScript(reading);
-  if (!('acts' in script) || spellScript(script) !== text) return null;
-  const designs = designsOf(script);
-  if (designs === null) return null;
-  const play = playthroughOf({ acts: bareOf(designs), seed, hasCards: true });
+  const said = gameSaid(text);
+  if (!('designs' in said) || spellScript(said) !== text) return null;
+  const acts = bareOf(said.designs);
+  const play = playthroughOf({ acts, seed, hasCards: true });
   return {
     runTo: (until) => {
       while (play.ticks() < until && !play.isLost())

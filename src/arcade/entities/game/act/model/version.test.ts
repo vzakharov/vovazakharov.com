@@ -15,11 +15,11 @@ import { TICKS } from '../../design';
 import { bodiesSeen, type Tell } from '../../engine';
 import type { Part } from '../../grammar';
 import { PARTS } from '../../grammar/index.test-only';
-import { designsOf, everyAct } from './designs';
+import { everyAct, gameSaid } from './designs';
 import { fidgeting } from './fidgeting.test-kit';
 import { type Bare, bareOf } from './outcome';
 import { runOf } from './run';
-import { type Act, completeScript, readScript, spellScript } from './script';
+import { type Act, spellScript } from './script';
 import { LANGUAGE_VERSION } from './version';
 
 // test-reads: src/arcade/entities/game/act/model/version.sentences.json
@@ -47,7 +47,10 @@ const held = heldSchema.parse(JSON.parse(readFileSync(file, 'utf8')));
 const hash = pathHash('0');
 
 /** What of a design no play goes by: the critic reads the one, and the card the other. */
-const UNPLAYED = new Set(['leads', 'why']);
+const UNPLAYED = ['leads', 'why'];
+/** What of it says how bodies go about the game, and not which game it is. */
+const MANNERS = ['pack'];
+const UNTOLD = new Set([...UNPLAYED, ...MANNERS]);
 
 /**
  * The fingerprint of `value`, blind to the order of its fields and to those
@@ -61,7 +64,7 @@ const printOf = (value: unknown): number =>
       if (!isObject || Array.isArray(field)) return field;
       const fields = Object.entries(field).filter(
         ([name, one]) =>
-          !UNPLAYED.has(name) && one !== 0 && one !== false && one !== null,
+          !UNTOLD.has(name) && one !== 0 && one !== false && one !== null,
       );
       return Object.fromEntries(
         fields.toSorted(([one], [other]) => (one < other ? -1 : 1)),
@@ -104,15 +107,14 @@ type Said = {
 
 /** What `text` says; null where the language has no such sentence, or spells it otherwise. */
 function saidBy(text: string): Said | null {
-  const script = completeScript(readScript(text));
-  if (!('acts' in script) || spellScript(script) !== text) return null;
-  const designs = designsOf(script);
-  if (designs === null) return null;
+  const game = gameSaid(text);
+  if (!('designs' in game) || spellScript(game) !== text) return null;
+  const { designs } = game;
   const acts = bareOf(designs);
   const { told, met } = playOf(acts);
   return {
     text,
-    acts: everyAct(script.acts),
+    acts: everyAct(game.acts),
     prints: {
       design: printOf(everyAct(designs).map(({ design }) => design)),
       play: printOf(told),
@@ -128,14 +130,6 @@ const said = new Map(
   Object.keys(held.sentences).map((text) => [text, saidBy(text)]),
 );
 const all = [...said.values()].filter((one) => one !== null);
-
-/** What has become of a sentence whose fingerprints were `before`; null for nothing. */
-function changeOf(text: string, before: Prints): string | null {
-  const { prints } = said.get(text) ?? {};
-  if (prints === undefined) return 'cannot be read';
-  if (prints.play !== before.play) return 'plays otherwise';
-  return prints.design === before.design ? null : 'is of another design';
-}
 
 /** The words of `parts`, each after its part, since a few are of two. */
 const wordsOf = (parts: Readonly<Record<Part, readonly string[]>>): string[] =>
@@ -167,11 +161,18 @@ const isRaised =
   (LANGUAGE_VERSION.major === version.major &&
     LANGUAGE_VERSION.minor > version.minor);
 
-const changed = Object.entries(before).flatMap(([text, prints]) => {
-  const change = prints && changeOf(text, prints);
-  return change === null ? [] : [`  ${text}: ${change}`];
-});
-const isBroken = changed.length > 0 && !isMajorRaised;
+/** The sentences said before that `isChanged` finds changed, by the fingerprints they had and have; null for one that cannot be read. */
+const changed = (
+  isChanged: (then: Prints, now: Prints | null) => boolean,
+): string[] =>
+  Object.entries(before).flatMap(([text, prints]) => {
+    const now = said.get(text)?.prints ?? null;
+    return prints !== null && isChanged(prints, now) ? [`  ${text}`] : [];
+  });
+const saidAnew = changed((then, now) => now?.design !== then.design);
+const playedAnew = changed((then, now) => now?.play !== then.play);
+const isBroken = saidAnew.length > 0 && !isMajorRaised;
+const isStale = playedAnew.length > 0 && !isRaised;
 
 const oldWords = wordsIn(all.filter(({ text }) => before[text] !== null));
 const newWords = wordsOf(PARTS).filter((word) => !oldWords.has(word));
@@ -181,14 +182,27 @@ const isUntold =
   !(isRaised && newWords.every((word) => words.has(word)));
 
 describe('the version of the language', () => {
-  it('has another major part once a sentence said before gives another game', () => {
+  it('has another major part once a sentence said before says another game', () => {
     assert.ok(
       !isBroken,
       [
-        `These no longer give the game they gave in ${since}:`,
-        ...changed,
-        'Undo the change; or raise the major part of LANGUAGE_VERSION, at the cost of the',
-        'games players won their recorded scores in, and take the fingerprints anew:',
+        `These no longer say the game they said in ${since}, or any:`,
+        ...saidAnew,
+        'Undo the change; or raise the major part of LANGUAGE_VERSION, at the cost of every',
+        'table of scores there is, and take the fingerprints anew:',
+        `  ${TAKE_ANEW}`,
+      ].join('\n'),
+    );
+  });
+
+  it('is another once a sentence said before plays otherwise', () => {
+    assert.ok(
+      !isStale,
+      [
+        `These no longer play as they did in ${since}:`,
+        ...playedAnew,
+        'Undo the change; or raise the minor part of LANGUAGE_VERSION, for browsers to look',
+        'for their games again, and take the fingerprints anew:',
         `  ${TAKE_ANEW}`,
       ].join('\n'),
     );
@@ -208,7 +222,10 @@ describe('the version of the language', () => {
   });
 
   it('is the one the fingerprints are of', () => {
-    assert.ok(!isBroken && !isUntold, `The fingerprints of ${since} stand`);
+    assert.ok(
+      !isBroken && !isStale && !isUntold,
+      `The fingerprints of ${since} stand`,
+    );
     const unread = [...said].flatMap(([text, one]) => (one ? [] : [text]));
     assert.deepEqual(unread, [], `Sentences that say no game in ${HELD_IN}`);
     const sentences = Object.fromEntries(

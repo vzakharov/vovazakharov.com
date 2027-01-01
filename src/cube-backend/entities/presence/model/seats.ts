@@ -4,6 +4,7 @@ import {
   type AtMachine,
   type Coin,
   FIRST_SHARED_FLOOR,
+  floorOfRoom,
   MOST_AT_ONCE,
   type Movement,
   type Pressed,
@@ -12,7 +13,7 @@ import {
   type Seating,
 } from '@/cube/shared/backend-protocol';
 
-import { floorOf, type Rooms, type Send } from './rooms';
+import type { Rooms, Send } from './rooms';
 
 /** The most presses a play is kept with, to tell it over again: an hour's, at nine a second. */
 export const MOST_KEPT = 1 << 15;
@@ -43,7 +44,7 @@ type Seat<F> = AtMachine & { sitter: string; play: Play<F> | null };
 /** The room others see who is at `machine` in, one player to it; null where each has it to themselves. */
 function sharedRoomOf(machine: string): string | null {
   const room = roomOfMachine(machine);
-  return room !== null && floorOf(room) >= FIRST_SHARED_FLOOR ? room : null;
+  return room !== null && floorOfRoom(room) >= FIRST_SHARED_FLOOR ? room : null;
 }
 
 /** What tells whoever comes later of the seat at `machine`: the play there from its beginning, or that there is somebody. */

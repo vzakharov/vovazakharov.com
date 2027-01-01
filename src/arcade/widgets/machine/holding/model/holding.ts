@@ -4,15 +4,14 @@ import type { WithText } from '@/kernel/shared/typings';
 import { rollsOf } from '@/arcade/shared/rolls';
 import {
   type Compiled,
-  completeScript,
   type Designed,
-  designsOf,
   everyAct,
   gameOf,
+  gameSaid,
   type Kin,
   nearestTo,
-  readScript,
   spellScript,
+  type Trouble,
   type WithGame,
   type WithWords,
   type Words,
@@ -54,11 +53,6 @@ export type Holding = Cast &
     acts: readonly Cast[];
   };
 
-/** Why a sentence says no game: words nobody knows, or a gene where it does not fit. */
-export type Trouble =
-  | { unknown: readonly string[] }
-  | { gene: string; fits: readonly string[] };
-
 /** Who composes the sound of an act: the `nth` of the sentence `text`, in the order of `everyAct`, which calls itself `name`. */
 export type ComposerOf = (text: string, nth: number, name: string) => Composer;
 
@@ -78,13 +72,10 @@ export function holdingOf(
   { glyphs = null, composerOf }: Dressing = {},
   sayings?: readonly Words[],
 ): Holding | Trouble {
-  const reading = readScript(text);
-  const { unknown, number } = reading;
-  if (unknown.length > 0) return { unknown };
-  const script = completeScript(reading);
-  if ('gene' in script) return script;
-  const spelled = spellScript(script);
-  const designs = designsOf(script) ?? [];
+  const said = gameSaid(text);
+  if (!('designs' in said)) return said;
+  const { number, designs } = said;
+  const spelled = spellScript(said);
   const all = everyAct(designs);
   const says = sayings ?? sayingsOf(designs, number);
   const dice = rollsOf(number);
