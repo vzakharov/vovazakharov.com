@@ -62,6 +62,9 @@ export type WithSpeed = { speed: number };
 /** Which column a thing is in, of a grid's or a track's. */
 export type WithColumn = { column: number };
 
+/** Which floor of the cube: an eye's, a machine's with a table of scores; null for one off all of them, as the arcade's own page is. */
+export type WithNullableFloor = { floor: number | null };
+
 /** Which of a numbered lot a way starts from: a worm's mushroom, a wire's neuron. */
 export type WithSource = { source: number };
 

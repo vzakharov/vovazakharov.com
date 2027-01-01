@@ -1,6 +1,6 @@
 import { createContext } from 'react';
 
-import type { WithText } from '@/kernel/shared/typings';
+import type { WithNullableFloor, WithText } from '@/kernel/shared/typings';
 
 import type { Row, WithScore } from '@/arcade/shared/scores';
 
@@ -9,13 +9,12 @@ import type { Offer } from './recording';
 
 /** The best score that whoever is here has on one table. */
 export type OwnScore = WithText &
-  WithScore & {
+  WithScore &
+  WithNullableFloor & {
     /** Tells its table from any other. */
     table: string;
     /** How many scores there are better. */
     outdoneBy: number;
-    /** The floor of the cube its machine is on; null for the arcade. */
-    floor: number | null;
   };
 
 /** Whoever keeps the scores of machines for others to see, and for longer than a page is open. */
