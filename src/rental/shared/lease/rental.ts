@@ -12,7 +12,8 @@ export const RENTAL_MS = 30 * 60_000;
 export type LauncherEnv = { LAUNCH_TOKEN?: string; VAST_CLEANUP_KEY?: string };
 
 /** What rents a machine, which every label opens with: an Island flight, or a run of a script. */
-export type Renter = 'island' | 'gpu-run';
+export const RENTERS = ['island', 'gpu-run'] as const;
+export type Renter = (typeof RENTERS)[number];
 
 /** Whether `label` is one a machine is ordered under: its renter, its workflow run, and a random part. */
 export const isLabel = (label: string, renter: Renter, run = String.raw`\d+`) =>

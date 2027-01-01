@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import nodePath from 'node:path';
 
-import { leaseSchema, RENTAL_MS } from '@/rental/shared/lease';
+import { leaseSchema, RENTAL_MS, type Renter } from '@/rental/shared/lease';
 
 import { armedUntil, leaseWorker } from './lease-worker.ts';
 import { reaching } from './reach.ts';
@@ -63,13 +63,17 @@ function account(io: Runtime, env: NodeJS.ProcessEnv) {
   return { provider, run, temp, key };
 }
 
-/** The offer to rent now. Fails where there is none, saying why; spends nothing. */
+/**
+ * The offer to rent now. Fails where there is none, or where one of `renters`,
+ * by default anyone, has a card already, saying why; spends nothing.
+ */
 export async function decide(
   io: Runtime,
   env: NodeJS.ProcessEnv,
+  renters?: readonly Renter[],
 ): Promise<Offer> {
   const { provider } = account(io, env);
-  await provider.ensureIdle();
+  await provider.ensureIdle(renters);
   const state = {
     credit: await provider.credit(),
     offer: await provider.search(),
