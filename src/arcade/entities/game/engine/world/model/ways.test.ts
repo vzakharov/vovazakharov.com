@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { SCRAMBLE } from '../../../design/index.test-only';
-import { begin } from '../../play';
+import { begin } from '../../round';
 import { columnOf, isShut, OFF, rowOf } from './board';
 import { gameOf } from './game';
 import { nearestTile, NO_WAY, onward, stepsTo } from './ways';

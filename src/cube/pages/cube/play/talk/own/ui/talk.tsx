@@ -7,6 +7,8 @@ import {
   useSyncExternalStore,
 } from 'react';
 
+import type { WithNullableFloor } from '@/kernel/shared/typings';
+
 import { FIRST_SHARED_FLOOR } from '@/cube/shared/backend-protocol';
 import { bindHold } from '@/cube/features/player';
 import { type Mic, openMic } from '@/cube/features/talk';
@@ -27,10 +29,9 @@ const TALK_KEY = 'KeyR';
 type Note = keyof (typeof COPY)['talk']['notes'];
 
 type TalkProps = WithHold &
-  WithFree & {
+  WithFree &
+  WithNullableFloor & {
     isSignedIn: boolean;
-    /** The floor the eye stands on, null off all of them. */
-    floor: number | null;
     /** Whether there is a button to hold in place of the key. */
     hasButton: boolean;
     copy: (typeof COPY)['talk'];

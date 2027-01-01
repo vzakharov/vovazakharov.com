@@ -5,6 +5,8 @@ import {
   type Uttered,
 } from '@/sound/shared/speech';
 
+import { syllablesOf } from '@/cube/shared/backend-protocol';
+
 import type { Word } from '../../speaking';
 
 type Sound = readonly Phone[];
@@ -121,13 +123,6 @@ const uttered = (syllable: string, leans: boolean): Uttered[] =>
     phone,
     ...(leans && isVowel(phone) && { stress: true }),
   }));
-
-/** The syllables of `name`, three letters each from its end, so only the first may be short. */
-const syllablesOf = (name: string): string[] =>
-  name
-    .toLowerCase()
-    .replace(' ', '')
-    .match(/[a-z]{1,3}(?=(?:[a-z]{3})*$)/g) ?? [];
 
 /**
  * The word for `name`, a player's `shownId`, such as `Mey Buzbof` or `Cbab`;

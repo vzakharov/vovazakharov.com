@@ -4,9 +4,10 @@
  * well it goes. A whole game, act after act and through its doors, is `act`'s.
  */
 
+export { BEAT } from './drive';
 export { holdsOf } from './law';
+export { tick } from './play';
 export {
-  BEAT,
   begin,
   bodiesSeen,
   type Carried,
@@ -17,8 +18,7 @@ export {
   standingOf,
   tailSeen,
   type Tallied,
-  tick,
-} from './play';
+} from './round';
 export {
   blankWorld,
   copyWorld,

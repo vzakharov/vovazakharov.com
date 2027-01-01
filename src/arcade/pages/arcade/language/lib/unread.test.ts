@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { holdingOf, type Trouble } from '@/arcade/widgets/machine';
+import type { Trouble } from '@/arcade/entities/game';
+import { holdingOf } from '@/arcade/widgets/machine';
 
 import { placeAt } from './address';
 import { unreadOf } from './unread';

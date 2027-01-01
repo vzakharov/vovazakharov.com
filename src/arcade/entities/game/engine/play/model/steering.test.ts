@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import type { Control } from '../../../design';
 import { LAMPS } from '../../../design/index.test-only';
+import { begin } from '../../round';
 import {
   type Game,
   gameOf,
@@ -16,7 +17,6 @@ import {
   VY,
   type World,
 } from '../../world';
-import { begin } from './begin';
 import { tick } from './tick';
 
 const openTo = (control: Control): Game =>
