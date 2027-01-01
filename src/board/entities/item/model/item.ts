@@ -121,6 +121,7 @@ export const itemSchema = z.discriminatedUnion('kind', [
 ]);
 export type Item = z.infer<typeof itemSchema>;
 export type PlacedItem = Exclude<Item, { kind: 'line' }>;
+export type LineItem = Extract<Item, { kind: 'line' }>;
 
 /** `base` overlaid with `overlay`, item by item; order follows `base`, new ids after. */
 export function mergeItems(

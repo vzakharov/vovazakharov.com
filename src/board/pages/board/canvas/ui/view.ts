@@ -1,10 +1,9 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { Item, PlacedItem } from '@/board/entities/item';
+import type { Rect } from '@/board/shared/lib/camera';
+import type { Item, LineItem, PlacedItem } from '@/board/entities/item';
 
-import type { Rect } from '../../camera/index.ts';
 import {
-  type LineItem,
   markSelection,
   renderItems,
   renderLines,

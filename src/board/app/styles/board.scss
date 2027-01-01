@@ -3,42 +3,19 @@
    theme, as the operator asked. */
 @use 'toolbar';
 @use 'find';
-@use 'printed';
-
-$tints: (
-  'yellow': #fbe7a1,
-  'pink': #f7cfd8,
-  'blue': #cfe1f7,
-  'green': #d3ecc9,
-  'orange': #f8d4b0,
-  'purple': #e0d4f3,
-  'gray': #e2e6e8,
-);
+@use '../../features/drawing/ui/palette';
+@use '../../features/drawing/ui/paper';
+@use '../../features/drawing/ui/marks';
+@use '../../features/drawing/ui/buttons';
+@use '../../features/drawing/ui/printed';
 
 :root {
-  --ground: #e8eef0;
-  --dot: #c3d0d5;
-  --ink: #1d2a30;
-  --muted: #5b6b72;
-  --paper: #fbfcfc;
-  --edge: #b9c7cc;
-  --accent: #1f6f78;
-  --accent-ink: #fff;
-  --danger: #a3372b;
-  --shadow: 0 1px 2px rgb(29 42 48 / 12%), 0 4px 12px rgb(29 42 48 / 8%);
-  --zone-alpha: 38%;
-  --font-display: 'Fraunces', georgia, serif;
-
-  /* Caveat for what a pen adds — zone titles, line labels; the notes in a
-     face just as informal but quiet enough to read in bulk. */
-  --font-hand: 'Caveat', 'Segoe Print', cursive;
-  --font-note: 'Shantell Sans', 'Comic Neue', system-ui, sans-serif;
-  --pencil: #3a4a52;
-  --tape: rgb(236 228 200 / 72%);
-  --lift: 0 1px 1px rgb(29 42 48 / 10%), 4px 10px 14px -6px rgb(29 42 48 / 28%);
-  --font-body: 'Atkinson Hyperlegible', system-ui, sans-serif;
-
-  color-scheme: light;
+  @include palette.palette(
+    $display: "'Fraunces'",
+    $hand: "'Caveat'",
+    $note: "'Shantell Sans'",
+    $body: "'Atkinson Hyperlegible'"
+  );
 }
 
 html,
@@ -59,8 +36,8 @@ body {
   overflow: hidden;
   touch-action: none;
   cursor: grab;
-  background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px);
-  background-size: 24px 24px;
+
+  @include palette.ground;
 }
 
 /* A drag pans or moves paper; left to the browser, it would also select
@@ -112,188 +89,6 @@ body:not(.editing) #stage {
   z-index: 3;
 }
 
-.item {
-  position: absolute;
-  box-sizing: border-box;
-  margin: 0;
-  cursor: default;
-  transform: rotate(var(--tilt, 0deg));
-}
-
-/* A strip of masking tape across the top edge, on the paper the id picks. */
-.sticky.taped::before,
-.image::before {
-  content: '';
-  position: absolute;
-  top: -11px;
-  left: calc(50% - 42px);
-  width: 84px;
-  height: 22px;
-  background: var(--tape);
-  box-shadow: 0 1px 2px rgb(29 42 48 / 10%);
-  transform: rotate(calc(var(--tilt, 0deg) * -2.5));
-}
-
-.image.taped::before {
-  left: -18px;
-  transform: rotate(-38deg);
-}
-
-.image.taped::after {
-  content: '';
-  position: absolute;
-  top: -8px;
-  right: -18px;
-  width: 84px;
-  height: 22px;
-  background: var(--tape);
-  transform: rotate(36deg);
-}
-
-@each $name, $tint in $tints {
-  .c-#{$name} {
-    --tint: #{$tint};
-  }
-}
-
-.sticky {
-  z-index: 2;
-  padding: 16px 18px 26px;
-  border-radius: 2px 3px 14px 2px / 2px 2px 6px 3px;
-  background: linear-gradient(
-    172deg,
-    color-mix(in srgb, var(--tint) 80%, #fff) 0%,
-    var(--tint) 45%,
-    color-mix(in srgb, var(--tint) 92%, #000) 100%
-  );
-  box-shadow: var(--lift);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font: 400 16px/1.4 var(--font-note);
-  color: #26323a;
-}
-
-.sticky > .tick {
-  float: left;
-  margin-right: 0.3em;
-  font: 700 20px/1 var(--font-hand);
-  color: var(--pencil);
-}
-
-/* A card's mark, floated so the text wraps beside it, two lines tall so a card
-   is found by its mark from a zoomed-out board. */
-.icon {
-  float: left;
-  width: 2.2em;
-  height: 2.2em;
-  margin: 0.1em 0.45em 0.1em 0;
-  font-size: 1.15em;
-  line-height: 2.2;
-  text-align: center;
-  pointer-events: none;
-}
-
-.icon img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.zone > .icon {
-  width: 1.3em;
-  height: 1.3em;
-  margin: 12px 0.2em 0 24px;
-  font-size: 42px;
-  line-height: 1.3;
-}
-
-.text {
-  z-index: 2;
-  white-space: pre-wrap;
-}
-
-.text.size-h1 {
-  font: 600 56px/1.05 var(--font-display);
-  text-wrap: balance;
-}
-
-.text.size-h2 {
-  font: 600 32px/1.15 var(--font-display);
-  text-wrap: balance;
-}
-
-/* Uneven elliptical corners read as a rectangle drawn freehand. */
-.zone {
-  z-index: 0;
-  border: 2.5px solid color-mix(in srgb, var(--tint) 45%, var(--pencil));
-  border-radius: 28px 9px 34px 12px / 12px 30px 9px 26px;
-  background: color-mix(in srgb, var(--tint) var(--zone-alpha), transparent);
-}
-
-.zone > .title {
-  padding: 12px 24px;
-  font: 700 42px/1.1 var(--font-hand);
-  color: var(--ink);
-}
-
-.image {
-  z-index: 2;
-  padding: 10px 10px 30px;
-  background: var(--paper);
-  box-shadow: var(--lift);
-}
-
-.image img {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  pointer-events: none;
-}
-
-.image > .caption {
-  padding-top: 8px;
-  overflow-wrap: anywhere;
-  color: var(--pencil);
-  font: 400 15px/1.4 var(--font-note);
-}
-
-.image > .caption:empty {
-  display: none;
-}
-
-/* A press on a link opens it rather than grabbing the paper, so it shows a
-   pointer. */
-[data-edit] a {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
-  cursor: pointer;
-}
-
-[data-edit] a:hover {
-  color: var(--accent);
-}
-
-.by {
-  position: absolute;
-  right: 8px;
-  bottom: 4px;
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 0.02em;
-  pointer-events: none;
-}
-
-.zone > .by {
-  right: 12px;
-  bottom: 8px;
-}
-
-.text > .by {
-  display: none;
-}
-
 .text.selected > .by {
   display: block;
   bottom: -18px;
@@ -331,24 +126,6 @@ body:not(.editing) #stage {
   display: none;
 }
 
-// `--weight` is the line's `weight`, which `renderLines` sets only where given.
-.line .stroke {
-  fill: none;
-  stroke: var(--pencil);
-  stroke-width: calc(4px * var(--weight, 1));
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.line .stroke.echo {
-  stroke-width: calc(1.6px * var(--weight, 1));
-  opacity: 0.45;
-}
-
-.line .stroke.dashed {
-  stroke-dasharray: 14 12;
-}
-
 .line .hit {
   fill: none;
   stroke: transparent;
@@ -360,26 +137,8 @@ body:not(.editing) #stage {
   stroke: var(--accent);
 }
 
-.line .label {
-  fill: var(--pencil);
-  font: 700 30px var(--font-hand);
-  text-anchor: middle;
-  paint-order: stroke;
-  stroke: var(--ground);
-  stroke-width: 6px;
-  stroke-linejoin: round;
-}
-
 .line.selected .label {
   fill: var(--accent);
-}
-
-.arrowhead {
-  fill: none;
-  stroke: var(--pencil);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .line.selected .arrowhead {

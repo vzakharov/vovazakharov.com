@@ -11,10 +11,11 @@ import type { WithId } from '@/kernel/shared/typings';
 
 import type { Centred, Distant, Point, Zoomed } from '@/scene/shared/lib/plane';
 
+import { toWorld, zoomAt } from '@/board/shared/lib/camera';
+import { onLink } from '@/board/shared/lib/on-link';
 import type { Item } from '@/board/entities/item';
 
-import { toWorld, zoomAt } from '../../camera/index.ts';
-import { itemIdAt, membersOf, onLink } from '../lib/dom.ts';
+import { itemIdAt, membersOf } from '../lib/dom.ts';
 import type { Board, WithCamera } from '../model/board.ts';
 import { addSticky, pickLineEnd, startEditing } from './actions.ts';
 import {

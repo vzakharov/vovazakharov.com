@@ -1,7 +1,7 @@
 /**
  * The board's tooling. The repo holds the truth, a YAML file per board and one
  * per zone in the directory of the same name beside it, with the images
- * (`lib/board-files.ts` says which item lives where). A board with a
+ * (`features/filing` says which item lives where). A board with a
  * `copies.json` beside it is also published as an artifact, whose `db` adds
  * live edits that `sync` folds back into those files.
  *
@@ -38,14 +38,15 @@ import { format, resolveConfig } from 'prettier';
 import { z } from 'zod';
 
 import { type Item, newerThan, parseDbRow } from '@/board/entities/item';
-
-import { entries, readBoardFiles } from './lib/board-dir.ts';
 import {
   boardDir,
   type BoardFiles,
   decodeBoardFiles,
+  entries,
+  readBoardFiles,
   writeBoardFiles,
-} from './lib/board-files.ts';
+} from '@/board/features/filing/index.no-browser';
+
 import { buildBoard, hostBoard } from './lib/build-board.ts';
 import { failOnRussian } from './lib/cyrillic.ts';
 import { LIGHT, printPdf } from './lib/print-pdf.ts';

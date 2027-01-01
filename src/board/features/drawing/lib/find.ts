@@ -46,6 +46,10 @@ export function matching(
     .map((item) => item.id);
 }
 
+/** The ids of the items marked as added last, in the items' order. */
+export const freshIds = (items: readonly PlacedItem[]): string[] =>
+  items.filter((item) => item.fresh === true).map((item) => item.id);
+
 /** `at` moved by `delta` through `count` places, wrapping at both ends. */
 export const stepped = (at: number, delta: number, count: number): number =>
   count === 0 ? 0 : (((at + delta) % count) + count) % count;

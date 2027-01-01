@@ -1,6 +1,6 @@
 import type { WithId } from '@/kernel/shared/typings';
 
-import type { Rect } from '../../camera/index.ts';
+import type { Rect } from '@/board/shared/lib/camera';
 
 /** A node the page's own markup guarantees; its absence is a build bug. */
 export function required<T>(node: T | null, what: string): T {
@@ -20,13 +20,6 @@ export function itemIdAt(target: EventTarget | null): string | undefined {
   if (!(target instanceof Element)) return undefined;
   return target.closest<HTMLElement | SVGElement>('[data-id]')?.dataset['id'];
 }
-
-/**
- * Whether `target` sits in a link an item's text renders, which a press
- * follows rather than dragging, selecting or editing the item it is on.
- */
-export const onLink = (target: EventTarget | null): boolean =>
-  target instanceof Element && target.closest('a[href]') !== null;
 
 /** An item and the rect its node is drawn at. */
 export type Boxed = WithId & { rect: Rect };

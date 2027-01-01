@@ -12,8 +12,6 @@ import {
   writeItems,
 } from './board-file.ts';
 
-import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
-
 // test-reads: src/island-board/app/config/island.yaml
 
 const STAMP = { updated: '2026-11-06T22:30:00.000Z', author: 'agent:lead' };
@@ -168,7 +166,10 @@ describe('board file', () => {
 
   it('holds the island board at a fixed point', () => {
     const text = readFileSync(
-      path.join(REPO_ROOT, 'src/island-board/app/config/island.yaml'),
+      path.join(
+        import.meta.dirname,
+        '../../../../island-board/app/config/island.yaml',
+      ),
       'utf8',
     );
     const items = decodeBoard(text);

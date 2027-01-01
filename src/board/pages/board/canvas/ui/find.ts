@@ -1,7 +1,8 @@
+import { freshIds, matching, stepped } from '@/board/features/drawing';
+
 import { byId, required } from '../lib/dom.ts';
-import { matching, stepped } from '../lib/find.ts';
 import type { Board } from '../model/board.ts';
-import { freshIds, markFound } from './found.ts';
+import { markFound } from './found.ts';
 import { placed } from './view.ts';
 import { focus } from './viewport.ts';
 

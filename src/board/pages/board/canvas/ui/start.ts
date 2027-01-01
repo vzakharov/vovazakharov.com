@@ -5,12 +5,12 @@
 // Namespace import: `import { z }` bundles every zod locale (see the item model).
 import * as z from 'zod';
 
+import { createLift } from '@/board/shared/lib/lift';
 import { itemSchema } from '@/board/entities/item';
+import { layOutSheet } from '@/board/features/sheet';
 
-import { layOutSheet } from '../../sheet/index.ts';
 import { type Capabilities, connect } from '../api/runtime.ts';
 import { byId, required } from '../lib/dom.ts';
-import { createLift } from '../lib/lift.ts';
 import type { Board } from '../model/board.ts';
 import { createStore } from '../model/store.ts';
 import { wireControls } from './controls.ts';

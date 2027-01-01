@@ -3,13 +3,16 @@
  * from the merged items, which at a board's size (dozens of items) costs less
  * than keeping a diff, and leaves no stale node behind a remote edit.
  */
-import type { Item, PlacedItem } from '@/board/entities/item';
-
-import { centreOf, edgePoint, type Rect } from '../../camera/index.ts';
-import { handStroke, jitter, tiltOf, weightOf } from '../lib/hand.ts';
-import { linkRuns } from '../lib/links.ts';
-
-export type LineItem = Extract<Item, { kind: 'line' }>;
+import { centreOf, edgePoint, type Rect } from '@/board/shared/lib/camera';
+import type { LineItem, PlacedItem } from '@/board/entities/item';
+import {
+  authorLabel,
+  handStroke,
+  isTaped,
+  linkRuns,
+  tiltOf,
+  weightOf,
+} from '@/board/features/drawing';
 
 /** The text field a double-click edits on each kind; lines have none. */
 export const EDITABLE_FIELD = {
@@ -42,16 +45,6 @@ export type RenderOptions = {
   /** Display names for `u_…` author ids, resolved by the `user` capability. */
   names: Readonly<Record<string, string>>;
 };
-
-/** Who wrote an item, as a reader of the board would name them. */
-function authorLabel(
-  author: string,
-  names: Readonly<Record<string, string>>,
-): string {
-  if (author.startsWith('agent:')) return author.slice('agent:'.length);
-  const name = names[author] ?? '';
-  return name === '' ? 'someone' : name;
-}
 
 function element(tag: string, className: string, text?: string): HTMLElement {
   const node = document.createElement(tag);
@@ -163,7 +156,7 @@ export function renderItems(
       const node = itemBody(item, options.names);
       node.dataset['id'] = item.id;
       node.style.setProperty('--tilt', `${tiltOf(item.id, item.kind)}deg`);
-      if (jitter(item.id, 'tape') > 0) node.classList.add('taped');
+      if (isTaped(item.id)) node.classList.add('taped');
       node.style.left = `${item.x}px`;
       node.style.top = `${item.y}px`;
       if (item.fresh === true) {

@@ -2,11 +2,11 @@ import type { WithSelected } from '@/kernel/shared/typings';
 
 import type { Zoomed } from '@/scene/shared/lib/plane';
 
+import type { Lift } from '@/board/shared/lib/lift';
 import type { Item } from '@/board/entities/item';
 
 import type { LineLayers } from '../../drawing/index.ts';
 import type { Authoring } from '../api/runtime.ts';
-import type { Lift } from '../lib/lift.ts';
 import type { Store } from './store.ts';
 
 /** Where the viewer is looking, and how close. */

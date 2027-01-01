@@ -10,7 +10,8 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Zoomed } from '@/scene/shared/lib/plane';
 
-import { union } from '../../camera/index.ts';
+import { union } from '@/board/shared/lib/camera';
+
 import { SHEET_MARGIN, sheetFor } from '../lib/sheet.ts';
 
 const detailSchema = z.object({

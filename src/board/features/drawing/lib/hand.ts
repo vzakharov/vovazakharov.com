@@ -41,9 +41,15 @@ export function tiltOf(id: string, kind: PlacedItem['kind']): number {
   return Math.round(jitter(id, 'tilt') * MAX_TILT[kind] * 100) / 100 + 0;
 }
 
-export type Stroke = {
+/** Whether a strip of masking tape holds the item's paper down. */
+export const isTaped = (id: string): boolean => jitter(id, 'tape') > 0;
+
+export type Drawn = {
   /** An SVG path from `a` to `b`. */
   d: string;
+};
+
+export type Stroke = Drawn & {
   /** The curve's point halfway along, where a label sits. */
   mid: Point;
 };

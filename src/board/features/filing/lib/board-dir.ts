@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 import type { Item } from '@/board/entities/item';
 
+import { decodeTitle } from './board-file.ts';
 import { boardDir, type BoardFiles, decodeBoardFiles } from './board-files.ts';
 
 /** A `catch` handler giving `fallback` for a path that does not exist, and rethrowing the rest. */
@@ -40,6 +41,10 @@ export async function readBoardFiles(board: string): Promise<BoardFiles> {
 
 export const readItems = async (board: string): Promise<Item[]> =>
   decodeBoardFiles(board, await readBoardFiles(board));
+
+/** The board's title, from its own file. */
+export const readTitle = async (board: string): Promise<string> =>
+  decodeTitle(await readFile(board, 'utf8'));
 
 /** Image files sit beside the zone files; `icons/` is a directory of its own. */
 export const imagesOf = async (board: string): Promise<string[]> =>

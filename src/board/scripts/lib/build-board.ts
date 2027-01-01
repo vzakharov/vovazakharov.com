@@ -5,10 +5,8 @@ import path from 'node:path';
 import { compileAsync } from 'sass';
 
 import type { Item } from '@/board/entities/item';
+import { boardDir, ICONS, iconsOf, ifMissing, imagesOf, readItems, readTitle } from '@/board/features/filing/index.no-browser';
 
-import { ICONS, iconsOf, ifMissing, imagesOf, readItems } from './board-dir.ts';
-import { decodeTitle } from './board-file.ts';
-import { boardDir } from './board-files.ts';
 import { copiesFile, copyNotice, parseCopies } from './copies.ts';
 
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
@@ -93,7 +91,7 @@ function page(
   <div id="camera">
     <svg id="line-hits" aria-hidden="true"></svg>
     <div id="world"></div>
-    <svg id="lines" aria-hidden="true"></svg>
+    <svg id="lines" class="lines" aria-hidden="true"></svg>
   </div>
 </div>
 ${TOOLBAR}
@@ -115,7 +113,7 @@ const wrapped = (body: string, head = ''): string =>
 /** The page's body, and what it holds in words. */
 async function compose(board: string): Promise<{ html: string; said: string }> {
   const [title, items, script, css] = await Promise.all([
-    readFile(board, 'utf8').then((text) => decodeTitle(text)),
+    readTitle(board),
     readItems(board),
     bundle(),
     compileAsync(STYLESHEET, { style: 'compressed' }).then(
