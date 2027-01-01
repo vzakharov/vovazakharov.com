@@ -179,7 +179,7 @@ export async function rent(io: Runtime, env: NodeJS.ProcessEnv) {
     publishing,
     directory,
     // Arming a lease twice is harmless, so any failure that may pass is retried.
-    { ...WORKER, token, path: leasePath(label), again: isPassing },
+    { ...WORKER, token, route: leasePath(label), again: isPassing },
     leaseSchema,
     { LAUNCH_TOKEN: token, VAST_CLEANUP_KEY: cleanupKey },
   );

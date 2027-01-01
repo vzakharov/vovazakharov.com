@@ -191,7 +191,7 @@ export function vast(
     retrying(io, {
       act: async () => api({ ...question, token }, schema),
       again: (error) => statusOf(error) === 429,
-      tries: 12,
+      attempts: 12,
     });
 
   /** What the account rents now, as whoever holds `token` sees it. */

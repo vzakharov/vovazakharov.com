@@ -180,7 +180,7 @@ async function prepare(io: Runtime, env: NodeJS.ProcessEnv, directory: string) {
       name: 'island-flights',
       config: wranglerConfig,
       token,
-      path: '/lease',
+      route: '/lease',
       again: isRefusal,
     },
     leaseStatusSchema,

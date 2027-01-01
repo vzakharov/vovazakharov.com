@@ -47,28 +47,31 @@ export const isPassing = (error: unknown) =>
   (statusOf(error) ?? 0) >= 500 ||
   (error instanceof PublicError && error.message.endsWith(' did not answer'));
 
-type RetryingParams<T> = {
-  act: () => T | Promise<T>;
+export type Retried = {
   /** Whether a failure is worth another try. */
   again: (error: unknown) => boolean;
-  tries: number;
+};
+
+type RetryingParams<T> = Retried & {
+  act: () => T | Promise<T>;
+  attempts: number;
 };
 
 /**
- * What `act` answers, tried up to `tries` times. The pause between varies, so
+ * What `act` answers, tried up to `attempts` times. The pause between varies, so
  * that runs started together do not keep asking together.
  */
 export async function retrying<T>(
   io: Runtime,
-  { act, again, tries }: RetryingParams<T>,
+  { act, again, attempts }: RetryingParams<T>,
 ): Promise<T> {
   try {
     return await act();
   } catch (error) {
-    if (tries <= 1 || !again(error)) throw error;
+    if (attempts <= 1 || !again(error)) throw error;
   }
   await io.sleep(3000 * (1 + Math.random()));
-  return retrying(io, { act, again, tries: tries - 1 });
+  return retrying(io, { act, again, attempts: attempts - 1 });
 }
 
 /** Asks an API, and answers with what `schema` makes of its JSON. */

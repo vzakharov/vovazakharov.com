@@ -2,12 +2,14 @@ import { unlinkSync, writeFileSync } from 'node:fs';
 import nodePath from 'node:path';
 import { z } from 'zod';
 
-import type { Named } from '@/kernel/shared/typings';
+import type { Named, Routed } from '@/kernel/shared/typings';
 
 import {
   api,
   type Bearing,
   PublicError,
+  type Question,
+  type Retried,
   retrying,
   type Runtime,
 } from './runtime.ts';
@@ -20,15 +22,16 @@ type Account = z.infer<typeof publishingSchema>;
 export const accountUrl = ({ CLOUDFLARE_ACCOUNT_ID }: Account) =>
   `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}`;
 
-/** `token` is the one it will answer about the lease. */
+/**
+ * `route` is where it will answer about the lease, and `token` to whom. `again`
+ * judges every request about the lease, the one that arms it included.
+ */
 type Published = Named &
-  Bearing & {
+  Bearing &
+  Routed &
+  Retried & {
     /** Its `wrangler.jsonc`. */
     config: string;
-    /** Where it answers about the lease. */
-    path: string;
-    /** Which failures of a request about the lease, arming it included, are worth another. */
-    again: (error: unknown) => boolean;
   };
 
 /**
@@ -86,15 +89,14 @@ async function deploy(
       },
     );
   try {
-    await retrying(io, { act: publish, again: () => true, tries: 5 });
+    await retrying(io, { act: publish, again: () => true, attempts: 5 });
   } finally {
     unlinkSync(path);
   }
   return `https://${name}.${subdomain}.workers.dev`;
 }
 
-const WAIT_MS = 3000;
-const TRIES = 12;
+const ATTEMPTS = 12;
 
 /**
  * Publishes the Worker that will hold a rental's lease, and answers how to ask
@@ -112,28 +114,24 @@ export async function leaseWorker<Lease extends { deadline?: number }>(
   secrets: Record<string, string>,
 ) {
   const origin = await deploy(io, account, directory, published, secrets);
-  const { token, path, again } = published;
-  const url = `${origin}${path}`;
-  const lease = async (
-    method: 'GET' | 'POST' | 'DELETE' = 'GET',
-    tries = TRIES,
-  ) =>
-    retrying(io, {
-      act: async () =>
-        api({ subject: 'The lease', url, token, method }, schema),
-      again,
-      tries,
-    });
+  const { token, route, again } = published;
+  const url = `${origin}${route}`;
+  const ask = async (method: Question['method']) =>
+    api({ subject: 'The lease', url, token, method }, schema);
+  const lease = async (method: Question['method'] = 'GET') =>
+    retrying(io, { act: async () => ask(method), again, attempts: ATTEMPTS });
   /** Waits for the Worker just published to answer, with no rental still in it. */
-  async function ready(tries = TRIES): Promise<void> {
-    if (!tries)
-      throw new PublicError('Worker unavailable or previous lease pending');
-    const response = await lease('GET', 1).catch(() => null);
-    if (response === null) {
-      await io.sleep(WAIT_MS);
-      return ready(tries - 1);
-    }
-    if (response.deadline !== undefined)
+  async function ready() {
+    const { deadline } = await retrying(io, {
+      act: async () => ask('GET'),
+      again: () => true,
+      attempts: ATTEMPTS,
+    }).catch((error: unknown) => {
+      throw new PublicError('Worker unavailable or previous lease pending', {
+        cause: error,
+      });
+    });
+    if (deadline !== undefined)
       throw new PublicError('The previous rental is still closing');
   }
   return { origin, lease, ready };

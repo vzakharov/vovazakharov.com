@@ -1,15 +1,39 @@
 {
   "total": {
-    "inputTokens": 25,
-    "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 218701,
-    "cacheReadTokens": 2392551,
-    "outputTokens": 52116,
-    "thinkingTokens": 14629,
-    "responses": 13,
-    "costUsd": 3.2705382000000007
+    "inputTokens": 69,
+    "cacheWrite5mTokens": 219455,
+    "cacheWrite1hTokens": 284575,
+    "cacheReadTokens": 6789221,
+    "outputTokens": 76966,
+    "thinkingTokens": 19745,
+    "responses": 33,
+    "costUsd": 6.271315200000002
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2027-01-01T14:28:03.602Z",
+    "subjectLine": "chore: rehearse on several cards at once, quicker, only what a diff hits",
+    "parts": [
+      {
+        "hours": 7.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "Paid machines and shared secrets under concurrency: a lease per rental, order races, the credit check, rate limits. A mistake leaves a card billing, so it takes a senior."
+      },
+      {
+        "hours": 5.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "The rehearsals' clock against real frames: picking a speed for a card, where held keys and timed shots behave differently, without losing a check."
+      },
+      {
+        "hours": 5.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "A lookup from a diff to the rehearsals it can affect, a workflow after merges, and the finalize steps that report it: known patterns in this repository."
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "oriented",
     "endedOn": null,
@@ -34,50 +58,54 @@
   "url": "https://claude.ai/code/session_01WLCYzwFAfbMzNWrbY5HsPh",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-01T14:14:40.552Z",
-  "lastResponseAt": "2027-01-01T14:22:25.601Z",
+  "lastResponseAt": "2027-01-01T14:28:07.329Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 25,
+    "inputTokens": 46,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 218701,
-    "cacheReadTokens": 2392551,
-    "outputTokens": 52116,
-    "thinkingTokens": 14629,
-    "responses": 13,
-    "costUsd": 3.2705382000000007
+    "cacheWrite1hTokens": 284575,
+    "cacheReadTokens": 5099073,
+    "outputTokens": 56377,
+    "thinkingTokens": 15674,
+    "responses": 22,
+    "costUsd": 4.424138600000001
   },
   "subagents": {
-    "inputTokens": 0,
-    "cacheWrite5mTokens": 0,
+    "inputTokens": 23,
+    "cacheWrite5mTokens": 219455,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 0,
-    "outputTokens": 0,
-    "thinkingTokens": 0,
-    "responses": 0,
-    "costUsd": 0.0
+    "cacheReadTokens": 1690148,
+    "outputTokens": 20589,
+    "thinkingTokens": 4071,
+    "responses": 11,
+    "costUsd": 1.8471766
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 25,
-      "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 218701,
-      "cacheReadTokens": 2392551,
-      "outputTokens": 52116,
-      "thinkingTokens": 14629,
-      "responses": 13,
-      "costUsd": 3.2705382000000007
+      "inputTokens": 69,
+      "cacheWrite5mTokens": 219455,
+      "cacheWrite1hTokens": 284575,
+      "cacheReadTokens": 6789221,
+      "outputTokens": 76966,
+      "thinkingTokens": 19745,
+      "responses": 33,
+      "costUsd": 6.271315200000002
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": null,
   "operatorWords": {
-    "chat": 0,
+    "chat": 6,
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
-  "branchLines": {}
+  "branchLines": {
+    ".md": 8,
+    ".yml": -6,
+    ".ts": 402
+  }
 }

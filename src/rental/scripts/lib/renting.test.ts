@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync } from 'node:fs';
 import nodePath from 'node:path';
 import { it, type TestContext } from 'node:test';
 import { setImmediate } from 'node:timers/promises';
@@ -8,31 +7,19 @@ import { z } from 'zod';
 
 import { RENTAL_MS } from '@/rental/shared/lease';
 
+import {
+  KEYS,
+  machine,
+  NOW,
+  offer,
+  runner,
+  subdomain,
+} from './renting.fixture.ts';
 import { cleanUp, decide, reasonAgainst, rent } from './renting.ts';
 import type { Runtime } from './runtime.ts';
 import { choose } from './vast.ts';
 
 // test-reads: none -- a temporary directory, and stand-ins for every command
-
-const NOW = 1_000_000;
-const KEYS = { VAST_API_KEY: 'vast-key', VAST_CLEANUP_KEY: 'cleanup-key' };
-const offer = {
-  verification: 'verified',
-  rentable: true,
-  rented: false,
-  num_gpus: 1,
-  gpu_name: 'RTX 3090',
-  geolocation: 'Finland, FI',
-  direct_port_count: 12,
-  disk_space: 80,
-  reliability: 0.99,
-  duration: 3600,
-  id: 17,
-  dph_total: 0.23,
-  cpu_cores_effective: 8,
-  inet_up_cost: 0.01,
-  inet_down_cost: 0.01,
-};
 
 const refused = () => new Response('no', { status: 403 });
 /** An account with everything a run needs, answering by path. */
@@ -40,10 +27,7 @@ const account: Record<string, unknown> = {
   'GET /api/v1/instances/': { success: true, instances: [] },
   'GET /api/v0/users/current/': { credit: 4 },
   'POST /api/v0/bundles/': { offers: [offer] },
-  'GET /client/v4/accounts/example/workers/subdomain': {
-    success: true,
-    result: { subdomain: 'example' },
-  },
+  'GET /client/v4/accounts/example/workers/subdomain': subdomain,
   'GET /lease': {},
   'POST /lease': { deadline: NOW + RENTAL_MS },
   'PUT /api/v0/asks/17/': { success: true, new_contract: 21 },
@@ -56,10 +40,7 @@ type FixtureParams = { method: string; body?: string };
  * list is answered from in turn, its last item for good.
  */
 function fixture(t: TestContext, answers: Record<string, unknown> = {}) {
-  const temp = mkdtempSync(nodePath.join(tmpdir(), 'renting-test-'));
-  t.after(() => {
-    rmSync(temp, { recursive: true, force: true });
-  });
+  const { temp, clock, env } = runner(t, 88);
   const calls: string[] = [];
   const commands: string[][] = [];
   const log: string[] = [];
@@ -69,14 +50,9 @@ function fixture(t: TestContext, answers: Record<string, unknown> = {}) {
       Array.isArray(answer) ? [...(answer as unknown[])] : [answer],
     ]),
   );
-  let now = NOW;
   let label: string | undefined;
   const io: Runtime = {
-    now: () => now,
-    sleep: async (ms) => {
-      await setImmediate();
-      now += ms;
-    },
+    ...clock,
     log: (message) => {
       log.push(message);
     },
@@ -103,28 +79,11 @@ function fixture(t: TestContext, answers: Record<string, unknown> = {}) {
       if (call === 'GET /api/v1/instances/' && label !== undefined)
         return Response.json({
           success: true,
-          instances: [
-            {
-              id: 21,
-              label,
-              actual_status: 'running',
-              dph_total: 0.23,
-              public_ipaddr: '1.1.1.1',
-              ports: { '22/tcp': [{ HostPort: '2244' }] },
-            },
-          ],
+          instances: [machine(21, label)],
         });
       return Response.json(answer);
     },
   );
-  const env: NodeJS.ProcessEnv = {
-    NODE_ENV: 'test',
-    GITHUB_RUN_ID: '88',
-    RUNNER_TEMP: temp,
-    CLOUDFLARE_API_TOKEN: 'worker',
-    CLOUDFLARE_ACCOUNT_ID: 'example',
-    ...KEYS,
-  };
   const orders = () => calls.filter((call) => call.startsWith('PUT')).length;
   return { io, env, calls, commands, log, temp, orders };
 }

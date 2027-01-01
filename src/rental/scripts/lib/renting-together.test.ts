@@ -1,36 +1,17 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import nodePath from 'node:path';
+import { readFileSync } from 'node:fs';
 import { it, type TestContext } from 'node:test';
 import { setImmediate } from 'node:timers/promises';
 import { z } from 'zod';
 
 import { RENTAL_MS } from '@/rental/shared/lease';
 
+import { machine, NOW, offer, runner, subdomain } from './renting.fixture.ts';
 import { cleanUp, rent } from './renting.ts';
 import type { Runtime } from './runtime.ts';
 
 // test-reads: none -- temporary directories, and stand-ins for every command
 
-const NOW = 1_000_000;
-const offer = (id: number) => ({
-  id,
-  verification: 'verified',
-  rentable: true,
-  rented: false,
-  num_gpus: 1,
-  gpu_name: 'RTX 3090',
-  geolocation: 'Finland, FI',
-  direct_port_count: 12,
-  disk_space: 80,
-  reliability: 0.99,
-  duration: 3600,
-  dph_total: 0.1 + id / 1000,
-  cpu_cores_effective: 8,
-  inet_up_cost: 0.01,
-  inet_down_cost: 0.01,
-});
 const workerSchema = z.object({ LAUNCH_TOKEN: z.string() });
 
 type FixtureParams = {
@@ -77,23 +58,19 @@ function shared(t: TestContext, credit: number, cards: number) {
       machines.set(Number(id), ordered.label);
       return Response.json({ success: true, new_contract: Number(id) });
     }
-    if (call.endsWith('/subdomain'))
-      return Response.json({ success: true, result: { subdomain: 'example' } });
+    if (call.endsWith('/subdomain')) return Response.json(subdomain);
     if (call.endsWith('/users/current/')) return Response.json({ credit });
     if (call.endsWith('/bundles/'))
       return Response.json({
-        offers: Array.from({ length: cards }, (_, index) => offer(index + 1)),
+        offers: Array.from({ length: cards }, (_, index) => ({
+          ...offer,
+          id: index + 1,
+          dph_total: 0.1 + index / 1000,
+        })),
       });
     return Response.json({
       success: true,
-      instances: [...machines].map(([machine, name]) => ({
-        id: machine,
-        label: name,
-        actual_status: 'running',
-        dph_total: 0.23,
-        public_ipaddr: '1.1.1.1',
-        ports: { '22/tcp': [{ HostPort: '2244' }] },
-      })),
+      instances: [...machines].map(([order, name]) => machine(order, name)),
     });
   }
   t.mock.method(
@@ -107,17 +84,9 @@ function shared(t: TestContext, credit: number, cards: number) {
 
   /** One run of the workflow, on a runner of its own. */
   function run(id: number) {
-    const temp = mkdtempSync(nodePath.join(tmpdir(), 'together-test-'));
-    t.after(() => {
-      rmSync(temp, { recursive: true, force: true });
-    });
-    let now = NOW;
+    const { clock, env } = runner(t, id);
     const io: Runtime = {
-      now: () => now,
-      sleep: async (ms) => {
-        await setImmediate();
-        now += ms;
-      },
+      ...clock,
       log: (message) => {
         assert.ok(!message.includes(worker.LAUNCH_TOKEN || 'no token yet'));
       },
@@ -129,15 +98,6 @@ function shared(t: TestContext, credit: number, cards: number) {
           );
         return Buffer.from('');
       },
-    };
-    const env: NodeJS.ProcessEnv = {
-      NODE_ENV: 'test',
-      GITHUB_RUN_ID: String(id),
-      RUNNER_TEMP: temp,
-      CLOUDFLARE_API_TOKEN: 'worker',
-      CLOUDFLARE_ACCOUNT_ID: 'example',
-      VAST_API_KEY: 'vast-key',
-      VAST_CLEANUP_KEY: 'cleanup-key',
     };
     return {
       rent: async () => rent(io, env),
@@ -152,6 +112,12 @@ function shared(t: TestContext, credit: number, cards: number) {
       .toSorted((a, b) => a - b);
   return { runs, leases, unarmed, holders };
 }
+
+/** What each run that failed said of it. */
+const failuresOf = (ends: ReadonlyArray<PromiseSettledResult<unknown>>) =>
+  ends.flatMap((end) =>
+    end.status === 'rejected' ? [String(end.reason)] : [],
+  );
 
 it('gives five runs at once a card and an armed lease each', async (t) => {
   const { runs, leases, unarmed, holders } = shared(t, 4, 6);
@@ -168,9 +134,7 @@ it('gives five runs at once a card and an armed lease each', async (t) => {
 it('leaves without a card the runs there are none for', async (t) => {
   const { runs, holders } = shared(t, 4, 3);
   const ends = await Promise.allSettled(runs.map(async (run) => run.rent()));
-  const failures = ends.flatMap((end) =>
-    end.status === 'rejected' ? [String(end.reason)] : [],
-  );
+  const failures = failuresOf(ends);
   assert.equal(failures.length, 2);
   for (const failure of failures) assert.match(failure, /went to someone else/);
   assert.equal(holders().length, 3);
@@ -188,9 +152,7 @@ it('gives up a card the credit turns out not to cover beside the others', async 
       }
     }),
   );
-  const failures = ends.flatMap((end) =>
-    end.status === 'rejected' ? [String(end.reason)] : [],
-  );
+  const failures = failuresOf(ends);
   assert.ok(failures.length > 0);
   for (const failure of failures) assert.match(failure, /short of credit/);
   assert.equal(holders().length, runs.length - failures.length);
