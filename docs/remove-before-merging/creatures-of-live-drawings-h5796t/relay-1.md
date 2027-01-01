@@ -57,6 +57,13 @@ alone.
     line with no part on the sheet and off it at once; is a whole night worth
     following in more than one room; is it none of the others; is it harmless to
     whoever did nothing.
+- **The operator writes to the makers directly**, in the app. To the maker of
+  `nobody-in-it`: agents may extend a drawing of only a face to a full body,
+  which went into the runbook, and the two sticks stay legs, though the operator
+  had taken them for a neck. To the other two: is theirs on "that
+  weird-glitchy-vhs floor"? Only where nobody has pinned it, as on a slot, where
+  the server rolls a home, 49 for `kept-waiting` and 52 for the fish. On the
+  live site each stays where it was pinned, so each is filmed there too.
 
 ## Errors and dead ends
 
@@ -65,16 +72,16 @@ None.
 ## State
 
 - Branch `claude/creatures-of-live-drawings-h5796t`, renamed from
-  `claude/lucid-pasteur-h5796t`, at `main` but for this file. No pull request.
+  `claude/lucid-pasteur-h5796t`, on top of `main`. No pull request yet.
   The pull request goes into `creatures`, not `main`.
 - No open pull request had `creatures` as its base when the run began, so no
   earlier run was cut short.
-- **All three makers were running when this was written, and their work is in this
-  container only**, unpushed, under `.claude/worktrees/`:
+- `nobody-in-it`, drawing `25/7311889/7530304`, is judged and squashed onto this
+  branch as `962eb94d6`, its maker's cost rows left out.
+- **The other two makers were running when this was written, and their work is
+  in this container only**, unpushed, under `.claude/worktrees/`:
   - `agent-a14cabf989c5d913d`, drawing `14/5438/4282`: a creature named
     `kept-waiting`, all committed up to `f8aa3f02b`.
-  - `agent-a5136cad567e0ec18`, drawing `25/7311889/7530304`: a creature named
-    `nobody-in-it`, all committed up to `fd8aee9ee`.
   - `agent-a44f7a10c379530b9`, drawing `32/188901643/337147660`: a creature
     named `fish-in-shoes`, all committed up to `88f0a9879`.
   - Their reports wake this session. If this container is gone, so are they, and
@@ -103,8 +110,8 @@ None.
 ## Next step
 
 Go on with the operator's "go per src/cube/features/creatures/RUNBOOK.md (live
-site)" from the runbook's step 5: once all three makers have reported, judge each by
-its drawing, then land, publish and open the pull request as steps 6 to 9 say.
+site)" from the runbook's step 5: once the two makers still at work have reported, judge
+each by its drawing, then land, publish and open the pull request as steps 6 to 9 say.
 Where the worktrees are gone, from step 3.
 
 ## Last agent turn
