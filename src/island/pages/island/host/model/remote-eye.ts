@@ -3,30 +3,30 @@ import { z } from 'zod';
 import { OUR_WORLD } from '@/island/entities/terrain';
 import type { Scrubbing } from '@/island/features/clock';
 import { type Intent, STILL } from '@/island/features/eye';
-import { worldNumber } from '@/island/features/flight';
+import { worldNumberSchema } from '@/island/features/flight';
 
-const axisValue = z.number().min(-1).max(1);
+const axisValueSchema = z.number().min(-1).max(1);
 const limit = (v: number, max: number) => Math.max(-max, Math.min(max, v));
-const movement = z.number().min(-8).max(8);
-const clock = z.strictObject({
+const movementSchema = z.number().min(-8).max(8);
+const clockSchema = z.strictObject({
   scrub: z.union([z.literal(-1), z.literal(0), z.literal(1)]),
   fast: z.boolean(),
 });
 const motionSchema = z.strictObject({
-  shift: z.tuple([movement, movement]).readonly(),
-  doublings: movement,
-  twist: movement,
-  nod: movement,
+  shift: z.tuple([movementSchema, movementSchema]).readonly(),
+  doublings: movementSchema,
+  twist: movementSchema,
+  nod: movementSchema,
 });
-const input = motionSchema.extend({
-  steer: z.tuple([axisValue, axisValue]),
-  climb: axisValue,
-  turn: axisValue,
-  tilt: axisValue,
-  world: worldNumber.optional(),
-  clock: clock
+const inputSchema = motionSchema.extend({
+  steer: z.tuple([axisValueSchema, axisValueSchema]),
+  climb: axisValueSchema,
+  turn: axisValueSchema,
+  tilt: axisValueSchema,
+  world: worldNumberSchema.optional(),
+  clock: clockSchema
     .extend({ toggle: z.int().nonnegative() })
-    .or(clock.extend({ running: z.boolean() }))
+    .or(clockSchema.extend({ running: z.boolean() }))
     .optional(),
 });
 
@@ -42,7 +42,7 @@ function addMotion(a: Motion, b: Motion): Motion {
 
 type Controls = {
   received: number;
-  held: z.output<typeof input>;
+  held: z.output<typeof inputSchema>;
   motion: Motion;
   toggle: number;
   legacyRunning: boolean;
@@ -83,7 +83,7 @@ export function remoteEye(setWorld?: (world: string) => void) {
       peers.delete(peer);
     },
     receive(raw: unknown, peer = 'local') {
-      const parsed = input.safeParse(raw);
+      const parsed = inputSchema.safeParse(raw);
       if (!parsed.success) return;
       const received = performance.now();
       const { clock: time, world: requested } = parsed.data;

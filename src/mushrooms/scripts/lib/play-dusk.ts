@@ -17,12 +17,12 @@ import { z } from 'zod';
 import { DUSK_MS } from '@/mushrooms/shared/world';
 
 import {
-  type Controls,
-  DuskShown,
-  Fireflies,
-  Point,
-  State,
-  SunAt,
+  type controlsSchema,
+  duskShownSchema,
+  firefliesSchema,
+  pointSchema,
+  stateSchema,
+  sunAtSchema,
 } from './mushroom-probe-answers.ts';
 import {
   deselect,
@@ -70,9 +70,9 @@ async function shootFlare(
     '__probe.eye()',
     z.object({ width: z.number(), height: z.number() }),
   );
-  const off = ({ x, y }: z.infer<typeof Point>) =>
+  const off = ({ x, y }: z.infer<typeof pointSchema>) =>
     Math.hypot(x - width / 2, y - height / 2);
-  const lit = await page.evaluate('__probe.fireflies()', Fireflies);
+  const lit = await page.evaluate('__probe.fireflies()', firefliesSchema);
   const tapped = lit
     .filter(({ x, y }) => x > 0 && x < width && y > 0 && y < height)
     .toSorted((a, b) => off(a) - off(b))[0];
@@ -83,7 +83,7 @@ async function shootFlare(
   }
   await page.tap(tapped);
   await page.step(FLARING);
-  const after = await page.evaluate('__probe.fireflies()', Fireflies);
+  const after = await page.evaluate('__probe.fireflies()', firefliesSchema);
   const flared = after.find(({ index }) => index === tapped.index);
   note(
     `firefly ${String(tapped.index)} on ${String(tapped.host)}: flare ${String(flared?.flare ?? null)}`,
@@ -104,24 +104,24 @@ async function shootFlare(
 /** Every piece the house picker offers put into each of the opening's mushrooms, the newest first, and the picker closed and the mushroom let go, so no glow of a selection lies over the windows. */
 async function furnish(
   page: Page,
-  controls: z.infer<typeof Controls>,
+  controls: z.infer<typeof controlsSchema>,
   expect: Expect,
 ): Promise<void> {
-  const pick = async (at: z.infer<typeof Point>) => {
+  const pick = async (at: z.infer<typeof pointSchema>) => {
     await page.tap(at);
     await page.step(6);
   };
   await page.tap(controls.house);
   await page.step(OPEN_FRAMES);
   await inTurn(controls.housePicker, pick);
-  const { mushrooms } = await page.evaluate('__probe.state()', State);
+  const { mushrooms } = await page.evaluate('__probe.state()', stateSchema);
   const older = mushrooms.at(-2);
   const at =
     older === undefined
       ? null
       : await page.evaluate(
           `__probe.mushroom(${JSON.stringify(older)})`,
-          Point.nullable(),
+          pointSchema.nullable(),
         );
   if (at) {
     await pick(at);
@@ -130,7 +130,10 @@ async function furnish(
   await pick(controls.house);
   await deselect(page);
   await page.step(SETTLE);
-  const { houses, furnishing } = await page.evaluate('__probe.state()', State);
+  const { houses, furnishing } = await page.evaluate(
+    '__probe.state()',
+    stateSchema,
+  );
   expect(
     !furnishing && houses.every(({ windows }) => windows.length > 0),
     `the houses were left ${JSON.stringify(houses)}, the picker ${furnishing ? 'open' : 'shut'}`,
@@ -139,12 +142,12 @@ async function furnish(
 
 export async function playDusk(
   page: Page,
-  controls: z.infer<typeof Controls>,
+  controls: z.infer<typeof controlsSchema>,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
-  const dusk = async () => page.evaluate('__probe.dusk()', DuskShown);
-  const sunAt = async () => page.evaluate('__probe.sunAt()', SunAt);
+  const dusk = async () => page.evaluate('__probe.dusk()', duskShownSchema);
+  const sunAt = async () => page.evaluate('__probe.sunAt()', sunAtSchema);
   await furnish(page, controls, expect);
   const butterfly = await releaseButterfly(page, controls);
   const day = await dusk();
@@ -203,10 +206,10 @@ export async function playDusk(
 /** The meadow on a dark page: in full day all the same, dusk being the game's. */
 export async function playDark(
   page: Page,
-  _controls: z.infer<typeof Controls>,
+  _controls: z.infer<typeof controlsSchema>,
   expect: Expect,
 ): Promise<void> {
-  const opened = await page.evaluate('__probe.dusk()', DuskShown);
+  const opened = await page.evaluate('__probe.dusk()', duskShownSchema);
   expect(
     opened.level === 0 && opened.toward === 'day',
     `a dark page opened at ${String(opened.level)}, not full day`,

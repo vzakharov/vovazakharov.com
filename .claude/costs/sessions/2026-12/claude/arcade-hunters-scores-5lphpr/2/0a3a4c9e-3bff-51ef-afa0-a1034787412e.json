@@ -1,0 +1,108 @@
+{
+  "total": {
+    "inputTokens": 20,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 93222,
+    "cacheReadTokens": 1110717,
+    "outputTokens": 3809,
+    "thinkingTokens": 403,
+    "responses": 9,
+    "costUsd": 1.0441794
+  },
+  "estimate": {
+    "at": "2027-01-01T11:49:09.188Z",
+    "subjectLine": "chore: take main into the arcade packs branch and finalize it",
+    "parts": [
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "twenty commits of main rewrote the score and presence code the branch also changes, so the merge needs someone who understands both"
+      },
+      {
+        "hours": 1.5,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "five browser rehearsals and a count of the live score tables have to be run and read"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": null,
+    "endedOn": null,
+    "endedAt": null,
+    "contextTokens": null,
+    "spend": {
+      "inputTokens": 20,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 93222,
+      "cacheReadTokens": 1110717,
+      "outputTokens": 3809,
+      "thinkingTokens": 403,
+      "responses": 9,
+      "costUsd": 1.0441794
+    }
+  },
+  "sessionId": "0a3a4c9e-3bff-51ef-afa0-a1034787412e",
+  "branch": "claude/arcade-hunters-scores-5lphpr",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "Use the `relay` skill's `take` on the branch `claude/arcade-hunters-scores-5lphpr` (PR #362): you pick it up from the session https://claude.ai/code/session_01W…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzwhJHH3RaBUj7D2Meu",
+  "operator": "vzakharov",
+  "firstResponseAt": "2027-01-01T11:48:32.197Z",
+  "lastResponseAt": "2027-01-01T11:50:34.793Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 20,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 93222,
+    "cacheReadTokens": 1110717,
+    "outputTokens": 3809,
+    "thinkingTokens": 403,
+    "responses": 9,
+    "costUsd": 1.0441794
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 20,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 93222,
+      "cacheReadTokens": 1110717,
+      "outputTokens": 3809,
+      "thinkingTokens": 403,
+      "responses": 9,
+      "costUsd": 1.0441794
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 301,
+    ".tsx": 98,
+    ".ts": 1146,
+    ".json": 17,
+    ".scss": 5,
+    ".yaml": 8
+  }
+}

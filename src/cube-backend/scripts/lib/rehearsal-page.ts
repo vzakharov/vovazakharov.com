@@ -7,14 +7,14 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import {
   base64url,
-  NEWS,
   type News,
-  PRESENCE,
+  newsSchema,
   type Presence,
-  SEATED,
+  presenceSchema,
   type Seated,
-  SEATING,
+  seatedSchema,
   type Seating,
+  seatingSchema,
 } from '@/cube/shared/backend-protocol';
 import { encodeAddress, planted, type Pose } from '@/cube/entities/world';
 
@@ -47,8 +47,10 @@ const DRAWN_BYTES = 8000;
 /** Where a browser keeps who is signed in, as the cube's account feature names it. */
 const IDENTITY_KEY = 'cube.player';
 
-const HEARD = z.array(z.union([NEWS, SEATED, PRESENCE]));
-const SAT = z.array(SEATING);
+const heardSchema = z.array(
+  z.union([newsSchema, seatedSchema, presenceSchema]),
+);
+const satSchema = z.array(seatingSchema);
 
 /** A player's page: its tab, and what a rehearsal does with it. */
 export type PlayerPage = ReturnType<typeof playerPage>;
@@ -179,9 +181,9 @@ export function playerPage(
     },
     /** All the page has heard since it opened. */
     heard: async (): Promise<Array<News | Seated | Presence>> =>
-      tab.evaluate('window.told', HEARD),
+      tab.evaluate('window.told', heardSchema),
     /** All the page has said of what its player does at arcade machines since it opened. */
-    sat: async (): Promise<Seating[]> => tab.evaluate('window.sat', SAT),
+    sat: async (): Promise<Seating[]> => tab.evaluate('window.sat', satSchema),
     shoot: async (file: string): Promise<void> => {
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(

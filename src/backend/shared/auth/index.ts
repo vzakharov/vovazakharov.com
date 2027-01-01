@@ -4,4 +4,4 @@
  * match.
  */
 
-export { bearerOf, opens, SECRET } from './secret';
+export { bearerOf, opens, secretSchema } from './secret';

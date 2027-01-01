@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import nodePath from 'node:path';
 import { z } from 'zod';
 
-import { FLIGHT_HEIGHT } from '@/island/shared/flight-protocol';
+import { flightHeightSchema } from '@/island/shared/flight-protocol';
 
-import { LEASE_STATUS } from '@/island-backend/entities/room';
+import { leaseStatusSchema } from '@/island-backend/entities/room';
 
 import { desktop } from './desktop.ts';
 import { api, FlightError, type Runtime, runtime } from './runtime.ts';
@@ -32,33 +32,33 @@ function readSettings<T extends z.ZodObject>(
   return result.data;
 }
 
-const required = z.string().trim().min(1);
-const base = z.object({
+const requiredSchema = z.string().trim().min(1);
+const baseSchema = z.object({
   FLIGHT_MODE: z.literal('cleanup'),
   GITHUB_RUN_ID: z.string().regex(/^\d+$/),
-  RUNNER_TEMP: required,
-  VAST_API_KEY: required,
+  RUNNER_TEMP: requiredSchema,
+  VAST_API_KEY: requiredSchema,
 });
-const mailbox = z.string().regex(/^[\w+.-]+@[\w.-]+\.[A-Za-z]+$/);
-const optionalKey = z
+const mailboxSchema = z.string().regex(/^[\w+.-]+@[\w.-]+\.[A-Za-z]+$/);
+const optionalKeySchema = z
   .string()
   .trim()
   .optional()
   .transform((value) => (value === '' ? undefined : value));
-const settings = z.object({
-  CLOUDFLARE_API_TOKEN: required,
-  CLOUDFLARE_ACCOUNT_ID: required,
-  ISLAND_EMAIL_FROM: mailbox,
-  ISLAND_EMAIL_TO: mailbox,
-  ISLAND_SSH_KEY: required,
-  ISLAND_EMAIL_TOKEN: optionalKey,
-  VAST_CLEANUP_KEY: required,
+const settingsSchema = z.object({
+  CLOUDFLARE_API_TOKEN: requiredSchema,
+  CLOUDFLARE_ACCOUNT_ID: requiredSchema,
+  ISLAND_EMAIL_FROM: mailboxSchema,
+  ISLAND_EMAIL_TO: mailboxSchema,
+  ISLAND_SSH_KEY: requiredSchema,
+  ISLAND_EMAIL_TOKEN: optionalKeySchema,
+  VAST_CLEANUP_KEY: requiredSchema,
 });
-const preparation = base.extend({
+const preparationSchema = baseSchema.extend({
   FLIGHT_MODE: z.enum(['check', 'launch']),
   FLIGHT_HOST: z.enum(['auto', 'vm', 'container']).default('auto'),
-  FLIGHT_HEIGHT,
-  ...settings.shape,
+  FLIGHT_HEIGHT: flightHeightSchema,
+  ...settingsSchema.shape,
 });
 const workerName = 'island-flights';
 const wranglerConfig = nodePath.resolve(
@@ -67,7 +67,7 @@ const wranglerConfig = nodePath.resolve(
 );
 
 /** The Cloudflare account, which serves the guests and sends the mail. */
-function cloudflare(io: Runtime, env: z.infer<typeof settings>) {
+function cloudflare(io: Runtime, env: z.infer<typeof settingsSchema>) {
   const account = env.CLOUDFLARE_ACCOUNT_ID;
   const token = env.CLOUDFLARE_API_TOKEN;
   const root = `https://api.cloudflare.com/client/v4/accounts/${account}`;
@@ -75,7 +75,7 @@ function cloudflare(io: Runtime, env: z.infer<typeof settings>) {
   /** Mails the owner, and fails unless Cloudflare took the message for them. */
   async function email(subject: string, text: string) {
     const to = env.ISLAND_EMAIL_TO;
-    const addresses = z.array(z.string()).default([]);
+    const addressesSchema = z.array(z.string()).default([]);
     const {
       result: { delivered, queued },
     } = await api(
@@ -88,7 +88,10 @@ function cloudflare(io: Runtime, env: z.infer<typeof settings>) {
       },
       z.object({
         success: z.literal(true),
-        result: z.object({ delivered: addresses, queued: addresses }),
+        result: z.object({
+          delivered: addressesSchema,
+          queued: addressesSchema,
+        }),
       }),
     );
     if (![...delivered, ...queued].includes(to))
@@ -191,8 +194,8 @@ async function waitForOffer(io: Runtime, provider: Vast) {
 async function prepare(io: Runtime, env: NodeJS.ProcessEnv, directory: string) {
   const config =
     env['FLIGHT_MODE'] === 'cleanup'
-      ? { ...readSettings(base, env), FLIGHT_HOST: undefined }
-      : readSettings(preparation, env);
+      ? { ...readSettings(baseSchema, env), FLIGHT_HOST: undefined }
+      : readSettings(preparationSchema, env);
   const {
     FLIGHT_MODE: mode,
     FLIGHT_HOST: preference,
@@ -245,7 +248,7 @@ async function prepare(io: Runtime, env: NodeJS.ProcessEnv, directory: string) {
   const lease = async (method: 'GET' | 'POST' | 'DELETE' = 'GET') =>
     api(
       { subject: 'The flight Worker', url: `${origin}/lease`, token, method },
-      LEASE_STATUS,
+      leaseStatusSchema,
     );
   /** Waits for the Worker just published to answer, with no flight still in it. */
   async function ready(tries: number): Promise<void> {

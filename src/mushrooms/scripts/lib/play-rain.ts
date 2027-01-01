@@ -28,7 +28,11 @@ import { closingStep } from '@/mushrooms/features/flowers-close';
 import { LINGER_MS } from '@/mushrooms/features/insects-fly/index.node-safe';
 
 import { budgetReport } from './frame-budget.ts';
-import { type Controls, Shower, Sun } from './mushroom-probe-answers.ts';
+import {
+  type controlsSchema,
+  showerSchema,
+  sunSchema,
+} from './mushroom-probe-answers.ts';
 import {
   type Expect,
   FRAME_MS,
@@ -101,7 +105,7 @@ async function turnToRainbow(page: Page): Promise<number> {
   await page.key('ArrowRight', 'keyDown');
   const hold = async (held: number): Promise<number> => {
     const [middle = null] = (
-      await page.trace(CHUNK, '__probe.rainbowAt()', Sun)
+      await page.trace(CHUNK, '__probe.rainbowAt()', sunSchema)
     ).slice(-1);
     const centred =
       middle !== null && Math.abs(middle - width / 2) <= width / 6;
@@ -114,11 +118,11 @@ async function turnToRainbow(page: Page): Promise<number> {
 
 export async function playRain(
   page: Page,
-  controls: z.infer<typeof Controls>,
+  controls: z.infer<typeof controlsSchema>,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
-  const shower = async () => page.evaluate('__probe.rain()', Shower);
+  const shower = async () => page.evaluate('__probe.rain()', showerSchema);
   await inTurn(GROWN, async (species) =>
     grow(page, controls, controls.picker[MUSHROOM_SPECIES.indexOf(species)]),
   );
@@ -209,7 +213,7 @@ export async function playRain(
     SETTLE + Math.max(RAINBOW_FULL - DRY - REPAINT - turnedFor - SETTLE, 0),
   );
   const after = await shower();
-  const rainbowAt = await page.evaluate('__probe.rainbowAt()', Sun);
+  const rainbowAt = await page.evaluate('__probe.rainbowAt()', sunSchema);
   expect(after.rainbow > 0, 'no rainbow once the rain stopped');
   expect(
     rainbowAt !== null,

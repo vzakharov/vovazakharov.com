@@ -17,10 +17,10 @@ import {
 } from '@/mushrooms/shared/world';
 
 import {
-  type Camera,
-  type Controls,
-  Eye,
-  Point,
+  type cameraSchema,
+  type controlsSchema,
+  eyeSchema,
+  pointSchema,
 } from './mushroom-probe-answers.ts';
 import {
   dragMoves,
@@ -45,10 +45,10 @@ const RISEN = Math.ceil(RISE_EASE * FPS) + 30;
  * stands at the finger's row within `UNDER_SHARE` of the swipe.
  */
 function checkUnderFinger(
-  camera: z.infer<typeof Camera>,
+  camera: z.infer<typeof cameraSchema>,
   pressed: Seen,
-  start: z.infer<typeof Point>,
-  fingers: ReadonlyArray<z.infer<typeof Point>>,
+  start: z.infer<typeof pointSchema>,
+  fingers: ReadonlyArray<z.infer<typeof pointSchema>>,
   eyes: readonly Seen[],
   expect: Expect,
   note: (line: string) => void,
@@ -80,12 +80,12 @@ function checkUnderFinger(
 
 export async function playFlightDrag(
   page: Page,
-  controls: z.infer<typeof Controls>,
-  camera: z.infer<typeof Camera>,
+  controls: z.infer<typeof controlsSchema>,
+  camera: z.infer<typeof cameraSchema>,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
-  const eye = async () => page.evaluate('__probe.eye()', Eye);
+  const eye = async () => page.evaluate('__probe.eye()', eyeSchema);
   const flip = async (gait: Seen['gait']) => {
     await page.tap(controls.gait);
     await page.step(RISEN);
@@ -93,7 +93,7 @@ export async function playFlightDrag(
     expect(now === gait, `the gait button left the gait ${now}, not ${gait}`);
   };
   await flip('flight');
-  const from = await page.evaluate(BARE_START, Point.nullable());
+  const from = await page.evaluate(BARE_START, pointSchema.nullable());
   if (from === null) {
     note('no bare ground to drag from: the flight drag is not played');
   } else {
@@ -107,7 +107,7 @@ export async function playFlightDrag(
       down,
       DRAG_MOVES,
       '__probe.eye()',
-      Eye,
+      eyeSchema,
     );
     checkUnderFinger(
       camera,

@@ -16,21 +16,21 @@ import { createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 
 import {
-  DEATH,
   type Death,
+  deathSchema,
   doerOf,
   type Drawing,
-  ENTRY,
   type Entry,
+  entrySchema,
   type Gift,
   type Hung,
-  LOCATION,
+  locationSchema,
   POCKET_PREFIX,
   type Recorded,
   type ScoredAt,
   SCORES_PREFIX,
   scoresAt,
-  STROKES,
+  strokesSchema,
   thingOf,
   type ToldGame,
   type Writing,
@@ -65,14 +65,14 @@ const emptyPocket = (player: string): Pocket => ({
   matchboxes: [],
 });
 
-const PLACE = createSelectSchema(place, { pose: LOCATION }).omit({
+const placeSchema = createSelectSchema(place, { pose: locationSchema }).omit({
   account: true,
 });
 
-const TAXED = createSelectSchema(taxed, { at: z.number().array() });
+const taxedSchema = createSelectSchema(taxed, { at: z.number().array() });
 
 /** Where a player is: their pose, and whether they are out on the island. */
-export type Place = z.infer<typeof PLACE>;
+export type Place = z.infer<typeof placeSchema>;
 
 /** Whoever may be somewhere: null until they have said where. */
 export type WithPlace = { at: Place | null };
@@ -91,7 +91,7 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
       .from(entry)
       .get();
     const seq = (last?.seq ?? 0) + 1;
-    const written = ENTRY.parse({ ...writing, seq });
+    const written = entrySchema.parse({ ...writing, seq });
     const row = { seq, entry: written };
     db.insert(entry)
       .values({ thing: thingOf(written), ...row })
@@ -103,7 +103,7 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
   /** How `thing` stands; null for one the ledger never heard of. */
   const standing = (thing: string): Entry | null => {
     const row = db.select().from(entry).where(eq(entry.thing, thing)).get();
-    return row === undefined ? null : ENTRY.parse(row.entry);
+    return row === undefined ? null : entrySchema.parse(row.entry);
   };
 
   /** The entry of the drawing pinned in the restroom of key `room`, null where none is. */
@@ -127,7 +127,7 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
     const own = eq(taxed.account, account);
     const row = db.select().from(taxed).where(own).get();
     if (row === undefined) return [];
-    return TAXED.parse(row).at.filter((at) => at > now - HOUR_MS);
+    return taxedSchema.parse(row).at.filter((at) => at > now - HOUR_MS);
   };
 
   const entries = (which?: SQL): Entry[] =>
@@ -137,7 +137,7 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
       .where(which)
       .orderBy(asc(entry.seq))
       .all()
-      .map((row) => ENTRY.parse(row.entry));
+      .map((row) => entrySchema.parse(row.entry));
 
   const tables = (): Table[] =>
     entries(like(entry.thing, `${SCORES_PREFIX}%`)).flatMap((held) =>
@@ -214,7 +214,7 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
     drawnIn: (room: string): Drawing | null => {
       const row = db.select().from(drawn).where(eq(drawn.room, room)).get();
       if (row === undefined || pinnedIn(room)?.fate === 'hidden') return null;
-      return STROKES.parse(row.redrawn ?? row.strokes);
+      return strokesSchema.parse(row.redrawn ?? row.strokes);
     },
 
     /** Drops a player's own strokes in the restroom of key `room` where others hang in place of them. */
@@ -292,7 +292,7 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
         .from(place)
         .where(eq(place.account, account))
         .get();
-      return row === undefined ? null : PLACE.parse(row);
+      return row === undefined ? null : placeSchema.parse(row);
     },
 
     /** Everybody who ever was anywhere. */
@@ -332,7 +332,7 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
         .from(waiting)
         .where(eq(waiting.account, account))
         .get();
-      return row === undefined ? null : DEATH.parse(row.death);
+      return row === undefined ? null : deathSchema.parse(row.death);
     },
 
     /** Has `death` wait for `account`, unless one waits already. */

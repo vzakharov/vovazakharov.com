@@ -8,7 +8,7 @@
 
 import { z } from 'zod';
 
-import { type Controls, Point } from './mushroom-probe-answers.ts';
+import { type controlsSchema, pointSchema } from './mushroom-probe-answers.ts';
 import { type Expect, grow, type Page } from './mushroom-probe-drive.ts';
 import { nearestOpening, TUFTS } from './play-tufts.ts';
 
@@ -67,7 +67,7 @@ const GROWN = `(() => {
     planting: meadow.planting !== undefined,
   };
 })()`;
-const Grown = z.object({
+const grownSchema = z.object({
   mushrooms: z.number(),
   planted: z.number(),
   selected: z.string().nullable(),
@@ -84,17 +84,17 @@ const SETTLE_FRAMES = 150;
  */
 export async function playHeldDrags(
   page: Page,
-  controls: z.infer<typeof Controls>,
+  controls: z.infer<typeof controlsSchema>,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
-  const grown = async () => page.evaluate(GROWN, Grown);
+  const grown = async () => page.evaluate(GROWN, grownSchema);
   /**
    * A drag from bare ground `by` the screen's width and height, `held` the
    * state it starts from.
    */
-  const dragFrom = async (held: string, by: z.infer<typeof Point>) => {
-    const start = await page.evaluate(BARE_START, Point.nullable());
+  const dragFrom = async (held: string, by: z.infer<typeof pointSchema>) => {
+    const start = await page.evaluate(BARE_START, pointSchema.nullable());
     if (start === null) {
       note(`no bare ground to drag from with ${held}: that drag is not played`);
       return;
@@ -133,7 +133,7 @@ export async function playHeldDrags(
   }
 
   // The flower picker open on a tuft: the nearest that opens it.
-  const tufts = await page.evaluate(TUFTS, z.array(Point));
+  const tufts = await page.evaluate(TUFTS, z.array(pointSchema));
   if (await nearestOpening(page, tufts)) {
     await dragFrom('the flower picker open on a tuft', { x: -0.15, y: 0 });
   } else {

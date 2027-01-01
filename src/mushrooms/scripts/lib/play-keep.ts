@@ -14,11 +14,11 @@ import { z } from 'zod';
 import { DUSK_MS } from '@/mushrooms/shared/world';
 
 import {
-  type Controls,
-  DuskShown,
-  Eye,
-  Insects,
-  State,
+  type controlsSchema,
+  duskShownSchema,
+  eyeSchema,
+  insectsSchema,
+  stateSchema,
 } from './mushroom-probe-answers.ts';
 import {
   deselect,
@@ -42,7 +42,10 @@ const EYE_EPSILON = 1e-3;
 
 /** What a reload must bring back, and the hash it opened at. */
 async function kept(page: Page) {
-  const { mushrooms, houses } = await page.evaluate('__probe.state()', State);
+  const { mushrooms, houses } = await page.evaluate(
+    '__probe.state()',
+    stateSchema,
+  );
   return {
     hash: await page.evaluate('location.hash', z.string()),
     meadow: {
@@ -53,9 +56,9 @@ async function kept(page: Page) {
         z.array(z.string()),
       ),
     },
-    dusk: await page.evaluate('__probe.dusk()', DuskShown),
-    eye: await page.evaluate('__probe.eye()', Eye),
-    insects: await page.evaluate('__probe.insects()', Insects),
+    dusk: await page.evaluate('__probe.dusk()', duskShownSchema),
+    eye: await page.evaluate('__probe.eye()', eyeSchema),
+    insects: await page.evaluate('__probe.insects()', insectsSchema),
   };
 }
 
@@ -88,7 +91,7 @@ function cameBackAtRest(
 
 export async function playKeep(
   page: Page,
-  controls: z.infer<typeof Controls>,
+  controls: z.infer<typeof controlsSchema>,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
@@ -112,7 +115,8 @@ export async function playKeep(
     before.meadow.houses.some(({ windows }) => windows.length > 0),
     'no house was furnished to keep',
   );
-  const clock = (await page.evaluate('__probe.state()', State)).clock * 1000;
+  const clock =
+    (await page.evaluate('__probe.state()', stateSchema)).clock * 1000;
   expect(
     before.insects.some(({ arrives }) => arrives > clock),
     'no butterfly was in the air at the reload',

@@ -7,7 +7,7 @@ import { z } from 'zod';
  * packed least significant bit first, offset by `2^(bits−1) − 1` so they are
  * unsigned, and base64-encoded.
  */
-const PinnedRowSchema = z.object({
+const pinnedRowSchema = z.object({
   world: z.string().regex(/^(0|[1-9]\d*)$/),
   degree: z.number().int().min(0),
   bits: z.number().int().min(2).max(32),
@@ -15,7 +15,7 @@ const PinnedRowSchema = z.object({
   words: z.string(),
 });
 
-export type PinnedRow = z.infer<typeof PinnedRowSchema>;
+export type PinnedRow = z.infer<typeof pinnedRowSchema>;
 
 /** The largest word magnitude at `bits` bits; `−reach..reach` all fit. */
 const reachOf = (bits: number) => 2 ** (bits - 1) - 1;
@@ -121,7 +121,7 @@ const PINNED_ROWS: Partial<Record<string, () => Promise<unknown>>> = {
 export async function pinnedRow(world: string): Promise<PinnedRow | undefined> {
   const load = PINNED_ROWS[world];
   if (!load) return undefined;
-  const row = PinnedRowSchema.parse(await load());
+  const row = pinnedRowSchema.parse(await load());
   if (row.world !== world)
     throw new Error(`pinnedRow: row for #${row.world} filed as #${world}`);
   return row;

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { WithHeaders } from '../http';
 
 /** A secret as a deploy put it: one long enough that nobody guesses it. */
-export const SECRET = z.string().min(32);
+export const secretSchema = z.string().min(32);
 
 const encoder = new TextEncoder();
 
@@ -17,7 +17,7 @@ const encoder = new TextEncoder();
  * another request in.
  */
 export function opens(given: string, secret: string | undefined): boolean {
-  const checked = SECRET.safeParse(secret);
+  const checked = secretSchema.safeParse(secret);
   if (!checked.success) return false;
   const offered = encoder.encode(given);
   const expected = encoder.encode(checked.data);

@@ -13,7 +13,7 @@ import path from 'node:path';
 
 import {
   backendOf,
-  ENTRIES,
+  entriesSchema,
   LEDGER_PATH,
 } from '@/cube/shared/backend-protocol';
 import { CREATURES } from '@/cube/features/happenings';
@@ -34,7 +34,7 @@ const BACKEND = backendOf(ASKED_WORLD);
 
 const { waiting, bereft } = waitingIn(
   ASKED_WORLD,
-  ENTRIES.parse(await told(BACKEND, LEDGER_PATH)),
+  entriesSchema.parse(await told(BACKEND, LEDGER_PATH)),
   CREATURES,
 );
 const sheets = await Promise.all(

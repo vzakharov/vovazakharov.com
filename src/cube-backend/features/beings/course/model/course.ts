@@ -2,24 +2,24 @@ import { z } from 'zod';
 
 import { clamp01, lerp, smooth } from '@/scene/shared/lib/ease';
 
-import { LOCATION, type Location } from '@/cube/shared/backend-protocol';
+import { type Location, locationSchema } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import { shortTurn } from '@/cube/shared/lib/turn';
 import { type Room, roomAt, roomKey } from '@/cube/entities/world';
 
-const { room: ROOM } = LOCATION.shape;
+const { room: ROOM } = locationSchema.shape;
 
 /**
  * A point of a course: `t` seconds into it, `east` and `south` of the
  * north-west corner of the course's room in room sides.
  */
-const MARK = z.object({
+const markSchema = z.object({
   t: z.number(),
   east: z.number(),
   south: z.number(),
 });
 
-export type Mark = z.infer<typeof MARK>;
+export type Mark = z.infer<typeof markSchema>;
 
 /**
  * A being's way over one floor: where it is at any moment from `starts`, in
@@ -29,16 +29,16 @@ export type Mark = z.infer<typeof MARK>;
  * at the end, null where it keeps the way it came. `isBackwards`, it is
  * walked with its back to the way it goes.
  */
-export const COURSE = z.object({
+export const courseSchema = z.object({
   room: ROOM,
   starts: z.number(),
   yaw: z.number(),
   faces: z.number().nullable(),
   isBackwards: z.boolean().optional(),
-  marks: z.array(MARK).min(1),
+  marks: z.array(markSchema).min(1),
 });
 
-export type Course = z.infer<typeof COURSE>;
+export type Course = z.infer<typeof courseSchema>;
 
 /** How long a course runs, in seconds. */
 export const runsFor = ({ marks }: Course): number => marks.at(-1)?.t ?? 0;

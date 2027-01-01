@@ -35,11 +35,11 @@ import {
 import { cloudAt } from '@/mushrooms/entities/landscape/index.node-safe';
 
 import {
-  Camera,
-  type Controls,
-  Eye,
-  Point,
-  Sun,
+  cameraSchema,
+  type controlsSchema,
+  eyeSchema,
+  pointSchema,
+  sunSchema,
 } from './mushroom-probe-answers.ts';
 import {
   type Arrow,
@@ -58,7 +58,7 @@ import {
   type Seen,
   turned,
   WALKING,
-  Walking,
+  walkingSchema,
 } from './play-walk-checks.ts';
 import { playFlightDrag } from './play-walk-flight.ts';
 import { playHorizonSwipe } from './play-walk-swipe.ts';
@@ -86,7 +86,7 @@ const BEDS = `(() => {
       .map(([id, { container }]) => ['flower:' + id, placed(container)]),
   ]);
 })()`;
-const Beds = z.record(z.string(), Point);
+const bedsSchema = z.record(z.string(), pointSchema);
 
 /**
  * The points in the sky with nothing drawn over them, near the middle, in
@@ -106,9 +106,9 @@ const SKY = `(() => {
   }
   return { points, clouds: rain.placed().map((cloud) => cloud ?? null) };
 })()`;
-const Sky = z.object({
-  points: z.array(Point),
-  clouds: z.array(Point.extend({ r: z.number() }).nullable()),
+const skySchema = z.object({
+  points: z.array(pointSchema),
+  clouds: z.array(pointSchema.extend({ r: z.number() }).nullable()),
 });
 
 /**
@@ -117,16 +117,16 @@ const Sky = z.object({
  */
 async function skyStart(
   page: Page,
-): Promise<z.infer<typeof Point> | undefined> {
-  const { points, clouds } = await page.evaluate(SKY, Sky);
+): Promise<z.infer<typeof pointSchema> | undefined> {
+  const { points, clouds } = await page.evaluate(SKY, skySchema);
   const placed = clouds.map((cloud) => cloud ?? undefined);
   return points.find((point) => cloudAt(point, placed) === undefined);
 }
 
 /** The farthest any bed object in `before` or `after` stands from itself in the other, in CSS px; a missing one counts as infinitely far. */
 function moved(
-  before: z.infer<typeof Beds>,
-  after: z.infer<typeof Beds>,
+  before: z.infer<typeof bedsSchema>,
+  after: z.infer<typeof bedsSchema>,
 ): number {
   const ids = new Set([...Object.keys(before), ...Object.keys(after)]);
   return Math.max(
@@ -140,18 +140,18 @@ function moved(
 
 export async function playWalk(
   page: Page,
-  controls: z.infer<typeof Controls>,
+  controls: z.infer<typeof controlsSchema>,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
-  const eye = async () => page.evaluate('__probe.eye()', Eye);
+  const eye = async () => page.evaluate('__probe.eye()', eyeSchema);
   const taps = async () => page.evaluate(TAPS, z.string());
   /** `key` held `frames` frames and let go, then left to settle: the eye frame by frame throughout. */
   const hold = async (key: Arrow, frames: number) => {
     await page.key(key, 'keyDown');
-    const held = await page.trace(frames, WALKING, Walking);
+    const held = await page.trace(frames, WALKING, walkingSchema);
     await page.key(key, 'keyUp');
-    const after = await page.trace(SETTLE_FRAMES, WALKING, Walking);
+    const after = await page.trace(SETTLE_FRAMES, WALKING, walkingSchema);
     return [...held, ...after];
   };
   const shoot = async (name: string) => {
@@ -161,21 +161,24 @@ export async function playWalk(
 
   const opening = await eye();
   const bob = BOB_SHARE * opening.height;
-  const camera = await page.evaluate('__probe.scene.layout.camera', Camera);
+  const camera = await page.evaluate(
+    '__probe.scene.layout.camera',
+    cameraSchema,
+  );
   const cover = (x: number) => browRow(camera, x);
   await shoot('opening');
   const tapsBefore = await taps();
 
   // Toward the clump, then back.
   await page.key('ArrowUp', 'keyDown');
-  const ahead = await page.trace(Math.round(FPS * 1.2), WALKING, Walking);
+  const ahead = await page.trace(Math.round(FPS * 1.2), WALKING, walkingSchema);
   await shoot('forward');
   ahead.push(
-    await page.evaluate(WALKING, Walking),
-    ...(await page.trace(Math.round(FPS * 1.3), WALKING, Walking)),
+    await page.evaluate(WALKING, walkingSchema),
+    ...(await page.trace(Math.round(FPS * 1.3), WALKING, walkingSchema)),
   );
   await page.key('ArrowUp', 'keyUp');
-  ahead.push(...(await page.trace(SETTLE_FRAMES, WALKING, Walking)));
+  ahead.push(...(await page.trace(SETTLE_FRAMES, WALKING, walkingSchema)));
   await shoot('near');
   checkWalk(opening, ahead, bob, 'ArrowUp', expect, note);
   checkPops(ahead, cover, 'ArrowUp', expect, note);
@@ -191,26 +194,26 @@ export async function playWalk(
 
   // All the way round on `→`, shooting a quarter and a half turn, then
   // back on `←` held as long.
-  const beds = await page.evaluate(BEDS, Beds);
-  const sunAt = async () => page.evaluate('__probe.sun()', Sun);
+  const beds = await page.evaluate(BEDS, bedsSchema);
+  const sunAt = async () => page.evaluate('__probe.sun()', sunSchema);
   const sunFrom = await sunAt();
   const full = Math.ceil(((2 * Math.PI) / TURN_CRUISE) * FPS) + 30;
   const quarter = Math.round((Math.PI / 2 / TURN_CRUISE) * FPS);
   const TURNING = '[__probe.eye().heading, __probe.sun()]';
-  const Turning = z.tuple([z.number(), Sun]);
+  const turningSchema = z.tuple([z.number(), sunSchema]);
   /** `frames` frames of the turn traced, then one drawn and shot as `name`. */
   const turnOn = async (frames: number, name: string) => [
-    ...(await page.trace(frames - 1, TURNING, Turning)),
-    await shoot(name).then(async () => page.evaluate(TURNING, Turning)),
+    ...(await page.trace(frames - 1, TURNING, turningSchema)),
+    await shoot(name).then(async () => page.evaluate(TURNING, turningSchema)),
   ];
   await page.key('ArrowRight', 'keyDown');
   const round = [
     ...(await turnOn(quarter, 'quarter')),
     ...(await turnOn(quarter, 'half')),
-    ...(await page.trace(full - 2 * quarter, TURNING, Turning)),
+    ...(await page.trace(full - 2 * quarter, TURNING, turningSchema)),
   ];
   await page.key('ArrowRight', 'keyUp');
-  round.push(...(await page.trace(SETTLE_FRAMES, TURNING, Turning)));
+  round.push(...(await page.trace(SETTLE_FRAMES, TURNING, turningSchema)));
   checkTurn(
     [rested.heading, ...round.map(([heading]) => heading)],
     expect,
@@ -230,7 +233,7 @@ export async function playWalk(
     `the sun left the screen at frame ${String(sunGone)} of the turn and came back at ${String(sunBack)}`,
   );
   await hold('ArrowLeft', full);
-  const returned = moved(beds, await page.evaluate(BEDS, Beds));
+  const returned = moved(beds, await page.evaluate(BEDS, bedsSchema));
   expect(
     returned <= SAME_PX,
     `→ then ← held as long left a bed object ${returned.toFixed(2)} px from where it stood`,
@@ -265,7 +268,7 @@ export async function playWalk(
     );
 
     // A drag down the screen pulls the ground toward the eye: it walks.
-    const from = await page.evaluate(BARE_START, Point.nullable());
+    const from = await page.evaluate(BARE_START, pointSchema.nullable());
     if (from !== null) {
       const down = {
         ...from,
@@ -277,9 +280,9 @@ export async function playWalk(
         down,
         DRAG_MOVES,
         '__probe.eye()',
-        Eye,
+        eyeSchema,
       );
-      const chase = await page.trace(SETTLE_FRAMES, '__probe.eye()', Eye);
+      const chase = await page.trace(SETTLE_FRAMES, '__probe.eye()', eyeSchema);
       checkWalk(
         pressed,
         [...held, ...chase],
@@ -327,12 +330,12 @@ export async function playWalk(
  */
 async function playStrafes(
   page: Page,
-  camera: z.infer<typeof Camera>,
+  camera: z.infer<typeof cameraSchema>,
   bob: number,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
-  const eye = async () => page.evaluate('__probe.eye()', Eye);
+  const eye = async () => page.evaluate('__probe.eye()', eyeSchema);
   /** `seen` from `from`: square to the heading, which holds, and walked `by`'s way. */
   const checkSquare = (from: Seen, seen: readonly Seen[], by: string) => {
     const last = seen.at(-1) ?? from;
@@ -352,7 +355,7 @@ async function playStrafes(
     return side;
   };
 
-  const start = await page.evaluate(BARE_START, Point.nullable());
+  const start = await page.evaluate(BARE_START, pointSchema.nullable());
   if (start === null) {
     note('no bare ground to drag from: the strafing drag is not played');
   } else {
@@ -374,10 +377,16 @@ async function playStrafes(
       return goneAlong(pressed, under, pressed.heading);
     };
     const frames = DRAG_MOVES;
-    const down = await page.dragTraced(start, to, frames, '__probe.eye()', Eye);
+    const down = await page.dragTraced(
+      start,
+      to,
+      frames,
+      '__probe.eye()',
+      eyeSchema,
+    );
     await page.step(1);
     await page.shoot('walk-strafe-drag-lift');
-    const chase = await page.trace(FPS * 4, '__probe.eye()', Eye);
+    const chase = await page.trace(FPS * 4, '__probe.eye()', eyeSchema);
     await page.step(1);
     await page.shoot('walk-strafe-drag-rest');
     checkWalk(pressed, [...down, ...chase], bob, 'drag', expect, note, frames);
@@ -416,15 +425,15 @@ async function playStrafes(
 
   const keyed = await eye();
   await page.key('KeyC', 'keyDown');
-  const held = await page.trace(Math.round(FPS * 0.75), WALKING, Walking);
+  const held = await page.trace(Math.round(FPS * 0.75), WALKING, walkingSchema);
   await page.step(1);
   await page.shoot('walk-strafe-key');
   held.push(
-    await page.evaluate(WALKING, Walking),
-    ...(await page.trace(Math.round(FPS * 0.75), WALKING, Walking)),
+    await page.evaluate(WALKING, walkingSchema),
+    ...(await page.trace(Math.round(FPS * 0.75), WALKING, walkingSchema)),
   );
   await page.key('KeyC', 'keyUp');
-  held.push(...(await page.trace(SETTLE_FRAMES, WALKING, Walking)));
+  held.push(...(await page.trace(SETTLE_FRAMES, WALKING, walkingSchema)));
   checkWalk(keyed, held, bob, 'KeyC', expect, note);
   checkSquare(keyed, held, 'c');
 }

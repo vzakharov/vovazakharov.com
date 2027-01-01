@@ -16,7 +16,7 @@ export const GOOGLE_CLIENT_ID =
 export const SIGNED_IN_PATH = '/cube/signed-in';
 
 /** The number of what a page asks over the socket, which its answer carries back. */
-export const NUMBERED = z.object({ ask: z.number().int().nonnegative() });
+export const numberedSchema = z.object({ ask: z.number().int().nonnegative() });
 
 /** Each of the union `Each` before it is numbered, its number being its `Key`. */
 export type Unnumbered<Each, Key extends PropertyKey> = Each extends unknown
@@ -24,22 +24,24 @@ export type Unnumbered<Each, Key extends PropertyKey> = Each extends unknown
   : never;
 
 /** 32 bytes in base64url, unpadded: the player's cube key and the IDs made from it. */
-export const BYTES_32 = z.string().regex(/^[\w-]{43}$/);
+export const bytes32Schema = z.string().regex(/^[\w-]{43}$/);
 
 /**
  * What proves a Google account: the Drive token Google hands back on sign-in,
  * which the Worker asks Google whose it is.
  */
-const SIGNED = z.object({ token: z.string().min(1) });
+const signedSchema = z.object({ token: z.string().min(1) });
 
 /**
  * `POST /forget`: the Google account, and the session of the player whose data
  * is deleted, where the page has one.
  */
-export const FORGET_REQUEST = SIGNED.extend({ session: z.string().optional() });
+export const forgetRequestSchema = signedSchema.extend({
+  session: z.string().optional(),
+});
 
 /** `POST /session`: the Google account, and the cube key its Drive holds. */
-export const SESSION_REQUEST = SIGNED.extend({ key: BYTES_32 });
+export const sessionRequestSchema = signedSchema.extend({ key: bytes32Schema });
 
 /** Where the page has Google's tokens made, which takes the client's secret. */
 export const GOOGLE_PATH = '/google';
@@ -48,8 +50,8 @@ export const GOOGLE_PATH = '/google';
  * `POST /google`: the code Google's window came back with and the verifier of
  * its PKCE challenge, or the refresh token an earlier one was answered with.
  */
-export const GOOGLE_REQUEST = z.union([
-  z.strictObject({ code: z.string().min(1), verifier: BYTES_32 }),
+export const googleRequestSchema = z.union([
+  z.strictObject({ code: z.string().min(1), verifier: bytes32Schema }),
   z.strictObject({ refresh: z.string().min(1) }),
 ]);
 
@@ -57,7 +59,7 @@ export const GOOGLE_REQUEST = z.union([
  * What Google answers either with, passed on as it is; the refresh token comes
  * for a code alone.
  */
-export const GOOGLE_GRANT = z.object({
+export const googleGrantSchema = z.object({
   access_token: z.string().min(1),
   /** How many seconds the access token is good for. */
   expires_in: z.number(),
@@ -69,7 +71,10 @@ export const GOOGLE_GRANT = z.object({
  * A session's answer: the player's public ID, and a token the Worker reads
  * back to know them until it expires.
  */
-export const SESSION = z.object({ publicId: BYTES_32, session: z.string() });
+export const sessionSchema = z.object({
+  publicId: bytes32Schema,
+  session: z.string(),
+});
 
 /**
  * Why a cube key, or a session opened with it, is turned away: the account
@@ -78,6 +83,6 @@ export const SESSION = z.object({ publicId: BYTES_32, session: z.string() });
  */
 export const REFUSALS = ['other', 'retired', 'banned'] as const;
 
-export const REFUSAL = z.object({ reason: z.enum(REFUSALS) });
+export const refusalSchema = z.object({ reason: z.enum(REFUSALS) });
 
 export type Refusal = (typeof REFUSALS)[number];

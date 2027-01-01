@@ -18,7 +18,7 @@ import {
   TURN_CRUISE,
 } from '@/mushrooms/shared/world';
 
-import { Eye, type Point } from './mushroom-probe-answers.ts';
+import { eyeSchema, type pointSchema } from './mushroom-probe-answers.ts';
 import {
   type Arrow,
   type Expect,
@@ -59,14 +59,14 @@ export const WALKING = `({
     }),
   ]),
 })`;
-export const Walking = Eye.extend({
+export const walkingSchema = eyeSchema.extend({
   tops: z.record(
     z.string(),
     z.object({ top: z.number(), height: z.number(), x: z.number() }).nullable(),
   ),
 });
 
-export type Seen = z.infer<typeof Eye>;
+export type Seen = z.infer<typeof eyeSchema>;
 
 /** The heading's change from `from` to `to`, the short way round. */
 export function turned(from: number, to: number): number {
@@ -155,8 +155,8 @@ const BACK_SLACK = 0.05;
 
 /** How far the eye went from `from` to `to` along `heading`, in plane units. */
 export function goneAlong(
-  from: z.infer<typeof Point>,
-  to: z.infer<typeof Point>,
+  from: z.infer<typeof pointSchema>,
+  to: z.infer<typeof pointSchema>,
   heading: number,
 ): number {
   const way = forwardOf(heading);
@@ -239,7 +239,7 @@ export function checkTurn(
  * the game hides it at (`SLIVER_SLACK`).
  */
 export function checkPops(
-  seen: ReadonlyArray<z.infer<typeof Walking>>,
+  seen: ReadonlyArray<z.infer<typeof walkingSchema>>,
   cover: (x: number) => number,
   by: Arrow,
   expect: Expect,

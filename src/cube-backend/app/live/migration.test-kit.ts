@@ -2,11 +2,19 @@ import assert from 'node:assert/strict';
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
 
-import { ENTRY, type Entry, thingOf } from '@/cube/shared/backend-protocol';
+import {
+  type Entry,
+  entrySchema,
+  thingOf,
+} from '@/cube/shared/backend-protocol';
 
 import { migrated } from '@/cube-backend/shared/sql/index.test-only';
 
-const ROW = z.object({ thing: z.string(), seq: z.number(), entry: z.string() });
+const rowSchema = z.object({
+  thing: z.string(),
+  seq: z.number(),
+  entry: z.string(),
+});
 
 type Held = ReadonlyArray<
   Record<string, unknown> &
@@ -39,8 +47,8 @@ export const entriesIn = (database: DatabaseSync): Entry[] =>
     .prepare('SELECT * FROM entry ORDER BY seq')
     .all()
     .map((raw) => {
-      const { thing, seq, entry } = ROW.parse(raw);
-      const parsed = ENTRY.parse(JSON.parse(entry));
+      const { thing, seq, entry } = rowSchema.parse(raw);
+      const parsed = entrySchema.parse(JSON.parse(entry));
       assert.equal(thing, thingOf(parsed));
       assert.equal(seq, parsed.seq);
       return parsed;

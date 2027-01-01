@@ -1,9 +1,14 @@
 import { z } from 'zod';
 
-import { STROKES } from './drawing';
-import { CUBLES, ENTRIES, MOUNT, SHEET } from './ledger';
-import { LOCATION, ROOM_KEY } from './presence';
-import { BYTES_32, NUMBERED, type Unnumbered } from './wire';
+import { strokesSchema } from './drawing';
+import {
+  cublesSchema,
+  entriesSchema,
+  mountSchema,
+  sheetSchema,
+} from './ledger';
+import { locationSchema, roomKeySchema } from './presence';
+import { bytes32Schema, numberedSchema, type Unnumbered } from './wire';
 
 /**
  * What a page asks of the world. `hello` opens every socket: the session of
@@ -19,35 +24,46 @@ import { BYTES_32, NUMBERED, type Unnumbered } from './wire';
  * score of the play they were last at on the machine they sit at, whether it
  * was lost or got up from.
  */
-export const COMMAND = z.discriminatedUnion('do', [
-  NUMBERED.extend({
+export const commandSchema = z.discriminatedUnion('do', [
+  numberedSchema.extend({
     do: z.literal('hello'),
     session: z.string().optional(),
     since: z.number().int().nonnegative(),
   }),
-  NUMBERED.extend({ do: z.literal('buy'), room: ROOM_KEY, mount: MOUNT }),
-  NUMBERED.extend({ do: z.literal('take'), room: ROOM_KEY }),
-  NUMBERED.extend({ do: z.literal('strike'), box: ROOM_KEY }),
-  NUMBERED.extend({ do: z.literal('light'), room: ROOM_KEY, box: ROOM_KEY }),
-  NUMBERED.extend({
+  numberedSchema.extend({
+    do: z.literal('buy'),
+    room: roomKeySchema,
+    mount: mountSchema,
+  }),
+  numberedSchema.extend({ do: z.literal('take'), room: roomKeySchema }),
+  numberedSchema.extend({ do: z.literal('strike'), box: roomKeySchema }),
+  numberedSchema.extend({
+    do: z.literal('light'),
+    room: roomKeySchema,
+    box: roomKeySchema,
+  }),
+  numberedSchema.extend({
     do: z.literal('pick'),
     what: z.enum(['haunted-sheet', 'pen']),
-    room: ROOM_KEY,
+    room: roomKeySchema,
   }),
-  NUMBERED.extend({
+  numberedSchema.extend({
     do: z.literal('pin'),
-    room: ROOM_KEY,
-    sheet: SHEET,
-    strokes: STROKES,
+    room: roomKeySchema,
+    sheet: sheetSchema,
+    strokes: strokesSchema,
   }),
-  NUMBERED.extend({ do: z.literal('go'), room: ROOM_KEY }),
-  NUMBERED.extend({ do: z.literal('back') }),
-  NUMBERED.extend({ do: z.literal('risen') }),
-  NUMBERED.extend({ do: z.literal('free'), count: CUBLES.positive() }),
-  NUMBERED.extend({ do: z.literal('record') }),
+  numberedSchema.extend({ do: z.literal('go'), room: roomKeySchema }),
+  numberedSchema.extend({ do: z.literal('back') }),
+  numberedSchema.extend({ do: z.literal('risen') }),
+  numberedSchema.extend({
+    do: z.literal('free'),
+    count: cublesSchema.positive(),
+  }),
+  numberedSchema.extend({ do: z.literal('record') }),
 ]);
 
-export type Command = z.infer<typeof COMMAND>;
+export type Command = z.infer<typeof commandSchema>;
 
 /** A command as the page states it, before the socket numbers it. */
 export type Asked = Unnumbered<Command, 'ask'>;
@@ -87,13 +103,13 @@ export type Denial = (typeof DENIALS)[number];
  * A death: where the body stood, where the being that killed it stood, and
  * when, in milliseconds since the epoch.
  */
-export const DEATH = z.object({
-  pose: LOCATION,
-  by: LOCATION,
+export const deathSchema = z.object({
+  pose: locationSchema,
+  by: locationSchema,
   at: z.number(),
 });
 
-export type Death = z.infer<typeof DEATH>;
+export type Death = z.infer<typeof deathSchema>;
 
 /** What somebody may have died in. */
 export type WithDeath = { death: Death | null };
@@ -103,45 +119,48 @@ const TAXES = ['teleportation', 'resurrection'] as const;
 
 export type Tax = (typeof TAXES)[number];
 
-const PRICED = z.object({ price: CUBLES.positive() });
+const pricedSchema = z.object({ price: cublesSchema.positive() });
 
 /** What something costs, in cubles. */
-export type Priced = z.infer<typeof PRICED>;
+export type Priced = z.infer<typeof pricedSchema>;
 
-const TAXED = PRICED.extend({ on: z.enum(TAXES) });
+const taxedSchema = pricedSchema.extend({ on: z.enum(TAXES) });
 
 /** A tax just paid. */
-export type Taxed = z.infer<typeof TAXED>;
+export type Taxed = z.infer<typeof taxedSchema>;
 
 /** How long one who has turned up somewhere may still go back, before the tax on it is taken, in seconds. */
 export const TAX_WAITS = 10;
 
-const OWED = TAXED.extend({
+const owedSchema = taxedSchema.extend({
   /** How long it still waits, in milliseconds. */
   waitsMs: z.number().nonnegative(),
   /** Where the player is brought back to if they would rather not pay; null for the island. */
-  back: LOCATION.nullable(),
+  back: locationSchema.nullable(),
 });
 
 /** A tax that is yet to be taken. */
-export type Owed = z.infer<typeof OWED>;
+export type Owed = z.infer<typeof owedSchema>;
 
-const GIFT = z.object({ cubles: CUBLES.positive(), isFirst: z.boolean() });
+const giftSchema = z.object({
+  cubles: cublesSchema.positive(),
+  isFirst: z.boolean(),
+});
 
 /** Cubles given for showing up, `isFirst` where it was the first time ever. */
-export type Gift = z.infer<typeof GIFT>;
+export type Gift = z.infer<typeof giftSchema>;
 
 /** How many a player set alight that have yet to kill them: a sin each, which a death by it atones for. */
-const SINS = z.object({ sins: z.number().int().nonnegative() });
+const sinsSchema = z.object({ sins: z.number().int().nonnegative() });
 
 /** Where somebody left: in the cube, or out on the island. */
-export const LAST_PLACE = z.union([LOCATION, z.literal('ashore')]);
+export const lastPlaceSchema = z.union([locationSchema, z.literal('ashore')]);
 
-export type LastPlace = z.infer<typeof LAST_PLACE>;
+export type LastPlace = z.infer<typeof lastPlaceSchema>;
 
-const LEAVING = z.object({
+const leavingSchema = z.object({
   /** Where in the cube the player left. */
-  left: LOCATION.optional(),
+  left: locationSchema.optional(),
   /** Whether a being hunts them, and so waits for a step off `left`. */
   isHunted: z.boolean().optional(),
   /** Whether they left out on the island. */
@@ -149,7 +168,7 @@ const LEAVING = z.object({
 });
 
 /** How a player left, as they are told on coming back: nothing for one who has never been here. */
-export type Leaving = z.infer<typeof LEAVING>;
+export type Leaving = z.infer<typeof leavingSchema>;
 
 /**
  * What the world tells a page, a body's `PRESENCE` aside. `welcome` says who
@@ -157,33 +176,33 @@ export type Leaving = z.infer<typeof LEAVING>;
  * go to that player alone, as do their `sins` whenever those change, any tax
  * they have paid, and the one they are `owed` for, null once it is not to be.
  */
-export const NEWS = z.discriminatedUnion('news', [
+export const newsSchema = z.discriminatedUnion('news', [
   z.object({
     news: z.literal('answer'),
     ask: z.number(),
     denied: z.enum(DENIALS).optional(),
   }),
-  SINS.extend({
+  sinsSchema.extend({
     news: z.literal('welcome'),
-    player: BYTES_32,
+    player: bytes32Schema,
     /** The presence id of the page's own body, which a being's `prey` may name. */
     body: z.string(),
     /** A session to keep in place of the one the page said hello with. */
     session: z.string(),
     /** What was given for showing up today, where anything was. */
-    gift: GIFT.optional(),
+    gift: giftSchema.optional(),
     /**
      * When the next gift may come, in milliseconds since the epoch, for a
      * player who has had all of a month's.
      */
     giftsFrom: z.number().optional(),
-    ...LEAVING.shape,
+    ...leavingSchema.shape,
   }),
-  z.object({ news: z.literal('entries'), entries: ENTRIES }),
-  z.object({ news: z.literal('death'), death: DEATH }),
-  SINS.extend({ news: z.literal('sins') }),
-  z.object({ news: z.literal('owed'), owed: OWED.nullable() }),
-  TAXED.extend({ news: z.literal('taxed') }),
+  z.object({ news: z.literal('entries'), entries: entriesSchema }),
+  z.object({ news: z.literal('death'), death: deathSchema }),
+  sinsSchema.extend({ news: z.literal('sins') }),
+  z.object({ news: z.literal('owed'), owed: owedSchema.nullable() }),
+  taxedSchema.extend({ news: z.literal('taxed') }),
 ]);
 
-export type News = z.infer<typeof NEWS>;
+export type News = z.infer<typeof newsSchema>;

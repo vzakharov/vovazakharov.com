@@ -28,7 +28,7 @@ const READY_TIMEOUT_MS = 120_000;
 const POLL_MS = 100;
 const JPEG_QUALITY = 90;
 
-const ConsoleCall = z.object({
+const consoleCallSchema = z.object({
   type: z.string(),
   args: z.array(
     z.object({ value: z.unknown(), description: z.string().optional() }),
@@ -91,7 +91,7 @@ try {
     errors.push(message);
   });
   tab.on('Runtime.consoleAPICalled', (params) => {
-    const { type, args } = ConsoleCall.parse(params);
+    const { type, args } = consoleCallSchema.parse(params);
     if (type !== 'error') return;
     errors.push(
       args
@@ -159,10 +159,10 @@ try {
   await shoot(frames);
 
   if (only === undefined) {
-    const numbers = z.array(z.number());
-    const sky = await call('probe', PROBE, numbers);
+    const numbersSchema = z.array(z.number());
+    const sky = await call('probe', PROBE, numbersSchema);
     const planet = await call('build', GROUND, z.number());
-    const redraws = await call('cost', TIMED, numbers);
+    const redraws = await call('cost', TIMED, numbersSchema);
     await mkdir(path.dirname(PROBE_FILE), { recursive: true });
     await writeFile(
       PROBE_FILE,

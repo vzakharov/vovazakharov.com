@@ -23,12 +23,12 @@ import {
 } from '@/mushrooms/entities/mushroom/index.node-safe';
 
 import {
-  type Controls,
-  Eye,
-  FlowerAt,
-  MapShown,
-  type Point,
-  State,
+  type controlsSchema,
+  eyeSchema,
+  flowerAtSchema,
+  mapShownSchema,
+  type pointSchema,
+  stateSchema,
 } from './mushroom-probe-answers.ts';
 import {
   type Expect,
@@ -58,19 +58,19 @@ const FLOWERS_SEEN = `[...__probe.scene.flowers.shown]
 /** Where the door stands in the house picker. */
 const DOOR = FURNISHINGS.indexOf('door');
 
-const Seen = z.array(FlowerAt);
+const seenSchema = z.array(flowerAtSchema);
 
 export async function playMap(
   page: Page,
-  controls: z.infer<typeof Controls>,
+  controls: z.infer<typeof controlsSchema>,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
-  const map = async () => page.evaluate('__probe.map()', MapShown);
-  const state = async () => page.evaluate('__probe.state()', State);
-  const eyeNow = async () => page.evaluate('__probe.eye()', Eye);
+  const map = async () => page.evaluate('__probe.map()', mapShownSchema);
+  const state = async () => page.evaluate('__probe.state()', stateSchema);
+  const eyeNow = async () => page.evaluate('__probe.eye()', eyeSchema);
   /** A tap on the sheet, away from the button, shuts it. */
-  const shut = async (screen: z.infer<typeof Eye>, open: string) => {
+  const shut = async (screen: z.infer<typeof eyeSchema>, open: string) => {
     await page.tap({ x: screen.width / 2, y: screen.height / 2 });
     await page.step(UNFOLDED);
     expect(
@@ -98,13 +98,13 @@ export async function playMap(
     const [shown, eye, seen] = await Promise.all([
       map(),
       eyeNow(),
-      page.evaluate(FLOWERS_SEEN, Seen),
+      page.evaluate(FLOWERS_SEEN, seenSchema),
     ]);
     expect(shown.open, `the map button did not open the map (${open})`);
     const { drawn } = shown;
     if (drawn) {
       const { child, ahead, flowers, things, scale } = drawn;
-      const onSheet = ({ x, y }: z.infer<typeof Point>) =>
+      const onSheet = ({ x, y }: z.infer<typeof pointSchema>) =>
         x > 0 && x < eye.width && y > 0 && y < eye.height;
       const off = [child, ...flowers].filter((at) => !onSheet(at));
       expect(
@@ -228,7 +228,7 @@ export async function playMap(
 /** Furnishes the selected mushroom, the newest, with the house picker's `pieces`, and fails unless it holds them after. */
 async function furnishNewest(
   page: Page,
-  controls: z.infer<typeof Controls>,
+  controls: z.infer<typeof controlsSchema>,
   expect: Expect,
   pieces: readonly number[],
 ): Promise<void> {
@@ -241,7 +241,9 @@ async function furnishNewest(
   });
   await page.tap(controls.house);
   await page.step(30);
-  const house = (await page.evaluate('__probe.state()', State)).houses.at(-1);
+  const house = (await page.evaluate('__probe.state()', stateSchema)).houses.at(
+    -1,
+  );
   expect(
     house?.door === pieces.includes(DOOR) &&
       house.windows.length === pieces.filter((piece) => piece !== DOOR).length,
