@@ -15,11 +15,11 @@ import { TICKS } from '../../design';
 import { bodiesSeen, type Tell } from '../../engine';
 import type { Part } from '../../grammar';
 import { PARTS } from '../../grammar/index.test-only';
-import { designsOf, everyAct } from './designs';
+import { everyAct, gameSaid } from './designs';
 import { fidgeting } from './fidgeting.test-kit';
 import { type Bare, bareOf } from './outcome';
 import { runOf } from './run';
-import { type Act, completeScript, readScript, spellScript } from './script';
+import { type Act, spellScript } from './script';
 import { LANGUAGE_VERSION } from './version';
 
 // test-reads: src/arcade/entities/game/act/model/version.sentences.json
@@ -107,15 +107,14 @@ type Said = {
 
 /** What `text` says; null where the language has no such sentence, or spells it otherwise. */
 function saidBy(text: string): Said | null {
-  const script = completeScript(readScript(text));
-  if (!('acts' in script) || spellScript(script) !== text) return null;
-  const designs = designsOf(script);
-  if (designs === null) return null;
+  const game = gameSaid(text);
+  if (!('designs' in game) || spellScript(game) !== text) return null;
+  const { designs } = game;
   const acts = bareOf(designs);
   const { told, met } = playOf(acts);
   return {
     text,
-    acts: everyAct(script.acts),
+    acts: everyAct(game.acts),
     prints: {
       design: printOf(everyAct(designs).map(({ design }) => design)),
       play: printOf(told),

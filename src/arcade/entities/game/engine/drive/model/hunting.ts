@@ -33,10 +33,10 @@ import {
 } from '../../world';
 import { fellowsOf, postOf } from './posts';
 
-/** Whom a body goes to or from, if anyone. */
+/** Whom a body goes to or from. */
 export type Bent = { whom: number; isAway: boolean };
 
-/** Whom `body` is after by its `drive`, or runs from, as who hunts the player does while scared; null where there is nobody. */
+/** Whom `body` is after by its `drive`, or runs from; null where there is nobody. Those who chase the player run from them while scared. */
 export function bentOf(
   game: Game,
   world: World,
@@ -104,9 +104,9 @@ export const stepBy = (way: number): readonly [number, number] => [
 ];
 
 /**
- * Which of the ways `out` one who is `bent` sets off by, `back` being the
- * way it came; null to wait for one of its kind that came before it to be out
- * of the way. The first of a kind waits for nobody, so they never all wait.
+ * Which of the ways `out` one who is `bent` sets off by, `back` being the way
+ * it came; null to wait for one of its kind that came before it to be out of
+ * the way. The first of a kind waits for nobody, so they never all wait.
  */
 export function wayAfter(
   game: Game,

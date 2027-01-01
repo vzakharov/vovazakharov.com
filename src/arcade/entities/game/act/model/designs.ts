@@ -60,7 +60,7 @@ export type Trouble =
   | { unknown: readonly string[] }
   | { gene: string; fits: readonly string[] };
 
-/** What a sentence says, the dice having filled in what it leaves open, and what its acts are by it. */
+/** What a sentence says, the dice having filled in what it leaves open, with the designs of its acts. */
 type GameSaid = Script & { designs: readonly Designed[] };
 
 /** The game `text` says, or why it says none. */
@@ -73,7 +73,7 @@ export function gameSaid(text: string): GameSaid | Trouble {
   return designs === null ? { gene: '', fits: [] } : { ...script, designs };
 }
 
-/** The game `text` says, for whoever has it from a machine, which says nothing else. */
+/** The game `text` says, for a `text` that a machine holds, and so surely says one. */
 export function gameSurelySaid(text: string): GameSaid {
   const said = gameSaid(text);
   if ('designs' in said) return said;
