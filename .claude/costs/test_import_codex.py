@@ -9,8 +9,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from check_estimates import unfilled
 from hook_clone import COSTS, Clone
-from import_codex import imported, reconcile
+from import_codex import imported, reconcile, rollout_words
 from lib.prices import parse_prices
 from lib.rows import parse_session_cost, row_text
 from lib.shape import ShapeError
@@ -35,7 +36,88 @@ def snapshot(**changes: int) -> dict:
         "type": "token_count", "info": {"total_token_usage": usage, "last_token_usage": usage}}}
 
 
+class CodexClone(Clone):
+    def __init__(self, base: Path) -> None:
+        super().__init__(base)
+        self.script = self.root / ".claude/costs/import_codex.py"
+        shutil.copy(COSTS / "prices.json", self.script.parent)
+
+    def submit(self, *options: str, output: int = 300) -> subprocess.CompletedProcess:
+        message = {"type": "event_msg", "payload": {"type": "user_message", "message": "private request"}}
+        return subprocess.run(
+            ["python3", str(self.script), "-", *options], env=self.env(), cwd=self.root, text=True,
+            input=lines(META, CONTEXT, message, {"text": "private text"}, snapshot(output_tokens=output)),
+            capture_output=True)
+
+
 class CodexImport(unittest.TestCase):
+    def test_only_direct_user_events_count_once(self) -> None:
+        message = {"type": "event_msg", "payload": {"type": "user_message", "message": "One café"}}
+        copy = {"type": "response_item", "payload": {"role": "user", "content": "One café"}}
+        tool = {"type": "event_msg", "payload": {"type": "agent_message", "message": "other text"}}
+        self.assertEqual(rollout_words(lines(META, message, copy, tool, message)), 4)
+        subagent = {"type": "session_meta", "payload": {"source": {"subagent": "review"}}}
+        wrapped = {"type": "event_msg", "payload": {"type": "user_message", "message": "<agent>brief"}}
+        for records in ((META, copy), (subagent, message), (META, wrapped)):
+            with self.assertRaisesRegex(ShapeError, "chat-words"):
+                rollout_words(lines(*records))
+
+    def test_estimate_and_counts_survive_reimports_and_revisions(self) -> None:
+        with tempfile.TemporaryDirectory() as base:
+            clone = CodexClone(Path(base))
+            (clone.root / "example.md").write_text("one\ntwo\n")
+            clone.git("add", "example.md")
+            clone.git("commit", "-qm", "docs: example")
+            head = clone.git("rev-parse", "HEAD")
+            pending = clone.root / "tmp/costs/review-words/codex-test.json"
+            pending.parent.mkdir(parents=True)
+            pending.write_text('{"r": 7}')
+            subject = ["--subject", "docs: explain the two examples"]
+            parts = ["--part", "1", "middle", "editor", "Two examples need a short consistency pass."]
+            args = [*subject, *parts, "--part", "0.5", "middle", "qa", "A short check covers both examples."]
+
+            for bad in [subject, parts, [*args, *parts], [*args, "--chat-words", "-1"], [*args, "--branch", "other"],
+                        [*subject, "--part", "nan", "middle", "qa", "x"],
+                        [*subject, "--part", "1", "senior", "unknown", "x"]]:
+                self.assertNotEqual(clone.submit(*bad, "--append").returncode, 0)
+            preview = clone.submit(*args)
+            self.assertEqual(preview.returncode, 0, preview.stderr)
+            row = parse_session_cost(preview.stdout)
+            self.assertEqual(unfilled(row, preview.stdout), [])
+            self.assertEqual(row.branch_lines, {".md": 2})
+            self.assertEqual(row.operator_words.chat, 2)
+            self.assertEqual(row.operator_words.review, 7)
+            self.assertEqual(len(row.estimate.parts), 2)
+            self.assertNotIn("private request", preview.stdout)
+            self.assertEqual(clone.git("ls-remote", "origin", "cost-ledger"), "")
+
+            # Adding an estimate at unchanged usage creates one commit, even if repeated.
+            for flags in ([], args, args):
+                result = clone.submit(*flags, "--append")
+                self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(clone.git("rev-list", "--count", "origin/cost-ledger"), "2")
+            pending.unlink()
+            saved = clone.git("show", "origin/cost-ledger:" + result.stdout.strip())
+            for flags in ([], args):
+                repeated = clone.submit(*flags)
+                self.assertEqual(repeated.returncode, 0, repeated.stderr)
+                self.assertEqual(repeated.stdout.strip(), saved)
+            clone.git("checkout", "-q", "main")
+            revised = clone.submit(*subject, *parts, "--chat-words", "0", "--work-head", head, "--append")
+            self.assertEqual(revised.returncode, 0, revised.stderr)
+            more = clone.submit("--append", output=500)
+            self.assertEqual(more.returncode, 0, more.stderr)
+            final = clone.git("show", "origin/cost-ledger:" + more.stdout.strip())
+            updated = parse_session_cost(final)
+            self.assertEqual(unfilled(updated, final), [])
+            self.assertEqual(updated.total.output_tokens, 500)
+            self.assertEqual(updated.estimate.parts, row.estimate.parts[:1])
+            self.assertEqual(updated.operator_words.chat, 0)
+            self.assertEqual(updated.review_posts, {"r": 7})
+            self.assertEqual(updated.operator_words.review, 7)
+            self.assertEqual(updated.branch_lines, {".md": 2})
+            self.assertNotIn("private request", final)
+
     def test_only_the_usage_delta_is_charged_at_a_new_model(self) -> None:
         context = {"type": "turn_context", "payload": {"model": "gpt-6.2-sol", "service_tier": "priority"}}
         empty = {"type": "event_msg", "payload": {"type": "token_count", "info": None}}
@@ -93,24 +175,15 @@ class CodexImport(unittest.TestCase):
 
     def test_manual_push_is_explicit_idempotent_and_monotone(self) -> None:
         with tempfile.TemporaryDirectory() as base:
-            clone = Clone(Path(base))
-            script = clone.root / ".claude/costs/import_codex.py"
-            shutil.copy(COSTS / "prices.json", script.parent)
-
-            def submit(output: int, *args: str) -> subprocess.CompletedProcess:
-                return subprocess.run(
-                    ["python3", str(script), "-", *args], env=clone.env(), cwd=clone.root, text=True,
-                    input=lines(META, CONTEXT, {"text": "private text"}, snapshot(output_tokens=output)),
-                    capture_output=True, check=False)
-
-            preview = submit(300)
+            clone = CodexClone(Path(base))
+            preview = clone.submit()
             self.assertEqual(preview.returncode, 0, preview.stderr)
             self.assertNotIn("private text", preview.stdout)
             self.assertEqual(clone.git("ls-remote", "origin", "cost-ledger"), "")
             for output in (300, 300, 400):
-                result = submit(output, "--append")
+                result = clone.submit("--append", output=output)
                 self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertNotEqual(submit(300, "--append").returncode, 0)
+            self.assertNotEqual(clone.submit("--append").returncode, 0)
             self.assertEqual(clone.git("rev-list", "--count", "origin/cost-ledger"), "2")
             path = clone.git("ls-tree", "-r", "--name-only", "origin/cost-ledger")
             self.assertTrue(path.endswith("/2026-12/feature/1/codex-test.json"))

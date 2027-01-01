@@ -93,6 +93,14 @@ class TheGate(unittest.TestCase):
         self.commit_row("added", estimate=ESTIMATED)
         self.assertEqual(self.check().returncode, 0)
 
+    def test_codex_counts_need_the_importer(self) -> None:
+        self.commit_row("codex-example", estimate=ESTIMATED, branch_lines=None, last_response_at=COUNTING)
+        done = self.check()
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("codex-example lacks branchLines", done.stderr)
+        self.assertIn("costs-codex-import.md", done.stderr)
+        self.assertNotIn("estimate.py set", done.stderr)
+
     def test_fails_an_estimated_row_short_of_a_subject_or_a_count_naming_each(self) -> None:
         self.commit_row(
             "bare",

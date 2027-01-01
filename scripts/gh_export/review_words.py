@@ -21,8 +21,7 @@ RECORDER = Path(__file__).resolve().parents[2] / ".claude" / "costs" / "post_wor
 
 
 def human_posts(*posts: Iterable[dict[str, Any]]) -> dict[str, str]:
-    """Node id → body of every post with prose and no agent footer: review
-    bodies, review-thread comments and conversation comments alike."""
+    """Map GitHub node IDs to the original text of human reviews and comments."""
     found: dict[str, str] = {}
     for group in posts:
         for post in group:

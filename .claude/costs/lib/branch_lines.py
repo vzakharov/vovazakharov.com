@@ -49,16 +49,16 @@ def _git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
 
 
-def branch_lines(root: Path) -> Optional[Dict[str, int]]:
+def branch_lines(root: Path, head: str = "HEAD") -> Optional[Dict[str, int]]:
     """None where the checkout has no `origin/main` to measure from — a clone
     without that remote, a repository whose default is named otherwise. Any
     other git failure raises."""
     if _git(root, "rev-parse", "--verify", "--quiet", BASE).returncode != 0:
         return None
-    base = _git(root, "merge-base", BASE, "HEAD")
+    base = _git(root, "merge-base", BASE, head)
     if base.returncode != 0:
-        raise RuntimeError(f"git merge-base {BASE} HEAD: {base.stderr.strip()}")
-    diff = _git(root, "diff", "--numstat", base.stdout.strip(), "HEAD", "--", ".", NOT_WRITTEN)
+        raise RuntimeError(f"git merge-base {BASE} {head}: {base.stderr.strip()}")
+    diff = _git(root, "diff", "--numstat", base.stdout.strip(), head, "--", ".", NOT_WRITTEN)
     if diff.returncode != 0:
         raise RuntimeError(f"git diff --numstat: {diff.stderr.strip()}")
     return fold_numstat(diff.stdout)
