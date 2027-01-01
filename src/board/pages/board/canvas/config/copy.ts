@@ -16,5 +16,4 @@ export const COPY = {
   next: { label: 'The next match', title: 'The next match (Enter)' },
   none: 'none',
   freshTag: 'new',
-  status: 'Read-only copy.',
 } as const;

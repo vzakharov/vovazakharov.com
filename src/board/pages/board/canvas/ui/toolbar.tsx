@@ -143,7 +143,6 @@ export function Toolbar({
           ›
         </button>
       </div>
-      <span className={classes['status']}>{COPY.status}</span>
     </div>
   );
 }
