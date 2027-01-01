@@ -32,6 +32,19 @@ export function zoomAt(camera: Zoomed, anchor: Point, factor: number): Zoomed {
   };
 }
 
+const apart = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
+
+/** A pinch begun at `camera` with fingers at `a` and `b`: where it has the camera once they have moved. */
+export function pinchFrom(
+  camera: Zoomed,
+  a: Point,
+  b: Point,
+): (a: Point, b: Point) => Zoomed {
+  const centre = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  const began = apart(a, b);
+  return (c, d) => zoomAt(camera, centre, apart(c, d) / began);
+}
+
 /** The camera showing all of `bounds` inside a `viewport`, with a margin. */
 export function fitTo(bounds: Rect, viewport: Rect, margin = 48): Zoomed {
   const zoom = clampZoom(

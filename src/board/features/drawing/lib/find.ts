@@ -29,6 +29,9 @@ const fold = (text: string): string =>
     .replaceAll(/[“”]/g, '"')
     .toLowerCase();
 
+/** A search on a board: its words, and which of the matches it stands on. */
+export type Searched = { query: string; match: number };
+
 /** The ids of the items whose text holds every word of `query`, in the items' order; none for a blank query. */
 export function matching(
   items: readonly PlacedItem[],

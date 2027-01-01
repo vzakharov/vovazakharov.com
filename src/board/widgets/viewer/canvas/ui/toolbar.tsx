@@ -3,13 +3,13 @@ import { type KeyboardEvent, type RefObject, useEffect, useRef } from 'react';
 import { cx } from '@/kernel/shared/lib/class-names';
 import { pick } from '@/kernel/shared/lib/collections';
 
+import type { Searched } from '@/board/features/drawing';
+
 import { COPY } from '../config/copy.ts';
 import classes from './board-viewer.module.scss';
 
-export type Finding = {
-  query: string;
-  /** Which match the search stands on, and of how many. */
-  at: number;
+type Finding = Searched & {
+  /** How many items match. */
   found: number;
 };
 
@@ -52,7 +52,7 @@ export function Toolbar({
 }: ToolbarProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   useFindKey(inputRef);
-  const { query, at, found } = finding;
+  const { query, match, found } = finding;
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
     if (event.key === 'Enter') {
@@ -120,7 +120,7 @@ export function Toolbar({
           aria-live="polite"
           hidden={query.trim() === ''}
         >
-          {found === 0 ? COPY.none : `${at + 1}/${found}`}
+          {found === 0 ? COPY.none : `${match + 1}/${found}`}
         </span>
         <button
           type="button"

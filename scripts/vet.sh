@@ -207,7 +207,6 @@ source_checks=(
   knip='pnpm knip'
   typography='pnpm check:typography'
   board-language='pnpm check:board-language'
-  board-host='pnpm board host src/cube-board/app/config/cube.yaml tmp/board/hosted'
   drawings-maya='pnpm content:drawings maya --check'
   tex-vova='pnpm content:tex vova --check'
   papers-data='for report in research/*/code/report.py; do python3 "$report" --check || exit 1; done'

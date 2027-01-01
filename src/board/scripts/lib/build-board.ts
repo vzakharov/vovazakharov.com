@@ -1,11 +1,19 @@
-/** The board's page and the files beside it, for the Artifact tool, for a disk and for the site. */
+/** The board's page and the files beside it, for the Artifact tool and for a disk. */
 import { build as esbuild } from 'esbuild';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { compileAsync } from 'sass';
 
 import type { Item } from '@/board/entities/item';
-import { boardDir, ICONS, iconsOf, ifMissing, imagesOf, readItems, readTitle } from '@/board/features/filing/index.no-browser';
+import {
+  boardDir,
+  ICONS,
+  iconsOf,
+  ifMissing,
+  imagesOf,
+  readItems,
+  readTitle,
+} from '@/board/features/filing/index.no-browser';
 
 import { copiesFile, copyNotice, parseCopies } from './copies.ts';
 
@@ -107,8 +115,8 @@ ${TOOLBAR}
  */
 const SCRIPT_BUDGET_KB = 120;
 
-const wrapped = (body: string, head = ''): string =>
-  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">${head}</head><body>${body}</body></html>\n`;
+const wrapped = (body: string): string =>
+  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>${body}</body></html>\n`;
 
 /** The page's body, and what it holds in words. */
 async function compose(board: string): Promise<{ html: string; said: string }> {
@@ -188,12 +196,4 @@ export async function buildBoard(board: string, out: string): Promise<void> {
       path.relative(REPO_ROOT, copies),
     )}\n`,
   );
-}
-
-const UNLISTED = '<meta name="robots" content="noindex">';
-
-/** The page as a site serves it from the directory `out`, asking search engines to leave it out. */
-export async function hostBoard(board: string, out: string): Promise<void> {
-  const { html, said } = await compose(board);
-  await writeOut(board, out, { 'index.html': wrapped(html, UNLISTED) }, said);
 }

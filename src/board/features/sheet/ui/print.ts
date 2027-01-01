@@ -29,6 +29,9 @@ function hasAlpha(context: CanvasRenderingContext2D): boolean {
   return false;
 }
 
+/** The pictures, the icons being drawings a JPEG would blur. */
+const PICTURE = 'img:not([src$=".svg"])';
+
 /**
  * `img` shown from a JPEG, the one format Chromium puts into a PDF as it is:
  * any other is stored there close to uncompressed.
@@ -75,7 +78,7 @@ export async function layOutSheet(
   });
 
   const pictures = layers.flatMap((layer) => [
-    ...layer.querySelectorAll<HTMLImageElement>('.image img'),
+    ...layer.querySelectorAll<HTMLImageElement>(PICTURE),
   ]);
   const context = document
     .createElement('canvas')

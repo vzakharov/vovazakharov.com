@@ -32,16 +32,19 @@ describe('viewFor', () => {
 
   it('asks for pictures at least as fine as the screen shows, at most √2 finer', () => {
     for (const zoom of [0.013, 0.05, 0.3, 0.71, 1, 1.9, 3]) {
-      const { detail } = viewFor({ ...CAMERA, zoom }, SCREEN, 1);
-      assert.ok(detail >= zoom - 1e-9, `${detail} for ${zoom}`);
-      assert.ok(detail <= zoom * Math.SQRT2 + 1e-9, `${detail} for ${zoom}`);
+      const { sharpness } = viewFor({ ...CAMERA, zoom }, SCREEN, 1);
+      assert.ok(sharpness >= zoom - 1e-9, `${sharpness} for ${zoom}`);
+      assert.ok(
+        sharpness <= zoom * Math.SQRT2 + 1e-9,
+        `${sharpness} for ${zoom}`,
+      );
     }
   });
 
   it('counts a screen of three pixels to a point as two', () => {
     assert.equal(
-      viewFor(CAMERA, SCREEN, 3).detail,
-      viewFor(CAMERA, SCREEN, 2).detail,
+      viewFor(CAMERA, SCREEN, 3).sharpness,
+      viewFor(CAMERA, SCREEN, 2).sharpness,
     );
   });
 });

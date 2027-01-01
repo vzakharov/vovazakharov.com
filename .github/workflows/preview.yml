@@ -71,10 +71,6 @@ jobs:
           NEXT_PUBLIC_CUBE_BACKEND: https://cube-backend-preview${{ env.NTH }}.vzakharov-c7b.workers.dev
         run: pnpm build "$SITE"
 
-      - name: Add the cube board
-        if: env.SITE == 'vova'
-        run: pnpm board:host
-
       - name: Render page PDFs
         uses: ./.github/actions/render-pdfs
         with:

@@ -6,7 +6,6 @@
  * live edits that `sync` folds back into those files.
  *
  *   board build <board.yaml> [<out>]           page into <out> (default tmp/board/<name>)
- *   board host <board.yaml> <out>              page into <out> for a site to serve
  *   board sync <board.yaml> <rows> [<assets>]  db rows → the board's files
  *   board refile <board.yaml>                  each item into the file it belongs in
  *   board snapshot <out> <png>                 the built page, fitted, as a PNG
@@ -15,6 +14,11 @@
  *     --light                                  smaller pictures, for a phone
  *     --density <n>                            at most n picture pixels per board pixel
  *     --quality <1-100>                        the pictures' JPEG quality, 80 by default
+ *     --origin <url>                           a served board's site, already up there
+ *
+ * `pdf` prints a board with a `served.json` beside it from its page on that
+ * site, off a dev server of its own unless `--origin` names one, and any other
+ * from the page `build` writes.
  *
  * `build` writes `index.html` for the Artifact tool, which wraps it in a
  * document skeleton, and `local.html`, the same page already wrapped, for a
@@ -33,6 +37,7 @@ import {
   writeFile,
 } from 'node:fs/promises';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { format, resolveConfig } from 'prettier';
 import { z } from 'zod';
@@ -44,14 +49,16 @@ import {
   decodeBoardFiles,
   entries,
   readBoardFiles,
+  readServed,
   writeBoardFiles,
 } from '@/board/features/filing/index.no-browser';
 
-import { buildBoard, hostBoard } from './lib/build-board.ts';
+import { buildBoard } from './lib/build-board.ts';
 import { failOnRussian } from './lib/cyrillic.ts';
 import { LIGHT, printPdf } from './lib/print-pdf.ts';
 import { snapshot } from './lib/snapshot.ts';
 
+import { withPageServer } from '@/kernel/scripts/lib/page-server';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 
 async function jsonFiles(dir: string): Promise<string[]> {
@@ -157,6 +164,7 @@ const { values: options, positionals } = parseArgs({
     light: { type: 'boolean', default: false },
     density: { type: 'string' },
     quality: { type: 'string' },
+    origin: { type: 'string' },
   },
 });
 const [command, first, second, third] = positionals;
@@ -170,6 +178,28 @@ const at = (arg: string | undefined, what: string): string => {
 const defaultOut = (board: string): string =>
   path.join(REPO_ROOT, 'tmp/board', path.basename(board, '.yaml'));
 
+/** Hands `print` the page to print `board` from, up for as long as it runs. */
+async function withBoardPage(
+  board: string,
+  out: string,
+  origin: string | undefined,
+  print: (page: URL) => Promise<void>,
+): Promise<void> {
+  const served = await readServed(board);
+  if (served === undefined) {
+    await buildBoard(board, out);
+    await print(pathToFileURL(path.join(out, 'local.html')));
+    return;
+  }
+  const { site, address } = served;
+  // A site's dev server starts in the site's directory.
+  process.chdir(path.join(REPO_ROOT, 'sites', site));
+  await withPageServer(
+    origin === undefined ? { serve: 'dev', site } : { serve: 'url', origin },
+    async (running) => print(new URL(address, running)),
+  );
+}
+
 switch (command ?? '') {
   case 'build': {
     const board = at(first, '<board>');
@@ -179,21 +209,18 @@ switch (command ?? '') {
     );
     break;
   }
-  case 'host': {
-    await hostBoard(at(first, '<board>'), at(second, '<out>'));
-    break;
-  }
   case 'pdf': {
     const board = at(first, '<board>');
     const out = defaultOut(board);
     const pdf = second === undefined ? `${out}.pdf` : path.resolve(second);
-    await buildBoard(board, out);
-    const { light, ...detail } = options;
-    const printed = await printPdf(out, pdf, {
-      ...(light ? LIGHT : {}),
-      ...detail,
+    const { light, origin, ...detail } = options;
+    await withBoardPage(board, out, origin, async (page) => {
+      const printed = await printPdf(page, pdf, {
+        ...(light ? LIGHT : {}),
+        ...detail,
+      });
+      process.stdout.write(`wrote ${pdf} (${printed})\n`);
     });
-    process.stdout.write(`wrote ${pdf} (${printed})\n`);
     break;
   }
   case 'sync': {

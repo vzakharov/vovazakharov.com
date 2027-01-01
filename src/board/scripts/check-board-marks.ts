@@ -7,7 +7,10 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { decodeMarks, type Mark } from '@/board/features/filing/index.no-browser';
+import {
+  decodeMarks,
+  type Mark,
+} from '@/board/features/filing/index.no-browser';
 
 import { boardFiles, boardOf } from './lib/board-paths.ts';
 import { leftoverMarks } from './lib/leftover-marks.ts';

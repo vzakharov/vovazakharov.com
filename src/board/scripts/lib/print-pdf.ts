@@ -1,6 +1,4 @@
 import { writeFile } from 'node:fs/promises';
-import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
 
 import { poll } from '@/kernel/scripts/lib/poll';
@@ -49,13 +47,13 @@ export type Detail = { density?: string; quality?: string };
 /** The detail of a PDF to look at on a phone: a picture is sharp at the board's own size and softens past it. */
 export const LIGHT: Detail = { density: '1.5', quality: '60' };
 
-/** Prints the board built in `out` to one page at `pdf`; resolves to its size, and its scale where reduced, in words. */
+/** Prints the board at `page` to one page at `pdf`; resolves to its size, and its scale where reduced, in words. */
 export async function printPdf(
-  out: string,
+  page: URL,
   pdf: string,
   detail: Detail,
 ): Promise<string> {
-  const url = pathToFileURL(path.join(out, 'local.html'));
+  const url = new URL(page);
   url.search = new URLSearchParams(detail).toString();
   url.hash = 'print';
   // The page reads its pictures' pixels, which a `file:` page may not do unasked.

@@ -5,15 +5,9 @@
  */
 import type { CanDispose } from '@/kernel/shared/typings';
 
-import type {
-  Centred,
-  ClientPoint,
-  Distant,
-  Point,
-  Zoomed,
-} from '@/scene/shared/lib/plane';
+import type { ClientPoint, Point, Zoomed } from '@/scene/shared/lib/plane';
 
-import { fitTo, type Rect, zoomAt } from '@/board/shared/lib/camera';
+import { fitTo, pinchFrom, type Rect, zoomAt } from '@/board/shared/lib/camera';
 import { createLift } from '@/board/shared/lib/lift';
 import { onLink } from '@/board/shared/lib/on-link';
 
@@ -27,9 +21,8 @@ export type Glass = CanDispose & {
   look: (camera: Zoomed) => void;
 };
 
-/** A drag and a pinch each hold where they began, and the camera as it was then. */
-type Drag = { start: Point; from: Zoomed };
-type Pinch = Distant & Centred & { from: Zoomed };
+/** Where a drag began, and the camera as it was then. */
+type Drag = { grabbed: Point; from: Zoomed };
 
 export function createGlass(
   stage: HTMLElement,
@@ -39,7 +32,7 @@ export function createGlass(
   let camera: Zoomed = { x: 0, y: 0, zoom: 1 };
   let view: View | undefined;
   let drag: Drag | undefined;
-  let pinch: Pinch | undefined;
+  let pinch: ReturnType<typeof pinchFrom> | undefined;
   const pointers = new Map<number, Point>();
   const lift = createLift(lens.classList, () => camera.zoom);
 
@@ -65,15 +58,6 @@ export function createGlass(
     onView(view);
   };
 
-  const startPinch = (a: Point, b: Point): void => {
-    drag = undefined;
-    pinch = {
-      distance: Math.hypot(a.x - b.x, a.y - b.y),
-      centre: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
-      from: camera,
-    };
-  };
-
   const bound = new AbortController();
   const { signal } = bound;
 
@@ -85,9 +69,10 @@ export function createGlass(
       pointers.set(event.pointerId, point);
       stage.setPointerCapture(event.pointerId);
       const [a, b] = [...pointers.values()];
-      if (pointers.size === 2 && a !== undefined && b !== undefined)
-        startPinch(a, b);
-      else drag = { start: point, from: camera };
+      if (pointers.size === 2 && a !== undefined && b !== undefined) {
+        drag = undefined;
+        pinch = pinchFrom(camera, a, b);
+      } else drag = { grabbed: point, from: camera };
     },
     { signal },
   );
@@ -100,20 +85,14 @@ export function createGlass(
       pointers.set(event.pointerId, point);
       const [a, b] = [...pointers.values()];
       if (pinch !== undefined && a !== undefined && b !== undefined)
-        look(
-          zoomAt(
-            pinch.from,
-            pinch.centre,
-            Math.hypot(a.x - b.x, a.y - b.y) / pinch.distance,
-          ),
-        );
+        look(pinch(a, b));
       else if (drag !== undefined) {
-        const { start, from } = drag;
+        const { grabbed, from } = drag;
         look(
           {
             ...from,
-            x: from.x + point.x - start.x,
-            y: from.y + point.y - start.y,
+            x: from.x + point.x - grabbed.x,
+            y: from.y + point.y - grabbed.y,
           },
           true,
         );

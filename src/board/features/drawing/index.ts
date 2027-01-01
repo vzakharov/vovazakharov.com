@@ -5,6 +5,12 @@
  */
 
 export { authorLabel } from './lib/author.ts';
-export { freshIds, matching, stepped } from './lib/find.ts';
-export { type Drawn, handStroke, isTaped, tiltOf, weightOf } from './lib/hand.ts';
+export { freshIds, matching, type Searched, stepped } from './lib/find.ts';
+export {
+  type Drawn,
+  handStroke,
+  isTaped,
+  tiltOf,
+  weightOf,
+} from './lib/hand.ts';
 export { linkRuns } from './lib/links.ts';

@@ -31,7 +31,6 @@ pnpm check:mantine-styles       # rendered classes vs. imports  │
 pnpm check:i18n-payload         # no page ships next-intl       │ concurrent
 pnpm check:typography           # quotes and dashes per medium  │
 pnpm check:board-language       # no Russian on any board       │
-pnpm board host <cube board>    # the page vova serves builds   │
 pnpm check:board-marks          # one branch's news on a board  │
 src/music/scripts/vet-songs.sh  # song checks, when a song moved │
 pnpm content:og <site> --check # social cards, hashes only, a site each │

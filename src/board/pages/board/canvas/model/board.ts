@@ -4,6 +4,7 @@ import type { Zoomed } from '@/scene/shared/lib/plane';
 
 import type { Lift } from '@/board/shared/lib/lift';
 import type { Item } from '@/board/entities/item';
+import type { Searched } from '@/board/features/drawing';
 
 import type { LineLayers } from '../../drawing/index.ts';
 import type { Authoring } from '../api/runtime.ts';
@@ -16,7 +17,7 @@ export type WithCamera = { camera: Zoomed };
  * The find box's query and the match it stands on, the matches recomputed from
  * the items; and the fresh item the New button goes to next.
  */
-type Finding = { query: string; match: number; nextFresh: number };
+type Finding = Searched & { nextFresh: number };
 
 /** The page's nodes and everything the viewer's work changes: the one object every module of the page takes. */
 export type Board = WithCamera &

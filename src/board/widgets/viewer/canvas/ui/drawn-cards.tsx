@@ -54,7 +54,7 @@ export function DrawnCards({
             proportions={size}
             src={
               item.kind === 'image' && size !== undefined
-                ? `${address}/${servedPicture(item.src, rungFor(size, item.w * view.detail))}`
+                ? `${address}/${servedPicture(item.src, rungFor(size, item.w * view.sharpness))}`
                 : undefined
             }
             isFound={found.has(item.id)}

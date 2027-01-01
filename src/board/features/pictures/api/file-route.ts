@@ -10,7 +10,7 @@ import { rungsOf, servedPicture, sizeOf, WHOLE } from '../lib/ladder.ts';
 import { pictureSizes } from './picture-sizes.ts';
 
 /** A file's address under its board's: `<folder>/<file>`. */
-export type ServedFile = WithFile & { folder: string };
+type ServedFile = WithFile & { folder: string };
 
 const TYPES: Readonly<Record<string, string>> = {
   '.webp': 'image/webp',
@@ -19,8 +19,8 @@ const TYPES: Readonly<Record<string, string>> = {
   '.svg': 'image/svg+xml; charset=utf-8',
 };
 
-/** What a served address is made from: a file as it is, or a picture shrunk to `width`. */
-type Made = { from: string; width?: number };
+/** What a served address is made from: a file as it is, or a picture shrunk to a width. */
+type Made = { original: string; shrunkTo?: number };
 
 async function everyFile(
   pictures: ReadonlyMap<string, string>,
@@ -28,13 +28,15 @@ async function everyFile(
 ): Promise<Map<string, Made>> {
   const sizes = await pictureSizes(pictures);
   return new Map<string, Made>([
-    ...[...icons].map(([src, from]) => [src, { from }] as const),
+    ...[...icons].map(([src, from]) => [src, { original: from }] as const),
     ...[...pictures].flatMap(([src, from]) => {
       return rungsOf(sizeOf(sizes, src)).map(
         (rung) =>
           [
             servedPicture(src, rung),
-            rung === WHOLE ? { from } : { from, width: rung },
+            rung === WHOLE
+              ? { original: from }
+              : { original: from, shrunkTo: rung },
           ] as const,
       );
     }),
@@ -58,20 +60,17 @@ export function fileRoute(
         folder: path.posix.dirname(address),
         file: path.posix.basename(address),
       })),
-    GET: async (
-      _request: Request,
-      { params }: GETProps,
-    ): Promise<Response> => {
+    GET: async (_request: Request, { params }: GETProps): Promise<Response> => {
       const { folder, file } = await params;
       const made = (await files).get(`${folder}/${file}`);
       const type = TYPES[path.extname(file)];
       if (made === undefined || type === undefined)
         throw new Error(`the board serves no ${folder}/${file}`);
-      const { from, width } = made;
+      const { original, shrunkTo } = made;
       const bytes =
-        width === undefined
-          ? await readFile(from)
-          : await sharp(from).resize({ width }).toBuffer();
+        shrunkTo === undefined
+          ? await readFile(original)
+          : await sharp(original).resize({ width: shrunkTo }).toBuffer();
       return new Response(new Uint8Array(bytes), {
         headers: { 'Content-Type': type },
       });

@@ -3,5 +3,5 @@
  * the page, and the files it serves, each picture shrunk to every width.
  */
 
-export { fileRoute, type ServedFile } from './api/file-route.ts';
+export { fileRoute } from './api/file-route.ts';
 export { pictureSizes } from './api/picture-sizes.ts';

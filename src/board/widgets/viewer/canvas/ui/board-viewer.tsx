@@ -57,7 +57,7 @@ export function BoardViewer({
   const nextFreshRef = useRef(0);
   const [rects, setRects] = useState<ReadonlyMap<string, Rect>>();
   const [view, setView] = useState<View>();
-  const [search, setSearch] = useState({ query: '', at: 0 });
+  const [search, setSearch] = useState({ query: '', match: 0 });
   const isPrinted = view === WHOLE_BOARD;
 
   const placed = useMemo(() => items.filter((item) => isPlaced(item)), [items]);
@@ -87,7 +87,11 @@ export function BoardViewer({
   }, [rects]);
 
   useEffect(() => {
-    if (rects === undefined || stageRef.current === null || lensRef.current === null)
+    if (
+      rects === undefined ||
+      stageRef.current === null ||
+      lensRef.current === null
+    )
       return;
     const isPrinting = location.hash === PRINT;
     const made = createGlass(stageRef.current, lensRef.current, (next) => {
@@ -121,7 +125,7 @@ export function BoardViewer({
     if (rect !== undefined) glassRef.current?.show(rect, FOCUS_MARGIN);
   };
 
-  const at = Math.min(search.at, found.length - 1);
+  const match = Math.min(search.match, found.length - 1);
 
   return (
     <div className={cx(classes['board'], faces)}>
@@ -148,7 +152,7 @@ export function BoardViewer({
                 items={layered}
                 {...{ rects, view, address, pictures }}
                 found={new Set(found)}
-                current={found[at]}
+                current={found[match]}
               />
               <Lines
                 ref={inkRef}
@@ -162,7 +166,7 @@ export function BoardViewer({
       </div>
       <Toolbar
         fresh={fresh.length}
-        finding={{ ...search, at, found: found.length }}
+        finding={{ ...search, match, found: found.length }}
         onFit={fit}
         onZoom={(factor) => glassRef.current?.zoomBy(factor)}
         onFresh={() => {
@@ -170,12 +174,12 @@ export function BoardViewer({
           nextFreshRef.current = stepped(nextFreshRef.current, 1, fresh.length);
         }}
         onSearch={(query) => {
-          setSearch({ query, at: 0 });
+          setSearch({ query, match: 0 });
           focus(matching(placed, query)[0]);
         }}
         onStep={(delta) => {
-          const next = stepped(at, delta, found.length);
-          setSearch({ ...search, at: next });
+          const next = stepped(match, delta, found.length);
+          setSearch({ ...search, match: next });
           focus(found[next]);
         }}
       />

@@ -33,7 +33,8 @@ export function MeasuredCards({
       // Reading a size lays the cards out, which is what asks for their fonts.
       worldRef.current?.getBoundingClientRect();
       await document.fonts.ready;
-      const nodes = worldRef.current?.querySelectorAll<HTMLElement>('[data-id]');
+      const nodes =
+        worldRef.current?.querySelectorAll<HTMLElement>('[data-id]');
       if (isStale || nodes === undefined) return;
       onRects(
         new Map(

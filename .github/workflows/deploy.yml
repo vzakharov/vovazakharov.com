@@ -275,10 +275,6 @@ jobs:
           }
           pnpm build vova
 
-      # After the build, which rewrites out/ whole.
-      - name: Add the cube board
-        run: pnpm board:host
-
       - name: Render page PDFs
         uses: ./.github/actions/render-pdfs
         with:

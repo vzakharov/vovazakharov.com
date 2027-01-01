@@ -4,4 +4,4 @@
  * served under the page's address. The board edited live is `pages/board`.
  */
 
-export { hostedBoard } from './ui/hosted-board.tsx';
+export { hostedBoard } from './hosted/index.server-only.ts';

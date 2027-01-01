@@ -21,3 +21,4 @@ export {
   decodeBoardFiles,
   writeBoardFiles,
 } from './lib/board-files.ts';
+export { readServed } from './lib/served.ts';

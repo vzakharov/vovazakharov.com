@@ -8,6 +8,7 @@ import {
   iconsOf,
   imagesOf,
   readItems,
+  readServed,
   readTitle,
 } from '@/board/features/filing/index.no-browser';
 import {
@@ -15,8 +16,8 @@ import {
   pictureSizes,
 } from '@/board/features/pictures/index.server-only';
 
+import { BoardViewer } from '../../canvas/index.ts';
 import { FACES } from '../config/fonts.ts';
-import { BoardViewer } from './board-viewer.tsx';
 
 /** Each of `names` on disk, by the address its item gives it. */
 const filed = (
@@ -27,14 +28,19 @@ const filed = (
   new Map(names.map((name) => [`${folder}/${name}`, path.join(dir, name)]));
 
 /**
- * The board in the file `board` as a page at `address`, and the route for the
- * files it shows, mounted under that address as `[folder]/[file]`.
+ * The board in the file `board` as a page at the address its `served.json`
+ * gives, and the route for the files it shows, mounted under that address as
+ * `[folder]/[file]`.
  */
-export async function hostedBoard(board: string, address: string) {
+export async function hostedBoard(board: string) {
+  const served = await readServed(board);
+  if (served === undefined) throw new Error(`no served.json beside ${board}`);
+  const { address } = served;
   const dir = boardDir(board);
   const pictures = filed('images', dir, await imagesOf(board));
   const icons = filed(ICONS, path.join(dir, ICONS), await iconsOf(board));
   return {
+    address,
     title: await readTitle(board),
     files: fileRoute(pictures, icons),
     Board: async () => {

@@ -13,13 +13,13 @@ export type View = {
   /** The part of the board drawn, in its own units. */
   area: Rect;
   /** Picture pixels wanted per unit of the board. */
-  detail: number;
+  sharpness: number;
 };
 
 /** Everything, as sharp as it comes: what a printed board shows. */
 export const WHOLE_BOARD: View = {
   area: { x: -1e9, y: -1e9, width: 2e9, height: 2e9 },
-  detail: Infinity,
+  sharpness: Infinity,
 };
 
 /** How far past each edge of the screen is drawn, in screens. */
@@ -48,7 +48,7 @@ const around = (camera: Zoomed, screen: Sized, past: number): Rect => {
 };
 
 /** In steps of √2, so a pinch changes it every so often rather than every frame. */
-const detailAt = (zoom: number, density: number): number =>
+const sharpnessAt = (zoom: number, density: number): number =>
   2 ** (Math.ceil(Math.log2(zoom * Math.min(density, MAX_DENSITY)) * 2) / 2);
 
 export const overlaps = (a: Rect, b: Rect): boolean =>
@@ -70,9 +70,9 @@ export function viewFor(
   density: number,
   view?: View,
 ): View {
-  const detail = detailAt(camera.zoom, density);
-  return view?.detail === detail &&
+  const sharpness = sharpnessAt(camera.zoom, density);
+  return view?.sharpness === sharpness &&
     holds(view.area, around(camera, screen, KEPT_PAST))
     ? view
-    : { area: around(camera, screen, DRAWN_PAST), detail };
+    : { area: around(camera, screen, DRAWN_PAST), sharpness };
 }

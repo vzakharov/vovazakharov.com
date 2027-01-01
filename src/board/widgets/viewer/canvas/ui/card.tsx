@@ -23,7 +23,12 @@ function Words({ text }: Readonly<{ text: string }>) {
     const key = at;
     at += run.kind === 'link' ? run.href.length : run.text.length;
     return run.kind === 'link' ? (
-      <a key={key} {...pick(run, 'href')} target="_blank" rel="noopener noreferrer">
+      <a
+        key={key}
+        {...pick(run, 'href')}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         {run.href}
       </a>
     ) : (
@@ -42,21 +47,22 @@ function Icon({
 }: Readonly<{ icon?: string | undefined; address: string }>) {
   return (
     icon !== undefined && (
-    <span className={classes['icon']}>
-      {icon.startsWith('icons/') ? (
-        <Image
-          src={`${address}/${icon}`}
-          alt={DECORATIVE}
-          width={1}
-          height={1}
-          loading="eager"
-          draggable={false}
-        />
-      ) : (
-        icon
-      )}
-    </span>
-  ));
+      <span className={classes['icon']}>
+        {icon.startsWith('icons/') ? (
+          <Image
+            src={`${address}/${icon}`}
+            alt={DECORATIVE}
+            width={1}
+            height={1}
+            loading="eager"
+            draggable={false}
+          />
+        ) : (
+          icon
+        )}
+      </span>
+    )
+  );
 }
 
 type PictureProps = Readonly<{
@@ -73,11 +79,12 @@ type ContentsProps = PictureProps &
     address: string;
   }>;
 
-type CardProps = ContentsProps & Readonly<{
-  isFound?: boolean;
-  /** Whether it is the match the search stands on. */
-  isCurrent?: boolean;
-}>;
+type CardProps = ContentsProps &
+  Readonly<{
+    isFound?: boolean;
+    /** Whether it is the match the search stands on. */
+    isCurrent?: boolean;
+  }>;
 
 function Picture({
   proportions,
@@ -102,12 +109,7 @@ function Picture({
 }
 
 /** What stands in an item's paper, before who wrote it. */
-function Contents({
-  item,
-  address,
-  proportions,
-  src,
-}: ContentsProps) {
+function Contents({ item, address, proportions, src }: ContentsProps) {
   switch (item.kind) {
     case 'sticky': {
       return (
@@ -177,39 +179,41 @@ function paperOf(item: PlacedItem): string {
 }
 
 /** One item of the board where it stands, as tall as its own text makes it. */
-export const Card = memo(({
-  item,
-  address,
-  proportions,
-  src,
-  isFound = false,
-  isCurrent = false,
-}: CardProps) => {
-  const style: CSSProperties & Record<'--tilt', string> = {
-    '--tilt': `${tiltOf(item.id, item.kind)}deg`,
-    left: item.x,
-    top: item.y,
-    width: item.w,
-    height: item.kind === 'zone' ? item.h : undefined,
-  };
-  return (
-    <div
-      data-id={item.id}
-      className={cx(
-        classes['item'],
-        paperOf(item),
-        isTaped(item.id) && classes['taped'],
-        item.fresh === true && classes['fresh'],
-        isFound && classes['found'],
-        isCurrent && classes['current'],
-      )}
-      {...{ style }}
-    >
-      <Contents
-        {...{ item, address, proportions, src }}
-      />
-      <span className={classes['by']}>{authorLabel(item.author)}</span>
-      {item.fresh === true && <span className={classes['fresh-tag']}>{COPY.freshTag}</span>}
-    </div>
-  );
-});
+export const Card = memo(
+  ({
+    item,
+    address,
+    proportions,
+    src,
+    isFound = false,
+    isCurrent = false,
+  }: CardProps) => {
+    const style: CSSProperties & Record<'--tilt', string> = {
+      '--tilt': `${tiltOf(item.id, item.kind)}deg`,
+      left: item.x,
+      top: item.y,
+      width: item.w,
+      height: item.kind === 'zone' ? item.h : undefined,
+    };
+    return (
+      <div
+        data-id={item.id}
+        className={cx(
+          classes['item'],
+          paperOf(item),
+          isTaped(item.id) && classes['taped'],
+          item.fresh === true && classes['fresh'],
+          isFound && classes['found'],
+          isCurrent && classes['current'],
+        )}
+        {...{ style }}
+      >
+        <Contents {...{ item, address, proportions, src }} />
+        <span className={classes['by']}>{authorLabel(item.author)}</span>
+        {item.fresh === true && (
+          <span className={classes['fresh-tag']}>{COPY.freshTag}</span>
+        )}
+      </div>
+    );
+  },
+);

@@ -23,7 +23,7 @@ describe('rungFor', () => {
 });
 
 describe('servedPicture', () => {
-  it('serves each size from a folder of its own, the whole from the item\'s', () => {
+  it("serves each size from a folder of its own, the whole from the item's", () => {
     assert.equal(servedPicture('images/a.webp', 320), 'images-320/a.webp');
     assert.equal(servedPicture('images/a.webp', WHOLE), 'images/a.webp');
   });
