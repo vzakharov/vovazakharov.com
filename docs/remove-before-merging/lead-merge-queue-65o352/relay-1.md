@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 12:14 UTC on 2027-01-01.
+State checked at 13:05 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -256,7 +256,7 @@ yourself, archive the old and start a new (relay take) on 2"
     same address, before #374 merges,": "yes, let's do it"
     - Agent: started a fresh session on each branch by `/relay take`; asked about the
       island board once more, the yes not naming it. Then, on notifications, three times:
-      "May I merge 378 now?"
+      "May I merge 378 now?" At 13:00 merged #369 as `3fd691b08` on the yes of item 34.
 
 ## 3. Intent
 
@@ -300,7 +300,7 @@ each session when its turn comes, and spots collisions early.
 ## 6. State
 
 This branch: `claude/lead-merge-queue-65o352`, no PR. It holds this file and
-the session's cost row. `main` is at `0a4690e11` (#377).
+the session's cost row. `main` is at `3fd691b08` (#369).
 
 - **#367** scores of any length, a gift every day, 300 messages in ten seconds —
   merged as `86322fa26` on Vova's "Okay". Deploy and Suite green, its
@@ -338,32 +338,14 @@ the session's cost row. `main` is at `0a4690e11` (#377).
   green on `d82e99fb7c`; three live scores, still two affected. Told to Vova: a page left
   open across its deploy plays the old hunters while the server replays the new, so its
   score could come out different (read in the code; lead: leave it).
-- **#369** keeps an old session from deleting the player who came after it, and moves
-  the account's rules into their entity — `fix(vova)`, publishes; first in the queue,
-  a draft at `78264e529`, which is `b5812ffc1` plus its own parking summary,
-  `docs/remove-before-merging/cube-account-rules-c14d69/relay-1.md` on
-  `claude/cube-account-rules-c14d69`. Cube: account rules into their entity, and the slow
-  attack rehearsal, `session_01WLCZ113SaQ32mPgWeL9frh`, parked itself at 01:43 with
-  nothing running; a message still wakes it.
-  Since 11:40 on 1 January it builds all three changes on Vova's word (§ 2, items 33 and
-  34), then finalizes without merging:
-  1. a new key made after a deletion also clears the old player's map and mutes from Google
-     Drive; somebody who only lost their key keeps them (the session's narrower form);
-  2. "Start over" pressed in a second browser retires the new key for good (read in the
-     code, not tried): try the key in Drive first;
-  3. one more sentence on the privacy page: "If you have started over since, and press it
-     on a page still signed in as the old player, only the old player is deleted: the new
-     one keeps its key and its files in your Drive."
-  Then it takes `main` in once (`0a4690e11` or later; `b0f9706ca` is in it), vets, plays
-  every rehearsal, the five slow ones on the card, two card runs together to see whether
-  the second waits, and attests. **Vova has said to merge it once its checks pass,
-  without being shown the fix first**: walk the gate and merge, unless something came out
-  other than as described to Vova. So far vet was green on
-  `8eb8e4ab1`, before the two fixes below, and every rehearsal has passed at least once.
-  It also carries two fixes for faults met on the way: `e1c9963be`, the microphone's
-  worker from #368 (live on `main`: a player leaving the shared floors while it loads
-  could be told the microphone is missing; read in the code, not seen; it failed `tax` at
-  random), and `55dff367b`, `score`'s press lasting three of the game's ticks.
+- **#369** keeps an old session from deleting the player who came after it — merged as
+  `3fd691b08` on Vova's word, publishes; its deploy and Suite were running at 13:05. All
+  three changes of item 34 are in, every rehearsal passed first time, and card runs do wait
+  for each other. Cube: account rules into their entity, and the slow attack rehearsal,
+  `session_01WLCZ113SaQ32mPgWeL9frh`: archive it once the deploy and Suite are green. Left
+  open: nobody has tried a deletion against the real Google; two presses of "Start over"
+  within a second can still cross; a Drive folder half-deleted before this is not cleared;
+  moving `tends` into `features/orders/drawings` (r5094299523) waits for Vova's yes.
 - **#377** the card's rule for slow rehearsals — merged as `0a4690e11` on Vova's word,
   publishes nothing. Rented GPU scripts review, `session_01WLCYzwCwxs3suAX8DQewp6`,
   archived; its parked summary is
@@ -478,8 +460,8 @@ worktree at `main`, holding nothing unpushed.
 
 ## 8. Next step
 
-**Wait for #369's session to report its attested head** (§ 6), walk the gate and merge it,
-Vova's yes being given (§ 2, item 34), then go on dispatching the merges: "I want you to dispatch the merging order".
+**Wait for #362's session to report its attested head** (§ 6), walk the gate, ask for Vova's
+word, merge, then go on dispatching the merges: "I want you to dispatch the merging order".
 
 - **The card is allowed, standing**: any branch in the queue may play a rehearsal too
   slow for the free runners on it (`pnpm on:gpu rehearse:<name>`) without asking Vova;
@@ -489,13 +471,11 @@ Vova's yes being given (§ 2, item 34), then go on dispatching the merges: "I wa
   until #374 lands, message the board's session, `session_01WLCYzwWk2t5eJU9Ta2wG5R`.
 - **Before every merge**, look whether the PR's board files say what it changes.
 - **#378**, index files hold re-exports only, `refactor:`, publishes nothing → **attested at
-  `da82f1c159`, the gate walked and clear; waits for Vova's word alone.** First in the queue
-  while #369 is being built; if #369 or #362 lands before it, it catches up again. After it
+  `da82f1c159` against `0a4690e11`, before #369 landed; waits for Vova's word**, then takes
+  `main` in (clean), vets (6 min) and merges. After it
   lands, tell both: its lint rule holds their index files too, and `deploy.yml` reads the
   live Worker's address from `backend-protocol/backend.ts`. Index files: only re-exports, and
   a lint rule for it, `session_01WLCYzwPMHpCUVFSr5BMZ2M`, to be archived then.
-- **When #369 is in** → tell #362's session, which then catches up, vets, rehearses and
-  attests; then ask Vova for its merge.
 - **#374** → on Vova's answer about the island board, pass it on; its turn is after #362.
 - **The list's items 1 to 4** (the island case, the sidelong's link, the public line for
   signed-in players, the word where a cubon's link is copied) → on Vova's yes, one new
