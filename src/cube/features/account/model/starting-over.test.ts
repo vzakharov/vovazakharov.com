@@ -125,12 +125,19 @@ describe('starting over', () => {
     assert.equal(mapInDrive(), MAP);
   });
 
-  it('keeps the map of a player started in another browser since', async () => {
-    begunWith('', [OLD], OLD);
-    await settled(signIn);
-    record.current = NEW;
-    keyIn(NEW);
-    await settled(startOver);
-    assert.equal(mapInDrive(), MAP);
-  });
+  for (const { after, current, retired, inDrive } of [
+    { after: 'a deletion', current: '', retired: [OLD], inDrive: OLD },
+    { after: 'a lost key', current: OLD, retired: [], inDrive: null },
+  ]) {
+    it(`signs in as the player another browser has started over as since ${after}`, async () => {
+      begunWith(current, retired, inDrive);
+      assert.equal((await settled(signIn)).at, 'refused');
+      begunWith(NEW, [OLD], NEW);
+      assert.deepEqual(await settled(startOver), { at: 'idle' });
+      assert.equal(heldNow().identity?.id, NEW);
+      assert.deepEqual(record, { current: NEW, retired: [OLD] });
+      assert.equal(keyInDrive(), NEW);
+      assert.equal(mapInDrive(), MAP);
+    });
+  }
 });

@@ -17,6 +17,10 @@ they now go first; a player who only lost their key keeps them. The
 deletion takes them before the key, so that cutting it short never
 leaves them with no key to tell whose they were.
 
+"Start over" left showing in a second browser retired the player begun
+in the first. It now asks about the key in Drive before retiring any,
+and signs in with it where it is good.
+
 The rules that decide this moved out of the Worker's router: `admitted`
 and `retired` are in `entities/account`, beside the record they read and
 with tests of their own, and `answer.ts` keeps the routes, the headers
