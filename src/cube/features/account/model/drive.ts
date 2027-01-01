@@ -56,12 +56,9 @@ type WorldFolder = {
   /** Deletes what is kept as `name`, if anything is. */
   drop: (token: string, name: FileName) => Promise<void>;
   /**
-   * Deletes this world's files and no other's. What the player keeps goes
-   * before the key, so that a deletion cut short never leaves it to whoever
-   * signs in next with no key there to be refused; and again after the key,
-   * since a page signed in elsewhere writes until that is gone. The live world
-   * alone then ends the cube's access at Google: that access is one for all
-   * worlds, and ending it from any other would cut live players off.
+   * Deletes this world's files and no other's. The live world alone then ends
+   * the cube's access at Google: that access is one for all worlds, and ending
+   * it from any other would cut live players off.
    */
   erase: (token: string) => Promise<void>;
 };
@@ -123,8 +120,11 @@ export function folderOf(world: string): WorldFolder {
     },
     erase: async (token) => {
       const [key, kept] = FILE_NAMES;
+      // Before the key: with that gone and this left, whoever signs in next
+      // would be let in with a new key, and given the deleted player's map.
       await drop(token, kept);
       await drop(token, key);
+      // Again: a page signed in elsewhere writes until the key is gone.
       await drop(token, kept);
       if (isLive) await revoke(token);
     },

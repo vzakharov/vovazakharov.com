@@ -330,11 +330,9 @@ async function newKey(drive: string): Promise<string> {
 /**
  * Starts the Google account over with a new key, its old one retired. What the
  * old public ID owns stays in the world: without its key, the server can't tell
- * which ID that was. What the player of a retired key kept goes from Drive,
- * their data being deleted, unless another browser has started the account over
- * since; one who only lost their key keeps it. It goes before the new key is
- * written, while the old one is there to be refused: a failure at any of it
- * can then be tried again whole.
+ * which ID that was. A deleted player's map and settings go from Drive, unless
+ * another browser has started the account over since; a player who only lost
+ * their key keeps them.
  */
 export function startOver(): void {
   shown('enter', async () => {
@@ -342,6 +340,8 @@ export function startOver(): void {
     const { bearer: token } = again.pass;
     stepTo({ at: 'busy' });
     await forgotten({ token });
+    // Before the new key is written: if this fails, the old one is still there
+    // to be refused, and the next try clears them.
     if (retiredKey !== null && (await keptKey(token)) === retiredKey)
       await dropKept(token);
     await admit(again, await newKey(token));
