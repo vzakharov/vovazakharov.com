@@ -25,6 +25,9 @@ taken for the worker failing: the page logged an error, which ended a
 rehearsal, and could tell the player their microphone was missing. It
 now stops listening to a worker it ends.
 
+The `score` rehearsal holds each tap until the game has seen it: five
+frames of a fast card could fall between two of the game's ticks.
+
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
 
