@@ -55,7 +55,7 @@ struct Surf {
   normal: vec3f,
   /// The room's own word: what its stains, wear and timing grow from.
   seed: u32,
-  /// Read with litAt, inRestroom and schemeOf.
+  /// Read with litAt, inRestroom, lookOf, isInMetro and isByTrack.
   flags: u32,
   /// Where walls stand about the room, read with standsAt, halvesAt and
   /// slantOf.

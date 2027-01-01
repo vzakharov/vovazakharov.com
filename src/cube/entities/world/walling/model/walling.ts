@@ -5,7 +5,6 @@ import {
   roomsAcross,
   WALL_HALF,
 } from '@/cube/shared/lib/room-shape';
-import type { Sides } from '@/cube/shared/lib/sides';
 
 import { isPassable } from '../../floor';
 import type { RolledMaze } from '../../maze';
@@ -27,10 +26,9 @@ import {
   EXIT,
   isPortal,
   kindIn,
-  quarterAt,
   type Slants,
 } from '../../wall';
-import { halvesOn, pillaredCorners, postsIn, slantsIn } from './partition';
+import { halvesOn, slantsIn } from './partition';
 
 /**
  * A wall along `run` from `corner`, `half` thick either side of that line,
@@ -200,52 +198,4 @@ function roomWalls(
       : [],
   ];
   return sides.flat();
-}
-
-/**
- * The quarter of a pillar standing in each corner of `room`, `half` room
- * sides thick: the two faces of each that look into the room. Four rooms'
- * quarters make one pillar on their shared corner, each lit by its own room. A
- * corner left with no wall has none, and the middle of a wall where a slanted
- * one ends on nothing has its room's half of one. They stand from `foot` up, and
- * none in a corner that is `clear`.
- */
-export function pillars(
-  slants: Slants,
-  eye: Room,
-  room: Room,
-  half: number,
-  foot: number,
-  clear: Sides,
-): Quad[] {
-  if (half <= 0) return [];
-  const { east, south, roomSide: side } = footprint(eye, room);
-  const floorY = slabHeight(eye.n, room.n) + foot * side;
-  const up: Vec3 = [0, side * (CEILING_HEIGHT - foot), 0];
-  const thick = half * side;
-  const square = { room, placed: placed(eye, room), slants };
-  const held = pillaredCorners(square).filter((corner) => !clear[corner]);
-  const quarters = held.flatMap((corner) => {
-    const { qx, qy } = quarterAt(corner);
-    const inX = 1 - 2 * qx;
-    const inZ = 1 - 2 * qy;
-    const x = east + qx * side;
-    const z = south + qy * side;
-    const alongZ: Vec3 = [0, 0, inZ * thick];
-    const alongX: Vec3 = [inX * thick, 0, 0];
-    const facingX: Vec3 = [x + inX * thick, floorY, z];
-    const facingZ: Vec3 = [x, floorY, z + inZ * thick];
-    // `up × alongZ` points along x with `inZ`'s sign, `alongX × up` along z
-    // with `inX`'s, so each pair is ordered to face into the room.
-    return inX === inZ
-      ? [
-          face(facingX, up, alongZ, room, 'trim'),
-          face(facingZ, alongX, up, room, 'trim'),
-        ]
-      : [
-          face(facingX, alongZ, up, room, 'trim'),
-          face(facingZ, up, alongX, room, 'trim'),
-        ];
-  });
-  return [...quarters, ...postsIn(square, half)];
 }

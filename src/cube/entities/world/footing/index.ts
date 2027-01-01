@@ -3,6 +3,7 @@
  * under it, its edges and steps. How any of it looks is `place`'s.
  */
 
+export { type Mark, PIT_HALF, stripAlong } from './model/brink';
 export {
   betweenSpots,
   type Convex,
@@ -28,9 +29,9 @@ export {
   footings,
   heightAt,
   isLevel,
+  isPlain,
   isSunk,
   LEVEL_FLOOR,
   mazeBuilt,
-  stripAlong,
 } from './model/footing';
 export { groundAt, type Grounded, underfootOf } from './model/underfoot';

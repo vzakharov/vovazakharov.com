@@ -9,7 +9,6 @@ import {
 import {
   type Built,
   type DoorWall,
-  type Footing,
   type Half,
   isLevel,
   isRoom,
@@ -30,6 +29,7 @@ import {
 } from '@/cube/entities/world';
 
 import { cellOf, type RoomLook } from '../../mesh';
+import { stationLookBy } from '../../stations';
 
 /** The room `east` and `south` rooms from `room`, on its floor or off it. */
 const roomFrom = ({ n, x, y }: Room, east: number, south: number): Room => ({
@@ -72,9 +72,15 @@ export function wallsAbout(room: Room, walls: Laid): WallsAround {
 const joinedBits = ({ beside: [first, second], across }: Joined): number =>
   bitsOf(first) | (bitsOf(second) << 4) | (bitsOf(across) << 8);
 
-/** What of a room is down on a track's bed, as its flags say it. */
-function groundOf(footing: Footing): Parameters<typeof roomFlags>[0]['ground'] {
-  if (isLevel(footing)) return 'level';
+/** What `room` is, as its flags say it. */
+function kindOf(
+  room: Room,
+  { isRestroom, isMetro, footingOf }: Built,
+): Parameters<typeof roomFlags>[0]['roomKind'] {
+  if (isRestroom(room)) return 'restroom';
+  if (!isMetro(room)) return 'maze';
+  const footing = footingOf(room);
+  if (isLevel(footing)) return 'station';
   return isSunk(footing) ? 'tunnel' : 'pit';
 }
 
@@ -117,14 +123,18 @@ export function roomLooks(
         !isSunk(walls.footingOf(room))));
   const look = (room: Room): RoomLook => {
     const { grain } = rolled.room.at(room);
+    const roomKind = kindOf(room, walls);
     return {
       ...placed(eye, room),
       ...wallWords(wallsAbout(room, walls)),
       seed: grain,
       flags: roomFlags({
         isLit: (east, south) => isLit(roomFrom(room, east, south)),
-        scheme: walls.isRestroom(room) ? schemeNumber(grain) : null,
-        ground: groundOf(walls.footingOf(room)),
+        roomKind,
+        lookNumber:
+          roomKind === 'restroom'
+            ? schemeNumber(grain)
+            : stationLookBy(walls, room),
       }),
       cell: cellOf(room) | (boughtBits(room, walls, lots) << 16),
     };

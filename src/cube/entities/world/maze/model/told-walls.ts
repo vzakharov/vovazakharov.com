@@ -1,3 +1,4 @@
+import type { Stop } from '../../chart';
 import {
   assertWall,
   CELL_SIDE,
@@ -42,23 +43,28 @@ const placeOfWall = ({ across, x, y }: Wall): number => {
 };
 
 /**
- * What is told of a wall: the place of its kind in `WALL_KINDS`, and over that
- * the place in `ROOM_GROUNDS` of the ground of the room that names it.
+ * What is told of a wall: the place of its kind in `WALL_KINDS`, over that the
+ * place in `ROOM_GROUNDS` of the ground of the room that names it, and over that
+ * one more than the place among its square's `stations` of the one the room is
+ * of.
  */
 const GROUND_SHIFT = 2;
-const KIND_BITS = (1 << GROUND_SHIFT) - 1;
-if (WALL_KINDS.length > KIND_BITS + 1) {
-  throw new RangeError('More kinds of wall than there are bits for');
+const STATION_SHIFT = 4;
+const TWO_BITS = 3;
+/** The most stations a square can have rooms of: they are a region apart. */
+const MOST_STATIONS = 15;
+if (Math.max(WALL_KINDS.length, ROOM_GROUNDS.length) > TWO_BITS + 1) {
+  throw new RangeError('More to tell of a wall than there are bits for');
 }
 
 function kindAt(told: number): WallKind {
-  const kind = WALL_KINDS[told & KIND_BITS];
+  const kind = WALL_KINDS[told & TWO_BITS];
   if (kind === undefined) throw new RangeError(`No kind of wall in ${told}`);
   return kind;
 }
 
 function groundAt(told: number): Ground {
-  const ground = ROOM_GROUNDS[told >> GROUND_SHIFT];
+  const ground = ROOM_GROUNDS[(told >> GROUND_SHIFT) & TWO_BITS];
   if (ground === undefined) throw new RangeError(`No ground in ${told}`);
   return ground;
 }
@@ -66,29 +72,44 @@ function groundAt(told: number): Ground {
 /** All there is to tell of a square of rooms. */
 export type SquareTold = Tracked & {
   /**
-   * The kinds of every wall named by a room of it, and what each room is. What
+   * The kinds of every wall named by a room of it, and what each room is, and
+   * of which station. What
    * is no wall between two rooms of the floor, or no room of it, is left 0,
    * never being asked about.
    */
   kinds: Uint8Array<ArrayBuffer>;
+  /** The stations it has rooms of. */
+  stations: readonly Stop[];
 };
 
 /** What a copy of the same maze is to be told of `square`. */
 export function squareToTell(
-  { cutKind, groundOf, spansBy }: Cutter & Grounds,
+  { cutKind, groundOf, stationOf, spansBy }: Cutter & Grounds,
   square: GridSquare,
 ): SquareTold {
   const { n, at } = square;
   const corner = cornerOf(at);
+  const stations: Stop[] = [];
+  const stationBits = (station: Stop | null): number => {
+    if (station === null) return 0;
+    const isSame = ({ at: [i, j] }: Stop): boolean =>
+      i === station.at[0] && j === station.at[1];
+    const known = stations.findIndex((one) => isSame(one));
+    const place = known === -1 ? stations.push(station) : known + 1;
+    if (place > MOST_STATIONS) throw new RangeError('Too many stations');
+    return place << STATION_SHIFT;
+  };
   const kinds = Uint8Array.from(wallsFrom(corner, CELL_SIDE), (wall) => {
     const { x, y } = wall;
     if (!isRoom(n, x, y)) return 0;
-    const ground = ROOM_GROUNDS.indexOf(groundOf({ n, x, y })) << GROUND_SHIFT;
+    const room =
+      (ROOM_GROUNDS.indexOf(groundOf({ n, x, y })) << GROUND_SHIFT) |
+      stationBits(stationOf({ n, x, y }));
     const far = farRoom(wall);
-    if (!isRoom(n, far.x, far.y)) return ground;
-    return ground | WALL_KINDS.indexOf(cutKind(n, wall));
+    if (!isRoom(n, far.x, far.y)) return room;
+    return room | WALL_KINDS.indexOf(cutKind(n, wall));
   });
-  return { kinds, spans: spansBy({ n, ...corner }) };
+  return { kinds, stations, spans: spansBy({ n, ...corner }) };
 }
 
 export type Told = Cutter &
@@ -110,6 +131,8 @@ export function toldFirst(laid: Cutter & Grounds): Told {
     told.get(squareKey(squareHolding({ n, x, y })));
   const toldOf = (n: number, wall: Wall): number | undefined =>
     toldBy({ n, ...wall })?.kinds[placeOfWall(wall)];
+  const toldOfRoom = ({ n, x, y }: Room): number | undefined =>
+    toldOf(n, { across: 'east', x, y });
   return {
     cutKind: (n, wall) => {
       assertWall(n, wall);
@@ -117,9 +140,13 @@ export function toldFirst(laid: Cutter & Grounds): Told {
       return kind === undefined ? laid.cutKind(n, wall) : kindAt(kind);
     },
     groundOf: (room) => {
-      const { n, x, y } = room;
-      const ground = toldOf(n, { across: 'east', x, y });
+      const ground = toldOfRoom(room);
       return ground === undefined ? laid.groundOf(room) : groundAt(ground);
+    },
+    stationOf: (room) => {
+      const station = toldOfRoom(room);
+      if (station === undefined) return laid.stationOf(room);
+      return toldBy(room)?.stations[(station >> STATION_SHIFT) - 1] ?? null;
     },
     spansBy: (room) => toldBy(room)?.spans ?? laid.spansBy(room),
     tell: (square, one) => {

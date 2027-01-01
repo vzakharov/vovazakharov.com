@@ -53,7 +53,7 @@ function drawnRound(eye: Room): Quad[] {
     () => null,
     null,
     () => false,
-    () => PILLAR,
+    () => ({ halfWide: PILLAR, quarterFaces: 0, flares: 0 }),
     null,
     () => LEVEL_FLOOR,
   );

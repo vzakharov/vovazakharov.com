@@ -9,4 +9,5 @@ export {
   type Grounds,
   METRO_FLOOR,
   ROOM_GROUNDS,
+  type WithStations,
 } from './model/rooms';

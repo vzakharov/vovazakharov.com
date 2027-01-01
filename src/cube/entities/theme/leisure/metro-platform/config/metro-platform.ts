@@ -6,10 +6,10 @@ import { METRO_PLATFORM_SHADER } from './metro-platform.shader.generated';
 const AIR = linear(hex(0x0e_0f_0b));
 
 /**
- * A platform with no track beside it: cream tiles under a red frieze whose
- * name plates were never lettered, the yellow line you stand behind in
- * every room, bills torn off their boards, a wind from a tunnel that is
- * not there.
+ * A platform that goes on past its trains: cream tiles under a red frieze whose
+ * name plates were never lettered, the yellow line you stand behind in every
+ * room, bills torn off their boards. Through it run the tunnels the wind is
+ * from, and their stations, each lined as its own word has it.
  */
 export const METRO_PLATFORM: FloorTheme = {
   name: 'Platform',

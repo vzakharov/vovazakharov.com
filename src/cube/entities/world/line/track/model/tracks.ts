@@ -7,7 +7,7 @@
  * Only sums, products, quotients and square roots may enter, as in
  * `floor`'s lens.
  */
-import type { Centred, Placed, WithAlong } from '@/scene/shared/lib/plane';
+import type { Centred, WithAlong } from '@/scene/shared/lib/plane';
 
 import { memo } from '@/dice/shared/lib/memo';
 
@@ -15,6 +15,7 @@ import {
   borderFrom,
   type Corner,
   cornerAt,
+  type Crossroads,
   isInTown,
   lengthBetween,
   placeOfCorner,
@@ -22,13 +23,16 @@ import {
   TOWN,
   wayBetween,
 } from '../../grid';
-import type { Pass, Town } from '../../network';
+import {
+  haltBy,
+  type InTown,
+  type Pass,
+  type Town,
+  type Towns,
+} from '../../network';
 
 /** How many rooms across a region with lines about it is, were nothing bent. */
 export const REGION = 64;
-
-/** A corner of the floor's regions, by how many regions are west and north of it. */
-export type Crossroads = readonly [i: number, j: number];
 
 /** How many points of a border are read, and how many samples are taken between two of them. */
 const READ = { points: 16, between: 4 } as const;
@@ -50,7 +54,7 @@ export const STATION = {
 } as const;
 
 /** A stretch of a line from one of its corners to the next, by the town it is in. */
-type Leg = Pass & Placed<Spot> & { town: Town };
+type Leg = Pass & InTown;
 /** A leg gone along from its first corner on, or back. */
 type Going = { on: Leg; isOnward: boolean };
 
@@ -65,6 +69,8 @@ export type Ended = { ends: readonly [boolean, boolean] };
  * is by, nothing where a line stops short.
  */
 export type Track = Ended & {
+  /** The crossroads at its first point, and at its last: a line may go either way along a border. */
+  joins: readonly [Crossroads, Crossroads];
   points: readonly Spot[];
   ways: readonly Spot[];
   by: Uint8Array;
@@ -81,11 +87,7 @@ export type Tracks = {
 };
 
 /** What tracks are laid from. */
-export type Towns = {
-  /** The town so many towns east and south of the floor's first. */
-  townAt: (at: Spot) => Town;
-  /** How many towns a side of the floor is. */
-  towns: number;
+export type PlacedTowns = Towns & {
   /** The place on the floor that comes, unbent, `x` rooms east and `y` south of its first. */
   placeOf: (x: number, y: number) => Spot;
 };
@@ -128,7 +130,12 @@ const cornersOf = ({
   return [from, to];
 };
 
-export function tracks({ townAt, towns, placeOf }: Towns): Tracks {
+const crossroadsOf = ({ at }: Leg, corner: Corner): Crossroads => {
+  const [x, y] = placeOfCorner(corner);
+  return [TOWN * at[0] + x, TOWN * at[1] + y];
+};
+
+export function tracks({ townAt, towns, placeOf }: PlacedTowns): Tracks {
   const borders = memo<readonly Spot[]>(2 ** 10);
   const laid = memo<Track>(2 ** 10);
   const stations = memo<Station | null>(2 ** 10);
@@ -137,8 +144,7 @@ export function tracks({ townAt, towns, placeOf }: Towns): Tracks {
   function borderOf(leg: Leg): readonly Spot[] {
     const [from, to] = cornersOf(leg);
     const isUpright = isUprightFrom(leg);
-    const [x, y] = placeOfCorner(Math.min(from, to));
-    const [i, j] = [TOWN * leg.at[0] + x, TOWN * leg.at[1] + y];
+    const [i, j] = crossroadsOf(leg, Math.min(from, to));
     const spots = borders(`${i}/${j}/${isUpright}`, () =>
       Array.from({ length: READ.points + 1 }, (_, nth) => {
         const on = (nth * REGION) / READ.points;
@@ -249,7 +255,9 @@ export function tracks({ townAt, towns, placeOf }: Towns): Tracks {
       (spot, nth) => (gone += lengthBetween(spot, points[nth - 1] ?? spot)),
     );
     const isBy = standingBy(leg, gone);
+    const [first, last] = cornersOf(leg);
     return {
+      joins: [crossroadsOf(leg, first), crossroadsOf(leg, last)],
       points,
       ways,
       by: Uint8Array.from(alongs, (along) => isBy(along)),
@@ -287,18 +295,12 @@ export function tracks({ townAt, towns, placeOf }: Towns): Tracks {
     return spot;
   }
 
-  const stationAt: Tracks['stationAt'] = ([i, j]) =>
-    stations(`${i}/${j}`, () => {
-      // A corner on a side of a town is the next one's too, which tells the same.
-      const inTown = (on: number): number =>
-        Math.min(towns - 1, Math.floor(on / TOWN));
-      const at = [inTown(i), inTown(j)] as const;
-      const town = townAt(at);
-      const passes = town.at.get(cornerAt(i - TOWN * at[0], j - TOWN * at[1]));
-      if (passes === undefined) return null;
-      if (!passes.some(({ line, nthCorner }) => line.stops.has(nthCorner)))
-        return null;
-      const spots = passes.map((pass) => spotAt(at, town, pass));
+  const stationAt: Tracks['stationAt'] = (crossroads) =>
+    stations(crossroads.join('/'), () => {
+      const halt = haltBy({ townAt, towns }, crossroads);
+      if (halt === null) return null;
+      const { at, town, passing } = halt;
+      const spots = passing.map((pass) => spotAt(at, town, pass));
       return { centre: meanOf(spots), halls: spots.length > 1 ? spots : [] };
     });
 

@@ -25,6 +25,7 @@ export {
   WEST,
 } from './model/lattice';
 export {
+  type Crossroads,
   lengthBetween,
   type Spot,
   squaredBetween,

@@ -1,6 +1,9 @@
 /** A place on the metro's floor, in rooms east and south of its first. */
 export type Spot = readonly [x: number, y: number];
 
+/** A corner of the floor's regions, by how many regions are west and north of it. */
+export type Crossroads = readonly [i: number, j: number];
+
 export const squaredBetween = ([ax, ay]: Spot, [bx, by]: Spot): number =>
   (ax - bx) * (ax - bx) + (ay - by) * (ay - by);
 

@@ -95,6 +95,12 @@ function mountedOn([dx, dy]: Step, onPost: boolean): SignMount {
   };
 }
 
+/** Where a board hangs on each of `room`'s walls that are whole and hold no door. */
+export const wholeWallMounts = (walls: Doored, room: Room): SignMount[] =>
+  sidesOf(walls, room).flatMap(({ step, is, stands }) =>
+    is === 'wall' && !stands.includes(false) ? [mountedOn(step, false)] : [],
+  );
+
 /**
  * Where a board hangs just inside `room`, on the wall to one side of its
  * `opening`: the better place of the two `besideOpening` gives, then the one

@@ -66,8 +66,8 @@ describe('roomLooks', () => {
       whole({ n: 1, x: 0n, y: 0n }).flags,
       roomFlags({
         isLit: (east, south) => east === 0 && south === 0,
-        scheme: null,
-        ground: 'level',
+        roomKind: 'maze',
+        lookNumber: 0,
       }),
     );
   });
@@ -86,8 +86,8 @@ describe('roomLooks', () => {
       const flags = roomLooks(room, walls, rolled, nobodys)(room).flags;
       const lit = roomFlags({
         isLit: (east, south) => east === 0 && south === 0,
-        scheme: 0,
-        ground: 'level',
+        roomKind: 'restroom',
+        lookNumber: 0,
       });
       assert.equal(flags & lit, lit);
     }

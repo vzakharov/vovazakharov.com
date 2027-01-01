@@ -4,10 +4,4 @@
  */
 
 export { type Crossing, type Span, spansOf, type Tracked } from './model/spans';
-export {
-  type Crossroads,
-  REGION,
-  TRACK_BY,
-  type Tracks,
-  tracks,
-} from './model/tracks';
+export { REGION, TRACK_BY, type Tracks, tracks } from './model/tracks';

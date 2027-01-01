@@ -39,4 +39,5 @@ export {
 } from './model/sale';
 export { pillOn, type Shelf, shelfOf } from './model/shelf';
 export { HOLE_SIDE } from './model/slab';
+export { type StationBoard, stationBoardsSeen } from './model/station-board';
 export { pastGaps } from './model/wayside';

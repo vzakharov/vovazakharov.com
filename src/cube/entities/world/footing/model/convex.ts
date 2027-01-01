@@ -18,6 +18,14 @@ export const WHOLE_ROOM: Convex = [
   { u: 0, v: 1 },
 ];
 
+/** Whether any of `shape` may be in its room, or on a side of it. */
+export const isInReach = (shape: Convex): boolean =>
+  (['u', 'v'] as const).every(
+    (axis) =>
+      shape.some((corner) => corner[axis] > 0) &&
+      shape.some((corner) => corner[axis] < 1),
+  );
+
 /** How far over a side still is no further than on it, in square room sides. */
 const ON_SIDE = 1e-9;
 
@@ -33,6 +41,13 @@ const rightOf = ({ a, b }: Segment, at: InRoom): number =>
 /** The sides of a shape, in turn. */
 export const convexSides = (shape: Convex): Segment[] =>
   shape.map((a, nth) => ({ a, b: shape[(nth + 1) % shape.length] ?? a }));
+
+/** A shape's corners but those on the one after them. */
+const apart = (shape: Convex): Convex =>
+  shape.filter((at, nth) => {
+    const next = shape[(nth + 1) % shape.length] ?? at;
+    return Math.max(Math.abs(next.u - at.u), Math.abs(next.v - at.v)) > ON_SIDE;
+  });
 
 /** What of `shape` is on the right of `line`, and what on its left. */
 function splitBy(
@@ -53,11 +68,21 @@ function splitBy(
       left.push(on);
     }
   }
-  return { right, left };
+  return { right: apart(right), left: apart(left) };
 }
 
-/** Whether a shape has corners enough to have anything in it. */
-const isShape = (shape: Convex): boolean => shape.length > 2;
+/** Twice the area of a shape. */
+const doubleArea = ([first, ...rest]: Convex): number => {
+  let area = 0;
+  for (const [nth, a] of rest.entries()) {
+    const b = rest[nth + 1];
+    if (first && b) area += rightOf({ a: first, b: a }, b);
+  }
+  return area;
+};
+
+/** Whether there is anything in a shape, one cut along its own side leaving none. */
+const isShape = (shape: Convex): boolean => doubleArea(shape) > ON_SIDE;
 
 /** What `shape` and `other` both cover; null for nothing. */
 export function shared(shape: Convex, other: Convex): Convex | null {
@@ -95,7 +120,7 @@ function within(
     if (start < 0) from = Math.max(from, start / (start - end));
     if (end < 0) to = Math.min(to, start / (start - end));
   }
-  return from < to ? [from, to] : null;
+  return to - from > ON_SIDE ? [from, to] : null;
 }
 
 /** What of `line` is in `shape`; null for nothing, and for a line along a side of it. */
@@ -121,8 +146,10 @@ export function linesOutside(
       if (share === null) return [line];
       const { a, b } = line;
       return [
-        ...(share[0] > 0 ? [{ a, b: betweenSpots(a, b, share[0]) }] : []),
-        ...(share[1] < 1 ? [{ a: betweenSpots(a, b, share[1]), b }] : []),
+        ...(share[0] > ON_SIDE ? [{ a, b: betweenSpots(a, b, share[0]) }] : []),
+        ...(share[1] < 1 - ON_SIDE
+          ? [{ a: betweenSpots(a, b, share[1]), b }]
+          : []),
       ];
     });
   }

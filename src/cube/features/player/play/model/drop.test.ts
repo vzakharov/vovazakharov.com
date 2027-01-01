@@ -161,7 +161,8 @@ describe('play, the steps of a track', () => {
   /** The top and the foot of every flight of steps in a stretch of the planted metro. */
   const flights = cellsFrom(corner, 160).flatMap((cell) => {
     const one: Room = { n: METRO_FLOOR, ...cell };
-    const { rails } = plantedWalls.footingOf(one);
+    const { rails, flights: down } = plantedWalls.footingOf(one);
+    if (down.length === 0) return [];
     return rails.flatMap((left, nth) => {
       const right = rails[nth + 1];
       if (nth % 2 === 1 || right === undefined) return [];

@@ -2,7 +2,6 @@ import { pick } from '@/kernel/shared/lib/collections';
 import type { WithOnError } from '@/kernel/shared/typings';
 
 import type { Emptied } from '@/cube/entities/ledger';
-import { themeOf } from '@/cube/entities/theme';
 import {
   type Ajar,
   boardFacets,
@@ -44,6 +43,7 @@ import {
   signPost,
   signsSeen,
   type Slanted,
+  stationBoardsSeen,
   times,
   turnsIn,
   type Vec3,
@@ -90,6 +90,7 @@ import {
   type WithBoards,
 } from '../../mesh';
 import type { Rooms } from '../../others';
+import { columnOf, stationBoards } from '../../stations';
 import { bulbsNear } from '../lib/bulbs-near';
 import { roomLooks } from '../lib/room-look';
 
@@ -172,8 +173,6 @@ export type Selling = WithLots & { copy: SignCopy };
 
 /** What a mesh is built by, and where a failure to build it goes. */
 export type Building = Selling & WithOnError;
-
-const pillarOf = (n: number): number => themeOf(n).pillar;
 
 /** The boards of `facets`' rooms, as paper. */
 const asPaper = (facets: readonly Facet[], lookOf: LookOf) =>
@@ -317,7 +316,7 @@ export async function build(
             holeOf,
             taken,
             isBought,
-            pillarOf,
+            (room) => columnOf(walls, room),
             opened,
             walls.footingOf,
           ),
@@ -356,6 +355,7 @@ export async function build(
       ),
       ...posterBoards(pose, landingsSeen(walls, full, holeOf), lookOf),
       ...hintBoards(rolled, pose, full, paper),
+      ...stationBoards(pose, stationBoardsSeen(walls, full, holeOf), paper),
     ],
     plaques: plaquesAt(rolled, pose, plaquesSeen(rolled, full), paper),
     pinned: pinnedAt(pose, clocks, pins, paper),

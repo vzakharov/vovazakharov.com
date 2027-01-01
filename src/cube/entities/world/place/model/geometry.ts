@@ -1,3 +1,4 @@
+import type { Column } from '@/cube/shared/lib/column';
 import { SLAB_THICK } from '@/cube/shared/lib/room-shape';
 
 import { BED, type Footing, isLevel, LEVEL_FLOOR } from '../../footing';
@@ -32,7 +33,7 @@ export const walledRooms = (view: View): Room[] => [
 /**
  * Every face the eye at `pose` sees of `view`: the walls of its floor's rooms,
  * of the rooms below them and of the room overhead, and those rooms' pillars,
- * `pillarOf` their floor's half-thickness in room sides; the slabs of all of
+ * `pillarOf` their shape; the slabs of all of
  * them, holes cut; the shelves of the holed rooms among those; and the ceiling
  * over the topmost room it sees, which on floors 1 and 2 is the lid. Every
  * shelf holds its pill but the one `taken`. Slabs come first, so a depth
@@ -51,7 +52,7 @@ export function faces(
   holeOf: HoleOf,
   taken: InRoomOf | null,
   isBought: (room: Room) => boolean,
-  pillarOf: (n: number) => number,
+  pillarOf: (room: Room) => Column,
   opened: DoorWall | null,
   footingOf: (room: Room) => Footing,
 ): Quad[] {
@@ -95,7 +96,7 @@ export function faces(
         slants,
         pose,
         room,
-        pillarOf(room.n),
+        pillarOf(room),
         footOf(room),
         footingOf(room).clear,
       ),

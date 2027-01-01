@@ -2,6 +2,7 @@ import { memo } from '@/dice/shared/lib/memo';
 
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
+import type { Stop } from '../../chart';
 import {
   CELL_SIDE,
   type Cutter,
@@ -35,7 +36,12 @@ export const METRO_SIDE = Number(roomsAcross(METRO_FLOOR));
 export const ROOM_GROUNDS = ['maze', 'tunnel', 'station', 'niche'] as const;
 export type Ground = (typeof ROOM_GROUNDS)[number];
 
-export type Grounds = {
+export type WithStations = {
+  /** The station a room is of; null for a room of none. */
+  stationOf: (room: Room) => Stop | null;
+};
+
+export type Grounds = WithStations & {
   /** What a room is: on any floor but the metro's, the maze's own. */
   groundOf: (room: Room) => Ground;
   /** The stretches of track no further than `SPANS_BY` rooms from the square of `CELL_SIDE` rooms a room is in, none on any other floor. */
@@ -87,15 +93,23 @@ export function metroWallBetween(a: MetroRoom, b: MetroRoom): Wall {
 
 export type MetroRooms = {
   groundAt: (room: MetroRoom) => Ground;
+  /** The crossroads whose station a room is of; null for a room of none. */
+  crossroadsOf: (room: MetroRoom) => Crossroads | null;
   /** The points of tracks in reach of a room. */
   spotsBy: (room: MetroRoom) => readonly Spot[];
   /** As `Grounds` has it. */
   spansBy: (room: MetroRoom) => readonly Span[];
 };
 
-/** What tracks take of the square of rooms of a cell's side, by `ROOM_GROUNDS`, their points in reach of it, and their stretches by it. */
+/**
+ * What tracks take of the square of rooms of a cell's side, by `ROOM_GROUNDS`,
+ * which of `near` a station's rooms are of, one more than its place among them,
+ * the tracks' points in reach of it, and their stretches by it.
+ */
 type Bored = Tracked & {
   taken: Uint8Array;
+  nearest: Uint8Array;
+  near: readonly Crossroads[];
   middles: readonly Spot[];
 };
 
@@ -169,12 +183,20 @@ export function metroRooms(
 
   function boredAt([cx, cy]: Spot): Bored {
     const taken = new Uint8Array(CELL_SIDE * CELL_SIDE);
+    const nearest = new Uint8Array(CELL_SIDE * CELL_SIDE);
+    const near: Crossroads[] = [];
     const spots: Spot[] = [];
     const spans: Span[] = [];
     const [west, north] = [cx * CELL_SIDE, cy * CELL_SIDE];
     const isInReach = (at: number): boolean =>
       at > -REACH && at < CELL_SIDE + REACH;
-    const take = ([px, py]: Spot, far: number, ground: number): void => {
+    /** One more than the place among `near` of a crossroads. */
+    const placeNear = ([i, j]: Crossroads): number => {
+      const known = near.findIndex(([x, y]) => x === i && y === j);
+      return known === -1 ? near.push([i, j]) : known + 1;
+    };
+    const take = ([px, py]: Spot, far: number, of: Crossroads | null): void => {
+      const ground = of === null ? AS_TUNNEL : AS_STATION;
       const [x, y] = [px - west, py - north];
       const last = CELL_SIDE - 1;
       for (
@@ -190,9 +212,9 @@ export function metroRooms(
           const dx = Math.max(i - x, 0, x - i - 1);
           const dy = Math.max(j - y, 0, y - j - 1);
           const place = j * CELL_SIDE + i;
-          if (dx * dx + dy * dy < far * far) {
-            taken[place] = Math.max(taken[place] ?? 0, ground);
-          }
+          if (dx * dx + dy * dy >= far * far) continue;
+          taken[place] = Math.max(taken[place] ?? 0, ground);
+          if (of !== null) nearest[place] ||= placeNear(of);
         }
       }
     };
@@ -205,9 +227,9 @@ export function metroRooms(
           if (by === TRACK_BY.nothing) continue;
           if (isInReach(spot[0] - west) && isInReach(spot[1] - north)) {
             spots.push(spot);
-            const isPlatform = by === TRACK_BY.platform;
-            if (isPlatform) take(spot, TAKEN_WITHIN.platform, AS_STATION);
-            else take(spot, TAKEN_WITHIN.tunnel, AS_TUNNEL);
+            const at = track.joins[2 * nth < track.points.length ? 0 : 1];
+            if (by === TRACK_BY.platform) take(spot, TAKEN_WITHIN.platform, at);
+            else take(spot, TAKEN_WITHIN.tunnel, null);
           }
         }
         spans.push(
@@ -225,10 +247,10 @@ export function metroRooms(
       const station = stationAt(from);
       for (const end of station?.halls ?? []) {
         for (const spot of between(station?.centre ?? end, end))
-          take(spot, TAKEN_WITHIN.hall, AS_STATION);
+          take(spot, TAKEN_WITHIN.hall, from);
       }
     }
-    return { taken, middles: spots, spans };
+    return { taken, nearest, near, middles: spots, spans };
   }
 
   const boredBy = (room: MetroRoom): Bored => {
@@ -237,6 +259,11 @@ export function metroRooms(
   };
   const takenAt = (room: MetroRoom): number =>
     boredBy(room).taken[placeInSquare(room)] ?? 0;
+
+  const stationTaking = (room: MetroRoom): Crossroads | null => {
+    const { nearest, near } = boredBy(room);
+    return near[(nearest[placeInSquare(room)] ?? 0) - 1] ?? null;
+  };
 
   /** The rooms the maze has to walk to from `room` now that some are taken, itself among them; null for more than `SCRAP`. */
   function scrapAt(room: MetroRoom): ReadonlySet<MetroRoom> | null {
@@ -272,8 +299,22 @@ export function metroRooms(
     return scraps(`${room}`, () => scrapGround(room));
   };
 
+  /** A scrap of a station's is the one's it is by. */
+  function crossroadsOf(room: MetroRoom): Crossroads | null {
+    const taking = stationTaking(room);
+    if (taking !== null || groundAt(room) !== 'station') return taking;
+    const [by] = [...(scrapAt(room) ?? [])].flatMap((one) =>
+      metroBeside(one).flatMap((to) => {
+        const crossroads = stationTaking(to);
+        return crossroads === null ? [] : [crossroads];
+      }),
+    );
+    return by ?? null;
+  }
+
   return {
     groundAt,
+    crossroadsOf,
     spotsBy: (room) => boredBy(room).middles,
     spansBy: (room) => boredBy(room).spans,
   };

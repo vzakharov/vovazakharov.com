@@ -1,12 +1,13 @@
 // `metro-platform.ts` adds this floor's light and lens, `lamps()` among them.
 
+import package::cube::entities::theme::leisure::metro_station::config::station::{stationLamps, stationMaterial};
 import super::tunnel::{tunnelLight, tunnelMaterial};
-import package::cube::entities::theme::kit::lib::core::{isByTrack, WALL, FLOOR, OWNED, CEILING, TRIM, ROOM, Surf, alongWall, Material, polished, glowing, embossed, repeated, spaced, wallSpan};
+import package::cube::entities::theme::kit::lib::core::{isByTrack, isInMetro, WALL, FLOOR, OWNED, CEILING, TRIM, ROOM, Surf, alongWall, Material, polished, glowing, embossed, repeated, spaced, wallSpan};
 import package::gpu::shared::shader::hash::{mix32, unitOf, fbm, worley, cellWalls};
 import package::cube::entities::theme::kit::lib::finish::{band, tiling, damp};
 import package::cube::entities::theme::kit::lib::stuff::stuff;
 import package::cube::entities::theme::leisure::shape::lib::shape::{inside, roundBox, slabs, oneOf};
-import package::cube::entities::theme::kit::lib::light::{lampGlow, roomLight};
+import package::cube::entities::theme::kit::lib::light::{Lamps, lampGlow, roomLight};
 
 /// Granite flags, and across every room the blistered yellow strip and the
 /// white line of a platform's edge.
@@ -169,17 +170,29 @@ fn riveted(s: Surf) -> Material {
     );
 }
 
+/// The lamps about the point: a station's own, which are those a tunnel by it
+/// is lit from, or the floor's.
+fn lampsHere(s: Surf) -> Lamps {
+  if (isInMetro(s)) {
+    return stationLamps(s);
+  }
+  return lamps();
+}
+
 /// The lamps' light, which a tunnel takes only what comes round the corner of.
 fn metroLight(s: Surf, m: Material) -> vec3f {
   if (isByTrack(s)) {
-    return tunnelLight(s, m, lamps());
+    return tunnelLight(s, m, lampsHere(s));
   }
-  return roomLight(s, m, lamps());
+  return roomLight(s, m, lampsHere(s));
 }
 
 fn themeMaterial(s: Surf) -> Material {
   if (isByTrack(s)) {
     return tunnelMaterial(s);
+  }
+  if (isInMetro(s)) {
+    return stationMaterial(s);
   }
   switch s.kind {
     case WALL: {

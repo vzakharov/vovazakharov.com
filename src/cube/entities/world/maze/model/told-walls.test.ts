@@ -39,15 +39,21 @@ describe('a maze told its walls', () => {
     const told = mazeAfresh(WORLD);
     const corner = { x: 262_384n, y: 262_224n };
     const grounds = new Set<Ground>();
+    const stations = new Set<string>();
     for (const room of cellsFrom(corner, 4 * CELL_SIDE)) {
       const at = { n: METRO_FLOOR, ...room };
       const square = squareHolding(at);
       if (!told.isTold(square)) told.tell(square, squareToTell(laid, square));
       assert.equal(told.groundOf(at), laid.groundOf(at));
       assert.deepEqual(told.spansBy(at), laid.spansBy(at));
+      const station = told.stationOf(at);
+      assert.deepEqual(station, laid.stationOf(at));
+      assert.equal(station !== null, told.groundOf(at) === 'station');
       grounds.add(told.groundOf(at));
+      if (station !== null) stations.add(station.name);
     }
     assert.ok(grounds.has('station') && grounds.has('tunnel'));
+    assert.ok(stations.size > 0);
   });
 
   it('answers from what it was told, laying nothing', () => {
@@ -57,6 +63,7 @@ describe('a maze told its walls', () => {
     for (const [place, kind] of WALL_KINDS.entries()) {
       rolled.tell(square, {
         kinds: new Uint8Array(512).fill(place),
+        stations: [],
         spans: [],
       });
       const { n, ...at } = room;

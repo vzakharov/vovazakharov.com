@@ -48,7 +48,12 @@ type Passing = {
   at: ReadonlyMap<Corner, readonly Pass[]>;
 };
 
-export type Town = Passing & { lines: readonly Line[] };
+export type Town = Passing & {
+  /** The two that go on into the next towns first, the one from the west before the one from the east. */
+  lines: readonly Line[];
+  /** The corner those two meet at. */
+  hub: Corner;
+};
 
 /** Lines are laid until no corner is over this many borders from one. */
 const FARTHEST = 1;
@@ -103,9 +108,9 @@ const endAt =
 
 /**
  * The two lines that go on into the next towns: they come to the hub from west
- * and east and turn there, one north and one south.
+ * and east and turn there, one north and one south. Gives the hub.
  */
-function throughLines(laying: Laying, gates: Gates, random: Random): void {
+function throughLines(laying: Laying, gates: Gates, random: Random): Corner {
   const corners = {
     [WEST]: cornerAt(0, gates.west),
     [EAST]: cornerAt(TOWN, gates.east),
@@ -133,6 +138,7 @@ function throughLines(laying: Laying, gates: Gates, random: Random): void {
     }
     laying.keep([...into, ...on.slice(1)]);
   }
+  return hub;
 }
 
 const pickedBy = (random: Random, corners: readonly Corner[]): Corner => {
@@ -288,7 +294,7 @@ function stopsOf(
 export function townBy(word: number, gates: Gates): Town {
   const random = mulberry32(word);
   const laying = new Laying(random);
-  throughLines(laying, gates, random);
+  const hub = throughLines(laying, gates, random);
   for (let missed = 0; missed < MISSES; ) {
     if (laying.far().every(([, borders]) => borders <= FARTHEST)) break;
     const line = ownLine(laying, random);
@@ -304,5 +310,5 @@ export function townBy(word: number, gates: Gates): Town {
     corners,
     stops: stopsOf(corners, (corner) => shared.has(corner)),
   }));
-  return { lines, ...passing(lines) };
+  return { lines, hub, ...passing(lines) };
 }

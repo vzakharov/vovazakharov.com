@@ -1,14 +1,31 @@
 /**
  * Where the metro's lines run on its floor: which region borders carry one, its
  * track and its stations, as though nothing else were there. Which rooms that
- * takes, and the doors onto it, are `metro`'s.
+ * takes, and the doors onto it, are `metro`'s; a station's name, `chart`'s.
  */
 
-export { type Spot, squaredBetween, TOWN } from './grid';
-export { gateBy, type Town, townBy } from './network';
+export {
+  borderFrom,
+  cornerAt,
+  type Crossroads,
+  isInTown,
+  placeOfCorner,
+  type Spot,
+  squaredBetween,
+  TOWN,
+} from './grid';
+export {
+  gateBy,
+  type Halt,
+  haltBy,
+  type Line,
+  type Pass,
+  type Town,
+  townBy,
+  type Towns,
+} from './network';
 export {
   type Crossing,
-  type Crossroads,
   REGION,
   type Span,
   spansOf,

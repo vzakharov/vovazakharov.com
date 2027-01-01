@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import type { Column } from '@/cube/shared/lib/column';
 import {
   CEILING_HEIGHT,
   SLAB_THICK,
@@ -48,7 +49,7 @@ const holedTo =
     n < last ? { qx: 0, qy: 0 } : null;
 
 const nobody = (): boolean => false;
-const noPillars = (): number => 0;
+const noPillars = (): Column => ({ halfWide: 0, quarterFaces: 0, flares: 0 });
 const level = (): Footing => LEVEL_FLOOR;
 const bought = (room: Room): boolean => roomKey(room) === '2/1/0';
 

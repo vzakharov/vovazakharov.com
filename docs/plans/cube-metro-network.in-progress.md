@@ -71,11 +71,27 @@ steps off a platform onto it, and comes back up by the steps.
 - **A step off an edge is a fall**, faster and faster, with a landing; a hole
   over a track drops one all the way to the bed.
 
+**The stations.** Each has a name, a look of its own, and a map of the lines
+about it.
+
+- **Its name** (`world/chart`): six letters of Dahnencode, of where it stands,
+  and a second word that is true where it can be: Central at a town's hub, Gate
+  at its gates, End where a line ends.
+- **Its look** (`theme/station`): one number picks colours, a wall pattern, a
+  dado, a frieze, a floor, a ceiling, lamps, their warmth and a column, out of
+  414,720. The shader draws all of it from that number
+  (`leisure/metro-station`).
+- **Platform edges** (`footing/model/brink.ts`): a pale stone rim and a yellow
+  strip behind it, cut round the steps and round each other at an interchange.
+  Columns stand on the corners of rooms and a body goes round them.
+- **The plates** (`place/model/station-board.ts`, `pages/cube/stations`): on
+  every whole wall of three rooms in four, in turn the name and the map. The map
+  has the crossroads three east and west and two north and south, each line in a
+  colour, the two at a station touching and parting, and its scale in minutes on
+  foot.
+
 ## Rest of the elephant
 
-- **Stations.** A name of six letters of Dahnencode and a second word, and a
-  look of each one's own: colours, tiles, columns, lamps. The schema on the
-  wall, the straight version, in minutes on foot.
 - **Backrooms.** The cut-off rooms get floor 2's look and furniture.
 - **What was there before.** Rooms bought, things left and creatures living
   where a tunnel now runs. Wanted: one technique that serves the next change as
@@ -108,6 +124,16 @@ Vova's.
 - In a tunnel nothing is furnished, hung, hidden or staged; only knocks and
   footsteps are heard.
 - Bulbs are some 25 m apart, a quarter of them dead.
+- A station's name is lettered as every sign of its floor is, over a third of
+  the letters in the floor's own hand.
+- A line's colour goes from one gate of a town to the hub and changes there; a
+  line has no name.
+- The maps say minutes only by a scale bar. None shows a tunnel's service doors.
+- The yellow strip is the same in every station, whatever else differs.
+- The maze's own rooms of floor 20 look as they did, though every station by
+  them has a look of its own.
+- Between the stations where lines meet there is another as soon as there is
+  room for one, so they come rather evenly.
 - The beings of the server walk straight off platforms and through handrails.
   They find their way on this floor slower than on others: 0.12 s at the median
   against 0.07, 1.6 s at worst.

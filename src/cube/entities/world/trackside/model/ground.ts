@@ -27,6 +27,8 @@ const HANDRAIL = {
 } as const;
 
 const CONCRETE = 0x6b_67_5e;
+/** What a platform's edge is laid with: pale stone, and the yellow every station has. */
+const MARK_PAINT = { coping: 0xa4_a0_96, strip: 0xc8_9a_14 } as const;
 
 /** The steps of a flight, and the landing they go down from, each a block on the bed. */
 function steps(flight: Flight, room: Room): Quad[] {
@@ -102,19 +104,26 @@ const handrails = (flight: Flight, room: Room): Quad[] => {
 };
 
 /**
- * What is underfoot in a room that is not level, in its own frame: the floor
- * and the bed, `hole` cut from either, the faces between the two, and the steps.
+ * What is underfoot in a room that is not one plain level, in its own frame: the
+ * floor, what its platforms' edges are laid with, and the bed, `hole` cut from either, the faces between the two, and the steps.
  */
 export const ground = (
-  { raised, sunk, edges, flights }: Footing,
+  { raised, sunk, edges, marks, flights }: Footing,
   hole: Convex | null,
   room: Room,
 ): Quad[] => {
   const floor: Made = { room, surface: 'floor' };
   const left = (shapes: readonly Convex[]): readonly Convex[] =>
     hole === null ? shapes : without(shapes, hole);
+  let plain = raised;
+  for (const { shape } of marks) plain = without(plain, shape);
   return [
-    ...left(raised).flatMap((shape) => lying(shape, 0, floor)),
+    ...left(plain).flatMap((shape) => lying(shape, 0, floor)),
+    ...marks.flatMap(({ shape, as }) =>
+      left([shape]).flatMap((one) =>
+        lying(one, 0, { ...floor, paint: MARK_PAINT[as] }),
+      ),
+    ),
     ...left(sunk).flatMap((shape) => lying(shape, BED, floor)),
     ...edges.map((edge) =>
       upright(edge, [BED, 0], true, { room, surface: 'wall' }),

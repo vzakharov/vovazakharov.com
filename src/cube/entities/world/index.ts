@@ -4,6 +4,7 @@
  * goes on by itself `happenings`', what players changed `ledger`'s.
  */
 
+export { CHARTED, LINE_INKS, type Stop, type WithInk } from './chart';
 export {
   CELL_SIDE,
   DEEPEST_FLOOR,
@@ -46,6 +47,7 @@ export {
   turnedAbout,
   type WhichHand,
 } from './hand';
+export { REGION } from './line';
 export {
   distinctSquares,
   maze,
@@ -55,6 +57,7 @@ export {
   type SquareTold,
   squareToTell,
 } from './maze';
+export type { WithStations } from './metro';
 export {
   arrivedHome,
   arrivedOn,
@@ -90,6 +93,8 @@ export {
   type SignKind,
   signPost,
   signsSeen,
+  type StationBoard,
+  stationBoardsSeen,
   type WayOut,
   wayOut,
   type WithLots,

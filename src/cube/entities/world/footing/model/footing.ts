@@ -2,7 +2,7 @@ import { memo } from '@/dice/shared/lib/memo';
 
 import { type Sides, sidesBy } from '@/cube/shared/lib/sides';
 
-import type { Crossing, Span } from '../../line';
+import type { Span } from '../../line';
 import type { RolledMaze } from '../../maze';
 import {
   type InRoom,
@@ -24,10 +24,12 @@ import {
   roomAround,
   turnedCorner,
 } from '../../wall';
+import { type Mark, marksBy, PIT_HALF, type Shaped, stripAlong } from './brink';
 import {
   type Convex,
   convexSides,
   holdsSpot,
+  isInReach,
   lineIn,
   linesOutside,
   type Segment,
@@ -47,9 +49,6 @@ import {
   STEPS_DOWN,
 } from './flight';
 
-/** How far from the middle of its tunnel's tracks the edge of a platform is. */
-export const PIT_HALF = 0.69;
-
 /**
  * What there is to stand on in a room: a floor at the floor's own level, a bed
  * a metre under it, or some of each, and the steps between them.
@@ -66,8 +65,10 @@ export type Footing = {
   edges: readonly Segment[];
   /** The edges but where steps go up to them: what is in the way of one who stands below. */
   ledges: readonly Segment[];
+  /** What of what is raised is laid along a platform's edge. */
+  marks: readonly Mark[];
   flights: readonly Flight[];
-  /** The lines the flights' rails are over, in everyone's way. */
+  /** The lines the flights' rails are over and the columns stand on, in everyone's way. */
   rails: readonly Segment[];
   /** The stretches of track whose middles are in the room, so that each is one room's. */
   laid: readonly Span[];
@@ -91,6 +92,7 @@ export const LEVEL_FLOOR: Footing = {
   sunk: [],
   edges: [],
   ledges: [],
+  marks: [],
   flights: [],
   rails: [],
   laid: [],
@@ -98,6 +100,10 @@ export const LEVEL_FLOOR: Footing = {
 };
 
 export const isLevel = ({ sunk }: Footing): boolean => sunk.length === 0;
+
+/** Whether a room is level, and all of its floor laid alike. */
+export const isPlain = (footing: Footing): boolean =>
+  isLevel(footing) && footing.marks.length === 0;
 
 /** Whether nothing of a room but its steps is at its floor's own level. */
 export const isSunk = ({ raised }: Footing): boolean => raised.length === 0;
@@ -112,29 +118,7 @@ export function heightAt({ flights, sunk }: Footing, at: InRoom): number {
 }
 
 /** A stretch of a pit: its shape, and which of its sides a platform is by. */
-type Strip = { shape: Convex; banks: readonly Segment[] };
-
-/**
- * What is along `span` between so far to the right of its line and so far, in
- * the frame of `room`: its left side first, going the line's way.
- */
-export function stripAlong(
-  { from, to }: Span,
-  { x, y }: Room,
-  [left, right]: readonly [number, number],
-): readonly [InRoom, InRoom, InRoom, InRoom] {
-  const [west, north] = [Number(x), Number(y)];
-  const beside = ({ at, way }: Crossing, off: number): InRoom => ({
-    u: at[0] - west - way[1] * off,
-    v: at[1] - north + way[0] * off,
-  });
-  return [
-    beside(from, left),
-    beside(to, left),
-    beside(to, right),
-    beside(from, right),
-  ];
-}
+type Strip = Shaped & { banks: readonly Segment[] };
 
 /** The stretch of a pit about `span`, in the frame of `room`. */
 function stripAbout(span: Span, room: Room): Strip {
@@ -147,16 +131,21 @@ function stripAbout(span: Span, room: Room): Strip {
   };
 }
 
-/** How far from a pit a column keeps, in room sides. */
-const COLUMN_CLEAR = 0.1;
+/** How far from a pit a column keeps, in room sides: past the strip along its edge. */
+const COLUMN_CLEAR = 0.22;
+/** How far from its middle a station's column is solid. */
+const COLUMN_SOLID = 0.045;
 
-/** Whether any of `shape` may be in its room, or on a side of it. */
-const isBy = (shape: Convex): boolean =>
-  (['u', 'v'] as const).every(
-    (axis) =>
-      shape.some((corner) => corner[axis] > 0) &&
-      shape.some((corner) => corner[axis] < 1),
-  );
+/** What of the columns in a room's corners is in the way, but where they are `clear`. */
+const columnsIn = (clear: Sides): Segment[] =>
+  CORNERS.filter((corner) => !clear[corner]).flatMap((corner) => {
+    const { u, v } = CORNER_AT[corner];
+    const by = COLUMN_SOLID;
+    return [
+      { a: { u: u - by, v }, b: { u: u + by, v } },
+      { a: { u, v: v - by }, b: { u, v: v + by } },
+    ];
+  });
 
 /** The side of `WHOLE_ROOM` across each of `STEPS`. */
 const SIDE_ACROSS = [1, 2, 3, 0] as const;
@@ -209,7 +198,7 @@ export function footings(
   const stripsBy = (room: Room): Strip[] =>
     spansBy(room)
       .map((span) => stripAbout(span, room))
-      .filter(({ shape }) => isBy(shape));
+      .filter(({ shape }) => isInReach(shape));
 
   const laidIn = (room: Room): Span[] =>
     spansBy(room).filter(({ from, to }) => {
@@ -247,8 +236,14 @@ export function footings(
   function station(room: Room): Footing {
     const strips = stripsBy(room);
     const clear = clearCorners(room);
-    if (strips.length === 0) return { ...LEVEL_FLOOR, clear };
     const shapes = strips.map(({ shape }) => shape);
+    const level: Footing = {
+      ...LEVEL_FLOOR,
+      marks: marksBy(spansBy(room), shapes, room),
+      rails: columnsIn(clear),
+      clear,
+    };
+    if (strips.length === 0) return level;
     const edges = strips.flatMap(({ shape, banks }) =>
       linesOutside(
         banks.flatMap((bank) => lineIn(bank, WHOLE_ROOM) ?? []),
@@ -258,7 +253,7 @@ export function footings(
     let raised = [...LEVEL_FLOOR.raised];
     for (const shape of shapes) raised = without(raised, shape);
     return {
-      ...LEVEL_FLOOR,
+      ...level,
       raised,
       sunk: shapes
         .map((shape) => shared(WHOLE_ROOM, shape))
@@ -266,7 +261,6 @@ export function footings(
       edges,
       ledges: edges,
       laid: laidIn(room),
-      clear,
     };
   }
 
@@ -299,6 +293,7 @@ export function footings(
         edges,
         up.map((flight) => shapeOf(flight, STEPS_DOWN.clear / 100)),
       ),
+      marks: [],
       flights,
       rails: flights.flatMap((flight) => railsOf(flight)),
       laid: laidIn(room),

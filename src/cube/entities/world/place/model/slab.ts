@@ -4,7 +4,7 @@ import type { Vec3 } from '@/gpu/shared/view';
 
 import { SLAB_THICK } from '@/cube/shared/lib/room-shape';
 
-import { type Convex, type Footing, heightAt, isLevel } from '../../footing';
+import { type Convex, type Footing, heightAt, isPlain } from '../../footing';
 import { face, type InRoom, type Quad, type Room, UP } from '../../room';
 import { type Footprint, inPlace, slabHeight } from '../../setting';
 import { ground } from '../../trackside';
@@ -228,7 +228,7 @@ function shaft(
  * underside is drawn only where the eye can get under it: over its floor, or
  * through a hole in it — so the floor below is asked about only once a hole
  * shows it. Both sides are divided as the slanted walls of their floors are;
- * the top of a room that is not level is as its `footing` has it.
+ * the top of a room that is not `isPlain` is as its `footing` has it.
  */
 export function slab(
   eye: Room,
@@ -244,7 +244,7 @@ export function slab(
   const gap = quarter === null ? null : holeGap(quarter);
   const underneath = room.n < eye.n || (room.n === eye.n && gap !== null);
   return [
-    ...(isLevel(footing)
+    ...(isPlain(footing)
       ? dividedLevel(area, y, gap, room, slants, (one) =>
           isBought(one) ? 'owned' : 'floor',
         )

@@ -4,6 +4,7 @@
 import { HASH, wgsl } from '@/gpu/shared/shader';
 
 import { CORE, FINISH, LIGHT, STUFF } from '../../../kit';
+import { STATION_SHADER } from '../../metro-station';
 import { SHAPE } from '../../shape';
 import { TUNNEL_SHADER } from './tunnel.shader.generated';
 
@@ -171,17 +172,29 @@ fn riveted(s: Surf) -> Material {
     );
 }
 
+/// The lamps about the point: a station's own, which are those a tunnel by it
+/// is lit from, or the floor's.
+fn lampsHere(s: Surf) -> Lamps {
+  if (isInMetro(s)) {
+    return stationLamps(s);
+  }
+  return lamps();
+}
+
 /// The lamps' light, which a tunnel takes only what comes round the corner of.
 fn metroLight(s: Surf, m: Material) -> vec3f {
   if (isByTrack(s)) {
-    return tunnelLight(s, m, lamps());
+    return tunnelLight(s, m, lampsHere(s));
   }
-  return roomLight(s, m, lamps());
+  return roomLight(s, m, lampsHere(s));
 }
 
 fn themeMaterial(s: Surf) -> Material {
   if (isByTrack(s)) {
     return tunnelMaterial(s);
+  }
+  if (isInMetro(s)) {
+    return stationMaterial(s);
   }
   switch s.kind {
     case WALL: {
@@ -202,6 +215,7 @@ fn themeMaterial(s: Surf) -> Material {
   }
 }
 `,
+  STATION_SHADER,
   TUNNEL_SHADER,
   CORE,
   HASH,

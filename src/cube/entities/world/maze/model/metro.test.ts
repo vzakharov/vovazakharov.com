@@ -62,6 +62,19 @@ describe('the metro', () => {
       assert.deepEqual(shutIn(rolled, corner), []);
     });
 
+    it(`${name}: has every room of a station know which it is of`, () => {
+      const at = new Map<string, number>();
+      for (const room of cellsFrom(corner, ACROSS).map((cell) => on(cell))) {
+        const station = rolled.stationOf(room);
+        assert.equal(station !== null, rolled.groundOf(room) === 'station');
+        if (station === null) continue;
+        const key = station.at.join('/');
+        at.set(key, (at.get(key) ?? 0) + 1);
+      }
+      // No scatter of rooms is another's: a patch has one or two stations whole.
+      assert.ok(at.size > 0 && at.size <= 9);
+    });
+
     it(`${name}: leaves each tile a wall for a portal`, () => {
       const across = Number(PORTAL_TILE);
       for (const tile of cellsFrom(tileOf(corner), ACROSS / across)) {

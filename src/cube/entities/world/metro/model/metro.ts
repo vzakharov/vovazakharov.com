@@ -7,6 +7,7 @@
  */
 import { memo } from '@/dice/shared/lib/memo';
 
+import { charts } from '../../chart';
 import {
   assertWall,
   CELL_SIDE,
@@ -45,7 +46,6 @@ import {
   middleOfWall,
 } from './rooms';
 
-/** What tells the floors with nothing of the metro's yet in them. */
 /**
  * Raised by one whenever a wall of the metro's floor comes to stand elsewhere,
  * `metro.test.ts` saying when: an answer kept across page loads, which holds
@@ -53,6 +53,7 @@ import {
  */
 export const METRO_LAYOUT = 1;
 
+/** The floors with nothing of the metro's yet in them, and what they are laid from. */
 type Land = {
   bent: Dice['bent'];
   lens: Lenses;
@@ -62,11 +63,11 @@ type Land = {
 
 /** `cut`'s walls, those of the metro's floor as the metro leaves them. */
 export function metro({ bent, lens, regions, cut }: Land): Cutter & Grounds {
-  const towns = memo<Town>(2 ** 6);
+  const laidTowns = memo<Town>(2 ** 6);
   const piers = memo<Wall | null>();
 
   const townAt = ([x, y]: Spot): Town =>
-    towns(`${x}/${y}`, () => {
+    laidTowns(`${x}/${y}`, () => {
       const { lines, west, north } = bent.metro.at({ x, y });
       return townBy(lines, {
         west: gateBy(west),
@@ -90,10 +91,10 @@ export function metro({ bent, lens, regions, cut }: Land): Cutter & Grounds {
     return [west + east, north + south];
   }
 
-  const laid = tracks({
-    townAt,
-    towns: METRO_SIDE / REGION / TOWN,
-    placeOf,
+  const towns = { townAt, towns: METRO_SIDE / REGION / TOWN };
+  const laid = tracks({ ...towns, placeOf });
+  const { stopAt } = charts(towns, {
+    wordOf: ([i, j]) => bent.station.at({ i, j }),
   });
   const rooms = metroRooms(lens, laid, cut);
   const { isDoorOf } = metroDoors(regions, cut, rooms, laid);
@@ -123,8 +124,15 @@ export function metro({ bent, lens, regions, cut }: Land): Cutter & Grounds {
   const groundOf: Grounds['groundOf'] = (room): Ground =>
     room.n === METRO_FLOOR ? rooms.groundAt(metroRoomAt(room)) : 'maze';
 
+  const stationOf: Grounds['stationOf'] = (room) => {
+    if (room.n !== METRO_FLOOR) return null;
+    const crossroads = rooms.crossroadsOf(metroRoomAt(room));
+    return crossroads && stopAt(crossroads);
+  };
+
   return {
     groundOf,
+    stationOf,
     spansBy: (room) =>
       room.n === METRO_FLOOR ? rooms.spansBy(metroRoomAt(room)) : [],
     cutKind: (n, wall) => {
