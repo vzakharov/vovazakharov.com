@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
-import { backendOf, worldOf } from './index';
+import { backendOf, worldOf } from './backend';
 
 for (const [backend, world] of [
   ['https://cube-backend.vzakharov-c7b.workers.dev', 'live'],
