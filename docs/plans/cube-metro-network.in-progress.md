@@ -34,7 +34,15 @@ after each bite.
 - **What was there before.** Rooms bought, things left and creatures living
   where a tunnel now runs. Wanted: one technique that serves the next change as
   well, and that the game explains in its own words, since "things will change"
-  is one of its pillars. What is affected today is being counted.
+  is one of its pillars. The public ledger held one entry for floor 20 on 1
+  January, a sheet since carried off; where players last stood is the server's
+  alone. Read it again before the merge. Changes before this one moved bought
+  rooms by a list made by hand (`0010_moved-rooms.sql`), or let them change
+  where they stood (slanted walls), and told the player nothing.
+- **Revenants in the tunnels** (not in this run, Vova). One works its walk out
+  from blocks and gates, so along a tunnel even a walker would outpace it: it
+  has to know the lines as roads. A portal it comes out of ten rooms off is in
+  plain sight there. With trains, one can be led in front of one.
 
 ## This bite: the lines, in the maze
 
@@ -46,11 +54,11 @@ still look like the Platform floor. It can be played from end to end.
    and its four gates: two lines through, more of its own until no corner is
    over one border from a line. They touch and turn away from each other, never
    cross.
-2. **Where the track runs** (`metro-track.ts`): the border, unbent exactly and
+2. **Where the track runs** (`metro-tracks.ts`): the border, unbent exactly and
    eased, more at a turn.
 3. **What it takes** (`metro-rooms.ts`): every room the tunnel, a platform or a
    hall touches. All of them stand open to one another.
-4. **What it leaves** (`metro-blocks.ts`), one 64-room region at a time. A
+4. **What it leaves** (`metro-doors.ts`), one 64-room region at a time. A
    region is in one piece today; the tunnel cuts crumbs off it. The largest
    piece is the region still, and it gets a door onto the tunnel at every
    opening it had there, and a door into each station at its corner. Crumbs of

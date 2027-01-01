@@ -1,0 +1,226 @@
+import { memo } from '@/dice/shared/lib/memo';
+
+import { roomsAcross } from '@/cube/shared/lib/room-shape';
+
+import type { Cutter } from './doorways';
+import { CELL_SIDE, type Lenses, MOST_STRETCH } from './maze-lens';
+import type { Wall } from './maze-regions';
+import type { Spot } from './metro-spots';
+import { type Crossroads, REGION, TRACK_BY, type Tracks } from './metro-tracks';
+
+/** The floor the metro runs on. */
+export const METRO_FLOOR = 20;
+/** How many rooms a side of it is. */
+export const METRO_SIDE = Number(roomsAcross(METRO_FLOOR));
+
+/**
+ * What a room of a floor is: the maze's own, or the metro's, whose rooms all
+ * stand open to one another. A niche is a scrap of the maze too small to be
+ * left a room of it, and joins the tunnel that cut it off.
+ */
+export const ROOM_GROUNDS = ['maze', 'tunnel', 'station', 'niche'] as const;
+export type Ground = (typeof ROOM_GROUNDS)[number];
+
+/** Every room this near the middle of a track, a platform's track or a hall is taken for it whole. In rooms. */
+const TAKEN_WITHIN = { tunnel: 0.9, platform: 1.9, hall: 0.7 } as const;
+/** The most rooms of a scrap. */
+const SCRAP = 2;
+
+/** How far in rooms from a square a border's own track may still take a room of it. */
+const REACH = 14;
+/** How far apart the points are that a square's surroundings are put through the lens by. */
+const RING = 4;
+
+/** A room of the metro's floor, as one number: row by row from its north-west one. */
+export type MetroRoom = number;
+export const metroRoomAt = (x: number, y: number): MetroRoom =>
+  y * METRO_SIDE + x;
+export const placeOfMetroRoom = (room: MetroRoom): Spot => [
+  room % METRO_SIDE,
+  Math.floor(room / METRO_SIDE),
+];
+
+/** The rooms beside one, east, south, west and north, but those past the floor's sides. */
+export function metroBeside(room: MetroRoom): MetroRoom[] {
+  const [x, y] = placeOfMetroRoom(room);
+  const beside: MetroRoom[] = [];
+  if (x < METRO_SIDE - 1) beside.push(room + 1);
+  if (y < METRO_SIDE - 1) beside.push(room + METRO_SIDE);
+  if (x > 0) beside.push(room - 1);
+  if (y > 0) beside.push(room - METRO_SIDE);
+  return beside;
+}
+
+/** The wall between two rooms side by side. */
+export function metroWallBetween(a: MetroRoom, b: MetroRoom): Wall {
+  const [x, y] = placeOfMetroRoom(Math.min(a, b));
+  return {
+    across: Math.abs(a - b) === 1 ? 'east' : 'south',
+    x: BigInt(x),
+    y: BigInt(y),
+  };
+}
+
+export type MetroRooms = {
+  groundAt: (room: MetroRoom) => Ground;
+  /** The points of tracks in reach of a room. */
+  spotsBy: (room: MetroRoom) => readonly Spot[];
+};
+
+/** What tracks take of the square of rooms of a cell's side, by `ROOM_GROUNDS`, and their points in reach of it. */
+type Bored = { taken: Uint8Array; spots: readonly Spot[] };
+
+const AS_TUNNEL = ROOM_GROUNDS.indexOf('tunnel');
+const AS_STATION = ROOM_GROUNDS.indexOf('station');
+
+const squareOf = (room: MetroRoom): Spot => {
+  const [x, y] = placeOfMetroRoom(room);
+  return [Math.floor(x / CELL_SIDE), Math.floor(y / CELL_SIDE)];
+};
+const placeInSquare = (room: MetroRoom): number => {
+  const [x, y] = placeOfMetroRoom(room);
+  return (y % CELL_SIDE) * CELL_SIDE + (x % CELL_SIDE);
+};
+
+/** So many rooms from `from`, or as many as there are on the floor that way. */
+const heldOn = (at: number, from: number): number =>
+  Math.max(0, Math.min(METRO_SIDE, at + from)) - from;
+
+/** Points every half a room from one to another, both among them. */
+function between([ax, ay]: Spot, [bx, by]: Spot): Spot[] {
+  const long = Math.max(Math.abs(bx - ax), Math.abs(by - ay));
+  const count = Math.max(1, Math.ceil(2 * long));
+  return Array.from({ length: count + 1 }, (_, nth) => [
+    ax + ((bx - ax) * nth) / count,
+    ay + ((by - ay) * nth) / count,
+  ]);
+}
+
+/** Which rooms of its floor the metro takes, from `tracks` and the walls of the maze it runs through. */
+export function metroRooms(
+  { lensAt, lensed }: Lenses,
+  { trackBy, stationAt }: Tracks,
+  { cutKind }: Cutter,
+): MetroRooms {
+  const bores = memo<Bored>(2 ** 12);
+  const scraps = memo<Ground>();
+
+  /** The crossroads whose borders, going on east and south of them, or stations may be in reach of a square. */
+  function crossroadsBy([cx, cy]: Spot): Crossroads[] {
+    const lens = lensAt(METRO_FLOOR, { x: BigInt(cx), y: BigInt(cy) });
+    const [west, north] = [cx * CELL_SIDE, cy * CELL_SIDE];
+    let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
+    const [low, high] = [-REACH, CELL_SIDE + REACH];
+    for (let along = low; along < high + RING; along += RING) {
+      const on = Math.min(along, high);
+      for (const [x, y] of [
+        [on, low],
+        [on, high],
+        [low, on],
+        [high, on],
+      ] as const) {
+        const [u, v] = lensed(lens, [heldOn(x, west), heldOn(y, north)]);
+        x0 = Math.min(x0, u);
+        x1 = Math.max(x1, u);
+        y0 = Math.min(y0, v);
+        y1 = Math.max(y1, v);
+      }
+    }
+    // The ground between two of the points may be stretched past both.
+    const slack = (RING / 2) * MOST_STRETCH;
+    const range = (from: number, to: number): number[] => {
+      const first = Math.floor((from - slack) / REGION);
+      const last = Math.floor((to + slack) / REGION);
+      return Array.from({ length: last - first + 1 }, (_, nth) => first + nth);
+    };
+    return range(x0 + west, x1 + west).flatMap((i) =>
+      range(y0 + north, y1 + north).map((j): Crossroads => [i, j]),
+    );
+  }
+
+  function boredAt([cx, cy]: Spot): Bored {
+    const taken = new Uint8Array(CELL_SIDE * CELL_SIDE);
+    const spots: Spot[] = [];
+    const [west, north] = [cx * CELL_SIDE, cy * CELL_SIDE];
+    const isInReach = (at: number): boolean =>
+      at > -REACH && at < CELL_SIDE + REACH;
+    const take = ([px, py]: Spot, far: number, ground: number): void => {
+      const [x, y] = [px - west, py - north];
+      const last = CELL_SIDE - 1;
+      for (
+        let j = Math.max(0, Math.floor(y - far));
+        j <= Math.min(last, y + far);
+        j += 1
+      ) {
+        for (
+          let i = Math.max(0, Math.floor(x - far));
+          i <= Math.min(last, x + far);
+          i += 1
+        ) {
+          const dx = Math.max(i - x, 0, x - i - 1);
+          const dy = Math.max(j - y, 0, y - j - 1);
+          const place = j * CELL_SIDE + i;
+          if (dx * dx + dy * dy < far * far) {
+            taken[place] = Math.max(taken[place] ?? 0, ground);
+          }
+        }
+      }
+    };
+    for (const from of crossroadsBy([cx, cy])) {
+      for (const isUpright of [false, true]) {
+        const track = trackBy(from, isUpright);
+        if (track === null) continue;
+        for (const [nth, spot] of track.spots.entries()) {
+          const by = track.by[nth];
+          if (by === TRACK_BY.nothing) continue;
+          if (isInReach(spot[0] - west) && isInReach(spot[1] - north)) {
+            spots.push(spot);
+            const isPlatform = by === TRACK_BY.platform;
+            if (isPlatform) take(spot, TAKEN_WITHIN.platform, AS_STATION);
+            else take(spot, TAKEN_WITHIN.tunnel, AS_TUNNEL);
+          }
+        }
+      }
+      const station = stationAt(from);
+      for (const end of station?.halls ?? []) {
+        for (const spot of between(station?.middle ?? end, end))
+          take(spot, TAKEN_WITHIN.hall, AS_STATION);
+      }
+    }
+    return { taken, spots };
+  }
+
+  const boredBy = (room: MetroRoom): Bored => {
+    const [cx, cy] = squareOf(room);
+    return bores(`${cx}/${cy}`, () => boredAt([cx, cy]));
+  };
+  const takenAt = (room: MetroRoom): number =>
+    boredBy(room).taken[placeInSquare(room)] ?? 0;
+
+  /** Whether the maze has no more than `SCRAP` rooms to walk to from `room`, all told, now that some are taken. */
+  function isScrap(room: MetroRoom): boolean {
+    const found = new Set([room]);
+    for (const from of found) {
+      for (const to of metroBeside(from)) {
+        if (found.has(to) || takenAt(to) !== 0) continue;
+        if (cutKind(METRO_FLOOR, metroWallBetween(from, to)) === 'wall')
+          continue;
+        found.add(to);
+        if (found.size > SCRAP) return false;
+      }
+    }
+    return true;
+  }
+
+  const groundAt = (room: MetroRoom): Ground => {
+    const ground = ROOM_GROUNDS[takenAt(room)];
+    if (ground !== undefined && ground !== 'maze') return ground;
+    // A scrap has the metro beside it, whatever the walls say.
+    const isBy = (at: MetroRoom): boolean =>
+      metroBeside(at).some((to) => takenAt(to) !== 0);
+    if (!isBy(room) && !metroBeside(room).some((to) => isBy(to))) return 'maze';
+    return scraps(`${room}`, () => (isScrap(room) ? 'niche' : 'maze'));
+  };
+
+  return { groundAt, spotsBy: (room) => boredBy(room).spots };
+}

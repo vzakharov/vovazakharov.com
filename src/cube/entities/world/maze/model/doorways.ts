@@ -120,6 +120,8 @@ export type Doorways = Cutter & {
   doorwayOf: (arm: Arm) => ArmDoorway | null;
   /** The doorways inside the region of `cell`, by their walls' `wallSpot`. */
   doorwaysIn: (n: number, cell: Cell) => ReadonlyMap<number, Cut['kind']>;
+  /** The walls with a gate or a doorway in them between the regions of two cells. */
+  openingsBetween: (n: number, a: Cell, b: Cell) => Wall[];
 };
 
 export function doorways(
@@ -230,5 +232,14 @@ export function doorways(
 
   const doorwayAlong = (arm: Arm): bigint => rolledOn(arm).from;
 
-  return { doorwayAlong, doorwayOf, doorwaysIn, cutKind };
+  const openingsBetween: Doorways['openingsBetween'] = (n, a, b) => {
+    const meeting = meetingAt(n, a, b);
+    if (meeting === null) return [];
+    return [
+      gateAt(meeting.arm, meeting.along),
+      doorwayBetween(n, a, b)?.wall ?? null,
+    ].filter((wall) => wall !== null);
+  };
+
+  return { doorwayAlong, doorwayOf, doorwaysIn, openingsBetween, cutKind };
 }

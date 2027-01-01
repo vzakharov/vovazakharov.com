@@ -65,6 +65,11 @@ const Bent = roll.struct({
   ),
   // The order a tile tries its walls in for its portal.
   tile: roll.over(placeKey, roll.word()),
+  // What lines a town of the metro has, and where they cross its sides.
+  metro: roll.over(
+    roll.key({ x: roll.int, y: roll.int }),
+    roll.struct({ lines: roll.word(), west: roll.word(), north: roll.word() }),
+  ),
 });
 
 /** Rolled under the world's number, whichever maze is picked for it. */
