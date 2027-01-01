@@ -1,6 +1,6 @@
 /**
- * Fails when any board's files carry Cyrillic. `board sync` stops the same
- * lines where a live edit brings them in; this is the backstop for a hand edit.
+ * Fails when any board's files carry Cyrillic: a board is written in English,
+ * an operator's words on it included, translated.
  */
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';

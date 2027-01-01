@@ -9,7 +9,7 @@ import { decodeTitle } from './board-file.ts';
 import { boardDir, type BoardFiles, decodeBoardFiles } from './board-files.ts';
 
 /** A `catch` handler giving `fallback` for a path that does not exist, and rethrowing the rest. */
-export const ifMissing =
+const ifMissing =
   <T>(fallback: T) =>
   (error: unknown): T => {
     if (z.object({ code: z.literal('ENOENT') }).safeParse(error).success)
@@ -18,7 +18,7 @@ export const ifMissing =
   };
 
 /** A directory's entries, none where it does not exist. */
-export const entries = async (dir: string): Promise<string[]> =>
+const entries = async (dir: string): Promise<string[]> =>
   readdir(dir).catch(ifMissing<string[]>([]));
 
 /** The board's hand-drawn SVG icons, shipped beside the page as `icons/<name>.svg`. */
@@ -48,11 +48,14 @@ export const readItems = async (board: string): Promise<Item[]> =>
 export const readTitle = async (board: string): Promise<string> =>
   decodeTitle(await readFile(board, 'utf8'));
 
-/** Image files sit beside the zone files; `icons/` is a directory of its own. */
-export const imagesOf = async (board: string): Promise<string[]> =>
-  (await entries(boardDir(board))).filter(
-    (name) => !isZoneFile(name) && name !== ICONS,
-  );
+/** The pictures the board shows, by file name, each beside the zone files. */
+export const imagesOf = async (board: string): Promise<string[]> => [
+  ...new Set(
+    (await readItems(board)).flatMap((item) =>
+      item.kind === 'image' ? [path.basename(item.src)] : [],
+    ),
+  ),
+];
 
 export const iconsOf = async (board: string): Promise<string[]> =>
   entries(path.join(boardDir(board), ICONS));

@@ -117,10 +117,10 @@ jobs:
               select_site "$scope"
             done <<< "$subjects"
 
-            # /cube/board is the cube board as `main` has it, so a change to it
-            # publishes vova whatever the subject: a board's edits land mostly
-            # as `docs:` and `chore:`.
-            board=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- src/cube-board src/board)
+            # /cube/board and /island/board are the boards as `main` has them,
+            # so a change to either publishes vova whatever the subject: a
+            # board's edits land mostly as `docs:` and `chore:`.
+            board=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- src/board src/cube-board src/island-board)
             if [ -n "$board" ]; then
               vova=true
             fi
@@ -128,7 +128,7 @@ jobs:
             if [ "$vova" = true ] || [ -n "$receivers" ]; then
               verdict="Deploying — vovazakharov.com: $vova, receivers:$receivers."
             else
-              verdict="Skipping the deploy — no $publishing subject in this push, and no change to the cube board."
+              verdict="Skipping the deploy — no $publishing subject in this push, and no change to a board."
             fi
           fi
 

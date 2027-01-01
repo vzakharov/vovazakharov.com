@@ -1,0 +1,139 @@
+@use 'palette';
+@use 'paper';
+@use 'marks';
+@use 'buttons';
+@use 'printed';
+
+.board {
+  position: fixed;
+  inset: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 15px/1.45 var(--font-body);
+
+  @include palette.palette;
+}
+
+/* A drag pans; left to the browser, it would also select whatever text the
+   pointer crosses. */
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+
+  @include palette.ground;
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.stage .item {
+  cursor: inherit;
+}
+
+/* The camera's transform sits on a wrapper, not on the `<svg>`: on an SVG root
+   it costs a layout and a repaint every frame of a pan. */
+.lens,
+.backing,
+.origin,
+.world,
+.lines {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.lens {
+  transform-origin: 0 0;
+}
+
+.backing {
+  contain: strict;
+}
+
+.lens:global(.lifted) {
+  will-change: transform;
+}
+
+.lines {
+  z-index: 3;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Laid out to be measured, and never seen. */
+.unseen {
+  visibility: hidden;
+}
+
+/* Its proportions are stated, so a smaller copy, a rounded pixel off them, and
+   one still loading both leave the card the size it was measured at. */
+.picture {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.toolbar {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: max(12px, env(safe-area-inset-left, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+}
+
+.toolbar > * {
+  pointer-events: auto;
+}
+
+.printed ~ .toolbar {
+  display: none;
+}
+
+.find {
+  align-items: center;
+}
+
+.query {
+  width: 150px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink);
+  font: 400 14px var(--font-body);
+  outline: none;
+}
+
+.query:focus-visible {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.count {
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.status {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 12px;
+  box-shadow: var(--shadow);
+}

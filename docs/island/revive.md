@@ -93,7 +93,7 @@ Checked at 2026-12-03T08:08Z. A fallback check-in is armed for 09:38Z (`trig_01H
 
 - Web session: https://claude.ai/code/session_01WLCYzx9AHgVwSKJhKGdUch.
 - The run's draft PR, its single address: https://github.com/vzakharov/vovazakharov.com/pull/299. Its squash proposal is `docs/remove-before-merging/island-one-renderer-k590dv/squash-message.md`.
-- Board: https://claude.ai/artifact/QFpMrJiGMFhjx8PQUHy834.
+- Board: https://vovazakharov.com/island/board.
 - A child's latest words: `list_events` on its session with `kinds: ["assistant","result"]`, reduced to its text blocks.
 - Baseline frames: `docs/island/frames/baseline/`. Reports already in: `reports/air-tables.md`.
 

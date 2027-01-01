@@ -21,12 +21,8 @@ export default {
     'backends/*/index.ts',
     // Named by string in `sites/site-next-config.ts`, as `createNextIntlPlugin` wants.
     'src/kernel/shared/i18n/request.ts',
-    // `src/board/scripts/board.ts` bundles the page from an entry it writes
-    // inline and compiles the stylesheet by path.
-    'src/board/pages/board/index.ts',
-    'src/board/app/styles/board.scss',
-    // `src/clip/scripts/bundle-clip.ts` bundles the clip's player the same way,
-    // and `draw-cover.ts` the single's cover.
+    // `src/clip/scripts/bundle-clip.ts` bundles the clip's player from an entry
+    // it writes inline, and `draw-cover.ts` the single's cover.
     'src/clip/pages/horowo-clip/index.node-safe.ts',
     'src/clip/widgets/meadow-party/index.ts',
     // `src/cube/scripts/lib/painted.ts` does so with pictures of pinned drawings.

@@ -5,10 +5,8 @@
  */
 
 export {
-  entries,
   ICONS,
   iconsOf,
-  ifMissing,
   IMAGES,
   imagesOf,
   readBoardFiles,
@@ -16,10 +14,5 @@ export {
   readTitle,
 } from './lib/board-dir.ts';
 export { decodeMarks, type Mark } from './lib/board-file.ts';
-export {
-  boardDir,
-  type BoardFiles,
-  decodeBoardFiles,
-  writeBoardFiles,
-} from './lib/board-files.ts';
+export { boardDir, boardFile, refiled } from './lib/board-files.ts';
 export { readServed } from './lib/served.ts';

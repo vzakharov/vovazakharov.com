@@ -1,5 +1,6 @@
-export {
-  CubeBoardPage as default,
-  cubeBoardMetadata as metadata,
-  cubeBoardViewport as viewport,
-} from '@/cube-board/pages/board/index.server-only';
+import { hostedBoard } from '@/board/pages/board/index.server-only';
+
+const { Page, metadata, viewport } = await hostedBoard('cube');
+
+export { metadata, viewport };
+export default Page;
