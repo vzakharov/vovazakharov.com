@@ -1,23 +1,35 @@
 {
   "total": {
-    "inputTokens": 47,
-    "cacheWrite5mTokens": 162706,
-    "cacheWrite1hTokens": 257533,
-    "cacheReadTokens": 4407338,
-    "outputTokens": 57993,
-    "thinkingTokens": 15947,
-    "responses": 23,
-    "costUsd": 4.915309600000001
+    "inputTokens": 112,
+    "cacheWrite5mTokens": 239746,
+    "cacheWrite1hTokens": 500821,
+    "cacheReadTokens": 11509715,
+    "outputTokens": 116386,
+    "thinkingTokens": 33597,
+    "responses": 55,
+    "costUsd": 9.835408999999997
   },
   "estimate": {
-    "at": "2027-01-01T14:22:28.327Z",
-    "subjectLine": "chore: let rented-card runs go at once, each on its own card",
+    "at": "2027-01-01T14:28:03.602Z",
+    "subjectLine": "chore: rehearse on several cards at once, quicker, only what a diff hits",
     "parts": [
       {
         "hours": 7.0,
         "grade": "senior",
         "role": "developer",
-        "comment": "Paid machines and shared secrets under concurrency: a lease per rental, a shared token, order races, the credit check and rate limits, with a test of five runs racing. A mistake leaves a card billing, so it takes a senior."
+        "comment": "Paid machines and shared secrets under concurrency: a lease per rental, order races, the credit check, rate limits. A mistake leaves a card billing, so it takes a senior."
+      },
+      {
+        "hours": 5.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "The rehearsals' clock against real frames: picking a speed for a card, where held keys and timed shots behave differently, without losing a check."
+      },
+      {
+        "hours": 5.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "A lookup from a diff to the rehearsals it can affect, a workflow after merges, and the finalize steps that report it: known patterns in this repository."
       }
     ],
     "comment": null
@@ -46,54 +58,87 @@
   "url": "https://claude.ai/code/session_01WLCYzwFAfbMzNWrbY5HsPh",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-01T14:14:40.552Z",
-  "lastResponseAt": "2027-01-01T14:24:58.029Z",
+  "lastResponseAt": "2027-01-01T14:36:36.503Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 38,
+    "inputTokens": 83,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 257533,
-    "cacheReadTokens": 4117396,
-    "outputTokens": 54451,
-    "thinkingTokens": 15330,
-    "responses": 19,
-    "costUsd": 3.972915200000001
+    "cacheWrite1hTokens": 500821,
+    "cacheReadTokens": 9124834,
+    "outputTokens": 92939,
+    "thinkingTokens": 29312,
+    "responses": 41,
+    "costUsd": 7.690646800000001
   },
   "subagents": {
-    "inputTokens": 9,
-    "cacheWrite5mTokens": 162706,
+    "inputTokens": 29,
+    "cacheWrite5mTokens": 239746,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 289942,
-    "outputTokens": 3542,
-    "thinkingTokens": 617,
-    "responses": 4,
-    "costUsd": 0.9423944
+    "cacheReadTokens": 2384881,
+    "outputTokens": 23447,
+    "thinkingTokens": 4285,
+    "responses": 14,
+    "costUsd": 2.1447622
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 47,
-      "cacheWrite5mTokens": 162706,
-      "cacheWrite1hTokens": 257533,
-      "cacheReadTokens": 4407338,
-      "outputTokens": 57993,
-      "thinkingTokens": 15947,
-      "responses": 23,
-      "costUsd": 4.915309600000001
+      "inputTokens": 112,
+      "cacheWrite5mTokens": 239746,
+      "cacheWrite1hTokens": 500821,
+      "cacheReadTokens": 11509715,
+      "outputTokens": 116386,
+      "thinkingTokens": 33597,
+      "responses": 55,
+      "costUsd": 9.835408999999997
     }
   },
   "warnings": [],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2027-01-01T14:28:49.326Z",
+      "trigger": "auto",
+      "compactedFrom": 353566,
+      "summaryChars": 14922,
+      "reorientation": {
+        "endedBy": "oriented",
+        "endedOn": null,
+        "endedAt": "2027-01-01T14:29:25.599Z",
+        "contextTokens": 185292,
+        "spend": {
+          "inputTokens": 8,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 91678,
+          "cacheReadTokens": 324510,
+          "outputTokens": 1717,
+          "thinkingTokens": 85,
+          "responses": 3,
+          "costUsd": 0.8326979999999999
+        }
+      },
+      "rereads": {
+        "calls": 4,
+        "byTool": {
+          "Read": 4
+        },
+        "estimatedTokens": 22635,
+        "estimatedUsd": 0.24566499999999997
+      },
+      "billedUsd": null
+    }
+  ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 0,
+    "chat": 6,
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 8,
-    ".yml": -6,
-    ".ts": 402
+    ".md": 34,
+    ".yml": 98,
+    ".json": 1,
+    ".ts": 873
   }
 }
