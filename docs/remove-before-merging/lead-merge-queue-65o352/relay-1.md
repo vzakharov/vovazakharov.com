@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 14:22 UTC on 2027-01-01.
+State checked at 14:28 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -278,6 +278,9 @@ yourself, archive the old and start a new (relay take) on 2"
     - Agent: passed it on, with a budget for trying of six sets, about 60 cents; merges that
       can't reach the cube skip the set on `main`. From now on a branch plays only the
       rehearsals its diff can affect, and its attestation names the rest and why.
+      Its session says Vova told it directly to make one PR of all three parts, from branch
+      `several-rented-cards`; the card-each workflow can be tried only from `main`, so right
+      after its merge.
 41. **Vova**, asked "Should the island board become a page of its own too, with its artifact
     and live editing retired?": "Yep, and we need it DRY across the two boards (probably a
     new MASD abstract app inherited by both?)"; then "The cube board session doesn't look
