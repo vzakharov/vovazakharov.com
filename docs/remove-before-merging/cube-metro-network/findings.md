@@ -1,0 +1,51 @@
+# Floor 20, measured for a metro
+
+Measured on 2027-01-01 on `main` at `e657e9e946`, in the planted world's own maze. Times are running; walking is 2.5 times longer.
+
+## The floor
+
+- It is the "Platform" floor (`METRO_PLATFORM`), whose own note calls it "a platform with no track beside it". The floors about it are Laundry (19) and "Nursery, night" (21).
+- 524,288 × 524,288 rooms of 5 m: **2,621 km a side**. A train at 80 km/h crosses it in 33 hours, at 300 km/h in just under 9.
+- Running is 0.7 rooms a second, 12.6 km/h, without limit; walking 0.28.
+- One door in about 31 is a portal, one portal to 480 rooms: some 573 million on the floor. Shut, a portal is any door.
+- Nobody stores a map. Every wall is worked out from its place alone, whatever the floor's width, so whatever a metro adds (where a station is, which line, when a train comes) has to be computable near one room without reading the rest.
+
+## Its regions
+
+The floor is cut into four, each part into four again, down to cells of 16 rooms; then the grid is bent, the widest bend moving a place by up to 4.5 km. Before the bending a region is a square of 2^k rooms a side:
+
+| Rooms a side | Across | Regions on the floor | Half the players are out in |
+|---|---|---|---|
+| 64 | 320 m | 67 million | 13 min (a quarter within 5, a quarter over 37) |
+| **128** | **640 m** | **16.8 million** | **47 min** (a quarter within 20, a quarter over 2 h 20) |
+| 256 | 1.28 km | 4.2 million | 2.7 h (a quarter within an hour, a quarter over 8 h) |
+| 2,048 | 10.24 km | 65,536 | not measured |
+
+Each doubling takes about 3.5 times as long. Half an hour would be about 100 rooms, 500 m, which no region is.
+
+The player timed here starts in a random room, keeps one heading and remembers every room; at a dead end they go back to the most promising opening left untried. In a region of 128 they hit about 225 dead ends and spend 40% of their steps on rooms already known. How hard they hold to the heading hardly matters (0.5, 0.7 and 0.85 came out alike). Real players would be quicker where they see a dead end from its doorway, by a fifth at most, and slower for forgetting and for stopping to think.
+
+Other players, out of a region of 256 (251 starts):
+
+- knows the way: 186 rooms, 4 min;
+- wanders into the nearest new room: 16,700 rooms, 6.6 h;
+- remembers nothing and only never turns back: 108,000 rooms, 43 h;
+- keeps a hand on the wall: 1 in 11 gets out, the rest go round and round, most within 24 rooms, since doors and gaps turn the walls into islands.
+
+The one who keeps a heading goes through about 280 doors on the way out of 256, so 94% of them would open a portal first.
+
+## Why borders are what counts
+
+**A region has 3 to 7 ways out, 4.7 on average, among some 770 border walls** (232 regions of 128 rooms; 64 gives the same). Three quarters of the ways lead to the three regions it shares a block with. The reason is in `src/cube/entities/world/maze/model/maze-arms.ts`: where a block's four quarters meet there are four borders, "arms", however long; three of them have one gate each, and each has one doorway. So the longer a border, the rarer its openings, and two sides of any region belong to longer borders than its own block's.
+
+A line drawn anywhere else is no such obstacle: a square of 160 rooms takes 26 min to leave, less than the real region of 128.
+
+## The scripts
+
+All run from the repository's root, by seed, so a run repeats; each is given its seconds, and four seeds at once fit this container's four cores.
+
+- `walk.ts` (with `floor.ts` and `players.ts`) times the players, `sum.py` sums them up.
+- `openings.ts` counts a region's ways out.
+- `trace.ts` traces borders and checks them against the game: 1,500 of 1,500 places right at 1.28 km, 300 of 300 at 10 km.
+- `draw-middle.py` drew `floor-20-middle-1km.webp`, the middle 41 × 41 km cut to 1.28 km. Its input is four traces, about 25 s in all: `trace.ts trace tmp/regions/k-<axis>-<from>.bin <axis> 256 16 <from> <to> 256000 268288 4`, axes 0 and 1, lines 1000 to 1024 and 1024 to 1049.
+- `draw-regions.py` draws the whole floor's 10 km regions and a close-up. **It has never been run**, and neither have all its traces: `o-<axis>-<from>.bin` with `<axis> 2048 256 <from> <to> 0 524288 7`, lines 1–65, 65–129, 129–193, 193–256; and `c-<axis>-<from>.bin` with `<axis> 512 32 <from> <to> 243712 280576 4`, lines 476–495, 495–513, 513–531, 531–549. They take several minutes.
