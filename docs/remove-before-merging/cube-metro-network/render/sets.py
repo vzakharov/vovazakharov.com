@@ -16,14 +16,14 @@ AXLE, GAUGE = 1.9, 0.7175  # from the middle of the tunnel to one track's middle
 STEEL = (0.3, 0.29, 0.28)
 
 
-def tunnel(s, rooms, q, pit=True, lit=(), lamps=26.0, station=None, doors=(), girders=True, strength=420.0, wet=0.35, bulbs=(), roof=None):
+def tunnel(s, rooms, q, lit=(), lamps=26.0, station=None, doors=(), girders=True, strength=420.0, wet=0.35, bulbs=(), roof=None):
     """The track `q` through the rooms it took out of `rooms`: bed, rails, walls, cables and its few lamps.
 
     `lit` keeps or drops each lamp in turn, and `bulbs` are further ones, each a place on a wall and the way that
     wall runs; `doors` are the places of the service passages' doors.
     """
     hole = place.tunnel(rooms)
-    bed = BED if pit else 0.0
+    bed = BED
     brick = surface('sooty brick', paint.tunnel_wall(), 0.75, 0.006, soot=0.75, high=0.3)
     soffit = surface('tunnel ceiling', paint.concrete_wall(False), 0.85, 0.004, soot=0.9)
     stone = paint.stones('ballast', (0.11, 0.1, 0.09), wet)

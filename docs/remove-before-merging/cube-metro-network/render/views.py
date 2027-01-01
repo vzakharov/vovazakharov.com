@@ -61,15 +61,15 @@ LAMPS = [(64.84, -435.76, np.pi / 2), (50.16, -435.76, np.pi / 2), (59.84, -418.
 PASSAGE = {((13, 88), (14, 88)), ((10, 88), (11, 88))}
 
 
-def passage(s, pit=True):
+def passage(s):
     at = (57.5, -436)
     rooms = place.within(at, 70)
     q = near(GREEN, at, 90)
-    _, brick = sets.tunnel(s, rooms, q, pit, lit=(False,), doors=(EAST_DOOR, WEST_DOOR), bulbs=LAMPS)
+    _, brick = sets.tunnel(s, rooms, q, lit=(False,), doors=(EAST_DOOR, WEST_DOOR), bulbs=LAMPS)
     tiles = surface('tiles', paint.station_wall(), 0.25, 0.003, soot=0.35, high=0.35)
     home = [(x, y) for x, y in place.within((68, -438), 22) if x >= 14] + [(x, y) for x, y in place.within((47, -438), 16) if x <= 10]
     sets.maze_rooms(s, home, 90.0)
-    sets.walls(s, rooms, brick, None, sets.BED if pit else 0, PASSAGE)
+    sets.walls(s, rooms, brick, None, sets.BED, PASSAGE)
     sets.walls(s, home, None, tiles)
     # The rooms' own side of the wall to the tunnel is tiled.
     for x, y in ((65.07, 1), (49.93, -1)):
@@ -80,11 +80,9 @@ def passage(s, pit=True):
         for y in (-436.27, -435.24):
             s.box(frame, (x, y, 0), (0.2, 0.06, 2.13))
         s.box(frame, (x, -435.755, 2.1), (0.2, 1.09, 0.06))
-    if pit:
-        sets.steps(s, EAST_DOOR - (0.06, 0), (-1, 0))
-        sets.steps(s, WEST_DOOR + (0.06, 0), (1, 0))
-    bed = sets.BED if pit else 0
-    sets.crossing(s, (62.3 if pit else 64.8, -435.76), (52.7 if pit else 50.2, -435.76), bed)
+    sets.steps(s, EAST_DOOR - (0.06, 0), (-1, 0))
+    sets.steps(s, WEST_DOOR + (0.06, 0), (1, 0))
+    sets.crossing(s, (62.3, -435.76), (52.7, -435.76), sets.BED)
 
 
 def view_passage(s):
@@ -100,11 +98,6 @@ def view_passage_within(s):
 def view_tunnel_pit(s):
     passage(s)
     return (58.3, -449.5, EYE + sets.BED + 0.1), (52.0, -417, 0.4)
-
-
-def view_tunnel_flat(s):
-    passage(s, pit=False)
-    return (58.3, -449.5, EYE), (52.0, -417, 1.1)
 
 
 def view_corner(s):
@@ -134,20 +127,6 @@ def platform(make, strength=120.0, alive=None, wet=0.35):
         return (693.2, -170.9, EYE), (722, -179.6, 1.0)
 
     return view
-
-
-def low(view):
-    """The same with a low edge: the rails 25 cm down, all the floor below can spare, and the platform 15 cm up."""
-
-    def lowered(s):
-        before = sets.BED, place.CEILING
-        sets.BED, place.CEILING = -0.4, 2.15
-        try:
-            return view(s)
-        finally:
-            sets.BED, place.CEILING = before
-
-    return lowered
 
 
 def hall(make, strength=120.0, alive=None):
@@ -249,13 +228,11 @@ VIEWS = {
     'passage': view_passage,
     'passage-within': view_passage_within,
     'tunnel-pit': view_tunnel_pit,
-    'tunnel-flat': view_tunnel_flat,
     'corner': view_corner,
     'platform-today': platform(looks.today),
     'platform-marble': platform(looks.marble),
     'platform-concrete': platform(looks.concrete),
     'platform-dead': platform(looks.dead, 150.0, ONE_IN_MANY, 0.75),
-    'platform-low': low(platform(looks.today)),
     'hall-today': hall(looks.today),
     'hall-marble': hall(looks.marble),
     'backroom': view_backroom,

@@ -175,10 +175,10 @@ items:
     fresh: true
   - id: metro-crimes
     type: sticky
-    updated: [2027-01-01T19:00:22.000Z, agent:cube]
+    updated: [2027-01-01T20:05:01.000Z, agent:cube]
     box: [21084, 770, 380, gray]
     icon: ⚖️
-    text: 'Not settled: what to call stepping on the tracks. Vova finds “sin” too harsh and “crime” a bit GTA. How about “trespass”? It’s on every railway fence, and it’s in the Lord’s Prayer'
+    text: 'Not settled: what to call stepping on the tracks. It’s “sin” for now, which Vova finds too harsh, with “crime” a bit GTA. “No-no” came up too. What makes it hard is “atone for”: you don’t atone for being on the tracks unless a train hits you'
     fresh: true
   - id: metro-local
     type: sticky
@@ -196,10 +196,10 @@ items:
     fresh: true
   - id: metro-hatch
     type: sticky
-    updated: [2027-01-01T19:00:03.000Z, agent:cube]
-    box: [20674, 1000, 380, gray]
+    updated: [2027-01-01T20:05:00.000Z, agent:cube]
+    box: [20674, 1000, 380, yellow]
     icon: 🕳️
-    text: 'Not settled: what if a hatch turns out to be on the tracks? Nobody knows where the hatches are, but every room can tell whether it has one. So that stretch of the line would just not be there, and the line would stop on either side. The map on the station’s wall wouldn’t know'
+    text: 'A hatch may open onto the tracks, and it stays there. Vova: “jumping onto tracks is still a choice”, and not knowing it’s one until you’re falling “looks like a beautiful metaphor for life”. The hatch down to the nursery waits for the plot hole'
     fresh: true
   - id: metro-img-passage
     type: image
@@ -294,10 +294,10 @@ items:
     fresh: true
   - id: metro-img-nursery
     type: image
-    updated: [2027-01-01T19:00:16.000Z, agent:cube]
+    updated: [2027-01-01T20:05:02.000Z, agent:cube]
     box: [19854, 2200, 790]
     src: images/metro-view-nursery.webp
-    text: 'For later: floor 21 under a line. The toy Hezcod Park stands under the real one'
+    text: 'For later: floor 21 under a line. The toy Hezcod Park stands under the real one. The ceiling over it would hang far lower than drawn here'
     fresh: true
   - id: metro-img-within
     type: image
@@ -336,11 +336,6 @@ items:
     fresh: true
   - id: l-metro-borders
     type: line
-    updated: [2027-01-01T18:20:25.000Z, agent:cube]
-    ends: [metro-borders, maze-img-borders]
+    updated: [2027-01-01T20:05:03.000Z, agent:cube]
+    ends: [metro-img-map, maze-img-borders]
     text: 'these borders'
-  - id: l-metro-sin
-    type: line
-    updated: [2027-01-01T18:20:26.000Z, agent:cube]
-    ends: [metro-sin, being-monsters]
-    text: 'where the rule comes from'
