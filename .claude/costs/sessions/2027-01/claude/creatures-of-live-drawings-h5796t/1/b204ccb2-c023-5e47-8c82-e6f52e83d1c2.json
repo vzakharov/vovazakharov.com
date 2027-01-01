@@ -1,0 +1,171 @@
+{
+  "total": {
+    "inputTokens": 115033,
+    "cacheWrite5mTokens": 4089218,
+    "cacheWrite1hTokens": 182062,
+    "cacheReadTokens": 91304508,
+    "outputTokens": 928102,
+    "thinkingTokens": 330551,
+    "responses": 445,
+    "costUsd": 59.16092723999998
+  },
+  "estimate": {
+    "at": "2027-01-01T17:20:40.408Z",
+    "subjectLine": "feat: make creatures of the three drawings waiting on the live site",
+    "parts": [
+      {
+        "hours": 9.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "each creature needs a night worth following, its rules and its ending, worked out from one child-like drawing"
+      },
+      {
+        "hours": 36.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "three creatures' movement, climbs, room-finding and night plans as pure functions of the clock, with tests over whole nights"
+      },
+      {
+        "hours": 21.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "three bodies built stroke by stroke in 3D so that the drawing stays recognisable, in motion and from every side"
+      },
+      {
+        "hours": 7.0,
+        "grade": "senior",
+        "role": "audio-engineer",
+        "comment": "synthesised voices and sounds for three creatures, balanced against the rooms they are heard in"
+      },
+      {
+        "hours": 5.0,
+        "grade": "senior",
+        "role": "producer",
+        "comment": "briefs, judging against the drawings, merging three lines of work, the preview slot and the review pull request"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2027-01-01T15:30:26.741Z",
+    "contextTokens": 147739,
+    "spend": {
+      "inputTokens": 13,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 78455,
+      "cacheReadTokens": 524682,
+      "outputTokens": 3611,
+      "thinkingTokens": 957,
+      "responses": 5,
+      "costUsd": 0.8048484
+    }
+  },
+  "sessionId": "b204ccb2-c023-5e47-8c82-e6f52e83d1c2",
+  "branch": "claude/creatures-of-live-drawings-h5796t",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "go per src/cube/features/creatures/RUNBOOK.md (live site)",
+  "prs": [
+    357
+  ],
+  "url": "https://claude.ai/code/session_01DaohkBftYxUbFw4JWEu2L1",
+  "operator": "vzakharov",
+  "firstResponseAt": "2027-01-01T15:29:26.549Z",
+  "lastResponseAt": "2027-01-01T17:21:10.157Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 51,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 182062,
+    "cacheReadTokens": 4219225,
+    "outputTokens": 24822,
+    "thinkingTokens": 4739,
+    "responses": 23,
+    "costUsd": 2.7969850000000003
+  },
+  "subagents": {
+    "inputTokens": 854,
+    "cacheWrite5mTokens": 4088393,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 83125756,
+    "outputTokens": 760409,
+    "thinkingTokens": 325812,
+    "responses": 403,
+    "costUsd": 52.27871219999998
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 112715,
+      "cacheWrite5mTokens": 4089218,
+      "cacheWrite1hTokens": 182062,
+      "cacheReadTokens": 91277244,
+      "outputTokens": 927436,
+      "thinkingTokens": 330551,
+      "responses": 441,
+      "costUsd": 59.16008979999998
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 2318,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 27264,
+      "outputTokens": 666,
+      "thinkingTokens": 0,
+      "responses": 4,
+      "costUsd": 0.00083744
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 445,
+    "matched": 426,
+    "matchedTableUsd": 55.07569719999997,
+    "matchedEventUsd": 55.07569719999997,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 2318,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 27264,
+        "outputTokens": 666,
+        "thinkingTokens": 0,
+        "responses": 4,
+        "costUsd": 0.00083744
+      },
+      "prompt_suggestion": {
+        "inputTokens": 1078,
+        "cacheWrite5mTokens": 825,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 430795,
+        "outputTokens": 283,
+        "thinkingTokens": 0,
+        "responses": 2,
+        "costUsd": 0.10273100000000002
+      },
+      "compact": {
+        "inputTokens": 110732,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 3501468,
+        "outputTokens": 141922,
+        "thinkingTokens": 0,
+        "responses": 13,
+        "costUsd": 3.981661599999999
+      }
+    },
+    "lastAt": "2027-01-01T17:21:10.914Z"
+  },
+  "operatorWords": {
+    "chat": 21,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 144
+  }
+}
