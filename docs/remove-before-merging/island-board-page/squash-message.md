@@ -7,11 +7,11 @@ page of the site at /island/board, unlisted, noindex and read-only like
 the cube's, and its YAML in the repo is the one copy.
 
 One route, /<name>/board, serves every src/<name>-board app, so a new
-board is its YAML and nothing else. The live editor, `board build`,
-`sync` and `snapshot`, the record of artifact copies and the reminder
-hook are gone; `board pdf` and `board refile` stay, and the island now
-prints from its page too. A push that changes src/board or any
-src/*-board app publishes vova whatever its subject.
+board is that app and its line in src/masd.json. The live editor, `board
+build`, `sync` and `snapshot`, the record of artifact copies and the
+reminder hook are gone; `board pdf` and `board refile` stay, and the
+island now prints from its page too. A push that changes src/board or
+any src/*-board app publishes vova whatever its subject.
 
 The island is wider than the cube and its pictures up to four times as
 large, so a phone needed more care. Pictures are also served 1280 and

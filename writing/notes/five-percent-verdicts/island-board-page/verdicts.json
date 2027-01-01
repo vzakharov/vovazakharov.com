@@ -1,0 +1,11 @@
+{
+  "pr": 380,
+  "verdicts": [
+    {
+      "comment": 5117574052,
+      "about": "One pair of route files for every board, at [board]/board",
+      "verdict": 0.95,
+      "why": "Asked in the session for the same change in the same terms: \"can't these be DRY'd up by having the exact game as a path param?\" Built in full, and served.json went with it, as the proposal noted it could."
+    }
+  ]
+}
