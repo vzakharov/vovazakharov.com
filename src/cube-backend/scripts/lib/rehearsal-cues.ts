@@ -75,6 +75,10 @@ export const isSo = async (
 export const reads = async (page: PlayerPage, line: string): Promise<void> =>
   once(
     async () =>
-      isSo(page, `document.body.innerText.includes(${JSON.stringify(line)})`),
+      isSo(
+        page,
+        // A page only just opened has no body yet.
+        `document.body?.innerText.includes(${JSON.stringify(line)}) ?? false`,
+      ),
     `Nothing says “${line}”`,
   );
