@@ -58,7 +58,7 @@ const isHidden = process.argv.includes('--hidden');
 const isElsewhere = process.argv.includes('--elsewhere');
 const { restroom, pinned, lasts, instantAt, caughtAt } = await firstNight(
   creature,
-  { isHidden, isElsewhere },
+  { asHidden: isHidden, isElsewhere },
 );
 
 /** The instant `told` stands for, in ms since the epoch. */

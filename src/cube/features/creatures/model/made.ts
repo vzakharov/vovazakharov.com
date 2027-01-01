@@ -1,4 +1,4 @@
-import type { Named } from '@/kernel/shared/typings';
+import type { Named, Titled, WithLede } from '@/kernel/shared/typings';
 
 import type { PinnedThere } from '@/cube/entities/ledger';
 
@@ -19,14 +19,19 @@ import type { Homed } from './home';
 /**
  * A creature: the `name` its code goes by, in kebab-case, the drawing it climbs
  * out of, the restroom a player pinned that in and when, the floor it is at
- * home on elsewhere, its habits, and what the creature is, in a sentence.
+ * home on elsewhere, its habits, and what the creature is, in a sentence, for
+ * whoever makes the next one. Its card has the rest: what it is called, a few
+ * words under that, and a lede, which gives away nothing worth going to see.
  */
 export type Creature = Named &
+  Titled &
+  WithLede &
   PinnedThere &
   Homed &
   Habits & {
     lines: Drawn;
     whatItIs: string;
+    byline: string;
   };
 
 /** Whose it is: which creature's. */
@@ -43,6 +48,9 @@ export const CREATURES: readonly Creature[] = [
     pinnedAt: 1_798_197_216_259,
     whatItIs:
       'Six thin legs under a box, its long neck folded into a tied sack so that its grinning face lies on its side: it has only ever seen the world sideways, climbs the wall to have it upright, and once a night gets the knot undone and stands its head up.',
+    title: 'Sidelong',
+    byline: 'Has only ever seen the world sideways',
+    lede: 'Six thin legs under a box, and a long neck folded into a tied sack, so that its grin lies on its side. It does know one way to see a room upright, so look up.',
   },
   {
     name: 'dancing-one',
@@ -52,6 +60,9 @@ export const CREATURES: readonly Creature[] = [
     pinnedAt: 1_798_190_598_944,
     whatItIs:
       'A big one in bell-bottoms whom the paper ended before the feet of, and the feet, drawn over its head instead, which dance the night away without it while it tries to learn how, and once a night let it.',
+    title: 'The dancing one',
+    byline: 'So far, only its feet are',
+    lede: 'There was no room left on the paper for its feet, so they were drawn over its head. They turned out to be the talented ones.',
   },
   {
     name: 'cat-in-a-mug',
@@ -61,6 +72,9 @@ export const CREATURES: readonly Creature[] = [
     pinnedAt: 1_798_190_325_888,
     whatItIs:
       'A mug with a cat in it, which it holds by the ear, that fills itself at the basin all night and goes about looking for somebody thirsty.',
+    title: 'Refill',
+    byline: 'Half cat, half full',
+    lede: 'A mug with a cat in it, which it holds by the ear. It goes about all night looking for somebody thirsty. The cat would rather be dry.',
   },
   {
     name: 'nobody-in-it',
@@ -71,5 +85,8 @@ export const CREATURES: readonly Creature[] = [
     pinnedAt: 1_798_730_571_014,
     whatItIs:
       'Glasses, a nose, a beard, lips and eleven hairs on two short legs, a whole disguise whose maker never drew the head: it puts itself on whatever in a room has no face, holds forth as that until it slips off, and goes to look for a head that fits.',
+    title: 'Nobody',
+    byline: 'Disguise seeks head',
+    lede: 'Glasses, a nose, a beard, lips and eleven hairs, and no head drawn for them to go on. It is trying on whatever it can find.',
   },
 ];

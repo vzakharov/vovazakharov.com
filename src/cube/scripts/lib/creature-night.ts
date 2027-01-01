@@ -36,7 +36,7 @@ import {
 export type Caught = WithQuads & { within: Setting; whereabouts: Vec3 };
 
 /** Which night of a creature to look at: one its drawing is hidden in, and one out of a restroom nobody pinned it in. */
-type Looked = { isHidden: boolean; isElsewhere: boolean };
+type Looked = { asHidden: boolean; isElsewhere: boolean };
 
 /**
  * The first night a creature is out from the page's own instant on, in the
@@ -45,7 +45,7 @@ type Looked = { isHidden: boolean; isElsewhere: boolean };
  */
 export async function firstNight(
   creature: Creature,
-  { isHidden, isElsewhere }: Looked,
+  { asHidden, isElsewhere }: Looked,
 ) {
   const home = isElsewhere
     ? homeOf(plantedMaze, pick(creature, 'name'), () => false)
@@ -63,7 +63,7 @@ export async function firstNight(
     pinnedAt,
     creature: name,
     drawing: asDrawing(lines),
-    ...(isHidden ? { fate: 'hidden' as const } : {}),
+    ...(asHidden ? { fate: 'hidden' as const } : {}),
   };
   const world: Altered = worldWith(UNALTERED, pinned);
   // A millisecond in, whichever way the instant it falls at was rounded.
