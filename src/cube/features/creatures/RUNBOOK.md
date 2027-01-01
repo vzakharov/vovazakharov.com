@@ -70,8 +70,11 @@ goes, MASD decides. What it has to be:
 - **Everybody finds the same thing going on.** Whatever there is of it, and
   whatever it does, is a pure function of place, clock and ledger.
 - **It is out only in its restroom's night**, and may spend it anywhere it can
-  get to and back from. The restroom, the floor and the maze are not known when
-  it is written: it finds its way about whatever room it is in.
+  get to and back from. **It is rehearsed where it was pinned**, which is where
+  `pnpm creature:cube` films it and where its player will look for it, then once
+  `--elsewhere`: another world hangs it in another restroom, and the maze may
+  change, so it finds its way about whatever room it is in. Its `homeFloor` is
+  the floor it was pinned on, for a preview to show it on that one too.
 - **Climbing out is an act in itself**, and the sheet hangs blank until it is
   back. A part of it is never on the paper and off it at once.
 - **Hidden, it was never there.** It exists only while the ledger has its

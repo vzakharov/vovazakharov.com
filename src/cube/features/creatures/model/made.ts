@@ -67,6 +67,7 @@ export const CREATURES: readonly Creature[] = [
     lines: NOBODY_IN_IT,
     ...NOBODY_IN_IT_HABITS,
     restroom: '25/7311889/7530304',
+    homeFloor: 25,
     pinnedAt: 1_798_730_571_014,
     whatItIs:
       'Glasses, a nose, a beard, lips and eleven hairs on two short legs, a whole disguise whose maker never drew the head: it puts itself on whatever in a room has no face, holds forth as that until it slips off, and goes to look for a head that fits.',
