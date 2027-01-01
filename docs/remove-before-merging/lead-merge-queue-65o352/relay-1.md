@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 14:05 UTC on 2027-01-01.
+State checked at 14:16 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -265,6 +265,15 @@ yourself, archive the old and start a new (relay take) on 2"
     now? But yes go ahead"
     - Agent: merged #362. On the card the five take 8 to 15 min each, but one after another
       (`gpu-run.yml`, `concurrency: gpu-run`), 55 min in all; proposed a card for each.
+39. **Vova**: "Yes. So it's like half a buck for the entire rehearsal? I would expect that'd
+    be faster. Why 8 minutes, what kind of rehearsal are they, and do we truly need each
+    for every change?"
+    - Agent: started Rented GPU: a card for each rehearsal, all at once,
+      `session_01WLCYzwFAfbMzNWrbY5HsPh`, allowed three sets of five for trying it. Answer:
+      about 10 cents the set; 4 min of each run is setting up; the mannequin ones play at a
+      tenth of the speed (`SLOWLY`), set for drawing without a card. Proposed, waiting for
+      Vova: quicker on a card, and only the rehearsals a change can affect before a merge,
+      all of them on `main` after it. On a yes, pass both to that session.
 
 ## 3. Intent
 
@@ -468,9 +477,8 @@ worktree at `main`, holding nothing unpushed.
 
 ## 8. Next step
 
-**#362 is merged as `471fa3e66`** on Vova's word; once its deploy and Suite are green, check
-`/cube/arcade` and archive its session, `session_01WLCYzwhJHH3RaBUj7D2Meu`. **#378 goes
-next, its word given**, then #374. Go on dispatching the merges: "I want you to dispatch the merging order".
+**#362 is live as `471fa3e66`**, `/cube/arcade` answers, Suite green, its session archived.
+**#378 goes next, its word given** (it was catching up at 14:08), then #374. Go on dispatching the merges: "I want you to dispatch the merging order".
 
 - **The card is allowed, standing**: any branch in the queue may play a rehearsal too
   slow for the free runners on it (`pnpm on:gpu rehearse:<name>`) without asking Vova;
