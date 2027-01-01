@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 18:56 UTC on 2027-01-01.
+State checked at 19:35 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -507,15 +507,14 @@ worktree at `main`, holding nothing unpushed.
 ## 8. Next step
 
 **#362 is live as `471fa3e66`**, `/cube/arcade` answers, Suite green, its session archived.
-**#374 is merged** as `e657e9e946`, § 2, item 43. **#379 waits only for Vova's word**:
-attested at `79da2376a51e6362c2b540c861c0f7cc02cf91c3`, the gate walked and clear at 18:35, all
-eleven rehearsals passed. Vova has pressed "Ready for review" and was asked for the merge. At the yes: check head, `main` and new comments again, merge (publishes nothing), watch
-Suite and `rehearse-after-merge.yml`, which plays five rehearsals on cards (about 10 cents, by
-Vova's "Yes sure"); its own session starts five cards at once right after. Then **#380**, the island board, also
-finalized, on Vova's ask in its own session: attested at `5e22cda5a7`, out of draft, the gate
-clear at 18:56. It goes second because its catch-up costs one vet of six minutes, where #379's
-would cost its rehearsals again. After #379 lands, tell it to catch up; then ask Vova. At its
-merge open both /island/board and /cube/board on the live site: one route serves the two now. The two touch no file in common. Go on dispatching the merges: "I want you to dispatch the merging order".
+**#374 is merged** as `e657e9e946`, § 2, item 43. **#380, the island board, is merged** as `0868cfee50`, by its
+own session on Vova's "let's merge" there, 19:34; its deploy and Suite were running at 19:35.
+Once they are green and both /island/board and /cube/board open on the live site, archive
+`session_01WLCYzx4Bt88i9Z7G6EXvjL`. **#379 is next**: told at 19:35 to catch up with that
+`main`, vet and attest again; it was attested at `79da2376a5` before, its gate clear and out of
+draft. When its new head comes: walk the gate, and merge only on Vova's word, asked for at
+18:36 and since, **not given yet**. The merge publishes nothing and starts
+`rehearse-after-merge.yml`, five rehearsals on cards (about 10 cents, by Vova's "Yes sure"). Go on dispatching the merges: "I want you to dispatch the merging order".
 
 - **The card is allowed, standing**: any branch in the queue may play a rehearsal too
   slow for the free runners on it (`pnpm on:gpu rehearse:<name>`) without asking Vova;
@@ -544,12 +543,6 @@ merge open both /island/board and /cube/board on the live site: one route serves
   `rehearse-after-merge.yml` can be tried on `main` only. It says Vova said yes to a follow-up
   PR after the merge, another card when one can't draw (r5117287227). Two optional proposals
   wait for Vova: r5117287230, r5117287234.
-- **#380** `feat(vova)`, the island board at `/island/board` and the artifact's tooling gone,
-  draft, branch `island-board-page`, by `session_01WLCYzx4Bt88i9Z7G6EXvjL`. **Waits for Vova to
-  try** https://preview2.vovazakharov.com/island/board on the phone (told at 16:20, not
-  answered); then it catches up with `main` at the lead's word and finalizes. To watch at its
-  merge: the deploy gate now matches `src/board` and any `src/*-board`; `.claude/settings.json`
-  loses the board-notice hook.
 - **#381 and #382 joined the queue from sessions on another account** of Vova's, seen here at
   18:24 by their branches; both drafts, neither finalized, and neither session known to have
   been told of the lead. Both publish.
@@ -560,7 +553,7 @@ merge open both /island/board and /cube/board on the live site: one route serves
     `claude/cubon-pens-rx0zc2`, `session_01DaohkCfvopnZuM8UwT1bpd`.
   - **They collide with each other** in four files (`order/model/readied.ts`, `pin-consent.tsx`
     and its stylesheet, `backend-protocol/world.ts`) and with nothing else here. Lead's order:
-    #379, #380 once tried, then whichever of these two is finalized first, the other catching
+    #379, then whichever of these two is finalized first, the other catching
     up after it. Their sessions are out of this account's reach (`send_message` at
     18:27: not found), so Vova passes their turn on, or it is told from that account.
 - **`claude/creatures-of-live-drawings-h5796t`**, `session_01DaohkBftYxUbFw4JWEu2L1`, same other
