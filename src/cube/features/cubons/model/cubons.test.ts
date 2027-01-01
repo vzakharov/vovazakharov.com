@@ -21,6 +21,7 @@ import { pinPriceOf } from './price';
 import { BROUGHT_TO, restroomOf } from './room';
 
 const CUBONS = Array.from({ length: 200 }, (_, nth) => `run-${String(nth)}`);
+const PENS = CUBONS.flatMap((cubon) => pensOf(cubon));
 const SHEET = { room: '20/3/3', beat: 5 };
 const PEN: Inked = { kind: 'pencil', ink: 0x11_22_33 };
 
@@ -63,7 +64,7 @@ describe('the pens of a cubon', () => {
   });
 
   it('show on paper, those that draw thin being dark', () => {
-    for (const pen of CUBONS.flatMap((cubon) => pensOf(cubon))) {
+    for (const pen of PENS) {
       const isThin = pen.kind === 'ballpoint' || pen.kind === 'pencil';
       assert.ok(lookOf(pen)[0] < (isThin ? 0.65 : 0.92), pen.kind);
     }
@@ -71,9 +72,7 @@ describe('the pens of a cubon', () => {
 
   it('come in colours from all round the wheel, whichever the kind', () => {
     for (const kind of PEN_KINDS) {
-      const ofKind = CUBONS.flatMap((cubon) =>
-        pensOf(cubon).filter((pen) => pen.kind === kind),
-      );
+      const ofKind = PENS.filter((pen) => pen.kind === kind);
       assert.equal(new Set(ofKind.map((pen) => sixthOf(pen))).size, 6, kind);
     }
   });
