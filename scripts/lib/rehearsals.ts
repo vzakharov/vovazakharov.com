@@ -10,6 +10,7 @@ import path from 'node:path';
 import { parse } from 'yaml';
 import { z } from 'zod';
 
+import { ancestors, loadGraph } from '../../eslint/masd-graph.ts';
 import { CODE, reachOf, tree } from './test-reach.ts';
 
 // test-reads: package.json src/masd.json .github/workflows/rehearsals.yml
@@ -118,16 +119,12 @@ function reachedFrom(roots: readonly string[]): Set<string> {
   return reached;
 }
 
-/** The apps the cube's Worker and page are made of, by `src/masd.json`. */
-function appsOfCube(): Set<string> {
-  const parents = z
-    .record(z.string(), z.array(z.string()))
-    .parse(JSON.parse(readFileSync('src/masd.json', 'utf8')));
-  const apps = new Set(['cube-backend']);
-  for (const app of apps)
-    for (const parent of parents[app] ?? []) apps.add(parent);
-  return apps;
-}
+/** The apps the cube's Worker and page are made of. */
+const appsOfCube = (): Set<string> =>
+  new Set([
+    'cube-backend',
+    ...ancestors(loadGraph('src/masd.json'), 'cube-backend'),
+  ]);
 
 const isScript = (file: string): boolean => file.includes('/scripts/');
 
