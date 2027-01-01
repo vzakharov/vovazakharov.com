@@ -58,8 +58,7 @@ export async function printPdf(
   const url = new URL(page);
   url.search = new URLSearchParams(detail).toString();
   url.hash = PRINT;
-  // The page reads its pictures' pixels, which a `file:` page may not do unasked.
-  const browser = await launch(['--allow-file-access-from-files']);
+  const browser = await launch();
   try {
     const errors: string[] = [];
     const report = (message: string): void => {
