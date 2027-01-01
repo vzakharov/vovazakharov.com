@@ -21,14 +21,15 @@ export type Way = Facing & {
   kind: Exclude<WallKind, 'wall'>;
 };
 
-/** `wall` gone through `toward` its far or its near room, which something is cut in. */
+/** `wall` gone through `toward` its far or its near room, which the maze has something cut in. */
 function wayBy(
   rolled: RolledMaze,
   n: number,
   { across, x, y }: Wall,
   toward: 1 | -1,
 ): Way {
-  const kind = kindOf(rolled, n, { across, x, y });
+  const wall = { across, x, y };
+  const kind = kindOf(rolled, n, wall, rolled.mazeKind(n, wall));
   if (kind === 'wall') {
     throw new Error(`No way ${across} of (${x}, ${y}) on floor ${n}`);
   }

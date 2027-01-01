@@ -13,7 +13,10 @@ const keyOf = (x: number, y: number) => y * (TOWN + 1) + x;
 class Town {
   readonly laid = new Set<string>();
   readonly met = new Set<number>();
-  constructor(private readonly salt: number) {}
+  private readonly salt: number;
+  constructor(salt: number) {
+    this.salt = salt;
+  }
 
   private border(x: number, y: number, way: Way): string {
     const [dx, dy] = STEP[way];

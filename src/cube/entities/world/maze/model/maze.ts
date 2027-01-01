@@ -15,6 +15,8 @@ import {
 import { lenses } from './maze-lens';
 import { owners } from './maze-owners';
 import { type Regions, regions } from './maze-regions';
+import { metro } from './metro';
+import { METRO_FLOOR } from './metro-rooms';
 import { type Names, names } from './room-names';
 import { type Told, toldFirst } from './told-walls';
 
@@ -31,7 +33,10 @@ export type RolledMaze = Dice &
   Doorways &
   Told &
   Names &
-  WithNumber;
+  WithNumber & {
+    /** `cutKind` as if nothing but the maze were on any floor: what corridors, arms and doorways tell of is there by this alone. */
+    mazeKind: Doorways['cutKind'];
+  };
 
 /** A maze laid by `dice`, with `fixed` for what no pick of a maze changes. */
 export function laidBy(
@@ -39,10 +44,13 @@ export function laidBy(
   fixed: FixedDice,
   number: string,
 ): RolledMaze {
-  const owned = owners(lenses(dice.push));
+  const lens = lenses(dice.push);
+  const owned = owners(lens);
   const land = regions(dice.bent, owned);
   const crosses = arms(dice.bent, land);
   const cut = doorways(dice.bent, land, crosses);
+  const { bent } = dice;
+  const told = toldFirst(metro({ bent, lens, regions: land, cut }));
   return {
     number,
     ...dice,
@@ -50,7 +58,8 @@ export function laidBy(
     ...land,
     ...crosses,
     ...cut,
-    ...toldFirst(cut),
+    ...told,
+    mazeKind: (n, wall) => (n === METRO_FLOOR ? cut : told).cutKind(n, wall),
     ...names(owned),
   };
 }

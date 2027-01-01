@@ -23,11 +23,12 @@ import {
   placeOfCorner,
   SOUTH,
   TOWN,
+  type Way,
   WAY_BACK,
   WEST,
 } from './metro-lattice';
 import { type IsEnd, Laying, NO_CORNERS } from './metro-laying';
-import { type Spot, lengthBetween } from './metro-spots';
+import { lengthBetween, type Spot } from './metro-spots';
 
 /** A line of a town's: its corners in turn, each a border from the last. */
 export type Line = {
@@ -139,7 +140,7 @@ function aheadBy([east, south]: Spot, { from, to }: AheadByParams): number {
 
 /** A line of a town's own as it is being laid: its corners so far, gone on with from the last. */
 type Path = readonly [Corner, ...Corner[]];
-const lastOf = (path: Path): Corner => path.at(-1) ?? path[0];
+const endOfPath = (path: Path): Corner => path.at(-1) ?? path[0];
 const gone = (path: Path, on: readonly Corner[]): Path => [
   ...path,
   ...on.slice(1),
@@ -163,7 +164,7 @@ function legOn(
   heading: Spot,
   random: Random,
 ): Path | null {
-  const last = lastOf(path);
+  const last = endOfPath(path);
   const [lastX, lastY] = placeOfCorner(last);
   const next = laying.far(path).filter(([corner, borders]) => {
     const [x, y] = placeOfCorner(corner);
@@ -195,7 +196,7 @@ function halfLine(
     if (on === null) break;
     half = on;
   }
-  const last = lastOf(half);
+  const last = endOfPath(half);
   const home = laying.route(last, isHomeOf(laying), new Set(half));
   const end = home?.at(-1);
   const isNear = home !== null && home.length <= OWN.home;
@@ -224,7 +225,7 @@ function ownLine(laying: Laying, random: Random): Path | null {
   const [east, south] = headingFrom(random);
   const there = halfLine(laying, [start], [east, south], random);
   const path = halfLine(laying, turnedRound(there), [-east, -south], random);
-  const last = lastOf(path);
+  const last = endOfPath(path);
   const isJoined = isHome(path[0]) || isHome(last);
   const home = isJoined ? [] : laying.route(last, isHome, new Set(path));
   if (home === null) return null;

@@ -1,5 +1,7 @@
 import type { Random } from '@/kernel/shared/lib/mulberry32';
 
+import { CheapestFirst } from '@/cube/shared/lib/cheapest-first';
+
 import {
   type Border,
   borderBetween,
@@ -23,42 +25,6 @@ const COST = { turn: 0.5, grain: 0.8 } as const;
 /** Whether a way that comes to a corner by a heading may end there. */
 export type IsEnd = (corner: Corner, way: Way) => boolean;
 export const NO_CORNERS: ReadonlySet<Corner> = new Set();
-
-/** Ways yet to be gone on with, the cheapest handed out first: a binary heap. */
-class Open<S extends { cost: number }> {
-  private readonly heap: S[] = [];
-
-  private costAt(nth: number): number {
-    return this.heap[nth]?.cost ?? Infinity;
-  }
-
-  private swap(a: number, b: number): void {
-    const [one, other] = [this.heap[a], this.heap[b]];
-    if (one === undefined || other === undefined) return;
-    [this.heap[a], this.heap[b]] = [other, one];
-  }
-
-  add(step: S): void {
-    let at = this.heap.push(step) - 1;
-    for (let up = (at - 1) >> 1; at > 0; up = (at - 1) >> 1) {
-      if (this.costAt(up) <= step.cost) return;
-      this.swap(at, up);
-      at = up;
-    }
-  }
-
-  take(): S | null {
-    this.swap(0, this.heap.length - 1);
-    const taken = this.heap.pop() ?? null;
-    for (let at = 0; ; ) {
-      const [left, right] = [2 * at + 1, 2 * at + 2];
-      const least = this.costAt(right) < this.costAt(left) ? right : left;
-      if (this.costAt(least) >= this.costAt(at)) return taken;
-      this.swap(at, least);
-      at = least;
-    }
-  }
-}
 
 /** A town being laid out. */
 export class Laying {
@@ -98,7 +64,7 @@ export class Laying {
     out: Way | null = null,
   ): Corner[] | null {
     type Step = { corner: Corner; way: Way; cost: number; was: Step | null };
-    const open = new Open<Step>();
+    const open = new CheapestFirst<Step>();
     const done = new Set<number>();
     const goOn = (was: Step | null, corner: Corner, way: Way, cost: number) => {
       const [x, y] = placeOfCorner(corner);

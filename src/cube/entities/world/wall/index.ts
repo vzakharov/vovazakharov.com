@@ -132,6 +132,6 @@ export {
 } from './model/rooms';
 export { SLANTS_TOLD_BY } from './model/slant';
 export { type Suite, suiteOf, suitesOf } from './model/suite';
-export { eastKind, southKind } from './model/wall-kinds';
+export { eastKind, kindIn, southKind } from './model/wall-kinds';
 export { opens, type Walls } from './model/walls';
 export { floorsOf, type World } from './model/world';

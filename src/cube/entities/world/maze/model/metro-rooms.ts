@@ -2,6 +2,7 @@ import { memo } from '@/dice/shared/lib/memo';
 
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
+import type { Room } from '../../room';
 import type { Cutter } from './doorways';
 import { CELL_SIDE, type Lenses, MOST_STRETCH } from './maze-lens';
 import type { Wall } from './maze-regions';
@@ -20,6 +21,11 @@ export const METRO_SIDE = Number(roomsAcross(METRO_FLOOR));
  */
 export const ROOM_GROUNDS = ['maze', 'tunnel', 'station', 'niche'] as const;
 export type Ground = (typeof ROOM_GROUNDS)[number];
+
+export type Grounds = {
+  /** What a room is: on any floor but the metro's, the maze's own. */
+  groundOf: (room: Room) => Ground;
+};
 
 /** Every room this near the middle of a track, a platform's track or a hall is taken for it whole. In rooms. */
 const TAKEN_WITHIN = { tunnel: 0.9, platform: 1.9, hall: 0.7 } as const;

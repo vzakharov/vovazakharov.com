@@ -124,8 +124,8 @@ function tellsWhose(walls: Doored, lots: WithSold, room: Room): boolean {
  * `room`'s sign, given the rooms bought and `isEnd`, which says whether a room
  * is its floor's landing room — the one the floor above's hole drops a body
  * into — or its holed room. A bought room has one where it `tellsWhose` it is.
- * Otherwise a room on floor 2 and below is for sale when no side of it holds a
- * door, a portal's included, every side but at most one is a closed wall or
+ * Otherwise a room on floor 2 and below, but the metro's, is for sale when no
+ * side of it holds a door, a portal's included, every side but at most one is a closed wall or
  * opens onto a bought room, the floor's boundary counting as wall, and it is
  * neither end. With nothing bought those are dead ends, and no room of any path
  * from landing to hole can ever sell: its two ends never do, so each room
@@ -150,7 +150,7 @@ export function lotSign(
     const kind = isViewers(lots, key) ? 'yours' : 'theirs';
     return { ...lotMount(walls, lots, room), kind };
   }
-  if (room.n < 2) return null;
+  if (room.n < 2 || walls.isMetro?.(room) === true) return null;
   const sides = sidesBeside(walls, room, (beyond) => sold.has(beyond));
   const openings = sides.filter(({ is }) => is === 'open');
   const isDoored = sides.some(({ is }) => is === 'door');

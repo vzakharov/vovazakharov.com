@@ -63,6 +63,7 @@ const memos = new WeakMap<RolledMaze, Memo<Restroom | null>>();
 function stoodIn(rolled: RolledMaze, room: Room): Restroom | null {
   if (!isRoom(room.n, room.x, room.y) || isArrivedIn(room)) return null;
   if (rolled.restroomChance.at(room) >= 1 / DEAD_ENDS_PER_RESTROOM) return null;
+  if (rolled.groundOf(room) !== 'maze') return null;
   const way = onlyWayIn(rolled, room);
   return way === null ? null : { room, door: wallAcross(room, way) };
 }

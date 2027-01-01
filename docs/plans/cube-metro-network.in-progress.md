@@ -58,12 +58,12 @@ still look like the Platform floor. It can be played from end to end.
    eased, more at a turn.
 3. **What it takes** (`metro-rooms.ts`): every room the tunnel, a platform or a
    hall touches. All of them stand open to one another.
-4. **What it leaves** (`metro-doors.ts`), one 64-room region at a time. A
-   region is in one piece today; the tunnel cuts crumbs off it. The largest
-   piece is the region still, and it gets a door onto the tunnel at every
-   opening it had there, and a door into each station at its corner. Crumbs of
-   one or two rooms join the tunnel as niches to hide in. Larger ones get a door
-   onto it, and are the backrooms to come.
+4. **What it leaves** (`metro-doors.ts`), one 64-room region at a time. A region
+   is in one piece today; the tunnel cuts crumbs off it. The largest piece is
+   the region still, and it gets a door onto the tunnel at every opening it had
+   there, and a door into each station at its corner. Crumbs of one or two rooms
+   join the tunnel as niches to hide in. Larger ones get a door onto it, and are
+   the backrooms to come.
 5. **Who has to know.** Slanted walls, restrooms, rooms for sale and portals
    leave the tunnel alone; a walk worked out by the server or a hint finds the
    way round; an eye in a wide hall must cost no more than a frame.

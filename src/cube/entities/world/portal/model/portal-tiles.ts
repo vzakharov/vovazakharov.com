@@ -6,6 +6,8 @@ import {
   DEEPEST_FLOOR,
   farRoom,
   type GridSquare,
+  PORTAL_TILE,
+  PORTAL_TILE_LEVEL,
   type RolledMaze,
   squareHolding,
   type Wall,
@@ -13,26 +15,19 @@ import {
 } from '../../maze';
 import { type Cell, cellsFrom, isRoom } from '../../room';
 
-/**
- * How many rooms across a tile of a floor is, as a power of two and as a number.
- * A tile holds one portal at the most, so a floor may have one per 16 rooms.
- */
-const TILE_LEVEL = 2n;
-const TILE = 1n << TILE_LEVEL;
-
 export const tileOf = ({ x, y }: Cell): Cell => ({
-  x: x >> TILE_LEVEL,
-  y: y >> TILE_LEVEL,
+  x: x >> PORTAL_TILE_LEVEL,
+  y: y >> PORTAL_TILE_LEVEL,
 });
 
 /** The north-west room of a tile. */
 const cornerOfTile = ({ x, y }: Cell): Cell => ({
-  x: x << TILE_LEVEL,
-  y: y << TILE_LEVEL,
+  x: x << PORTAL_TILE_LEVEL,
+  y: y << PORTAL_TILE_LEVEL,
 });
 
 /** How many tiles across a square of rooms is. */
-const TILES_ACROSS = CELL_SIDE / Number(TILE);
+const TILES_ACROSS = CELL_SIDE / Number(PORTAL_TILE);
 
 /** The tiles of `square`. */
 export const tilesOf = ({ at }: GridSquare): Cell[] =>
@@ -43,7 +38,7 @@ export const squareOfTile = (n: number, tile: Cell): GridSquare =>
   squareHolding({ n, ...cornerOfTile(tile) });
 
 /** How many bits number a floor's tiles east, and south as many. */
-const tileBits = (n: number): bigint => BigInt(n - 1) - TILE_LEVEL;
+const tileBits = (n: number): bigint => BigInt(n - 1) - PORTAL_TILE_LEVEL;
 
 const ROUNDS = [0, 1, 2, 3] as const;
 /** A round's second word is rolled as that of the round this many on. */
@@ -96,7 +91,7 @@ export function tileNumbered(
 /** The wall a tile's portal takes: the first with nothing cut in it, in an order the tile rolls. */
 export function wallOfTile(rolled: RolledMaze, n: number, tile: Cell): Wall {
   const random = mulberry32(rolled.bent.tile.at({ n, ...tile }));
-  const tried = wallsFrom(cornerOfTile(tile), Number(TILE))
+  const tried = wallsFrom(cornerOfTile(tile), Number(PORTAL_TILE))
     .map((wall) => ({ order: random(), wall, far: farRoom(wall) }))
     .filter(({ far }) => isRoom(n, far.x, far.y))
     .toSorted((a, b) => a.order - b.order);

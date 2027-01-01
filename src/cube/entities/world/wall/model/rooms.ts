@@ -1,8 +1,8 @@
-import { memo } from '@/dice/shared/lib/memo';
-
 import { type Pose, type Room, roomKey } from '../../room';
-import { type Area, areaKey, areasOf, type Gap, gapsOf } from './areas';
+import { areasOf, gapsOf } from './areas';
+import { type Bay, baysAbout } from './bays';
 import type { HoleOf } from './hole';
+import { ANY_LINE, goOver, type Lines, linesThrough } from './sight-lines';
 import type { Walls } from './walls';
 
 /** What an eye sees on its own floor and up, which no hole decides. */
@@ -54,114 +54,41 @@ const children = ({ n, x, y }: Room): Room[] =>
     [0n, 1n].map((i) => ({ n: n + 1, x: 2n * x + i, y: 2n * y + j })),
   );
 
-/** A point of the seat's frame: room sides from its north-west corner, x east, y south. */
-type Point = readonly [number, number];
-
-/**
- * The left normals still open to a straight line through every opening walked
- * so far, as an arc of angles `lo..hi`, no wider than half a turn. `'any'`
- * before the first opening.
- */
-type Arc = { lo: number; hi: number } | 'any';
-
-const TURN = 2 * Math.PI;
-const QUARTER = Math.PI / 2;
-/** How far a line may miss an opening's edge and still count as through it. */
-const GRAZE = 1e-9;
-
-const apart = ([ax, ay]: Point, [bx, by]: Point): Point => [ax - bx, ay - by];
-
-/**
- * The arc whose normals `n` keep `n · w ≥ 0`, within `arc`; null once none do.
- * A half-turn arc meeting a half-plane is one arc, so `lo..hi` stays whole.
- */
-function narrowed(arc: Arc, [wx, wy]: Point): Arc | null {
-  if (Math.hypot(wx, wy) < GRAZE) return arc;
-  const facing = Math.atan2(wy, wx);
-  if (arc === 'any') return { lo: facing - QUARTER, hi: facing + QUARTER };
-  const centre =
-    facing + TURN * Math.round((arc.lo + arc.hi) / 2 / TURN - facing / TURN);
-  const lo = Math.max(arc.lo, centre - QUARTER);
-  const hi = Math.min(arc.hi, centre + QUARTER);
-  return lo <= hi + GRAZE ? { lo, hi: Math.max(lo, hi) } : null;
-}
-
-/** `arc` narrowed by each of `ws` in turn; null once it closes. */
-function narrowedAll(arc: Arc, ws: readonly Point[]): Arc | null {
-  let open = arc;
-  for (const w of ws) {
-    const next = narrowed(open, w);
-    if (next === null) return null;
-    open = next;
-  }
-  return open;
-}
-
-/** How far the room at `(east, south)` lies from the seat, at its nearest. */
-const offAt = (east: number, south: number): number =>
-  Math.hypot(Math.max(0, Math.abs(east) - 1), Math.max(0, Math.abs(south) - 1));
-
 /**
  * The rooms of `seat`'s floor some straight line from inside `seat` reaches
  * through open walls and the gaps in closed ones, none farther than `far` room
- * sides from it.
+ * sides from it, `seat` the first of them.
  *
- * A line through a chain of openings, crossing each in the direction the walk
- * stepped, has each opening's left end on its left and right end on its
- * right, so its left normal `n` keeps `n · (left_i − right_j) ≥ 0` for every
- * pair of openings: each opening narrows the arc of normals by a half-plane
- * per opening before it, and a room whose arc closes is out of sight along
- * with everything past it. Every such line crosses the seat's own wall, so it
- * starts inside the seat; the set is what some eye anywhere in the seat sees.
+ * Every such line crosses the seat's own wall, so it starts inside the seat;
+ * the set is what some eye anywhere in the seat sees. A bay no line comes into
+ * is out of sight along with everything past it.
  *
- * Every walk whose arc stays open is followed, so what lies past an area is
- * seen along each walk that reaches it, whatever order the walls are tried in.
- * A straight line enters no area twice, so a walk never re-enters its own; the
- * far bound and the closing arcs bound the rest. Walks multiply with the loops
- * in reach: sparse gaps cost little, a floor of them a lot.
+ * Every walk from bay to bay some line makes is followed, so what lies past a
+ * bay is seen along each walk that reaches it, whatever order the walls are
+ * tried in. A straight line enters no bay twice, so a walk never re-enters its
+ * own; the far bound and the closing arcs bound the rest. Walks multiply with
+ * the loops in reach, so open floor is crossed a bay at a time: gone over room
+ * by room, a hall has more ways across it than can be walked.
  */
 export function seenFrom(seat: Room, far: number, walls: Walls): Room[] {
-  const seen = new Map<string, Room>();
-  const onWalk = new Set<string>();
-  const kept = memo<Array<Gap & { key: string }>>();
-  const walk = (
-    area: Area,
-    key: string,
-    [east, south]: Point,
-    arc: Arc,
-    lefts: readonly Point[],
-    rights: readonly Point[],
-  ): void => {
-    const { room } = area;
-    seen.set(roomKey(room), room);
-    onWalk.add(key);
-    const gaps = kept(key, () =>
-      gapsOf(walls, area).map((gap) => ({ ...gap, key: areaKey(gap.into) })),
-    );
-    for (const gap of gaps) {
-      if (onWalk.has(gap.key)) continue;
-      const { room: next } = gap.into;
-      const at: Point = [
-        east + Number(next.x - room.x),
-        south + Number(next.y - room.y),
-      ];
-      if (offAt(...at) > far) continue;
-      const left: Point = [east + gap.left.u, south + gap.left.v];
-      const right: Point = [east + gap.right.u, south + gap.right.v];
-      const open = narrowedAll(arc, [
-        apart(left, right),
-        ...lefts.map((before) => apart(before, right)),
-        ...rights.map((before) => apart(left, before)),
-      ]);
-      if (open !== null) {
-        walk(gap.into, gap.key, at, open, [...lefts, left], [...rights, right]);
+  const { bayOf, openingsOf } = baysAbout(seat, far, walls);
+  const seen = new Map([[roomKey(seat), seat]]);
+  const onWalk = new Set<Bay>();
+  const walk = (bay: Bay, lines: Lines): void => {
+    onWalk.add(bay);
+    for (const { into, left, right } of openingsOf(bay)) {
+      if (onWalk.has(into)) continue;
+      const through = linesThrough(lines, left, right);
+      if (through === null) continue;
+      for (const { room, key, at } of into.rooms) {
+        if (seen.has(key)) continue;
+        if (into.rooms.length === 1 || goOver(through, at)) seen.set(key, room);
       }
+      walk(into, through);
     }
-    onWalk.delete(key);
+    onWalk.delete(bay);
   };
-  for (const area of areasOf(walls, seat)) {
-    walk(area, areaKey(area), [0, 0], 'any', [], []);
-  }
+  for (const area of areasOf(walls, seat)) walk(bayOf(area), ANY_LINE);
   return [...seen.values()];
 }
 

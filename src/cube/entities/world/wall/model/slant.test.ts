@@ -38,7 +38,7 @@ const at = (east: number, south: number): Room => ({
 /** A staircase down and to the east: four bends between its two ends. */
 const STAIRS = [at(0, 0), at(0, 1), at(1, 1), at(1, 2), at(2, 2), at(2, 3)];
 
-const none = { hasDoor: () => false, isRestroom: () => false };
+const none = { hasDoor: () => false, isSquare: () => false };
 
 const slanted = (
   paths: Room[][],
@@ -95,7 +95,7 @@ describe('slantsOf', () => {
 
   it('takes no corner off a restroom', () => {
     const { cutsOf, stands } = slanted([STAIRS], {
-      isRestroom: isOne(at(2, 1)),
+      isSquare: isOne(at(2, 1)),
     });
     assert.deepEqual(cutsOf(at(2, 1)), []);
     assert.equal(stands(wallAcross(at(2, 1), STEPS[1]), 0), true);
@@ -195,7 +195,7 @@ describe('the planted maze’s slants', () => {
         {
           hasDoor: (one) =>
             wallsAround(told(one)).some((wall) => walls.isDoor(wall)),
-          isRestroom: (one) => walls.isRestroom(told(one)),
+          isSquare: (one) => walls.isMetro(told(one)) || walls.isRestroom(one),
         },
       );
       for (const of of [room, ...CORNERS.map((one) => roomAcross(room, one))])

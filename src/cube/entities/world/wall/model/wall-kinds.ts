@@ -4,20 +4,31 @@ import {
   type Wall,
   type WallKind,
 } from '../../maze';
+import type { DoorWall } from '../../room';
 import { isRestroomDoor } from './restroom';
 
 /**
- * What stands in `wall` of floor `n`: as the maze and its doorways cut it, but
- * for the way into a restroom, which is a door whatever it was cut as.
+ * What stands in `wall` of floor `n`: as it is `cut`, but for the way into a
+ * restroom, which is a door whatever it was cut as.
  */
-export function kindOf(rolled: RolledMaze, n: number, wall: Wall): WallKind {
-  const cut = rolled.cutKind(n, wall);
+export function kindOf(
+  rolled: RolledMaze,
+  n: number,
+  wall: Wall,
+  cut = rolled.cutKind(n, wall),
+): WallKind {
   const { across, x, y } = wall;
   return isPassable(cut) &&
     isRestroomDoor(rolled, { n, x, y, isEast: across === 'east' })
     ? 'door'
     : cut;
 }
+
+/** What stands in `wall`, one between two rooms of its floor. */
+export const kindIn = (
+  rolled: RolledMaze,
+  { n, x, y, isEast }: DoorWall,
+): WallKind => kindOf(rolled, n, { across: isEast ? 'east' : 'south', x, y });
 
 /** The kind of the wall between `(x, y)` and `(x + 1, y)` on floor `n`. */
 export const eastKind = (

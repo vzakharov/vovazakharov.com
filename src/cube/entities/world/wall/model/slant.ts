@@ -26,9 +26,11 @@ import { opens, type Walls } from './walls';
 export type WithRestrooms = { isRestroom: (room: Room) => boolean };
 
 /** What a floor's slanted walls are worked out from, besides its walls. */
-type Kept = WithRestrooms & {
+type Kept = {
   /** Whether a door is in one of `room`'s walls, which then stays as it is. */
   hasDoor: (room: Room) => boolean;
+  /** Whether `room` keeps its four corners, whatever is round it. */
+  isSquare: (room: Room) => boolean;
 };
 
 /**
@@ -69,7 +71,7 @@ const placeAt = ({ isEast }: DoorWall, half: Half): Corner => {
  * those rooms by the rooms round them, so a floor of any size is asked about
  * one room at a time.
  */
-export function slantsOf(walls: Walls, { hasDoor, isRestroom }: Kept): Slants {
+export function slantsOf(walls: Walls, { hasDoor, isSquare }: Kept): Slants {
   const bends = memo<Corner | null>();
   const cutCorners = memo<Corner | null>();
   const points = memo<Met>();
@@ -90,7 +92,7 @@ export function slantsOf(walls: Walls, { hasDoor, isRestroom }: Kept): Slants {
           !isShut(room, turnedCorner(one, 2)) &&
           !isShut(room, turnedCorner(one, 3)),
       );
-      return corner === undefined || hasDoor(room) || isRestroom(room)
+      return corner === undefined || hasDoor(room) || isSquare(room)
         ? null
         : corner;
     });
@@ -143,7 +145,7 @@ export function slantsOf(walls: Walls, { hasDoor, isRestroom }: Kept): Slants {
             (quarters) =>
               cutHere[turnedCorner(corner, quarters)] ===
               turnedCorner(corner, 2),
-          ) && !isRestroom(room);
+          ) && !isSquare(room);
         const isCut = cutHere[corner] === corner;
         if (!isCrossed && !isCut) continue;
         const changesHands =

@@ -3,9 +3,10 @@ import { describe, it } from 'node:test';
 
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
-import { maze } from '../../maze';
-import { type Pose, type Room, roomKey } from '../../room';
+import { type Ground, maze, METRO_FLOOR } from '../../maze';
+import { cellsFrom, type Pose, type Room, roomKey } from '../../room';
 import type { HoleOf } from './hole';
+import { planted } from './planted';
 import { seenFrom, sight, withBelow } from './rooms';
 import { mazeWalls, type Walls } from './walls';
 import { drawsFrom, pathWalls } from './walls.test-kit';
@@ -110,6 +111,10 @@ const run = ({ n, x, y }: Room, to: Room): Room[] => {
 const keySet = (rooms: readonly Room[]): Set<string> =>
   new Set(rooms.map((room) => roomKey(room)));
 
+const isSouthEast = (x: bigint, y: bigint): boolean => x >= X && y >= Y;
+const isInHalls = (x: bigint, y: bigint): boolean =>
+  isSouthEast(x, y) && x < X + 12n && y < Y + 6n;
+
 describe('seenFrom', () => {
   it('sees its own room behind four closed walls', () => {
     assert.deepEqual(
@@ -166,6 +171,40 @@ describe('seenFrom', () => {
     assert.ok(seen.has(roomKey(at(-1, -1))));
   });
 
+  it('sees all there is of an open floor', () => {
+    const open: Walls = {
+      isOpenEast: (_, x, y) => isSouthEast(x, y),
+      isOpenSouth: (_, x, y) => isSouthEast(x, y),
+    };
+    const seen = seenFrom(at(0, 0), 24, open);
+    const within = Array.from({ length: 26 * 26 }, (_, nth) =>
+      at(nth % 26, Math.floor(nth / 26)),
+    ).filter(
+      ({ x, y }) =>
+        Math.hypot(
+          Math.max(0, Number(x - X) - 1),
+          Math.max(0, Number(y - Y) - 1),
+        ) <= 24,
+    );
+    assert.deepEqual(keySet(seen), keySet(within));
+  });
+
+  it('sees of a hall what shows through its door', () => {
+    const rows = [0, 1, 2, 3, 4, 5];
+    const halls: Walls = {
+      isOpenEast: (_, x, y) =>
+        isInHalls(x, y) && isInHalls(x + 1n, y) && (x !== X + 5n || y === Y),
+      isOpenSouth: (_, x, y) => isInHalls(x, y) && isInHalls(x, y + 1n),
+    };
+    const seen = keySet(seenFrom(at(5, 3), 24, halls));
+    for (const row of rows) assert.ok(seen.has(roomKey(at(0, row))));
+    assert.ok(seen.has(roomKey(at(6, 0))));
+    for (const row of rows.slice(1)) {
+      assert.ok(!seen.has(roomKey(at(6, row))));
+      assert.ok(!seen.has(roomKey(at(11, row))));
+    }
+  });
+
   it('never asks past the cube from its corner', () => {
     const corner: Room = { n: 3, x: 0n, y: 0n };
     const corridor = run(corner, { n: 3, x: 3n, y: 0n });
@@ -211,48 +250,63 @@ function rayRooms(
   }
 }
 
+/** Every room a ray reaches from the eye's room or one it opens into is in its sight. */
+function assertHolds(
+  walls: Walls,
+  eye: Pose,
+  far: number,
+  random: () => number,
+): void {
+  const { near } = sight(eye, far, walls);
+  const seen = keySet(near);
+  const { n, x, y } = eye;
+  const starts = [
+    { n, x, y },
+    ...(walls.isOpenEast(n, x, y) ? [{ n, x: x + 1n, y }] : []),
+    ...(walls.isOpenEast(n, x - 1n, y) ? [{ n, x: x - 1n, y }] : []),
+    ...(walls.isOpenSouth(n, x, y) ? [{ n, x, y: y + 1n }] : []),
+    ...(walls.isOpenSouth(n, x, y - 1n) ? [{ n, x, y: y - 1n }] : []),
+  ];
+  for (const start of starts) {
+    for (let ray = 0; ray < 64; ray += 1) {
+      const from = [random(), random()] as const;
+      const angle = random() * 2 * Math.PI;
+      for (const room of rayRooms(walls, start, from, angle, far)) {
+        assert.ok(
+          seen.has(roomKey(room)),
+          `${roomKey(eye)} → ${roomKey(room)}`,
+        );
+      }
+    }
+  }
+}
+
 describe('sight on a rolled maze', () => {
   it('holds every room a ray reaches from the eye’s room or one it opens into', () => {
     const walls = mazeWalls(maze({ seed: '8675309', maze: 0 }));
     const random = drawsFrom(1);
-    const far = 12;
     for (const n of [4, 10, 60]) {
       for (let trial = 0; trial < 12; trial += 1) {
         const side = Number(roomsAcross(n) < 1024n ? roomsAcross(n) : 1024n);
-        const eye: Pose = {
-          ...pose,
-          n,
-          x: BigInt(Math.floor(random() * side)),
-          y: BigInt(Math.floor(random() * side)),
-        };
-        const { near } = sight(eye, far, walls);
-        const seen = new Set(near.map((room) => roomKey(room)));
-        const { x, y } = eye;
-        const starts = [
-          { n, x, y },
-          ...(walls.isOpenEast(n, x, y) ? [{ n, x: x + 1n, y }] : []),
-          ...(walls.isOpenEast(n, x - 1n, y) ? [{ n, x: x - 1n, y }] : []),
-          ...(walls.isOpenSouth(n, x, y) ? [{ n, x, y: y + 1n }] : []),
-          ...(walls.isOpenSouth(n, x, y - 1n) ? [{ n, x, y: y - 1n }] : []),
-        ];
-        for (const start of starts) {
-          for (let ray = 0; ray < 64; ray += 1) {
-            const reached = rayRooms(
-              walls,
-              start,
-              [random(), random()],
-              random() * 2 * Math.PI,
-              far,
-            );
-            for (const room of reached) {
-              assert.ok(
-                seen.has(roomKey(room)),
-                `${roomKey(eye)} → ${roomKey(room)}`,
-              );
-            }
-          }
-        }
+        const x = BigInt(Math.floor(random() * side));
+        const y = BigInt(Math.floor(random() * side));
+        assertHolds(walls, { ...pose, n, x, y }, 12, random);
       }
     }
+  });
+
+  it('holds them in the metro’s halls and tunnels too', () => {
+    const rolled = maze(planted);
+    const walls = mazeWalls(rolled);
+    const random = drawsFrom(2);
+    const corner = { x: 264_310n, y: 261_280n };
+    const grounds = new Set<Ground>();
+    for (const cell of cellsFrom(corner, 50)) {
+      const ground = rolled.groundOf({ n: METRO_FLOOR, ...cell });
+      if (ground === 'maze' || random() > 0.06) continue;
+      grounds.add(ground);
+      assertHolds(walls, { ...pose, n: METRO_FLOOR, ...cell }, 24, random);
+    }
+    assert.ok(grounds.has('station') && grounds.has('tunnel'));
   });
 });

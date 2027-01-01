@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { cellsFrom } from '../../room';
 import { WALL_KINDS } from './doorways';
 import { type Kinded, wallsOf } from './doorways.test-kit';
 import { mazeAfresh } from './maze';
 import type { GridSquare } from './maze-bends';
 import { DEEPEST_FLOOR } from './maze-dice';
+import { CELL_SIDE } from './maze-lens';
+import { type Ground, METRO_FLOOR } from './metro-rooms';
 import { distinctSquares, squareHolding, wallsToTell } from './told-walls';
 
 const WORLD = { seed: '20261114', maze: 7 };
@@ -28,6 +31,21 @@ describe('a maze told its walls', () => {
       assert.deepEqual(wallsOf(told, n), walls);
     });
   }
+
+  it("tells what the metro's rooms are", () => {
+    const laid = mazeAfresh(WORLD);
+    const told = mazeAfresh(WORLD);
+    const corner = { x: 262_384n, y: 262_224n };
+    const grounds = new Set<Ground>();
+    for (const room of cellsFrom(corner, 4 * CELL_SIDE)) {
+      const at = { n: METRO_FLOOR, ...room };
+      const square = squareHolding(at);
+      if (!told.isTold(square)) told.tell(square, wallsToTell(laid, square));
+      assert.equal(told.groundOf(at), laid.groundOf(at));
+      grounds.add(told.groundOf(at));
+    }
+    assert.ok(grounds.has('station') && grounds.has('tunnel'));
+  });
 
   it('answers from what it was told, laying nothing', () => {
     const rolled = mazeAfresh(WORLD);

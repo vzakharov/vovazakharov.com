@@ -19,15 +19,15 @@ import { doorFrame, type Facing } from './door';
 import { isPortal } from './portal';
 import { restroomIn } from './restroom';
 import { slantsOf, type WithRestrooms } from './slant';
-import { eastKind, southKind } from './wall-kinds';
-import { mazeWalls, type Walls } from './walls';
+import { kindIn } from './wall-kinds';
+import { mazeWalls, type Walls, type WithMetro } from './walls';
 
 export type Doors = { isDoor: (wall: DoorWall) => boolean };
 
 export type Doored = Walls & Doors;
 
-/** A floor's walls and doors, which of its rooms are restrooms, and where its walls slant. */
-export type Laid = Doored & WithRestrooms & Slanted;
+/** A floor's walls and doors, which of its rooms are restrooms or the metro's, and where its walls slant. */
+export type Laid = Doored & WithRestrooms & WithMetro & Slanted;
 
 /** `room`'s four walls in the order of `STEPS` — east, south, west, north. */
 export function wallsAround(
@@ -53,26 +53,24 @@ export function doorSides({ isDoor }: Doors, room: Room): RoomSides {
  */
 export function mazeDoored(rolled: RolledMaze): Laid {
   const walls = mazeWalls(rolled);
-  const isDoor: Doors['isDoor'] = (wall) => {
-    const { n, x, y, isEast } = wall;
-    return (
-      isInnerWall(wall) &&
-      ((isEast ? eastKind : southKind)(rolled, n, x, y) === 'door' ||
-        isPortal(wall, rolled))
-    );
-  };
+  const isDoor: Doors['isDoor'] = (wall) =>
+    isInnerWall(wall) &&
+    (kindIn(rolled, wall) === 'door' || isPortal(wall, rolled));
   const isRestroom: Laid['isRestroom'] = (room) =>
     restroomIn(rolled, room) !== null;
+  const isMetro: Laid['isMetro'] = (room) => rolled.groundOf(room) !== 'maze';
+  const isSquare = (room: Room): boolean => isMetro(room) || isRestroom(room);
   const hasDoor = (room: Room): boolean =>
     doorSides({ isDoor }, room).includes(true);
   return {
     ...walls,
     isDoor,
     isRestroom,
+    isMetro,
     slants:
       process.env.NEXT_PUBLIC_CUBE_SLANTS === 'off'
         ? STRAIGHT
-        : slantsOf(walls, { hasDoor, isRestroom }),
+        : slantsOf(walls, { hasDoor, isSquare }),
   };
 }
 

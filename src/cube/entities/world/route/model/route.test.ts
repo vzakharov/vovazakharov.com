@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { maze } from '../../maze';
+import { maze, METRO_FLOOR } from '../../maze';
 import { type Room, roomKey } from '../../room';
-import { eastKind, planted, roomBeyond } from '../../wall';
-import { firstOf, roomBefore, route, sidesBetween } from './route';
+import { eastKind, kindIn, planted, roomBeyond } from '../../wall';
+import { roomBefore, sidesBetween } from './passing';
+import { firstOf, roomsTo, route } from './route';
 
 const rolled = maze(planted);
 
@@ -41,6 +42,35 @@ describe('route', () => {
         assert.equal(at, roomKey(to));
       }
     }
+  });
+
+  it("leads round the metro's tunnels, or through them, by what stands open", () => {
+    const n = METRO_FLOOR;
+    let crossed = 0;
+    // A hundred rooms each way about a station where two lines meet.
+    const [west, north] = [264_310n, 261_260n];
+    for (let nth = 0n; nth < 40n; nth += 1n) {
+      const roomOf = (prime: bigint): Room => ({
+        n,
+        x: west + ((nth * prime) % 97n),
+        y: north + ((nth * prime * prime) % 89n),
+      });
+      const [from, to] = [roomOf(7919n), roomOf(6271n)];
+      let at = roomKey(from);
+      const steps = [...route(rolled, n, from, to)];
+      for (const step of steps) {
+        assert.equal(roomKey(roomBefore(step)), at);
+        const kind = kindIn(rolled, step);
+        assert.notEqual(kind, 'wall');
+        assert.equal(kind === 'door', step.hasLeaf);
+        at = roomKey(roomBeyond(step));
+        if (rolled.groundOf(roomBeyond(step)) !== 'maze') crossed += 1;
+      }
+      assert.equal(at, roomKey(to));
+      assert.equal(roomsTo(rolled, from, to, steps.length), steps.length);
+      assert.equal(roomsTo(rolled, from, to, steps.length - 1), Infinity);
+    }
+    assert.ok(crossed > 0);
   });
 
   it('walks few rooms for every room of distance', () => {

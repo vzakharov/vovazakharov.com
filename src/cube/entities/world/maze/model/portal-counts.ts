@@ -30,6 +30,14 @@ export const PORTALS = {
   perMultiple: 4n,
 } as const;
 
+/**
+ * How many rooms across a tile of a floor is, as a power of two and as a number.
+ * A tile holds one portal at the most, so a floor may have one per 16 rooms, and
+ * has a wall for one, whatever its rooms are.
+ */
+export const PORTAL_TILE_LEVEL = 2n;
+export const PORTAL_TILE = 1n << PORTAL_TILE_LEVEL;
+
 export const hasPortals = (n: number): boolean =>
   Number.isInteger(n) && n >= PORTALS.first && n <= PORTALS.last;
 

@@ -26,6 +26,7 @@ export {
   wallBetween,
   wallsFrom,
 } from './model/maze-regions';
+export { type Ground, METRO_FLOOR } from './model/metro-rooms';
 export {
   hasPortals,
   headCount,
@@ -34,6 +35,8 @@ export {
   type Listed,
   membersOf,
   type Numbered,
+  PORTAL_TILE,
+  PORTAL_TILE_LEVEL,
   portalCount,
   PORTALS,
 } from './model/portal-counts';
