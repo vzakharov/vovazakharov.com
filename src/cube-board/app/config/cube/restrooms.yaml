@@ -187,10 +187,11 @@ items:
     text: 'What you pin may come alive, and then it’s part of the game’s code, which is public. So before a drawing goes up, you’re asked to give it away. “Let’s start with the most lenient possible,” said Vova, so it’s for everybody, for anything, with no name on it'
   - id: restroom-img-cubon
     type: image
-    updated: [2026-12-30T17:25:02.000Z, agent:cube]
+    updated: [2027-01-01T16:46:00.000Z, agent:cube]
     box: [10478, 11120, 626]
     src: images/restroom-cubon.webp
-    text: 'A cubon: a gift good for one drawing, pinned for free. Vova picked the cloakroom ticket out of five designs, and said, “I don’t think we need to put colors on it.” The pens beside it come with it, and work on its own sheet of paper only'
+    text: 'A cubon: a gift good for one drawing, pinned for free. Vova picked the cloakroom ticket out of five designs, and said, “I don’t think we need to put colors on it.” The pens under it come with it, one of each kind, in colours no other cubon brings, and work on its own sheet of paper only'
+    fresh: true
   - id: restroom-img-cubon-offer
     type: image
     updated: [2026-12-30T17:25:03.000Z, agent:cube]
@@ -215,3 +216,10 @@ items:
     box: [12856, 11120, 380, pink]
     icon: 🫴
     text: 'When somebody takes your cubon, you’re told, and told again once they redeem it, even if you come back days later on another device. “We know where they are, yes?” said Vova. So the second time there’s a button that takes you there, once, and for the usual tax. Going there, he said, is “to see how they draw a creature and hang it, and maybe help them”'
+  - id: restroom-cubon-shared
+    type: sticky
+    updated: [2027-01-01T16:46:01.000Z, agent:cube]
+    box: [13266, 11120, 380, green]
+    icon: ☑️
+    text: 'Copying a cubon’s link doesn’t mean you’ve sent it: “we don’t know if the person is actually going to share it,” said Vova. So there’s a box to tick once you have. The cubon then waits for whoever gets the link, and you can’t redeem it yourself unless you untick the box'
+    fresh: true
