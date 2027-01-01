@@ -9,7 +9,8 @@
  * - `pushed`: their browser is sent a push while the cube is open in it, and
  *   shows it. Its being clicked brings them there too.
  * - `linked`: the same with no cube open, so the push opens the cube by a link.
- *   Signed out, that leaves them on the shore; signed in, it takes them there.
+ *   Signed out, that leaves them at the start menu, where one signs in; signed
+ *   in, it takes them there.
  *
  *   pnpm rehearse:waking                  # frames to tmp/cube/waking/
  *   pnpm rehearse:waking --scene told     # that one alone
@@ -183,16 +184,19 @@ async function handedPush(page: PlayerPage): Promise<unknown> {
     z.null(),
     { awaitPromise: true },
   );
-  await page.send('ServiceWorker.deliverPushMessage', {
-    origin: SITE,
-    registrationId: await registered.promise,
-    data: '',
-  });
+  const registrationId = await registered.promise;
   const shown = `navigator.serviceWorker.ready
     .then((worker) => worker.getNotifications())
     .then((all) => all.map(({ title, body }) => ({ title, body })))`;
   let last: z.infer<typeof noticesSchema> = [];
+  // Asked what it shows, a browser can lose what it is only just putting up, so
+  // each asking has a push before it, which takes the last one's place.
   await once(async () => {
+    await page.send('ServiceWorker.deliverPushMessage', {
+      origin: SITE,
+      registrationId,
+      data: '',
+    });
     last = await page.evaluate(shown, noticesSchema, { awaitPromise: true });
     return last.length > 0;
   }, 'The browser showed nothing');
@@ -234,10 +238,9 @@ async function pushed(rig: Rig, cast: Cast): Promise<void> {
 async function linked(rig: Rig, cast: Cast): Promise<void> {
   const { page } = cast;
   const room = await outFor(rig, cast);
-  await page.open('/cube#woken', true);
-  await reads(page, 'Sign in');
-  await page.shown();
-  await shoot('signed-out', page);
+  await page.load('/cube#woken', true);
+  await reads(page, 'Sign in to talk');
+  await page.shoot(path.join(FRAMES, 'signed-out.jpg'));
   await met(rig, cast, room, async () => page.open('/cube#woken'));
   await shoot('opened', page);
   await page.leave();

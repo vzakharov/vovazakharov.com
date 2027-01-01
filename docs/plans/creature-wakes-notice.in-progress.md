@@ -162,7 +162,7 @@ and no address, and tried again the next evening.
   that it is type-checked and linted as the rest is. It is registered with the
   Worker's address in its query, since a static file reads no environment.
 - **`/cube#woken`** — read where `#cubon=…` is today. Signed in, the page sends
-  `visit`; signed out, the shore is there to sign in from, and the fragment
+  `visit`; signed out, the start menu is there to sign in from, and the fragment
   stays until they have.
 - **Each visit with push on** repeats `notify`, and subscribes again where the
   server's key has changed (a preview that was reset) or the browser has
