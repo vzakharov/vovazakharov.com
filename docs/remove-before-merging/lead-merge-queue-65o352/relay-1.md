@@ -494,7 +494,7 @@ worktree at `main`, holding nothing unpushed.
 **#362 is live as `471fa3e66`**, `/cube/arcade` answers, Suite green, its session archived.
 **#374 is next**: it is fixing the drag Vova met on the phone, then asks Vova to try preview2
 again, takes `main` in and finalizes without merging. After it, start the island session
-(§ 5, item 41). Go on dispatching the merges: "I want you to dispatch the merging order".
+(§ 2, item 41). Go on dispatching the merges: "I want you to dispatch the merging order".
 
 - **The card is allowed, standing**: any branch in the queue may play a rehearsal too
   slow for the free runners on it (`pnpm on:gpu rehearse:<name>`) without asking Vova;
