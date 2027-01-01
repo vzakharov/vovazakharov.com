@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 150,
-    "cacheWrite5mTokens": 453874,
-    "cacheWrite1hTokens": 553464,
-    "cacheReadTokens": 15842373,
-    "outputTokens": 140294,
-    "thinkingTokens": 42086,
-    "responses": 75,
-    "costUsd": 12.672036599999993
+    "inputTokens": 163,
+    "cacheWrite5mTokens": 454414,
+    "cacheWrite1hTokens": 668988,
+    "cacheReadTokens": 17273689,
+    "outputTokens": 146099,
+    "thinkingTokens": 42313,
+    "responses": 82,
+    "costUsd": 14.001343799999994
   },
   "estimate": {
     "at": "2027-01-01T14:28:03.602Z",
@@ -54,43 +54,45 @@
   "branch": "several-rented-cards",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "Use the `task` skill on this: let several rented-card runs go at the same time, each on a card of its own, so that the five rehearsals too slow for GitHub's fre…",
-  "prs": [],
+  "prs": [
+    379
+  ],
   "url": "https://claude.ai/code/session_01WLCYzwFAfbMzNWrbY5HsPh",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-01T14:14:40.552Z",
-  "lastResponseAt": "2027-01-01T15:16:12.313Z",
+  "lastResponseAt": "2027-01-01T15:17:09.097Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 102,
+    "inputTokens": 113,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 553464,
-    "cacheReadTokens": 12202165,
-    "outputTokens": 104885,
-    "thinkingTokens": 32977,
-    "responses": 51,
-    "costUsd": 8.966253
+    "cacheWrite1hTokens": 668988,
+    "cacheReadTokens": 13419353,
+    "outputTokens": 109647,
+    "thinkingTokens": 33204,
+    "responses": 57,
+    "costUsd": 10.229166600000001
   },
   "subagents": {
-    "inputTokens": 48,
-    "cacheWrite5mTokens": 453874,
+    "inputTokens": 50,
+    "cacheWrite5mTokens": 454414,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 3640208,
-    "outputTokens": 35409,
+    "cacheReadTokens": 3854336,
+    "outputTokens": 36452,
     "thinkingTokens": 9109,
-    "responses": 24,
-    "costUsd": 3.7057836000000006
+    "responses": 25,
+    "costUsd": 3.7721772000000007
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 150,
-      "cacheWrite5mTokens": 453874,
-      "cacheWrite1hTokens": 553464,
-      "cacheReadTokens": 15842373,
-      "outputTokens": 140294,
-      "thinkingTokens": 42086,
-      "responses": 75,
-      "costUsd": 12.672036599999993
+      "inputTokens": 163,
+      "cacheWrite5mTokens": 454414,
+      "cacheWrite1hTokens": 668988,
+      "cacheReadTokens": 17273689,
+      "outputTokens": 146099,
+      "thinkingTokens": 42313,
+      "responses": 82,
+      "costUsd": 14.001343799999994
     }
   },
   "warnings": [],
@@ -122,7 +124,36 @@
           "Read": 4
         },
         "estimatedTokens": 22635,
-        "estimatedUsd": 0.29093499999999994
+        "estimatedUsd": 0.299989
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2027-01-01T15:16:34.804Z",
+      "trigger": "auto",
+      "compactedFrom": 351294,
+      "summaryChars": 14017,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "docs/remove-before-merging/several-rented-cards/squash-message.md",
+        "endedAt": "2027-01-01T15:17:02.280Z",
+        "contextTokens": 167765,
+        "spend": {
+          "inputTokens": 4,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 103948,
+          "cacheReadTokens": 214966,
+          "outputTokens": 2744,
+          "thinkingTokens": 149,
+          "responses": 2,
+          "costUsd": 0.9294731999999999
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
       },
       "billedUsd": null
     }
@@ -136,9 +167,9 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 38,
+    ".md": 36,
     ".yml": 98,
     ".json": 1,
-    ".ts": 903
+    ".ts": 902
   }
 }
