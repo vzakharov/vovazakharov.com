@@ -35,8 +35,12 @@ wait that ran out says nothing of the branch**: play it again later.
 drawing slowly**, and it has passed on a card. `talk` never can: its microphone
 is a file the rented machine does not get.
 
-**A scene goes as fast as what draws it allows**: one that sets the clock's rate
-itself asks the rig's `paced` for it, giving the rate it wants in software.
+**A scene goes at the machine's own speed on a card, and slowly in software.**
+The stage sees to that, and one that sets the clock's rate itself asks the rig's
+`paced` for it. What the rehearsal has to catch by looking, or by how long it
+holds a key, it plays `closely`: word takes a tenth of a second and more to a
+rented card and back, and a green run with the wrong moment in its shots is how
+that shows.
 
 **One written for slow drawing can fail on a card for reasons of its own**: a
 frame moves a body by at most a tenth of a second's walk, so a key held for the

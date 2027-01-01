@@ -20,7 +20,6 @@ import {
 } from './rehearsal-page';
 
 import { WITH_MOUSE } from '@/cube/scripts/lib/cube-page';
-import { flag } from '@/kernel/scripts/lib/argv';
 import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import {
@@ -33,7 +32,7 @@ import type { Browser } from '@/scene/scripts/lib/chromium-process';
 import { isSoftware, rendererOf } from '@/scene/scripts/lib/renderer';
 
 /** How fast the clock goes in a scene that a card draws, against the machine's. */
-const ON_A_CARD = Number(flag('pace') ?? '0.5');
+const ON_A_CARD = 1;
 
 /** Runs `command` as a process group of its own, saying what it said in `log`. */
 function started(command: string, args: string[], cwd: string, log: string) {
