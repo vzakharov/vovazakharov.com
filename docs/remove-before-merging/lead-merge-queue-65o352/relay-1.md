@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 14:28 UTC on 2027-01-01.
+State checked at 15:10 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -395,14 +395,11 @@ the session's cost row. `main` is at `d52f9d426` (#378).
   lead: not now). Seen on the card, unconfirmed: in `cube`'s shots the door still shows
   the old room 150 ms after the portal, right by 500 ms.
 - **#374** the cube board at `vovazakharov.com/cube/board`, and boards printed as a PDF — a
-  draft `feat(vova)`, publishes. **Being rebuilt as a React page on Vova's word** (§ 2, items
-  35 and 36), by (1) Cube board: one PDF instead of the artifact,
-  `session_01WLCYzwWk2t5eJU9Ta2wG5R`, since 11:48: a static Next route, only what is on
-  screen drawn, `board:host` gone, the PDF printed from the new page, `talk-near.webp`
-  retaken. After #362. The old page stays on https://preview2.vovazakharov.com/cube/board
-  until it publishes over it.
-  **Waits for Vova**: whether the island board's artifact and live editing go too (lead:
-  yes); whether to delete the two old cube artifacts; the iPhone; then the word to merge.
+  draft `feat(vova)`, publishes. **Rebuilt as a React page on Vova's word** (§ 2, items
+  35 and 36) by (1) Cube board: one PDF instead of the artifact,
+  `session_01WLCYzwWk2t5eJU9Ta2wG5R`. Finalized; where it stands is § 8.
+  **Waits for Vova**: "Ready for review" and the word to merge; whether to delete the two
+  old cube artifacts.
 - **The layout's recipe** for the branches that also change the board (#363, #361,
   #362, #367, #369) is in #373's description: tell each at its turn. `main` just
   before the layout is `23d235f0d`.
@@ -498,9 +495,9 @@ worktree at `main`, holding nothing unpushed.
 ## 8. Next step
 
 **#362 is live as `471fa3e66`**, `/cube/arcade` answers, Suite green, its session archived.
-**#374 is next**: it is fixing the drag Vova met on the phone, then asks Vova to try preview2
-again, takes `main` in and finalizes without merging. After it, start the island session
-(§ 2, item 41). Go on dispatching the merges: "I want you to dispatch the merging order".
+**#374 is next, finalized**: it waits for Vova's word to merge and for "Ready for review",
+which only Vova can press. After it, start the island session (§ 2, items 41 and 42; its
+brief is below). Go on dispatching the merges: "I want you to dispatch the merging order".
 
 - **The card is allowed, standing**: any branch in the queue may play a rehearsal too
   slow for the free runners on it (`pnpm on:gpu rehearse:<name>`) without asking Vova;
@@ -515,11 +512,32 @@ again, takes `main` in and finalizes without merging. After it, start the island
   built-in selector instead of the custom rule [lead: no; the rule works and has 21 tests].
   `deploy.yml` now reads the Worker's address from `backend-protocol/backend.ts`: watch that
   step at the next publishing merge, which is #374's.
-- **#374** → rebuilt as a React page at `1ff10769c9`, vet green, on preview2 at
-  `/cube/board` (no trailing slash: that answers 404). I opened it at iPhone size in
-  Chromium: draws, "Fit" and "New 6" work, no errors. Not finalized. Waits for Vova's try
-  on the iPhone and two optional proposals on the PR.
-- **#374** → on Vova's answer about the island board, pass it on; its turn is after #362.
+- **#374** → attested at `b18c8ffea6` on `main` at `d52f9d426`; I walked the gate: vet green on
+  `7e5f241833`, past it only swept files, no comment unanswered, squash message checked, board
+  files right. **It is still a draft, and nothing here can mark it ready**: every
+  `pulls/<n>/ccr/…` path answers 404, for every PR, since about 15:00, in its session too.
+  GitHub refuses to merge a draft, so Vova presses "Ready for review". On the phone Vova
+  found it better ("some lags are happening when you pan a lot"), and said to leave it if
+  there's no elegant fix; the session tried one more, which measured worse, and reverted it.
+  At the word: re-check head, base and comments, merge, watch `deploy.yml`'s checkout in
+  `gate` (new) and the Worker's address step, open `https://vovazakharov.com/cube/board`, archive
+  (1) Cube board: one PDF instead of the artifact. Two optional proposals stay open on it.
+- **The island session's brief**, from #374's session, read off the imports:
+  - Takes: a `served.json` beside `island.yaml`, a slice as thin as
+    `src/cube-board/pages/board` calling `hostedBoard(BOARD)` from `src/board/widgets/viewer`
+    (`hosted` there stays: it is what makes a board a page), two route files, its directories
+    in `deploy.yml`'s rule that a board change publishes its site.
+  - Dead after it: `src/board/pages/board`, maybe `src/board/app/styles` and parts of
+    `features/drawing` and `shared/lib`; `scripts/lib/build-board.ts`, `copies.ts` and its
+    test, `snapshot.ts`; in `board.ts` the `build`, `sync` and `snapshot` commands, the branch
+    for a board without `served.json`, and `failOnRussian`; `parseDbRow` and `newerThan` in
+    `entities/item`; `src/island-board/app/config/copies.json`; `.claude/hooks/board-notice.py`,
+    its test and its entry in `settings.json`; the artifact paragraph of
+    `.claude/rules/boards.md`; `copies.json` in the root `CLAUDE.md`. `pdf` and `refile` stay.
+    knip says the rest.
+  - Nothing to sync from the live board (item 42).
+  - Seen by the way: `pnpm talk:cube --only heard` alone shoots an empty bubble; with another
+    view in the same run (`--only back,heard`) it is right.
 - **The list's items 1 to 4** (the island case, the sidelong's link, the public line for
   signed-in players, the word where a cubon's link is copied) → on Vova's yes, one new
   session once #369 is in; publishes.
