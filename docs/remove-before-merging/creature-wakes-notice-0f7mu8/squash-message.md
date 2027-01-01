@@ -29,7 +29,8 @@ under the pin button that pinning gives the drawing away under CC0, so
 every drawing goes up with its terms in view.
 
 "You are back in your own room" no longer comes up after trips that end
-in other rooms.
+in other rooms, and a link to a cubon opened signed out no longer fails
+the page when the server is slow to answer.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
