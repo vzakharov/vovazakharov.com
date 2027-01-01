@@ -30,9 +30,6 @@ import {
 } from '@/scene/scripts/lib/cdp';
 import type { Browser } from '@/scene/scripts/lib/chromium-process';
 
-/** The pages' size. A small one draws the faster on a machine with no GPU. */
-const VIEWPORT = { width: 800, height: 500 };
-
 /** Runs `command` as a process group of its own, saying what it said in `log`. */
 function started(command: string, args: string[], cwd: string, log: string) {
   const out = fs.openSync(log, 'w');
@@ -99,10 +96,12 @@ export type Rig = Clocked & {
 
 /**
  * Runs `play` against the site's dev server and the cube's Worker, both this
- * run's own, on a world born for it. A page that reports an error ends it.
+ * run's own, on a world born for it, in a browser started with `flags` too. A
+ * page that reports an error ends it.
  */
 export async function rehearsed(
   play: (rig: Rig) => Promise<void>,
+  flags: readonly string[] = [],
 ): Promise<void> {
   const kept = fs.mkdtempSync(path.join(os.tmpdir(), 'cube-rehearsal-'));
   const [workerLog, siteLog] = [
@@ -166,7 +165,7 @@ export async function rehearsed(
       upBy(CUBE_BACKEND, worker, workerLog),
       upBy(`${SITE}/cube`, site, siteLog),
     ]);
-    const chromium = await launch([...WEBGPU_FLAGS, WITH_MOUSE]);
+    const chromium = await launch([...WEBGPU_FLAGS, WITH_MOUSE, ...flags]);
     browser = chromium;
     let clock: RehearsalClock = { real: 0, world: 0, rate: 1 };
     const tabs: Tab[] = [];
@@ -193,15 +192,11 @@ export async function rehearsed(
           const tab = await openTab(chromium, (message) => {
             failed.reject(new Error(`A page failed: ${message}`));
           });
-          await tab.send('Emulation.setDeviceMetricsOverride', {
-            ...VIEWPORT,
-            deviceScaleFactor: 1,
-            mobile: false,
-          });
           tabs.push(tab);
           const id = anyId();
           const page = playerPage(tab, id, () => clock);
           pages.push(page);
+          await page.drawAt(1);
           return page;
         },
       }),

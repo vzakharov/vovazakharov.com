@@ -25,6 +25,7 @@ import {
   type Strolled,
 } from '@/cube/features/creatures';
 import type { RoomSound } from '@/cube/features/happenings';
+import { plantedTraits } from '@/cube/features/player';
 import { LAWS } from '@/cube/features/sound';
 import { cryOf, type ShutIn } from '@/cube/features/voice';
 import type { Song, Tuned } from '@/cube/widgets/jukebox';
@@ -47,7 +48,6 @@ import {
   tapHeard,
   thresholdOf,
 } from '../../creatures';
-import { rolledTraits } from '../../maze';
 import { bandAt } from './band';
 
 /**
@@ -116,7 +116,7 @@ function staysIn(
 /** Every creature that is out of its paper, or on its way, by as much as is known of its night. */
 function abroad({ world, epochMs, strolled }: Now) {
   return homesIn({ world }).flatMap(([, hangsIn]) => {
-    const { grain } = rolledTraits.room.at(hangsIn);
+    const { grain } = plantedTraits.room.at(hangsIn);
     const pace = restroomPace(hangsIn, grain);
     const outing = outingOf(world.drawings.get(roomKey(hangsIn)), pace, {
       epochMs,

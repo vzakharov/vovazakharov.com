@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import {
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
@@ -6,6 +8,7 @@ import {
   type Presence,
   type Pushed,
 } from '@/cube/shared/backend-protocol';
+import { keeping } from '@/cube/shared/keeping';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
   type Ajar,
@@ -19,10 +22,13 @@ import type { NearPortals } from '@/cube/features/happenings';
 import type { World } from '@/cube/features/link';
 import type { Player } from '@/cube/features/player';
 import type { SoundCue } from '@/cube/features/sound';
+import { type Talk, talkAfter } from '@/cube/features/talk';
 
 import { inEyeRoom } from '../../../lens';
 import {
   type Body,
+  type Bubble,
+  bubblesUp,
   type Caught,
   caught,
   doorsKept,
@@ -69,6 +75,8 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
   const tracks = new Map<string, Track>();
   /** The doors each being has thrown open, kept past its own going. */
   const doors = new Map<string, Pushed[]>();
+  /** What each player is heard to say, dropped with their body. */
+  const talks = new Map<string, Talk>();
   let ear: Pose | null = null;
   let isOut = false;
   let rooms = EMPTY;
@@ -120,6 +128,7 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
     swing(id, being?.doors ?? []);
     if (pose === null || ear === null) {
       tracks.delete(id);
+      talks.delete(id);
       return;
     }
     const at = visitorAt(pose);
@@ -138,7 +147,15 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
       if (cue !== null) hear(cue);
     }
   };
-  const stop = world.onPresence(follow);
+  const stops = [
+    world.onPresence(follow),
+    world.onTalked(({ id, ...said }) => {
+      talks.set(
+        id,
+        talkAfter(talks.get(id) ?? [], said, performance.now() / 1000),
+      );
+    }),
+  ];
 
   /** Keeps the connection up, and forgets what was heard over the last one. */
   const tend = (): void => {
@@ -146,6 +163,7 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
     if (world.epoch() === epoch) return;
     epoch = world.epoch();
     tracks.clear();
+    talks.clear();
     doors.clear();
     sent = null;
   };
@@ -249,6 +267,8 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
         : pushedOpen([...doors.values()].flat(), ear, seen, epochMs),
     /** Everybody in the rooms watched, where they are drawn. */
     bodies: (): Body[] => [...standing(tracks, performance.now())],
+    /** The bubbles of whoever of them talks. */
+    bubbles: (): Bubble[] => bubblesUp(tracks, talks, performance.now()),
     positions: (n: number) => onFloor(tracks.values(), n, performance.now()),
     /** The other bodies in `rooms` on prepared `floors` at `epochMs`, and their fires. */
     draw: (
@@ -261,13 +281,15 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
         {
           own: ear && { id: world.told().body ?? '', at: ear },
           shows: (track) => !isElsewhere(track),
+          saidBy: (id) => talks.get(id) ?? [],
+          ...pick(keeping, 'hears'),
         },
         view,
         floors,
         instant,
       ),
     dispose: () => {
-      stop();
+      for (const stop of stops) stop();
       tracks.clear();
     },
   };

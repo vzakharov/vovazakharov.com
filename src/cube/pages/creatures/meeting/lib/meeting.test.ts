@@ -18,8 +18,9 @@ import {
   type Visit,
 } from '@/cube/features/creatures';
 import { groundIn } from '@/cube/features/decor';
+import { plantedSetting } from '@/cube/features/player';
 
-import { plantedRoom, wakingOf } from '../../waking';
+import { wakingOf } from '../../waking';
 import { meetingNow, stayToSee } from './meeting';
 
 /** An instant to look for nights from: nothing hangs on which. */
@@ -107,7 +108,9 @@ describe('where to meet a creature', () => {
         assert.ok(address);
         const { u, v, yaw, ...stood } = address.at;
         assert.equal(roomKey(stood), roomKey(room));
-        const { clearAt } = groundIn(plantedRoom(room), { tall: EYE_HEIGHT });
+        const { clearAt } = groundIn(plantedSetting(room), {
+          tall: EYE_HEIGHT,
+        });
         assert.ok(clearAt({ u, v }) >= BODY_RADIUS - 0.005, roomKey(room));
         assert.ok(Math.cos(Math.atan2(0.5 - v, 0.5 - u) - yaw) > 0.99);
       }),

@@ -1,0 +1,182 @@
+name: GPU run
+run-name: GPU run · ${{ inputs.script || inputs.mode }} · ${{ inputs.id }}
+
+# Runs one drawing script of a branch with its browser on a rented Vast card, or
+# in software on the runner where no card is to be had. Dispatched through
+# `pnpm on:gpu`; src/rental/README.md says how a rental is bounded.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Check only says whether a card could be rented now. Run rents one for up to 30 minutes at under $0.50/h plus transfer, or falls back to software.
+        type: choice
+        options: [check, run]
+        default: check
+        required: true
+      script:
+        description: The package.json script to run, one of those src/rental/scripts/lib/scripts.ts lists
+        type: string
+        default: ''
+      args:
+        description: Its arguments, as a JSON array of strings
+        type: string
+        default: '[]'
+      sha:
+        description: The full SHA of the pushed commit to run. Empty runs main.
+        type: string
+        default: ''
+      id:
+        description: What the dispatcher finds this run by
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  SCRIPT: ${{ inputs.script }}
+  ARGS: ${{ inputs.args }}
+  CHECKOUT: ${{ github.workspace }}/branch
+  RENDERER_REPORT: ${{ github.workspace }}/drawn.json
+
+jobs:
+  decide:
+    if: >-
+      github.repository == 'vzakharov/vovazakharov.com' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'vzakharov' &&
+      github.triggering_actor == 'vzakharov' &&
+      github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    environment: island-flight
+    timeout-minutes: 10
+    outputs:
+      reason: ${{ steps.decide.outputs.reason }}
+    steps:
+      # What holds the keys is always main's; the branch's code is given none.
+      - &main-checkout
+        uses: actions/checkout@v4
+        with:
+          path: main
+          persist-credentials: false
+      - &main-toolchain
+        uses: ./main/.github/actions/setup-toolchain
+        with:
+          directory: main
+      - id: decide
+        name: Ask Vast for its credit and its offers
+        working-directory: main
+        env:
+          VAST_API_KEY: ${{ secrets.VAST_API_KEY }}
+        run: node --import tsx src/rental/scripts/gpu-run.ts decide
+
+  card:
+    needs: decide
+    if: inputs.mode == 'run' && needs.decide.outputs.reason == ''
+    runs-on: ubuntu-latest
+    environment: island-flight
+    timeout-minutes: 75
+    # The lease's Worker holds one rental's label and token at a time. By default
+    # a third run would cancel the one already waiting.
+    concurrency:
+      group: gpu-run
+      cancel-in-progress: false
+      queue: max
+    outputs:
+      reason: ${{ steps.rent.outputs.reason || steps.prove.outputs.reason }}
+    steps:
+      - *main-checkout
+      - &branch-checkout
+        uses: actions/checkout@v4
+        with:
+          path: branch
+          ref: ${{ inputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - *main-toolchain
+      - &branch-install
+        name: Install the branch's dependencies
+        working-directory: branch
+        run: pnpm install --frozen-lockfile
+      - &build
+        name: Build what the script plays, before anything is paid for
+        working-directory: main
+        run: node --import tsx src/rental/scripts/gpu-run.ts build
+      - id: rent
+        name: Rent a card, its shutdown armed first
+        working-directory: main
+        env:
+          VAST_API_KEY: ${{ secrets.VAST_API_KEY }}
+          VAST_CLEANUP_KEY: ${{ secrets.VAST_CLEANUP_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node --import tsx src/rental/scripts/gpu-run.ts rent
+      - id: prove
+        name: Check that its browser draws on the card
+        if: steps.rent.outputs.browser != ''
+        working-directory: main
+        env:
+          RENTED_BROWSER: ${{ steps.rent.outputs.browser }}
+          # Blank: only the script's own browser may say what drew the run.
+          RENDERER_REPORT: ''
+        run: |
+          if timeout 180 node --import tsx src/scene/scripts/prove-card.ts; then
+            echo "isProven=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "reason=The rented browser did not prove fit to draw with" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Run the script on the card
+        if: steps.prove.outputs.isProven == 'true'
+        working-directory: main
+        timeout-minutes: 28
+        env:
+          RENTED_BROWSER: ${{ steps.rent.outputs.browser }}
+        run: node --import tsx src/rental/scripts/gpu-run.ts play
+      - name: Destroy this rental and verify removal
+        if: always()
+        working-directory: main
+        env:
+          VAST_API_KEY: ${{ secrets.VAST_API_KEY }}
+        run: node --import tsx src/rental/scripts/gpu-run.ts clean-up
+      - name: Say what drew it
+        if: always() && steps.prove.outputs.isProven == 'true'
+        working-directory: main
+        run: node --import tsx src/rental/scripts/gpu-run.ts report
+      - name: Upload what it wrote
+        if: always() && steps.prove.outputs.isProven == 'true'
+        uses: actions/upload-artifact@v4
+        with: &shots
+          name: gpu-run
+          path: branch/tmp/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  software:
+    needs: [decide, card]
+    if: >-
+      !cancelled() && inputs.mode == 'run' &&
+      needs.decide.result == 'success' &&
+      (needs.decide.outputs.reason != '' || needs.card.outputs.reason != '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      REASON: ${{ needs.decide.outputs.reason || needs.card.outputs.reason }}
+    steps:
+      - *main-checkout
+      - *branch-checkout
+      - *main-toolchain
+      - *branch-install
+      - *build
+      - name: Run the script in software
+        working-directory: main
+        run: |
+          echo "::warning title=Drawn in software::$REASON"
+          node --import tsx src/rental/scripts/gpu-run.ts play
+      - name: Say what drew it
+        if: always()
+        working-directory: main
+        run: node --import tsx src/rental/scripts/gpu-run.ts report
+      - name: Upload what it wrote
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: *shots

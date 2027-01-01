@@ -12,10 +12,14 @@ import {
   type Room,
   roomKey,
   type Setting,
-  settingOf,
   type Whereabouts,
 } from '@/cube/entities/world';
-import { type Cue, plantedWalls } from '@/cube/features/player';
+import {
+  type Cue,
+  plantedSetting,
+  plantedTraits,
+  plantedWalls,
+} from '@/cube/features/player';
 import {
   BEACH,
   bearingOf,
@@ -47,17 +51,16 @@ import {
   type Heard,
 } from '../../../cast';
 import { FIRST_ROOM } from '../../../lens';
-import { rolledTraits } from '../../../maze';
 import { beingsHeard, type Body, reachOf, showersNear } from '../../../others';
 import { cryingNear } from '../../../pinned';
-import { telephone, type WithPhone } from '../../telephone';
 import { lastingHeard } from './lasting';
+import { telephone, type WithPhone } from './telephone';
 
 /** What the ear hears: the body's own cues, and the rooms' sounds. */
 export type Hearing = CanDispose &
   WithPhone & {
-    /** Where an arcade machine is heard. */
-    arcade: Ears;
+    /** Where what sounds by itself is heard: an arcade machine, and a player who talks. */
+    ears: Ears;
     footfall: (cue: SoundCue) => void;
     /** Told every frame whether the page says a gift is in, which chimes once. */
     gift: (isSaid: boolean) => void;
@@ -159,8 +162,7 @@ function musicHeard(pose: Pose, now: Parameters<typeof bandsOut>[1]) {
 }
 
 /** `room` as it stands, but for its hole, which neither a shower nor a phone asks for. */
-const settingAt = (room: Room): Setting =>
-  settingOf(plantedWalls, rolledTraits, room, null);
+const settingAt = (room: Room): Setting => plantedSetting(room);
 
 /**
  * The cube's ear for `canvas`: silent until the first press on it or key
@@ -212,14 +214,14 @@ export function hear(
 
   const say = (moment: Moment, at: Whereabouts): void => {
     const { n, x, y } = isOutside(at) ? FIRST_ROOM : at;
-    const { grain } = rolledTraits.room.at({ n, x, y });
+    const { grain } = plantedTraits.room.at({ n, x, y });
     const line = lineFor(moment, n, grain);
     scape.play(utter(line, voiceOf('visitor', n), VOICE_RATE), VOICE_RATE);
   };
 
   return {
     phone,
-    arcade: pick(scape, 'speaker', 'outlet'),
+    ears: pick(scape, 'speaker', 'outlet'),
     footfall: (cue) => {
       scape.cue(cue);
     },

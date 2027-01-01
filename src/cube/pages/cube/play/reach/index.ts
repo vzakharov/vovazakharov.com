@@ -1,9 +1,10 @@
 /**
- * What a walk and the page around it tell each other: what a press would do,
- * what the player carries, their death. The walk itself is `walk`'s; what the
- * hand can reach is worked out by `player`.
+ * What a walk and the page around it tell each other: what a press would do, to
+ * another player's voice too, what the player carries, their death. The walk is
+ * `walk`'s; what the hand can reach is worked out by `player`.
  */
 
+export type { Turned, VoiceTold } from './lib/naming';
 export { signedBy, signFrom } from './lib/signed-by';
 export {
   drawn,
@@ -13,6 +14,7 @@ export {
 } from './ui/pill-prompt';
 export { type Reaching, reaching } from './ui/reaching';
 export { useInventory } from './ui/use-inventory';
+export { voiceLine } from './ui/voice-line';
 export type {
   Carried,
   Handed,
@@ -21,5 +23,9 @@ export type {
   Scripted,
   Walk,
   Way,
+  WithFree,
+  WithHold,
+  WithSignIn,
+  WithWalk,
 } from './ui/walk-contract';
 export { type Dying, walkDeath } from './ui/walk-death';

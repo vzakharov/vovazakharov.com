@@ -1,8 +1,18 @@
-import type { Sized } from '@/kernel/shared/typings';
-
-import { type Drawing, JOTTED_ON } from '@/cube/shared/backend-protocol';
-import { type Facet, looseKey, sheetBack } from '@/cube/entities/world';
-import { drawInk, drawSheet, drawSheetBack } from '@/cube/features/paper';
+import type { Drawing } from '@/cube/shared/backend-protocol';
+import {
+  type Facet,
+  looseKey,
+  SHEET_SIZE,
+  sheetBack,
+  type SheetCut,
+  WHOLE_SHEET,
+} from '@/cube/entities/world';
+import {
+  drawInkedSheet,
+  drawSheetBack,
+  type Paints,
+  type Print,
+} from '@/cube/features/paper';
 
 import type { Boards } from '../../../mesh';
 import type { Stage } from '../../../painter';
@@ -11,52 +21,57 @@ import type { SheetInHands } from '../../../start';
 
 /** The textures' width in pixels: about what a sheet takes up of a large screen while it is drawn on. */
 const WIDTH = 840;
-const SIZED = {
-  width: WIDTH,
-  height: (WIDTH * JOTTED_ON.tall) / JOTTED_ON.wide,
-};
 
-/** What `paint` draws, whole; the smaller levels are that one halved. */
+/** What `paint` draws on paper `cut` so, whole; the smaller levels are that one halved. */
 const painted =
-  (paint: (context: OffscreenCanvasRenderingContext2D, sized: Sized) => void) =>
+  ({ tall }: SheetCut, paint: Paints) =>
   (): OffscreenCanvas => {
-    const canvas = new OffscreenCanvas(SIZED.width, SIZED.height);
+    const sized = { width: WIDTH, height: (WIDTH * tall) / SHEET_SIZE.wide };
+    const canvas = new OffscreenCanvas(sized.width, sized.height);
     const context = canvas.getContext('2d');
     if (context === null) throw new Error('No 2D canvas to draw a sheet on');
-    paint(context, SIZED);
+    paint(context, sized);
     return canvas;
   };
+
+/** The whole sheet of key `name`, with `drawing` on its face. */
+const jotted = (name: string, drawing: Drawing): Print => ({
+  cut: WHOLE_SHEET,
+  face: (context, sized) => {
+    drawInkedSheet(context, sized, name, drawing);
+  },
+  back: (context, sized) => {
+    drawSheetBack(context, sized, name);
+  },
+});
 
 /** Keeps on `stage` the sheet of paper in the player's hands, both sides of it: each call puts there a frame's. */
 export function heldOn(stage: Stage) {
   let isHeld = false;
-  /** What is drawn on the sheet, and how many times that has changed. */
-  let last: Drawing | null = null;
+  /** What is on the sheet, and how many times that has changed. */
+  let last: Drawing | Print | null = null;
   let changes = 0;
 
   const boardsOf = (
     { stood }: Mesh,
-    { sheet, facets, drawing }: SheetInHands,
+    { sheet, facets, drawing, printed = null }: SheetInHands,
   ): Boards[] => {
-    if (drawing !== last) changes += 1;
-    last = drawing;
+    const on = printed ?? drawing;
+    if (on !== last) changes += 1;
+    last = on;
     const name = looseKey(sheet);
+    const { cut, face, back } = printed ?? jotted(name, drawing);
     const held = (faces: readonly Facet[]) =>
       stood(faces.map((facet) => ({ ...facet, surface: 'held' as const })));
     return [
       {
         id: `held/${name}/${String(changes)}`,
-        image: painted((context, sized) => {
-          drawSheet(context, sized, name);
-          drawInk(context, drawing, sized);
-        }),
+        image: painted(cut, face),
         scenery: held(facets),
       },
       {
         id: `held/${name}/back`,
-        image: painted((context, sized) => {
-          drawSheetBack(context, sized, name);
-        }),
+        image: painted(cut, back),
         scenery: held(sheetBack(facets)),
       },
     ];

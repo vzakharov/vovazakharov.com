@@ -4,9 +4,9 @@ import { describe, it } from 'node:test';
 import { TELL_NOBODY } from '../../engine';
 import { designsOf } from './designs';
 import { fidgeting } from './fidgeting.test-kit';
-import { bareOf, type Outcome, outcomeOf, type Replay } from './outcome';
+import { bareOf, outcomeOf, type Replay, rerunOf } from './outcome';
 import { playthroughOf } from './playthrough';
-import { pressing } from './presses';
+import { PANEL, pressesFed, pressing } from './presses';
 import { completeScript, readScript, spellScript } from './script';
 
 const script = completeScript(
@@ -32,43 +32,48 @@ function played(): { replay: Replay; score: number } {
   return { replay, score };
 }
 
-/** What comes of `replay`, and at how many stops. */
-function judged(replay: Replay): { outcome: Outcome | null; stops: number } {
-  const playing = outcomeOf(replay);
-  for (let stops = 0; ; stops += 1) {
-    const { done, value } = playing.next();
-    if (done === true) return { outcome: value, stops };
-  }
-}
-
 describe('outcomeOf', () => {
   const { replay, score } = played();
 
   it('comes to the score its player saw', () => {
     assert.ok(score > 0);
-    assert.deepEqual(judged(replay).outcome, { score, isLost: true });
+    assert.deepEqual(outcomeOf(replay), { score, isLost: true });
   });
 
-  it('stops on the way for whoever has others to attend to', () => {
-    assert.equal(judged({ ...replay, presses: [], ticks: 5000 }).stops, 5);
+  it('comes to the same where it is told of in parts, and run no further than it is known', () => {
+    const { feed, hands } = pressesFed();
+    const rerun = rerunOf(replay, hands);
+    assert.ok(rerun !== null);
+    const { presses, ticks } = replay;
+    /** The tick each press was made at. */
+    let at = 0;
+    for (const press of presses) {
+      at += Math.floor(press / PANEL);
+      rerun.runTo(at);
+      // Once it is lost, its player's hands may go on for a while.
+      assert.ok(rerun.ticks() === at || rerun.outcome().isLost);
+      feed([press]);
+    }
+    rerun.runTo(ticks + 1000);
+    assert.ok(rerun.ticks() <= ticks);
+    assert.deepEqual(rerun.outcome(), { score, isLost: true });
   });
 
   it('comes to another by another seed or other presses', () => {
-    const others = [1, 2, 3, 4].map(
-      (more) => judged({ ...replay, seed: SEED + more }).outcome,
+    const others = [1, 2, 3, 4].map((more) =>
+      outcomeOf({ ...replay, seed: SEED + more }),
     );
     assert.ok(others.some((outcome) => outcome?.score !== score));
-    assert.equal(judged({ ...replay, presses: [] }).outcome?.score, 0);
+    assert.equal(outcomeOf({ ...replay, presses: [] })?.score, 0);
   });
 
   it('knows a play that is not over', () => {
-    const { outcome } = judged({ ...replay, ticks: 200 });
-    assert.equal(outcome?.isLost, false);
+    assert.equal(outcomeOf({ ...replay, ticks: 200 })?.isLost, false);
   });
 
   it('takes a sentence only as the grammar spells it', () => {
     for (const text of ['no such words', TEXT.toUpperCase(), `${TEXT} `]) {
-      assert.equal(judged({ ...replay, text }).outcome, null, text);
+      assert.equal(outcomeOf({ ...replay, text }), null, text);
     }
   });
 });

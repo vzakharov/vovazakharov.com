@@ -6,6 +6,20 @@
 
 export { base64url, base64urlBytes, digest, random32 } from './base64url';
 export {
+  type Claim,
+  type Claimable,
+  claimableSchema,
+  claimIn,
+  claimOf,
+  claimPathOf,
+  claimText,
+  type Cubon,
+  CUBON_PATH,
+  cubonIdSchema,
+  type Shared,
+  type Taken,
+} from './cubon';
+export {
   type Drawing,
   DRAWING_PATH,
   drawingPathOf,
@@ -24,6 +38,7 @@ export {
 } from './drawing';
 export {
   type CarriedPen,
+  type CarriedSheet,
   doerOf,
   entriesSchema,
   type Entry,
@@ -60,7 +75,6 @@ export {
   type Body,
   CLEANS_FOR,
   type Filming,
-  filmingSchema,
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
   floorOf,
@@ -71,7 +85,6 @@ export {
   POSES_FOR,
   type Presence,
   PRESENCE_SOCKET,
-  presenceSchema,
   type Pushed,
   roomKeySchema,
   SCREAM_CARRIES,
@@ -82,11 +95,8 @@ export {
   ARCADE_KEY,
   type AtMachine,
   type Coin,
-  isKeepable,
-  LONGEST_PLAY,
   machineIn,
   MOST_AT_ONCE,
-  MOST_KEPT,
   type Pressed,
   roomOfMachine,
   type Seated,
@@ -95,6 +105,29 @@ export {
   seatingSchema,
 } from './seat';
 export { initialsOf, shownId, syllablesOf } from './shown-id';
+export {
+  type Heard,
+  heardSchema,
+  type Said,
+  saidSchema,
+  type Shown,
+} from './socket';
+export {
+  type Audience,
+  FRAME_CHARACTERS,
+  framesOf,
+  type Hearing,
+  MOST_FRAMES,
+  MOST_HEARD,
+  MOST_SIGNS,
+  type Sounded,
+  TALK,
+  type Talked,
+  type Talking,
+  talkingSchema,
+  unsounded,
+  type Written,
+} from './talk';
 export {
   bytes32Schema,
   FORGET_PATH,

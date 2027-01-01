@@ -1,9 +1,10 @@
-import { clamp01, lerp, ramp } from '@/scene/shared/lib/ease';
+import { keptIn } from '@/kernel/shared/cache';
+
+import { lerp, ramp } from '@/scene/shared/lib/ease';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import {
-  type InRoom,
   plus,
   type Quad,
   type Room,
@@ -14,6 +15,7 @@ import {
 import type { Basin, Fitted } from '@/cube/features/decor';
 import { bar, block, heading, panel } from '@/cube/features/happenings';
 
+import { movedBy } from '../../../roam';
 import { offSheet } from '../../../scene';
 import { BLOWS, SHAKES } from '../../acts';
 import { MUG_WATER } from '../../figure';
@@ -161,10 +163,11 @@ function pouring(room: Room, rim: Vec3, drain: WallMounted, t: number): Quad[] {
   ];
 }
 
+const SHAKEN = Array.from({ length: 34 }, (_, drop) => shapes.at({ drop }));
+
 /** What a wet cat shakes off itself at `at`, `t` seconds into it. */
 function shaking(room: Room, at: Vec3, t: number): Quad[] {
-  return Array.from({ length: 34 }, (_, drop) => {
-    const { way, out, up, after, size } = shapes.at({ drop });
+  return SHAKEN.flatMap(({ way, out, up, after, size }) => {
     const s = t - after * (SHAKES.lasts - 0.4) - 0.2;
     const high = at[1] + up * s - (FALLS / 2) * s * s;
     if (s <= 0 || high <= 0.002) return [];
@@ -176,36 +179,47 @@ function shaking(room: Room, at: Vec3, t: number): Quad[] {
       heading(way),
       WET,
     );
-  }).flat();
+  });
 }
 
 /** Seconds a drop spilt on the floor takes to dry. */
 export const DRIES = 75;
 const DRIPS_EVERY = 0.9;
 
-/** The drops it has let fall on a walk with the mug full, drying in the order they fell. */
-function trail(room: Room, walk: Stretch, t: number): Quad[] {
-  const count = Math.floor((walk.to - walk.from) / DRIPS_EVERY);
-  return Array.from({ length: count }, (_, drip) => {
-    const fell = walk.from + (drip + 0.5) * DRIPS_EVERY;
-    if (t <= fell || t > fell + DRIES) return [];
-    const drop = 1000 * Math.round(walk.from) + drip;
-    const { way, size, after } = shapes.at({ drop });
-    const dries = clamp01((t - fell) / (DRIES * (0.6 + 0.4 * after)));
-    if (dries >= 1) return [];
-    const { u, v }: InRoom = stoodAt(walk, fell);
-    const half = 0.0052 * size * Math.sqrt(1 - dries);
-    const at: Vec3 = [
-      u + 0.05 * Math.cos(way),
-      0.0013,
-      v + 0.05 * Math.sin(way),
-    ];
-    return film(room, (across, down) => plus(at, [across, 0, down]), [
-      half,
-      half * 0.8,
+/** A drop on the floor: when it fell, where it lies, how far it spreads from there, and in how many seconds it is gone. */
+type Drip = { fell: number; lies: Vec3; spans: number; dries: number };
+
+const drips = new WeakMap<Stretch, readonly Drip[]>();
+
+/** Every drop it lets fall on a walk with the mug full, worked out once for all the frames they lie there. */
+const dripsOf = (walk: Stretch): readonly Drip[] =>
+  keptIn(drips, walk, () => {
+    const count = Math.floor((walk.to - walk.from) / DRIPS_EVERY);
+    return Array.from({ length: count }, (_, drip): Drip => {
+      const fell = walk.from + (drip + 0.5) * DRIPS_EVERY;
+      const drop = 1000 * Math.round(walk.from) + drip;
+      const { way, size, after } = shapes.at({ drop });
+      const { u, v } = movedBy(stoodAt(walk, fell), 0.05, way);
+      return {
+        fell,
+        lies: [u, 0.0013, v],
+        spans: 0.0052 * size,
+        dries: DRIES * (0.6 + 0.4 * after),
+      };
+    });
+  });
+
+/** What has not dried by `t` of the night of the drops it lets fall on a walk. */
+const trail = (room: Room, walk: Stretch, t: number): Quad[] =>
+  dripsOf(walk).flatMap(({ fell, lies, spans, dries }) => {
+    const gone = (t - fell) / dries;
+    if (gone <= 0 || gone >= 1) return [];
+    const wide = spans * Math.sqrt(1 - gone);
+    return film(room, (across, down) => plus(lies, [across, 0, down]), [
+      wide,
+      wide * 0.8,
     ]);
-  }).flat();
-}
+  });
 
 /** The dryer's warm air, drawn as air is: three lines that waver. */
 function blowing(

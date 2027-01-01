@@ -1,0 +1,11 @@
+{
+  "name": "gpu-runs",
+  "main": "index.ts",
+  "compatibility_date": "2026-06-01",
+  // The June runtime rejects the alarm’s redirect: "error" option without this flag.
+  "compatibility_flags": ["fetch_redirect_error"],
+  "durable_objects": {
+    "bindings": [{ "name": "LEASES", "class_name": "RentalLease" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RentalLease"] }],
+}

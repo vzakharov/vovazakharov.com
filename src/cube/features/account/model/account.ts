@@ -315,8 +315,8 @@ async function newKey(drive: string): Promise<string> {
 
 /**
  * Starts the Google account over with a new key, its old one retired. What the
- * old public ID owns stays in the world: with no session of its own, nobody can
- * tell which ID that was.
+ * old public ID owns stays in the world: without its key, the server can't tell
+ * which ID that was.
  */
 export function startOver(): void {
   shown('enter', async () => {

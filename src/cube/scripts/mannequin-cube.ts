@@ -29,10 +29,14 @@ import {
   POSE_HELD,
   type StoodIn,
 } from '@/cube/features/happenings';
-import { EYE_HEIGHT } from '@/cube/features/player';
+import {
+  EYE_HEIGHT,
+  plantedMaze,
+  plantedSetting,
+} from '@/cube/features/player';
 
 import { type Timed, withCubePage } from './lib/cube-page';
-import { plantedSetting, rolledMaze, SEARCHED_FROM } from './lib/planted-rooms';
+import { SEARCHED_FROM } from './lib/planted-rooms';
 
 import { flag } from '@/kernel/scripts/lib/argv';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
@@ -87,7 +91,7 @@ function firstWith(rooms: Iterable<Room>): Found {
 
 /** The rooms within `POINTS_WITHIN` of floor `FLOOR`'s portals. */
 function* nearPortals(): Generator<Room> {
-  for (const { wall } of portalsOf(rolledMaze, FLOOR)) {
+  for (const { wall } of portalsOf(plantedMaze, FLOOR)) {
     for (let dx = -POINTS_WITHIN; dx <= POINTS_WITHIN; dx += 1) {
       for (let dy = -POINTS_WITHIN; dy <= POINTS_WITHIN; dy += 1) {
         yield { n: FLOOR, x: wall.x + BigInt(dx), y: wall.y + BigInt(dy) };
@@ -101,7 +105,7 @@ function* farFromPortals(): Generator<Room> {
   for (let x = 0n; x < 64n; x += 1n) {
     for (let y = 0n; y < 64n; y += 1n) {
       const room = { n: FLOOR, x, y };
-      if (portalNear(rolledMaze, room, POINTS_WITHIN) === null) yield room;
+      if (portalNear(plantedMaze, room, POINTS_WITHIN) === null) yield room;
     }
   }
 }
@@ -149,7 +153,7 @@ function behind(room: Room, feet: Vec3, toward: Vec3): Pose {
 }
 
 const pointing = firstWith(nearPortals());
-const pointedAt = portalNear(rolledMaze, pointing.room, POINTS_WITHIN);
+const pointedAt = portalNear(plantedMaze, pointing.room, POINTS_WITHIN);
 if (pointedAt === null) throw new Error('The room found has no portal near');
 const doorway = doorwayMiddle(pointing.room, pointedAt);
 const posing = firstWith(farFromPortals());

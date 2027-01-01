@@ -44,7 +44,8 @@ await rehearsed(async (rig) => {
   const [, outside] = walkFrom(room, 1);
   assert.ok(outside !== undefined);
   await hurry(worldNow(), 0);
-  await page.standAt(eyeToward(room, outside, 0.2));
+  const spot = eyeToward(room, outside, 0.2);
+  await page.standAt(spot);
 
   let count = 0;
   /** Films until `isOver`, for `most` seconds at the most. */
@@ -66,7 +67,9 @@ await rehearsed(async (rig) => {
   assert.ok(arriving);
   const { course } = arriving.plan;
   await hurry(Math.max(worldNow(), endOf(course) - 5000), 0);
-  await page.drawn(8);
+  // Opened anew: it takes each leap of the clock it draws a frame in for a dead
+  // connection, and after enough of them would open none before the film ends.
+  await page.standAt(spot);
   await film(6, hasDied);
   say(`${String(count)} frames of it coming`);
   await page.hold('KeyW');

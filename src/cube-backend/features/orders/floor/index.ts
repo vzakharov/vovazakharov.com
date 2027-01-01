@@ -4,16 +4,21 @@
  */
 
 export {
+  type Answered,
   doored,
   type Due,
   type Floor,
   isBy,
   type Orderer,
+  type Placing,
   type Ready,
+  type Redeemable,
   rolled,
   type Rules,
   settingAt,
   type Stirring,
+  type Tax,
   WIRE_S,
+  type WithPast,
 } from './model/floor';
 export { bought, charged, levied, taxedBy } from './model/till';

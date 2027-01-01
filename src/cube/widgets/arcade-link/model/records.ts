@@ -6,9 +6,12 @@ import { LANGUAGE_VERSION } from '@/arcade/entities/game';
 
 import {
   type Denial,
+<<<<<<< HEAD
   floorOf,
   initialsOf,
   isKeepable,
+=======
+>>>>>>> origin/main
   type Recorded,
   roomOfMachine,
   SCORE_PRICE,
@@ -53,16 +56,11 @@ export function recordsOf(world: WorldLink & WithTold) {
     }));
   /**
    * What machine `id` asks whoever is done with `play` at it, and puts its
-   * score on the table by; null for a score that has no place there, or of a
-   * play the world does not keep.
+   * score on the table by; null for a score that has no place there.
    */
   const offer = (id: string, play: Playing) => {
     const { score } = play.standing();
-    const isKept = isKeepable({
-      ticks: play.ticks(),
-      pressCount: play.presses.length,
-    });
-    if (!isKept || !isListed(recordedAt(id, play), score)) return null;
+    if (!isListed(recordedAt(id, play), score)) return null;
     if (!world.isSignedIn()) return { asks: SIGN_IN, record: null };
     if (world.death() !== null) return { asks: DEAD, record: null };
     // Where the world has yet to say what they have, it says so when it is asked.

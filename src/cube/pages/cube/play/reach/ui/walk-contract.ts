@@ -1,3 +1,5 @@
+import type { RefObject } from 'react';
+
 import type { CarriedPen } from '@/cube/shared/backend-protocol';
 import type { Held } from '@/cube/entities/ledger';
 import type { Room } from '@/cube/entities/world';
@@ -7,9 +9,11 @@ import type { Leaving } from '../../../arcade';
 import type { BoxHooks, MatchesPrompt, WithBoxOut } from '../../../matches';
 import type { CubeScene } from '../../../scene';
 import type { SheetHooks } from '../../sheets/index.node-safe';
+import type { Turned } from '../lib/naming';
 import type { PillPrompt } from './pill-prompt';
 import type { ReachHooks } from './reaching';
 import type { WithHeld } from './use-inventory';
+import type { SaysVoice } from './voice-line';
 import type { Deathly } from './walk-death';
 
 /**
@@ -42,7 +46,20 @@ export type Walk = CubeScene &
     answer: (said: Said) => void;
     order: (order: Ordered) => void;
     pin: () => void;
+    /** Turns another player's voice off or on again: the one the page has named, or all of them. */
+    turnVoice: (what: Turned) => void;
   };
+
+/** What must know whether a dialog stops the walk at this moment. */
+export type WithHold = { isHeld: () => boolean };
+
+export type WithFree = {
+  /** Whether the body answers the controls, with nothing over the walk. */
+  isFree: boolean;
+};
+
+/** What has the walk do something, unless a dialog stops it. */
+export type WithWalk = WithHold & { sceneRef: RefObject<Walk | null> };
 
 /** What a player has, and which matchbox of it is in their hands. */
 export type Carried = WithHeld & WithBoxOut;
@@ -55,10 +72,13 @@ export type Scripted = {
   carry: (carried: Carried) => void;
 };
 
-/** What a press of the hand has the page do, past what a prompt shows. */
-export type Handed = {
+export type WithSignIn = {
   /** Hears a press that takes an account, by a player without one. */
   signIn: () => void;
+};
+
+/** What a press of the hand has the page do, past what a prompt shows. */
+export type Handed = WithSignIn & {
   /**
    * Has the player's sheet of paper put before them, by the place for a drawing
    * in the restroom `pinIn`, to jot on and to pin there.
@@ -79,6 +99,7 @@ export type Hooks = Scripted &
     setFailure: (error: Error) => void;
     setMissing: (missing: boolean) => void;
     setWay: (way: Way | null) => void;
+    setVoice: SaysVoice;
     setFree: (free: boolean) => void;
     offering: () => boolean;
   };
