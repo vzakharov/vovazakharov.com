@@ -73,7 +73,7 @@ def passage(s, pit=True):
     sets.walls(s, home, None, tiles)
     # The rooms' own side of the wall to the tunnel is tiled.
     for x, y in ((65.07, 1), (49.93, -1)):
-        for a, b, low in ((-460, -436.24, 0), (-435.27, -415, 0), (-436.24, -435.27, 2.1)):
+        for a, b, low in ((-440, -436.24, 0), (-435.27, -435, 0), (-436.24, -435.27, 2.1)):
             s.slab(box(x - 0.008, a, x + 0.008, b), low, place.CEILING, tiles)
     frame = surface('door frame', (0.02, 0.02, 0.02), 0.45, soot=0.3)
     for x in (65.0, 50.0):
