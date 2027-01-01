@@ -11,13 +11,17 @@ import { freshIds, layered, matching, stepped } from '@/board/features/drawing';
 import type { PictureSizes } from '@/board/features/pictures';
 
 import { drawnLines } from '../lib/strokes.ts';
-import { overlaps, type View, WHOLE_BOARD } from '../lib/view.ts';
+import { grown, overlaps, type View, WHOLE_BOARD } from '../lib/view.ts';
 import classes from './board-viewer.module.scss';
 import { DrawnCards } from './drawn-cards.tsx';
 import { createGlass, type Glass } from './glass.ts';
 import { Lines } from './lines.tsx';
 import { MeasuredCards } from './measured-cards.tsx';
+import { Sheet } from './sheet.tsx';
 import { Toolbar } from './toolbar.tsx';
+
+/** How far tape, tilted corners and bowed lines reach past the items' rects. */
+const EDGE = 400;
 
 /** Room around an item the camera goes to, in pixels. */
 const FOCUS_MARGIN = 96;
@@ -73,10 +77,11 @@ export function BoardViewer({
     [placed, search.query],
   );
 
+  const bounds = useMemo(() => rects && union([...rects.values()]), [rects]);
+
   const fit = useCallback((): void => {
-    const bounds = rects && union([...rects.values()]);
     if (bounds !== undefined) glassRef.current?.show(bounds);
-  }, [rects]);
+  }, [bounds]);
 
   useEffect(() => {
     if (
@@ -137,8 +142,8 @@ export function BoardViewer({
               onRects={setRects}
             />
           )}
-          {rects !== undefined && view !== undefined && (
-            <>
+          {rects !== undefined && bounds !== undefined && view && (
+            <Sheet extent={grown(bounds, EDGE)}>
               <DrawnCards
                 ref={worldRef}
                 items={stacked}
@@ -148,11 +153,9 @@ export function BoardViewer({
               />
               <Lines
                 ref={inkRef}
-                lines={lines.filter(({ bounds }) =>
-                  overlaps(view.area, bounds),
-                )}
+                lines={lines.filter((line) => overlaps(view.area, line.bounds))}
               />
-            </>
+            </Sheet>
           )}
         </div>
       </div>

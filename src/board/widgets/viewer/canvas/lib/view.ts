@@ -27,6 +27,13 @@ const DRAWN_PAST = 0.5;
 /** How far past each edge has to stay drawn, in screens, before more is. */
 const KEPT_PAST = 0.15;
 
+/**
+ * The zoom up to which the whole board is drawn wherever the camera is: a swipe
+ * there crosses hundreds of cards, and putting them in and taking them out
+ * stutters, while their pictures are small enough to keep.
+ */
+const FAR = 0.12;
+
 /** A picture is as sharp at two pixels to a point as an eye needs, and three cost twice the memory. */
 const MAX_DENSITY = 2;
 
@@ -74,5 +81,11 @@ export function viewFor(
   return view?.picturePixels === picturePixels &&
     holds(view.area, around(camera, screen, KEPT_PAST))
     ? view
-    : { area: around(camera, screen, DRAWN_PAST), picturePixels };
+    : {
+        area:
+          camera.zoom <= FAR
+            ? WHOLE_BOARD.area
+            : around(camera, screen, DRAWN_PAST),
+        picturePixels,
+      };
 }

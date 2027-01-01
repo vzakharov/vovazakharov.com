@@ -30,6 +30,13 @@ describe('viewFor', () => {
     assert.equal(far.area.x, -20);
   });
 
+  it('draws the whole board from afar, wherever the camera goes', () => {
+    const far = { ...CAMERA, zoom: 0.05 };
+    const view = viewFor(far, SCREEN, 1);
+    assert.equal(view.area, WHOLE_BOARD.area);
+    assert.equal(viewFor({ ...far, x: -9000 }, SCREEN, 1, view), view);
+  });
+
   it('asks for pictures at least as fine as the screen shows, at most √2 finer', () => {
     for (const zoom of [0.013, 0.05, 0.3, 0.71, 1, 1.9, 3]) {
       const { picturePixels } = viewFor({ ...CAMERA, zoom }, SCREEN, 1);

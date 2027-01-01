@@ -103,8 +103,11 @@ export function createGlass(
 
   const release = (event: PointerEvent): void => {
     pointers.delete(event.pointerId);
-    if (pointers.size < 2) pinch = undefined;
-    drag = undefined;
+    if (pointers.size >= 2) return;
+    pinch = undefined;
+    // The finger a pinch leaves on the glass goes on as a drag.
+    const [left] = pointers.values();
+    drag = left && { grabbed: left, from: camera };
   };
   stage.addEventListener('pointerup', release, { signal });
   stage.addEventListener('pointercancel', release, { signal });
