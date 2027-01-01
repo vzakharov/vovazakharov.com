@@ -1,4 +1,4 @@
-# Relay 1 — creatures of the live site's two drawings
+# Relay 1 — creatures of the live site's three drawings
 
 ## Standing constraints
 
@@ -15,8 +15,10 @@
    them, lands them on `creatures`, publishes a slot and opens the draft pull
    request into `main` once they report. (verbatim in Last agent turn)
 
-Nothing from the operator since. The cache keepalive asked for this park while
-both subagents were still at work.
+3. The cache keepalive asked for a park while both subagents were at work.
+4. **Operator:** "there's a new one pinned, can you take it too"
+5. **Agent:** took the third, `32/188901643/337147660`, into the same run, with a
+   maker and a worktree of its own and the same brief.
 
 ## Intent
 
@@ -43,6 +45,12 @@ alone.
     pink lips and a black line in it, a mast of a nose, square black glasses on
     a sagging wire, violet eyes sunk in the lenses, one slipping out; ten loose
     ticks of hair that touch nothing; two short brown sticks below.
+  - `32/188901643/337147660`: a raspberry fish, both eyes on the side we see,
+    one huge, wet and white-rimmed, the other small and scribbled shut; a long
+    mouth turned down; a magenta comb of a fin with black ticks and one long
+    spike, magenta gills; a body that crosses itself into the tail; two thin
+    dark blue legs close together, mid-stride, in blue shoes with big loose
+    bows.
   - Asked of each: would whoever drew it know it at once; is the climb line by
     line with no part on the sheet and off it at once; is a whole night worth
     following in more than one room; is it none of the others; is it harmless to
@@ -59,18 +67,19 @@ None.
   The pull request goes into `creatures`, not `main`.
 - No open pull request had `creatures` as its base when the run began, so no
   earlier run was cut short.
-- **Both makers were running when this was written, and their work is in this
+- **All three makers were running when this was written, and their work is in this
   container only**, unpushed, under `.claude/worktrees/`:
   - `agent-a14cabf989c5d913d`, drawing `14/5438/4282`: a creature named
     `kept-waiting`, nothing committed yet.
   - `agent-a5136cad567e0ec18`, drawing `25/7311889/7530304`: a creature named
     `nobody-in-it`, two commits up to `8c5ace33c`, more uncommitted.
+  - `agent-a44f7a10c379530b9`, drawing `32/188901643/337147660`: just started.
   - Their reports wake this session. If this container is gone, so are they, and
     the run starts again at the runbook's step 3.
-- The estimate, 50.1 senior-hours, is for the whole run and stays with this
-  session while the makers report here: game-designer 6, gameplay-programmer 24,
-  technical-artist 14, audio-engineer 5, producer 4, all senior. A successor
-  that only lands them takes the producer's 4.
+- The estimate is for the whole run and stays with this session while the makers
+  report here: game-designer 9, gameplay-programmer 36, technical-artist 21,
+  audio-engineer 7, producer 5, all senior. A successor that only lands them
+  takes the producer's 5.
 - No artifact was published or watched.
 
 ## Pointers
@@ -91,7 +100,7 @@ None.
 ## Next step
 
 Go on with the operator's "go per src/cube/features/creatures/RUNBOOK.md (live
-site)" from the runbook's step 5: once both makers have reported, judge each by
+site)" from the runbook's step 5: once all three makers have reported, judge each by
 its drawing, then land, publish and open the pull request as steps 6 to 9 say.
 Where the worktrees are gone, from step 3.
 
