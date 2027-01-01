@@ -25,7 +25,12 @@ type FixtureParams = {
  * to whoever orders it first and stays listed afterwards, and the Worker holds
  * the secrets of whichever run published last.
  */
-function shared(t: TestContext, credit: number, cards: number) {
+function shared(
+  t: TestContext,
+  credit: number,
+  cards: number,
+  ids = [81, 82, 83, 84, 85],
+) {
   const machines = new Map<number, string>();
   const leases = new Set<string>();
   const unarmed: string[] = [];
@@ -104,7 +109,7 @@ function shared(t: TestContext, credit: number, cards: number) {
       cleanUp: async () => cleanUp(io, env),
     };
   }
-  const runs = [81, 82, 83, 84, 85].map((id) => run(id));
+  const runs = ids.map((id) => run(id));
   /** The workflow runs with a machine, in order. */
   const holders = () =>
     [...machines.values()]
@@ -129,6 +134,15 @@ it('gives five runs at once a card and an armed lease each', async (t) => {
   assert.deepEqual(holders(), [81, 82, 84, 85]);
   await Promise.all(runs.map(async (run) => run.cleanUp()));
   assert.deepEqual(holders(), []);
+});
+
+it('has each job of one workflow run give up its own card alone', async (t) => {
+  const { runs, leases, holders } = shared(t, 4, 6, [81, 81, 81]);
+  await Promise.all(runs.map(async (run) => run.rent()));
+  assert.deepEqual(holders(), [81, 81, 81]);
+  assert.equal(leases.size, 3);
+  await runs[0]?.cleanUp();
+  assert.deepEqual(holders(), [81, 81]);
 });
 
 it('leaves without a card the runs there are none for', async (t) => {

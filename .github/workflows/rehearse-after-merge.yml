@@ -1,0 +1,65 @@
+name: Rehearse after merge
+
+# The cube's rehearsals that need a card, each on one of its own, on `main` after
+# every merge that can reach any of the cube's. Before the merge a branch plays
+# only those it can affect, and one wrongly left out shows nowhere else. The
+# deploy does not wait for it, so a red run may mean a live break; GitHub mails
+# whoever merged. Red too is one that found no card: nothing was played, and
+# dispatching this by hand plays them all.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      names: ${{ steps.names.outputs.names }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up the toolchain
+        uses: ./.github/actions/setup-toolchain
+
+      - name: See whether the merge can reach the cube
+        id: names
+        env:
+          # None when dispatched.
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$BEFORE" ]; then
+            node scripts/rehearsals-affected.ts --base "$BEFORE"
+          fi
+          answer=$(node scripts/rehearsals-affected.ts --json --base "${BEFORE:-HEAD}")
+          names=$(jq -c --arg before "$BEFORE" \
+            'if $before == "" or .affected != [] then .onCard else [] end' <<<"$answer")
+          echo "names=$names" >> "$GITHUB_OUTPUT"
+
+  rehearse:
+    needs: pick
+    if: needs.pick.outputs.names != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        name: ${{ fromJSON(needs.pick.outputs.names) }}
+    name: ${{ matrix.name }}
+    # Of the merges that wait while one is played, the last alone is played next:
+    # it holds the others. A merge that cannot reach the cube never gets here, so
+    # it takes no other's place. One in progress is let finish, being paid for.
+    concurrency:
+      group: rehearse-after-merge-${{ matrix.name }}
+      cancel-in-progress: false
+    uses: ./.github/workflows/gpu-run.yml
+    with:
+      script: rehearse:${{ matrix.name }}
+      sha: ${{ github.sha }}
+      id: ${{ matrix.name }}
+      cardOnly: true

@@ -1,11 +1,21 @@
 ---
-description: Which of the cube's rehearsals play on GitHub's free runners and which on a rented card, and how to start either
+description: Which of the cube's rehearsals a branch plays, which of them on GitHub's free runners and which on a rented card, and how to start either
 paths:
   - .github/workflows/rehearsals.yml
+  - .github/workflows/rehearse-after-merge.yml
+  - scripts/lib/rehearsals.ts
   - src/cube-backend/scripts/**
 ---
 
 # Playing the cube's rehearsals
+
+**`pnpm rehearsals:affected` says which ones the branch can affect**, which
+changed file decided each, and where it plays. Before a merge, play those and no
+others; where you suspect one it leaves out, play that too, and correct
+`SUBJECTS` in `scripts/lib/rehearsals.ts`, which says what code is only some
+rehearsals'. After a merge that can reach any of them,
+`.github/workflows/rehearse-after-merge.yml` plays all that need a card, by
+itself, and a red run of it is a red Suite's equal.
 
 **`SLOW`, at the top of `.github/workflows/rehearsals.yml`, is the one list of
 the rehearsals too slow to draw without a card**, and decides where each plays:
@@ -24,6 +34,9 @@ wait that ran out says nothing of the branch**: play it again later.
 **A rehearsal joins `SLOW` when a free runner cuts it off, or fails it only for
 drawing slowly**, and it has passed on a card. `talk` never can: its microphone
 is a file the rented machine does not get.
+
+**A scene goes as fast as what draws it allows**: one that sets the clock's rate
+itself asks the rig's `paced` for it, giving the rate it wants in software.
 
 **One written for slow drawing can fail on a card for reasons of its own**: a
 frame moves a body by at most a tenth of a second's walk, so a key held for the
