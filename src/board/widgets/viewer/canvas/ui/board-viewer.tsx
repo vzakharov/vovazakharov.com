@@ -12,15 +12,15 @@ import type { PictureSizes } from '@/board/features/pictures';
 
 import { drawnLines } from '../lib/strokes.ts';
 import { grown, overlaps, type View, WHOLE_BOARD } from '../lib/view.ts';
+import { Backing } from './backing.tsx';
 import classes from './board-viewer.module.scss';
 import { DrawnCards } from './drawn-cards.tsx';
 import { createGlass, type Glass } from './glass.ts';
 import { Lines } from './lines.tsx';
 import { MeasuredCards } from './measured-cards.tsx';
-import { Sheet } from './sheet.tsx';
 import { Toolbar } from './toolbar.tsx';
 
-/** Room for what reaches past the items' rects, tape, tilted corners and bowed lines: the sheet cuts off anything beyond it. */
+/** Room for what reaches past the items' rects, tape, tilted corners and bowed lines: `Backing` cuts off anything beyond it. */
 const EDGE = 400;
 
 /** Room around an item the camera goes to, in pixels. */
@@ -144,7 +144,7 @@ export function BoardViewer({
             />
           )}
           {rects !== undefined && bounds !== undefined && view && (
-            <Sheet extent={grown(bounds, EDGE)}>
+            <Backing extent={grown(bounds, EDGE)}>
               <DrawnCards
                 ref={worldRef}
                 items={stacked}
@@ -156,7 +156,7 @@ export function BoardViewer({
                 ref={inkRef}
                 lines={lines.filter((line) => overlaps(view.area, line.bounds))}
               />
-            </Sheet>
+            </Backing>
           )}
         </div>
       </div>

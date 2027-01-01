@@ -6,9 +6,12 @@ once per account and has to be republished on each change. It is now a
 page of the site, and a file on request.
 
 vovazakharov.com/cube/board is the board as `main` has it: a React page
-on a static route, read-only, unlisted and `noindex`. Only what is near
-the screen is in the page, each picture from the smallest of the copies
-the build makes, since the whole board decodes to some 600 MB. A push
+on a static route, read-only, unlisted and `noindex`. Each picture comes
+from the smallest of the copies the build makes that looks sharp, since
+the whole board decodes to some 600 MB. Close up, only what is near the
+screen is in the page; from afar all of it is, as cards coming and going
+stutter under a swipe. Keeping every card at every zoom was tried and is
+worse: each change of picture has the browser sort them all again. A push
 that changes `src/cube-board` or `src/board` publishes vova whatever its
 subject, since board edits land mostly as `docs:` and `chore:`.
 
@@ -21,7 +24,11 @@ board with a `served.json` prints from its page on the site it names.
 
 The cube board's `copies.json` is gone, and that file now decides
 whether a board is published as an artifact at all. The island board
-still is, so `board sync`, the hook and the page's live editing remain.
+still is, so `board sync`, the hook and the page's live editing remain
+until the next change makes it a page of the site as well.
+
+The card that introduces talking in the cube shows a talker you hear,
+since everybody is heard until muted.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```

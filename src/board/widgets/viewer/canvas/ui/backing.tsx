@@ -9,13 +9,13 @@ import classes from './board-viewer.module.scss';
  * nothing in it reaches out of. Without one, Chromium sorts every card into
  * layers again on each frame of a pan.
  */
-export function Sheet({
+export function Backing({
   extent: { x, y, width, height },
   children,
 }: PropsWithChildren<Readonly<{ extent: Rect }>>) {
   return (
     <div
-      className={classes['sheet']}
+      className={classes['backing']}
       style={{ left: x, top: y, width, height }}
     >
       <div className={classes['origin']} style={{ left: -x, top: -y }}>
