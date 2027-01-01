@@ -10,6 +10,7 @@ import {
 import {
   hsl,
   type Look,
+  lookGap,
   oklab,
   type Rgb,
   toHex,
@@ -18,13 +19,15 @@ import {
 /** How many inks each pen's is the best of: with more, the inks of a set are farther apart, and the sets more alike. */
 const OFFERED = 16;
 
-/** How light an ink each kind may have, by OKLab: a thin line has to be darker than a broad one to show on paper. */
-const LIGHTEST: Record<PenKind, number> = {
-  ballpoint: 0.5,
-  pencil: 0.6,
-  lipstick: 0.8,
-  marker: 0.8,
-  crayon: 0.9,
+const WHITE: Look = [1, 0, 0];
+
+/** How far off white an ink of each kind has to be, by OKLab, for its line to show on paper: a thin one farther than a broad one. */
+const LEAST_OFF_WHITE: Record<PenKind, number> = {
+  ballpoint: 0.45,
+  pencil: 0.45,
+  marker: 0.23,
+  crayon: 0.23,
+  lipstick: 0.23,
 };
 
 /** How much a step in light counts for beside one in hue: two shades of blue are less to draw with than a blue and a red. */
@@ -54,18 +57,14 @@ function countedOf([light, red, yellow]: Look): Look {
   return [LIGHT_COUNTS * light, red / strong, yellow / strong];
 }
 
-/** How far apart two inks are for whoever draws with both. */
-function apart(a: Look, b: Look): number {
-  const [one, other] = [countedOf(a), countedOf(b)];
-  return Math.hypot(one[0] - other[0], one[1] - other[1], one[2] - other[2]);
-}
-
-/** How good an ink that looks like `look` is for a pen of `kind` beside those `taken`: one too light is worse than any that is not. */
+/** How good an ink that looks like `look` is for a pen of `kind` beside those `taken`: one too faint is worse than any that is not. */
 const worthOf = (kind: PenKind, look: Look, taken: readonly Look[]): number => {
-  const spare = LIGHTEST[kind] - look[0];
+  const spare = lookGap(look, WHITE) - LEAST_OFF_WHITE[kind];
   return spare < 0
     ? spare
-    : Math.min(...taken.map((other) => apart(look, other)));
+    : Math.min(
+        ...taken.map((other) => lookGap(countedOf(look), countedOf(other))),
+      );
 };
 
 type Offer = { rgb: Rgb; look: Look; worth: number };

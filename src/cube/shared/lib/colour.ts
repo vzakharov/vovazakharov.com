@@ -84,6 +84,10 @@ export function oklab(rgb: Rgb): Look {
   ];
 }
 
+/** How far apart `a` and `b` look, black and white being 1 apart. */
+export const lookGap = (a: Look, b: Look): number =>
+  Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
 /** `0xRRGGBB` as a CSS colour. */
 export const cssHex = (rgb: number): string =>
   `#${rgb.toString(16).padStart(6, '0')}`;

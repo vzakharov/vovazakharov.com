@@ -4,7 +4,13 @@ import {
   type PenKind,
   type Stroke,
 } from '@/cube/shared/backend-protocol';
-import { hex, luminance, oklab, type Rgb } from '@/cube/shared/lib/colour';
+import {
+  hex,
+  lookGap,
+  luminance,
+  oklab,
+  type Rgb,
+} from '@/cube/shared/lib/colour';
 
 import { drawInk, type Inking } from './ink';
 import { SHEET_TONE } from './sheet-paper';
@@ -28,10 +34,7 @@ export const contrast = (colour: string): number =>
   (luminance(SHEET_TONE) + 0.05) / (luminance(rgbOf(colour)) + 0.05);
 
 /** How far apart `a` and `b` look, black and white being 1 apart, and 0.02 the least an eye tells. */
-export function gapOf(a: Rgb, b: Rgb): number {
-  const [c, d] = [oklab(a), oklab(b)];
-  return Math.hypot(c[0] - d[0], c[1] - d[1], c[2] - d[2]);
-}
+export const gapOf = (a: Rgb, b: Rgb): number => lookGap(oklab(a), oklab(b));
 
 /** A context that keeps what it is told to draw: each path with the ink and the width it is drawn in. */
 export function noted() {

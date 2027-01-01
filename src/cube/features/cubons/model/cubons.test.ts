@@ -6,7 +6,7 @@ import {
   PEN_KINDS,
   strokesSchema,
 } from '@/cube/shared/backend-protocol';
-import { hex, oklab } from '@/cube/shared/lib/colour';
+import { hex, lookGap, oklab } from '@/cube/shared/lib/colour';
 import {
   isCheapest,
   maze,
@@ -63,10 +63,11 @@ describe('the pens of a cubon', () => {
     assert.ok(few.length < 0.06 * CUBONS.length, String(few.length));
   });
 
-  it('show on paper, those that draw thin being dark', () => {
+  it('show on paper, those that draw thin farther off white than the rest', () => {
     for (const pen of PENS) {
       const isThin = pen.kind === 'ballpoint' || pen.kind === 'pencil';
-      assert.ok(lookOf(pen)[0] < (isThin ? 0.65 : 0.92), pen.kind);
+      const off = lookGap(lookOf(pen), [1, 0, 0]);
+      assert.ok(off > (isThin ? 0.35 : 0.22), `${pen.kind}: ${String(off)}`);
     }
   });
 
