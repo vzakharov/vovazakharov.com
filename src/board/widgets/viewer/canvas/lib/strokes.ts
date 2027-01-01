@@ -1,6 +1,6 @@
 /**
  * Each line of a board worked out once from the sizes of the cards it joins:
- * the curve, where its label sits, and a box it stays within.
+ * the curve, where its label sits, and the box it is drawn within.
  */
 import type { Rect } from '@/board/shared/lib/camera';
 import type { LineItem } from '@/board/entities/item';

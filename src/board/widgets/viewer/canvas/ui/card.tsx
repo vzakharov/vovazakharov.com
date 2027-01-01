@@ -101,7 +101,7 @@ function Picture({
       className={classes['picture']}
       {...{ style, src, alt }}
       {...pick(proportions, 'width', 'height')}
-      // Off the screen it is at its smallest, and there before a swipe reaches it.
+      // What is not near the screen is not in the page at all.
       loading="eager"
       draggable={false}
     />
