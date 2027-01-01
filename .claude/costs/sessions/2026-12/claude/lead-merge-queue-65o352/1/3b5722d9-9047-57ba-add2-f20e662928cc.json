@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 1475,
+    "inputTokens": 1488,
     "cacheWrite5mTokens": 210322,
-    "cacheWrite1hTokens": 4334618,
-    "cacheReadTokens": 190924837,
-    "outputTokens": 614284,
-    "thinkingTokens": 150511,
-    "responses": 772,
-    "costUsd": 86.20510139999986
+    "cacheWrite1hTokens": 4371135,
+    "cacheReadTokens": 192081310,
+    "outputTokens": 621613,
+    "thinkingTokens": 151349,
+    "responses": 778,
+    "costUsd": 86.87516399999987
   },
   "estimate": {
     "at": "2026-12-30T15:48:47.402Z",
@@ -49,18 +49,18 @@
   "url": "https://claude.ai/code/session_01WLCYzzCfftRqx9qqeiPViu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T10:11:54.817Z",
-  "lastResponseAt": "2027-01-01T15:10:41.275Z",
+  "lastResponseAt": "2027-01-01T15:16:30.932Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 78.44666919999999,
   "ownTurns": {
-    "inputTokens": 1441,
+    "inputTokens": 1454,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 4334618,
-    "cacheReadTokens": 188301934,
-    "outputTokens": 592892,
-    "thinkingTokens": 142267,
-    "responses": 755,
-    "costUsd": 84.20093479999987
+    "cacheWrite1hTokens": 4371135,
+    "cacheReadTokens": 189458407,
+    "outputTokens": 600221,
+    "thinkingTokens": 143105,
+    "responses": 761,
+    "costUsd": 84.87099739999988
   },
   "subagents": {
     "inputTokens": 34,
@@ -74,14 +74,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 1475,
+      "inputTokens": 1488,
       "cacheWrite5mTokens": 210322,
-      "cacheWrite1hTokens": 4334618,
-      "cacheReadTokens": 190924837,
-      "outputTokens": 614284,
-      "thinkingTokens": 150511,
-      "responses": 772,
-      "costUsd": 86.20510139999986
+      "cacheWrite1hTokens": 4371135,
+      "cacheReadTokens": 192081310,
+      "outputTokens": 621613,
+      "thinkingTokens": 151349,
+      "responses": 778,
+      "costUsd": 86.87516399999987
     }
   },
   "warnings": [],
@@ -490,7 +490,7 @@
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 902,
+    "chat": 903,
     "review": 0,
     "threads": 0
   },
