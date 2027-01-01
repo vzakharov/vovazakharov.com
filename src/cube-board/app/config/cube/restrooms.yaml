@@ -190,7 +190,7 @@ items:
     updated: [2027-01-01T16:46:00.000Z, agent:cube]
     box: [10478, 11120, 626]
     src: images/restroom-cubon.webp
-    text: 'A cubon: a gift good for one drawing, pinned for free. Vova picked the cloakroom ticket out of five designs, and said, “I don’t think we need to put colors on it.” The pens under it come with it, one of each kind, in colours no other cubon brings, and work on its own sheet of paper only'
+    text: 'A cubon: a gift good for one drawing, pinned for free. Vova picked the cloakroom ticket out of five designs, and said, “I don’t think we need to put colors on it.” The pens beside it come with it, one of each kind, in colours no other cubon brings, and work on its own sheet of paper only'
     fresh: true
   - id: restroom-img-cubon-offer
     type: image
