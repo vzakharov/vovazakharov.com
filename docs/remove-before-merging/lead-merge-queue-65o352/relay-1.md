@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 14:21 UTC on 2027-01-01.
+State checked at 14:22 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -288,6 +288,9 @@ yourself, archive the old and start a new (relay take) on 2"
       thin as the cube's, then the artifact page, its editing, `copies.json` and its rules
       removed. Asked whether the live island board holds edits that are not in the repo: it
       is on another account, and they have to be pulled from there before it is retired.
+42. **Vova**, to that question: "nope and not intending to"
+    - So the island session takes `island.yaml` as it stands, pulls nothing from the live
+      board, and needs no other account. Deleting the artifact itself is Vova's to do there.
 
 ## 3. Intent
 
