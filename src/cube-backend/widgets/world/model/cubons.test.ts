@@ -65,6 +65,60 @@ describe('sharing a cubon', () => {
   });
 });
 
+const mark = (isShared: boolean, cubon = ID) =>
+  ({ do: 'mark', cubon, isShared }) as const;
+const redeem = { do: 'redeem', cubon: ID } as const;
+
+describe('marking a cubon as shared', () => {
+  it('keeps it where it is and from being redeemed, until its player takes that back', async () => {
+    const { world, anna } = await granted(ID, OTHER_ID);
+    const other = { id: OTHER_ID, passed: 0 };
+    assert.equal(await anna.ask(mark(true)), null);
+    assert.deepEqual(anna.cubons(), [{ ...CUBON, isShared: true }, other]);
+    world.restart();
+    const back = await world.signedIn(ANNA);
+    assert.equal(await back.ask(redeem), 'shared-cubon');
+    assert.deepEqual(back.sheets() ?? [], []);
+    assert.equal(await back.ask(mark(false)), null);
+    assert.deepEqual(back.cubons(), [CUBON, other]);
+    assert.equal(await back.ask(redeem), null);
+  });
+
+  it('writes nothing that is so already', async () => {
+    const { world, anna } = await granted();
+    const says = async (isShared: boolean) => {
+      assert.equal(await anna.ask(mark(isShared)), null);
+      return world.entries();
+    };
+    const before = world.entries();
+    assert.deepEqual(await says(false), before);
+    const marked = await says(true);
+    assert.notDeepEqual(marked, before);
+    assert.deepEqual(await says(true), marked);
+  });
+
+  it('leaves its links good, and is gone with whoever takes it', async () => {
+    const { world, anna } = await granted();
+    const boris = await world.signedIn(BORIS);
+    const before = await shared(anna);
+    assert.equal(await anna.ask(mark(true)), null);
+    assert.equal(await shared(anna), before);
+    assert.deepEqual(await world.claimable(before), { isGood: true });
+    assert.equal(await boris.ask(claim(before)), null);
+    assert.deepEqual(anna.cubons(), []);
+    assert.deepEqual(boris.cubons(), [{ id: ID, passed: 1 }]);
+  });
+
+  it('is for whoever holds it, and lets them take no other', async () => {
+    const { world, anna } = await granted();
+    const boris = await world.signedIn(BORIS);
+    assert.equal(await boris.ask(mark(true)), 'no-cubon');
+    assert.equal(world.grant({ to: BORIS, cubons: [OTHER_ID] }), null);
+    assert.equal(await boris.ask(mark(true, OTHER_ID)), null);
+    assert.equal(await boris.ask(claim(await shared(anna))), 'one-cubon');
+  });
+});
+
 describe('claiming a cubon', () => {
   it('has it be the claimer’s and nobody else’s, and theirs to pass on', async () => {
     const { world, anna } = await granted();

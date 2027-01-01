@@ -1,7 +1,7 @@
 import type {
+  CarriedCubon,
   CarriedPen,
   CarriedSheet,
-  Cubon,
   Entry,
   Hung,
   Ledger,
@@ -138,7 +138,7 @@ export type Held = {
   matchboxes: readonly Matchbox[];
   pens: readonly CarriedPen[];
   sheets: readonly CarriedSheet[];
-  cubons: readonly Cubon[];
+  cubons: readonly CarriedCubon[];
 };
 
 /** Rooms bought, by `roomKey`. */

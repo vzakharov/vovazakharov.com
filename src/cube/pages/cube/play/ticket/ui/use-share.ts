@@ -47,14 +47,19 @@ async function shared(cubon: Cubon): Promise<Sharing> {
   return isCopied ? { at: 'copied' } : { at: 'shown', link };
 }
 
-/** Shares `cubon` when asked to, and tells how that goes. */
+const IDLE: Sharing = { at: 'idle' };
+
+/** Shares `cubon` when asked to, and tells how that goes until it is to be forgotten. */
 export function useShare(cubon: Cubon) {
-  const [sharing, setSharing] = useState<Sharing>({ at: 'idle' });
+  const [sharing, setSharing] = useState(IDLE);
   const share = (): void => {
     setSharing({ at: 'asking' });
     shared(cubon).then(setSharing, () => {
       setSharing({ at: 'refused', why: 'away' });
     });
   };
-  return { sharing, share };
+  const forget = (): void => {
+    setSharing(IDLE);
+  };
+  return { sharing, share, forget };
 }

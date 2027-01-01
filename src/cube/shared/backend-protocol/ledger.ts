@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { LISTED, type WithScore } from '@/arcade/shared/scores';
 
 import { base64url } from './base64url';
-import { cubonIdSchema, cubonSchema } from './cubon';
+import { carriedCubonSchema, cubonIdSchema } from './cubon';
 import { PIN_LICENCE, tendedSchema, withInkSchema } from './drawing';
 import { roomKeySchema } from './presence';
 import { machineSchema, seedSchema, sentenceSchema } from './seat';
@@ -173,7 +173,7 @@ export const entrySchema = z.discriminatedUnion('about', [
     matchboxes: z.array(carriedBoxSchema),
     pens: z.array(carriedPenSchema).optional(),
     hauntedSheets: z.array(carriedSheetSchema).optional(),
-    cubons: z.array(cubonSchema).optional(),
+    cubons: z.array(carriedCubonSchema).optional(),
   }),
   writtenSchema.extend({
     ...scoredSchema.shape,

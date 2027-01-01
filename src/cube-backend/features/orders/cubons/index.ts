@@ -1,7 +1,7 @@
 /**
- * Cubons, from the grant to the sheet one becomes: passed on by a link, claimed
- * by it, looked for by whoever they were taken from, redeemed. Pinning the
- * sheet is `drawings`'; the way back from the restroom, `taxes`'.
+ * Cubons, from the grant to the sheet one becomes: passed on by a link, marked
+ * as shared, claimed, looked for by whoever they were taken from, redeemed.
+ * Pinning the sheet is `drawings`'; the way back from the restroom, `taxes`'.
  */
 
 export {
@@ -9,6 +9,7 @@ export {
   cubonsOn,
   following,
   hearing,
+  marking,
   redeeming,
   sharing,
 } from './model/cubons';

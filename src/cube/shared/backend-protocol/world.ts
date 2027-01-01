@@ -15,7 +15,8 @@ import { bytes32Schema, numberedSchema, type Unnumbered } from './wire';
  * that is blowing through it or the pen that lies there. `pin` hangs `sheet`,
  * one of theirs, in a restroom with `strokes` on it, under the `licence` they
  * have agreed to. `share` has a claim made on a `cubon` of theirs, which its
- * answer carries, and `claim` takes the cubon of another player's claim;
+ * answer carries; `mark` says whether one `isShared`, since a link made may
+ * never be sent; and `claim` takes the cubon of another player's claim.
  * `follow` asks which room a cubon `taken` from them and redeemed is in, as a
  * sheet or a drawing, which is told once, and `heard` says that they know how
  * one taken from them stands. `redeem` has a cubon of theirs be a sheet of
@@ -53,6 +54,11 @@ export const commandSchema = z.discriminatedUnion('do', [
     licence: z.literal(PIN_LICENCE),
   }),
   numberedSchema.extend({ do: z.literal('share'), cubon: cubonSchema }),
+  numberedSchema.extend({
+    do: z.literal('mark'),
+    cubon: cubonIdSchema,
+    isShared: z.boolean(),
+  }),
   numberedSchema.extend({ do: z.literal('claim'), claim: z.string() }),
   numberedSchema.extend({ do: z.literal('follow'), cubon: cubonIdSchema }),
   numberedSchema.extend({ do: z.literal('heard'), ...takenSchema.shape }),
@@ -105,6 +111,8 @@ const DENIALS = [
   /** The world cannot say where a cubon is. */
   'gone',
   'own-cubon',
+  /** Its player has said that it is somebody else's to redeem. */
+  'shared-cubon',
   /** A link gives a cubon to nobody who has one. */
   'one-cubon',
   /** A cubon's sheet is still to be pinned. */
