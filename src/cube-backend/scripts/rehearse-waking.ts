@@ -36,7 +36,13 @@ import { plantedSetting } from '@/cube/features/player';
 
 import { framesIn, FROM, isSo, once, reads } from './lib/rehearsal-cues';
 import { entriesOf } from './lib/rehearsal-heard';
-import { addressOf, passes, pressed, taxed } from './lib/rehearsal-lines';
+import {
+  addressOf,
+  passes,
+  pressed,
+  shootingInto,
+  taxed,
+} from './lib/rehearsal-lines';
 import { type PlayerPage, SITE } from './lib/rehearsal-page';
 import { eyeOut } from './lib/rehearsal-places';
 import { rehearsed, type Rig } from './lib/rehearsal-rig';
@@ -54,14 +60,10 @@ const HOME = eyeOut(roomAt('20/3/3'));
 /** Into what there is to see, in the world's milliseconds. */
 const INTO = 20_000;
 
-const shoot = async (what: string, by: PlayerPage): Promise<void> => {
-  await by.drawn(4);
-  await by.shoot(path.join(FRAMES, `${what}.jpg`));
-  await by.evaluate(
-    'for (const told of document.getAnimations()) told.play();',
-    z.unknown(),
-  );
-};
+const shoot = shootingInto(FRAMES, 4);
+
+/** The page that has the hours of the creature of this name on its card. */
+const cardOf = (name: string): string => `/cube/creatures#${name}`;
 
 /** A scene's own creature, and the player who is taken to have drawn it. */
 type Cast = OfCreature & { page: PlayerPage };
@@ -102,7 +104,7 @@ async function met(
   assert.ok(
     await isSo(
       page,
-      `document.querySelector('output a[href="/cube/creatures#${name}"]') !== null`,
+      `document.querySelector('output a[href="${cardOf(name)}"]') !== null`,
     ),
     'nothing leads to its hours',
   );
@@ -142,9 +144,7 @@ async function told(rig: Rig, cast: Cast): Promise<void> {
   );
   assert.equal(await isSo(page, isTold), false, 'it is told of again');
 
-  await page.send('Page.navigate', {
-    url: `${SITE}/cube/creatures#${name}`,
-  });
+  await page.send('Page.navigate', { url: `${SITE}${cardOf(name)}` });
   await once(
     async () => isSo(page, `document.getElementById('${name}') !== null`),
     'It has no card',

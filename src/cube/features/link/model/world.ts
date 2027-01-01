@@ -242,6 +242,14 @@ export function openWorld(account: Account, baked: Ledger): World {
       .catch(() => null);
   }
 
+  /**
+   * Tells the world that the page has told its player of something. Where the
+   * connection is lost under it, the next hello tells of the same again.
+   */
+  function sayTold(command: Asked): void {
+    ask(command).catch(() => null);
+  }
+
   function learn(news: News): void {
     if (news.news === 'answer') {
       asked.get(news.ask)?.resolve(news);
@@ -278,15 +286,13 @@ export function openWorld(account: Account, baked: Ledger): World {
         ...told,
         taken: told.taken.filter((each) => each.cubon !== cubon),
       });
-      // Where the connection is lost under it, the next hello tells of it again.
-      ask({ do: 'heard', cubon, isRedeemed }).catch(() => null);
+      sayTold({ do: 'heard', cubon, isRedeemed });
     },
     visit: async (creature) =>
       answerTo({ do: 'visit', ...(creature !== undefined && { creature }) }),
     wokenTold: (creature) => {
       tell({ ...told, woken: told.woken.filter((each) => each !== creature) });
-      // Where the connection is lost under it, the next hello tells of it again.
-      ask({ do: 'woke', creature }).catch(() => null);
+      sayTold({ do: 'woke', creature });
     },
     onChange: (listener) => heardBy(listeners, listener),
     tend: () => {

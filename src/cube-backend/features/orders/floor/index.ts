@@ -4,6 +4,7 @@
  */
 
 export {
+  type About,
   type Answered,
   doored,
   type Due,

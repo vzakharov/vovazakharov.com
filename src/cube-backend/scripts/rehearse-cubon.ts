@@ -22,7 +22,6 @@
  * It takes ports 3000 and 8787, as `rehearse-cube.ts` does.
  */
 import assert from 'node:assert/strict';
-import path from 'node:path';
 import { z } from 'zod';
 
 import { CUBE_BACKEND } from '@/cube/shared/backend-protocol';
@@ -32,7 +31,13 @@ import { restroomOf } from '@/cube/features/cubons';
 import { granted } from './lib/grant-cubon';
 import { framesIn, FROM, isSo, once, reads } from './lib/rehearsal-cues';
 import { entered, entriesOf } from './lib/rehearsal-heard';
-import { addressOf, passes, pressed, taxed } from './lib/rehearsal-lines';
+import {
+  addressOf,
+  passes,
+  pressed,
+  shootingInto,
+  taxed,
+} from './lib/rehearsal-lines';
 import { type PlayerPage, SECRET, SITE } from './lib/rehearsal-page';
 import { eyeOut } from './lib/rehearsal-places';
 import { rehearsed, type Rig } from './lib/rehearsal-rig';
@@ -48,8 +53,6 @@ import { phoned } from '@/cube/scripts/lib/cube-page';
 import { flag } from '@/kernel/scripts/lib/argv';
 import { say } from '@/kernel/scripts/lib/say';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
-
-const FRAMES = framesIn('cubon');
 
 /** Where whoever is granted a cubon stands: a room of floor 20, as good as any. */
 const HOME = roomAt('20/3/3');
@@ -83,14 +86,7 @@ const COPIED = `(() => {
   };
 })()`;
 
-const shoot = async (what: string, by: PlayerPage): Promise<void> => {
-  await by.drawn(2);
-  await by.shoot(path.join(FRAMES, `${what}.jpg`));
-  await by.evaluate(
-    'for (const told of document.getAnimations()) told.play();',
-    z.unknown(),
-  );
-};
+const shoot = shootingInto(framesIn('cubon'), 2);
 
 const NOBODYS = (): boolean => false;
 

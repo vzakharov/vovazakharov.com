@@ -1,10 +1,10 @@
+import { HOUR_MS } from '@/cube/shared/lib/clock';
+
 import { type PushKey, signerBy } from './key';
 import { isPushService } from './services';
 
 /** Whom a push service may turn to about what it is sent. */
 const CONTACT = 'https://vovazakharov.com';
-
-const HOUR_MS = 60 * 60 * 1000;
 
 /** How long a push service is told a signature is good for; a day is the most it may be. */
 const SIGNED_FOR = 12 * HOUR_MS;

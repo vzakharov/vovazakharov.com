@@ -1,4 +1,5 @@
 /** The lines over the walk that lead somewhere, as a rehearsal reads and follows them, and where that leaves its player. */
+import path from 'node:path';
 import { z } from 'zod';
 
 import { decodeAddress, planted, roomKey } from '@/cube/entities/world';
@@ -42,6 +43,18 @@ export const passes = async (page: PlayerPage, line: string): Promise<void> =>
       ),
     `Nothing said “${line}”`,
   );
+
+/** Shoots what a page shows, `draws` frames on, into `frames`; what `passes` kept up goes by from then. */
+export const shootingInto =
+  (frames: string, draws: number) =>
+  async (what: string, by: PlayerPage): Promise<void> => {
+    await by.drawn(draws);
+    await by.shoot(path.join(frames, `${what}.jpg`));
+    await by.evaluate(
+      'for (const told of document.getAnimations()) told.play();',
+      z.unknown(),
+    );
+  };
 
 /**
  * Has `act` take `page` somewhere, and resolves once the world wants a tax for

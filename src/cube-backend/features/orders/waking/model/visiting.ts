@@ -1,12 +1,9 @@
-import type { Command } from '@/cube/shared/backend-protocol';
 import { restroomWhere } from '@/cube/entities/ledger';
 import { roomAt } from '@/cube/entities/world';
 
-import { type Floor, type Ready, settingAt } from '../../floor';
+import { type About, type Floor, type Ready, settingAt } from '../../floor';
 import { brought, settled } from '../../taxes';
 import { retold } from './telling';
-
-type About<Do extends Command['do']> = Extract<Command, { do: Do }>;
 
 /** Whether `creature` came alive out of a drawing of `account`'s and is not done with. */
 const isTheirs = (

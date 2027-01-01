@@ -1,10 +1,15 @@
-import type { Command } from '@/cube/shared/backend-protocol';
 import { restroomWhere } from '@/cube/entities/ledger';
 import { roomAt, showingAt } from '@/cube/entities/world';
 
 import { isPushService } from '@/cube-backend/shared/web-push';
 
-import { type Floor, paceIn, type Ready, WIRE_S } from '../../floor';
+import {
+  type About,
+  type Floor,
+  paceIn,
+  type Ready,
+  WIRE_S,
+} from '../../floor';
 import { PUSHED_FOR, retold } from './telling';
 
 /** How long after a creature comes alive the first push about it waits, in milliseconds: the page that shows it is deployed after the server that tells of it. */
@@ -15,10 +20,7 @@ const MOST_BROWSERS = 10;
 
 /** Has the browser at `endpoint` be told when a creature of its player's wakes, or no more; past `MOST_BROWSERS`, the one seen longest ago is not. */
 export const notifying =
-  (
-    { endpoint, isWanted }: Extract<Command, { do: 'notify' }>,
-    floor: Floor,
-  ): Ready =>
+  ({ endpoint, isWanted }: About<'notify'>, floor: Floor): Ready =>
   (orderer) => {
     const { ledger } = floor;
     const { account, epochMs } = orderer;

@@ -4,7 +4,6 @@ import {
   type Claimable,
   claimIn,
   claimText,
-  type Command,
   type Cubon,
   type Denial,
   type Taken,
@@ -20,10 +19,8 @@ import type {
 import type { Commits } from '@/cube-backend/shared/sql';
 import type { Pocket } from '@/cube-backend/entities/ledger';
 
-import { type Floor, type Ready, settingAt } from '../../floor';
+import { type About, type Floor, type Ready, settingAt } from '../../floor';
 import { brought, settled, waived } from '../../taxes';
-
-type About<Do extends Command['do']> = Extract<Command, { do: Do }>;
 
 /** The beat a cubon's sheet has: long before any sheet blew into a room. */
 const NO_BEAT = 0;

@@ -3,13 +3,13 @@ import { beforeEach, describe, it, mock } from 'node:test';
 import { z } from 'zod';
 
 import { base64urlBytes, pushKeySchema } from '@/cube/shared/backend-protocol';
+import { HOUR_MS } from '@/cube/shared/lib/clock';
 
 import { newPushKey } from './key';
 import { pusherBy } from './push';
 
 const MOZILLA = 'https://updates.push.services.mozilla.com';
 const APPLE = 'https://web.push.apple.com';
-const HOUR_MS = 3_600_000;
 const NOON = Date.UTC(2026, 11, 23, 12);
 
 const claimsSchema = z.strictObject({
