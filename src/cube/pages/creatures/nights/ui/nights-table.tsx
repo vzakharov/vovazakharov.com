@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 
-import { nightsFrom } from '@/cube/features/creatures';
+import { nightsFrom } from '@/cube/entities/world';
 
 import type { WakingAt } from '../../waking';
 import { COPY, Place } from '../../words';

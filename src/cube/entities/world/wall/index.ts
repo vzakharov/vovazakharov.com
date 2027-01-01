@@ -85,6 +85,14 @@ export {
   wayAcross,
   wayWithin,
 } from './model/maze-ways';
+export {
+  type Night,
+  nightAt,
+  nightsFrom,
+  type Showing,
+  showingAt,
+  wakingAt,
+} from './model/nights';
 export { pastWall, sightBeyond } from './model/past-portal';
 export { plant } from './model/plant';
 export { planted, plantedWord } from './model/planted';

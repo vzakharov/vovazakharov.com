@@ -1,6 +1,6 @@
 /**
  * A creature's nights by the reader's own clock: as text, as a strip and as a
- * table. When each is, by its restroom's, is `features/creatures`. Instants are
+ * table. When each is, by its restroom's, is `entities/world`. Instants are
  * milliseconds since the epoch.
  */
 

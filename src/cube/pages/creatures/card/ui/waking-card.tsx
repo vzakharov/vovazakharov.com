@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { nightsFrom, stateOf } from '@/cube/features/creatures';
+import { nightAt, wakingAt } from '@/cube/entities/world';
 
 import { useMeeting } from '../../meeting';
 import { hourOf, left } from '../../nights';
@@ -24,10 +24,9 @@ export function WakingCard({ waking, epochMs }: WakingAt) {
       cardRef.current?.scrollIntoView();
   }, [name]);
   const meeting = useMeeting(waking);
-  const [night] = nightsFrom(pace, { epochMs }, 1);
-  if (night === undefined) return null;
+  const night = nightAt(pace, { epochMs });
   const { stirsAt, outAt, backAt } = night;
-  const state = stateOf(night, epochMs);
+  const state = wakingAt(night, epochMs);
   const back = hourOf(backAt);
   const ahead = { left: left(outAt - epochMs) };
   const told = {

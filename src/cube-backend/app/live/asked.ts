@@ -9,11 +9,13 @@ import { z } from 'zod';
 import { rayHeaders } from '@/backend/shared/log';
 
 import {
+  type Browser,
   bytes32Schema,
   claimPathOf,
   drawingPathOf,
   LEDGER_PATH,
   RESET_PATH,
+  SHOWN_PATH,
 } from '@/cube/shared/backend-protocol';
 
 import {
@@ -119,6 +121,13 @@ export const forgetsIn =
   (namespace: DurableObjectNamespace, ray: string | null) =>
   async (forgotten: Forgotten): Promise<void> => {
     await told(namespace, ray, FORGOTTEN_PATH, forgotten);
+  };
+
+/** Tells the world of `namespace` that a browser has shown what it was pushed, as `World.shown` hears it. */
+export const showsIn =
+  (namespace: DurableObjectNamespace, ray: string | null) =>
+  async (browser: Browser): Promise<void> => {
+    await told(namespace, ray, SHOWN_PATH, browser);
   };
 
 /** Empties the world of `namespace`, a preview's. */

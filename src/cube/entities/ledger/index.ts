@@ -20,6 +20,7 @@ export {
   type PinnedThere,
   type Purse,
   purseOf,
+  restroomWhere,
   UNALTERED,
   type WithAltered,
   type WorldAt,

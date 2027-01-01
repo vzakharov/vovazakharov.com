@@ -5,4 +5,5 @@
  */
 
 export { default as migrations } from './model/migrations/migrations';
+export { pushKeyIn } from './model/pushing';
 export { World } from './model/world';

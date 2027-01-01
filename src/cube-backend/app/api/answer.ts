@@ -5,6 +5,8 @@ import { pick } from '@/kernel/shared/lib/collections';
 import { errorFields, type Logger } from '@/backend/shared/log';
 
 import {
+  type Browser,
+  browserSchema,
   claimOf,
   CUBON_PATH,
   DRAWING_PATH,
@@ -21,6 +23,7 @@ import {
   SESSION_PATH,
   sessionRequestSchema,
   type sessionSchema,
+  SHOWN_PATH,
   SIGNED_IN_PATH,
 } from '@/cube/shared/backend-protocol';
 
@@ -61,6 +64,8 @@ export type Answering = WithAccounts & {
   claimable: (claim: string) => Promise<string>;
   /** Has the world give a player cubons, or says why it would not. */
   grant: (granting: Granting) => Promise<GrantRefusal | null>;
+  /** Tells the world that a browser has shown what it was pushed. */
+  shown: (browser: Browser) => Promise<void>;
   /** Has the world forget a player who deleted their data. */
   forget: (forgotten: Forgotten) => Promise<void>;
   /** Empties the world of all that was done in it; null where it is no preview's. */
@@ -229,6 +234,16 @@ async function tend(request: Request, context: Answering): Promise<Response> {
       );
 }
 
+/**
+ * `POST /shown`: a browser has shown its player the last push sent to it. Its
+ * address, which only its push service and the server know, is all that proves
+ * it, so an unknown one is answered alike and never logged.
+ */
+async function shown(request: Request, context: Answering): Promise<Response> {
+  await context.shown(browserSchema.parse(await request.json()));
+  return new Response(null, { status: 204 });
+}
+
 /** The answer at an address nothing is at. */
 const missing = (headers: Record<string, string> = {}): Response =>
   Response.json({ error: 'Not found' }, { status: 404, headers });
@@ -253,6 +268,7 @@ const ROUTES: Record<
   [`POST ${DRAWING_PATH}`]: tend,
   [`GET ${CUBON_PATH}`]: cubon,
   [`POST ${CUBON_PATH}`]: grant,
+  [`POST ${SHOWN_PATH}`]: shown,
   [`POST ${RESET_PATH}`]: reset,
 };
 

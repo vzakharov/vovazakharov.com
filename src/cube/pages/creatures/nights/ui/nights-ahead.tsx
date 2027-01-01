@@ -1,5 +1,5 @@
 import { type AtEpoch, HOUR_MS } from '@/cube/shared/lib/clock';
-import { nightsFrom } from '@/cube/features/creatures';
+import { nightsFrom } from '@/cube/entities/world';
 
 import type { WithWakings } from '../../waking';
 import { COPY, Place } from '../../words';

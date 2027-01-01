@@ -4,6 +4,12 @@ import { cubonIdSchema, cubonSchema, takenSchema } from './cubon';
 import { PIN_LICENCE, strokesSchema } from './drawing';
 import { cublesSchema, entriesSchema, sheetSchema } from './ledger';
 import { locationSchema, roomKeySchema } from './presence';
+import {
+  browserSchema,
+  creatureNameSchema,
+  pushKeySchema,
+  wokenSchema,
+} from './waking';
 import { bytes32Schema, numberedSchema, type Unnumbered } from './wire';
 
 /**
@@ -24,7 +30,11 @@ import { bytes32Schema, numberedSchema, type Unnumbered } from './wire';
  * `owed`. `risen` says the player has watched their death through; `free` gives
  * cubles, where the server's world is a preview. `record` puts the score of the
  * play they were last at on the machine they sit at, whether it was lost or got
- * up from.
+ * up from. `visit` takes the player to a `creature` that came alive out of a
+ * drawing of theirs, the one they were last sent a push about where it names
+ * none, which is free and done once, and its answer says which that is and in
+ * what room; `woke` says they know of one and are not coming. `notify` has the
+ * push service's `endpoint` of their browser be told when one wakes, or no more.
  */
 export const commandSchema = z.discriminatedUnion('do', [
   numberedSchema.extend({
@@ -65,6 +75,19 @@ export const commandSchema = z.discriminatedUnion('do', [
     count: cublesSchema.positive(),
   }),
   numberedSchema.extend({ do: z.literal('record') }),
+  numberedSchema.extend({
+    do: z.literal('visit'),
+    creature: creatureNameSchema.optional(),
+  }),
+  numberedSchema.extend({
+    do: z.literal('woke'),
+    creature: creatureNameSchema,
+  }),
+  numberedSchema.extend({
+    do: z.literal('notify'),
+    ...browserSchema.shape,
+    isWanted: z.boolean(),
+  }),
 ]);
 
 export type Command = z.infer<typeof commandSchema>;
@@ -102,7 +125,7 @@ const DENIALS = [
   'no-cubon',
   /** Whoever gave the cubon away holds it no more. */
   'claimed',
-  /** The world cannot say where a cubon is. */
+  /** The world cannot say where a cubon is, or has no creature to take them to. */
   'gone',
   'own-cubon',
   /** A link gives a cubon to nobody who has one. */
@@ -111,6 +134,8 @@ const DENIALS = [
   'one-sheet',
   /** The restroom is on a floor where a cubon's sheet is not good. */
   'too-high',
+  /** A browser is told by a push service the server knows nothing of. */
+  'no-push-service',
 ] as const;
 
 export type Denial = (typeof DENIALS)[number];
@@ -202,9 +227,10 @@ export type Leaving = z.infer<typeof leavingSchema>;
 /**
  * What the world tells a page, a body's `Presence` aside. `welcome` says who
  * the session was good for. `entries` are everyone's but for players', which
- * go to that player alone, as do their `sins` and what is `taken` from them
- * whenever those change, any tax they have paid, and the one they are `owed`
- * for, null once it is not to be.
+ * go to that player alone, as do their `sins`, what is `taken` from them and
+ * which creatures have `woken` out of their drawings whenever those change, any
+ * tax they have paid, and the one they are `owed` for, null once it is not to
+ * be.
  */
 export const newsSchema = z.discriminatedUnion('news', [
   z.object({
@@ -213,8 +239,10 @@ export const newsSchema = z.discriminatedUnion('news', [
     denied: z.enum(DENIALS).optional(),
     /** The `claimText` a `share` asked for. */
     claim: z.string().optional(),
-    /** The room a `follow` asked for. */
+    /** The room a `follow` asked for, or a `visit` led to. */
     room: roomKeySchema.optional(),
+    /** The one a `visit` led to. */
+    creature: creatureNameSchema.optional(),
   }),
   sinsSchema.extend({
     news: z.literal('welcome'),
@@ -230,13 +258,17 @@ export const newsSchema = z.discriminatedUnion('news', [
      * player who has had all of a month's.
      */
     giftsFrom: z.number().optional(),
+    /** What the server signs a push by, for a browser to let it. */
+    pushKey: pushKeySchema,
     ...takenFromSchema.shape,
+    ...wokenSchema.shape,
     ...leavingSchema.shape,
   }),
   z.object({ news: z.literal('entries'), entries: entriesSchema }),
   z.object({ news: z.literal('death'), death: deathSchema }),
   sinsSchema.extend({ news: z.literal('sins') }),
   takenFromSchema.extend({ news: z.literal('taken') }),
+  wokenSchema.extend({ news: z.literal('woken') }),
   z.object({ news: z.literal('owed'), owed: owedSchema.nullable() }),
   taxedSchema.extend({ news: z.literal('taxed') }),
 ]);

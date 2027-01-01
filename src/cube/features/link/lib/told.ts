@@ -66,6 +66,10 @@ export type Told = WithGift &
     sins: number;
     /** What they have yet to be told of the cubons others have taken from them. */
     taken: readonly Taken[];
+    /** The creatures that came alive out of their drawings and that they have yet to be told of, by name. */
+    woken: readonly string[];
+    /** What the server signs a push to their browser by; null while nobody is signed in, as far as is told. */
+    pushKey: string | null;
     /** Where the player left, for a walk to go on from; null where they have never been here, as far as is told. */
     left: LastPlace | null;
     isHunted: boolean;
@@ -84,6 +88,8 @@ export const toldFrom = (ledger: Ledger): Told => ({
   purse: null,
   sins: 0,
   taken: [],
+  woken: [],
+  pushKey: null,
   isCaughtUp: false,
   spent: null,
   tax: null,
@@ -103,8 +109,8 @@ export function telling(told: Told, news: News): Told {
       const { isAshore = false, isHunted = false } = news;
       const { left = isAshore ? 'ashore' : null } = news;
       const purse = purseOf(told.ledger, player);
-      const own = pick(news, 'player', 'body', 'sins', 'taken');
-      const given = { gift, giftsFrom, purse };
+      const own = pick(news, 'player', 'body', 'sins', 'taken', 'woken');
+      const given = { gift, giftsFrom, purse, ...pick(news, 'pushKey') };
       // What is owed is told of next, where anything still is.
       return { ...told, ...own, ...given, left, isHunted, owed: null };
     }
@@ -138,6 +144,9 @@ export function telling(told: Told, news: News): Told {
     }
     case 'taken': {
       return { ...told, ...pick(news, 'taken') };
+    }
+    case 'woken': {
+      return { ...told, ...pick(news, 'woken') };
     }
     case 'owed': {
       const { owed } = news;

@@ -44,6 +44,7 @@ async function posted(
       tend: untouched,
       claimable: untouched,
       grant: untouched,
+      shown: untouched,
       forget: untouched,
       reset: null,
       now: new Date(),

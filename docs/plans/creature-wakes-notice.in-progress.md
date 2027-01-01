@@ -65,8 +65,8 @@ The first four are the operator's.
    then, not at dawn.
 5. **A push is repeated each evening until a browser has shown it**, since most
    are closed at any one evening. Each expires with the evening it is for, so
-   nobody is told of a waking hours after it. After 14 days of none shown, the
-   line in the game takes over.
+   nobody is told of a waking hours after it. Where none is shown in the 14 days
+   after the creature came alive, the line in the game takes over.
 6. **A push carries no content.** The words are fixed in the service worker, so
    nothing about a player or a creature passes through Google, Mozilla,
    Microsoft or Apple, and there is no encryption code to keep. Checked against
@@ -92,11 +92,12 @@ The first four are the operator's.
 Three private tables, beside `taken` and `waiting` in `entities/ledger`, none of
 them ever an entry of the public ledger:
 
-- **`woken`** — creature (key), account, `aliveAt`, `pushedAt` (the first push
-  sent), `isUnanswered` (its push is out, and no browser has shown it yet),
-  `isTold`, `isVisited`.
-- **`notified`** — a browser's push address (key), account. One row per browser;
-  an address belongs to whoever signed in there last.
+- **`woken`** — creature (key), account, `aliveAt`, `pushedUntil` (when the last
+  push about it runs out), `isShown` (a browser has shown one). The row goes
+  once its player has visited, or has read the line; shown by a push, it stays
+  for the click that may follow.
+- **`notified`** — a browser's push address (key), account, `seenAt`. One row
+  per browser; an address belongs to whoever signed in there last.
 - **`push_key`** — the one key pair.
 
 `comesAlive` writes a `woken` row in the one place it gives a player's drawing
@@ -106,9 +107,11 @@ from both tables. A drawing hidden since is skipped (`madeOf` is null for it).
 
 ### When
 
-`nightsFrom` and `stateOf` move from `pages/creatures` to `features/creatures`,
-so the server's alarm, the line over the walk and the public timetable read one
-clock from one place.
+`nightsFrom` and `stateOf` (now `wakingAt`) move from `pages/creatures` to
+`entities/world`, beside the restrooms' own clocks and as low as the server's
+orders can reach, so its alarm, the line over the walk and the public timetable
+read one clock from one place. `showingAt` is the part of a night somebody is
+still sent to see it in.
 
 - **The page decides on its own when to show the line.** The server only says
   which creatures its player has yet to hear of; the page knows the hour, and
@@ -128,20 +131,21 @@ clock from one place.
   is.
 - Orders: `notify` `{ endpoint, isWanted }`; `woke` `{ creature }`, the line has
   been read; `visit` `{ creature? }`, answered with the creature and its room.
-  `visit` checks that the creature is the player's, marks it told and visited,
-  carries them there and waives the tax the first time. With no creature named,
-  as from a push, it is the one pushed last among those not yet visited.
-- `POST /shown` `{ endpoint }`, from the service worker: the push now unanswered
-  was seen. The address is a secret only that browser and we hold, so it is its
-  own credential. The server keeps one push unanswered per player at a time; a
-  second creature of theirs waits for its own next evening, which keeps an empty
-  push unambiguous. The case will come up: two of today's three drawings were
-  pinned four and a half minutes apart.
+  `visit` checks that the creature is the player's, carries them there and
+  waives the tax, and the row goes with it: a second one is denied `gone`. With
+  no creature named, as from a push, it is the one pushed last. `woke` about a
+  creature not theirs changes nothing and says nothing.
+- `POST /shown` `{ endpoint }`, from the service worker: the last push sent to
+  that browser's player was seen. The address is a secret only that browser and
+  we hold, so it is its own credential. A player has one push out at a time; one
+  about a second creature of theirs waits until the first has run out, which
+  keeps an empty push unambiguous. The case will come up: two of today's three
+  drawings were pinned four and a half minutes apart.
 
 **A server that posts to an address a client gave it** is a hole unless the
 address is checked: `notify` takes only `https` on the hosts of the four push
 services (FCM, Mozilla, Windows, Apple), and refuses the rest. A player has at
-most 10 browsers on; an eleventh drops the oldest.
+most 10 browsers on; an eleventh drops the one seen longest ago.
 
 **Answers from a push service**: 404 and 410 drop the address, and with the last
 one gone the line in the game is back. Anything else is logged with its status
@@ -175,12 +179,11 @@ each get their line.
 
 ## Where the code goes
 
-- **`src/cube/features/creatures`** — `nights.ts`, moved with its test.
+- **`src/cube/entities/world/wall`** — `nights.ts`, moved with its test.
 - **`src/cube/shared/backend-protocol/waking.ts`** — the schemas above, spread
   into `world.ts`.
 - **`src/cube/features/link`** — `told.woken`, `told.pushKey`; `world.visit`,
-  `world.wokeTold`, `world.notify`. `model/world.ts` is at 352 lines and has
-  room.
+  `world.wokenTold`. `model/world.ts` is at 352 lines and has room.
 - **`src/cube/pages/cube/play/waking/`** — a new sub-slice: when a line is due
   (a pure function of the list and the clock), its hook, the toast.
 - **`src/cube/pages/cube/play/notify/`** — a new sub-slice: whether to offer,
@@ -222,9 +225,8 @@ It stays one PR: half of it would tell players in a way the other half changes.
 - **The world, over its test kit**: a row for a player's drawing as it comes
   alive, none for nobody's and none for one alive before; told once; push
   replacing the line; repeat and expiry; 14 days; the 30 minutes; two creatures
-  of one player; 410; the waiver once and the tax after it; `forget` leaving
-  nothing.
-- **Permission**: `visit` and `woke` on somebody else's creature are refused;
+  of one player; 410; the free trip, once; `forget` leaving nothing.
+- **Permission**: `visit` and `woke` on somebody else's creature do nothing;
   `/shown` with an unknown address changes nothing and says nothing.
 - **The signature**: verified with the public half, `aud` and `exp` checked. The
   push services are mocked at `fetch`.

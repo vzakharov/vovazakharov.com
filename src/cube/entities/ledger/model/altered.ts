@@ -68,6 +68,16 @@ export const isTakenIn =
   (key: string): boolean =>
     sold.has(key) || drawings.has(key);
 
+/** The key of the restroom whose drawing the creature of `name` climbs out of, null while there is none, or none it may. */
+export function restroomWhere(
+  { drawings }: Altered,
+  name: string,
+): string | null {
+  for (const [room, { creature, fate }] of drawings)
+    if (creature === name && fate === undefined) return room;
+  return null;
+}
+
 /** The world as players have changed it, read afresh each time. */
 export type WithAltered = { altered: () => Altered };
 

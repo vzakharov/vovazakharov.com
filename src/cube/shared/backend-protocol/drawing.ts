@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { roomKeySchema } from './presence';
+import { creatureNameSchema } from './waking';
 
 /**
  * The sheet a player jots on, in the whole units a drawing's points are counted
@@ -89,7 +90,7 @@ export const FATES = ['hidden'] as const;
 export const tendedSchema = z.object({
   fate: z.enum(FATES).optional(),
   redrawn: z.number().int().positive().optional(),
-  creature: z.string().min(1).optional(),
+  creature: creatureNameSchema.optional(),
 });
 
 export type Tended = z.infer<typeof tendedSchema>;

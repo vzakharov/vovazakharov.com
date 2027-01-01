@@ -24,13 +24,14 @@ import type { Beings } from '@/cube-backend/features/beings';
 import {
   arrived,
   cubonsOn,
+  fallsDue,
   type Floor,
   followingOf,
   isKept,
   type Order,
   readied,
   recordingOn,
-  settledBy,
+  shownIn,
 } from '@/cube-backend/features/orders';
 
 import { comesAlive, drawnThere } from './alive';
@@ -46,6 +47,7 @@ import {
   type Player,
   stranger,
 } from './players';
+import { pushesBy } from './pushing';
 import { reachIn } from './reaching';
 import { REDEEMABLE } from './redeemable';
 import { stirringOver } from './stirring';
@@ -110,6 +112,7 @@ export class World {
           this.#tell(account, news);
         });
       },
+      push: pushesBy(parts, { commit, after }, () => this.#floor),
       ...placingIn({
         ...pick(parts, 'clock'),
         after,
@@ -121,7 +124,7 @@ export class World {
     this.#record = recordingOn(this.#floor);
     this.cubons = cubonsOn(this.#floor, commit);
     commit(() => {
-      comesAlive(this.#floor, parts.creatures);
+      comesAlive(this.#floor, parts.creatures, parts.clock());
     });
     for (const account of this.#ledger.placed()) this.#figures.stand(account);
   }
@@ -170,6 +173,13 @@ export class World {
     return this.#commit(() => tends(this.#floor, tending, now));
   }
 
+  /** Hears from the browser at `endpoint` that it has shown what it was pushed. */
+  shown(endpoint: string): void {
+    this.#commit(() => {
+      shownIn(this.#floor, endpoint);
+    });
+  }
+
   /**
    * Ends every session opened with a cube key of one of `marks`, and leaves
    * nothing of the player `account` they are of, null for one nobody can name.
@@ -215,7 +225,7 @@ export class World {
   tick(): void {
     const now = this.#parts.clock();
     const next = this.#commit(() => {
-      const due = settledBy(this.#floor, now) ?? Infinity;
+      const due = fallsDue(this.#floor, now) ?? Infinity;
       return Math.min(this.#beings.tick(now) ?? Infinity, due);
     });
     this.#parts.wake(next === Infinity ? null : next, () => {
@@ -250,7 +260,7 @@ export class World {
     guest: Guest,
     { ask, session, since }: Extract<Command, { do: 'hello' }>,
   ): Promise<void> {
-    const { secret, clock } = this.#parts;
+    const { secret, clock, pushKey } = this.#parts;
     const at = clock();
     const now = new Date(at);
     const bearer =
@@ -272,7 +282,7 @@ export class World {
     if (death !== null) guest.send({ news: 'death', death });
     guest.greeted = false;
     if (account !== null && renewed !== null) {
-      const arrival = { account, session: renewed, epochMs: at };
+      const arrival = { account, session: renewed, epochMs: at, pushKey };
       welcomes(guest, arrival, this.#floor, {
         commit: this.#commit,
         beings: this.#beings,

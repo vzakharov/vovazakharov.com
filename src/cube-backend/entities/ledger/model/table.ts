@@ -81,6 +81,34 @@ export const taken = sqliteTable('taken', {
   isHeard: integer({ mode: 'boolean' }).notNull(),
 });
 
+/** The creatures that came alive out of players' drawings, each until its player has come to see it, or knows of it and has not. */
+export const woken = sqliteTable('woken', {
+  /** The name its code goes by. */
+  creature: text().primaryKey(),
+  account: text().notNull(),
+  /** When it came alive, in milliseconds since the epoch. */
+  aliveAt: integer().notNull(),
+  /** When the push about it that was sent last ran out, or will; null for none sent. */
+  pushedUntil: integer(),
+  /** Whether a browser has shown one. */
+  isShown: integer({ mode: 'boolean' }).notNull(),
+});
+
+/** The browsers their players are told by, each by the address its push service gave it. */
+export const notified = sqliteTable('notified', {
+  endpoint: text().primaryKey(),
+  /** Whoever was signed in there last. */
+  account: text().notNull(),
+  /** When they last were, in milliseconds since the epoch. */
+  seenAt: integer().notNull(),
+});
+
+/** The one key pushes are signed by, which browsers hold the server to. */
+export const pushKey = sqliteTable('push_key', {
+  publicKey: text().primaryKey(),
+  privateKey: text({ mode: 'json' }).$type<JsonWebKey>().notNull(),
+});
+
 /** The deaths their players have yet to watch through. */
 export const waiting = sqliteTable('waiting', {
   account: text().primaryKey(),

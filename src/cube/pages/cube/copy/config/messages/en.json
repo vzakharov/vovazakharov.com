@@ -343,6 +343,7 @@
     "one-cubon": "You have a cubon as it is. Leave some for the others.",
     "one-sheet": "You still have a sheet to draw on from the last cubon.",
     "too-high": "A cubon is good from floor 10 down. Up here the walls cost more.",
+    "no-push-service": "The cube has no way to reach this browser.",
     "away": "The world is out of reach. Try again in a moment."
   }
 }
