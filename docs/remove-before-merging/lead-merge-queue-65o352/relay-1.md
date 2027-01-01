@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 14:00 UTC on 2027-01-01.
+State checked at 14:05 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -261,6 +261,10 @@ yourself, archive the old and start a new (relay take) on 2"
     it first too"
     - Agent: 362 first, since its vet and rehearsals have all passed on `62e83629e2` and
       only the attestation is left; asked for its word, and will merge 378 right after.
+38. **Vova**, quoting "it could be another hour of rehearsals": "aren't we rehearsing on gpus
+    now? But yes go ahead"
+    - Agent: merged #362. On the card the five take 8 to 15 min each, but one after another
+      (`gpu-run.yml`, `concurrency: gpu-run`), 55 min in all; proposed a card for each.
 
 ## 3. Intent
 
@@ -304,7 +308,7 @@ each session when its turn comes, and spots collisions early.
 ## 6. State
 
 This branch: `claude/lead-merge-queue-65o352`, no PR. It holds this file and
-the session's cost row. `main` is at `3fd691b08` (#369).
+the session's cost row. `main` is at `3fd691b08` (#369), then #362.
 
 - **#367** scores of any length, a gift every day, 300 messages in ten seconds —
   merged as `86322fa26` on Vova's "Okay". Deploy and Suite green, its
@@ -464,10 +468,9 @@ worktree at `main`, holding nothing unpushed.
 
 ## 8. Next step
 
-**#362 is attested at `de64b63eac` against `3fd691b08` and its gate is clear** (squash body:
-its last "Proposed squash body:" comment). On Vova's word merge it, asked as "May I merge
-362, the arcade boards, as soon as its sign-off is in?"; check `/cube/arcade`; archive its
-session; then #378 below. Go on dispatching the merges: "I want you to dispatch the merging order".
+**#362 is merged as `471fa3e66`** on Vova's word; once its deploy and Suite are green, check
+`/cube/arcade` and archive its session, `session_01WLCYzwhJHH3RaBUj7D2Meu`. **#378 goes
+next, its word given**, then #374. Go on dispatching the merges: "I want you to dispatch the merging order".
 
 - **The card is allowed, standing**: any branch in the queue may play a rehearsal too
   slow for the free runners on it (`pnpm on:gpu rehearse:<name>`) without asking Vova;
