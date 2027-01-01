@@ -21,6 +21,7 @@ import { format, resolveConfig } from 'prettier';
 
 import {
   boardAddress,
+  nameOf,
   readBoardFiles,
   refiled,
 } from '@/board/features/filing/index.no-browser';
@@ -70,7 +71,7 @@ const at = (arg: string | undefined, what: string): string => {
 
 /** Where a board's PDF goes unless told otherwise. */
 const defaultPdf = (board: string): string =>
-  path.join(REPO_ROOT, 'tmp/board', `${path.basename(board, '.yaml')}.pdf`);
+  path.join(REPO_ROOT, 'tmp/board', `${nameOf(board)}.pdf`);
 
 /** The site whose router mounts the boards. */
 const SITE = 'vova';
@@ -87,8 +88,7 @@ async function withBoardPage(
     origin === undefined
       ? { serve: 'dev', site: SITE }
       : { serve: 'url', origin },
-    async (running) =>
-      print(new URL(boardAddress(path.basename(board, '.yaml')), running)),
+    async (running) => print(new URL(boardAddress(nameOf(board)), running)),
   );
 }
 

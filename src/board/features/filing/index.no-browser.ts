@@ -19,5 +19,6 @@ export {
   boardAddress,
   boardDir,
   boardFile,
+  nameOf,
   refiled,
 } from './lib/board-files.ts';

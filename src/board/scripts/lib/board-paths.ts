@@ -2,7 +2,10 @@
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 
-import { boardNames } from '@/board/features/filing/index.no-browser';
+import {
+  boardFile,
+  boardNames,
+} from '@/board/features/filing/index.no-browser';
 
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 
@@ -17,7 +20,7 @@ export async function boardFiles(): Promise<string[]> {
   const names = await boardNames(REPO_ROOT);
   const nested = await Promise.all(
     names.map(async (name) => {
-      const config = path.join('src', `${name}-board`, 'app/config');
+      const config = path.dirname(boardFile('', name));
       const files = await readdir(path.join(REPO_ROOT, config), {
         recursive: true,
       });

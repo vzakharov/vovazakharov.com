@@ -29,12 +29,15 @@ const EMPTY_ZONE = 'items: []\n';
 export const boardFile = (repo: string, name: string): string =>
   path.join(repo, `src/${name}-board/app/config/${name}.yaml`);
 
+/** The name `boardFile` made `board` from. */
+export const nameOf = (board: string): string => path.basename(board, '.yaml');
+
 /** Where on the site the page of the board `name` is, as the router mounts it. */
 export const boardAddress = (name: string): string => `/${name}/board`;
 
 /** Where a board's zone files and images sit: `island.yaml`'s are in `island/`. */
 export const boardDir = (board: string): string =>
-  path.join(path.dirname(board), path.basename(board, '.yaml'));
+  path.join(path.dirname(board), nameOf(board));
 
 const zoneFile = (board: string, zoneId: string): string =>
   path.join(boardDir(board), `${zoneId.replace(/^z-/, '')}.yaml`);
