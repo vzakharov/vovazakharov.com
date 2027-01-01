@@ -14,6 +14,7 @@ import {
   ID,
   OTHER_ID,
   pinIn,
+  redeem,
   shared,
   SHEET,
   strokesOf,
@@ -22,8 +23,6 @@ import {
 } from './cubons.test-kit';
 import { DOT, hungIn, ONE } from './drawings.test-kit';
 import { DEEP, NOON, standing, within } from './world.test-kit';
-
-const redeem = { do: 'redeem', cubon: ID } as const;
 
 describe('redeeming a cubon', () => {
   it('has it be a sheet, and its player in the restroom with it, for nothing', async () => {

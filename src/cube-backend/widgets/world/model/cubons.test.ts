@@ -10,6 +10,7 @@ import {
   granted,
   ID,
   OTHER_ID,
+  redeem,
   shared,
   VERA,
 } from './cubons.test-kit';
@@ -37,7 +38,7 @@ describe('granting cubons', () => {
     const boris = await world.signedIn(BORIS);
     assert.equal(world.grant({ to: BORIS, cubons: [OTHER_ID, ID] }), 'twice');
     assert.equal(boris.cubons(), undefined);
-    assert.equal(await anna.ask({ do: 'redeem', cubon: ID }), null);
+    assert.equal(await anna.ask(redeem), null);
     assert.equal(world.grant({ to: ANNA, cubons: [ID] }), 'twice');
     assert.equal(world.grant({ to: BORIS, cubons: [OTHER_ID] }), null);
   });
@@ -67,7 +68,6 @@ describe('sharing a cubon', () => {
 
 const mark = (isShared: boolean, cubon = ID) =>
   ({ do: 'mark', cubon, isShared }) as const;
-const redeem = { do: 'redeem', cubon: ID } as const;
 
 describe('marking a cubon as shared', () => {
   it('keeps it where it is and from being redeemed, until its player takes that back', async () => {

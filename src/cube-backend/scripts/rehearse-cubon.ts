@@ -130,6 +130,15 @@ const shoot = async (what: string, by: PlayerPage): Promise<void> => {
   );
 };
 
+/** Shoots the two cubons of `by`'s player among what they carry. */
+const shootCarried = async (what: string, by: PlayerPage): Promise<void> => {
+  await by.press('KeyI');
+  await by.click('Cubons 2');
+  await shoot(what, by);
+  await by.press('KeyI');
+  await by.drawn(2);
+};
+
 const NOBODYS = (): boolean => false;
 
 /** Resolves once `page` has so many cubons, and so many haunted sheets. */
@@ -195,11 +204,7 @@ async function passed(rig: Rig): Promise<void> {
   const cubons = await grant(giver, '1', 2);
   await passes(giver, 'Somebody has sent you 2 cubons');
   await shoot('sent', giver);
-  await giver.press('KeyI');
-  await giver.click('Cubons 2');
-  await shoot('carried', giver);
-  await giver.press('KeyI');
-  await giver.drawn(2);
+  await shootCarried('carried', giver);
 
   await giver.press('KeyC');
   await isOut(giver);
@@ -231,11 +236,7 @@ async function passed(rig: Rig): Promise<void> {
   assert.ok(await isSo(giver, `${REDEEM_BUTTON}.disabled`));
   await shoot('marked', giver);
   await giver.press('KeyC');
-  await giver.press('KeyI');
-  await giver.click('Cubons 2');
-  await shoot('one-marked', giver);
-  await giver.press('KeyI');
-  await giver.drawn(2);
+  await shootCarried('one-marked', giver);
   await giver.press('KeyC');
   await isOut(giver);
   assert.ok(await isSo(giver, `!${REDEEM_BUTTON}.disabled`));
