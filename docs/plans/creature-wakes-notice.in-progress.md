@@ -1,9 +1,3 @@
-> ⛔ **DRAFT — DO NOT IMPLEMENT.** This plan is not approved. Do not edit source
-> while this file is named `*.draft.do-not-implement.md` — prep and spikes go in
-> `tmp/`. On an explicit operator go-ahead, `git mv` it to `*.in-progress.md`
-> and delete this banner (quoting the go-ahead in the commit) _before_ touching
-> code.
-
 # Telling a player that what they drew is waking up
 
 ## What is asked
@@ -64,13 +58,15 @@ The first four are the operator's.
 3. **Only creatures that come alive after this ships are told of**, that being
    less to build: the row is written where `comesAlive` gives a drawing its
    creature, which for the three alive today it has already done.
-4. **The line is due from the moment the drawing stirs**, and until its creature
-   is back on the paper at dawn. The creature is out 15–48 real minutes, and a
-   player who comes in then sees the line too.
+4. **The line is due from the moment the drawing stirs until five real minutes
+   before its creature is back on the paper.** The creature is out 15–48 real
+   minutes, and a player who comes in then sees the line too, but is not sent
+   for the last few seconds of it. A push keeps to the same end: it expires
+   then, not at dawn.
 5. **A push is repeated each evening until a browser has shown it**, since most
-   are closed at any one evening. Each expires at dawn, so nobody is told of a
-   waking hours after it. After 14 days of none shown, the line in the game
-   takes over.
+   are closed at any one evening. Each expires with the evening it is for, so
+   nobody is told of a waking hours after it. After 14 days of none shown, the
+   line in the game takes over.
 6. **A push carries no content.** The words are fixed in the service worker, so
    nothing about a player or a creature passes through Google, Mozilla,
    Microsoft or Apple, and there is no encryption code to keep. Checked against
@@ -80,7 +76,13 @@ The first four are the operator's.
 7. **The server makes its own signing key** (VAPID, P-256) on first waking and
    keeps it in its SQL: no secret for the operator to add. Its contact address
    is `https://vovazakharov.com`, not an email.
-8. **No off switch in the game.** The browser's own setting for the site is one,
+8. **The sheet says CC0 to whoever is no longer asked.** Under the button that
+   pins, a player who ticked "Don't ask me again" reads "Pinning gives it away
+   under CC0.", CC0 linked, so that every drawing goes up with its terms in
+   view: one tick long ago is a weak ground for giving away what was not yet
+   drawn. It lives in `play/jotter`, and the privacy page's "Your drawings" says
+   so.
+9. **No off switch in the game.** The browser's own setting for the site is one,
    and signing out or deleting one's data ends it too.
 
 ## How it works
@@ -214,14 +216,14 @@ It stays one PR: half of it would tell players in a way the other half changes.
 
 ## Tests and how it gets looked at
 
-- **Pure functions**: when a line is due (asleep, stirring, out, a creature this
-  build lacks); whether to offer push; the fragment; the allowed hosts, with
-  lookalikes (`fcm.googleapis.com.evil.example`).
+- **Pure functions**: when a line is due (asleep, stirring, out, out but nearly
+  back, a creature this build lacks); whether to offer push; the fragment; the
+  allowed hosts, with lookalikes (`fcm.googleapis.com.evil.example`).
 - **The world, over its test kit**: a row for a player's drawing as it comes
   alive, none for nobody's and none for one alive before; told once; push
-  replacing the line; repeat and expiry at dawn; 14 days; the 30 minutes; two
-  creatures of one player; 410; the waiver once and the tax after it; `forget`
-  leaving nothing.
+  replacing the line; repeat and expiry; 14 days; the 30 minutes; two creatures
+  of one player; 410; the waiver once and the tax after it; `forget` leaving
+  nothing.
 - **Permission**: `visit` and `woke` on somebody else's creature are refused;
   `/shown` with an unknown address changes nothing and says nothing.
 - **The signature**: verified with the public half, `aud` and `exp` checked. The
