@@ -113,10 +113,10 @@ class BoardNotice(unittest.TestCase):
         self.plan(BOARD)
         self.assertEqual(self.run_hook([], organization=""), "")
 
-    def test_asks_for_a_copy_of_a_board_never_published(self) -> None:
+    def test_silent_on_a_board_that_is_not_published(self) -> None:
         self.plan(BOARD)
         self.copies.unlink()
-        self.assertIn("no copy for", self.run_hook([]))
+        self.assertEqual(self.run_hook([]), "")
 
     def test_silent_over_copies_it_cannot_read(self) -> None:
         self.plan(BOARD)

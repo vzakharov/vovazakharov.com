@@ -9,13 +9,14 @@
 import { pick } from '@/kernel/shared/lib/collections';
 import type { WithId } from '@/kernel/shared/typings';
 
-import type { Centred, Distant, Point, Zoomed } from '@/scene/shared/lib/plane';
+import type { Point, Zoomed } from '@/scene/shared/lib/plane';
 
+import { pinchFrom, toWorld, zoomAt } from '@/board/shared/lib/camera';
+import { onLink } from '@/board/shared/lib/on-link';
 import type { Item } from '@/board/entities/item';
 
-import { toWorld, zoomAt } from '../../camera/index.ts';
-import { itemIdAt, membersOf, onLink } from '../lib/dom.ts';
-import type { Board, WithCamera } from '../model/board.ts';
+import { itemIdAt, membersOf } from '../lib/dom.ts';
+import type { Board } from '../model/board.ts';
 import { addSticky, pickLineEnd, startEditing } from './actions.ts';
 import {
   find,
@@ -71,11 +72,6 @@ const shifted = (at: Point, by: Point): Point => ({
   x: Math.round(at.x + by.x),
   y: Math.round(at.y + by.y),
 });
-
-type Pinch = Distant & WithCamera & Centred;
-
-const distance = (a: Point, b: Point): number =>
-  Math.hypot(a.x - b.x, a.y - b.y);
 
 function dragged(board: Board, drag: Drag, point: Point): void {
   const dx = point.x - drag.start.x;
@@ -162,16 +158,12 @@ function dropped(board: Board, drag: Drag): void {
 export function wireGestures(board: Board): void {
   let drag: Drag | undefined;
   const pointers = new Map<number, Point>();
-  let pinch: Pinch | undefined;
+  let pinch: ReturnType<typeof pinchFrom> | undefined;
 
   function startPinch(): void {
     const [a, b] = [...pointers.values()];
     if (a === undefined || b === undefined) return;
-    pinch = {
-      distance: distance(a, b),
-      ...pick(board, 'camera'),
-      centre: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
-    };
+    pinch = pinchFrom(board.camera, a, b);
     drag = undefined;
   }
 
@@ -236,11 +228,7 @@ export function wireGestures(board: Board): void {
     pointers.set(event.pointerId, point);
     const [a, b] = [...pointers.values()];
     if (pinch !== undefined && a !== undefined && b !== undefined) {
-      board.camera = zoomAt(
-        pinch.camera,
-        pinch.centre,
-        distance(a, b) / pinch.distance,
-      );
+      board.camera = pinch(a, b);
       applyCamera(board);
       return;
     }

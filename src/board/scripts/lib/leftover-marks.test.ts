@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { decodeMarks } from './board-file.ts';
+import { decodeMarks } from '@/board/features/filing/index.no-browser';
+
 import { leftoverMarks } from './leftover-marks.ts';
 
 /** A zone file of `id@day` items, a trailing `!` marking one as new. */

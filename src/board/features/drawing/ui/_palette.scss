@@ -1,0 +1,37 @@
+// The board's colours and faces, for the element that holds it: light in every
+// theme, as the operator asked. Each face is a font name, or a `var()` a page sets.
+@mixin palette($display, $hand, $note, $body) {
+  --ground: #e8eef0;
+  --dot: #c3d0d5;
+  --ink: #1d2a30;
+  --muted: #5b6b72;
+  --paper: #fbfcfc;
+  --edge: #b9c7cc;
+  --accent: #1f6f78;
+  --accent-ink: #fff;
+  --danger: #a3372b;
+  --shadow: 0 1px 2px rgb(29 42 48 / 12%), 0 4px 12px rgb(29 42 48 / 8%);
+  --zone-alpha: 38%;
+  --font-display: #{$display}, georgia, serif;
+
+  /* Caveat for what a pen adds — zone titles, line labels; the notes in a
+     face just as informal but quiet enough to read in bulk. */
+  --font-hand: #{$hand}, 'Segoe Print', cursive;
+  --font-note: #{$note}, 'Comic Neue', system-ui, sans-serif;
+  --pencil: #3a4a52;
+  --tape: rgb(236 228 200 / 72%);
+  --lift: 0 1px 1px rgb(29 42 48 / 10%), 4px 10px 14px -6px rgb(29 42 48 / 28%);
+  --font-body: #{$body}, system-ui, sans-serif;
+
+  /* The mark on what was added last. */
+  --fresh: #d9480f;
+  --fresh-ink: #fff;
+
+  color-scheme: light;
+}
+
+// The dotted sea grid a board lies on.
+@mixin ground {
+  background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+}

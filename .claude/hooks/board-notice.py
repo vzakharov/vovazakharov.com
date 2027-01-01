@@ -6,8 +6,9 @@ A plan run as a board (`.claude/skills/mammoth/notes/`) opens with
 whose `copies.json` maps each claude.ai organization to its copy's url
 (`.claude/rules/boards.md`). The key is `organization_key()` of the session's
 `CLAUDE_CODE_ORGANIZATION_UUID`; `src/board/scripts/lib/copies.ts` reads the
-same file by the same key. A board with no copy for the session's organization
-gets a notice asking for one.
+same file by the same key. A board whose `copies.json` holds no copy for the
+session's organization gets a notice asking for one; a board with no
+`copies.json` is not published, so nothing is owed for it.
 
 Every session that picks the plan up owes its copy two calls:
 `ArtifactComments` `watch`, so a publish or a comment sent to Claude wakes it,
@@ -59,9 +60,7 @@ def say(message: str) -> None:
 
 
 def read_copies(path: Path) -> Dict[str, str]:
-    """A board's copies by organization; none when the file is not there yet."""
-    if not path.exists():
-        return {}
+    """A board's copies by organization."""
     copies = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(copies, dict):
         raise ValueError("not a map of organizations to urls")
@@ -91,6 +90,8 @@ def boards(root: Path, key: str) -> Boards:
             say(f"{plan} is run as a board and names no `src/<x>-board/app/config/`.")
             continue
         file = f"{config.group()}copies.json"
+        if not (root / file).exists():
+            continue
         try:
             url = read_copies(root / file).get(key)
         except (OSError, ValueError) as error:

@@ -7,6 +7,7 @@
 export {
   type Item,
   itemSchema,
+  type LineItem,
   mergeItems,
   newerThan,
   parseDbRow,
