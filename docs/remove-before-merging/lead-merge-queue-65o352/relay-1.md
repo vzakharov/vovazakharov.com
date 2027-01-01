@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 13:09 UTC on 2027-01-01.
+State checked at 13:46 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -470,9 +470,10 @@ word, merge, then go on dispatching the merges: "I want you to dispatch the merg
 - **After every merge to `main`** that changes `src/cube-board` or `src/board`,
   until #374 lands, message the board's session, `session_01WLCYzwWk2t5eJU9Ta2wG5R`.
 - **Before every merge**, look whether the PR's board files say what it changes.
-- **#378**, index files hold re-exports only, `refactor:`, publishes nothing → **attested at
-  `da82f1c159` against `0a4690e11`, before #369 landed; waits for Vova's word**, then takes
-  `main` in (clean), vets (6 min) and merges. After it
+- **#378**, index files hold re-exports only, `refactor:`, publishes nothing → **not ready:
+  Vova asked its session for a wording fix in the lint message and `barrels.md`, so
+  `da82f1c159` must not be merged.** It takes `main` in (#369), vets, attests again and
+  sends me the head; then the merge needs Vova's word. After it
   lands, tell both: its lint rule holds their index files too, and `deploy.yml` reads the
   live Worker's address from `backend-protocol/backend.ts`. Index files: only re-exports, and
   a lint rule for it, `session_01WLCYzwPMHpCUVFSr5BMZ2M`, to be archived then.
