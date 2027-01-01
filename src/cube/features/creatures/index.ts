@@ -8,7 +8,7 @@ export { KAREN } from './config/karen';
 export { asDrawing } from './model/drawn';
 export type { Climber, Kicking, Trailing } from './model/habits';
 export { homeOf } from './model/home';
-export { type Creature, CREATURES } from './model/made';
+export { type Creature, CREATURES, FISH_IN_SHOES } from './model/made';
 export {
   type Climbed,
   type Climbing,

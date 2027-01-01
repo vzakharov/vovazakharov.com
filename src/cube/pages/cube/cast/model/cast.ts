@@ -38,6 +38,10 @@ import {
   dancedTo,
   dancersCry,
   dancingOne,
+  fishInShoes,
+  fishsFlood,
+  type FloodAct,
+  floodsHeard,
   karen,
   type LastingAct,
   type NightScene,
@@ -51,16 +55,18 @@ import {
   tapHeard,
   thresholdOf,
 } from '../../creatures';
+import type { Flooded } from '../../lens';
 import { bandAt } from './band';
 
 /**
- * What a creature does with its night, what of that goes on being heard, and
- * what music there is to it; and what it cries with of the evening before, where
- * that is not `voice`'s to say.
+ * What a creature does with its night, what of that goes on being heard, the
+ * water of its that stands in a room, and what music there is to it; and what
+ * it cries with of the evening before, where that is not `voice`'s to say.
  */
 type Part = {
   act: CreatureAct;
   lasting?: LastingAct;
+  floods?: FloodAct;
   songs?: (out: OutAllNight) => readonly Song[];
   cry?: CryOfNight;
 };
@@ -72,6 +78,10 @@ const CAST: ReadonlyMap<string, Part> = new Map([
   ['cat-in-a-mug', { act: catInAMug, lasting: tapHeard }],
   ['nobody-in-it', { act: nobodyInIt, lasting: nobodyHeard }],
   ['karen', { act: karen }],
+  [
+    'fish-in-shoes',
+    { act: fishInShoes, lasting: floodsHeard, floods: fishsFlood },
+  ],
 ]);
 
 function partOf({ name }: Creature): Part {
@@ -179,22 +189,25 @@ const doorsHeard = (scene: NightScene): Heard[] =>
     ];
   });
 
-/** What the creatures abroad at an instant show in the rooms `settingOf` knows, and sound like there. */
+/** What the creatures abroad at an instant show in the rooms `settingOf` knows, and sound like there, and the water one of them has standing in one. */
 export function creaturesOut(
   { settingOf }: Settings,
   now: Now,
-): { quads: Quad[]; heard: Heard[] } {
+): Flooded & { quads: Quad[]; heard: Heard[] } {
   const quads: Quad[] = [];
   const heard: Heard[] = [];
+  let flooded: Flooded['flooded'] = null;
   for (const out of abroad(now)) {
     const scene = { ...out, settingOf };
-    const { quads: own, sounds } = partOf(out.creature).act(scene);
+    const { act, floods } = partOf(out.creature);
+    const { quads: own, sounds } = act(scene);
+    flooded ??= floods?.(scene) ?? null;
     const { room } = stayAt(out.stays, out.sinceDusk);
     quads.push(...own);
     for (const sound of sounds) heard.push({ ...sound, room });
     heard.push(...doorsHeard(scene));
   }
-  return { quads, heard };
+  return { quads, heard, flooded };
 }
 
 const ownCry = (creature: Creature | null): CryOfNight | undefined =>
@@ -246,6 +259,21 @@ export const creaturesLasting = (
         settingOf: (room) => (isNear(ear, room) ? settingAt(room) : null),
       }) ?? [],
   );
+
+/** How deep a creature has the water stand in `room` at an instant, as `settingAt` has that, in room sides: 0 where none has. */
+export function waterIn(
+  room: Room,
+  settingAt: (room: Room) => Setting,
+  now: Now,
+): number {
+  const settingOf = (asked: Room): Setting | null =>
+    roomKey(asked) === roomKey(room) ? settingAt(asked) : null;
+  const floods = abroad(now).map(
+    (out) =>
+      partOf(out.creature).floods?.({ ...out, settingOf })?.waterline ?? 0,
+  );
+  return Math.max(0, ...floods);
+}
 
 /** The doors creatures have open at an instant, going from one room to the next. */
 export const doorsAjar = (now: Now): Ajar[] =>

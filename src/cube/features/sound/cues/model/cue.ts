@@ -26,6 +26,7 @@ import { cap } from './pen';
 import { gift } from './reward';
 import { splash } from './splash';
 import { creak, mew, patter, pop, rustle, scrape, sheet } from './stirs';
+import { gasp, glug, slop, squelch } from './wet';
 
 /** How far to an ear's right a sound is. */
 type Sided = {
@@ -216,6 +217,18 @@ export function samplesOf(
     }
     case 'huff': {
       return huff(seed, rate);
+    }
+    case 'squelch': {
+      return squelch(seed, rate);
+    }
+    case 'glug': {
+      return glug(seed, rate);
+    }
+    case 'slop': {
+      return slop(seed, rate);
+    }
+    case 'gasp': {
+      return gasp(seed, rate);
     }
     default: {
       throw new TypeError(`Not a cue: ${String(cue satisfies never)}`);

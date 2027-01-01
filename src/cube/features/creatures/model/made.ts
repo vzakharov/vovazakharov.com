@@ -4,9 +4,12 @@ import type { PinnedThere } from '@/cube/entities/ledger';
 
 import { CAT_IN_A_MUG } from '../config/cat-in-a-mug';
 import { DANCING_ONE } from '../config/dancing-one';
+import { FISH_OUTLINED } from '../config/fish-in-shoes';
+import { FISH_FILLED_IN } from '../config/fish-in-shoes-filled';
 import {
   CAT_IN_A_MUG_HABITS,
   DANCING_ONE_HABITS,
+  FISH_IN_SHOES_HABITS,
   KAREN_HABITS,
   NOBODY_IN_IT_HABITS,
   SIDELONG_HABITS,
@@ -38,6 +41,9 @@ export type Creature = Named &
 
 /** Whose it is: which creature's. */
 export type OfCreature = { creature: Creature };
+
+/** What `fish-in-shoes` climbs out of, in the order it was drawn. */
+export const FISH_IN_SHOES = { ...FISH_OUTLINED, ...FISH_FILLED_IN };
 
 /** Every creature there is, in the order they were made. */
 export const CREATURES: readonly Creature[] = [
@@ -103,5 +109,18 @@ export const CREATURES: readonly Creature[] = [
     title: 'Karen',
     byline: 'Has been waiting long enough',
     lede: 'A furious face, two enormous trainers and no body to speak of in between. She gives everything a fair chance to hurry up.',
+  },
+  {
+    name: 'fish-in-shoes',
+    lines: FISH_IN_SHOES,
+    ...FISH_IN_SHOES_HABITS,
+    restroom: '32/188901643/337147660',
+    homeFloor: 32,
+    pinnedAt: 1_798_823_927_952,
+    whatItIs:
+      'A glum fish that has to go on foot, with both its eyes on one side and all the water it has in its laced-up shoes: it tries the air of one room after another with a toe, and where that will do it lets the water out until the room is full of it, and swims.',
+    title: 'Sole',
+    byline: 'A fish that has to go on foot',
+    lede: 'Both its eyes are on one side, and all the water it has is in its laced-up shoes. It tries the air of one room after another with a toe, and is very hard to please.',
   },
 ];

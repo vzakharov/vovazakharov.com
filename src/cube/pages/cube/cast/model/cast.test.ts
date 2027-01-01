@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import { type Pinned, UNALTERED } from '@/cube/entities/ledger';
 import {
   NIGHT,
@@ -30,6 +31,7 @@ import {
   creaturesOut,
   doorsAjar,
   type Heard,
+  waterIn,
 } from './cast';
 
 /** One night of `creature` out of its own restroom, its stroll found, and what a page is shown of it `since` seconds after dusk. */
@@ -86,6 +88,8 @@ await Promise.all(
             creaturesOut(known, hidden(since)),
             creaturesOut(known, never(since)),
           );
+          const { room } = stayAt(stays, since);
+          assert.equal(waterIn(room, inside, hidden(since)), 0);
         }
       });
 
@@ -94,7 +98,7 @@ await Promise.all(
           const seen = creaturesOut(known, now(since));
           assert.deepEqual(seen, creaturesOut(known, now(since)));
           if (since < 0 || since > lasts) {
-            assert.deepEqual(seen, { quads: [], heard: [] });
+            assert.deepEqual(seen, { quads: [], heard: [], flooded: null });
           }
         }
         const { quads } = creaturesOut(known, now(lasts / 2));
@@ -187,4 +191,23 @@ await describe('what a creature is long at', async () => {
       });
     }),
   );
+});
+
+await describe('the water a creature lets stand', async () => {
+  const fish = CREATURES.find(({ name }) => name === 'fish-in-shoes');
+  assert.ok(fish);
+  const { lasts, stays, now } = await nightOut(fish);
+
+  await it('is as deep to wade in as it is seen to be, and in the one room it is in', () => {
+    let deepest = 0;
+    for (const since of seconds(0, lasts, 5)) {
+      const { room } = stayAt(stays, since);
+      const deep = waterIn(room, inside, now(since));
+      const { flooded } = creaturesOut(known, now(since));
+      assert.equal(flooded?.waterline ?? 0, deep);
+      assert.equal(waterIn({ ...room, x: room.x + 1n }, inside, now(since)), 0);
+      deepest = Math.max(deepest, deep);
+    }
+    assert.ok(deepest > EYE_HEIGHT);
+  });
 });

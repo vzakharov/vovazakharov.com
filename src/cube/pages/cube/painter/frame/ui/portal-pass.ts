@@ -180,7 +180,11 @@ export function createPortalPass(
         ink.draw(pass, uniforms.group);
       }
       pass.end();
-      return reflection.run(encoder, through.seen, moving !== null);
+      return reflection.run(encoder, through.seen, {
+        walkers: moving !== null,
+        flood: null,
+        seconds: 0,
+      });
     },
     lay: (pass, beyond, viewProjection, opening) => {
       device.queue.writeBuffer(doorway, 0, Float32Array.from(viewProjection));

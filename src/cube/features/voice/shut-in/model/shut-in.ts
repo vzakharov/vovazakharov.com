@@ -2,6 +2,7 @@ import type { Rendering } from '@/sound/shared/signal';
 
 import { undecided } from '../../undecided';
 import { catInAMug } from './cat-in-a-mug';
+import { fishInShoes } from './fish-in-shoes';
 import { karen } from './karen';
 import { nobodyInIt } from './nobody-in-it';
 import { sidelong } from './sidelong';
@@ -16,6 +17,7 @@ export type ShutIn = (seed: number, seconds: number, rate: number) => Rendering;
 const CRIES: ReadonlyMap<string, ShutIn> = new Map([
   ['cat-in-a-mug', catInAMug],
   ['nobody-in-it', nobodyInIt],
+  ['fish-in-shoes', fishInShoes],
   ['sidelong', sidelong],
   ['karen', karen],
 ]);

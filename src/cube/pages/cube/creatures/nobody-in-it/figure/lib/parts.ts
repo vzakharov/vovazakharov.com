@@ -144,7 +144,7 @@ const pinkOn = (lip: keyof typeof LIPS): Strip[] =>
       offPaper(point, onBeard(LIPSTICK + 5.5)(point)),
     );
     if (!a || !b || !c || !d) throw new Error('A patch of fewer corners');
-    return { corners: [a, b, c, d], along: [0.5, 0.5, 0.5, 0.5], dye: PINK };
+    return { corners: [a, b, c, d], along: [0.5, 0.5, 0.5, 0.5], ink: PINK };
   });
 
 /** How high and how wide some of it is where it was drawn. */

@@ -80,7 +80,7 @@ export function jumped(
   let farthest = 0;
   for (const [nth, quad] of before.entries()) {
     const then = after[nth];
-    if (then === undefined) return null;
+    if (then === undefined || then.paint !== quad.paint) return null;
     const over: Vec3 = [
       Number(then.room.x - quad.room.x),
       0,

@@ -4,7 +4,7 @@ import type { DrawingOf, WithHung } from '@/cube/features/paper';
 import type { Inked } from '@/cube/features/talk';
 
 import type { Heard } from '../../cast';
-import type { Lamplit } from '../../lens';
+import type { Flooded, Lamplit } from '../../lens';
 import { floorsIn, type Scenery } from '../../mesh';
 import type { Stage } from '../../painter';
 import { openSheets } from '../../pinned';
@@ -36,7 +36,7 @@ export const floorsFor = (
 /**
  * Keeps on `stage` what changes by itself in the rooms uploaded to it: each
  * call puts there one instant's movers and boards, the drawings pinned up being
- * those `drawingOf` gives, and answers with its sounds and its lamps. A drawing
+ * those `drawingOf` gives, and answers with its sounds, its lamps and its water. A drawing
  * that is up is taken out of `awaited`, the player's own that no wall has shown
  * yet.
  */
@@ -53,7 +53,7 @@ export function performedOn(
   return (
     { mesh, lenses }: Played,
     { clock, epochMs, among, walkers, badges, ink, ...bearing }: Instant,
-  ): Lamplit & { heard: Heard[] } => {
+  ): Lamplit & Flooded & { heard: Heard[] } => {
     const { cords, ...plaques } = mesh.plaques(epochMs);
     const { world } = bearing;
     const { lamps, shownIn, ...pinned } = mesh.pinned(
@@ -66,7 +66,11 @@ export function performedOn(
       stage.uploadBoards([...mesh.boards, ...plaques.boards, ...pinned.boards]);
       hung = { mesh, key };
     }
-    const { quads, heard } = goingOn(mesh, { clock, epochMs }, bearing);
+    const { quads, heard, flooded } = goingOn(
+      mesh,
+      { clock, epochMs },
+      bearing,
+    );
     const shown = [...among, ...quads, ...cords].filter(({ room }) =>
       lenses.has(room.n),
     );
@@ -80,7 +84,7 @@ export function performedOn(
       );
       isMoving = moves;
     }
-    return { heard, lamps };
+    return { heard, lamps, flooded };
   };
 }
 

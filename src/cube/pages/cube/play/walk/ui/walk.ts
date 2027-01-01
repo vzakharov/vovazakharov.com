@@ -2,7 +2,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { shownId } from '@/cube/shared/backend-protocol';
 import { keeping } from '@/cube/shared/keeping';
-import { type Facing, farSideOf } from '@/cube/entities/world';
+import { type Facing, farSideOf, type Room } from '@/cube/entities/world';
 import { NOBODY_SIGNED_IN, type World } from '@/cube/features/link';
 import {
   bindInput,
@@ -13,6 +13,7 @@ import {
   isStanding,
   onSill,
   plantedHoled,
+  plantedSetting,
   plantedWalls,
   play as playFrame,
   type Player,
@@ -22,8 +23,10 @@ import {
   takenOf,
   targetOf,
 } from '@/cube/features/player';
+import { strolled } from '@/cube/widgets/strolls';
 
 import { openArcade } from '../../../arcade';
+import { waterIn } from '../../../cast';
 import { halfAcrossOf } from '../../../lens';
 import type { Selling } from '../../../room';
 import { mountCube, visitors } from '../../../scene';
@@ -151,6 +154,12 @@ export function walk(
     ...plantedWalls,
     beyond: (door: Facing) => farSideOf(door, now()),
   };
+  const deepAt = (room: Room): number =>
+    waterIn(room, (asked) => plantedSetting(asked), {
+      world: link.altered(),
+      epochMs: now(),
+      strolled,
+    });
   const abroad = walkOutside(input === null ? null : ashore, {
     now,
     woken: () => asleep?.woken() ?? false,
@@ -285,7 +294,7 @@ export function walk(
                 ...sheet.heard(was, known),
               },
               seconds,
-              { ...ways, ...pick(known, 'pushed') },
+              { ...ways, ...pick(known, 'pushed'), wading: deepAt(pose) },
               here,
               around,
             );

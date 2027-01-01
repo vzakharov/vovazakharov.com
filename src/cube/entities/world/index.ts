@@ -21,6 +21,7 @@ export {
   OVER_BALL,
   padOf,
   PRESSING,
+  type Ring,
   turnedAbout,
   type WhichHand,
 } from './hand';

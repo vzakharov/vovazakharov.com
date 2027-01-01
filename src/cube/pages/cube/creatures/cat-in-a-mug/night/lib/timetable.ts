@@ -4,7 +4,7 @@ import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import type { Creature, Stay } from '@/cube/features/creatures';
 
-import type { During } from '../../../scene';
+import type { PlannedOf } from '../../../scene';
 import { type Deed, type Doing, type Filled, fullIn, TAKES } from './doings';
 
 /** Seconds between two things it does, and before the first and after the last in a room: what the way there and out again is walked in. */
@@ -14,7 +14,7 @@ const WALKS = 28;
 const OVERSLEEPS = 40;
 
 /** What it does in one of its stays, by when, and how full it comes there. */
-export type Planned = Filled & During & { deeds: readonly Deed[] };
+export type Planned = Filled & PlannedOf<Deed>;
 
 const IDLES = ['nap', 'escape', 'peek'] as const;
 type Idle = (typeof IDLES)[number];

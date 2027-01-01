@@ -47,6 +47,10 @@ export const ROOM_CUES = [
   'clang',
   'tut',
   'huff',
+  'squelch',
+  'glug',
+  'slop',
+  'gasp',
 ] as const;
 export type RoomCue = (typeof ROOM_CUES)[number];
 

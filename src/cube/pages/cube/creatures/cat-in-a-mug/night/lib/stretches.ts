@@ -16,7 +16,7 @@ import {
   type Stepped,
   thresholdOf,
 } from '../../../roam';
-import { eachNight, type WithRounds } from '../../../scene';
+import { eachNight, type NightOf, type RoundOf } from '../../../scene';
 import { type Filled, fullIn } from './doings';
 import { besideStall, type Errand, errandIn, SIZE } from './spots';
 import { type Planned, timetableOf } from './timetable';
@@ -42,8 +42,7 @@ export function stallSpotIn(setting: Setting): Spot | null {
 const FOLDS = { whole: 0.1, from: 0.2 };
 
 /** A room on its way as it goes about it: one stretch after another from its coming in, or out of its stall, to its going. */
-export type Round = {
-  course: readonly Stretch[];
+export type Round = RoundOf<Stretch> & {
   /** How far in its arm is, 0 to 1, at such a place: by a basin it would have its elbow in it. */
   foldedAt: (at: InRoom) => number;
 };
@@ -107,7 +106,7 @@ function roundIn(
 }
 
 /** One night of it: all it means to do, and each room of it as it is gone about. */
-export type Night = WithRounds<Round> & { planned: readonly Planned[] };
+export type Night = NightOf<Planned, Round>;
 
 export const catsNight = eachNight((creature, night, stays) => {
   const planned = timetableOf(night, stays, creature);

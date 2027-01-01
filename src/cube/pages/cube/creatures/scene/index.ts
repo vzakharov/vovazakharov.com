@@ -3,11 +3,21 @@
  * answers with.
  */
 
-export { type During, eachNight, type WithRounds } from './model/nights';
+export {
+  type DeedOf,
+  type During,
+  eachNight,
+  type InOrder,
+  type NightOf,
+  type PlannedOf,
+  type RoundOf,
+  type WithRounds,
+} from './model/nights';
 export {
   atHome,
   type CreatureAct,
   type CryOfNight,
+  type FloodAct,
   type LastingAct,
   type NightScene,
   type OnSheet,

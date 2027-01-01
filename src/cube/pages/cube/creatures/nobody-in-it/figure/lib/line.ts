@@ -1,4 +1,4 @@
-import type { WithWide } from '@/kernel/shared/typings';
+import type { WithInk, WithWide } from '@/kernel/shared/typings';
 
 import type { WithAlong } from '@/scene/shared/lib/plane';
 
@@ -25,10 +25,9 @@ export type PenNib = WithWide & {
 export type Joint = Located & WithAlong & { lifts: Vec3 };
 
 /** One flat stretch of a line, and how far along it each corner is. */
-export type Strip = {
+export type Strip = WithInk & {
   corners: Quad['corners'];
   along: readonly [number, number, number, number];
-  dye: number;
 };
 
 /** A line turning back on itself by more than this, as a cosine, ends there, and another begins. */
@@ -100,10 +99,10 @@ function runOf(run: readonly Joint[], nib: PenNib): Strip[] {
   return outlines.slice(1).flatMap(([to, until], nth) => {
     const [from, since] = outlines[nth] ?? [to, until];
     const along = [since, until, until, since] as const;
-    const strip = (a: number, b: number, dye: number): Strip[] => {
+    const strip = (a: number, b: number, ink: number): Strip[] => {
       const corners = [from[a], to[a], to[b], from[b]];
       const [p, q, r, s] = corners;
-      return p && q && r && s ? [{ corners: [p, q, r, s], along, dye }] : [];
+      return p && q && r && s ? [{ corners: [p, q, r, s], along, ink }] : [];
     };
     return [
       ...strip(0, 1, nib.onTop),

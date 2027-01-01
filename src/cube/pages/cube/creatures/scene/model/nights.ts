@@ -1,3 +1,5 @@
+import type { Ranged } from '@/kernel/shared/typings';
+
 import type { Setting } from '@/cube/entities/world';
 import type { Creature, Stay } from '@/cube/features/creatures';
 
@@ -8,6 +10,23 @@ export type During = { during: Stay };
 export type WithRounds<Round> = {
   /** `setting` is the room of `stay`, which is one no slab has a hole in: found once somebody sees it, and then once, whoever has that room. */
   roundOf: (stay: Stay, setting: Setting) => Round;
+};
+
+/** Which of all a creature's deeds of the night it is. */
+export type InOrder = { inOrder: number };
+
+/** Something a creature does, `from` when `to` when in seconds since dusk. */
+export type DeedOf<Doing extends string> = Ranged & InOrder & { does: Doing };
+
+/** What a creature means to do in one of its stays, by when. */
+export type PlannedOf<Deed> = During & { deeds: readonly Deed[] };
+
+/** A room on its way as it is gone about, one stretch after another. */
+export type RoundOf<Stretch> = { course: readonly Stretch[] };
+
+/** One night of a creature: all it means to do, and each room of it as it is gone about. */
+export type NightOf<Planned, Round> = WithRounds<Round> & {
+  planned: readonly Planned[];
 };
 
 type ByNight<T> = (

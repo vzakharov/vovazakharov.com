@@ -124,7 +124,7 @@ function gape(
     return {
       corners: [edge(from, 1.1), edge(to, 1.1), edge(to, 0), edge(from, 0)],
       along: [from, to, to, from],
-      dye: 0x1c_08_1a,
+      ink: 0x1c_08_1a,
     };
   });
 }
@@ -171,7 +171,7 @@ function legOf(
 
 const painted = (
   room: Room,
-  { corners, dye }: Strip,
+  { corners, ink }: Strip,
   place: Placing,
   along: Strip['along'],
 ): Quad => {
@@ -184,7 +184,7 @@ const painted = (
       place(c, along[2]),
       place(d, along[3]),
     ],
-    { stuff: 'paper', tint: dye },
+    { stuff: 'paper', tint: ink },
   );
 };
 
