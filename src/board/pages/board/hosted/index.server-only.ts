@@ -3,4 +3,6 @@
  * page.
  */
 
-export { hostedBoard } from './ui/hosted-board.tsx';
+export { fileParams, GET } from './api/file-route.ts';
+export { boardParams } from './api/hosted-board.ts';
+export { BoardPage, generateMetadata, viewport } from './ui/board-page.tsx';

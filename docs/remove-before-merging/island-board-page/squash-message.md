@@ -6,9 +6,8 @@ live editing, a second copy to keep in step with the repo. It is now a
 page of the site at /island/board, unlisted, noindex and read-only like
 the cube's, and its YAML in the repo is the one copy.
 
-Both boards are drawn by one page in src/board: a board's app holds its
-YAML and the address it is served at, and its two route files name it.
-The live editor, `board build`, `sync` and `snapshot`, the record of
+One route, /<name>/board, serves every src/<name>-board app, so a new
+board is its YAML and nothing else. The live editor, `board build`, `sync` and `snapshot`, the record of
 artifact copies and the reminder hook are gone; `board pdf` and `board
 refile` stay, and the island now prints from its page too. A push that
 changes src/board or any src/*-board app publishes vova whatever its

@@ -29,6 +29,9 @@ const EMPTY_ZONE = 'items: []\n';
 export const boardFile = (repo: string, name: string): string =>
   path.join(repo, `src/${name}-board/app/config/${name}.yaml`);
 
+/** Where on the site the page of the board `name` is, as the router mounts it. */
+export const boardAddress = (name: string): string => `/${name}/board`;
+
 /** Where a board's zone files and images sit: `island.yaml`'s are in `island/`. */
 export const boardDir = (board: string): string =>
   path.join(path.dirname(board), path.basename(board, '.yaml'));

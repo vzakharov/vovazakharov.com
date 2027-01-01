@@ -10,7 +10,7 @@ import { rungsOf, servedPicture, sizeOf, WHOLE } from '../lib/ladder.ts';
 import { pictureSizes } from './picture-sizes.ts';
 
 /** A file's address under its board's: `<folder>/<file>`. */
-type ServedFile = WithFile & { folder: string };
+export type ServedFile = WithFile & { folder: string };
 
 const TYPES: Readonly<Record<string, string>> = {
   '.webp': 'image/webp',
@@ -43,25 +43,22 @@ async function everyFile(
   ]);
 }
 
-type GETProps = { params: Promise<ServedFile> };
-
 /**
- * The route serving a board's files, which the export writes out whole. Both
- * maps hold each file's path on disk by the address its item gives it.
+ * The files a board's page shows, and the answer that serves each. Both maps
+ * hold each file's path on disk by the address its item gives it.
  */
-export function fileRoute(
+export function servedFiles(
   pictures: ReadonlyMap<string, string>,
   icons: ReadonlyMap<string, string>,
 ) {
   const files = everyFile(pictures, icons);
   return {
-    generateStaticParams: async (): Promise<ServedFile[]> =>
+    list: async (): Promise<ServedFile[]> =>
       [...(await files).keys()].map((address) => ({
         folder: path.posix.dirname(address),
         file: path.posix.basename(address),
       })),
-    GET: async (_request: Request, { params }: GETProps): Promise<Response> => {
-      const { folder, file } = await params;
+    respond: async ({ folder, file }: ServedFile): Promise<Response> => {
       const made = (await files).get(`${folder}/${file}`);
       const type = TYPES[path.extname(file)];
       if (made === undefined || type === undefined)

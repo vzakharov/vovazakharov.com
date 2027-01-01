@@ -11,8 +11,8 @@
  *     --quality <1-100>               the pictures' JPEG quality, 80 by default
  *     --origin <url>                  the board's site, already up there
  *
- * `pdf` prints a board from its page on the site its `served.json` names, off a
- * dev server of its own unless `--origin` names one.
+ * `pdf` prints a board from its page on the site, off a dev server of its own
+ * unless `--origin` names one.
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -20,8 +20,8 @@ import { parseArgs } from 'node:util';
 import { format, resolveConfig } from 'prettier';
 
 import {
+  boardAddress,
   readBoardFiles,
-  readServed,
   refiled,
 } from '@/board/features/filing/index.no-browser';
 
@@ -72,18 +72,23 @@ const at = (arg: string | undefined, what: string): string => {
 const defaultPdf = (board: string): string =>
   path.join(REPO_ROOT, 'tmp/board', `${path.basename(board, '.yaml')}.pdf`);
 
+/** The site whose router mounts the boards. */
+const SITE = 'vova';
+
 /** Hands `print` the page to print `board` from, up for as long as it runs. */
 async function withBoardPage(
   board: string,
   origin: string | undefined,
   print: (page: URL) => Promise<void>,
 ): Promise<void> {
-  const { site, address } = await readServed(board);
   // A site's dev server starts in the site's directory.
-  process.chdir(path.join(REPO_ROOT, 'sites', site));
+  process.chdir(path.join(REPO_ROOT, 'sites', SITE));
   await withPageServer(
-    origin === undefined ? { serve: 'dev', site } : { serve: 'url', origin },
-    async (running) => print(new URL(address, running)),
+    origin === undefined
+      ? { serve: 'dev', site: SITE }
+      : { serve: 'url', origin },
+    async (running) =>
+      print(new URL(boardAddress(path.basename(board, '.yaml')), running)),
   );
 }
 

@@ -28,6 +28,12 @@ export const IMAGES = 'images';
 
 const isZoneFile = (name: string): boolean => name.endsWith('.yaml');
 
+/** Every board there is: each `src/<name>-board` app is one. */
+export const boardNames = async (repo: string): Promise<string[]> =>
+  (await readdir(path.join(repo, 'src'))).flatMap(
+    (app) => /^(.+)-board$/.exec(app)?.[1] ?? [],
+  );
+
 /** The board's own file, then its zones' in name order. */
 export async function readBoardFiles(board: string): Promise<BoardFiles> {
   const zones = (await entries(boardDir(board)))

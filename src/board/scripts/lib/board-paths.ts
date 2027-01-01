@@ -2,6 +2,8 @@
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 
+import { boardNames } from '@/board/features/filing/index.no-browser';
+
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 
 const BOARD_FILE = /^src\/([^/]+-board)\/app\/config\/.+\.yaml$/;
@@ -12,16 +14,14 @@ export const boardOf = (file: string): string | undefined =>
 
 /** Every board file in the worktree, by its path from the repo root. */
 export async function boardFiles(): Promise<string[]> {
-  const apps = (await readdir(path.join(REPO_ROOT, 'src'))).filter((name) =>
-    name.endsWith('-board'),
-  );
+  const names = await boardNames(REPO_ROOT);
   const nested = await Promise.all(
-    apps.map(async (app) => {
-      const config = path.join('src', app, 'app/config');
-      const names = await readdir(path.join(REPO_ROOT, config), {
+    names.map(async (name) => {
+      const config = path.join('src', `${name}-board`, 'app/config');
+      const files = await readdir(path.join(REPO_ROOT, config), {
         recursive: true,
       });
-      return names.map((name) => path.join(config, name));
+      return files.map((file) => path.join(config, file));
     }),
   );
   return nested

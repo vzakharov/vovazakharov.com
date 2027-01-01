@@ -6,14 +6,12 @@ paths:
 
 # How a board reaches the operator
 
-**A board is a page of the site**, unlisted and read-only, at the address the
-`served.json` beside its file gives: `vovazakharov.com/cube/board` and
-`vovazakharov.com/island/board`. Every merge that changes a board publishes it
-(`.claude/rules/deployment.md`).
+**A board is a page of the site**, unlisted and read-only, at
+`vovazakharov.com/<name>/board`: `/cube/board` and `/island/board`. Every merge
+that changes a board publishes it (`.claude/rules/deployment.md`).
 
-**A new board is its app with the YAML and a `served.json`, and two route files
-at that address** calling `hostedBoard` with its name, as the cube board's under
-`sites/vova/app/(game)/cube/board/` do; all else is `src/board`'s.
+**A new board is its app, `src/<name>-board`, with the YAML at
+`app/config/<name>.yaml`**, and nothing else: one route serves every such app.
 
 **`pnpm board pdf <board.yaml>` prints a board as a one-page PDF**, which is
 sent to the operator as a file; `--light` halves its size, for a look on a
