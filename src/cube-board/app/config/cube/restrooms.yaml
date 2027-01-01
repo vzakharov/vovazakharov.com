@@ -229,6 +229,13 @@ items:
     src: images/restroom-karen.webp
     text: 'Her legs start at the neck, so that’s how she walks. She’s been kept waiting, and once her patience runs out she kicks whatever is there and leaves the tick off her trainers on it. “If the Karens Guild ever issues a cease & desist,” said Vova, “we rename to jaren”'
     fresh: true
+  - id: restroom-img-fish-in-shoes
+    type: image
+    updated: [2027-01-01T21:15:03.000Z, agent:cube]
+    box: [11790, 11640, 626]
+    src: images/restroom-fish-in-shoes.webp
+    text: 'A fish that has to go on foot, and carries all its water in its shoes. It tries the air of one room after another with a toe. Once or twice a night a room will do, so it lets the water out till that’s full, takes the shoes off and swims, smiling for once. Wade in if you like, nobody drowns'
+    fresh: true
   - id: restroom-zoo
     type: sticky
     updated: [2027-01-01T21:15:04.000Z, agent:cube]
