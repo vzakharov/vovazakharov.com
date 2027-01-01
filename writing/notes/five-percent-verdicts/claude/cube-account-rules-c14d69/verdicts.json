@@ -21,15 +21,15 @@
     },
     {
       "comment": 5101578908,
-      "about": "Starting over after a deletion must not hand the new player the deleted one's map",
+      "about": "Starting over after a deletion must not bring the deleted player's map along",
       "verdict": 0.8,
-      "why": "Taken in the lead's session: “if they're worth it let it fix them first”. Built narrower than proposed: the map goes only where the old key was retired, and one who only lost their key keeps it. A deletion now takes the map before the key, in place of clearing at a sign-in that finds no key."
+      "why": "Taken in the lead's session: “if they're worth it let it fix them first”. Narrower than proposed: the map goes only where the old key was retired, not where it was lost. A deletion now takes the map before the key, in place of clearing at a keyless sign-in."
     },
     {
       "comment": 5116402888,
-      "about": "“Start over” in a second browser must not retire the player the first one began",
+      "about": "“Start over” in a second browser must not retire the first one's new player",
       "verdict": 0.9,
-      "why": "Taken in the lead's session: “yes”, to the same change asked about before this comment was posted. The operator gave no reason. Any key now in Drive is tried first, not only one other than was refused."
+      "why": "Taken in the lead's session: “yes”, to the same change, asked about before this comment was posted. No reason was given. Any key now in Drive is tried first, the refused one too."
     }
   ]
 }
