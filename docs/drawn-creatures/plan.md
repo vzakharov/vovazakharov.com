@@ -8,9 +8,9 @@ to follow it, by hand or on a nightly schedule, writes the creature for each new
 drawing and brings them all to one pull request, to be played on a preview and
 then merged.
 
-The clocks, the twitching and the cries are on the site, and so are the first
-three creatures: the runbook, `src/cube/features/creatures/RUNBOOK.md`, had its
-first run on the drawings of `preview`.
+The clocks, the twitching and the cries are on the site, and so are the
+creatures: the runbook, `src/cube/features/creatures/RUNBOOK.md`, was run by
+hand on the drawings of `preview`, then on those of the live site.
 
 ## The ask, verbatim
 
@@ -241,14 +241,10 @@ plan sits under `docs/plans/` again.
 
 ## Rest of the elephant
 
-1. **The first run on the live site's drawings**, once somebody has pinned one
-   there: a fresh session that has read nothing of the earlier ones, its whole
-   prompt being "Follow `src/cube/features/creatures/RUNBOOK.md`". What it gets
-   wrong is fixed in the runbook. What of its creatures reaches the live site is
-   the operator's to say at the pull request from `creatures`.
-2. **The schedule**, when such a run holds up: a scheduled task, after the
-   ledger's nightly copy at 03:23 UTC, with that line as its whole prompt and a
-   fresh session each time.
+**The schedule**, once the operator finds that a run by hand holds up: a
+scheduled task, after the ledger's nightly copy at 03:23 UTC, its whole prompt
+being "Follow `src/cube/features/creatures/RUNBOOK.md`" and a fresh session each
+time.
 
 ### Beside the elephant
 
