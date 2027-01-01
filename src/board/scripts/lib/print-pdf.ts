@@ -43,7 +43,7 @@ async function sheetOf(
   return sheetSchema.parse(JSON.parse(said));
 }
 
-/** What the page's `detailSchema` reads: how much of the pictures a PDF keeps, all of it where unsaid. */
+/** How much of the pictures a PDF keeps, read by the page's `detailSchema`, whose defaults stand where unsaid. */
 export type Detail = { density?: string; quality?: string };
 
 /** The detail of a PDF to look at on a phone: a picture is sharp at the board's own size and softens past it. */

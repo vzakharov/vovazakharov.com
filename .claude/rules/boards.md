@@ -13,7 +13,7 @@ phone.
 **A board with a `served.json` beside its file is a page of the site that
 names**, unlisted and read-only. The cube board's is
 `vovazakharov.com/cube/board`, and every merge that changes the board publishes
-it (`.claude/rules/deployment.md`); `next dev` has it too.
+it (`.claude/rules/deployment.md`).
 
 **A board is published as an artifact only where `copies.json` sits beside its
 file**. The file maps each claude.ai account to that account's copy of the

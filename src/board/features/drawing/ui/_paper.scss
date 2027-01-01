@@ -196,7 +196,7 @@ $tints: (
   display: none;
 }
 
-// `--weight` is the line's `weight`, which `renderLines` sets only where given.
+// `--weight` is the line's `weight`, set only where given.
 .line .stroke {
   fill: none;
   stroke: var(--pencil);
