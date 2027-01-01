@@ -1,6 +1,6 @@
 ---
 description: What vovazakharov.com and the cube keep about you, why, and how to have it deleted.
-date: 2026-12-31
+date: 2027-01-01
 author: vova
 ---
 
@@ -64,7 +64,7 @@ Apart from what is public anyway, only the services named on this page, which th
 
 ## Deleting it
 
-“Delete my data” in the cube’s account window deletes what you have in the cube, what the server keeps about you without publishing it, and the cube’s files in your Drive, and signs you out everywhere. There is no getting any of it back, and your next sign-in starts you over with a new ID.
+“Delete my data” in the cube’s account window deletes what you have in the cube, what the server keeps about you without publishing it, and the cube’s files in your Drive, and signs you out everywhere. There is no getting any of it back, and your next sign-in starts you over with a new ID. If you have started over since, and press it on a page still signed in as the old player, only the old player is deleted: the new one keeps its key and its files in your Drive.
 
 What stays after that:
 

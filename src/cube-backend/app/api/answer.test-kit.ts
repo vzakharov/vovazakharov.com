@@ -10,13 +10,7 @@ import {
 import type { Granting, GrantRefusal } from '@/cube-backend/shared/cubon-seals';
 import { GOOD_TOKEN as token } from '@/cube-backend/shared/google/index.test-only';
 import type { Tending } from '@/cube-backend/shared/tending';
-import type { AskAccount } from '@/cube-backend/entities/account';
-import {
-  type AccountRecord,
-  answered,
-  answerSchema,
-  EMPTY_RECORD,
-} from '@/cube-backend/entities/account/index.test-only';
+import { accountsInMemory } from '@/cube-backend/entities/account/index.test-only';
 
 import type { Forgotten } from '../live/asked';
 import { answer } from './answer';
@@ -41,11 +35,11 @@ export const keyOf = (fill: number): string =>
   base64url(new Uint8Array(32).fill(fill));
 
 /**
- * A Worker over accounts kept in a map, answering through JSON as the
- * Durable Objects do, a way to call it from `origin`, and what it logged.
+ * A Worker over `accountsInMemory`, a way to call it from `origin`, and what
+ * it logged.
  */
 export function worker({ isPreview = false } = {}) {
-  const records = new Map<string, AccountRecord>();
+  const { records, ask } = accountsInMemory();
   const { sink, lines } = recorder();
   const log = logger(sink, { ray: 'r1' });
   const forgotten: Forgotten[] = [];
@@ -76,11 +70,6 @@ export function worker({ isPreview = false } = {}) {
       throw new Error('The world answered 500');
     }
     await Promise.resolve(forgotten.push(player));
-  };
-  const ask: AskAccount = async (address, command) => {
-    const after = answered(records.get(address) ?? EMPTY_RECORD, command);
-    records.set(address, after.record);
-    return answerSchema.parse(await Response.json(after.answer).json());
   };
   const call = async (
     path: string,

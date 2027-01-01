@@ -24,5 +24,6 @@
   "publicList": "public list",
   "mismatched": "That isn’t the Google account you play the cube with, so nothing was deleted. Sign in with the one you play with.",
   "erased": "Your data is deleted.",
+  "erasedEarlier": "This player’s data is deleted. You have started over since, and your new player is untouched: sign in to go on as them.",
   "failed": "That didn’t work: {message}"
 }

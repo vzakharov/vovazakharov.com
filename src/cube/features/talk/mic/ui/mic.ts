@@ -43,21 +43,32 @@ export function openMic({ onSaid, onOpen, onTrouble }: Hears): Mic {
 
   /** Null once it has failed, until the next hold. */
   let writer: Worker | null = null;
+  /** Ends what the page hears of a writer: one ended while its scripts load says that they failed. */
+  const ending = new AbortController();
+  const untilEnded = pick(ending, 'signal');
 
   const begun = (): Worker => {
     const started = new Worker(new URL('mic-worker.ts', import.meta.url), {
       type: 'module',
     });
-    started.addEventListener('message', ({ data }: MessageEvent<Talking>) => {
-      onSaid(data);
-    });
-    started.addEventListener('error', (event) => {
-      reportError(new Error(`mic: ${workerFailure(event)}`));
-      letGo();
-      started.terminate();
-      writer = null;
-      onTrouble('missing');
-    });
+    started.addEventListener(
+      'message',
+      ({ data }: MessageEvent<Talking>) => {
+        onSaid(data);
+      },
+      untilEnded,
+    );
+    started.addEventListener(
+      'error',
+      (event) => {
+        reportError(new Error(`mic: ${workerFailure(event)}`));
+        letGo();
+        started.terminate();
+        writer = null;
+        onTrouble('missing');
+      },
+      untilEnded,
+    );
     return started;
   };
 
@@ -116,6 +127,7 @@ export function openMic({ onSaid, onOpen, onTrouble }: Hears): Mic {
     dispose: () => {
       letGo();
       mic.dispose();
+      ending.abort();
       writer?.terminate();
     },
   };

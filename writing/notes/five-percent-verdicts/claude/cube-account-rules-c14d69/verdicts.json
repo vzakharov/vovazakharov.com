@@ -1,0 +1,35 @@
+{
+  "pr": 351,
+  "verdicts": [
+    {
+      "comment": 5086016954,
+      "about": "Cut app/api too: what an account may do moves from answer.ts to entities/account",
+      "verdict": 0.9,
+      "why": "Taken without a change, in the session: “merge this one, then start a new task for 2&3”, this being half of item 2 there. No reason of the operator's own was given."
+    },
+    {
+      "comment": 5101099224,
+      "about": "A session of a retired key must not retire the key the account holds now",
+      "verdict": 0.9,
+      "why": "Taken in the session: “for the two other fixes, do them here as well”. The operator gave no reason. The server tells the page the account was begun anew, as proposed, and the window has a line for it."
+    },
+    {
+      "comment": 5096337452,
+      "about": "Look for the “tax paid” tag before the clock goes on, not after",
+      "verdict": 0.9,
+      "why": "Taken on #364 in the session: “for the two other fixes, do them here as well”, for both frames of the tag. The operator gave no reason."
+    },
+    {
+      "comment": 5101578908,
+      "about": "Starting over after a deletion must not bring the deleted player's map along",
+      "verdict": 0.8,
+      "why": "Taken in the lead's session: “if they're worth it let it fix them first”. Narrower than proposed: the map goes only where the old key was retired, not where it was lost. A deletion now takes the map before the key, in place of clearing at a keyless sign-in."
+    },
+    {
+      "comment": 5116402888,
+      "about": "“Start over” in a second browser must not retire the first one's new player",
+      "verdict": 0.9,
+      "why": "Taken in the lead's session: “yes”, to the same change, asked about before this comment was posted. No reason was given. Any key now in Drive is tried first, the refused one too."
+    }
+  ]
+}

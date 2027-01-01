@@ -20,6 +20,10 @@ const FILE = 'kept.json';
 /** What `kept.json` holds: everything kept, as `pack` packs it. */
 const heldSchema = z.object({ kept: z.string() }).nullable();
 
+/** Deletes the Drive's copy of everything kept. */
+export const dropKept = async (drive: string): Promise<void> =>
+  folder.drop(drive, FILE);
+
 /** Whatever is of one player, by their public ID. */
 export type WithPlayer = { player: string };
 

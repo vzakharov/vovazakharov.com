@@ -1,6 +1,10 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { random32, type Refusal } from '@/cube/shared/backend-protocol';
+import {
+  type Erasure,
+  random32,
+  type Refusal,
+} from '@/cube/shared/backend-protocol';
 import { keeping } from '@/cube/shared/keeping';
 import type { Identity, Opener } from '@/cube/entities/player';
 
@@ -8,6 +12,7 @@ import { forgotten, opened } from './backend';
 import { keepKey, keptKey, markOf } from './cube-key';
 import { folder } from './drive';
 import { driveCopy, type DriveState } from './drive-copy';
+import { dropKept } from './drive-union';
 import { askGoogle } from './google';
 import { type Grant, grantFor } from './grant';
 import {
@@ -34,8 +39,12 @@ export type SignInStep =
   | { at: 'busy' }
   | { at: 'refused'; reason: Refusal }
   | { at: 'mismatched' }
-  /** `player` is the public ID of whoever is deleted, which `onErased` tells of. */
-  | { at: 'erased'; player: string | null }
+  /**
+   * `player` is the public ID of whoever is deleted, which `onErased` tells of;
+   * `isBegunAnew`, where their Google account has another player by now, whom
+   * none of it touched.
+   */
+  | ({ at: 'erased'; player: string | null } & Erasure)
   | { at: 'failed'; message: string; intent: Intent };
 
 /**
@@ -229,16 +238,16 @@ function granted(): Grant {
 }
 
 /**
- * Signs in with `key`, or stops at the Worker's refusal of it. The player's
+ * Signs in with `key`, or answers why the Worker refused it. The player's
  * Drive merges in behind it, what was walked signed out being theirs by then.
  */
-async function admit({ pass, refresh }: Grant, key: string): Promise<void> {
+async function entered(
+  { pass, refresh }: Grant,
+  key: string,
+): Promise<Refusal | null> {
   const { bearer: token } = pass;
   const answer = await opened({ token, key });
-  if (typeof answer === 'string') {
-    stepTo({ at: 'refused', reason: answer });
-    return;
-  }
+  if (typeof answer === 'string') return answer;
   grant = null;
   const id = answer.publicId;
   await keepFor(id);
@@ -247,32 +256,41 @@ async function admit({ pass, refresh }: Grant, key: string): Promise<void> {
   if (store !== null) rememberOpener(store, opener);
   if (opener !== null) {
     openDrive(id, opener, pass);
-    return;
+    return null;
   }
   hold({ ...held, drive: 'shut' });
   await copy.shut();
+  return null;
+}
+
+/** Signs in with `key`, or stops at the Worker's refusal of it. */
+async function admit(by: Grant, key: string): Promise<void> {
+  const reason = await entered(by, key);
+  if (reason !== null) stepTo({ at: 'refused', reason });
 }
 
 /**
  * Has the Worker forget `player`, then deletes all they keep, from their Drive
  * and from this browser, and signs them out. In that order, a failure at any
- * of it can be tried again whole.
+ * of it can be tried again whole. An account begun anew keeps its Drive folder,
+ * the new player's key being in it.
  */
 async function erase(
   { pass: { bearer: token } }: Grant,
   player: Identity | null,
 ): Promise<void> {
-  if (!(await forgotten({ token, session: player?.session }))) {
+  const erasure = await forgotten({ token, session: player?.session });
+  if (erasure === null) {
     stepTo({ at: 'mismatched' });
     return;
   }
   await copy.shut();
-  await folder.erase(token);
+  if (!erasure.isBegunAnew) await folder.erase(token);
   // Made nobody's first, so that the page files nothing more under the player.
   await keeping.belongTo(null);
   const kept = player === null ? null : await keeping.all(player.id);
   if (player !== null && kept !== null) await keeping.drop(player.id, kept);
-  leave({ at: 'erased', player: player?.id ?? null });
+  leave({ at: 'erased', player: player?.id ?? null, ...erasure });
 }
 
 /**
@@ -316,14 +334,22 @@ async function newKey(drive: string): Promise<string> {
 /**
  * Starts the Google account over with a new key, its old one retired. What the
  * old public ID owns stays in the world: without its key, the server can't tell
- * which ID that was.
+ * which ID that was. A deleted player's map and settings go from Drive; a player
+ * who only lost their key keeps them. Where another browser has started the
+ * account over since, signs in as the player begun there.
  */
 export function startOver(): void {
   shown('enter', async () => {
     const again = granted();
     const { bearer: token } = again.pass;
     stepTo({ at: 'busy' });
+    const kept = await keptKey(token);
+    const reason = kept === null ? null : await entered(again, kept);
+    if (kept !== null && reason === null) return;
     await forgotten({ token });
+    // Before the new key is written: if this fails, the old one is still there
+    // to be refused, and the next try clears them.
+    if (reason === 'retired') await dropKept(token);
     await admit(again, await newKey(token));
   });
 }

@@ -1,26 +1,40 @@
 import { z } from 'zod';
 
-import { bytes32Schema, REFUSALS } from '@/cube/shared/backend-protocol';
+import { pick } from '@/kernel/shared/lib/collections';
 
-import { type AccountRecord, admitting, retiring } from './record';
+import {
+  bytes32Schema,
+  type Refusal,
+  REFUSALS,
+} from '@/cube/shared/backend-protocol';
 
-/** What the Worker tells one account's object to do. */
+import {
+  type AccountRecord,
+  admitting,
+  recordSchema,
+  retiring,
+} from './record';
+
+/**
+ * What the Worker tells one account's object to do. `retire` ends the key
+ * hashing to `hash` and no other, or, with none, whichever the record holds.
+ */
 export const accountCommandSchema = z.discriminatedUnion('command', [
   z.object({ command: z.literal('admit'), hash: bytes32Schema }),
-  z.object({ command: z.enum(['keys', 'retire']) }),
+  z.object({ command: z.literal('keys') }),
+  z.object({ command: z.literal('retire'), hash: bytes32Schema.optional() }),
 ]);
 
 export type AccountCommand = z.infer<typeof accountCommandSchema>;
 
 /**
- * The object's answer: why it refused, or null for done, and the hashes of all
- * the keys it ever held, which `admit` leaves out. Those retired earlier are
- * among them, so that a deletion that failed halfway can be asked for again.
+ * The object's answer: why it refused, or null for done, and the hashes the
+ * record then holds. Those retired earlier are among them, so that a deletion
+ * that failed halfway can be asked for again.
  */
-export const answerSchema = z.object({
-  refusal: z.enum(REFUSALS).nullable(),
-  keys: z.array(bytes32Schema),
-});
+export const answerSchema = recordSchema
+  .pick({ current: true, retired: true })
+  .extend({ refusal: z.enum(REFUSALS).nullable() });
 
 export type AccountAnswer = z.infer<typeof answerSchema>;
 
@@ -30,20 +44,38 @@ export type AskAccount = (
   command: AccountCommand,
 ) => Promise<AccountAnswer>;
 
+/** `record` after `command`, or why it stays as it was. */
+function after(
+  record: AccountRecord,
+  command: AccountCommand,
+): AccountRecord | Refusal {
+  switch (command.command) {
+    case 'admit': {
+      return admitting(record, command.hash);
+    }
+    case 'keys': {
+      return record;
+    }
+    case 'retire': {
+      const { hash = record.current } = command;
+      return hash === record.current ? retiring(record) : record;
+    }
+    default: {
+      return command satisfies never;
+    }
+  }
+}
+
 /** `record` after `command`, and the answer to send back. */
 export function answered(
   record: AccountRecord,
   command: AccountCommand,
 ): { record: AccountRecord; answer: AccountAnswer } {
-  if (command.command !== 'admit') {
-    const after = retiring(record);
-    return {
-      record: command.command === 'retire' ? after : record,
-      answer: { refusal: null, keys: after.retired },
-    };
-  }
-  const next = admitting(record, command.hash);
-  return typeof next === 'string'
-    ? { record, answer: { refusal: next, keys: [] } }
-    : { record: next, answer: { refusal: null, keys: [] } };
+  const next = after(record, command);
+  const refusal = typeof next === 'string' ? next : null;
+  const kept = typeof next === 'string' ? record : next;
+  return {
+    record: kept,
+    answer: { ...pick(kept, 'current', 'retired'), refusal },
+  };
 }
