@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 23:33 UTC on 2026-12-31.
+State checked at 00:08 UTC on 2026-12-31.
 
 ## 1. Standing constraints
 
@@ -301,14 +301,17 @@ Suite green.
   Vet green on `8eb8e4ab1`. Its attack run 53046113004 found the card taken by the GPU
   session's `rooms` ("A rental already exists") and went on in software; told at 22:55
   to cancel it and play attack, score and refuge on the card, one after another.
-  Attack passed on the card (53051675446); score is playing there (53053866842), then
-  refuge and rooms; cubon, arcade, drawing, talk, pack and cube passed on free runners.
+  Every rehearsal has passed at least once on the branch by 00:06, attack, refuge, rooms
+  and score on the card. Score failed once there first (53053866842): `tap` in
+  `rehearse-score.ts` holds a key for five frames, too short for a game's tick when
+  frames are quick (likely, not proven; the GPU session's trial failed alike). The lead
+  gave that fix to #369 too at 00:08. Head then `ff1a7b54a`.
   `tax` failed twice on a fault of #368's, live on `main`: `dispose` in
   `src/cube/features/talk/mic/ui/mic.ts` ends the microphone's worker with its error
   listener on, so a worker still loading reports an error, and a player leaving the
   shared floors just then could be told the microphone is missing (read in the code,
   not seen). The fix is in #369 as `e1c9963be`, with a
-  test; three plays of `tax` are running on it. The final vet
+  test; `tax` then passed three times out of three. The final vet
   and rehearsals wait for Vova's three answers.
 - **#377** the card's rule for slow rehearsals (`chore:`, publishes nothing; Rented GPU
   scripts review, `session_01WLCYzwCwxs3suAX8DQewp6`) — attested at `a6919946c`, `main`
