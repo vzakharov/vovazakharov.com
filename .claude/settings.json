@@ -85,10 +85,6 @@
           },
           {
             "type": "command",
-            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.sh .claude/hooks/board-notice.py"
-          },
-          {
-            "type": "command",
             "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.sh .claude/hooks/go-delegation.py"
           },
           {

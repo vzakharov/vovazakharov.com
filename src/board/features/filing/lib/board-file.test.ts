@@ -6,10 +6,10 @@ import { describe, it } from 'node:test';
 import type { Item } from '@/board/entities/item';
 
 import {
+  appendItems,
   decodeBoard,
   decodeItem,
   encodeItem,
-  writeItems,
 } from './board-file.ts';
 
 // test-reads: src/island-board/app/config/island.yaml
@@ -90,7 +90,6 @@ const ONE_OF_EACH: Item[] = [
     spiral: 'cw',
   },
   { ...STAMP, id: 'lw', kind: 'line', from: 's', to: 'z', weight: 2.5 },
-  { ...STAMP, id: 'gone', kind: 'line', from: 's', to: 'z', deleted: true },
 ];
 
 const FILE = `title: Test board
@@ -116,7 +115,8 @@ describe('board file', () => {
   it('reads an icon key, an emoji or an icons/ path', () => {
     const emoji = FILE.replace('    text: a', '    icon: 🧊\n    text: a');
     assert.deepEqual(decodeBoard(emoji), [{ ...STICKY, icon: '🧊' }]);
-    assert.match(writeItems(FILE, [{ ...STICKY, icon: '🧊' }]), /icon: 🧊/);
+    const marked = { ...STICKY, id: 'i', icon: '🧊' };
+    assert.match(appendItems(FILE, [marked]), /icon: 🧊/);
   });
 
   it('refuses an icon that is neither an emoji nor an icons/ path', () => {
@@ -133,35 +133,10 @@ describe('board file', () => {
     assert.throws(() => decodeBoard(FILE.replace('200, blue', 'blue')));
   });
 
-  it('writes only the keys that changed, keeping comments', () => {
-    const moved: Item = { ...STICKY, x: 9 };
-    const written = writeItems(FILE, [moved]);
+  it('appends an item, keeping what is there and its comments', () => {
+    const written = appendItems(FILE, [ZONE]);
     assert.match(written, /# The one sticky\./);
-    assert.match(written, /box: \[ ?9, -2, 200, blue ?]/);
-    assert.deepEqual(decodeBoard(written), [moved]);
-  });
-
-  it('appends a new item', () => {
-    const written = writeItems(FILE, [ZONE]);
     assert.deepEqual(decodeBoard(written), [STICKY, ZONE]);
-  });
-
-  it('drops a key the item no longer has', () => {
-    const line: Item = {
-      ...STAMP,
-      id: 'l',
-      kind: 'line',
-      from: 's',
-      to: 'z',
-      label: 'go',
-    };
-    const unlabelled: Item = { ...line, label: undefined };
-    const written = writeItems(writeItems(FILE, [line]), [unlabelled]);
-    assert.doesNotMatch(written, /text: go/);
-    assert.deepEqual(decodeBoard(written), [
-      STICKY,
-      { ...STAMP, id: 'l', kind: 'line', from: 's', to: 'z' },
-    ]);
   });
 
   it('holds the island board at a fixed point', () => {
@@ -172,8 +147,8 @@ describe('board file', () => {
       ),
       'utf8',
     );
-    const items = decodeBoard(text);
-    assert.deepEqual(decodeBoard(writeItems(text, items)), items);
-    assert.equal(writeItems(text, []), text);
+    for (const item of decodeBoard(text))
+      assert.deepEqual(decodeItem(encodeItem(item)), item);
+    assert.equal(appendItems(text, []), text);
   });
 });

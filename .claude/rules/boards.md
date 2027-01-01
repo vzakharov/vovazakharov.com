@@ -1,28 +1,22 @@
 ---
-description: How a board reaches the operator, as a PDF or as an artifact per claude.ai account, and marking what a turn added to it as fresh
+description: How a board reaches the operator, as a page of the site or as a PDF, and marking what a turn added to it as fresh
 paths:
   - 'src/*-board/app/config/**'
 ---
 
 # How a board reaches the operator
 
+**A board is a page of the site**, unlisted and read-only, at
+`vovazakharov.com/<name>/board`: `/cube/board` and `/island/board`. Every merge
+that changes a board publishes it (`.claude/rules/deployment.md`).
+
+**A new board is its app, `src/<name>-board`, with the YAML at
+`app/config/<name>.yaml`**, and its line in `src/masd.json`: one route serves
+every such app.
+
 **`pnpm board pdf <board.yaml>` prints a board as a one-page PDF**, which is
 sent to the operator as a file; `--light` halves its size, for a look on a
 phone.
-
-**A board with a `served.json` beside its file is a page of the site that
-names**, unlisted and read-only. The cube board's is
-`vovazakharov.com/cube/board`, and every merge that changes the board publishes
-it (`.claude/rules/deployment.md`).
-
-**A board is published as an artifact only where `copies.json` sits beside its
-file**. The file maps each claude.ai account to that account's copy of the
-board. An account's key is a hash of its organization's uuid, the repo being
-public and the organizations not. `pnpm board build` prints the copy to publish
-over, or the key to add once the board is first published on this account; a new
-copy's line is committed with the work, and a board to be published for the
-first time starts with `{}`. Other accounts' copies are not this session's to
-update.
 
 # The fresh mark on a board
 

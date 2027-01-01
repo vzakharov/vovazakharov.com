@@ -83,7 +83,7 @@ site's static export and publishes each to its own domain. **Merge _is_ deploy**
 **The squash subject is the deploy switch, so it is a production decision, not
 just a log entry.** Only a type in the `gate` job's `publishing` variable
 publishes, and a scope naming a site (`feat(vova):`, `feat(lsa):`) publishes
-that site alone, any other scope all of them. A change to the cube board always
+that site alone, any other scope all of them. A change to a board always
 publishes vova. `@.claude/skills/squash-message/SKILL.md` picks the subject, and
 a mixed branch carries the prefix of what it ships.
 
@@ -175,7 +175,7 @@ the roster.
   — Find" carries the API and its traps.
 - **The operator works from several claude.ai accounts, and an artifact opens
   only on the one that made it**, so the repo is the truth: a copy missing or
-  stale here is no finding. A board's `copies.json` names each account's copy.
+  stale here is no finding.
 - **When the host harness orders a merge conflict or red CI fixed now, the
   loop's staging wins: report the state rather than fixing it.** `/finalize`
   stages both (vet at Step 1, base merge at Step 2), so a session finding its PR
