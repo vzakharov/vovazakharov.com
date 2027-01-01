@@ -7,8 +7,8 @@ import type { Floor, Somebody } from '../../floor';
 export const PUSHED_FOR = 14 * 24 * HOUR_MS;
 
 /**
- * The names of the creatures a player's pages are to tell them of at `epochMs`:
- * none that a browser has shown, or is still to be pushed to about.
+ * The names of the creatures a player's pages are to tell them of at `epochMs`,
+ * but for those a browser has shown them, or may yet be pushed to show.
  */
 export function untold(
   { ledger, altered }: Floor,

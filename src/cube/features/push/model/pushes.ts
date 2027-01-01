@@ -6,9 +6,9 @@ import {
   type Denial,
 } from '@/cube/shared/backend-protocol';
 
-/** The worker that shows a push, among the site's public files, given the world to say so to. */
+/** The worker that shows a push, one of the site's public files, told which world to report that to. */
 const WORKER = `/cube-push.js?${new URLSearchParams({ world: CUBE_BACKEND })}`;
-/** The pages it may bring a player to, which none but them waits for. */
+/** The pages it is for: one outside them waits for `serviceWorker.ready` for ever. */
 const SCOPE = '/cube';
 
 /** Has the world told of this browser; it rejects while the world is out of reach. */
@@ -16,7 +16,7 @@ type Ask = (
   command: Extract<Asked, { do: 'notify' }>,
 ) => Promise<Denial | null>;
 
-/** Why a browser is not pushed to: its player or itself would not have it, or the world's word. */
+/** Why a browser is not pushed to: `blocked` by its player or by itself, the world `away`, or what the world says against it. */
 export type Unpushed = Denial | 'away' | 'blocked';
 
 /** Whether this browser takes pushes at all: an iPhone's does only from the home screen. */

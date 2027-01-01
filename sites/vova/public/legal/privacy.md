@@ -62,7 +62,7 @@ The site itself is served by GitHub Pages, and GitHub logs the IP address of eve
 
 ## In your browser
 
-The site keeps your choice of light or dark theme in your browser. The cube and the arcade keep your map, your settings and your games there, which cubons you were told of, and whether you want to be asked before pinning a drawing, if you asked for notifications, the script that shows them, and while you’re signed in, your session and the Google token, which signing out removes. It removes your map and settings too, once your Drive has them. What’s left stays until you clear the site’s data.
+The site keeps your choice of light or dark theme in your browser. The cube and the arcade keep your map, your settings and your games there, which cubons you were told of, whether you want to be asked before pinning a drawing and, if you asked for notifications, the script that shows them. While you’re signed in, they also keep your session and the Google token, which signing out removes. It removes your map and settings too, once your Drive has them. What’s left stays until you clear the site’s data.
 
 ## Who else sees it
 

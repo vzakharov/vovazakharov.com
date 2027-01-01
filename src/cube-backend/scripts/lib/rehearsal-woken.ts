@@ -7,8 +7,7 @@ export const WOKEN_PATH = '/rehearsal/woken';
 
 /**
  * A creature to be taken for one that has just come alive out of a drawing of
- * `account`'s, which no player of a rehearsal drew any of: each has a drawing
- * that hangs there as nobody's.
+ * `account`'s: in a rehearsal every creature's drawing hangs as nobody's.
  */
 export const rehearsedWokenSchema = z.object({
   creature: creatureNameSchema,

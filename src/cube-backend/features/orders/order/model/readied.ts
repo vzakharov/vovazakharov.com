@@ -82,8 +82,8 @@ async function workedOut(
 
 /**
  * What `workedOut` has of an `order` of `account`'s, the way back, all that is
- * done with a cubon, and all about a creature of theirs. Whoever has done anything else where they turned up has
- * `stayed` there.
+ * done with a cubon, and all about a creature of theirs. Whoever has done
+ * anything else where they turned up has `stayed` there.
  */
 export async function readied(
   order: Errand,

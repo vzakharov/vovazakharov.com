@@ -81,7 +81,7 @@ export const taken = sqliteTable('taken', {
   isHeard: integer({ mode: 'boolean' }).notNull(),
 });
 
-/** The creatures that came alive out of players' drawings, each until its player has come to see it, or knows of it and has not. */
+/** The creatures that came alive out of players' drawings, each until its player has come to see it, or a page has told them of it. */
 export const woken = sqliteTable('woken', {
   /** The name its code goes by. */
   creature: text().primaryKey(),
