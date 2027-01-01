@@ -89,7 +89,6 @@ export {
   type Night,
   nightAt,
   nightsFrom,
-  type Showing,
   showingAt,
   wakingAt,
 } from './model/nights';

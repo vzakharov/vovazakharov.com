@@ -9,7 +9,6 @@ export {
   type Answered,
   type Floor,
   type Placing,
-  type Push,
   type Redeemable,
   rolled,
   type Rules,

@@ -13,7 +13,6 @@ export {
   type Orderer,
   paceIn,
   type Placing,
-  type Push,
   type Ready,
   type Redeemable,
   rolled,

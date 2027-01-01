@@ -282,7 +282,6 @@ export {
   roomBeyond,
   roomsBeside,
   seenFrom,
-  type Showing,
   showingAt,
   type Shut,
   shutOf,

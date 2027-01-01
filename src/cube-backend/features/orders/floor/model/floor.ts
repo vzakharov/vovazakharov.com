@@ -101,7 +101,7 @@ export type Placing = {
 };
 
 /** Something to tell a browser of without a word of what: the addresses it goes to, and when it is no longer worth showing, in milliseconds since the epoch. */
-export type Push = Ending & { endpoints: readonly string[] };
+type Push = Ending & { endpoints: readonly string[] };
 
 /** The world as an order finds it, and what it may do there. */
 export type Floor = Rules &
