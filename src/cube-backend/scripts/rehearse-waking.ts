@@ -89,15 +89,15 @@ async function met(
   room: string,
   act: () => Promise<unknown>,
 ): Promise<void> {
-  const arrives = async (): Promise<void> => {
-    await taxed(rig, page, true, act);
+  await taxed(rig, page, true, async () => {
+    await act();
+    // Till then the page has the room they left, and what it says there goes with it.
     await once(
       async () => (await addressOf(page)) === room,
       `They never turned up in ${room}`,
     );
-  };
-  // It is up for seconds, and the room may take longer to be drawn.
-  await Promise.all([arrives(), passes(page, 'It keeps its own hours')]);
+    await passes(page, 'It keeps its own hours');
+  });
   assert.ok(
     await isSo(
       page,
@@ -157,20 +157,27 @@ const registrationsSchema = z.object({
     .array(),
 });
 
+/** Where the worker that shows a push is registered for. */
+const SCOPE = '/cube';
+
 const noticesSchema = z.object({ title: z.string(), body: z.string() }).array();
 
 /** Hands the browser of `page` a push, as its service would, and answers with what it shows. */
 async function handedPush(page: PlayerPage): Promise<unknown> {
   const registered = Promise.withResolvers<string>();
   page.on('ServiceWorker.workerRegistrationUpdated', (params) => {
-    const [own] = registrationsSchema.parse(params).registrations;
+    const { registrations } = registrationsSchema.parse(params);
+    // The browser has workers of its own extensions' too.
+    const own = registrations.find(
+      ({ scopeURL }) => scopeURL === `${SITE}${SCOPE}`,
+    );
     if (own !== undefined) registered.resolve(own.registrationId);
   });
   await page.letNotify();
   await page.send('ServiceWorker.enable');
   await page.evaluate(
     `navigator.serviceWorker
-      .register('/cube-push.js?world=${encodeURIComponent(CUBE_BACKEND)}', { scope: '/cube' })
+      .register('/cube-push.js?world=${encodeURIComponent(CUBE_BACKEND)}', { scope: '${SCOPE}' })
       .then(() => navigator.serviceWorker.ready)
       .then(() => null)`,
     z.null(),
@@ -192,7 +199,7 @@ async function handedPush(page: PlayerPage): Promise<unknown> {
   return last;
 }
 
-/** Has a player's creature out at night, them having been sent a push about it, with nothing of it said in the walk yet; answers with the room. */
+/** Has a player's creature out at night, them having been shown a push about it, so that the walk says nothing of it; answers with the room. */
 async function outFor(rig: Rig, cast: Cast): Promise<string> {
   const {
     creature: { name },

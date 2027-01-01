@@ -13,7 +13,7 @@ export const WOKEN_PATH = '/rehearsal/woken';
 export const rehearsedWokenSchema = z.object({
   creature: creatureNameSchema,
   account: z.string(),
-  /** Whether they have been sent a push about it. */
+  /** Whether they have been sent a push about it, which their browser has shown. */
   isPushed: z.boolean(),
 });
 

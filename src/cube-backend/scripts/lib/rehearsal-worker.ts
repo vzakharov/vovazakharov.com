@@ -120,7 +120,10 @@ export class LiveCube extends Live {
   #wake(said: unknown): Response {
     const { creature, account, isPushed } = rehearsedWokenSchema.parse(said);
     this.#ledger.keepWoken(creature, account, Date.now());
-    if (isPushed) this.#ledger.keepPushed(creature, Date.now());
+    if (isPushed) {
+      this.#ledger.keepPushed(creature, Date.now());
+      this.#ledger.keepShown(creature);
+    }
     return new Response();
   }
 }
