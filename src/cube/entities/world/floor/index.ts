@@ -41,6 +41,7 @@ export {
   STEPS_ROUND,
 } from './model/owners';
 export {
+  cornerOfTile,
   hasPortals,
   headCount,
   headOf,
@@ -52,6 +53,7 @@ export {
   PORTAL_TILE_LEVEL,
   portalCount,
   PORTALS,
+  tileOf,
 } from './model/portal-counts';
 export {
   assertWall,

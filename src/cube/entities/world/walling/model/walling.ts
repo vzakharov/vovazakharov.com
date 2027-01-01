@@ -22,13 +22,12 @@ import {
   type Corner,
   doorLeaf,
   doorwayWall,
-  eastKind,
   EXIT,
   isPortal,
+  kindIn,
   quarterAt,
   type Sides,
   type Slants,
-  southKind,
 } from '../../wall';
 import { halvesOn, pillaredCorners, postsIn, slantsIn } from './partition';
 
@@ -128,10 +127,7 @@ function roomWalls(
       return doorSeen(eye, door, EXIT.sides, null);
     }
     const along = door.isEast ? door.x : door.y;
-    const kind =
-      along < 0n || along >= last
-        ? 'wall'
-        : (door.isEast ? eastKind : southKind)(rolled, n, door.x, door.y);
+    const kind = along < 0n || along >= last ? 'wall' : kindIn(rolled, door);
     if (kind === 'door' || (kind === 'wall' && isPortal(door, rolled))) {
       return doorSeen(eye, door, BOTH, opened);
     }

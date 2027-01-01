@@ -12,6 +12,7 @@ import {
   type Numbered,
   portalCount,
   PORTALS,
+  tileOf,
 } from '../../floor';
 import { distinctSquares, type RolledMaze } from '../../maze';
 import {
@@ -26,7 +27,6 @@ import {
   numberOf,
   squareOfTile,
   tileNumbered,
-  tileOf,
   tilesOf,
   wallOfTile,
 } from './portal-tiles';

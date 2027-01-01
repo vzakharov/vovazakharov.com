@@ -10,6 +10,7 @@ import { memo } from '@/dice/shared/lib/memo';
 import {
   assertWall,
   CELL_SIDE,
+  cornerOfTile,
   type Cutter,
   type Dice,
   type Doorways,
@@ -18,6 +19,7 @@ import {
   type Lenses,
   PORTAL_TILE,
   type Regions,
+  tileOf,
   type Wall,
   wallsFrom,
 } from '../../floor';
@@ -50,8 +52,6 @@ type Land = {
   regions: Regions;
   cut: Doorways;
 };
-
-const numberOf = ({ x, y }: Cell): number => metroRoomAt(Number(x), Number(y));
 
 /** `cut`'s walls, those of the metro's floor as the metro leaves them. */
 export function metro({ bent, lens, regions, cut }: Land): Cutter & Grounds {
@@ -92,20 +92,20 @@ export function metro({ bent, lens, regions, cut }: Land): Cutter & Grounds {
   const { isDoorOf } = metroDoors(regions, cut, rooms, laid);
 
   const isMaze = (room: Cell): boolean =>
-    rooms.groundAt(numberOf(room)) === 'maze';
+    rooms.groundAt(metroRoomAt(room)) === 'maze';
 
   /**
    * The wall left standing in a tile that is the metro's with all about it, the
    * farthest from any track: a tile with no wall would have none for a portal.
    */
-  const pierOf = ({ x, y }: Cell): Wall | null =>
-    piers(`${x}/${y}`, () => {
-      const corner = { x: x * PORTAL_TILE, y: y * PORTAL_TILE };
+  const pierOf = (tile: Cell): Wall | null =>
+    piers(`${tile.x}/${tile.y}`, () => {
+      const corner = cornerOfTile(tile);
       const across = Number(PORTAL_TILE);
       if (cellsFrom(corner, across).some((room) => isMaze(room))) return null;
       const walls = wallsFrom(corner, across);
       if (walls.some((wall) => isMaze(farRoom(wall)))) return null;
-      const spots = rooms.spotsBy(numberOf(corner));
+      const spots = rooms.spotsBy(metroRoomAt(corner));
       const away = walls.map((wall) => {
         const middle = middleOfWall(wall);
         return Math.min(...spots.map((spot) => squaredBetween(spot, middle)));
@@ -114,7 +114,7 @@ export function metro({ bent, lens, regions, cut }: Land): Cutter & Grounds {
     });
 
   const groundOf: Grounds['groundOf'] = (room): Ground =>
-    room.n === METRO_FLOOR ? rooms.groundAt(numberOf(room)) : 'maze';
+    room.n === METRO_FLOOR ? rooms.groundAt(metroRoomAt(room)) : 'maze';
 
   return {
     groundOf,
@@ -126,8 +126,7 @@ export function metro({ bent, lens, regions, cut }: Land): Cutter & Grounds {
       if (isNear && isFar) return cut.cutKind(n, wall);
       if (isNear || isFar)
         return isDoorOf(isNear ? wall : far, wall) ? 'door' : 'wall';
-      const pier = pierOf({ x: wall.x / PORTAL_TILE, y: wall.y / PORTAL_TILE });
-      return isSameMazeWall(pier, wall) ? 'wall' : 'passage';
+      return isSameMazeWall(pierOf(tileOf(wall)), wall) ? 'wall' : 'passage';
     },
   };
 }

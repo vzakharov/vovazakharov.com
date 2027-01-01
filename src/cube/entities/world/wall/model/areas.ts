@@ -1,4 +1,5 @@
 import {
+  distinctRooms,
   type InRoom,
   type InRoomOf,
   isRoom,
@@ -117,13 +118,12 @@ export const gapsOf = (walls: Walls, { room, corner }: Area): Gap[] =>
   });
 
 /** The rooms of its floor a body in `room` may step into, wherever in it it stands. */
-export const openNeighbours = (walls: Walls, room: Room): Room[] => [
-  ...new Map(
-    areasOf(walls, room)
-      .flatMap((area) => gapsOf(walls, area).map(({ into }) => into.room))
-      .map((next) => [roomKey(next), next]),
-  ).values(),
-];
+export const openNeighbours = (walls: Walls, room: Room): Room[] =>
+  distinctRooms(
+    areasOf(walls, room).flatMap((area) =>
+      gapsOf(walls, area).map(({ into }) => into.room),
+    ),
+  );
 
 /**
  * The rooms of `from`'s floor by how few steps through open walls lead there:

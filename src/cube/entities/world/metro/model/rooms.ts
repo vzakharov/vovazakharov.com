@@ -17,7 +17,7 @@ import {
   TRACK_BY,
   type Tracks,
 } from '../../line';
-import type { Room } from '../../room';
+import type { Cell, Room } from '../../room';
 
 /** The floor the metro runs on. */
 export const METRO_FLOOR = 20;
@@ -49,8 +49,8 @@ const RING = 4;
 
 /** A room of the metro's floor, as one number: row by row from its north-west one. */
 export type MetroRoom = number;
-export const metroRoomAt = (x: number, y: number): MetroRoom =>
-  y * METRO_SIDE + x;
+export const metroRoomAt = ({ x, y }: Cell): MetroRoom =>
+  Number(y) * METRO_SIDE + Number(x);
 export const placeOfMetroRoom = (room: MetroRoom): Spot => [
   room % METRO_SIDE,
   Math.floor(room / METRO_SIDE),

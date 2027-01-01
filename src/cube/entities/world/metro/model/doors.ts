@@ -12,6 +12,7 @@ import type { Centred } from '@/scene/shared/lib/plane';
 import { memo } from '@/dice/shared/lib/memo';
 
 import {
+  CELL_SIDE,
   cornerOf,
   type Doorways,
   eastOf,
@@ -23,7 +24,7 @@ import {
   type Wall,
   wallAt,
 } from '../../floor';
-import { type Spot, squaredBetween, type Tracks } from '../../line';
+import { REGION, type Spot, squaredBetween, type Tracks } from '../../line';
 import { type Cell, isRoom } from '../../room';
 import {
   METRO_FLOOR,
@@ -37,9 +38,14 @@ import {
   placeOfMetroRoom,
 } from './rooms';
 
-/** How many cells a side of a region of the metro's is, as a power of two and as a number. */
-const LEVEL = 2n;
-const CELLS_ACROSS = 1 << Number(LEVEL);
+/** How many cells a side of a region of the metro's is. */
+const CELLS_ACROSS = REGION / CELL_SIDE;
+
+/** The north-west cell of a region of the metro's. */
+const firstCellOf = ({ x, y }: Cell): Cell => ({
+  x: x * BigInt(CELLS_ACROSS),
+  y: y * BigInt(CELLS_ACROSS),
+});
 
 /** How far in rooms a station's middle is at the most from a door of its own. */
 const NEAR_STATION = 14;
@@ -53,9 +59,6 @@ type Shore = Centred<Spot> & {
 
 /** A piece of what is left of a region: its rooms, and its walls onto the metro. */
 type Piece = { rooms: MetroRoom[]; shores: Shore[] };
-
-const numberOf = ({ x, y }: Cell): MetroRoom =>
-  metroRoomAt(Number(x), Number(y));
 
 /** The one of `things` nearest to `to` by its `centre`, the first of those as near. */
 function nearest<T extends Centred<Spot>>(
@@ -86,8 +89,8 @@ export function metroDoors(
   const isMaze = (room: MetroRoom): boolean => groundAt(room) === 'maze';
 
   /** The cells of a region, and the walls opened between any two of its rooms. */
-  function within({ x, y }: Cell): { regions: Region[]; opened: Wall[] } {
-    const first = { x: x << LEVEL, y: y << LEVEL };
+  function within(of: Cell): { regions: Region[]; opened: Wall[] } {
+    const first = firstCellOf(of);
     const regions: Region[] = [];
     const opened: Wall[] = [];
     for (let j = 0; j < CELLS_ACROSS; j += 1) {
@@ -112,8 +115,8 @@ export function metroDoors(
   }
 
   /** The openings a region has out into those beside it. */
-  function outOf({ x, y }: Cell): Wall[] {
-    const first = { x: x << LEVEL, y: y << LEVEL };
+  function outOf(region: Cell): Wall[] {
+    const first = firstCellOf(region);
     const last = BigInt(CELLS_ACROSS - 1);
     return Array.from({ length: CELLS_ACROSS }, (_, nth) =>
       BigInt(nth),
@@ -140,14 +143,14 @@ export function metroDoors(
   function piecesOf({ regions, opened }: ReturnType<typeof within>): Piece[] {
     const beside = new Map<MetroRoom, MetroRoom[]>();
     for (const { plot, rooms } of regions) {
-      const corner = numberOf(cornerOf(plot.at));
+      const corner = metroRoomAt(cornerOf(plot.at));
       for (const spot of rooms) {
         const room = corner + southOf(spot) * METRO_SIDE + eastOf(spot);
         if (isMaze(room)) beside.set(room, []);
       }
     }
     for (const wall of opened) {
-      const [near, far] = [numberOf(wall), numberOf(farRoom(wall))];
+      const [near, far] = [metroRoomAt(wall), metroRoomAt(farRoom(wall))];
       beside.get(near)?.push(far);
       beside.get(far)?.push(near);
     }
@@ -186,7 +189,7 @@ export function metroDoors(
     const isMain = new Set(main.rooms);
     const wanted: Spot[] = [];
     for (const wall of outOf(region)) {
-      const sides = [numberOf(wall), numberOf(farRoom(wall))];
+      const sides = [metroRoomAt(wall), metroRoomAt(farRoom(wall))];
       const own = sides.find((room) => isMain.has(room));
       if (own !== undefined && sides.every((room) => isMaze(room))) continue;
       const middle = middleOfWall(wall);
@@ -194,7 +197,7 @@ export function metroDoors(
         wanted.push(middle);
         continue;
       }
-      const spots = spotsBy(numberOf(wall)).map((spot) => ({ centre: spot }));
+      const spots = spotsBy(metroRoomAt(wall)).map((centre) => ({ centre }));
       wanted.push(nearest(spots, middle)?.centre ?? middle);
     }
     return wanted;
@@ -242,7 +245,8 @@ export function metroDoors(
   return {
     isDoorOf: (room, wall) => {
       const { x, y } = ownerOf(METRO_FLOOR, room);
-      const region = { x: x >> LEVEL, y: y >> LEVEL };
+      const across = BigInt(CELLS_ACROSS);
+      const region = { x: x / across, y: y / across };
       return doors(`${region.x}/${region.y}`, () => doorsAt(region)).has(
         mazeWallKey(wall),
       );

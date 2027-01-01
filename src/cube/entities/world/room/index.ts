@@ -38,6 +38,7 @@ export {
 export {
   type Cell,
   cellsFrom,
+  distinctRooms,
   type Floored,
   type InRoomOf,
   isRoom,

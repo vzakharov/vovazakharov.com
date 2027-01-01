@@ -3,27 +3,18 @@ import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
 import {
   CELL_SIDE,
   cornerOf,
+  cornerOfTile,
   DEEPEST_FLOOR,
   farRoom,
   type GridSquare,
   PORTAL_TILE,
   PORTAL_TILE_LEVEL,
+  tileOf,
   type Wall,
   wallsFrom,
 } from '../../floor';
 import { type RolledMaze, squareHolding } from '../../maze';
 import { type Cell, cellsFrom, isRoom } from '../../room';
-
-export const tileOf = ({ x, y }: Cell): Cell => ({
-  x: x >> PORTAL_TILE_LEVEL,
-  y: y >> PORTAL_TILE_LEVEL,
-});
-
-/** The north-west room of a tile. */
-const cornerOfTile = ({ x, y }: Cell): Cell => ({
-  x: x << PORTAL_TILE_LEVEL,
-  y: y << PORTAL_TILE_LEVEL,
-});
 
 /** How many tiles across a square of rooms is. */
 const TILES_ACROSS = CELL_SIDE / Number(PORTAL_TILE);

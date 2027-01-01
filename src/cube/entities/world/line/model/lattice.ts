@@ -17,17 +17,11 @@ export const placeOfCorner = (corner: Corner): readonly [number, number] => [
   Math.floor(corner / CORNERS_ACROSS),
 ];
 
-/** The steps to the next corner east, south, west and north. */
-export const WAY_STEP = [
-  [1, 0],
-  [0, 1],
-  [-1, 0],
-  [0, -1],
-] as const;
+/** The ways to the next corner, in the order of `STEPS`. */
 export const LATTICE_WAYS = [0, 1, 2, 3] as const;
 export type Way = (typeof LATTICE_WAYS)[number];
 export const [EAST, SOUTH, WEST, NORTH] = LATTICE_WAYS;
-/** The same as corners. */
+/** How far on in number the next corner each way is. */
 export const WAY_STRIDE = [1, CORNERS_ACROSS, -1, -CORNERS_ACROSS] as const;
 export const WAY_BACK = { 0: WEST, 1: NORTH, 2: EAST, 3: SOUTH } as const;
 

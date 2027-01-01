@@ -1,4 +1,10 @@
-import { parent, type Pose, type Room, roomKey } from '../../room';
+import {
+  distinctRooms,
+  parent,
+  type Pose,
+  type Room,
+  roomKey,
+} from '../../room';
 import { areasOf, type HoleOf, openNeighbours, type Walls } from '../../wall';
 import { type Bay, baysAbout } from './bays';
 import { ANY_LINE, goOver, type Lines, linesThrough } from './sight-lines';
@@ -28,10 +34,6 @@ export type View = Sight & {
 export const furnishedRooms = ({ near, below }: View): Room[] => [
   ...near,
   ...below,
-];
-
-const unique = (rooms: readonly Room[]): Room[] => [
-  ...new Map(rooms.map((room) => [roomKey(room), room])).values(),
 ];
 
 const children = ({ n, x, y }: Room): Room[] =>
@@ -87,7 +89,7 @@ export function seenFrom(seat: Room, far: number, walls: Walls): Room[] {
 export function sight(pose: Pose, far: number, walls: Walls): Sight {
   const { n, x, y } = pose;
   const own: Room = { n, x, y };
-  const near = unique(
+  const near = distinctRooms(
     [own, ...openNeighbours(walls, own)].flatMap((seat) =>
       seenFrom(seat, far, walls),
     ),
@@ -95,7 +97,8 @@ export function sight(pose: Pose, far: number, walls: Walls): Sight {
   const overhead = n > 1 ? parent(pose) : null;
   return {
     near,
-    above: overhead === null ? [] : unique(near.map((room) => parent(room))),
+    above:
+      overhead === null ? [] : distinctRooms(near.map((room) => parent(room))),
     overhead,
     topmost: overhead !== null && overhead.n > 1 ? parent(overhead) : null,
   };

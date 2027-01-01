@@ -3,9 +3,11 @@ import { describe, it } from 'node:test';
 
 import {
   CELL_SIDE,
+  cornerOfTile,
   DEEPEST_FLOOR,
   farRoom,
   PORTAL_TILE,
+  tileOf,
   wallsFrom,
 } from '../../floor';
 import { METRO_FLOOR } from '../../metro';
@@ -60,12 +62,9 @@ describe('the metro', () => {
     });
 
     it(`${name}: leaves each tile a wall for a portal`, () => {
-      for (const { x, y } of cellsFrom(corner, ACROSS / Number(PORTAL_TILE))) {
-        const tile = {
-          x: corner.x + (x - corner.x) * PORTAL_TILE,
-          y: corner.y + (y - corner.y) * PORTAL_TILE,
-        };
-        const walls = wallsFrom(tile, Number(PORTAL_TILE));
+      const across = Number(PORTAL_TILE);
+      for (const tile of cellsFrom(tileOf(corner), ACROSS / across)) {
+        const walls = wallsFrom(cornerOfTile(tile), across);
         assert.ok(
           walls.some((wall) => rolled.cutKind(METRO_FLOOR, wall) === 'wall'),
         );

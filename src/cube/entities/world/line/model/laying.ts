@@ -2,6 +2,7 @@ import type { Random } from '@/kernel/shared/lib/mulberry32';
 
 import { CheapestFirst, type Costed } from '@/cube/shared/lib/cheapest-first';
 
+import { STEPS } from '../../room';
 import {
   type Border,
   borderBetween,
@@ -15,7 +16,6 @@ import {
   TOWN,
   type Way,
   WAY_BACK,
-  WAY_STEP,
   WAY_STRIDE,
 } from './lattice';
 
@@ -68,7 +68,7 @@ export class Laying {
     const done = new Set<number>();
     const goOn = (was: Step | null, corner: Corner, way: Way, cost: number) => {
       const [x, y] = placeOfCorner(corner);
-      const [nx, ny] = [x + WAY_STEP[way][0], y + WAY_STEP[way][1]];
+      const [nx, ny] = [x + STEPS[way][0], y + STEPS[way][1]];
       if (nx < 0 || ny < 0 || nx > TOWN || ny > TOWN) return;
       const [next, border] = [cornerAt(nx, ny), borderBy(corner, way)];
       if (this.laid.has(border) || own.has(next)) return;

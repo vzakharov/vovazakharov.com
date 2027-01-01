@@ -1,6 +1,6 @@
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
-import type { Floored } from '../../room';
+import type { Cell, Floored } from '../../room';
 import { DEEPEST_FLOOR } from './dice';
 
 /**
@@ -37,6 +37,17 @@ export const PORTALS = {
  */
 export const PORTAL_TILE_LEVEL = 2n;
 export const PORTAL_TILE = 1n << PORTAL_TILE_LEVEL;
+
+export const tileOf = ({ x, y }: Cell): Cell => ({
+  x: x >> PORTAL_TILE_LEVEL,
+  y: y >> PORTAL_TILE_LEVEL,
+});
+
+/** The north-west room of a tile. */
+export const cornerOfTile = ({ x, y }: Cell): Cell => ({
+  x: x << PORTAL_TILE_LEVEL,
+  y: y << PORTAL_TILE_LEVEL,
+});
 
 export const hasPortals = (n: number): boolean =>
   Number.isInteger(n) && n >= PORTALS.first && n <= PORTALS.last;
