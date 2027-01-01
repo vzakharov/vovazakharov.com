@@ -46,6 +46,20 @@ The one who keeps a heading goes through about 280 doors on the way out of 256, 
 
 A line drawn anywhere else is no such obstacle: a square of 160 rooms takes 26 min to leave, less than the real region of 128.
 
+## Railways along the borders
+
+Vova's idea: the borders themselves become the railways, and the line is a smooth one, every room its smoothing touches ceasing to be a room of the maze. Whether all borders carry one or some is open.
+
+How long a player who keeps a heading runs before they stand at a border with a railway, and before they are through one (127 starts, minutes, a quarter / half / three quarters there by; the count stops at 10 h). The maze is as it is today, no room taken out of it:
+
+- every border, 64 rooms: at it 0 / 2 / 5, through it 5 / 13 / 38;
+- half the borders, 64 rooms, each on its own roll: 2 / 6 / 18, 12 / 33 / 96;
+- every border, 128 rooms: 1 / 5 / 13, 15 / 43 / 172;
+- towns, 64 rooms: 7 / 60 / 307, 36 / 137 / 568;
+- towns, 128 rooms: 45 / 311 / over 10 h, 278 / over 10 h / over 10 h.
+
+"Towns" is the sketch in `lines.ts`: to each 16 × 16 regions two lines that go on into the next towns, one to three of its own and sometimes a ring, 83 borders of 512 in all. A town's lines are worked out from its own place, so no more than one town is ever read. `floor-20-railways.webp` has it beside every border, `floor-20-schema.webp` with the bending undone. `floor-20-border-blank.png` is one border with the real walls, rooms (264450, 261278) to 160 × 112 on, for Vova to draw on.
+
 ## The scripts
 
 All run from the repository's root, by seed, so a run repeats; each is given its seconds, and four seeds at once fit this container's four cores.
@@ -54,5 +68,7 @@ All run from the repository's root, by seed, so a run repeats; each is given its
 - `openings.ts` counts a region's ways out.
 - `trace.ts` traces borders and checks them against the game: 1,500 of 1,500 places right at 1.28 km, 300 of 300 at 10 km.
 - `draw-middle.py <rooms> [<view>]` draws the middle of the floor cut to regions of 256, 128 or 64 rooms: `floor-20-middle-1km.webp`, `-128-rooms-41km`, `-64-rooms-41km` (drawn 3,900 pixels wide) and `-64-rooms-10km`, a close-up of 2,048 rooms. Its input is four traces, 80 s all at once: `trace.ts trace tmp/regions/m-<axis>-<from>.bin <axis> 64 16 <from> <to> 256000 268288 4`, axes 0 and 1, lines 4000 to 4097 and 4097 to 4193. 400 of 400 places on borders checked right at 64 rooms, and at 128.
+- `lines.ts 126 130 > tmp/regions/lines.json`, then `draw-lines.py`, draws the railways over the same traces; `reach.ts <seed> <seconds>` times the players to them, and `reach.ts sum <file>…` sums them up.
+- `rooms.ts <x> <y> <wide> <high> > <json>`, then `draw-rooms.py <json> <out>`, draws any window's real walls.
 - `spacing.py <rooms>…` measures from the same traces how unevenly the bending spaces the regions.
 - `draw-regions.py` draws the whole floor's 10 km regions and a close-up. **It has never been run**, and neither have all its traces: `o-<axis>-<from>.bin` with `<axis> 2048 256 <from> <to> 0 524288 7`, lines 1–65, 65–129, 129–193, 193–256; and `c-<axis>-<from>.bin` with `<axis> 512 32 <from> <to> 243712 280576 4`, lines 476–495, 495–513, 513–531, 531–549. They take several minutes.
