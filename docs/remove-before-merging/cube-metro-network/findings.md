@@ -72,6 +72,10 @@ How long a player who keeps a heading runs before they stand at a border with a 
 
 **The pockets**, in the blank's window with the turns eased over 16 rooms: 99 of them, 75 of one or two rooms, 19 of three to nine, 5 of ten to twenty-five. All have a wall to the track's rooms and 93 one to the maze that is left, so nearly any can be opened either way. What the game already has bears on them: a dead end is for sale (`sale.ts`), a portal may stand in a pocket's wall and leads somewhere else every minute (`portals.ts`), and the floor's landing room and its hole must be in neither a pocket nor the track.
 
+**What Vova said of both (1 January)**: the pockets become backrooms, furnished and decorated as floor 2 (Open plan, four rooms in the whole game); trains are dangerous, and a player hides in the corners the stepped wall leaves, so the tunnel is never lined smooth. 24 of the window's pockets have three rooms or more, 175 rooms between them. A floor has one look today (`themeOf(n)`, one shader a floor), so a second one on floor 20 is new work; a portal already draws two floors' looks at once (`shaderOf(n, air)`).
+
+**Hiding in the corners** (`hiding.py`, 1,585 m of track, stations left out, each side by itself, a body 0.6 m wide). How near the walls come decides it, not the corners: as drawn, with 1 m between train and the nearest room edge, a body fits everywhere. With 10 cm it fits along 95% of the wall, the longest bare stretch is 48 m, and the farthest anyone is from a corner is 25 m, 7 s of running. A tunnel for a single track that tight: 97%, 10 m, 5 m.
+
 What the track does to getting about is not measured: the times above are in the maze as it is, no room taken out of it.
 
 ## The scripts
@@ -85,6 +89,7 @@ All run from the repository's root, by seed, so a run repeats; each is given its
 - `lines.ts 126 130 > tmp/regions/lines.json`, then `draw-lines.py`, draws the railways over the same traces; `reach.ts <seed> <seconds>` times the players to them, and `reach.ts sum <file>…` sums them up.
 - `touching.ts 253 259 1 > <json>`, then `draw-touching.py <json> <out> 16`, draws the network that touches, and counts where eased tracks cross (none; 153 with the lines cut at each town's side and run up to the corners). `tracks.py` eases borders into tracks.
 - `draw-track-rooms.py <rooms.ts's JSON> <out> <close-up> touch|cross` lays tracks through the blank's real rooms. It needs the exact borders: `trace.ts trace tmp/regions/w2-0.bin 0 128 1 2064 2070 260224 261376 2` and `… w2-1.bin 1 128 1 2035 2042 264064 264960 2`, a few seconds each.
+- `hiding.py <rooms.ts's JSON>` finds where a body can stand clear of a train along those same tracks.
 - `rooms.ts <x> <y> <wide> <high> > <json>`, then `draw-rooms.py <json> <out>`, draws any window's real walls.
 - `spacing.py <rooms>…` measures from the same traces how unevenly the bending spaces the regions.
 - `draw-regions.py` draws the whole floor's 10 km regions and a close-up. **It has never been run**, and neither have all its traces: `o-<axis>-<from>.bin` with `<axis> 2048 256 <from> <to> 0 524288 7`, lines 1–65, 65–129, 129–193, 193–256; and `c-<axis>-<from>.bin` with `<axis> 512 32 <from> <to> 243712 280576 4`, lines 476–495, 495–513, 513–531, 531–549. They take several minutes.
