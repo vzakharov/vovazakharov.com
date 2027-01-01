@@ -115,7 +115,7 @@ await rehearsed(async ({ hurry, paced, player, worldNow }) => {
   /** Resolves once the game has seen what was just done to a key: frames alone may go by between two of its ticks. */
   const seen = async (): Promise<unknown> =>
     Promise.all([page.drawn(5), passed(SEEN_MS)]);
-  /** Resolves once the glass heeds the button: at first what it asks or tells hears nothing of whoever still hammers it. */
+  /** Resolves once the glass heeds the button, which it does not at first when it asks or tells something new. */
   const heeded = async (): Promise<void> => passed(1000);
   const tap = async (key: string): Promise<void> => {
     await page.hold(key);
@@ -149,7 +149,7 @@ await rehearsed(async ({ hurry, paced, player, worldNow }) => {
       ? outcome
       : done(isDone, looks - 1);
   };
-  /** Resolves once the play runs on no longer, its end having been on the glass for as long as it stays there. */
+  /** Resolves once the end of the play is off the glass: its ticks run on until then. */
   const over = async (): Promise<void> =>
     once(async () => {
       const ran = (await lastPlay(page))?.ticks;

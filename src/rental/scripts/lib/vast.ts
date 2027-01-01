@@ -156,7 +156,7 @@ export const newLabel = (renter: Renter, run: string) =>
 export const isRentedBy = (renter: Renter, label: string | null) =>
   label?.startsWith(`${renter}-`) === true;
 
-/** Whether `error` is Vast declining an order, with nothing rented: 404 and 410 for a card that is gone, and 400 now and then for one on offer a moment ago. */
+/** Whether `error` is Vast declining an order, with nothing rented: 404 or 410 where the card is gone, and now and then 400 for one still on offer. */
 export const isDeclined = (error: unknown) =>
   [400, 404, 410].includes(statusOf(error) ?? 0);
 
@@ -291,8 +291,8 @@ export function vast(
   /**
    * Rents `offer` under `label`, the only one this launch orders under. It is
    * on disk before the PUT, so a lost response leaves something to clean up by.
-   * Another offer may be ordered only after a failure that `isDeclined`: after any
-   * other, the machine may exist.
+   * Another offer may be ordered only after a failure that `isDeclined`: after
+   * any other, the machine may exist.
    */
   async function order(offer: Offer, label: string) {
     if (!existsSync(stateFile))

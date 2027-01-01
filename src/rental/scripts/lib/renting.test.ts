@@ -179,7 +179,7 @@ it('asks again what Vast turned away for asking too often', async (t) => {
   assert.equal(f.orders(), 2);
 });
 
-it('orders the next best where Vast declines, whatever it says of why', async (t) => {
+it('orders the next best where Vast declines an order with a 400', async (t) => {
   const f = fixture(t, {
     'POST /api/v0/bundles/': {
       offers: [offer, { ...offer, id: 18, dph_total: offer.dph_total + 0.01 }],

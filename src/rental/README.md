@@ -34,9 +34,9 @@ worst. A script that needs longer on a card fails when the time is up.
 **Runs started together each get a card of their own**, the cheapest the others
 left. Start them all at once, each with its own `pnpm on:gpu`.
 
-A run falls back to software when no eligible card is on offer or others take
-them all, when a flight has one, when the card's browser does not prove fit to
-draw with, and when the credit is short or cannot be read. **The credit must
+A run falls back to software when no eligible card is on offer or Vast declines
+every order, when a flight has one, when the card's browser does not prove fit
+to draw with, and when the credit is short or cannot be read. **The credit must
 cover $0.25 for every card out, this run's included, and $0.25 to spare**: $1.50
 for five at once. It is counted again once the machine is up, since runs started
 together read it before any of them has ordered.
