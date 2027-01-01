@@ -1,0 +1,92 @@
+{
+  "total": {
+    "inputTokens": 23,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 201777,
+    "cacheReadTokens": 1621503,
+    "outputTokens": 11054,
+    "thinkingTokens": 4905,
+    "responses": 11,
+    "costUsd": 2.1596886
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": null,
+    "endedOn": null,
+    "endedAt": null,
+    "contextTokens": null,
+    "spend": {
+      "inputTokens": 23,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 201777,
+      "cacheReadTokens": 1621503,
+      "outputTokens": 11054,
+      "thinkingTokens": 4905,
+      "responses": 11,
+      "costUsd": 2.1596886
+    }
+  },
+  "sessionId": "68dff267-15a4-5cbd-bb15-d1df3a41f2dc",
+  "branch": "claude/board-pdf-1d15fc",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "Use the `relay` skill's `take` on the branch `claude/board-pdf-1d15fc` (PR #374): you pick it up from the session https://claude.ai/code/session_01WLCYzweqwbPX7…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzwWk2t5eJU9Ta2wG5R",
+  "operator": "vzakharov",
+  "firstResponseAt": "2027-01-01T11:48:34.533Z",
+  "lastResponseAt": "2027-01-01T11:50:23.434Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 23,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 201777,
+    "cacheReadTokens": 1621503,
+    "outputTokens": 11054,
+    "thinkingTokens": 4905,
+    "responses": 11,
+    "costUsd": 2.1596886
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 23,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 201777,
+      "cacheReadTokens": 1621503,
+      "outputTokens": 11054,
+      "thinkingTokens": 4905,
+      "responses": 11,
+      "costUsd": 2.1596886
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".py": 1,
+    ".md": 140,
+    ".staged": 435,
+    ".yml": 27,
+    ".json": -3,
+    ".sh": 1,
+    ".scss": 18,
+    ".ts": 359
+  }
+}
