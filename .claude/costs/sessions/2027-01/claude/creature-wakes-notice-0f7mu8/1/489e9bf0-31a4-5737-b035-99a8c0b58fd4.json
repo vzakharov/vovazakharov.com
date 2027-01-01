@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 50582,
+    "inputTokens": 50798,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 398716,
-    "cacheReadTokens": 3963723,
-    "outputTokens": 51999,
-    "thinkingTokens": 21098,
-    "responses": 27,
-    "costUsd": 4.971190080000001
+    "cacheWrite1hTokens": 409078,
+    "cacheReadTokens": 4659728,
+    "outputTokens": 56408,
+    "thinkingTokens": 21559,
+    "responses": 31,
+    "costUsd": 5.277652220000002
   },
   "estimate": {
     "at": "2027-01-01T15:57:39.226Z",
@@ -42,22 +42,24 @@
   "branch": "claude/creature-wakes-notice-0f7mu8",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "let's a- notify people in-game once their creature is live for the first time (both deployed & about to awaken) b- for future pinnings, suggest notifying them v…",
-  "prs": [],
+  "prs": [
+    381
+  ],
   "url": "https://claude.ai/code/session_01DaohkEVHu1oka3iu774qYb",
   "operator": null,
   "firstResponseAt": "2027-01-01T15:51:19.539Z",
-  "lastResponseAt": "2027-01-01T15:58:40.756Z",
+  "lastResponseAt": "2027-01-01T15:59:22.830Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 40,
+    "inputTokens": 45,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 398716,
-    "cacheReadTokens": 3652215,
-    "outputTokens": 40681,
-    "thinkingTokens": 21098,
-    "responses": 21,
-    "costUsd": 4.733951000000001
+    "cacheWrite1hTokens": 409078,
+    "cacheReadTokens": 4341986,
+    "outputTokens": 44953,
+    "thinkingTokens": 21559,
+    "responses": 24,
+    "costUsd": 5.0402612000000016
   },
   "subagents": {
     "inputTokens": 0,
@@ -71,24 +73,24 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 2933,
+      "inputTokens": 2938,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 398716,
-      "cacheReadTokens": 3951255,
-      "outputTokens": 47620,
-      "thinkingTokens": 21098,
-      "responses": 22,
-      "costUsd": 4.944111000000001
+      "cacheWrite1hTokens": 409078,
+      "cacheReadTokens": 4641026,
+      "outputTokens": 51892,
+      "thinkingTokens": 21559,
+      "responses": 25,
+      "costUsd": 5.250421200000002
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 47649,
+      "inputTokens": 47860,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 12468,
-      "outputTokens": 4379,
+      "cacheReadTokens": 18702,
+      "outputTokens": 4516,
       "thinkingTokens": 0,
-      "responses": 5,
-      "costUsd": 0.02707908
+      "responses": 6,
+      "costUsd": 0.027231019999999998
     }
   },
   "warnings": [],
@@ -119,27 +121,27 @@
         "byTool": {
           "Read": 13
         },
-        "estimatedTokens": 35308,
-        "estimatedUsd": 0.319748
+        "estimatedTokens": 36815,
+        "estimatedUsd": 0.35359160000000006
       },
       "billedUsd": 0.21015999999999999
     }
   ],
   "telemetry": {
-    "events": 27,
-    "matched": 21,
-    "matchedTableUsd": 4.733951000000001,
-    "matchedEventUsd": 4.733951000000001,
+    "events": 30,
+    "matched": 23,
+    "matchedTableUsd": 4.952331800000001,
+    "matchedEventUsd": 4.952331800000001,
     "unseen": {
       "agent_classifier": {
-        "inputTokens": 389,
+        "inputTokens": 600,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 12468,
-        "outputTokens": 349,
+        "cacheReadTokens": 18702,
+        "outputTokens": 486,
         "thinkingTokens": 0,
-        "responses": 2,
-        "costUsd": 0.00033808000000000004
+        "responses": 3,
+        "costUsd": 0.0004900200000000001
       },
       "web_search_tool": {
         "inputTokens": 27639,
@@ -172,7 +174,7 @@
         "costUsd": 0.0029936
       }
     },
-    "lastAt": "2027-01-01T15:58:40.772Z"
+    "lastAt": "2027-01-01T15:59:13.038Z"
   },
   "operatorWords": {
     "chat": 72,
@@ -181,5 +183,7 @@
   },
   "reviewPosts": {},
   "threadPosts": {},
-  "branchLines": {}
+  "branchLines": {
+    ".md": 258
+  }
 }
