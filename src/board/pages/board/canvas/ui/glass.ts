@@ -14,7 +14,7 @@ import { onLink } from '@/board/shared/lib/on-link';
 import { type View, viewFor } from '../lib/view.ts';
 
 export type Glass = CanDispose & {
-  /** All of `rect` on the screen, at most at its own size, `margin` pixels around it. */
+  /** All of `rect` on the screen, at most at its own size, `fitTo`'s `margin` around it. */
   show: (rect: Rect, margin?: number) => void;
   /** Closer by `factor`, about the screen's centre. */
   zoomBy: (factor: number) => void;

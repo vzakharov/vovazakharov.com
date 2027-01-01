@@ -45,11 +45,15 @@ export function pinchFrom(
   return (c, d) => zoomAt(camera, centre, apart(c, d) / began);
 }
 
-/** The camera showing all of `bounds` inside a `viewport`, with a margin. */
+/** The most of a viewport's width a side margin takes, so a phone's goes to what it shows. */
+const SIDE_SHARE = 1 / 16;
+
+/** The camera showing all of `bounds` inside a `viewport`, with a margin, thinner at the sides of a narrow one. */
 export function fitTo(bounds: Rect, viewport: Rect, margin = 48): Zoomed {
+  const side = Math.min(margin, viewport.width * SIDE_SHARE);
   const zoom = clampZoom(
     Math.min(
-      (viewport.width - 2 * margin) / Math.max(bounds.width, 1),
+      (viewport.width - 2 * side) / Math.max(bounds.width, 1),
       (viewport.height - 2 * margin) / Math.max(bounds.height, 1),
       1,
     ),
