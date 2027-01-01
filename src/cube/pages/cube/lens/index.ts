@@ -12,6 +12,7 @@ export {
   UNABSORBED,
 } from './lib/absorption';
 export { adapted, lensAdapted } from './lib/adaptation';
+export { type Bulblit } from './lib/bulblight';
 export {
   acrossOf,
   FAR,
@@ -24,7 +25,7 @@ export {
   viewProjection,
 } from './lib/camera';
 export { FIRST_ROOM, inEyeRoom, poseIn, standsIn } from './lib/eye-room';
-export { type Firelit, litFrom } from './lib/firelight';
+export { type Firelit, type LitFrom, litFrom } from './lib/firelight';
 export { lensOf } from './lib/lit-stage';
 export {
   outdoorSources,
@@ -33,6 +34,7 @@ export {
   outsideLensSource,
 } from './lib/outside-lens';
 export {
+  BULBS_MOST,
   createUniforms,
   type HandLit,
   type Lamplit,

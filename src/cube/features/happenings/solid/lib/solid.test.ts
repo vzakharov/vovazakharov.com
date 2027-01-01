@@ -28,6 +28,7 @@ const SETTING: Setting = {
   hole: null,
   grain: 1,
   isRestroom: false,
+  isByTrack: false,
 };
 const WOOD = { stuff: 'wood' } as const;
 

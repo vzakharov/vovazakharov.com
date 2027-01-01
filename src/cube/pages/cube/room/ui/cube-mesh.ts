@@ -25,7 +25,7 @@ import {
   matchboxQuads,
   matchQuads,
   maze,
-  mazeDoored,
+  mazeBuilt,
   pastWall,
   penQuads,
   placed,
@@ -71,7 +71,7 @@ import {
   signBoards,
   type SignCopy,
 } from '../../boards';
-import { FAR } from '../../lens';
+import { type Bulblit, FAR } from '../../lens';
 import { standingIn, type WithMachines } from '../../machines';
 import {
   heldIn,
@@ -90,12 +90,13 @@ import {
   type WithBoards,
 } from '../../mesh';
 import type { Rooms } from '../../others';
+import { bulbsNear } from '../lib/bulbs-near';
 import { roomLooks } from '../lib/room-look';
 
 type LookOf = (room: Room) => RoomLook;
 
 const rolled = maze(planted);
-const walls = mazeDoored(rolled);
+const walls = mazeBuilt(rolled);
 
 /**
  * The sign of each room on the eye's floor, null where it has none or the scene
@@ -147,6 +148,7 @@ export type Viewed = RoomsInView & Afar;
  * standing in them.
  */
 export type Mesh = Viewed &
+  Bulblit &
   WithMachines &
   KnownOfRooms &
   WithBoards & {
@@ -280,6 +282,12 @@ export async function build(
   const held = furnishedRooms(full).map((room) =>
     heldIn(room, holeOf, welcome),
   );
+  const { bulbs, quads: lit } = bulbsNear(
+    pose,
+    full.near,
+    walls,
+    plantedTraits,
+  );
   const settings = held.map(({ setting }) => setting);
   const things = held.flatMap(({ setting, stood }) =>
     inPlace(stood.quads, placed(pose, setting.room)),
@@ -311,7 +319,9 @@ export async function build(
             isBought,
             pillarOf,
             opened,
+            walls.footingOf,
           ),
+          ...lit,
           ...posts,
           ...things,
           ...left(finds, emptied.taken),
@@ -366,6 +376,7 @@ export async function build(
     pinIn: (room) => pins.get(roomKey(room)) ?? null,
     settingOf: (room) => known.get(roomKey(room)) ?? null,
     settings,
+    bulbs,
     machines: held.flatMap(({ setting, stood }) =>
       standingIn(setting, stood.cabinets, pose, lookOf),
     ),

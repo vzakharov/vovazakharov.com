@@ -8,6 +8,7 @@ import {
   type DoorWall,
   type Facing,
   fromOtherSide,
+  type Grounded,
   type InRoom,
   isSameWall,
   type Pose,
@@ -29,8 +30,10 @@ export type WithPushed = { pushed: Ajar | null };
  * absent, `ajar` is the door the body holds open, and `beyond` says where a
  * door gone through as `door` faces leads this instant, null for one that
  * leads to the room behind it, as every door does where it is absent.
+ * `footingOf` says what there is to stand on between them.
  */
 export type Ways = Walls &
+  Grounded &
   Partial<Doors & WithPushed> & {
     ajar?: Ajar | null;
     beyond?: (door: Facing) => Facing | null;

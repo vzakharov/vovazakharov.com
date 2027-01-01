@@ -1,3 +1,5 @@
+import type { Placed } from '@/scene/shared/lib/plane';
+
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import { METRE } from '@/cube/shared/lib/room-shape';
 
@@ -23,20 +25,21 @@ export const STEPS_DOWN = {
 /** How far steps go out into a room, from their landing on. */
 export const STEPS_RUN = STEPS_DOWN.treads * STEPS_DOWN.tread;
 
+/** What comes from one side of its room, by the order of `STEPS`. */
+export type BySide = { side: Corner };
+
 /**
  * Steps down to the bed from one side of a room, railed on both sides: what
- * they come from is a door, by way of a landing, or the end of a platform.
+ * they come from is a door, by way of a landing, or the end of a platform. They
+ * are `at` so far along that side, from its north or west end.
  */
-export type Flight = {
-  /** Which side they come from, in the order of `STEPS`. */
-  side: Corner;
-  /** Where along it they begin, from its north or west end. */
-  from: number;
-  /** How far out of it their landing goes, 0 for none. */
-  landing: number;
-  /** Whether the landing is another flight's too, and open to it. */
-  isShared: boolean;
-};
+export type Flight = BySide &
+  Placed<number> & {
+    /** How far out of it their landing goes, 0 for none. */
+    landing: number;
+    /** Whether the landing is another flight's too, and open to it. */
+    isShared: boolean;
+  };
 
 /** The place so far `along` a side of a room from its north or west end, and so far `out` from it. */
 export const offSide = (side: Corner, along: number, out: number): InRoom =>
@@ -81,13 +84,13 @@ export function patchBy(
 
 /** Where a flight is, along its side and out from it. */
 export const flightReach = ({
-  from,
+  at,
   landing,
 }: Flight): {
   along: readonly [number, number];
   out: readonly [number, number];
 } => ({
-  along: [from, from + STEPS_DOWN.wide],
+  along: [at, at + STEPS_DOWN.wide],
   out: [0, landing + STEPS_RUN],
 });
 
@@ -113,7 +116,7 @@ export function flightsBehind(hasDoor: readonly boolean[]): Flight[] {
       const isBoth = isShared && side > 1;
       return {
         side,
-        from: clear,
+        at: clear,
         landing: isBoth ? clear + wide : landing,
         isShared: isBoth,
       };

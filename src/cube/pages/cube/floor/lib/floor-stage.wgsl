@@ -5,9 +5,9 @@
 // from the texture drawn on it. They write scene light, how far off the point
 // is, and the mirror the light left, which the frame fills before the lens.
 
-import package::cube::pages::cube::mesh::lib::lens_stage::uniforms;
+import package::cube::pages::cube::mesh::lib::lens_stage::{BULBS, uniforms};
 import package::cube::pages::cube::mesh::lib::vertex::Varying;
-import package::cube::entities::theme::kit::lib::core::{HELD, Material, OWNED, ROOM, SLANT_LONG, Surf, alongSlant, cutCorner, givenThrough, inRestroom, isCutAt, isGiven, isSlanted, matte, mirroring, wallOf, wayOut, wayToward};
+import package::cube::entities::theme::kit::lib::core::{HELD, Material, OWNED, ROOM, SLANT_LONG, Surf, alongSlant, cutCorner, givenThrough, inRestroom, isByTrack, isCutAt, isGiven, isSlanted, matte, mirroring, wallOf, wayOut, wayToward};
 import package::cube::entities::theme::kit::lib::restroom::{restroomLight, restroomMaterial};
 import package::cube::entities::theme::kit::lib::stuff::ownedMark;
 
@@ -133,9 +133,33 @@ fn matchlit(s: Surf, m: Material) -> vec3f {
   return m.albedo * MATCHLIGHT * (uniforms.glow.w * facing / (0.35 + d2));
 }
 
-/// What the fire near by and the match in hand add to `m` at `s`.
+/// What the bulbs along a tunnel and the lamps at its mouths add to `m` at `s`,
+/// down by the track alone. Nothing shades them either.
+fn bulblit(in: Varying, s: Surf, m: Material) -> vec3f {
+  if (!isByTrack(s)) {
+    return vec3f(0.0);
+  }
+  let normal = normalize(s.normal + m.relief);
+  var sum = vec3f(0.0);
+  for (var nth = 0; nth < BULBS; nth++) {
+    let bulb = uniforms.bulbs[nth];
+    if (bulb.w == 0.0) {
+      break;
+    }
+    let to = (bulb.xyz - in.position) * ROOM.x;
+    let d2 = dot(to, to);
+    let facing = max(dot(normal, to) / sqrt(d2 + 1e-6), 0.0);
+    let falls = facing / (0.5 + d2);
+    let colour =
+      select(vec3f(0.88, 1.0, 0.81), vec3f(1.0, 0.56, 0.22), bulb.w > 0.0);
+    sum += colour * (abs(bulb.w) * falls);
+  }
+  return m.albedo * sum;
+}
+
+/// What the flames and the bulbs near by and the match in hand add to `m` at `s`.
 fn flamelit(in: Varying, s: Surf, m: Material) -> vec3f {
-  return firelight(in, s.normal, m.albedo) + matchlit(s, m);
+  return firelight(in, s.normal, m.albedo) + matchlit(s, m) + bulblit(in, s, m);
 }
 
 /// A point as the scene pass writes it: its light and how far off it is,
@@ -177,7 +201,8 @@ fn walkerFragment(in: Varying) -> @location(1) vec4f {
 
 /// What a walker made of `m` leaves at `s`.
 fn walkerOf(in: Varying, s: Surf, m: Material) -> vec4f {
-  let light = lightOf(s, m) + firelight(in, s.normal, m.albedo);
+  let light =
+    lightOf(s, m) + firelight(in, s.normal, m.albedo) + bulblit(in, s, m);
   return vec4f(light, -s.far);
 }
 

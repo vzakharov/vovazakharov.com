@@ -4,17 +4,20 @@ import {
   type Ajar,
   type DoorWall,
   EXIT,
+  groundAt,
   type InRoom,
   isSameWall,
   leafLine,
   type Pose,
   type Room,
   roomBeyond,
+  type Segment,
   slantLine,
   type Slants,
   stepped,
   STEPS,
   STRAIGHT,
+  underfootOf,
 } from '@/cube/entities/world';
 
 import { isInRoom, onWall, OPEN_ANGLE, type Ways } from './door';
@@ -24,8 +27,6 @@ const PASSES = 4;
 
 /** The radius of a body at `scale`. */
 export const radiusAt = (scale: number): number => BODY_RADIUS * scale;
-
-type Segment = { a: InRoom; b: InRoom };
 
 /** A length of a wall, from and to, in room sides from its north or west end. */
 type Span = readonly [number, number];
@@ -127,16 +128,22 @@ function closestOn({ a, b }: Segment, p: InRoom): InRoom {
   return { u: a.u + clamped * du, v: a.v + clamped * dv };
 }
 
+/** What a body keeps off, and how far off it. */
+type Kept = { segments: readonly Segment[]; clearance: number };
+
 /** `p` pushed straight out of every segment it overlaps, which slides it. */
-function pushOut(p: InRoom, segments: Segment[], radius: number): InRoom {
+function pushOut(p: InRoom, kept: readonly Kept[]): InRoom {
+  const all = kept.flatMap(({ segments, clearance }) =>
+    segments.map((segment) => ({ segment, clearance })),
+  );
   let { u, v } = p;
   for (let pass = 0; pass < PASSES; pass += 1) {
     let moved = false;
-    for (const segment of segments) {
+    for (const { segment, clearance } of all) {
       const q = closestOn(segment, { u, v });
       const distance = Math.hypot(u - q.u, v - q.v);
-      if (distance < radius && distance > 0) {
-        const scale = radius / distance;
+      if (distance < clearance && distance > 0) {
+        const scale = clearance / distance;
         u = q.u + (u - q.u) * scale;
         v = q.v + (v - q.v) * scale;
         moved = true;
@@ -159,27 +166,40 @@ function rebase(w: number): [number, bigint] {
   return up < 1 ? [up, -1n] : [0, 0n];
 }
 
+/** How far under an edge a body's feet are for all its width to keep clear of it, in room sides. */
+const WHOLLY_UNDER = 0.1;
+
 /**
  * `pose` moved by `(du, dv)` room sides, colliding as a body of its scale and
  * changing rooms. Each sub-step moves under half the radius, so a centre that
- * starts clear of a zero-thickness wall cannot reach its far side in one.
+ * starts clear of a zero-thickness wall cannot reach its far side in one. The
+ * edge of a platform is in the way of one whose feet are under it: `feet` is how
+ * high they are off its floor, those of one on the ground where left out.
  */
 export function walk<P extends Pose>(
   pose: P,
   du: number,
   dv: number,
   walls: Ways,
+  feet?: number,
 ): P {
   const radius = radiusAt(pose.scale);
   const steps = Math.max(1, Math.ceil(Math.hypot(du, dv) / (radius / 2)));
   let { x, y, u, v } = pose;
-  let segments = closedWalls(pose, walls);
+  const inTheWay = (room: Pose) => {
+    const { rails, ledges } = underfootOf(walls, room);
+    return { ledges, solid: [...closedWalls(room, walls), ...rails] };
+  };
+  let { solid, ledges } = inTheWay(pose);
   for (let index = 0; index < steps; index += 1) {
-    ({ u, v } = pushOut(
-      { u: u + du / steps, v: v + dv / steps },
-      segments,
-      radius,
-    ));
+    const to = { u: u + du / steps, v: v + dv / steps };
+    const kept: Kept[] = [{ segments: solid, clearance: radius }];
+    if (ledges.length > 0) {
+      const under = -(feet ?? groundAt(walls, { ...pose, x, y, u, v }));
+      const clearance = radius * Math.min(1, under / WHOLLY_UNDER);
+      if (clearance > 0) kept.push({ segments: ledges, clearance });
+    }
+    ({ u, v } = pushOut(to, kept));
     const [nu, sx] = rebase(u);
     const [nv, sy] = rebase(v);
     u = nu;
@@ -187,7 +207,7 @@ export function walk<P extends Pose>(
     if (sx !== 0n || sy !== 0n) {
       x += sx;
       y += sy;
-      segments = closedWalls({ ...pose, x, y }, walls);
+      ({ solid, ledges } = inTheWay({ ...pose, x, y }));
     }
   }
   return { ...pose, x, y, u, v };

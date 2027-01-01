@@ -1,12 +1,13 @@
 import { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
 import { positiveTurn } from '@/cube/shared/lib/turn';
-import type {
-  Gazing,
-  LooseSheet,
-  LyingPen,
-  Pose,
-  ThingAt,
-  Vec3,
+import {
+  type Gazing,
+  groundAt,
+  type LooseSheet,
+  type LyingPen,
+  type Pose,
+  type ThingAt,
+  type Vec3,
 } from '@/cube/entities/world';
 
 import { walk } from './body';
@@ -181,17 +182,23 @@ export function strideOf(
 }
 
 /**
- * `pose` after `dt` seconds of `input` among `walls`, standing on its slab:
- * walking, colliding and eye height go by its scale, turning does not.
+ * `pose` after `dt` seconds of `input` among `walls`, standing on the ground
+ * there, or with its `feet` so high off its floor where that is given: walking,
+ * colliding and eye height go by its scale, turning does not.
  */
-export function step(pose: Pose, input: Input, dt: number, walls: Ways): Pose {
+export function step(
+  pose: Pose,
+  input: Input,
+  dt: number,
+  walls: Ways,
+  feet?: number,
+): Pose {
   const gaze = turned(pose, input, dt);
   const speed = input.running ? RUN_SPEED : WALK_SPEED;
   const [east, south] = strideOf(input, gaze.yaw, speed * pose.scale * dt);
-  return walk(
-    { ...pose, ...gaze, eyeAbove: EYE_HEIGHT * pose.scale },
-    east,
-    south,
-    walls,
-  );
+  const moved = walk({ ...pose, ...gaze }, east, south, walls, feet);
+  return {
+    ...moved,
+    eyeAbove: EYE_HEIGHT * pose.scale + (feet ?? groundAt(walls, moved)),
+  };
 }

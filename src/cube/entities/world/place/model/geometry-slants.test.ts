@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { LEVEL_FLOOR } from '../../footing';
 import { maze } from '../../maze';
 import { cellsFrom, type Pose, type Quad, type Room } from '../../room';
 import { isPast, mazeDoored, planted } from '../../wall';
@@ -54,6 +55,7 @@ function drawnRound(eye: Room): Quad[] {
     () => false,
     () => PILLAR,
     null,
+    () => LEVEL_FLOOR,
   );
 }
 

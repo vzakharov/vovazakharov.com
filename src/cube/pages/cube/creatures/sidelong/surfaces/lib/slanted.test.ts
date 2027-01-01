@@ -37,6 +37,7 @@ const cutAcross = (corner: Corner): Setting => {
     hole: null,
     grain: 0,
     isRestroom: false,
+    isByTrack: false,
   };
 };
 

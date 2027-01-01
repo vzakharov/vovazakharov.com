@@ -3,7 +3,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 import {
   arrivedOn,
   DEEPEST_FLOOR,
-  descend,
+  groundAt,
   offTo,
   type Pose,
 } from '@/cube/entities/world';
@@ -59,22 +59,15 @@ import {
 } from './aim';
 import {
   dipAt,
-  feetAt,
-  hopAt,
+  drop,
+  droppingFrom,
+  fall,
   intoShaft,
-  LAND_AT,
-  LAND_SPEED,
   LANDING_TIME,
   onHole,
+  STEP_DOWN,
 } from './fall';
-import { scaleAt, SHRINK_TIME, SMALL } from './shrink';
-
-/** `pose` standing on the floor below, straight under where it stood, as a body of that floor. */
-const below = (pose: Pose): Pose => ({
-  ...descend(pose),
-  scale: 1,
-  eyeAbove: EYE_HEIGHT,
-});
+import { scaleAt, SHRINK_TIME } from './shrink';
 
 function shrink(
   player: Acting<'shrinking'>,
@@ -103,49 +96,17 @@ function shrink(
       ...pose,
       ...gaze,
       scale,
-      eyeAbove: EYE_HEIGHT * scale,
+      eyeAbove: EYE_HEIGHT * scale + groundAt(walls, pose),
     },
     act: done ? null : { ...act, actFor: t },
     cues: actFor < sayAt && t >= sayAt ? [{ cue: 'say', moment }] : NO_CUES,
   };
 }
 
-function fall(
-  player: Acting<'falling'>,
-  input: Input,
-  dt: number,
-  walls: Ways,
-): Player {
-  const { pose, act } = player;
-  const t = act.actFor + dt;
-  const turned = step(pose, noWalk(input), dt, walls);
-  if (t >= LAND_AT) {
-    return {
-      ...standingAt(below({ ...turned, ...act.to })),
-      ...pick(player, 'match'),
-      act: { act: 'landing', actFor: 0 },
-      cues: [
-        { cue: 'landing', speed: LAND_SPEED / SMALL },
-        { cue: 'say', moment: 'landing' },
-      ],
-    };
-  }
-  return {
-    ...player,
-    pose: {
-      ...turned,
-      ...hopAt(act.from, act.to, t),
-      eyeAbove: feetAt(t) + EYE_HEIGHT * pose.scale,
-    },
-    act: { ...act, actFor: t },
-    cues: NO_CUES,
-  };
-}
-
 /** How far `to` is from `from`, in `from`'s room sides, across rooms. */
 const walked = (from: Pose, to: Pose): number => Math.hypot(...offTo(from, to));
 
-/** A body on its feet `dt` seconds on: walking, its footfalls, a hop into a hole. */
+/** A body on its feet `dt` seconds on: walking, its footfalls, a step off an edge, a hop into a hole. */
 function walk(
   player: Player,
   input: Input,
@@ -155,10 +116,22 @@ function walk(
 ): Player {
   const { pose, act } = player;
   const stepped = step(pose, input, dt, walls);
+  const ground = groundAt(walls, pose);
+  if (groundAt(walls, stepped) < ground - STEP_DOWN) {
+    const eyeAbove = EYE_HEIGHT * pose.scale + ground;
+    return droppingFrom(
+      { ...player, pose: { ...stepped, eyeAbove } },
+      ground,
+      0,
+    );
+  }
   const t = (act?.actFor ?? 0) + dt;
   const landing = act !== null && t < LANDING_TIME;
   const moved: Pose = landing
-    ? { ...stepped, eyeAbove: EYE_HEIGHT * (1 - dipAt(t)) }
+    ? {
+        ...stepped,
+        eyeAbove: stepped.eyeAbove - EYE_HEIGHT * pose.scale * dipAt(t),
+      }
     : stepped;
   const went = walked(pose, moved) / pose.scale;
   const strode = player.strode + went;
@@ -184,6 +157,7 @@ function walk(
         actFor: 0,
         from,
         to: intoShaft(from, here.quarter),
+        over: groundAt(walls, moved),
       },
       cues: [...steps, { cue: 'jump' }],
     };
@@ -260,6 +234,8 @@ function played(
     return shrink({ ...player, act }, input, dt, walls);
   }
   if (act?.act === 'falling') return fall({ ...player, act }, input, dt, walls);
+  if (act?.act === 'dropping')
+    return drop({ ...player, act }, input, dt, walls);
   if (
     act === null &&
     input.goTo !== null &&
@@ -323,9 +299,11 @@ const flownOn = (
  * feet rooted and its gaze the look's while that lasts. Its shelf has a pill
  * again as soon as it looks away from it. Shrunk, it walks its floor at its
  * own size; walking onto any hole it hops in, falls `DROP` and lands a whole
- * body of the floor below, its knees giving for `LANDING_TIME`. A whole body
- * walks over a hole. A standing body that asks to go to a floor the cube has
- * arrives on it that same frame, as `arrivedOn` has it, keeping its gaze.
+ * body of the floor below, its knees giving for `LANDING_TIME`. A body that
+ * walks off an edge, as a platform's, drops to what is under it and lands the
+ * same. A whole body walks over a hole. A standing body that asks to go to a
+ * floor the cube has arrives on it that same frame, as `arrivedOn` has it,
+ * keeping its gaze.
  *
  * A standing body using the hand on a closed door opens it, and it swings
  * away from the body and shuts once it is out of reach, or once its wall

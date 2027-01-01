@@ -52,6 +52,7 @@ export { pinning, pinTo } from './model/pinning';
 export {
   type Acting,
   askedOf,
+  type Dropping,
   type Holed,
   isStanding,
   noWalk,

@@ -5,7 +5,7 @@ import { roomFlags, themeOf } from '@/cube/entities/theme';
 import {
   type Lots,
   maze,
-  mazeDoored,
+  mazeBuilt,
   restroomsFrom,
   type Room,
   roomAt,
@@ -15,7 +15,7 @@ import {
 import { roomLooks } from './room-look';
 
 const SEED = '8675309';
-const walls = mazeDoored(maze({ seed: SEED, maze: 0 }));
+const walls = mazeBuilt(maze({ seed: SEED, maze: 0 }));
 const rolled = traits(SEED);
 
 describe('roomLooks', () => {
@@ -67,6 +67,7 @@ describe('roomLooks', () => {
       roomFlags({
         isLit: (east, south) => east === 0 && south === 0,
         scheme: null,
+        ground: 'level',
       }),
     );
   });
@@ -86,6 +87,7 @@ describe('roomLooks', () => {
       const lit = roomFlags({
         isLit: (east, south) => east === 0 && south === 0,
         scheme: 0,
+        ground: 'level',
       });
       assert.equal(flags & lit, lit);
     }

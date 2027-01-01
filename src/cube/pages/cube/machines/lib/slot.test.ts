@@ -11,6 +11,7 @@ const SETTING = {
   hole: null,
   grain: 5,
   isRestroom: false,
+  isByTrack: false,
 } as const;
 
 const at = (room: Room, nth = 0) => slotOf({ ...SETTING, room }, nth);

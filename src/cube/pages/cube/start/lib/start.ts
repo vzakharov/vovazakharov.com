@@ -4,11 +4,13 @@ import {
   decodeAddress,
   encodeAddress,
   floorsOf,
+  groundAt,
   type Hatched,
   outOfWalls,
   planted,
   type Pose,
   type Posed,
+  type Standing,
 } from '@/cube/entities/world';
 import { EYE_HEIGHT, plantedWalls } from '@/cube/features/player';
 
@@ -54,6 +56,12 @@ export type Start = Posed &
 /** `pose`, out of the corner a slanted wall has closed since somebody last stood there. */
 export const walkable = (pose: Pose): Pose =>
   outOfWalls(plantedWalls.slants, pose, BODY_RADIUS);
+
+/** Somebody whole on their feet where `pose` is, or as near it as they can be. */
+export function onFeet(pose: Standing): Pose {
+  const at = walkable({ ...pose, eyeAbove: EYE_HEIGHT, scale: 1 });
+  return { ...at, eyeAbove: EYE_HEIGHT + groundAt(plantedWalls, at) };
+}
 
 /** Whether a script opened the page, by the URL. */
 export const isScripted = (): boolean =>
@@ -105,7 +113,7 @@ export async function startOf(
   if (address === null) return null;
   const { at, ...fallen } = address;
   return {
-    pose: walkable({ ...at, eyeAbove: EYE_HEIGHT, scale: 1 }),
+    pose: onFeet(at),
     ...fallen,
     resumable: true,
     ashore: null,

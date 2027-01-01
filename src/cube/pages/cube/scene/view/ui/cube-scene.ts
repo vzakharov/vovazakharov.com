@@ -254,6 +254,7 @@ export function mountCube(
         ...(walkers?.fires ?? []),
       ]),
       lamps,
+      ...pick(mesh, 'bulbs'),
       clear: airAt(depth),
       detail: quality.detail(),
       waking: outdoor !== null,

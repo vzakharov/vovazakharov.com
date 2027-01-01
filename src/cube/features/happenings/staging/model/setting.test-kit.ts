@@ -22,6 +22,7 @@ export const settingOf = (
   hole,
   grain,
   isRestroom: false,
+  isByTrack: false,
 });
 
 /** A second since the epoch for an act under test to have begun at. */

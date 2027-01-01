@@ -25,7 +25,7 @@ class Town {
 
   /** The cheapest way on from `a`, leaving by `out` if told, until `isEnd`; `own` are corners the line has been to. */
   route(a: Crossing, out: Way | undefined, own: ReadonlySet<number>, isEnd: (x: number, y: number, way: Way) => boolean): Crossing[] | undefined {
-    type At = { to: Crossing; by: Way; toll: number; before?: At };
+    type At = { corner: Crossing; by: Way; toll: number; before?: At };
     const open: At[] = [];
     const done = new Set<number>();
     const push = (was: At | undefined, x: number, y: number, way: Way, cost: number) => {
@@ -34,26 +34,26 @@ class Town {
       // A side of the town is only ever come to at a gate, which is an end.
       if ((nx % TOWN === 0 || ny % TOWN === 0) && !isEnd(nx, ny, way)) return;
       const grain = dice(`grain/${this.border(x, y, way)}/${this.salt}`)();
-      open.push({ to: [nx, ny], by: way, toll: cost + 1 + grain * 0.8, before: was });
+      open.push({ corner: [nx, ny], by: way, toll: cost + 1 + grain * 0.8, before: was });
     };
     for (const way of WAYS) if (out === undefined || way === out) push(undefined, a[0], a[1], way, 0);
     while (open.length) {
       const n = open.reduce((best, at, i) => (at.toll < open[best]!.toll ? i : best), 0);
       const at = open.splice(n, 1)[0]!;
-      const state = keyOf(...at.to) * 4 + at.by;
+      const state = keyOf(...at.corner) * 4 + at.by;
       if (done.has(state)) continue;
       done.add(state);
-      if (isEnd(...at.to, at.by)) {
+      if (isEnd(...at.corner, at.by)) {
         const path: Crossing[] = [];
-        for (let back: At | undefined = at; back; back = back.before) path.unshift(back.to);
+        for (let back: At | undefined = at; back; back = back.before) path.unshift(back.corner);
         // A way that comes back on itself is no line.
         return new Set(path.map(([x, y]) => keyOf(x, y))).size === path.length ? [a, ...path] : undefined;
       }
       for (const way of WAYS) {
         const turns = way !== at.by;
         // At a corner another line has, this one turns away from it: straight on would cross.
-        if ((way + 2) % 4 === at.by || (!turns && this.met.has(keyOf(...at.to)))) continue;
-        push(at, ...at.to, way, at.toll + (turns ? 0.5 : 0));
+        if ((way + 2) % 4 === at.by || (!turns && this.met.has(keyOf(...at.corner)))) continue;
+        push(at, ...at.corner, way, at.toll + (turns ? 0.5 : 0));
       }
     }
     return undefined;

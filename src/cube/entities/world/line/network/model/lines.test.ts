@@ -8,7 +8,7 @@ import {
   isInTown,
   placeOfCorner,
   TOWN,
-} from './lattice';
+} from '../../grid';
 import { gateBy, type Pass, type Town, townBy } from './lines';
 
 const TOWNS: readonly Town[] = Array.from({ length: 50 }, (_, nth) => {

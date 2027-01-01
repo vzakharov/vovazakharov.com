@@ -19,6 +19,7 @@ const shut = (grain: number): Setting => ({
   hole: null,
   grain,
   isRestroom: false,
+  isByTrack: false,
 });
 
 /** Everything a matchbox is left on, one of each to a crowded room. */

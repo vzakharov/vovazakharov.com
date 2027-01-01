@@ -1,11 +1,12 @@
 // `metro-platform.ts` adds this floor's light and lens, `lamps()` among them.
 
-import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, ROOM, Surf, alongWall, Material, polished, glowing, embossed, repeated, spaced, wallSpan};
+import super::tunnel::{tunnelLight, tunnelMaterial};
+import package::cube::entities::theme::kit::lib::core::{isByTrack, WALL, FLOOR, OWNED, CEILING, TRIM, ROOM, Surf, alongWall, Material, polished, glowing, embossed, repeated, spaced, wallSpan};
 import package::gpu::shared::shader::hash::{mix32, unitOf, fbm, worley, cellWalls};
 import package::cube::entities::theme::kit::lib::finish::{band, tiling, damp};
 import package::cube::entities::theme::kit::lib::stuff::stuff;
 import package::cube::entities::theme::leisure::shape::lib::shape::{inside, roundBox, slabs, oneOf};
-import package::cube::entities::theme::kit::lib::light::lampGlow;
+import package::cube::entities::theme::kit::lib::light::{lampGlow, roomLight};
 
 /// Granite flags, and across every room the blistered yellow strip and the
 /// white line of a platform's edge.
@@ -168,7 +169,18 @@ fn riveted(s: Surf) -> Material {
     );
 }
 
+/// The lamps' light, which a tunnel takes only what comes round the corner of.
+fn metroLight(s: Surf, m: Material) -> vec3f {
+  if (isByTrack(s)) {
+    return tunnelLight(s, m, lamps());
+  }
+  return roomLight(s, m, lamps());
+}
+
 fn themeMaterial(s: Surf) -> Material {
+  if (isByTrack(s)) {
+    return tunnelMaterial(s);
+  }
   switch s.kind {
     case WALL: {
       return enamelled(s);

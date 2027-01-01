@@ -31,7 +31,7 @@ const rightOf = ({ a, b }: Segment, at: InRoom): number =>
   (b.u - a.u) * (at.v - a.v) - (b.v - a.v) * (at.u - a.u);
 
 /** The sides of a shape, in turn. */
-export const sidesOf = (shape: Convex): Segment[] =>
+export const convexSides = (shape: Convex): Segment[] =>
   shape.map((a, nth) => ({ a, b: shape[(nth + 1) % shape.length] ?? a }));
 
 /** What of `shape` is on the right of `line`, and what on its left. */
@@ -40,7 +40,7 @@ function splitBy(
   line: Segment,
 ): { right: Convex; left: Convex } {
   const [right, left]: [InRoom[], InRoom[]] = [[], []];
-  for (const { a, b } of sidesOf(shape)) {
+  for (const { a, b } of convexSides(shape)) {
     const [from, to] = [rightOf(line, a), rightOf(line, b)];
     if (from >= -ON_SIDE) right.push(a);
     if (from <= ON_SIDE) left.push(a);
@@ -62,7 +62,7 @@ const isShape = (shape: Convex): boolean => shape.length > 2;
 /** What `shape` and `other` both cover; null for nothing. */
 export function shared(shape: Convex, other: Convex): Convex | null {
   let left = shape;
-  for (const side of sidesOf(other)) left = splitBy(left, side).right;
+  for (const side of convexSides(other)) left = splitBy(left, side).right;
   return isShape(left) ? left : null;
 }
 
@@ -72,7 +72,7 @@ export const without = (shapes: readonly Convex[], hole: Convex): Convex[] =>
     if (shared(shape, hole) === null) return [shape];
     const kept: Convex[] = [];
     let rest = shape;
-    for (const side of sidesOf(hole)) {
+    for (const side of convexSides(hole)) {
       const { right, left } = splitBy(rest, side);
       if (isShape(left)) kept.push(left);
       rest = right;
@@ -81,7 +81,7 @@ export const without = (shapes: readonly Convex[], hole: Convex): Convex[] =>
   });
 
 export const holdsSpot = (shape: Convex, at: InRoom): boolean =>
-  sidesOf(shape).every((side) => rightOf(side, at) >= 0);
+  convexSides(shape).every((side) => rightOf(side, at) >= 0);
 
 /** From what share of a line to what share of it is in a shape; null where none is. */
 function within(
@@ -89,7 +89,7 @@ function within(
   shape: Convex,
 ): readonly [from: number, to: number] | null {
   let [from, to] = [0, 1];
-  for (const side of sidesOf(shape)) {
+  for (const side of convexSides(shape)) {
     const [start, end] = [rightOf(side, a), rightOf(side, b)];
     if (start <= ON_SIDE && end <= ON_SIDE) return null;
     if (start < 0) from = Math.max(from, start / (start - end));

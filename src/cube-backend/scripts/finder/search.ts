@@ -163,6 +163,7 @@ const walledRound = ({ looks }: Senses, room: Room): Setting => ({
   doors: [false, false, false, false],
   hole: null,
   isRestroom: false,
+  isByTrack: false,
   ...pick(looks.room.at(room), 'grain'),
 });
 

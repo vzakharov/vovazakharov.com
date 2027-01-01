@@ -127,8 +127,12 @@ export function floorUnder({ room }: Setting, over: readonly Quad[]): Top {
 /** How far from the hole and from a slanted wall a thing on the floor lies: a step. */
 const STEP_OFF = 0.06;
 
-/** Whether `[x, z]` is a step from `setting`'s hole, and on this side of its slanted walls. */
-export const isBareFloor = ({ hole, cuts }: Setting, [u, , v]: Vec3): boolean =>
+/** Whether `[x, z]` is a step from `setting`'s hole, and on this side of its slanted walls; nowhere by a track. */
+export const isBareFloor = (
+  { hole, cuts, isByTrack }: Setting,
+  [u, , v]: Vec3,
+): boolean =>
+  !isByTrack &&
   (hole === null || fromHole({ u, v }, hole) > HOLE_SIDE / 2 + STEP_OFF) &&
   !CORNERS.some((corner) => cuts[corner] && isPast({ u, v }, corner, STEP_OFF));
 

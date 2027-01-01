@@ -3,23 +3,66 @@ import {
   roomFlags,
   schemeNumber,
   themeOf,
+  type WallsAround,
   wallWords,
 } from '@/cube/entities/theme';
 import {
+  type Built,
+  type DoorWall,
+  type Footing,
+  type Half,
+  isLevel,
   isRoom,
+  isSunk,
   isViewers,
   type Joined,
   joinedTo,
   type Laid,
   type Lots,
+  opens,
   placed,
   type RolledTraits,
   type Room,
   roomKey,
+  stepped,
+  STEPS,
+  turnedCorner,
 } from '@/cube/entities/world';
 
 import { cellOf, type RoomLook } from '../../mesh';
-import { roomFrom, wallsAbout } from './walls-about';
+
+/** The room `east` and `south` rooms from `room`, on its floor or off it. */
+const roomFrom = ({ n, x, y }: Room, east: number, south: number): Room => ({
+  n,
+  x: x + BigInt(east),
+  y: y + BigInt(south),
+});
+
+/** Where walls stand in the nine rooms about `room`, its own in the middle. */
+export function wallsAbout(room: Room, walls: Laid): WallsAround {
+  const { cutsOf, stands } = walls.slants;
+  const [east, south] = STEPS;
+  const isWall = (wall: DoorWall, half: Half): boolean =>
+    !opens(walls, wall, wall.isEast ? east : south) && stands(wall, half);
+  return {
+    standsEast: (by, down, half) =>
+      isWall({ ...roomFrom(room, by, down), isEast: true }, half),
+    standsSouth: (by, down, half) =>
+      isWall({ ...roomFrom(room, by, down), isEast: false }, half),
+    slant: (by, down) => {
+      const at = roomFrom(room, by, down);
+      const [cut] = cutsOf(at);
+      if (cut === undefined) return null;
+      const { corner, beyond } = cut;
+      if (beyond === null) return { corner, givenThrough: null };
+      const isFirst = roomKey(beyond) === roomKey(stepped(at, STEPS[corner]));
+      return {
+        corner,
+        givenThrough: isFirst ? corner : turnedCorner(corner, 1),
+      };
+    },
+  };
+}
 
 /**
  * What of the floor around a room is its suite's, as a vertex holds it: by
@@ -28,6 +71,12 @@ import { roomFrom, wallsAbout } from './walls-about';
  */
 const joinedBits = ({ beside: [first, second], across }: Joined): number =>
   bitsOf(first) | (bitsOf(second) << 4) | (bitsOf(across) << 8);
+
+/** What of a room is down on a track's bed, as its flags say it. */
+function groundOf(footing: Footing): Parameters<typeof roomFlags>[0]['ground'] {
+  if (isLevel(footing)) return 'level';
+  return isSunk(footing) ? 'tunnel' : 'pit';
+}
 
 /** Whose a bought room is, as a vertex holds it: the viewer's, over `joinedBits`. */
 const OWN_BIT = 1 << 12;
@@ -51,12 +100,12 @@ function boughtBits(room: Room, { slants }: Laid, lots: Lots): number {
 /**
  * Each room's look for an eye in room `eye`, resolved once per room: where it
  * stands, its own word, its flags — which rooms about it have lamps that work,
- * those of its floor's failed ones not, a restroom's always — where walls stand
- * about it, and what of `lots` a border about it is drawn by.
+ * those of its floor's failed ones not, a restroom's always, a tunnel's never —
+ * where walls stand about it, and what of `lots` a border about it is drawn by.
  */
 export function roomLooks(
   eye: Room,
-  walls: Laid,
+  walls: Built,
   rolled: RolledTraits,
   lots: Lots,
 ): (room: Room) => RoomLook {
@@ -64,7 +113,8 @@ export function roomLooks(
   const isLit = (room: Room): boolean =>
     isRoom(room.n, room.x, room.y) &&
     (walls.isRestroom(room) ||
-      rolled.room.at(room).lamp >= themeOf(room.n).dark);
+      (rolled.room.at(room).lamp >= themeOf(room.n).dark &&
+        !isSunk(walls.footingOf(room))));
   const look = (room: Room): RoomLook => {
     const { grain } = rolled.room.at(room);
     return {
@@ -74,6 +124,7 @@ export function roomLooks(
       flags: roomFlags({
         isLit: (east, south) => isLit(roomFrom(room, east, south)),
         scheme: walls.isRestroom(room) ? schemeNumber(grain) : null,
+        ground: groundOf(walls.footingOf(room)),
       }),
       cell: cellOf(room) | (boughtBits(room, walls, lots) << 16),
     };

@@ -3,6 +3,7 @@ import { clamp, ramp } from '@/scene/shared/lib/ease';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import {
   fromHole,
+  groundAt,
   HOLE_SIDE,
   type InRoom,
   isRoom,
@@ -35,13 +36,14 @@ const PLUNGES = 1.3;
 /**
  * A match thrown `thrownFor` seconds ago, as the fingers let go of it: `was`,
  * in the hand of a body at `from`. It comes down at `landing`, in the frame of
- * `from`'s room, and there meets the floor, or, `plunging`, the hole in it or
- * the drop out of the cube.
+ * `from`'s room, and there meets the ground, `groundThere` off its floor's
+ * level, or, `plunging`, the hole in it or the drop out of the cube.
  */
 export type Thrown = {
   from: Pose;
   was: InHand;
   landing: InRoom;
+  groundThere: number;
   plunging: boolean;
   thrownFor: number;
 };
@@ -83,6 +85,7 @@ export function letGoOf(
     from,
     was,
     landing: { u: at.u + east, v: at.v + south },
+    groundThere: groundAt(walls, at),
     plunging:
       !isRoom(at.n, at.x, at.y) ||
       (isHere && hole !== null && fromHole(at, hole) < HOLE_SIDE / 2),

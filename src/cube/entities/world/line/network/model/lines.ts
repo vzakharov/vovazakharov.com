@@ -19,16 +19,17 @@ import {
   type Corner,
   cornerAt,
   EAST,
+  lengthBetween,
   NORTH,
   placeOfCorner,
   SOUTH,
+  type Spot,
   TOWN,
   type Way,
   WAY_BACK,
   WEST,
-} from './lattice';
+} from '../../grid';
 import { type IsEnd, Laying, NO_CORNERS } from './laying';
-import { lengthBetween, type Spot } from './spots';
 
 /** A line of a town's: its corners in turn, each a border from the last. */
 export type Line = {

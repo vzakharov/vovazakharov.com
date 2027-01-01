@@ -9,7 +9,7 @@ import {
   holesOf,
   type Lots,
   maze,
-  mazeDoored,
+  mazeBuilt,
   opens,
   planted,
   type Quad,
@@ -26,7 +26,7 @@ import {
 import { cctvEye, cctvOver, cctvsIn } from './cctv';
 import { furnish } from './furnish';
 
-const walls = mazeDoored(maze(planted));
+const walls = mazeBuilt(maze(planted));
 
 /** Some rooms of floor `n` that open on a side. */
 const roomsOf = (n: number): Room[] =>

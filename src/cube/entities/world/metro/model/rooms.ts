@@ -17,6 +17,7 @@ import {
   spansOf,
   type Spot,
   TRACK_BY,
+  type Tracked,
   type Tracks,
 } from '../../line';
 import type { Cell, Room } from '../../room';
@@ -93,10 +94,9 @@ export type MetroRooms = {
 };
 
 /** What tracks take of the square of rooms of a cell's side, by `ROOM_GROUNDS`, their points in reach of it, and their stretches by it. */
-type Bored = {
+type Bored = Tracked & {
   taken: Uint8Array;
   middles: readonly Spot[];
-  spans: readonly Span[];
 };
 
 const AS_TUNNEL = ROOM_GROUNDS.indexOf('tunnel');

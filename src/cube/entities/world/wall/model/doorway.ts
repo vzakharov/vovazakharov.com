@@ -1,6 +1,6 @@
 import { DOORWAY_CUT, ROOM_DOORWAY } from '@/cube/shared/cube-boundary';
 import { CEILING_HEIGHT, WALL_HALF } from '@/cube/shared/lib/room-shape';
-import type { Sides as RoomSides } from '@/cube/shared/lib/sides';
+import type { Sides } from '@/cube/shared/lib/sides';
 
 import type { RolledMaze } from '../../maze';
 import {
@@ -10,6 +10,7 @@ import {
   leaning,
   type Quad,
   type Room,
+  stepped,
   STEPS,
   wallAcross,
   wallFrame,
@@ -42,7 +43,7 @@ export function wallsAround(
   ];
 }
 
-export function doorSides({ isDoor }: Doors, room: Room): RoomSides {
+export function doorSides({ isDoor }: Doors, room: Room): Sides {
   const [east, south, west, north] = wallsAround(room);
   return [isDoor(east), isDoor(south), isDoor(west), isDoor(north)];
 }
@@ -75,13 +76,13 @@ export function mazeDoored(rolled: RolledMaze): Laid {
 }
 
 /** The faces of a doorway's wall drawn: `near` into its west or north room, `far` into the other. */
-export type Sides = { near: boolean; far: boolean };
+export type DoorFaces = { near: boolean; far: boolean };
 
 /**
  * Floor 1's way out of the cube, as the doorway in its one room's wall: the
  * wall, and the one face of it the room has, the other being the cube's.
  */
-export const EXIT: { wall: DoorWall; sides: Sides } = (() => {
+export const EXIT: { wall: DoorWall; sides: DoorFaces } = (() => {
   const { wall } = ROOM_DOORWAY;
   const inward = wall === 'east' || wall === 'south';
   return {
@@ -113,19 +114,27 @@ export function withOpen(walls: Walls, door: DoorWall | null): Walls {
 
 /**
  * `wall` with the doorway cut in it, each quad in the frame of the room it
- * faces into: the faces `sides` asks for, and, where both are drawn, the
- * door's frame lining the cut.
+ * faces into: the faces `sides` asks for, each down to its room's `footOf`, and,
+ * where both are drawn, the door's frame lining the cut.
  */
-export function doorwayWall(wall: DoorWall, sides: Sides): Quad[] {
+export function doorwayWall(
+  wall: DoorWall,
+  sides: DoorFaces,
+  footOf: (room: Room) => number,
+): Quad[] {
   const { run, at, own } = wallFrame(wall);
   const { from, to, height: head } = DOORWAY_CUT;
-  const panes = [
-    [0, from, 0, CEILING_HEIGHT],
-    [to, 1, 0, CEILING_HEIGHT],
-    [from, to, head, CEILING_HEIGHT],
-  ] as const;
+  const { n, x, y, isEast } = wall;
+  const near: Room = { n, x, y };
+  const far = stepped(near, isEast ? STEPS[0] : STEPS[1]);
+  const panes = (foot: number) => [
+    [0, from, foot, CEILING_HEIGHT] as const,
+    [to, 1, foot, CEILING_HEIGHT] as const,
+    [from, to, head, CEILING_HEIGHT] as const,
+    ...(foot < 0 ? [[from, to, foot, 0] as const] : []),
+  ];
   const side = (sign: -1 | 1): Quad[] =>
-    panes.map(([a0, a1, h0, h1]) =>
+    panes(footOf(sign < 0 ? near : far)).map(([a0, a1, h0, h1]) =>
       leaning(
         at(a0, sign * WALL_HALF, h0),
         [run(a1 - a0, 0, 0), run(0, 0, h1 - h0)],

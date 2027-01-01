@@ -12,20 +12,28 @@ import {
   stepped,
   STEPS,
 } from '../../room';
-import { doorSides, mazeDoored, opens } from '../../wall';
+import {
+  CORNER_AT,
+  cornerPoint,
+  CORNERS,
+  doorSides,
+  mazeDoored,
+  opens,
+  roomAround,
+} from '../../wall';
 import {
   betweenSpots,
   type Convex,
+  convexSides,
   type Segment,
   shared,
-  sidesOf,
 } from './convex';
 import { BED, fromSide, offSide, shapeOf } from './flight';
 import { footings, heightAt, isLevel, LEVEL_FLOOR } from './footing';
 
 const WORLD = { seed: '20261114', maze: 7 };
 /** A station of two lines, with a platform's end on each side of it, and the floor's first rooms. */
-const CORNERS = [
+const PATCHES = [
   { x: 262_340n, y: 262_180n },
   { x: 0n, y: 0n },
 ];
@@ -35,7 +43,7 @@ const rolled = maze(WORLD);
 const walls = mazeDoored(rolled);
 const footingOf = footings(rolled, walls);
 
-const rooms: Room[] = CORNERS.flatMap((corner) =>
+const rooms: Room[] = PATCHES.flatMap((corner) =>
   cellsFrom(corner, ACROSS).map((cell) => ({ n: METRO_FLOOR, ...cell })),
 );
 const SIDE_ACROSS = [0, 1, 2, 3] as const;
@@ -43,7 +51,8 @@ const ALONG = [0.02, 0.1, 0.23, 0.35, 0.5, 0.61, 0.77, 0.9, 0.98];
 
 function areaOf(shape: Convex): number {
   let area = 0;
-  for (const { a, b } of sidesOf(shape)) area += (a.u * b.v - a.v * b.u) / 2;
+  for (const { a, b } of convexSides(shape))
+    area += (a.u * b.v - a.v * b.u) / 2;
   return area;
 }
 
@@ -140,7 +149,7 @@ describe('the footing of a room', () => {
         assert.ok(flight !== undefined && flight.landing > 0);
         const [along] = fromSide(
           flight.side,
-          offSide(flight.side, flight.from, 0),
+          offSide(flight.side, flight.at, 0),
         );
         assert.ok(along < 0.1);
         assert.equal(
@@ -188,12 +197,39 @@ describe('the footing of a room', () => {
     }
   });
 
+  it('has no column where one would stand on a bed, whichever room is asked', () => {
+    let cleared = 0;
+    for (const room of rooms) {
+      const { clear } = footingOf(room);
+      for (const corner of CORNERS) {
+        const point = cornerPoint(room, corner);
+        const around = CORNERS.map((own) => ({
+          own,
+          one: roomAround(point, own),
+        }));
+        for (const { own, one } of around)
+          assert.equal(footingOf(one).clear[own], clear[corner], roomKey(one));
+        const isFree = around.every(({ own, one }) =>
+          opens(walls, one, STEPS[own]),
+        );
+        if (clear[corner]) {
+          cleared += 1;
+          assert.ok(isFree, 'a wall ends on it');
+        } else if (isFree) {
+          for (const { own, one } of around)
+            assert.equal(heightAt(footingOf(one), CORNER_AT[own]), 0);
+        }
+      }
+    }
+    assert.ok(cleared > 0);
+  });
+
   it('goes down steps without a jump', () => {
     for (const room of rooms) {
       const footing = footingOf(room);
-      for (const { side, from, landing } of footing.flights) {
+      for (const { side, at: along, landing } of footing.flights) {
         const at = (out: number): number =>
-          heightAt(footing, offSide(side, from + 0.1, out));
+          heightAt(footing, offSide(side, along + 0.1, out));
         assert.ok(Math.abs(at(landing)) < 1e-9);
         assert.ok(Math.abs(at(landing + 0.2079) - BED) < 1e-3);
       }

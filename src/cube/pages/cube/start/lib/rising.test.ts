@@ -119,7 +119,7 @@ describe('risenFrom', () => {
 });
 
 const left = {
-  room: '20/300/400',
+  room: '19/300/400',
   u: 0.31,
   v: 0.72,
   yaw: 2,
@@ -136,6 +136,11 @@ describe('backWhere', () => {
       [0.31, 0.72, 2, EYE_HEIGHT, 1],
     );
     assert.equal(ashore, null);
+  });
+
+  it('stands whoever left by a track on its bed', () => {
+    const { pose } = backWhere({ ...left, room: '20/300/400' });
+    assert.ok(Math.abs(pose.eyeAbove - (EYE_HEIGHT - 0.2)) < 1e-9);
   });
 
   it('goes on from the island, awake, for whoever was there', () => {
@@ -167,7 +172,7 @@ describe('backFrom', () => {
         assert.equal(start.ashore, null);
         assert.equal(start.resumable, true);
         assert.deepEqual(start.pose, {
-          n: 20,
+          n: 19,
           x: 300n,
           y: 400n,
           elevation: 0,
@@ -182,19 +187,19 @@ describe('backFrom', () => {
       const start = backFrom(shore(ashore), 'ashore', false);
       assert.deepEqual(start, shore('awake'));
     }
-    const elsewhere = carriedTo({ n: 20, x: 301n, y: 400n });
+    const elsewhere = carriedTo({ n: 19, x: 301n, y: 400n });
     assert.equal(backFrom(elsewhere, 'ashore', false), elsewhere);
   });
 
   it('follows any address of whoever nothing hunts, to where on the floor it says', () => {
-    const near = carriedTo({ n: 20, x: 301n, y: 400n });
+    const near = carriedTo({ n: 19, x: 301n, y: 400n });
     assert.equal(backFrom(near, left, false), near);
-    const cheated = cheatedTo(20);
+    const cheated = cheatedTo(19);
     assert.equal(backFrom(cheated, left, false), cheated);
   });
 
   it('puts a hunted one’s address that lags a stride behind on the very spot, keeping its hatch', () => {
-    const start = carriedTo({ n: 20, x: 301n, y: 400n });
+    const start = carriedTo({ n: 19, x: 301n, y: 400n });
     const hatch = { x: 1n, y: 2n };
     const back = backFrom({ ...start, hatch }, left, true);
     assert.equal(back.pose.x, 300n);
@@ -203,7 +208,7 @@ describe('backFrom', () => {
   });
 
   it('has a hunted one back on the spot of a floor cheated to, and on no other floor of its own accord', () => {
-    const back = backFrom(cheatedTo(20), left, true);
+    const back = backFrom(cheatedTo(19), left, true);
     assert.equal(back.pose.x, 300n);
     assert.equal(back.resumable, false);
     const other = cheatedTo(13);
@@ -212,7 +217,7 @@ describe('backFrom', () => {
 
   it('follows a hunted one’s address that leads elsewhere', () => {
     for (const room of [
-      { n: 20, x: 320n, y: 400n },
+      { n: 19, x: 320n, y: 400n },
       { n: 13, x: 300n, y: 400n },
     ]) {
       const start = carriedTo(room);

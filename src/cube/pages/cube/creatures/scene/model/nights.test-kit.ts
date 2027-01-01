@@ -6,7 +6,7 @@ import {
   dot,
   face,
   maze,
-  mazeDoored,
+  mazeBuilt,
   minus,
   planted,
   type Quad,
@@ -32,7 +32,7 @@ import { equipped } from '@/cube/features/decor';
 import type { NightScene } from './scene';
 
 export const rolled = maze(planted);
-const walls = mazeDoored(rolled);
+const walls = mazeBuilt(rolled);
 const rolledTraits = traits(planted.seed);
 
 const settings = new Map<string, Setting>();

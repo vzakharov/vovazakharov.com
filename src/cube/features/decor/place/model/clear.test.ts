@@ -8,7 +8,7 @@ import {
   CORNER_AT,
   CORNERS,
   maze,
-  mazeDoored,
+  mazeBuilt,
   type Quarter,
   type Room,
   type Setting,
@@ -25,7 +25,7 @@ import { clearZones, shelfSpot } from './clear';
 
 const SEED = '8675309';
 const rolled = maze({ seed: SEED, maze: 0 });
-const walls = mazeDoored(rolled);
+const walls = mazeBuilt(rolled);
 const looks = traits(SEED);
 
 const QUARTERS: readonly Quarter[] = [
@@ -44,7 +44,7 @@ const HOLED: Room = { n: 4, x: 0n, y: 0n };
 const NO_DOORS = [false, false, false, false] as const;
 
 /** The rest of a setting, which no clear zone depends on. */
-const PLAIN = { grain: 0, isRestroom: false };
+const PLAIN = { grain: 0, isRestroom: false, isByTrack: false };
 
 const SHUT = [true, true, true, true] as const;
 

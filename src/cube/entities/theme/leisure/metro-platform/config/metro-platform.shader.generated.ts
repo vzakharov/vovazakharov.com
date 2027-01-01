@@ -5,6 +5,7 @@ import { HASH, wgsl } from '@/gpu/shared/shader';
 
 import { CORE, FINISH, LIGHT, STUFF } from '../../../kit';
 import { SHAPE } from '../../shape';
+import { TUNNEL_SHADER } from './tunnel.shader.generated';
 
 export const METRO_PLATFORM_SHADER = wgsl(
   'cube/entities/theme/leisure/metro-platform/config/metro-platform',
@@ -170,7 +171,18 @@ fn riveted(s: Surf) -> Material {
     );
 }
 
+/// The lamps' light, which a tunnel takes only what comes round the corner of.
+fn metroLight(s: Surf, m: Material) -> vec3f {
+  if (isByTrack(s)) {
+    return tunnelLight(s, m, lamps());
+  }
+  return roomLight(s, m, lamps());
+}
+
 fn themeMaterial(s: Surf) -> Material {
+  if (isByTrack(s)) {
+    return tunnelMaterial(s);
+  }
   switch s.kind {
     case WALL: {
       return enamelled(s);
@@ -190,6 +202,7 @@ fn themeMaterial(s: Surf) -> Material {
   }
 }
 `,
+  TUNNEL_SHADER,
   CORE,
   HASH,
   FINISH,

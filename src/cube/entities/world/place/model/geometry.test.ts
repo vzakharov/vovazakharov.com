@@ -7,6 +7,7 @@ import {
   WALL_HALF,
 } from '@/cube/shared/lib/room-shape';
 
+import { type Footing, LEVEL_FLOOR } from '../../footing';
 import { maze } from '../../maze';
 import {
   type InRoomOf,
@@ -48,6 +49,7 @@ const holedTo =
 
 const nobody = (): boolean => false;
 const noPillars = (): number => 0;
+const level = (): Footing => LEVEL_FLOOR;
 const bought = (room: Room): boolean => roomKey(room) === '2/1/0';
 
 /** The faces of what an eye at `pose` sees, holes by `holeOf`. */
@@ -67,6 +69,7 @@ const facesAt = (
     isBought,
     noPillars,
     null,
+    level,
   );
 
 /** The hole in the east-north quarter of floor 1's room, and nowhere else. */
@@ -156,6 +159,7 @@ describe('faces', () => {
       nobody,
       noPillars,
       null,
+      level,
     );
     const eastward = new Set(
       quads

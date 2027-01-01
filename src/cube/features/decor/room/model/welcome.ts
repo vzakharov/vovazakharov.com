@@ -13,7 +13,7 @@ import {
   type LyingPen,
   MATCHBOX,
   maze,
-  mazeDoored,
+  mazeBuilt,
   PEN_SHAPES,
   type Quad,
   ringsFrom,
@@ -167,7 +167,7 @@ export function firstPen(
  * home.
  */
 export async function welcomeIn(world: World): Promise<Welcome> {
-  const walls = mazeDoored(maze(world));
+  const walls = mazeBuilt(maze(world));
   const rolled = traits(world.seed);
   const nobodys = { ...pick(UNALTERED, 'sold'), viewer: null };
 

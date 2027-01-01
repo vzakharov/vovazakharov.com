@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import type { Seen } from '@/gpu/shared/view';
 
 import type { AtEpoch } from '@/cube/shared/lib/clock';
@@ -144,6 +146,7 @@ export function createPortalView({
           fire: litFrom(roomBeyond(shown.far), people?.fires ?? []),
           // No drawing hangs in the rooms beyond a portal.
           lamps: null,
+          ...pick(view, 'bulbs'),
         },
         opening: doorwayOpening(placing.to, way),
         door: mesh.stood([...doorFrame(door), ...leaf]),

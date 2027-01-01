@@ -1,3 +1,5 @@
+import type { WithSpeed } from '@/kernel/shared/typings';
+
 import type {
   Gazing,
   InQuarter,
@@ -61,20 +63,25 @@ type Putting<A extends string> = Handling<
   isDone: boolean;
 };
 
+/** Feet on their way down: how high they are off their floor's level, and how fast they go, in its room sides. */
+export type Dropping = WithSpeed & { feet: number };
+
 /**
  * What the body is in the middle of, for `actFor` seconds: `taking` its
  * room's pill; `lighting` a mannequin; `pinning` its sheet up on a wall that
  * faces `faceward`; `shrinking` where it stood when it swallowed, its gaze
  * resting at `yaw` and `elevation` under whatever the look does with it;
- * `falling` from `from` into the shaft at `to`; or `landing`, its knees giving,
- * on the floor below.
+ * `falling` from `from` into the shaft at `to`, over ground that is `over` its
+ * floor's level; `dropping` off an edge, its feet so far off its floor's level and
+ * as fast as they are; or `landing`, its knees giving, on what was below.
  */
 type Act = { actFor: number } & (
   | Taking
   | Putting<'lighting'>
   | (Putting<'pinning'> & { faceward: Vec3 })
   | (Looking & Gazing & { act: 'shrinking' })
-  | { act: 'falling'; from: InRoom; to: InRoom }
+  | { act: 'falling'; from: InRoom; to: InRoom; over: number }
+  | ({ act: 'dropping' } & Dropping)
   | { act: 'landing' }
 );
 

@@ -15,10 +15,10 @@ import {
   suiteOf,
   wayOut,
 } from '@/cube/entities/world';
-import { EYE_HEIGHT, plantedWalls } from '@/cube/features/player';
+import { plantedWalls } from '@/cube/features/player';
 
 import { eyeOf } from '../../others';
-import { type Start, walkable } from './start';
+import { onFeet, type Start, walkable } from './start';
 
 /** The rooms along either axis an address written as somebody left may be off from where they did. */
 const LAGS = 1n;
@@ -75,7 +75,7 @@ export function fallenAt(death: Death): Start {
 
 /** A walk on from `left`, somebody's place in the world, on their feet. */
 function onFrom(left: Location): Start {
-  const pose = walkable({ ...eyeOf(left), eyeAbove: EYE_HEIGHT, scale: 1 });
+  const pose = onFeet(eyeOf(left));
   return { ...carriedTo(pose), pose };
 }
 

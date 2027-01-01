@@ -1,9 +1,13 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import type { Vec3 } from '@/gpu/shared/view';
 
 import { SLAB_THICK } from '@/cube/shared/lib/room-shape';
 
+import { type Convex, type Footing, heightAt, isLevel } from '../../footing';
 import { face, type InRoom, type Quad, type Room, UP } from '../../room';
-import { type Footprint, slabHeight } from '../../setting';
+import { type Footprint, inPlace, slabHeight } from '../../setting';
+import { ground } from '../../trackside';
 import {
   type Corner,
   CORNER_AT,
@@ -29,6 +33,17 @@ const holeGap = (quarter: Quarter): Gap => ({
   ...holeMiddle(quarter),
   gapSide: HOLE_SIDE,
 });
+
+/** What of its room's floor a gap is. */
+const gapShape = ({ u, v, gapSide }: Gap): Convex => {
+  const half = gapSide / 2;
+  return [
+    { u: u - half, v: v - half },
+    { u: u + half, v: v - half },
+    { u: u + half, v: v + half },
+    { u: u - half, v: v + half },
+  ];
+};
 
 /** That hole as the room under it sees it: the middle of its ceiling. */
 const HATCH_GAP: Gap = { u: 0.5, v: 0.5, gapSide: 2 * HOLE_SIDE };
@@ -212,7 +227,8 @@ function shaft(
  * the hole coming out in the middle of one of them down a shaft. The
  * underside is drawn only where the eye can get under it: over its floor, or
  * through a hole in it — so the floor below is asked about only once a hole
- * shows it. Both sides are divided as the slanted walls of their floors are.
+ * shows it. Both sides are divided as the slanted walls of their floors are;
+ * the top of a room that is not level is as its `footing` has it.
  */
 export function slab(
   eye: Room,
@@ -221,16 +237,30 @@ export function slab(
   quarter: Quarter | null,
   isBought: (room: Room) => boolean,
   slants: Slants,
+  footing: Footing,
 ): Quad[] {
   const y = slabHeight(eye.n, room.n);
   const deep = (SLAB_THICK * area.roomSide) / 2;
   const gap = quarter === null ? null : holeGap(quarter);
   const underneath = room.n < eye.n || (room.n === eye.n && gap !== null);
   return [
-    ...dividedLevel(area, y, gap, room, slants, (one) =>
-      isBought(one) ? 'owned' : 'floor',
-    ),
-    ...(gap === null ? [] : shaft(area, gap, y, deep, room)),
+    ...(isLevel(footing)
+      ? dividedLevel(area, y, gap, room, slants, (one) =>
+          isBought(one) ? 'owned' : 'floor',
+        )
+      : inPlace(ground(footing, gap && gapShape(gap), room), {
+          origin: [area.east, y, area.south],
+          ...pick(area, 'roomSide'),
+        })),
+    ...(gap === null
+      ? []
+      : shaft(
+          area,
+          gap,
+          y + heightAt(footing, gap) * area.roomSide,
+          deep,
+          room,
+        )),
     ...(underneath ? QUARTERS : []).flatMap((q) =>
       dividedLevel(
         quarterOf(area, q),

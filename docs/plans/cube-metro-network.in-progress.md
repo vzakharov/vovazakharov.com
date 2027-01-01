@@ -6,8 +6,9 @@ backrooms. What was measured, drawn and decided is in
 `docs/remove-before-merging/cube-metro-network/findings.md`; the pictures are on
 the cube board, zone "A metro for floor 20".
 
-An elephant (`.claude/skills/plan/elephant.md`): one branch, one PR, a pause
-after each bite.
+An elephant (`.claude/skills/plan/elephant.md`): one branch, one PR, and no
+pause between bites: Vova is away for now, so what would have been asked is
+settled here and listed under "Settled without Vova".
 
 ## What holds throughout
 
@@ -29,14 +30,14 @@ can walk along, opening into stations, with a door where a border had an
 opening. All of it still looks like the Platform floor, and it can be played
 from end to end.
 
-- **Which borders carry a line** (`line/model/lines.ts`) comes from the town's
-  own number and its four gates: two lines through, more of its own until no
-  corner is over one border from a line. They touch and turn away from each
-  other, never cross.
-- **Where the track runs** (`line/model/tracks.ts`): the border, unbent exactly
-  and eased, more at a turn. A border's track is the points it goes through,
-  each marked as in a tunnel or at a platform; the rails, the platforms' edges
-  and the schema can be read off them.
+- **Which borders carry a line** (`line/network`) comes from the town's own
+  number and its four gates: two lines through, more of its own until no corner
+  is over one border from a line. They touch and turn away from each other,
+  never cross.
+- **Where the track runs** (`line/track`): the border, unbent exactly and eased,
+  more at a turn. A border's track is the points it goes through, each marked as
+  in a tunnel or at a platform; the rails, the platforms' edges and the schema
+  can be read off them.
 - **What it takes** (`metro/model/rooms.ts`): every room the tunnel, a platform
   or a hall touches, told apart by `groundOf`. All of them stand open to one
   another.
@@ -52,11 +53,26 @@ from end to end.
   rooms are in sight at once, against 50 in the maze, so whatever a tunnel's
   rooms hold is paid for six times over.
 
+**The track itself.** The bed is a metre down all along; a body walks on it,
+steps off a platform onto it, and comes back up by the steps.
+
+- **What there is to stand on** (`world/footing`): each room of the metro cut
+  exactly into floor and bed, the platforms' edges, the steps behind every door
+  and at every platform's end, their rails. One place answers it for the
+  drawing, the walk, the fall, the thrown match, the dead, the other players and
+  the server's beings (`groundAt`).
+- **What stands on it** (`world/trackside`): rails, sleepers, the live rail's
+  cover, handrails, a stop where a line ends, and a caged bulb over every door
+  and every so often between.
+- **The dark**: a tunnel has no lamps of the floor's, only its bulbs, the
+  sixteen nearest to the eye, a quarter of them dead for good. Its walls are
+  bare concrete and soot with cables along them, with no furniture, finds or
+  mannequins; a column never stands on the bed or over its edge.
+- **A step off an edge is a fall**, faster and faster, with a landing; a hole
+  over a track drops one all the way to the bed.
+
 ## Rest of the elephant
 
-- **The track itself.** The bed 1 m down all along, rails and sleepers, a dark
-  tunnel, stairs at every door onto it, platform edges one can step off. Falling
-  is a choice; climbing back is by the stairs.
 - **Stations.** A name of six letters of Dahnencode and a second word, and a
   look of each one's own: colours, tiles, columns, lamps. The schema on the
   wall, the straight version, in minutes on foot.
@@ -73,3 +89,25 @@ from end to end.
   from blocks and gates, so along a tunnel even a walker would outpace it: it
   has to know the lines as roads. A portal it comes out of ten rooms off is in
   plain sight there. With trains, one can be led in front of one.
+
+## Settled without Vova
+
+Each can be turned over when Vova is back; none is written anywhere as a wish of
+Vova's.
+
+- The regions' borders are 64 rooms apart, not 128.
+- A line may end in the open, at a red stop.
+- Crumbs of one or two rooms are the tunnel's niches, or the station's they are
+  by.
+- Steps are 0.8 m wide. At the tightest walls they reach half a metre into where
+  a train will pass.
+- The steps and a platform's ends are the only ways up: no climbing onto a
+  platform from the bed.
+- A hole whose room below is a tunnel lands on the bed. The one from 20 down to
+  21 opens in the bed like in any floor, and is left with the plot hole.
+- In a tunnel nothing is furnished, hung, hidden or staged; only knocks and
+  footsteps are heard.
+- Bulbs are some 25 m apart, a quarter of them dead.
+- The beings of the server walk straight off platforms and through handrails.
+  They find their way on this floor slower than on others: 0.12 s at the median
+  against 0.07, 1.6 s at worst.

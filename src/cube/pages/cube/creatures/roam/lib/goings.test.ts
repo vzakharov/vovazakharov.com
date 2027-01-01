@@ -5,7 +5,7 @@ import { shortTurn } from '@/cube/shared/lib/turn';
 import {
   type Heading,
   maze,
-  mazeDoored,
+  mazeBuilt,
   planted,
   settingOf,
   traits,
@@ -24,7 +24,7 @@ import { gapBetween } from './spots';
 import { type Threshold, thresholdOf } from './thresholds';
 
 const rolled = maze(planted);
-const walls = mazeDoored(rolled);
+const walls = mazeBuilt(rolled);
 const rolledTraits = traits(planted.seed);
 
 /** One that goes everywhere on the floor. */

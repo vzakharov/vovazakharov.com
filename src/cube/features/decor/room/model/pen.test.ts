@@ -7,7 +7,7 @@ import {
   type Find,
   type LyingPen,
   maze,
-  mazeDoored,
+  mazeBuilt,
   planted,
   restroomsFrom,
   type Setting,
@@ -35,6 +35,7 @@ const shut = (grain: number): Setting => ({
   hole: null,
   grain,
   isRestroom: false,
+  isByTrack: false,
 });
 
 const LAB: Furnished = { decor: [{ thing: 'lab-bench', perRoom: 0.7 }] };
@@ -79,7 +80,7 @@ function firstRestroom(): Setting {
   const rolled = maze(planted);
   const [found] = restroomsFrom(rolled, { n: 10, x: 0n, y: 0n }, 1);
   if (found === undefined) throw new Error('No restroom where one was');
-  return settingOf(mazeDoored(rolled), traits(planted.seed), found.room, null);
+  return settingOf(mazeBuilt(rolled), traits(planted.seed), found.room, null);
 }
 
 const RESTROOM = firstRestroom();

@@ -6,12 +6,14 @@
 export {
   betweenSpots,
   type Convex,
+  convexSides,
   holdsSpot,
   type Segment,
   without,
 } from './model/convex';
 export {
   BED,
+  type BySide,
   type Flight,
   flightReach,
   offSide,
@@ -21,10 +23,14 @@ export {
   STEPS_RUN,
 } from './model/flight';
 export {
+  type Built,
   type Footing,
   footings,
   heightAt,
   isLevel,
+  isSunk,
   LEVEL_FLOOR,
-  PIT_HALF,
+  mazeBuilt,
+  stripAlong,
 } from './model/footing';
+export { groundAt, type Grounded, underfootOf } from './model/underfoot';

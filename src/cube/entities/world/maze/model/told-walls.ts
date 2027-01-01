@@ -11,7 +11,7 @@ import {
   type WallKind,
   wallsFrom,
 } from '../../floor';
-import type { Span } from '../../line';
+import type { Tracked } from '../../line';
 import { type Ground, type Grounds, ROOM_GROUNDS } from '../../metro';
 import { isRoom, type Room } from '../../room';
 
@@ -64,15 +64,13 @@ function groundAt(told: number): Ground {
 }
 
 /** All there is to tell of a square of rooms. */
-export type SquareTold = {
+export type SquareTold = Tracked & {
   /**
    * The kinds of every wall named by a room of it, and what each room is. What
    * is no wall between two rooms of the floor, or no room of it, is left 0,
    * never being asked about.
    */
   kinds: Uint8Array<ArrayBuffer>;
-  /** The stretches of track by it. */
-  spans: readonly Span[];
 };
 
 /** What a copy of the same maze is to be told of `square`. */

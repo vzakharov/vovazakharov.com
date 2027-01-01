@@ -15,6 +15,18 @@ export {
   type Sown,
 } from './floor';
 export {
+  type Built,
+  type Footing,
+  groundAt,
+  type Grounded,
+  isLevel,
+  isSunk,
+  LEVEL_FLOOR,
+  mazeBuilt,
+  type Segment,
+  underfootOf,
+} from './footing';
+export {
   armsHand,
   type Axes,
   BALL_AT,
@@ -215,6 +227,7 @@ export {
   TICKET,
   WHOLE_SHEET,
 } from './thing';
+export { bulbAt, bulbQuads, bulbsIn, mouthsIn } from './trackside';
 export {
   type Address,
   type Ajar,
@@ -265,7 +278,6 @@ export {
   type Laid,
   leafLine,
   maintenanceOf,
-  mazeDoored,
   NIGHT,
   nightLasting,
   offSlant,

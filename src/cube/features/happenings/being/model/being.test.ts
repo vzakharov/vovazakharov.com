@@ -9,7 +9,7 @@ import {
 import { HUNT_SPEED, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
 import {
   maze,
-  mazeDoored,
+  mazeBuilt,
   planted,
   type Quad,
   settingOf,
@@ -180,7 +180,7 @@ describe('a being', () => {
 
   it('is its mannequin to the last quad once it is posed and clean', () => {
     const setting = settingOf(
-      mazeDoored(maze(planted)),
+      mazeBuilt(maze(planted)),
       traits(planted.seed),
       room,
       null,

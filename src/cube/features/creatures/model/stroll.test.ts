@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
   maze,
-  mazeDoored,
+  mazeBuilt,
   opens,
   planted,
   restroomSomewhere,
@@ -18,7 +18,7 @@ import {
 import { type StrollAsked, strolledBy, strollIn } from './stroll';
 
 const rolled = maze(planted);
-const walls = mazeDoored(rolled);
+const walls = mazeBuilt(rolled);
 const NONE: ReadonlySet<string> = new Set();
 
 const homeOn = (n: number): Room => {

@@ -6,7 +6,7 @@ import { themeOf } from '@/cube/entities/theme';
 import {
   DEEPEST_FLOOR,
   maze,
-  mazeDoored,
+  mazeBuilt,
   planted,
   settingOf,
   traits,
@@ -18,7 +18,7 @@ import { penIn } from './pen';
 const FIRST = 7;
 const ACROSS = 40;
 
-const walls = mazeDoored(maze(planted));
+const walls = mazeBuilt(maze(planted));
 const rolled = traits(planted.seed);
 
 // They cost the same, so none may be much harder to come by, but for the

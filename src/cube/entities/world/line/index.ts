@@ -4,14 +4,16 @@
  * takes, and the doors onto it, are `metro`'s.
  */
 
-export { TOWN } from './model/lattice';
-export { gateBy, type Town, townBy } from './model/lines';
-export { type Crossing, type Span, spansOf } from './model/spans';
-export { type Spot, squaredBetween } from './model/spots';
+export { type Spot, squaredBetween, TOWN } from './grid';
+export { gateBy, type Town, townBy } from './network';
 export {
+  type Crossing,
   type Crossroads,
   REGION,
+  type Span,
+  spansOf,
   TRACK_BY,
+  type Tracked,
   type Tracks,
   tracks,
-} from './model/tracks';
+} from './track';

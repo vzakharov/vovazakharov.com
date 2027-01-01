@@ -2,7 +2,7 @@ import type { Random } from '@/kernel/shared/lib/mulberry32';
 
 import { CheapestFirst, type Costed } from '@/cube/shared/lib/cheapest-first';
 
-import { STEPS } from '../../room';
+import { STEPS } from '../../../room';
 import {
   type Border,
   borderBetween,
@@ -17,7 +17,7 @@ import {
   type Way,
   WAY_BACK,
   WAY_STRIDE,
-} from './lattice';
+} from '../../grid';
 
 /** How much a turn adds to a way's cost, and a border's own dice at most, a border costing 1. */
 const COST = { turn: 0.5, grain: 0.8 } as const;

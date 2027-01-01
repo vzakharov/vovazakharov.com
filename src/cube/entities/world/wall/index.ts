@@ -38,6 +38,7 @@ export {
   offSlant,
   onItsFloor,
   outOfWalls,
+  roomAround,
   roomsBeside,
   SIDE_MIDDLE,
   type Slanted,
@@ -63,13 +64,13 @@ export {
 } from './model/door';
 export {
   type Doored,
+  type DoorFaces,
   type Doors,
   doorSides,
   doorwayWall,
   EXIT,
   type Laid,
   mazeDoored,
-  type Sides,
   wallsAround,
   withOpen,
 } from './model/doorway';

@@ -42,6 +42,7 @@ const shut = (grain: number): Setting => ({
   hole: null,
   grain,
   isRestroom: false,
+  isByTrack: false,
 });
 
 /** Every way a room's four sides can be open or closed. */
@@ -73,6 +74,7 @@ const SQUARE: readonly Setting[] = WALLINGS.flatMap((closed, walling) =>
       hole,
       grain: 1000 + walling * 97 + holed * 13 + again,
       isRestroom: false,
+      isByTrack: false,
     })),
   ),
 );

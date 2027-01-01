@@ -163,6 +163,7 @@ export async function openRoomPictures(
       through: null,
       fire: litFrom(pose, fires),
       lamps,
+      ...pick(mesh, 'bulbs'),
       clear: airAt(pose.n),
       detail: 1,
       waking: false,

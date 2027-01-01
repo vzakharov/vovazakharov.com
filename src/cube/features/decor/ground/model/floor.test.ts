@@ -24,6 +24,7 @@ const floorWith = (walls: ReturnType<typeof squareWalls>): Floor => {
     hole: null,
     grain: 0,
     isRestroom: false,
+    isByTrack: false,
   };
   return floorOf({ setting, quads: [], tall: 0.2 });
 };

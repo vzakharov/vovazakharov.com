@@ -64,7 +64,8 @@ function strayIn(
   furnished: Furnished,
   things: readonly Stood[],
 ): Stood | null {
-  if (setting.room.n === FRONT_HALL || setting.isRestroom) return null;
+  const { room, isRestroom, isByTrack } = setting;
+  if (room.n === FRONT_HALL || isRestroom || isByTrack) return null;
   const { decor } = furnished;
   if (decor.some(({ thing }) => isCabinet(thing))) return null;
   const find = findIn(setting, decor);

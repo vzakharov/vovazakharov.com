@@ -37,6 +37,7 @@ const shut = (n: number, grain: number): Setting => ({
   hole: null,
   grain,
   isRestroom: false,
+  isByTrack: false,
 });
 
 const GRAINS = Array.from({ length: 400 }, (_, i) => 7919 * i + 3);

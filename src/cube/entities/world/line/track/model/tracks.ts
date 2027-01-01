@@ -7,7 +7,7 @@
  * Only sums, products, quotients and square roots may enter, as in
  * `floor`'s lens.
  */
-import type { Centred, WithAlong } from '@/scene/shared/lib/plane';
+import type { Centred, Placed, WithAlong } from '@/scene/shared/lib/plane';
 
 import { memo } from '@/dice/shared/lib/memo';
 
@@ -16,11 +16,13 @@ import {
   type Corner,
   cornerAt,
   isInTown,
+  lengthBetween,
   placeOfCorner,
+  type Spot,
   TOWN,
-} from './lattice';
-import type { Pass, Town } from './lines';
-import { lengthBetween, type Spot, wayBetween } from './spots';
+  wayBetween,
+} from '../../grid';
+import type { Pass, Town } from '../../network';
 
 /** How many rooms across a region with lines about it is, were nothing bent. */
 export const REGION = 64;
@@ -48,23 +50,24 @@ export const STATION = {
 } as const;
 
 /** A stretch of a line from one of its corners to the next, by the town it is in. */
-type Leg = Pass & { at: Spot; town: Town };
+type Leg = Pass & Placed<Spot> & { town: Town };
 /** A leg gone along from its first corner on, or back. */
 type Going = { on: Leg; isOnward: boolean };
 
 /** What a point of a track is by. */
 export const TRACK_BY = { nothing: 0, tunnel: 1, platform: 2 } as const;
 
+/** What is laid along a line, and whether the line ends at its first point, and at its last. */
+export type Ended = { ends: readonly [boolean, boolean] };
+
 /**
  * A leg's track: its points, in turn, which way it goes at each, and what each
  * is by, nothing where a line stops short.
  */
-export type Track = {
+export type Track = Ended & {
   points: readonly Spot[];
   ways: readonly Spot[];
   by: Uint8Array;
-  /** Whether the line ends at the first point, and at the last. */
-  ends: readonly [boolean, boolean];
 };
 
 /** A station: its middle, and where the tracks that meet there are, a hall going to each from there. */

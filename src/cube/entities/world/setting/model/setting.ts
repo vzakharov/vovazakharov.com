@@ -2,6 +2,7 @@ import type { Vec3 } from '@/gpu/shared/view';
 
 import { type Sides, sidesBy } from '@/cube/shared/lib/sides';
 
+import { type Built, isLevel } from '../../footing';
 import {
   type Facet,
   type InRoomOf,
@@ -14,7 +15,6 @@ import {
   cutOn,
   doorSides,
   halfAt,
-  type Laid,
   opens,
   type Quarter,
   STRAIGHT,
@@ -72,6 +72,8 @@ export type Setting = AnyRoom &
      * whose leaf stay clear.
      */
     doors: Sides;
+    /** Whether the bed of a track is in it, over which nothing stands, hangs or lies. */
+    isByTrack: boolean;
     /** The quarter of the floor the room's hole is in, null where it has none. */
     hole: Quarter | null;
     /** The word to roll what stands in the room from. */
@@ -134,7 +136,7 @@ export function goneHalves({
 }
 
 export const settingOf = (
-  walls: Laid,
+  walls: Built,
   rolled: RolledTraits,
   room: Room,
   hole: Quarter | null,
@@ -144,6 +146,7 @@ export const settingOf = (
     room,
     ...wallsIn(walls, room),
     doors: doorSides(walls, room),
+    isByTrack: !isLevel(walls.footingOf(room)),
     hole,
     grain,
     isRestroom: walls.isRestroom(room),

@@ -203,6 +203,7 @@ export async function createRenderer(
       handLight,
       absorbed,
       lamps,
+      bulbs,
       stage: rooms = own,
     }) => {
       const full = pick(canvas, 'width', 'height');
@@ -223,6 +224,7 @@ export async function createRenderer(
         handLight,
         absorbed,
         lamps,
+        bulbs,
         outside: lensOutside,
       };
       const framing = { ...clock, ...state };

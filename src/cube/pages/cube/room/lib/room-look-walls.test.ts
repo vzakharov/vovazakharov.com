@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import type { WallsAround } from '@/cube/entities/theme';
 import {
   maze,
-  mazeDoored,
+  mazeBuilt,
   opens,
   type Room,
   roomKey,
@@ -13,9 +13,9 @@ import {
   turnedCorner,
 } from '@/cube/entities/world';
 
-import { wallsAbout } from './walls-about';
+import { wallsAbout } from './room-look';
 
-const walls = mazeDoored(maze({ seed: '8675309', maze: 0 }));
+const walls = mazeBuilt(maze({ seed: '8675309', maze: 0 }));
 
 /** The rooms of a square of floor 12, away from its edges. */
 const ROOMS = Array.from(

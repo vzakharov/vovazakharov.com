@@ -1,13 +1,31 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import {
+  descend,
   DROP,
   fromHole,
+  groundAt,
   HOLE_SIDE,
   holeMiddle,
   type InRoom,
+  type Pose,
   type Quarter,
 } from '@/cube/entities/world';
 
-import { radiusAt, rise } from '../../body';
+import {
+  type Acting,
+  type Dropping,
+  EYE_HEIGHT,
+  type Input,
+  NO_CUES,
+  noWalk,
+  type Player,
+  radiusAt,
+  rise,
+  standingAt,
+  step,
+  type Ways,
+} from '../../body';
 import { SMALL } from './shrink';
 
 /** The speed a hop leaves the slab at, upward, in room sides a second. */
@@ -19,18 +37,30 @@ const GRAVITY_SIDES = 0.8;
 /** Seconds a hop spends over the slab, in which the body gets over the hole. */
 export const HOP_TIME = (2 * HOP_UP) / GRAVITY_SIDES;
 
-/** The speed the feet reach the slab below at, in room sides a second. */
-export const LAND_SPEED = Math.hypot(
-  HOP_UP,
-  Math.sqrt(2 * GRAVITY_SIDES * DROP),
-);
+/** The speed the feet reach the slab below at, in room sides a second, hopping from ground `over` their floor's level. */
+export const landSpeed = (over: number): number =>
+  Math.hypot(HOP_UP, Math.sqrt(2 * GRAVITY_SIDES * (DROP + over)));
 
-/** Seconds from the hop to the slab below. */
-export const LAND_AT = (HOP_UP + LAND_SPEED) / GRAVITY_SIDES;
+/** Seconds from that hop to the slab below. */
+export const landAt = (over: number): number =>
+  (HOP_UP + landSpeed(over)) / GRAVITY_SIDES;
 
-/** The feet's height over the slab `t` seconds into a hop: up, then down the shaft. */
-export const feetAt = (t: number): number =>
-  Math.max(-DROP, HOP_UP * t - (GRAVITY_SIDES / 2) * t * t);
+/** The feet's height off their floor's level `t` seconds into that hop: up, then down the shaft. */
+export const feetAt = (t: number, over: number): number =>
+  Math.max(-DROP, over + HOP_UP * t - (GRAVITY_SIDES / 2) * t * t);
+
+/** How much lower the ground may be than a step before without the body coming off it: under half the way down to a track. */
+export const STEP_DOWN = 0.08;
+
+/** Feet `dt` seconds further on their way down, a body's of `scale`. */
+export function dropped(
+  { feet, speed }: Dropping,
+  dt: number,
+  scale: number,
+): Dropping {
+  const faster = speed + (GRAVITY_SIDES / SMALL) * scale * dt;
+  return { feet: feet - ((speed + faster) / 2) * dt, speed: faster };
+}
 
 const HALF_HOLE = HOLE_SIDE / 2;
 const SMALL_RADIUS = radiusAt(SMALL);
@@ -78,3 +108,87 @@ const DIP = 0.3;
  */
 export const dipAt = (t: number): number =>
   DIP * Math.sin(Math.PI * Math.min(1, Math.max(0, t / LANDING_TIME)) ** 0.6);
+
+/** `pose` standing on the floor below, straight under where it stood, as a body of that floor. */
+const below = (pose: Pose): Pose => ({
+  ...descend(pose),
+  scale: 1,
+  eyeAbove: EYE_HEIGHT,
+});
+
+/** `player` coming off an edge, or out of a hole, its feet so high and going down so fast. */
+export const droppingFrom = (
+  player: Player,
+  feet: number,
+  speed: number,
+): Player => ({
+  ...player,
+  act: { act: 'dropping', actFor: 0, feet, speed },
+  cues: NO_CUES,
+});
+
+/** A body off an edge, `dt` seconds on: it goes on the way it is walked, and lands on what is under it. */
+export function drop(
+  player: Acting<'dropping'>,
+  input: Input,
+  dt: number,
+  walls: Ways,
+): Player {
+  const { act } = player;
+  const down = dropped(act, dt, player.pose.scale);
+  const pose = step(player.pose, input, dt, walls, down.feet);
+  const ground = groundAt(walls, pose);
+  if (down.feet > ground) {
+    return {
+      ...player,
+      pose,
+      act: { ...act, ...down, actFor: act.actFor + dt },
+      cues: NO_CUES,
+    };
+  }
+  return {
+    ...player,
+    pose: { ...pose, eyeAbove: EYE_HEIGHT * pose.scale + ground },
+    act: { act: 'landing', actFor: 0 },
+    strode: 0,
+    cues: [{ cue: 'landing', ...pick(down, 'speed') }],
+  };
+}
+
+/** A body hopping into its room's hole, `dt` seconds on, until it is down on the floor below. */
+export function fall(
+  player: Acting<'falling'>,
+  input: Input,
+  dt: number,
+  walls: Ways,
+): Player {
+  const { pose, act } = player;
+  const t = act.actFor + dt;
+  const turned = step(pose, noWalk(input), dt, walls);
+  if (t >= landAt(act.over)) {
+    const speed = landSpeed(act.over) / SMALL;
+    const landed: Player = {
+      ...standingAt(below({ ...turned, ...act.to })),
+      ...pick(player, 'match'),
+      act: { act: 'landing', actFor: 0 },
+      cues: [
+        { cue: 'landing', speed },
+        { cue: 'say', moment: 'landing' },
+      ],
+    };
+    // Where a track runs under the hole, the floor below is not there yet.
+    return groundAt(walls, landed.pose) < -STEP_DOWN
+      ? droppingFrom(landed, 0, speed)
+      : landed;
+  }
+  return {
+    ...player,
+    pose: {
+      ...turned,
+      ...hopAt(act.from, act.to, t),
+      eyeAbove: feetAt(t, act.over) + EYE_HEIGHT * pose.scale,
+    },
+    act: { ...act, actFor: t },
+    cues: NO_CUES,
+  };
+}
