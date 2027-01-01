@@ -58,6 +58,9 @@ jobs:
       group: rehearse-after-merge-${{ matrix.name }}
       cancel-in-progress: false
     uses: ./.github/workflows/gpu-run.yml
+    # Without this the called jobs' keys are empty strings, and nothing says so,
+    # though the environment that holds them is the jobs' own.
+    secrets: inherit
     with:
       script: rehearse:${{ matrix.name }}
       sha: ${{ github.sha }}
