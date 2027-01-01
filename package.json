@@ -101,6 +101,7 @@
     "rehearse:score": "scripts/in-site.sh vova tsx src/cube-backend/scripts/rehearse-score.ts",
     "rehearse:talk": "scripts/in-site.sh vova tsx src/cube-backend/scripts/rehearse-talk.ts",
     "rehearse:tax": "scripts/in-site.sh vova tsx src/cube-backend/scripts/rehearse-tax.ts",
+    "rehearse:waking": "scripts/in-site.sh vova tsx src/cube-backend/scripts/rehearse-waking.ts",
     "beings:simulate": "tsx src/cube-backend/scripts/beings-simulate.ts",
     "tend:drawing": "tsx src/cube-backend/scripts/tend-drawing.ts",
     "grant:cubon": "tsx src/cube-backend/scripts/grant-cubon.ts",

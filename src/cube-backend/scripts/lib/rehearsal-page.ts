@@ -138,7 +138,15 @@ export function playerPage(
     open,
     drawn,
     shown,
-    ...pick(tab, 'evaluate', 'send'),
+    ...pick(tab, 'evaluate', 'send', 'on'),
+    /** Has the browser let the site notify its player, as it would once they say it may. */
+    letNotify: async (): Promise<void> => {
+      await tab.send('Browser.grantPermissions', {
+        origin: SITE,
+        permissions: ['notifications'],
+        browserContextId: tab.contextId,
+      });
+    },
     /** Has the page drawn at `detail` of its pixels a side: the fewer, the faster. */
     drawAt: async (detail: number): Promise<void> => {
       await tab.send('Emulation.setDeviceMetricsOverride', {

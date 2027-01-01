@@ -18,6 +18,7 @@ import {
   SITE,
   STARTS_IN_MS,
 } from './rehearsal-page';
+import { type RehearsedWoken, WOKEN_PATH } from './rehearsal-woken';
 
 import { WITH_MOUSE } from '@/cube/scripts/lib/cube-page';
 import { poll } from '@/kernel/scripts/lib/poll';
@@ -92,6 +93,8 @@ export type Clocked = {
 export type Rig = Clocked & {
   /** A new player's page, signed in as nobody else. */
   player: () => Promise<PlayerPage>;
+  /** Has a creature come alive out of a player's drawing, which their next page to open hears of. */
+  wake: (woken: RehearsedWoken) => Promise<void>;
 };
 
 /**
@@ -169,14 +172,18 @@ export async function rehearsed(
     browser = chromium;
     let clock: RehearsalClock = { real: 0, world: 0, rate: 1 };
     const tabs: Tab[] = [];
-    const hurry: Rig['hurry'] = async (at, rate = 0) => {
-      clock = { real: Date.now(), world: at, rate };
-      const body = JSON.stringify(clock);
-      const answer = await fetch(`${CUBE_BACKEND}${REHEARSAL_PATH}`, {
+    const told = async (at: string, body: string): Promise<Response> => {
+      const answer = await fetch(`${CUBE_BACKEND}${at}`, {
         method: 'POST',
         body,
       });
       if (!answer.ok) throw new Error(await answer.text());
+      return answer;
+    };
+    const hurry: Rig['hurry'] = async (at, rate = 0) => {
+      clock = { real: Date.now(), world: at, rate };
+      const body = JSON.stringify(clock);
+      const answer = await told(REHEARSAL_PATH, body);
       await Promise.all(
         tabs.map(async (tab) =>
           tab.evaluate(`window.hurry?.(${body})`, z.unknown()),
@@ -188,6 +195,9 @@ export async function rehearsed(
       play({
         worldNow: () => readAt(clock, Date.now()),
         hurry,
+        wake: async (woken) => {
+          await told(WOKEN_PATH, JSON.stringify(woken));
+        },
         player: async () => {
           const tab = await openTab(chromium, (message) => {
             failed.reject(new Error(`A page failed: ${message}`));

@@ -5,7 +5,8 @@
  * draws on one where they stand with both inks, looks at what they carry, on a
  * phone as well, carries it to a restroom and pins it in a stall, by a button
  * that says nothing of the tax still owed for turning up there, and once they
- * have agreed to what they give up by it; then another player comes in, sees it
+ * have agreed to what they give up by it, and is asked whether their browser
+ * should say if anything comes of it; then another player comes in, sees it
  * hang, and sees it redrawn, hidden and shown again by the operator's switch.
  *
  *   pnpm rehearse:drawing                 # frames to tmp/cube/drawing/
@@ -319,6 +320,14 @@ await rehearsed(async (rig) => {
   say(`pinned in ${pinned}`);
   await page.drawn(12);
   await shoot('pinned');
+  // Seen up there for a moment, it has them asked whether to be told of it. A
+  // headless browser says no to that by itself.
+  await reads(page, 'Want to hear if anything comes of it?');
+  await shoot('asked-about-a-push');
+  await page.click('Notify me');
+  await reads(page, 'Your browser says no to that.');
+  await shoot('no-push');
+  await page.click('Close');
   await page.press('KeyI');
   await reads(page, 'Held back');
   await shoot('held-back');

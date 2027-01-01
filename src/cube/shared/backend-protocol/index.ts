@@ -132,6 +132,7 @@ export {
 export {
   type Browser,
   browserSchema,
+  creatureNameSchema,
   pushKeySchema,
   SHOWN_PATH,
 } from './waking';

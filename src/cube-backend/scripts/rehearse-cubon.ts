@@ -26,18 +26,13 @@ import path from 'node:path';
 import { z } from 'zod';
 
 import { CUBE_BACKEND } from '@/cube/shared/backend-protocol';
-import {
-  decodeAddress,
-  maze,
-  planted,
-  roomAt,
-  roomKey,
-} from '@/cube/entities/world';
+import { maze, planted, roomAt, roomKey } from '@/cube/entities/world';
 import { restroomOf } from '@/cube/features/cubons';
 
 import { granted } from './lib/grant-cubon';
 import { framesIn, FROM, isSo, once, reads } from './lib/rehearsal-cues';
-import { entered, entriesOf, newsOf } from './lib/rehearsal-heard';
+import { entered, entriesOf } from './lib/rehearsal-heard';
+import { addressOf, passes, pressed, taxed } from './lib/rehearsal-lines';
 import { type PlayerPage, SECRET, SITE } from './lib/rehearsal-page';
 import { eyeOut } from './lib/rehearsal-places';
 import { rehearsed, type Rig } from './lib/rehearsal-rig';
@@ -58,38 +53,6 @@ const FRAMES = framesIn('cubon');
 
 /** Where whoever is granted a cubon stands: a room of floor 20, as good as any. */
 const HOME = roomAt('20/3/3');
-
-/** The key of the room `page`'s address is of, null while it has none. */
-async function addressOf(page: PlayerPage): Promise<string | null> {
-  const hash = await page.evaluate('location.hash', z.string());
-  const address = await decodeAddress(planted, hash.slice(1));
-  return address && roomKey(address.at);
-}
-
-/** Clicks the line of `page`'s that says `words`. */
-const pressed = async (page: PlayerPage, words: string): Promise<unknown> =>
-  page.evaluate(
-    `[...document.querySelectorAll('button')].find(({ textContent }) => textContent.includes(${JSON.stringify(words)})).click()`,
-    z.unknown(),
-  );
-
-/** Resolves once `page` says `line`, which goes by itself, and keeps it up till the page is next shot. */
-const passes = async (page: PlayerPage, line: string): Promise<void> =>
-  once(
-    async () =>
-      isSo(
-        page,
-        `(() => {
-          if (!document.body.innerText.includes(${JSON.stringify(line)})) return false;
-          for (const told of document.getAnimations()) {
-            told.pause();
-            told.currentTime = 3000;
-          }
-          return true;
-        })()`,
-      ),
-    `Nothing said “${line}”`,
-  );
 
 /** The button that redeems the cubon in the hands, as page source; undefined there while none is out. */
 const REDEEM_BUTTON = `[...document.querySelectorAll('dialog[open] button')].find(({ textContent }) => textContent === 'Redeem')`;
@@ -163,29 +126,6 @@ const grant = async (
   await has(page, count, sheets);
   return cubons;
 };
-
-/**
- * Has `act` take `page` somewhere, and resolves once the world wants a tax for
- * it, waived or not, and the page has drawn where they are. The tag is up for
- * so long by the world's clock, which stands from then on.
- */
-async function taxed(
-  { hurry, worldNow }: Rig,
-  page: PlayerPage,
-  isWaived: boolean,
-  act: () => Promise<unknown>,
-): Promise<void> {
-  await act();
-  await once(
-    async () => {
-      const owed = (await newsOf(page, 'owed')).at(-1)?.owed ?? null;
-      return owed !== null && (owed.isWaived ?? false) === isWaived;
-    },
-    `No tax was ${isWaived ? 'waived' : 'owed'}`,
-  );
-  await hurry(worldNow(), 0);
-  await page.shown();
-}
 
 async function passed(rig: Rig): Promise<void> {
   const { hurry, player, worldNow } = rig;
