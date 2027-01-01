@@ -157,17 +157,22 @@ and no address, and tried again the next evening.
   scope `/cube`, with no `fetch` handler, so it can never serve a stale page. On
   `push` it shows the notification, always, since Safari withdraws permission
   from a site that stays silent, then posts `/shown`. On a click it focuses an
-  open cube tab and messages it, or opens `/cube#awake`. It is registered with
-  the Worker's address in its query, since a static file reads no environment.
-- **`/cube#awake`** — read where `#cubon=…` is today. Signed in, the page sends
-  `visit`; signed out, it keeps the fragment until they are.
+  open cube tab and messages it, upon which that page opens itself anew at
+  `/cube#woken`, or opens a tab there. `tsconfig.json` takes the file in, so
+  that it is type-checked and linted as the rest is. It is registered with the
+  Worker's address in its query, since a static file reads no environment.
+- **`/cube#woken`** — read where `#cubon=…` is today. Signed in, the page sends
+  `visit`; signed out, the shore is there to sign in from, and the fragment
+  stays until they have.
 - **Each visit with push on** repeats `notify`, and subscribes again where the
   server's key has changed (a preview that was reset) or the browser has
   replaced the address.
 - **Signing out** sends `notify` with `isWanted: false`, then unsubscribes in
   the browser, so a shared computer does not go on announcing one player's
   creature to the next. If the server is out of reach, unsubscribing alone makes
-  the address die, and the next push finds that out.
+  the address die, and the next push finds that out. `features/account` cannot
+  know of either, so it has a hook, `onLeaving`, for what is to be done while
+  the player is still signed in.
 
 ### The privacy page
 
@@ -185,10 +190,16 @@ each get their line.
 - **`src/cube/features/link`** — `told.woken`, `told.pushKey`; `world.visit`,
   `world.wokenTold`. `model/world.ts` is at 352 lines and has room.
 - **`src/cube/pages/cube/play/waking/`** — a new sub-slice: when a line is due
-  (a pure function of the list and the clock), its hook, the toast.
-- **`src/cube/pages/cube/play/notify/`** — a new sub-slice: whether to offer,
-  the card, subscribing and unsubscribing.
-- **`src/cube/pages/cube/start/lib/`** — the fragment, beside `cubon-link.ts`.
+  (a pure function of the list and the clock), its hook, the toast, and the card
+  that offers a push.
+- **`src/cube/features/push/`** — a new slice: whether there is a push to offer,
+  turning it on, keeping it on and turning it off. Out of the page because
+  signing out, which is the session's, turns it off too.
+- **`src/cube/pages/cube/start/`** — the fragment, beside `cubon-link.ts`, and
+  `useTrip`, asking the world for a way somewhere, which redeeming a cubon asks
+  by as well.
+- **`src/cube/shared/ui/`** — `Question`, the frame the consent and the card are
+  both set in, and `useEachSecond`, which `/cube/creatures` already looked by.
 - **`src/cube-backend/shared/web-push/`** — the key, the signed header, the
   allowed hosts, one `post`. About 120 lines over WebCrypto, which the Worker
   already uses for sessions; no library.
@@ -210,7 +221,7 @@ second, each in a `refactor:` commit of its own.
 2. Tables, `comesAlive`, `forgets`; `welcome.woken`, `woke`, `visit`.
 3. The line and the toast: **a** and its half of **c** work here, with no push.
 4. `web-push`, `notify`, the alarm, `/shown`.
-5. The service worker, the card, `#awake`: **b** and the rest of **c**.
+5. The service worker, the card, `#woken`: **b** and the rest of **c**.
 6. The privacy page; a line in `features/creatures/RUNBOOK.md`, that merging a
    creature tells its maker.
 7. `/polish`, `/pr`, and a preview slot for the operator to try.
@@ -230,10 +241,10 @@ It stays one PR: half of it would tell players in a way the other half changes.
   `/shown` with an unknown address changes nothing and says nothing.
 - **The signature**: verified with the public half, `aud` and `exp` checked. The
   push services are mocked at `fetch`.
-- **`pnpm rehearse:waking`** — headless Chromium against a local Worker: pin,
-  have the creature come alive, see the line, follow it, see the toast. Chromium
-  can be handed a push over its debugging protocol, which covers the service
-  worker too.
+- **`pnpm rehearse:waking`** — headless Chromium against a local Worker, told
+  whose a creature is: the line, the trip, the toast; a push handed to the
+  browser over its debugging protocol, with the cube open; the link one opens it
+  by, signed out and in. `rehearse:drawing` has the card after the pinning.
 - **By hand, on a preview slot**: a real push on desktop Chrome and on Safari.
   Only that proves the push services take what we send.
 
@@ -243,7 +254,7 @@ It stays one PR: half of it would tell players in a way the other half changes.
   the page's line, the server's alarm) that must agree to the second.
 - **Shared by extracting**: the line with a button in it. `CubonLine` has its
   own words wired in; its frame, timing and press become one component both
-  lines are made of. Same for the toast and `ToldLine`.
+  lines and the toast are made of.
 - **Shared by extracting**: the question over the walk. `PinConsent` builds its
   own `<dialog>` — modal, focus on the safe answer, keys kept from the walk
   under it, two buttons. The push card needs exactly that, so the frame comes
