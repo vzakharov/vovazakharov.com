@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 13:20 UTC on 2027-01-01.
+State checked at 13:09 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
