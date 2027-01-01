@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 15:10 UTC on 2027-01-01.
+State checked at 15:16 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -294,6 +294,10 @@ yourself, archive the old and start a new (relay take) on 2"
 42. **Vova**, to that question: "nope and not intending to"
     - So the island session takes `island.yaml` as it stands, pulls nothing from the live
       board, and needs no other account. Deleting the artifact itself is Vova's to do there.
+43. **Vova**, asked to press "Ready for review" on #374 and "Once you've pressed it, may I
+    merge the cube board pull request, number 374, and publish it?": "pressed"
+    - Agent: merged #374 as `e657e9e946`, and started the island session,
+      Island board: its own page, and the artifact retired, `session_01WLCYzx4Bt88i9Z7G6EXvjL`.
 
 ## 3. Intent
 
@@ -337,7 +341,7 @@ each session when its turn comes, and spots collisions early.
 ## 6. State
 
 This branch: `claude/lead-merge-queue-65o352`, no PR. It holds this file and
-the session's cost row. `main` is at `d52f9d426` (#378).
+the session's cost row. `main` is at `e657e9e946` (#374).
 
 - **#367** scores of any length, a gift every day, 300 messages in ten seconds —
   merged as `86322fa26` on Vova's "Okay". Deploy and Suite green, its
@@ -397,9 +401,8 @@ the session's cost row. `main` is at `d52f9d426` (#378).
 - **#374** the cube board at `vovazakharov.com/cube/board`, and boards printed as a PDF — a
   draft `feat(vova)`, publishes. **Rebuilt as a React page on Vova's word** (§ 2, items
   35 and 36) by (1) Cube board: one PDF instead of the artifact,
-  `session_01WLCYzwWk2t5eJU9Ta2wG5R`. Finalized; where it stands is § 8.
-  **Waits for Vova**: "Ready for review" and the word to merge; whether to delete the two
-  old cube artifacts.
+  `session_01WLCYzwWk2t5eJU9Ta2wG5R`. Merged as `e657e9e946` on Vova's word.
+  **Waits for Vova**: whether to delete the two old cube artifacts.
 - **The layout's recipe** for the branches that also change the board (#363, #361,
   #362, #367, #369) is in #373's description: tell each at its turn. `main` just
   before the layout is `23d235f0d`.
@@ -495,16 +498,16 @@ worktree at `main`, holding nothing unpushed.
 ## 8. Next step
 
 **#362 is live as `471fa3e66`**, `/cube/arcade` answers, Suite green, its session archived.
-**#374 is next, finalized**: it waits for Vova's word to merge and for "Ready for review",
-which only Vova can press. After it, start the island session (§ 2, items 41 and 42; its
-brief is below). Go on dispatching the merges: "I want you to dispatch the merging order".
+**#374 is merged** as `e657e9e946`, § 2, item 43. Next in the queue are the GPU session's one
+PR (`several-rented-cards`) and the island session's, whichever is finalized first; each
+catches up with `main` at the lead's word and merges at Vova's. Go on dispatching the merges: "I want you to dispatch the merging order".
 
 - **The card is allowed, standing**: any branch in the queue may play a rehearsal too
   slow for the free runners on it (`pnpm on:gpu rehearse:<name>`) without asking Vova;
   runs queue for it. Tell #362's and #369's sessions at their turn. Other paid runs are
   asked for.
-- **After every merge to `main`** that changes `src/cube-board` or `src/board`,
-  until #374 lands, message the board's session, `session_01WLCYzwWk2t5eJU9Ta2wG5R`.
+- **After every merge to `main`** that changes `src/board` or `src/island-board`, until the
+  island's PR lands, message its session.
 - **Before every merge**, look whether the PR's board files say what it changes.
 - **#378** is merged as `d52f9d426` on Vova's word (item 37), publishes nothing; Suite green.
   Index files: only re-exports, and a lint rule for it, `session_01WLCYzwPMHpCUVFSr5BMZ2M`,
@@ -512,17 +515,15 @@ brief is below). Go on dispatching the merges: "I want you to dispatch the mergi
   built-in selector instead of the custom rule [lead: no; the rule works and has 21 tests].
   `deploy.yml` now reads the Worker's address from `backend-protocol/backend.ts`: watch that
   step at the next publishing merge, which is #374's.
-- **#374** → attested at `b18c8ffea6` on `main` at `d52f9d426`; I walked the gate: vet green on
-  `7e5f241833`, past it only swept files, no comment unanswered, squash message checked, board
-  files right. **It is still a draft, and nothing here can mark it ready**: every
-  `pulls/<n>/ccr/…` path answers 404, for every PR, since about 15:00, in its session too.
-  GitHub refuses to merge a draft, so Vova presses "Ready for review". On the phone Vova
-  found it better ("some lags are happening when you pan a lot"), and said to leave it if
-  there's no elegant fix; the session tried one more, which measured worse, and reverted it.
-  At the word: re-check head, base and comments, merge, watch `deploy.yml`'s checkout in
-  `gate` (new) and the Worker's address step, open `https://vovazakharov.com/cube/board`, archive
-  (1) Cube board: one PDF instead of the artifact. Two optional proposals stay open on it.
-- **The island session's brief**, from #374's session, read off the imports:
+- **#374** → watching its deploy (run 53157218204: the new checkout in `gate`, the Worker's
+  address step) and Suite (53157218197). Both green and `https://vovazakharov.com/cube/board`
+  answering: archive (1) Cube board: one PDF instead of the artifact,
+  `session_01WLCYzwWk2t5eJU9Ta2wG5R`. Its two optional proposals ("New" since your last visit;
+  the date of the last change in the "Read-only copy." line) wait for Vova, as a follow-up.
+  Marking a PR ready doesn't work from any session (`pulls/<n>/ccr/…` answers 404 since about
+  15:00): ask Vova to press the button together with the merge question.
+- **The island session's brief**, given to `session_01WLCYzx4Bt88i9Z7G6EXvjL` at 15:16,
+  address `/island/board` suggested; from #374's session, read off the imports:
   - Takes: a `served.json` beside `island.yaml`, a slice as thin as
     `src/cube-board/pages/board` calling `hostedBoard(BOARD)` from `src/board/widgets/viewer`
     (`hosted` there stays: it is what makes a board a page), two route files, its directories
