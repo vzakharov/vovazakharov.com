@@ -14,7 +14,7 @@ import {
   offer,
   runner,
   subdomain,
-} from './renting.test-kit.ts';
+} from './renting.fixture.ts';
 import { cleanUp, decide, reasonAgainst, rent } from './renting.ts';
 import type { Runtime } from './runtime.ts';
 import { choose } from './vast.ts';

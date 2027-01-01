@@ -6,7 +6,7 @@ import { z } from 'zod';
 
 import { RENTAL_MS } from '@/rental/shared/lease';
 
-import { machine, NOW, offer, runner, subdomain } from './renting.test-kit.ts';
+import { machine, NOW, offer, runner, subdomain } from './renting.fixture.ts';
 import { cleanUp, rent } from './renting.ts';
 import type { Runtime } from './runtime.ts';
 
