@@ -464,8 +464,10 @@ worktree at `main`, holding nothing unpushed.
 
 ## 8. Next step
 
-**Wait for #362's session to report its attested head** (§ 6), walk the gate, ask for Vova's
-word, merge, then go on dispatching the merges: "I want you to dispatch the merging order".
+**#362 is attested at `de64b63eac` against `3fd691b08` and its gate is clear** (squash body:
+its last "Proposed squash body:" comment). On Vova's word merge it, asked as "May I merge
+362, the arcade boards, as soon as its sign-off is in?"; check `/cube/arcade`; archive its
+session; then #378 below. Go on dispatching the merges: "I want you to dispatch the merging order".
 
 - **The card is allowed, standing**: any branch in the queue may play a rehearsal too
   slow for the free runners on it (`pnpm on:gpu rehearse:<name>`) without asking Vova;
