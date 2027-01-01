@@ -89,23 +89,14 @@ the run, in the same pull request.
   same tree, and the runbook has it start over when none is open.
 - **The makers run on this session's own model**: the work is design, which
   `.claude/skills/go/delegation.md` keeps off cheaper ones.
-- **The cards of the two still to land**, in the fields `title`, `byline` and
-  `lede` of `CREATURES`, which their branches do not have yet:
-  - `karen`, `homeFloor: 14` — "Karen" / "Has been waiting long enough" / "A
-    furious face, two enormous trainers and no body to speak of in between. She
-    gives everything a fair chance to hurry up." Her maker was asked to say if a
-    word of it is untrue of her as built, or gives her away.
-  - `fish-in-shoes`, `homeFloor: 32` — "Sole" / "A fish that has to go on foot"
-    / "Both its eyes are on one side, and all the water it has is in its
-    laced-up shoes. It tries the air of one room after another with a toe, and
-    is very hard to please." It floods rooms, which the card must not give away.
+- **The card of the one still to land**, in the fields `title`, `byline` and
+  `lede` of `CREATURES`, which its branch does not have yet: `fish-in-shoes`,
+  `homeFloor: 32` — "Sole" / "A fish that has to go on foot" / "Both its eyes
+  are on one side, and all the water it has is in its laced-up shoes. It tries
+  the air of one room after another with a toe, and is very hard to please." It
+  floods rooms, which the card must not give away.
 - **Judged by notes made before anything was seen of the results.** Those are in
   the gitignored `tmp/cube/judging.md`, so, in short:
-  - `14/5438/4282`: an orange face with green-yellow hair over a brown fringe,
-    an angry one-line V of brows, one dizzy eye and one tight one, huge dark red
-    lips; purple goes from the shoulders straight into two thick legs with
-    nothing between them, an arch; no arms; green cuffs; teal outline sneakers
-    with a blue tick each, the left one cut off by the paper's edge.
   - `32/188901643/337147660`: a raspberry fish, both eyes on the side we see,
     one huge, wet and white-rimmed, the other small and scribbled shut; a long
     mouth turned down; a magenta comb of a fin with black ticks and one long
@@ -145,20 +136,22 @@ the run, in the same pull request.
     with the types, lint, styles, layering, overlap and cube tests, not yet with
     `./scripts/vet.sh`.
   - `70d4e498b` — the walking faults, in `creatures/roam/lib/goings.ts`, which
-    neither maker had touched. Their creatures' tests are to be run on it once
-    merged.
+    no maker had touched. The fish's tests are to be run on it once merged.
+  - `5e75d5eb6` — `karen`, drawing `14/5438/4282`, judged, passed and squashed
+    in, its workspace removed. Types, lint, structure checks and all the cube's
+    tests pass on it.
+  - `cd7eb3bb8` — the board's cards for those two and for the page, and the
+    pictures of their nights for the pull request, in
+    `docs/remove-before-merging/creatures/`. The fish's card goes at
+    `[11790, 11640, 626]`, the place left for it in that row.
 - **`main` has moved on**: `0868cfee5` and `25821c31f` came after `e657e9e94`,
   where `creatures` and this branch still stand. The runbook's step 6 brings
   `creatures` up to it after the landing.
-- **The other two makers were running when this was written, and their work is
-  in this container only**, unpushed, under `.claude/worktrees/`:
-  - `agent-a14cabf989c5d913d`, drawing `14/5438/4282`: `karen`, all committed up
-    to `bb8811d9c`, its static checks passed and its last test run going.
-  - `agent-a44f7a10c379530b9`, drawing `32/188901643/337147660`:
-    `fish-in-shoes`, committed up to `ca2eb7364` with three files changed since,
-    being filmed.
-  - Their reports wake this session. If this container is gone, so are they, and
-    those two start again at the runbook's step 3.
+- **The fish's maker was running when this was written, and its work is in this
+  container only**, unpushed, under `.claude/worktrees/`:
+  `agent-a44f7a10c379530b9`, drawing `32/188901643/337147660`, `fish-in-shoes`,
+  committed up to `b73bf6a1e`. Its report wakes this session. If this container
+  is gone, so is it, and that one starts again at the runbook's step 3.
 - The estimate is for the whole run and stays with this session while the makers
   report here: game-designer 9, gameplay-programmer 36, technical-artist 21,
   audio-engineer 7, producer 5, developer 5, designer 2, copywriter 2, all
@@ -185,12 +178,11 @@ the run, in the same pull request.
 ## Next step
 
 Go on with the operator's "go per src/cube/features/creatures/RUNBOOK.md (live
-site)" from the runbook's step 5: once the two makers still at work have
-reported, judge each by its drawing, land what passes with its card's words and
-`homeFloor`, then `/polish`, `/pr` into `creatures`, publish and open the draft
-pull request into `main` as steps 6 to 9 say. Where the worktrees are gone, the
-two drawings start again from step 3, and the first creature, the page and the
-walking are on the branch already.
+site)" from the runbook's step 5: once the fish's maker has reported, judge the
+fish by its drawing, land it if it passes with its card's words and `homeFloor`,
+then `/polish`, `/pr` into `creatures`, publish and open the draft pull request
+into `main` as steps 6 to 9 say. Where the worktree is gone, that drawing starts
+again from step 3, and all the rest is on the branch already.
 
 ## Last agent turn
 
