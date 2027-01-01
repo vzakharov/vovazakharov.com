@@ -11,9 +11,10 @@ import { z } from 'zod';
 
 import { needingCard, rehearsals, SUBJECTS } from './lib/rehearsals.ts';
 import { tree } from './lib/test-reach.ts';
-import { git, repo, type Tree } from './test-selection.test-kit.ts';
+import { git, innerEnv, repo, type Tree } from './test-selection.test-kit.ts';
 
 // test-reads: scripts/rehearsals-affected.ts
+// test-reads: **/.gitignore -- git opens them to list the repository's files
 
 const SCRIPT = path.resolve(import.meta.dirname, 'rehearsals-affected.ts');
 
@@ -73,6 +74,7 @@ function picked(branch: Tree, args: string[] = []): string[] {
   const out = execFileSync('node', [SCRIPT, '--json', ...args], {
     cwd: repo(BASE, branch),
     encoding: 'utf8',
+    env: innerEnv(),
   });
   const { affected, onCard } = answerSchema.parse(JSON.parse(out));
   assert.deepEqual(onCard, ['attack', 'score']);
@@ -155,6 +157,7 @@ describe('the rehearsals picked', () => {
       spawnSync('node', [SCRIPT, '--base', base], {
         cwd: dir,
         encoding: 'utf8',
+        env: innerEnv(),
       }).stdout;
     assert.match(run('HEAD'), /can affect 0 of 3[^]*Not affected: arcade/);
     assert.match(run('HEAD~1'), /can affect 3 of 3[^]*attack <- \S+rig\.ts/);
