@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 106,
+    "inputTokens": 110,
     "cacheWrite5mTokens": 351117,
-    "cacheWrite1hTokens": 222500,
-    "cacheReadTokens": 9453331,
-    "outputTokens": 51646,
-    "thinkingTokens": 12343,
-    "responses": 55,
-    "costUsd": 6.4595952
+    "cacheWrite1hTokens": 239981,
+    "cacheReadTokens": 10020131,
+    "outputTokens": 53649,
+    "thinkingTokens": 12833,
+    "responses": 57,
+    "costUsd": 6.752879200000001
   },
   "estimate": {
     "at": "2027-01-01T11:46:07.757Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01WLCYzwPMHpCUVFSr5BMZ2M",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-01T11:41:55.008Z",
-  "lastResponseAt": "2027-01-01T12:54:55.597Z",
+  "lastResponseAt": "2027-01-01T13:44:34.473Z",
   "pricesAsOf": "2026-12-22",
-  "claudeCodeTotalUsd": null,
+  "claudeCodeTotalUsd": 6.869936600000003,
   "ownTurns": {
-    "inputTokens": 57,
+    "inputTokens": 61,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 222500,
-    "cacheReadTokens": 6689600,
-    "outputTokens": 30197,
-    "thinkingTokens": 5260,
-    "responses": 30,
-    "costUsd": 3.722088
+    "cacheWrite1hTokens": 239981,
+    "cacheReadTokens": 7256400,
+    "outputTokens": 32200,
+    "thinkingTokens": 5750,
+    "responses": 32,
+    "costUsd": 4.015372
   },
   "subagents": {
     "inputTokens": 49,
@@ -79,21 +79,21 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 106,
+      "inputTokens": 110,
       "cacheWrite5mTokens": 351117,
-      "cacheWrite1hTokens": 222500,
-      "cacheReadTokens": 9453331,
-      "outputTokens": 51646,
-      "thinkingTokens": 12343,
-      "responses": 55,
-      "costUsd": 6.4595952
+      "cacheWrite1hTokens": 239981,
+      "cacheReadTokens": 10020131,
+      "outputTokens": 53649,
+      "thinkingTokens": 12833,
+      "responses": 57,
+      "costUsd": 6.752879200000001
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": null,
   "operatorWords": {
-    "chat": 0,
+    "chat": 24,
     "review": 0,
     "threads": 0
   },
