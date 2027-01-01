@@ -36,7 +36,7 @@ const EASED = { straight: 21, turning: 42 } as const;
 /** How far from a turn, in rooms along the border, the last of its easing is. */
 const TURNS = 60;
 
-/** About how many rooms lengthBetween a track's points are. */
+/** About how many rooms apart a track's points are. */
 const APART = 0.5;
 
 /** In rooms along a track. */

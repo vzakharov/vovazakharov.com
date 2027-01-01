@@ -51,10 +51,21 @@ export type Town = Passing & { lines: readonly Line[] };
 
 /** Lines are laid until no corner is over this many borders from one. */
 const FARTHEST = 1;
-/** After so many lines of its own that came out too short, a town has all it will have. */
+/** After so many lines of its own that came to nothing, a town has all it will have. */
 const MISSES = 40;
-/** A line of a town's own: its legs each way at most, a leg's borders, and the corners it has at least. */
-const OWN = { legs: 4, leg: [3, 8], corners: 7, home: 5, ahead: 0.7 } as const;
+/** What a line of a town's own is held to. */
+const OWN = {
+  /** Its legs each way, at the most. */
+  legs: 4,
+  /** How many borders off a leg's end is, at the least and at the most. */
+  leg: [3, 8],
+  /** Its corners, at the least. */
+  corners: 7,
+  /** The corners of a way on to another line near ahead, at the most. */
+  home: 5,
+  /** How much of a leg is along its heading, at the least. */
+  ahead: 0.7,
+} as const;
 /** How far from a town's sides the corner is where its two through lines meet. */
 const HUB = [6, 10] as const;
 /** How far from the ends of a town's side a line may cross it. */
@@ -208,8 +219,9 @@ function halfLine(
 
 /**
  * A line of a town's own, from a corner about as far from any other as there
- * is, one way and then the other, its legs never turning back on its heading;
- * null where it has no other line to come to.
+ * is, one way and then the other, its legs never turning back on its heading,
+ * and joined to another line at one end at the least; null where it finds no way
+ * to one, or comes out too short.
  */
 function ownLine(laying: Laying, random: Random): Path | null {
   const isHome = isHomeOf(laying);

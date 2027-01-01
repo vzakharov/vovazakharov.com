@@ -54,8 +54,8 @@ const children = ({ n, x, y }: Room): Room[] =>
  * bay is seen along each walk that reaches it, whatever order the walls are
  * tried in. A straight line enters no bay twice, so a walk never re-enters its
  * own; the far bound and the closing arcs bound the rest. Walks multiply with
- * the loops in reach, so open floor is crossed a bay at a time: gone over room
- * by room, a hall has more ways across it than can be walked.
+ * the loops in reach, of which a hall is full, so open floor is crossed a bay at
+ * a time.
  */
 export function seenFrom(seat: Room, far: number, walls: Walls): Room[] {
   const { bayOf, openingsOf } = baysAbout(seat, far, walls);

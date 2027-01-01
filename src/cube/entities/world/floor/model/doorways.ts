@@ -109,7 +109,7 @@ function isNear(wall: number, isOpen: (wall: number) => boolean): boolean {
 
 /** What tells the kind of any wall of any floor. */
 export type Cutter = {
-  /** What the maze and its doorways alone cut `wall` as. */
+  /** What is cut in `wall`, before a restroom by it hangs a door there. */
   cutKind: (n: number, wall: Wall) => WallKind;
 };
 

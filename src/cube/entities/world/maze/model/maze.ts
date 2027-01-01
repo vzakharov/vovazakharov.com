@@ -24,9 +24,10 @@ import { type Told, toldFirst } from './told-walls';
 
 /**
  * A world's floors as they are laid: regions, the arms they meet on, the
- * doorways cut into their walls, and what their rooms are called, each answered
- * for one place at a time from that place alone, whatever the floor's width. No
- * other maze has its number, so what is kept of a maze is kept under that.
+ * doorways cut into their walls, the rooms the metro takes, and what rooms are
+ * called, each answered for one place at a time from that place alone, whatever
+ * the floor's width. No other maze has its number, so what is kept of a maze is
+ * kept under that.
  */
 export type RolledMaze = Dice &
   FixedDice &
@@ -36,7 +37,7 @@ export type RolledMaze = Dice &
   Told &
   Names &
   WithNumber & {
-    /** `cutKind` as if nothing but the maze were on any floor: what corridors, arms and doorways tell of is there by this alone. */
+    /** `cutKind` as if the maze had every floor to itself: the walls that regions, arms and doorways tell of. */
     mazeKind: Doorways['cutKind'];
   };
 

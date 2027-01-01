@@ -121,7 +121,7 @@ export function metroRooms(
   const bores = memo<Bored>(2 ** 12);
   const scraps = memo<Ground>();
 
-  /** The crossroads whose borders, going on east and south of them, or stations may be in reach of a square. */
+  /** The crossroads in reach of a square: a border that goes east or south of one, or its station, may take a room of it. */
   function crossroadsBy([cx, cy]: Spot): Crossroads[] {
     const lens = lensAt(METRO_FLOOR, { x: BigInt(cx), y: BigInt(cy) });
     const [west, north] = [cx * CELL_SIDE, cy * CELL_SIDE];

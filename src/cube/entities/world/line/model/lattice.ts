@@ -43,7 +43,7 @@ export const borderBy = (corner: Corner, way: Way): Border => {
 export const borderBetween = (a: Corner, b: Corner): Border =>
   borderFrom(Math.min(a, b), Math.abs(a - b) !== 1);
 
-/** Whether a corner is off the town's sides. */
+/** Whether a corner is inside the town rather than on a side of it. */
 export const isInTown = (corner: Corner): boolean => {
   const [x, y] = placeOfCorner(corner);
   return x > 0 && y > 0 && x < TOWN && y < TOWN;
