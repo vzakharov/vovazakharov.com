@@ -6,11 +6,7 @@
 
 export { authorLabel } from './lib/author.ts';
 export { freshIds, matching, type Searched, stepped } from './lib/find.ts';
-export {
-  type Drawn,
-  handStroke,
-  isTaped,
-  tiltOf,
-  weightOf,
-} from './lib/hand.ts';
+export { isTaped, tiltOf, weightOf } from './lib/hand.ts';
+export { type Joined, joined } from './lib/joined.ts';
+export { layered } from './lib/layered.ts';
 export { linkRuns } from './lib/links.ts';

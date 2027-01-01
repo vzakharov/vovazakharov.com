@@ -5,8 +5,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cx } from '@/kernel/shared/lib/class-names';
 
 import { type Rect, union } from '@/board/shared/lib/camera';
+import { PRINT } from '@/board/shared/lib/print-address';
 import type { Item, LineItem, PlacedItem } from '@/board/entities/item';
-import { freshIds, matching, stepped } from '@/board/features/drawing';
+import { freshIds, layered, matching, stepped } from '@/board/features/drawing';
 import type { PictureSizes } from '@/board/features/pictures';
 
 import { drawnLines } from '../lib/strokes.ts';
@@ -18,14 +19,8 @@ import { Lines } from './lines.tsx';
 import { MeasuredCards } from './measured-cards.tsx';
 import { Toolbar } from './toolbar.tsx';
 
-/** The address `board pdf` opens the page at, for the whole board on one sheet. */
-const PRINT = '#print';
-
 /** Room around an item the camera goes to, in pixels. */
 const FOCUS_MARGIN = 96;
-
-/** Zones first, so everything else sits on top of the area it belongs to. */
-const layer = (item: PlacedItem): number => (item.kind === 'zone' ? 0 : 1);
 
 const isPlaced = (item: Item): item is PlacedItem => item.kind !== 'line';
 const isLine = (item: Item): item is LineItem => item.kind === 'line';
@@ -61,10 +56,7 @@ export function BoardViewer({
   const isPrinted = view === WHOLE_BOARD;
 
   const placed = useMemo(() => items.filter((item) => isPlaced(item)), [items]);
-  const layered = useMemo(
-    () => placed.toSorted((a, b) => layer(a) - layer(b)),
-    [placed],
-  );
+  const stacked = useMemo(() => layered(placed), [placed]);
   const lines = useMemo(
     () =>
       rects === undefined
@@ -140,7 +132,7 @@ export function BoardViewer({
         <div ref={lensRef} className={classes['lens']}>
           {rects === undefined && (
             <MeasuredCards
-              items={layered}
+              items={stacked}
               {...{ address, pictures }}
               onRects={setRects}
             />
@@ -149,7 +141,7 @@ export function BoardViewer({
             <>
               <DrawnCards
                 ref={worldRef}
-                items={layered}
+                items={stacked}
                 {...{ rects, view, address, pictures }}
                 found={new Set(found)}
                 current={found[match]}

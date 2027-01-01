@@ -48,6 +48,7 @@ import {
   type BoardFiles,
   decodeBoardFiles,
   entries,
+  IMAGES,
   readBoardFiles,
   readServed,
   writeBoardFiles,
@@ -87,7 +88,7 @@ async function localiseImage(
     );
   await mkdir(boardDir(board), { recursive: true });
   await copyFile(path.join(assets, found), path.join(boardDir(board), found));
-  return { ...item, src: `images/${found}` };
+  return { ...item, src: `${IMAGES}/${found}` };
 }
 
 /** A row file as the `ArtifactData` tool writes it: the body, or the body under `data`. */

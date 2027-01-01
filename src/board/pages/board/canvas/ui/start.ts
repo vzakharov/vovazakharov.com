@@ -6,6 +6,7 @@
 import * as z from 'zod';
 
 import { createLift } from '@/board/shared/lib/lift';
+import { PRINT } from '@/board/shared/lib/print-address';
 import { itemSchema } from '@/board/entities/item';
 import { layOutSheet } from '@/board/features/sheet';
 
@@ -18,9 +19,6 @@ import { wireGestures } from './gestures.ts';
 import { showStatus } from './status.ts';
 import { render } from './view.ts';
 import { applyCamera, fit } from './viewport.ts';
-
-/** The address of the page laid out for a PDF, `lib/print-pdf.ts`'s to open. */
-const PRINT = '#print';
 
 function boardOnPage(): Board {
   const status = byId('status');

@@ -6,6 +6,7 @@ import {
   boardDir,
   ICONS,
   iconsOf,
+  IMAGES,
   imagesOf,
   readItems,
   readServed,
@@ -37,7 +38,7 @@ export async function hostedBoard(board: string) {
   if (served === undefined) throw new Error(`no served.json beside ${board}`);
   const { address } = served;
   const dir = boardDir(board);
-  const pictures = filed('images', dir, await imagesOf(board));
+  const pictures = filed(IMAGES, dir, await imagesOf(board));
   const icons = filed(ICONS, path.join(dir, ICONS), await iconsOf(board));
   return {
     address,

@@ -1,6 +1,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Rect } from '@/board/shared/lib/camera';
+import { layoutRect } from '@/board/shared/lib/layout-rect';
 import type { Item, LineItem, PlacedItem } from '@/board/entities/item';
 
 import {
@@ -34,13 +35,7 @@ export const nodeOf = (board: Board, id: string): HTMLElement | null =>
 
 export function rectOf(board: Board, id: string): Rect | undefined {
   const node = nodeOf(board, id);
-  if (node === null) return undefined;
-  return {
-    x: node.offsetLeft,
-    y: node.offsetTop,
-    width: node.offsetWidth,
-    height: node.offsetHeight,
-  };
+  return node === null ? undefined : layoutRect(node);
 }
 
 /** Selection marks, and the colour picker, shown while a sticky or a zone is among the picked. */

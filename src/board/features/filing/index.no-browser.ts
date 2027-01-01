@@ -9,6 +9,7 @@ export {
   ICONS,
   iconsOf,
   ifMissing,
+  IMAGES,
   imagesOf,
   readBoardFiles,
   readItems,

@@ -1,6 +1,8 @@
 import { writeFile } from 'node:fs/promises';
 import { z } from 'zod';
 
+import { PRINT } from '@/board/shared/lib/print-address';
+
 import { poll } from '@/kernel/scripts/lib/poll';
 import { launch, openTab, type Tab, visit } from '@/scene/scripts/lib/cdp';
 import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
@@ -55,7 +57,7 @@ export async function printPdf(
 ): Promise<string> {
   const url = new URL(page);
   url.search = new URLSearchParams(detail).toString();
-  url.hash = 'print';
+  url.hash = PRINT;
   // The page reads its pictures' pixels, which a `file:` page may not do unasked.
   const browser = await launch(['--allow-file-access-from-files']);
   try {

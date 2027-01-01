@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { cx } from '@/kernel/shared/lib/class-names';
 
 import type { Rect } from '@/board/shared/lib/camera';
+import { layoutRect } from '@/board/shared/lib/layout-rect';
 import type { PlacedItem } from '@/board/entities/item';
 import { type PictureSizes, sizeOf } from '@/board/features/pictures';
 
@@ -40,12 +41,7 @@ export function MeasuredCards({
         new Map(
           [...nodes].map((node) => [
             node.dataset['id'] ?? '',
-            {
-              x: node.offsetLeft,
-              y: node.offsetTop,
-              width: node.offsetWidth,
-              height: node.offsetHeight,
-            },
+            layoutRect(node),
           ]),
         ),
       );

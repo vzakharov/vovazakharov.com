@@ -23,6 +23,8 @@ export const entries = async (dir: string): Promise<string[]> =>
 
 /** The board's hand-drawn SVG icons, shipped beside the page as `icons/<name>.svg`. */
 export const ICONS = 'icons';
+/** Where a board's pictures are shipped, as `images/<file>`. */
+export const IMAGES = 'images';
 
 const isZoneFile = (name: string): boolean => name.endsWith('.yaml');
 

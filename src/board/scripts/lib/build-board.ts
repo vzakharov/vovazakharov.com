@@ -10,6 +10,7 @@ import {
   ICONS,
   iconsOf,
   ifMissing,
+  IMAGES,
   imagesOf,
   readItems,
   readTitle,
@@ -147,7 +148,7 @@ async function writeOut(
   pages: Readonly<Record<string, string>>,
   said: string,
 ): Promise<void> {
-  await mkdir(path.join(out, 'images'), { recursive: true });
+  await mkdir(path.join(out, IMAGES), { recursive: true });
   await Promise.all(
     Object.entries(pages).map(async ([name, html]) =>
       writeFile(path.join(out, name), html),
@@ -156,10 +157,7 @@ async function writeOut(
   const images = await imagesOf(board);
   await Promise.all(
     images.map(async (name) =>
-      copyFile(
-        path.join(boardDir(board), name),
-        path.join(out, 'images', name),
-      ),
+      copyFile(path.join(boardDir(board), name), path.join(out, IMAGES, name)),
     ),
   );
   const icons = await iconsOf(board);
