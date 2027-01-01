@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 01:46 UTC on 2027-01-01.
+State checked at 10:50 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -224,6 +224,13 @@ yourself, archive the old and start a new (relay take) on 2"
       would lose the map saved in Drive too.
     - Then, on a notification: `main` green, `score` passing on the card, the three
       changes asked for again (verbatim in Last agent turn)
+31. **Vova**: "Almost all sub sessions are archived, is that intended?"
+    - Agent: yes; named the three still open and what each waits for; asked for #369's
+      three changes again.
+32. **Vova**, quoting "I've kept their open questions in my notes": "Which are?"
+    - Agent: the numbered list (§ 6, "Open questions of the archived sessions"); some had
+      been missing from these notes. Asked whether to start a session on the four small
+      cube fixes once #369 is in, and for #369's three changes.
 
 ## 3. Intent
 
@@ -374,6 +381,27 @@ Archived: Voice resynthesis pipeline; Creatures cost and pricing strategy; Cube
 one contract; Cube follow-ups; Diagonal pathways; Lamp fix: draw the cube's light
 faster; Cubons build and questions (the first); Cube board: spread the layout
 evenly.
+
+### Open questions of the archived sessions
+
+Given to Vova as one numbered list at 10:50 on 1 January; the lead's view in brackets.
+
+- Cube: a friend on the island spends the trip of "Take me there", #363 [yes]; the
+  sidelong's link leads far ahead of it [yes]; the public line for signed-in players,
+  discussion_r5094663139 on #361 [yes]; a word where a cubon's link is copied,
+  discussion_r5111453366 [yes]; the song picks the dancing one's moves,
+  discussion_r5107977465 on #375 [later]; a creature's next room worked out in a worker,
+  discussion_r5107977470 [yes, after the small ones]; latecomers at a machine get the
+  game as it stands, discussion_r5100888872 on #367 [not now].
+- Vova's own: a try with a real microphone and wireless headphones, #368; the two
+  wordings of #361; DNS edit rights, discussion_r5103954089 on #372 [no].
+- Workshop: `/five-percent`'s review counts as an answer to comments nobody answered,
+  critical, discussion_r5094545616 on #360 [yes, in muthur first]; the previews' issue,
+  discussion_r5103954099 [yes]; #377's three [yes, yes, not now]; the mannequin
+  rehearsals wait in frames, discussion_r5096337445 on #364 [only if they fail]; the
+  board's cards measured from their zone's corner, discussion_r5107291785 on #373 [yes,
+  once #362 and #374 are in]; `talk-near.webp` again, discussion_r5110627086 [with #374];
+  `walls.ts`, discussion_r5094663148, and the page's `others` part moved [no hurry].
 
 **The cube board's copy on this account**:
 https://claude.ai/artifact/WHqj35rgBpwz7SGu751BYR (slug

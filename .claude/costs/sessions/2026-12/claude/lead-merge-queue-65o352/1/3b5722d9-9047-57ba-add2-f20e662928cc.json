@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 947,
+    "inputTokens": 1222,
     "cacheWrite5mTokens": 210322,
-    "cacheWrite1hTokens": 2833838,
-    "cacheReadTokens": 122649949,
-    "outputTokens": 404703,
-    "thinkingTokens": 100863,
-    "responses": 494,
-    "costUsd": 56.350151800000006
+    "cacheWrite1hTokens": 3658929,
+    "cacheReadTokens": 157540819,
+    "outputTokens": 504679,
+    "thinkingTokens": 121817,
+    "responses": 640,
+    "costUsd": 71.92967379999993
   },
   "estimate": {
     "at": "2026-12-30T15:48:47.402Z",
@@ -43,23 +43,24 @@
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "I want you as the lead on all current work for the repo; present yourself to the following sessions. It's mostly slowed down by a \"queue\" of mergees to main, so…",
   "prs": [
-    373
+    373,
+    377
   ],
   "url": "https://claude.ai/code/session_01WLCYzzCfftRqx9qqeiPViu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T10:11:54.817Z",
-  "lastResponseAt": "2026-12-31T17:30:22.052Z",
+  "lastResponseAt": "2027-01-01T10:36:36.999Z",
   "pricesAsOf": "2026-12-22",
-  "claudeCodeTotalUsd": 62.10424920000005,
+  "claudeCodeTotalUsd": 78.44666919999999,
   "ownTurns": {
-    "inputTokens": 913,
+    "inputTokens": 1188,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 2833838,
-    "cacheReadTokens": 120027046,
-    "outputTokens": 383311,
-    "thinkingTokens": 92619,
-    "responses": 477,
-    "costUsd": 54.345985199999994
+    "cacheWrite1hTokens": 3658929,
+    "cacheReadTokens": 154917916,
+    "outputTokens": 483287,
+    "thinkingTokens": 113573,
+    "responses": 623,
+    "costUsd": 69.92550719999994
   },
   "subagents": {
     "inputTokens": 34,
@@ -73,14 +74,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 947,
+      "inputTokens": 1222,
       "cacheWrite5mTokens": 210322,
-      "cacheWrite1hTokens": 2833838,
-      "cacheReadTokens": 122649949,
-      "outputTokens": 404703,
-      "thinkingTokens": 100863,
-      "responses": 494,
-      "costUsd": 56.350151800000006
+      "cacheWrite1hTokens": 3658929,
+      "cacheReadTokens": 157540819,
+      "outputTokens": 504679,
+      "thinkingTokens": 121817,
+      "responses": 640,
+      "costUsd": 71.92967379999993
     }
   },
   "warnings": [],
@@ -327,14 +328,77 @@
           "Read": 1
         },
         "estimatedTokens": 2790,
-        "estimatedUsd": 0.05264160000000001
+        "estimatedUsd": 0.053757599999999996
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-31T17:34:33.981Z",
+      "trigger": "auto",
+      "compactedFrom": 351116,
+      "summaryChars": 19910,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-31T17:36:09.224Z",
+        "contextTokens": 179843,
+        "spend": {
+          "inputTokens": 11,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 113826,
+          "cacheReadTokens": 880738,
+          "outputTokens": 7882,
+          "thinkingTokens": 2658,
+          "responses": 6,
+          "costUsd": 1.2444396000000002
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Bash": 1
+        },
+        "estimatedTokens": 370,
+        "estimatedUsd": 0.006807999999999999
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-31T22:53:38.241Z",
+      "trigger": "auto",
+      "compactedFrom": 350000,
+      "summaryChars": 20453,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-31T22:53:54.206Z",
+        "contextTokens": 147211,
+        "spend": {
+          "inputTokens": 2,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 79389,
+          "cacheReadTokens": 64409,
+          "outputTokens": 923,
+          "thinkingTokens": 61,
+          "responses": 1,
+          "costUsd": 0.6664618000000001
+        }
+      },
+      "rereads": {
+        "calls": 4,
+        "byTool": {
+          "Read": 3,
+          "Bash": 1
+        },
+        "estimatedTokens": 17343,
+        "estimatedUsd": 0.22124639999999998
       },
       "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 527,
+    "chat": 617,
     "review": 0,
     "threads": 0
   },
@@ -343,6 +407,6 @@
   "branchLines": {
     ".cjs": 57,
     ".py": 45,
-    ".md": 358
+    ".md": 445
   }
 }
