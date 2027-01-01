@@ -3,7 +3,8 @@ run-name: GPU run · ${{ inputs.script || inputs.mode }} · ${{ inputs.id }}
 
 # Runs one drawing script of a branch with its browser on a rented Vast card, or
 # in software on the runner where no card is to be had. Dispatched through
-# `pnpm on:gpu`; src/rental/README.md says how a rental is bounded.
+# `pnpm on:gpu`, or called by a workflow of `main` for each script it plays;
+# src/rental/README.md says how a rental is bounded.
 on:
   workflow_dispatch:
     inputs:
@@ -29,6 +30,28 @@ on:
         description: What the dispatcher finds this run by
         type: string
         default: ''
+  workflow_call:
+    inputs:
+      mode:
+        type: string
+        default: run
+      script:
+        type: string
+        required: true
+      args:
+        type: string
+        default: '[]'
+      sha:
+        type: string
+        required: true
+      # Names what the run uploads, so each call of one run needs its own.
+      id:
+        type: string
+        required: true
+      # Fails where there is no card, in place of drawing in software.
+      cardOnly:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -76,12 +99,6 @@ jobs:
     runs-on: ubuntu-latest
     environment: island-flight
     timeout-minutes: 75
-    # The lease's Worker holds one rental's label and token at a time. By default
-    # a third run would cancel the one already waiting.
-    concurrency:
-      group: gpu-run
-      cancel-in-progress: false
-      queue: max
     outputs:
       reason: ${{ steps.rent.outputs.reason || steps.prove.outputs.reason }}
     steps:
@@ -146,7 +163,7 @@ jobs:
         if: always() && steps.prove.outputs.isProven == 'true'
         uses: actions/upload-artifact@v4
         with: &shots
-          name: gpu-run
+          name: gpu-run-${{ inputs.id }}
           path: branch/tmp/
           if-no-files-found: ignore
           retention-days: 14
@@ -154,7 +171,7 @@ jobs:
   software:
     needs: [decide, card]
     if: >-
-      !cancelled() && inputs.mode == 'run' &&
+      !cancelled() && inputs.mode == 'run' && !inputs.cardOnly &&
       needs.decide.result == 'success' &&
       (needs.decide.outputs.reason != '' || needs.card.outputs.reason != '')
     runs-on: ubuntu-latest
@@ -180,3 +197,19 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with: *shots
+
+  # A caller reads a run whose every job was skipped as a success.
+  unplayed:
+    needs: [decide, card]
+    if: >-
+      !cancelled() && inputs.mode == 'run' &&
+      (needs.decide.result == 'skipped' ||
+      (inputs.cardOnly && (needs.decide.outputs.reason != '' || needs.card.outputs.reason != '')))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Say why it was not played
+        env:
+          REASON: ${{ needs.decide.outputs.reason || needs.card.outputs.reason || 'Only the first attempt of a run that vzakharov started on main may rent' }}
+        run: |
+          echo "::error title=$SCRIPT was not played::$REASON"
+          exit 1

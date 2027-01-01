@@ -1,1 +1,1 @@
-export { type LeaseEnv, RentalLease } from './rental-lease';
+export { RentalLease } from './rental-lease';
