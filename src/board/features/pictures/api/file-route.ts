@@ -20,7 +20,7 @@ const TYPES: Readonly<Record<string, string>> = {
 };
 
 /** What a served address is made from: a file as it is, or a picture shrunk to a width. */
-type Made = { original: string; shrunkTo?: number };
+type Made = { diskPath: string; shrunkTo?: number };
 
 async function everyFile(
   pictures: ReadonlyMap<string, string>,
@@ -28,15 +28,15 @@ async function everyFile(
 ): Promise<Map<string, Made>> {
   const sizes = await pictureSizes(pictures);
   return new Map<string, Made>([
-    ...[...icons].map(([src, from]) => [src, { original: from }] as const),
+    ...[...icons].map(([src, from]) => [src, { diskPath: from }] as const),
     ...[...pictures].flatMap(([src, from]) => {
       return rungsOf(sizeOf(sizes, src)).map(
         (rung) =>
           [
             servedPicture(src, rung),
             rung === WHOLE
-              ? { original: from }
-              : { original: from, shrunkTo: rung },
+              ? { diskPath: from }
+              : { diskPath: from, shrunkTo: rung },
           ] as const,
       );
     }),
@@ -66,11 +66,11 @@ export function fileRoute(
       const type = TYPES[path.extname(file)];
       if (made === undefined || type === undefined)
         throw new Error(`the board serves no ${folder}/${file}`);
-      const { original, shrunkTo } = made;
+      const { diskPath, shrunkTo } = made;
       const bytes =
         shrunkTo === undefined
-          ? await readFile(original)
-          : await sharp(original).resize({ width: shrunkTo }).toBuffer();
+          ? await readFile(diskPath)
+          : await sharp(diskPath).resize({ width: shrunkTo }).toBuffer();
       return new Response(new Uint8Array(bytes), {
         headers: { 'Content-Type': type },
       });

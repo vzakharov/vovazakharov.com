@@ -13,13 +13,13 @@ export type View = {
   /** The part of the board drawn, in its own units. */
   area: Rect;
   /** Picture pixels wanted per unit of the board. */
-  sharpness: number;
+  picturePixels: number;
 };
 
 /** Everything, as sharp as it comes: what a printed board shows. */
 export const WHOLE_BOARD: View = {
   area: { x: -1e9, y: -1e9, width: 2e9, height: 2e9 },
-  sharpness: Infinity,
+  picturePixels: Infinity,
 };
 
 /** How far past each edge of the screen is drawn, in screens. */
@@ -70,9 +70,9 @@ export function viewFor(
   density: number,
   view?: View,
 ): View {
-  const sharpness = sharpnessAt(camera.zoom, density);
-  return view?.sharpness === sharpness &&
+  const picturePixels = sharpnessAt(camera.zoom, density);
+  return view?.picturePixels === picturePixels &&
     holds(view.area, around(camera, screen, KEPT_PAST))
     ? view
-    : { area: around(camera, screen, DRAWN_PAST), sharpness };
+    : { area: around(camera, screen, DRAWN_PAST), picturePixels };
 }

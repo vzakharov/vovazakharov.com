@@ -11,7 +11,7 @@ import type { Authoring } from '../api/runtime.ts';
 import type { Store } from './store.ts';
 
 /** Where the viewer is looking, and how close. */
-export type WithCamera = { camera: Zoomed };
+type WithCamera = { camera: Zoomed };
 
 /**
  * The find box's query and the match it stands on, the matches recomputed from

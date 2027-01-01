@@ -1,8 +1,8 @@
-@use '../../../features/drawing/ui/palette';
-@use '../../../features/drawing/ui/paper';
-@use '../../../features/drawing/ui/marks';
-@use '../../../features/drawing/ui/buttons';
-@use '../../../features/drawing/ui/printed';
+@use '../../../../features/drawing/ui/palette';
+@use '../../../../features/drawing/ui/paper';
+@use '../../../../features/drawing/ui/marks';
+@use '../../../../features/drawing/ui/buttons';
+@use '../../../../features/drawing/ui/printed';
 
 .board {
   position: fixed;
