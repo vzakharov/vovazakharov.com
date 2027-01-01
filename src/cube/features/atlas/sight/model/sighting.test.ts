@@ -139,6 +139,20 @@ describe('what one look takes in of a floor', () => {
     assert.deepEqual(seen.crossed, []);
   });
 
+  it('looks at the open sides of a hall that lie along its rays, and not at a wall they pass by', () => {
+    const rows = [0, 1, 2, 3].map(String);
+    const along = ['0', '1'].flatMap((x) => rows.map((y) => `${x}/${y}/s`));
+    const between = rows.map((y) => `0/${y}/e`);
+    const down = { ...eye(0n, 0n, Math.PI / 2), u: 0.98 };
+    const betweenSeen = (open: readonly string[]) =>
+      names(
+        sighted(plan([...along, ...open]), down, NARROW, null),
+      ).sides.filter((side) => between.includes(side));
+    assert.deepEqual(betweenSeen(between), between);
+    const nearer = between.slice(0, 2);
+    assert.deepEqual(betweenSeen(nearer), nearer);
+  });
+
   it('reaches no further than its reach', () => {
     const walls = plan(['0/0/e', '1/0/e', '2/0/e']);
     const seen = names(

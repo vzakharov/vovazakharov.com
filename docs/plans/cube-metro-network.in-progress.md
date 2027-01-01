@@ -66,7 +66,8 @@ still look like the Platform floor. It can be played from end to end.
    onto it, and are the backrooms to come.
 5. **Who has to know.** Slanted walls, restrooms, rooms for sale and portals
    leave the tunnel alone; a walk worked out by the server or a hint finds the
-   way round; an eye in a wide hall must cost no more than a frame.
+   way round. What an eye sees across a wide hall is worked out a bay at a time
+   (`sight/model/bays.ts`), by the worker that furnishes the rooms ahead.
 
 ### DRY notes
 
@@ -77,6 +78,7 @@ still look like the Platform floor. It can be played from end to end.
   of the bends.
 - The sketches (`touching.ts`, `tracks.py`, `draw-track-rooms.py`) are ported,
   not imported: they go before the merge.
-- Not shared: the search for a line's way (`line/model/lines.ts`) and for a
-  walker's (`route.ts`). One weighs turns on a lattice of corners, the other
-  opens walls; a common search would be all parameters.
+- The search for a line's way (`line/model/lines.ts`) and for a walker's
+  (`route.ts`) share the order they take what is found in (`CheapestFirst`) and
+  no more: one weighs turns on a lattice of corners, the other opens walls, and
+  a common search would be all parameters.

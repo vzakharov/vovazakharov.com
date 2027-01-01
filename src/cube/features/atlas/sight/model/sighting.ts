@@ -63,9 +63,12 @@ function runTo(corner: Corner, from: InRoom, [ex, ey]: Square): number {
  * crosses, and every side of one it comes to, and stops at the first shut wall.
  * So a side counts as looked at only where a line of sight reaches it, and the
  * far one of a room glimpsed through a doorway stays unknown until something
- * looks at it. A slanted wall stops a ray too, and to look at one is to look at
- * both the sides it joins; where a half of a wall is gone, a ray goes on
- * through, into whichever room has the floor there.
+ * looks at it. Where two rays next to each other go into the rooms on either
+ * hand of a side nothing stands at, one between them would reach it, and it
+ * counts: a hall's sides lie nearly along the rays, which pass most of them by.
+ * A slanted wall stops a ray too, and to look at one is to look at both the
+ * sides it joins; where a half of a wall is gone, a ray goes on through, into
+ * whichever room has the floor there.
  * The door the body holds open `through` into the room behind it lets
  * through the rays that clear its frame and its leaf, as `passage` has it.
  */
@@ -80,6 +83,8 @@ export function sighted(
   const rooms = new Map<string, Room>();
   const sides = new Map<string, DoorWall>();
   const crossed = new Map<string, DoorWall>();
+  /** The squares the rays went into, by their keys, and which rays went into each. */
+  const walked = new Map<string, { square: Square; rays: Set<number> }>();
 
   const cellAt = ([east, south]: Square) => ({
     n,
@@ -114,8 +119,12 @@ export function sighted(
   };
   take([0, 0], pose);
 
-  /** Walks one ray room by room, its run measured in room sides. */
-  const cast = (angle: number, target?: number): boolean => {
+  /** Walks one ray room by room, its run measured in room sides, `on` told each square it goes into. */
+  const cast = (
+    angle: number,
+    target?: number,
+    on?: (square: Square) => void,
+  ): boolean => {
     const limit = target ?? reach;
     const ex = Math.cos(angle);
     const ey = Math.sin(angle);
@@ -129,6 +138,7 @@ export function sighted(
     for (;;) {
       const run = entered;
       const square = [dx, dy] as const;
+      on?.(square);
       const crossesX = nextX < nextY;
       const next = crossesX ? nextX : nextY;
       const here = { u: u - dx, v: v - dy };
@@ -180,7 +190,26 @@ export function sighted(
     1,
     Math.ceil(across / Math.min(WIDEST_STEP, 0.5 / reach)),
   );
-  for (let i = 0; i <= rays; i++) cast(yaw - across / 2 + (across * i) / rays);
+  for (let i = 0; i <= rays; i++) {
+    cast(yaw - across / 2 + (across * i) / rays, undefined, (square) => {
+      const key = keyOf(square);
+      const known = walked.get(key);
+      if (known === undefined) walked.set(key, { square, rays: new Set([i]) });
+      else known.rays.add(i);
+    });
+  }
+  for (const { square, rays: here } of walked.values()) {
+    for (const side of [0, 1] as const) {
+      const [dx, dy] = STEPS[side];
+      const there = walked.get(keyOf([square[0] + dx, square[1] + dy]))?.rays;
+      const [key, wall] = wallOn(square, side);
+      if (there === undefined || sides.has(key)) continue;
+      const isPassed = [...here].some(
+        (i) => there.has(i - 1) || there.has(i + 1),
+      );
+      if (isPassed && shutOf(walls, wall) === null) sides.set(key, wall);
+    }
+  }
   // A doorway can reveal a room while hiding its occupant. Only the rays
   // cast across the view may add to the chart.
   const sees: LineOfSight['sees'] = (player) => {
