@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 13:46 UTC on 2027-01-01.
+State checked at 14:00 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -257,6 +257,10 @@ yourself, archive the old and start a new (relay take) on 2"
     - Agent: started a fresh session on each branch by `/relay take`; asked about the
       island board once more, the yes not naming it. Then, on notifications, three times:
       "May I merge 378 now?" At 13:00 merged #369 as `3fd691b08` on the yes of item 34.
+37. **Vova**: "Should we merge 362 first maybe?"; "Okay if the index one is ready we can do
+    it first too"
+    - Agent: 362 first, since its vet and rehearsals have all passed on `62e83629e2` and
+      only the attestation is left; asked for its word, and will merge 378 right after.
 
 ## 3. Intent
 
@@ -470,10 +474,11 @@ word, merge, then go on dispatching the merges: "I want you to dispatch the merg
 - **After every merge to `main`** that changes `src/cube-board` or `src/board`,
   until #374 lands, message the board's session, `session_01WLCYzwWk2t5eJU9Ta2wG5R`.
 - **Before every merge**, look whether the PR's board files say what it changes.
-- **#378**, index files hold re-exports only, `refactor:`, publishes nothing → **not ready:
-  Vova asked its session for a wording fix in the lint message and `barrels.md`, so
-  `da82f1c159` must not be merged.** It takes `main` in (#369), vets, attests again and
-  sends me the head; then the merge needs Vova's word. After it
+- **#378**, index files hold re-exports only, `refactor:`, publishes nothing → **attested at
+  `01681668ce` with #369 in, the gate walked and clear, and Vova's word given (item 37).**
+  Held so that #362 goes first: one conflict between them, `src/kernel/shared/typings/index.ts`,
+  costs this one a 6-minute vet and would cost #362 its hour of rehearsals. Once #362 is in,
+  its session takes `main` in, vets, attests, and I merge without asking again. After it
   lands, tell both: its lint rule holds their index files too, and `deploy.yml` reads the
   live Worker's address from `backend-protocol/backend.ts`. Index files: only re-exports, and
   a lint rule for it, `session_01WLCYzwPMHpCUVFSr5BMZ2M`, to be archived then.
