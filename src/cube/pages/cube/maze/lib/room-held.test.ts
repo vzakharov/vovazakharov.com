@@ -45,7 +45,7 @@ describe('heldIn', () => {
     }
   });
 
-  it('forgets the longest kept first, and only once many are', async () => {
+  it('forgets the longest unasked for first, and only once many are kept', async () => {
     const [room = roomOf(0n, 0n)] = rooms;
     const welcome = await plantedWelcome();
     const held = heldIn(room, await holesOf(planted, [room]), welcome);

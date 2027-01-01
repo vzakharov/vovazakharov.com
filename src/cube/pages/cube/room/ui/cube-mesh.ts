@@ -78,6 +78,7 @@ import {
   plantedWelcome,
   type RoomHeld,
   throughHoles,
+  viewFrom,
 } from '../../maze';
 import {
   type Boards,
@@ -254,7 +255,10 @@ export async function build(
   through: Facing | null = null,
   elsewhere = false,
 ): Promise<Mesh> {
-  const whole = sight(pose, FAR, withOpen(walls, elsewhere ? null : opened));
+  const whole =
+    opened === null || elsewhere
+      ? viewFrom(pose)
+      : sight(pose, FAR, withOpen(walls, opened));
   const seen = through === null ? whole : sightBeyond(through, whole);
   const kept = (quads: readonly Quad[]): readonly Quad[] =>
     through === null ? quads : pastWall(through, quads);

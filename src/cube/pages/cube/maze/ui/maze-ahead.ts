@@ -15,6 +15,7 @@ import {
 import { plantedWalls } from '@/cube/features/player';
 
 import { heldRooms, tellHeld } from '../lib/room-held';
+import { tellSeen } from '../lib/room-seen';
 import { roomsNext, squaresAbout } from '../lib/rooms-about';
 import type { MazeAhead } from './maze-ahead-protocol';
 
@@ -32,6 +33,7 @@ const layer = openAsking<MazeAhead>(
     }),
   (laid) => {
     if ('held' in laid) {
+      tellSeen(laid.seat, laid.seen);
       for (const held of laid.held) tellHeld(held);
       return viewKey(laid.seat);
     }
@@ -66,9 +68,9 @@ export async function layAhead(
 }
 
 /**
- * Has the rooms an eye in `seat` sees furnished in the worker, after all that
- * is asked of it already. Resolves once they are; a room drawn before then is
- * furnished on the spot, at the cost of frames, and is the same.
+ * Has the rooms an eye in `seat` sees told and furnished in the worker, after
+ * all that is asked of it already. Resolves once they are; what is drawn before
+ * then is worked out on the spot, at the cost of frames, and is the same.
  */
 const furnishAhead = async (seat: Room): Promise<void> =>
   layer.ask(viewKey(seat), () => ({ seat, known: heldRooms() }));
