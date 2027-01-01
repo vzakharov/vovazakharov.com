@@ -1,7 +1,4 @@
-/**
- * Fails when any board's files carry Cyrillic: a board is written in English,
- * an operator's words on it included, translated.
- */
+/** Fails when any board's files carry Cyrillic. */
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -14,7 +11,4 @@ const files = (await boardFiles()).map((file) => path.join(REPO_ROOT, file));
 const texts = await Promise.all(
   files.map(async (file) => readFile(file, 'utf8')),
 );
-failOnRussian(
-  new Map(files.map((file, at) => [file, texts[at] ?? ''])),
-  'a board is English, quotes translated',
-);
+failOnRussian(new Map(files.map((file, at) => [file, texts[at] ?? ''])));

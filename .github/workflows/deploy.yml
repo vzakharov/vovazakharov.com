@@ -117,10 +117,10 @@ jobs:
               select_site "$scope"
             done <<< "$subjects"
 
-            # /cube/board and /island/board are the boards as `main` has them,
-            # so a change to either publishes vova whatever the subject: a
-            # board's edits land mostly as `docs:` and `chore:`.
-            board=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- src/board src/cube-board src/island-board)
+            # vova serves every board as `main` has it, so a change to one
+            # publishes vova whatever the subject: a board's edits land mostly
+            # as `docs:` and `chore:`.
+            board=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- src/board ':(glob)src/*-board/**')
             if [ -n "$board" ]; then
               vova=true
             fi
