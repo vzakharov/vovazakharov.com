@@ -31,6 +31,15 @@ describe('fitTo', () => {
     const centre = toWorld(camera, { x: 548, y: 500 });
     assert.deepEqual(centre, { x: 1100, y: 600 });
   });
+
+  it('thins the side margins on a narrow viewport', () => {
+    const { zoom } = fitTo(
+      { x: 0, y: 0, width: 700, height: 10 },
+      { x: 0, y: 0, width: 400, height: 800 },
+      96,
+    );
+    assert.equal(zoom, 0.5);
+  });
 });
 
 describe('union', () => {

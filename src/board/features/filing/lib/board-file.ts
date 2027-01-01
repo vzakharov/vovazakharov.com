@@ -1,6 +1,6 @@
 /**
  * A board's source file: one YAML document, `title` and `items`,
- * each item read the way a person writes it rather than as the page's row —
+ * each item read the way a person writes it —
  *
  *   - id: call-5
  *     type: sticky
@@ -16,11 +16,8 @@
  * each type's one text field: a zone's title, an image's caption, a line's
  * label. A sticky or zone may carry `icon:`, an emoji or `icons/<name>.svg`
  * from the board's `icons/` directory. Any item may carry `fresh: true`, marking
- * it among what was added last. The file is the codec only: decoded,
- * every item is the page's `Item`, which the db rows and the baked page keep
- * using.
+ * it among what was added last.
  */
-import { isDeepStrictEqual } from 'node:util';
 import {
   type Document,
   isMap,
@@ -67,7 +64,6 @@ const fileItemSchema = z
   .extend(shapeSchema.shape)
   .extend({
     fresh: z.literal(true).optional(),
-    deleted: z.literal(true).optional(),
   });
 type FileItem = z.infer<typeof fileItemSchema>;
 
@@ -165,7 +161,6 @@ export function decodeItem(file: FileItem): Item {
     type,
     updated: [updated, author],
     fresh,
-    deleted,
   } = file;
   return itemSchema.parse(
     defined({
@@ -175,7 +170,6 @@ export function decodeItem(file: FileItem): Item {
       author,
       ...fields(file),
       fresh,
-      deleted,
     }),
   );
 }
@@ -225,7 +219,7 @@ function shape(item: Item): Shape {
 
 /** The item as the file spells it, keys in the file's order and none left undefined. */
 export function encodeItem(item: Item): FileItem {
-  const { id, kind, updated, author, fresh, deleted } = item;
+  const { id, kind, updated, author, fresh } = item;
   return fileItemSchema.parse(
     defined({
       id,
@@ -233,12 +227,11 @@ export function encodeItem(item: Item): FileItem {
       updated: [updated, author],
       ...shape(item),
       fresh: fresh === true ? true : undefined,
-      deleted: deleted === true ? true : undefined,
     }),
   );
 }
 
-/** Throws on an id seen twice, since an id is its row's doc id. */
+/** Throws on an id seen twice, since a line finds its ends by id. */
 export function assertUnique(items: readonly Item[]): void {
   const seen = new Set<string>();
   for (const { id } of items) {
@@ -299,7 +292,10 @@ const print = (doc: Document): string =>
   doc.toString({ lineWidth: 0, flowCollectionPadding: false });
 
 /** The file's text without the items `ids` names, the rest untouched. */
-export function removeItems(text: string, ids: ReadonlySet<string>): string {
+export function removeItems(
+  text: string,
+  ids: ReadonlySet<string> = new Set(),
+): string {
   const doc = parseDocument(text);
   const seq = itemsOf(doc);
   seq.items = seq.items.filter(
@@ -308,32 +304,15 @@ export function removeItems(text: string, ids: ReadonlySet<string>): string {
   return print(doc);
 }
 
-/**
- * `changed` written into the board file's text: on an item already there only
- * the keys that differ, new items appended, so every comment, key order and
- * untouched item stays as it was.
- */
-export function writeItems(text: string, changed: readonly Item[]): string {
+/** The file's text with `items` after those it holds, which stay as they were. */
+export function appendItems(text: string, items: readonly Item[]): string {
   const doc = parseDocument(text);
   const seq = itemsOf(doc);
-  for (const item of changed) {
-    const encoded = encodeItem(item);
-    const node = seq.items.find(
-      (candidate) => isMap(candidate) && candidate.get('id') === item.id,
-    );
-    if (!isMap(node)) {
-      const created = doc.createNode({});
-      for (const [key, value] of Object.entries(encoded))
-        setKey(doc, created, key, value);
-      seq.add(created);
-      continue;
-    }
-    const current: unknown = node.toJSON();
-    const before = z.record(z.string(), z.unknown()).parse(current);
-    for (const [key, value] of Object.entries(encoded))
-      if (!isDeepStrictEqual(before[key], value)) setKey(doc, node, key, value);
-    for (const key of Object.keys(before))
-      if (!(key in encoded)) node.delete(key);
+  for (const item of items) {
+    const created = doc.createNode({});
+    for (const [key, value] of Object.entries(encodeItem(item)))
+      setKey(doc, created, key, value);
+    seq.add(created);
   }
   return print(doc);
 }
