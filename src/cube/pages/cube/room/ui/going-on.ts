@@ -34,7 +34,8 @@ export const turningIn = (
 
 /**
  * What goes on by itself in `mesh`'s rooms at a moment, the creatures abroad in
- * them included: the quads of that moment, each in its room's frame, the sounds, and the water.
+ * them included: the quads of that moment, each in its room's frame, the
+ * sounds, and the water.
  */
 export function goingOn(
   mesh: Mesh,

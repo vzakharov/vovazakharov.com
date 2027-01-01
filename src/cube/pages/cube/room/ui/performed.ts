@@ -36,9 +36,9 @@ export const floorsFor = (
 /**
  * Keeps on `stage` what changes by itself in the rooms uploaded to it: each
  * call puts there one instant's movers and boards, the drawings pinned up being
- * those `drawingOf` gives, and answers with its sounds, its lamps and its water. A drawing
- * that is up is taken out of `awaited`, the player's own that no wall has shown
- * yet.
+ * those `drawingOf` gives, and answers with its sounds, its lamps and its
+ * water. A drawing that is up is taken out of `awaited`, the player's own that
+ * no wall has shown yet.
  */
 export function performedOn(
   stage: Stage,

@@ -49,10 +49,10 @@ export type Reflection = CanDispose & {
   ) => GPURenderPassColorAttachment[];
   /**
    * Records the passes that fill the mirrors of the scene last drawn into
-   * `attachments`, seen as `seen` and through whatever water, and gives back the view of the frame they
-   * end in: the scene's light, mirrors filled, and its depth as the scene had.
-   * `stamp` is written by the last of them; `repeat` is which of the stage's
-   * encodings they are.
+   * `attachments`, seen as `seen` and through whatever water, and gives back
+   * the view of the frame they end in: the scene's light, mirrors filled, and
+   * its depth as the scene had. `stamp` is written by the last of them;
+   * `repeat` is which of the stage's encodings they are.
    */
   run: (
     encoder: GPUCommandEncoder,

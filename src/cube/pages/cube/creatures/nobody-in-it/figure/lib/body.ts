@@ -29,7 +29,7 @@ import {
 /** Within the figure's own frame: where a part of it is for what it is doing. */
 type Shift = (point: Vec3) => Vec3;
 
-/** Where the bridge holds each half of the glasses, and the lowest the eyes can roll. */
+/** Where the bridge holds each half of the glasses. */
 const HINGES = {
   left: offPaper({ x: 266, y: 400 }, 30),
   right: offPaper({ x: 404, y: 392 }, 30),
