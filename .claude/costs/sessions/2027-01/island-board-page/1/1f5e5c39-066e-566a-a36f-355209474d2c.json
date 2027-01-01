@@ -139,12 +139,12 @@
   "threadPosts": {},
   "branchLines": {
     ".py": -491,
-    ".md": 20,
-    ".json": -6,
+    ".md": 17,
+    ".json": -8,
     ".staged": 434,
     ".yml": 0,
-    ".ts": -2242,
-    ".tsx": -10,
+    ".ts": -2161,
+    ".tsx": -40,
     ".scss": -252,
     ".yaml": -12
   }
