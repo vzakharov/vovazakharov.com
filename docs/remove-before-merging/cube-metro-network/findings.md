@@ -68,6 +68,10 @@ How long a player who keeps a heading runs before they stand at a border with a 
 - The other way, `floor-20-tracks-crossing.webp`: lines go straight on and cross on the level. 115 rooms in pockets, a bend of 83 m, no hall. Borders meet at 17° at the least, at under 30° in 1% of corners, at 68° in the middle (8,836 corners of 128 rooms).
 - `floor-20-touching.webp` is a network of such lines that touch and never cross, 64-room borders, a quarter of them laid. A player is at its track in 4 / 20 / 70 min (101 starts).
 
+- That network is one piece: over its 16 inner towns every line connects to every other. One line end in five is in the open (72 of 340).
+
+**The pockets**, in the blank's window with the turns eased over 16 rooms: 99 of them, 75 of one or two rooms, 19 of three to nine, 5 of ten to twenty-five. All have a wall to the track's rooms and 93 one to the maze that is left, so nearly any can be opened either way. What the game already has bears on them: a dead end is for sale (`sale.ts`), a portal may stand in a pocket's wall and leads somewhere else every minute (`portals.ts`), and the floor's landing room and its hole must be in neither a pocket nor the track.
+
 What the track does to getting about is not measured: the times above are in the maze as it is, no room taken out of it.
 
 ## The scripts
