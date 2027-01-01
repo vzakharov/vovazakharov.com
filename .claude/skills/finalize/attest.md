@@ -29,8 +29,8 @@ Verified <short-sha> (`<branch>`) against `<base>` @ <base-short-sha> "<base sub
 
 Each list line's values but the last's are a contract: `.claude/merge-gate/`
 merges only on these exact alternatives, and its test reads them from this
-template. The rehearsals' line is for the reader: it names each one played and
-each skipped, and the reason for any the lookup did not decide.
+template. The rehearsals' line is for the reader, and gives the reason for any
+played or skipped against what the lookup said.
 
 `Verified <short-sha>` is the last head step 1 ran on and the marker is the
 final head. They differ only after `@.claude/skills/finalize/base-advanced.md`

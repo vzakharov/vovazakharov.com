@@ -7,10 +7,9 @@
  *   pnpm rehearsals:affected --base <commit>  # against that commit
  *   pnpm rehearsals:affected --json           # for a workflow: see `Answer`
  *
- * It says of each it picks which changed file decided it, and names those it
- * leaves out. What counts is `scripts/lib/rehearsals.ts`'s: a file some
- * rehearsal runs, its comments and layout set aside, is every rehearsal's
- * unless `SUBJECTS` there says whose it is.
+ * A change to a file some rehearsal runs, its comments and layout set aside,
+ * affects every rehearsal unless `SUBJECTS` in `scripts/lib/rehearsals.ts` says
+ * whose the file is.
  */
 
 import { execFileSync } from 'node:child_process';

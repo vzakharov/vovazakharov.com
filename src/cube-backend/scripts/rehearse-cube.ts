@@ -4,9 +4,9 @@
  * alight, followed through a portal, put out on the shower floor, standing by
  * whoever lit it while they stand still or are away, killing them at a step,
  * and walking home; then once more with the page closed in the middle of its
- * lunge. The clock leaps between the scenes and goes slowly in them, the
- * slower where no card draws: such a page draws two frames a second and moves a
- * body at most 0.1 s in each.
+ * lunge. The clock leaps between the scenes, and goes slowly in them where no
+ * card draws: such a page draws two frames a second and moves a body at most
+ * 0.1 s in each.
  *
  *   pnpm rehearse:cube                 # frames to tmp/cube/rehearsal/
  *   pnpm rehearse:cube --out <dir>     # frames there instead

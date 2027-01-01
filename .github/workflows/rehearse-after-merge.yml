@@ -32,7 +32,7 @@ jobs:
       - name: See whether the merge can reach the cube
         id: names
         env:
-          # None when dispatched.
+          # Empty when dispatched by hand.
           BEFORE: ${{ github.event.before }}
         run: |
           if [ -n "$BEFORE" ]; then
