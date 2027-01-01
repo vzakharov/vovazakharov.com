@@ -76,6 +76,13 @@ How long a player who keeps a heading runs before they stand at a border with a 
 
 **Hiding in the corners** (`hiding.py`, 1,585 m of track, stations left out, each side by itself, a body 0.6 m wide). How near the walls come decides it, not the corners: as drawn, with 1 m between train and the nearest room edge, a body fits everywhere. With 10 cm it fits along 95% of the wall, the longest bare stretch is 48 m, and the farthest anyone is from a corner is 25 m, 7 s of running. A tunnel for a single track that tight: 97%, 10 m, 5 m.
 
+**Warned of a train** (`warned.py`, the 72 km of exact borders eased by 8 rooms, no stations, a train at 50 km/h, the tight two-track tunnel, one wall by itself). Vova wants a honk or a light 10–15 s ahead, and the 7 s run as the challenge.
+
+- **The long run is rare when every corner hides**: a body fits on 96% of the wall, 99% of it is within 0.7 s of a corner, and a bare stretch over 25 m comes once in 13 km of wall, over 50 m once in 48. The longest is 72 m. Keeping 1 m clear of the train (its wind) leaves 80%, over 25 m once in 1.3 km; 2 m leaves 60%, over 25 m once in 500 m.
+- So a 7 s run as a habit takes corners left open on purpose, about 50 m apart, the rest filled. From the middle of such a stretch, warned 10 s ahead, a player may think for 1 s if they then run toward the train, 4.7 s if away from it; warned 15 s ahead, 6 and 9.7.
+- **The bends hide the headlight**: it stays in sight from 144 m in the median (10 s), from 80 m in the worst 5% (6 s), from 278 m in the best 5% (20 s).
+- Two tracks in one tunnel leave the other track free to step onto, so the run is needed only if the middle cannot be crossed (a live rail, a wall) or each track has a tunnel of its own; a single tunnel's numbers are much the same, its light in sight from 98 m in the median.
+
 What the track does to getting about is not measured: the times above are in the maze as it is, no room taken out of it.
 
 ## The scripts
@@ -90,6 +97,7 @@ All run from the repository's root, by seed, so a run repeats; each is given its
 - `touching.ts 253 259 1 > <json>`, then `draw-touching.py <json> <out> 16`, draws the network that touches, and counts where eased tracks cross (none; 153 with the lines cut at each town's side and run up to the corners). `tracks.py` eases borders into tracks.
 - `draw-track-rooms.py <rooms.ts's JSON> <out> <close-up> touch|cross` lays tracks through the blank's real rooms. It needs the exact borders: `trace.ts trace tmp/regions/w2-0.bin 0 128 1 2064 2070 260224 261376 2` and `… w2-1.bin 1 128 1 2035 2042 264064 264960 2`, a few seconds each.
 - `hiding.py <rooms.ts's JSON>` finds where a body can stand clear of a train along those same tracks.
+- `warned.py [<metres to keep clear of the train>]` times a warned player's run to a corner, and how far off a train is seen, over the 72 km in `w2-*.bin`.
 - `rooms.ts <x> <y> <wide> <high> > <json>`, then `draw-rooms.py <json> <out>`, draws any window's real walls.
 - `spacing.py <rooms>…` measures from the same traces how unevenly the bending spaces the regions.
 - `draw-regions.py` draws the whole floor's 10 km regions and a close-up. **It has never been run**, and neither have all its traces: `o-<axis>-<from>.bin` with `<axis> 2048 256 <from> <to> 0 524288 7`, lines 1–65, 65–129, 129–193, 193–256; and `c-<axis>-<from>.bin` with `<axis> 512 32 <from> <to> 243712 280576 4`, lines 476–495, 495–513, 513–531, 531–549. They take several minutes.
