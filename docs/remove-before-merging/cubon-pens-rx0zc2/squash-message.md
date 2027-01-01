@@ -2,17 +2,21 @@ Proposed squash body:
 
 ```
 Every cubon brought the same thing to draw with: seven markers spaced
-evenly round the colour wheel and a dark ballpoint, one rainbow turned a
-little from cubon to cubon. It now brings five pens, one of each kind
-there is (a ballpoint, a marker, a pencil, a crayon and a lipstick), and
-no two cubons bring the same five.
+evenly round the colour wheel and a dark ballpoint. It now brings five
+pens, one of each kind there is, and no two cubons bring the same five.
+Each takes the best of sixteen inks rolled from the cubon's ID, the one
+farthest from the inks already in the set. Distance goes mostly by hue,
+since a pale lilac and a strong purple are two purples to whoever draws
+with them, and an ink too near white to show on paper loses to any that
+is not.
 
-Each pen takes the best of sixteen inks rolled from the cubon's ID: the
-one farthest from the inks already in the set. Distance goes mostly by
-hue, since a pale lilac and a strong purple are two purples to whoever
-draws with them, so browns, pastels and near blacks turn up beside the
-bright ones. An ink too near white for its kind of line to show on paper
-loses to any that is not, a thin line asking for more than a broad one.
+A player can also mark a cubon as shared. Copying its link does not say
+that anybody was sent it, so they say it themselves, with a box beside
+the cubon. Until they untick it, the server refuses to redeem the cubon,
+C brings out the newest of the others, and the inventory shows it faint.
+Its links stay good, and whoever takes it gets it unmarked. The mark is
+part of the player's entry in the public ledger, so it holds on every
+device of theirs, and the privacy page says that the list has it.
 
 A cubon's sheet redeemed before this and not pinned yet changes its pens
 too, so what was drawn on it with the old ones can no longer be pinned
