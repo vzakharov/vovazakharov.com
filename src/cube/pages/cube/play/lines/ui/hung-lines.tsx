@@ -10,17 +10,21 @@ import classes from './hung-lines.module.scss';
 import { OwedTag, type WithWayBack } from './owed-tag';
 import { ToldLine, type WithHome } from './told-line';
 
-type HungLinesProps = WithWayBack &
-  WithChildren &
+/** What hangs over the view whatever else is open. */
+export type Hung = WithWayBack &
   WithTold &
   WithHome &
   WithPresses & {
     /** What there is to show of matches, null where there is nothing. */
     prompt: MatchesPrompt | null;
-    /** Whether a tax is told of here: nothing is over the walk. */
-    isTaxRead: boolean;
     /** Whether what was paid is told of here. */
     isRead: boolean;
+  };
+
+type HungLinesProps = Hung &
+  WithChildren & {
+    /** Whether a tax is told of here: nothing is over the walk. */
+    isTaxRead: boolean;
   };
 
 /**

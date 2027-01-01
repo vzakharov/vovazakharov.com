@@ -80,6 +80,8 @@ export function hintsWorded(
   };
 }
 
+export type WithHints = { hints: ReturnType<typeof hintsWorded> };
+
 /** What a press of the hand would do: to the sign in reach, or to a door, or by the way. */
 type Pressing = {
   inReach: SignKind | null;
@@ -89,7 +91,7 @@ type Pressing = {
 
 /** The line for what a press does where no pill is in question. */
 export function pressHint(
-  { offer, door, ways }: ReturnType<typeof hintsWorded>,
+  { offer, door, ways }: WithHints['hints'],
   { inReach, atDoor, way }: Pressing,
 ): string {
   if (inReach === 'yours') return offer.hintYours;

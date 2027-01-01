@@ -27,12 +27,11 @@ import {
 } from '../../../start';
 import { Inventory } from '../../inventory';
 import { SheetInHand } from '../../jotter';
-import { HungLines } from '../../lines';
 import { MatchCount } from '../../matchboxes';
 import { SaleOffer } from '../../offer';
 import type { Walk } from '../../reach';
 import { Talk, useEcho } from '../../talk';
-import { CubonInHand, CubonLine } from '../../ticket';
+import { CubonInHand } from '../../ticket';
 import { useVeil, Veil } from '../../veil';
 import { walk } from '../../walk';
 import { useHold, useWindows, type WithMenu } from '../../windows';
@@ -47,6 +46,7 @@ import { useTouchScreen } from './touch-screen';
 import { useLots } from './use-lots';
 import { useReach } from './use-reach';
 import { useSceneReads } from './use-scene-reads';
+import { WalkLines } from './walk-lines';
 
 /** Puts away nothing, before the first render has something to. */
 const NOTHING_OPEN = (): void => undefined;
@@ -120,14 +120,8 @@ export function CubeCanvas({
     isIndoors: floor !== null,
   });
   const { paper, inventory, viewer, openOffer, sale, cubons } = windows;
-  const {
-    openAccount,
-    accountDialog,
-    isUncovered,
-    isPaperOut,
-    isBare,
-    putAway,
-  } = windows;
+  const { openAccount, accountDialog, isUncovered, isPaperOut, putAway } =
+    windows;
   const {
     hasSheet,
     out: sheetOut,
@@ -306,20 +300,15 @@ export function CubeCanvas({
             )}
           </Atlas>
         )}
-        <HungLines
-          {...{ prompt, isRead }}
-          isTaxRead={isRead && isUncovered}
+        <WalkLines
+          {...{ windows, hints, paused, denials, prompt, isRead }}
+          copy={hints.matches}
           onBack={goOn}
           isHome={visit.start?.ashore === null}
-          copy={hints.matches}
           {...pick(offerCopy, 'cubles', 'andTax')}
           told={toldCopy}
           {...{ boxes, presses, out }}
-        >
-          {isBare && !paused && cubons.line !== null && (
-            <CubonLine {...cubons.line} {...{ denials }} copy={hints.cubon} />
-          )}
-        </HungLines>
+        />
         <PressHints
           {...reached}
           line={prompt?.line ?? null}
