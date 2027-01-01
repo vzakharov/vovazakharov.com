@@ -175,7 +175,7 @@ yourself, archive the old and start a new (relay take) on 2"
       asked for the word on #372 and a preview of #374's board for the iPhone. Then,
       Vova having told #368's session to finalize, put #368 first and asked for the
       word to merge it once its checks pass. Parked at 16:49, asking for the word on
-      #368 and then #372 (verbatim in Last agent turn)
+      #368 and then #372
 22. **Vova**: "fyi, started "Rented GPU scripts review""
     - Agent: briefed that session on the queue and where #370 stands in it.
 23. **Vova**: "I’m also worried we forgot “Cube creatures page review,” I think it had
@@ -431,18 +431,6 @@ Asked and unanswered, none of it blocking: an issue for a URL per PR (#372); #37
 three proposals, later by Vova's word; #361's optional ones; the game's name; whether to
 fix the `/five-percent` gap in muthur first (agent: yes); what to do with #318,
 #293, #230, #185 and #155.
-
-## Last agent turn
-
-The agent's last turn before the relay, verbatim, appended by
-`scripts/relay-last-reply.py`. It includes the turn's interim messages, usually
-unneeded but harmless; the reply proper is usually its last paragraphs.
-
-```text
-[Mic through Cube Voice](https://claude.ai/code/session_01WLCYzz1HpKF2oJxZUr3B2U) ([#368](https://github.com/vzakharov/vovazakharov.com/pull/368)) is finalizing, as you told it to, and it already has the newest `main`. I'm holding everything else until it lands, so it doesn't have to catch up twice.
-
-Once its checks pass, may I merge pull request 368, the talking players, to the live site?
-```
 
 ## Last agent turn
 
