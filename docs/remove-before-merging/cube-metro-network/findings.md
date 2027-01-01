@@ -83,6 +83,17 @@ How long a player who keeps a heading runs before they stand at a border with a 
 - **The bends hide the headlight**: it stays in sight from 144 m in the median (10 s), from 80 m in the worst 5% (6 s), from 278 m in the best 5% (20 s).
 - Two tracks in one tunnel leave the other track free to step onto, so the run is needed only if the middle cannot be crossed (a live rail, a wall) or each track has a tunnel of its own; a single tunnel's numbers are much the same, its light in sight from 98 m in the median.
 
+**Where the wall is bare** (`straights.py`, the same 72 km and tight tunnel). Vova's guess was that danger goes with straightness, corners being where a curve is fitted into squares. It goes with direction: the steps are 5 m / tan(angle) apart, so a straight track at a slant has corners all along and one that runs along the rows of rooms has none.
+
+- By angle off the rows, the share of wall with nowhere to hide: 8.9% within 2°, 6.9% at 2–5°, 4.4% at 5–10°, 2.6% at 10–20°, 1.6% beyond. By how hard the track bends it hardly moves: 3.2% to 3.7%, and 5.3% on bends tighter than 150 m.
+- All 11 bare stretches over 25 m lie, on average, within 1.5° of the rows.
+- Within 10° of the rows lies 37% of the track: a run over 50 m once in 400 m, over 100 m once in 800 m, the longest 628 m. Within 5°, 18%: once in 800 m, once in 1.8 km, 305 m.
+- **An idea, not Vova's yet**: pull the track straight along the rows wherever it nearly follows them already. Those stretches then have no corner at all, and nothing has to be filled with rubble; the light is seen from far off on them, and the bends keep their corners but hide the train.
+
+**No metres on a map** (Vova, 1 January): a schema, if it tells distance at all, tells it in minutes or hours on foot, as the game's own map does (`src/cube/features/atlas/scale/model/scale.ts`), because "our" distances break the idea that it is all inside a 5 × 5 × 5 m cube. The pictures the board uses follow it; the older ones here do not.
+
+**Not in this run** (Vova, 1 January): killing trains, or any trains, there being no moving parts yet. For later: the backrooms hold goods of better odds or value, since players risk their lives to get there; stepping onto the tracks is a sin, since a player dies only of their own; and perhaps sins are to be called crimes.
+
 What the track does to getting about is not measured: the times above are in the maze as it is, no room taken out of it.
 
 ## The scripts
@@ -98,6 +109,7 @@ All run from the repository's root, by seed, so a run repeats; each is given its
 - `draw-track-rooms.py <rooms.ts's JSON> <out> <close-up> touch|cross` lays tracks through the blank's real rooms. It needs the exact borders: `trace.ts trace tmp/regions/w2-0.bin 0 128 1 2064 2070 260224 261376 2` and `… w2-1.bin 1 128 1 2035 2042 264064 264960 2`, a few seconds each.
 - `hiding.py <rooms.ts's JSON>` finds where a body can stand clear of a train along those same tracks.
 - `warned.py [<metres to keep clear of the train>]` times a warned player's run to a corner, and how far off a train is seen, over the 72 km in `w2-*.bin`.
+- `straights.py` sets the bare wall against the track's direction and its bends, over the same 72 km.
 - `rooms.ts <x> <y> <wide> <high> > <json>`, then `draw-rooms.py <json> <out>`, draws any window's real walls.
 - `spacing.py <rooms>…` measures from the same traces how unevenly the bending spaces the regions.
 - `draw-regions.py` draws the whole floor's 10 km regions and a close-up. **It has never been run**, and neither have all its traces: `o-<axis>-<from>.bin` with `<axis> 2048 256 <from> <to> 0 524288 7`, lines 1–65, 65–129, 129–193, 193–256; and `c-<axis>-<from>.bin` with `<axis> 512 32 <from> <to> 243712 280576 4`, lines 476–495, 495–513, 513–531, 531–549. They take several minutes.

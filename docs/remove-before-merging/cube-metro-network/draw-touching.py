@@ -82,13 +82,13 @@ def eased(p):
 def onfloor(p): q,w=eased(p); return (q-X0)*k,w
 def onwall(p): q,w=rounded(p); return (q*TRACED-X0)*k,w
 M,T,H,B=70,150,110,130
-out=Image.new('RGB',(2*S+3*M,T+H+S+B),'white'); o=ImageDraw.Draw(out); km=W*5/1000
+out=Image.new('RGB',(2*S+3*M,T+H+S+B),'white'); o=ImageDraw.Draw(out); WALK=.28*3600   # rooms an hour: a schema tells distance by walking time, as the game's map does
 o.text((M,46),'Lines that touch and never cross',font=F(70,'Bold'),fill=INK)
-for n,(im,title,sub) in enumerate([(panel(onfloor,True,6),'On the floor',f'the middle {km:.0f} × {km:.0f} km, along borders of 64 rooms'),(panel(onwall,False,7),'On a station’s wall','the same lines with the bending undone')]):
+for n,(im,title,sub) in enumerate([(panel(onfloor,True,6),'On the floor',f'the middle, {W/WALK:.0f} hours’ walk from side to side'),(panel(onwall,False,7),'On a station’s wall','the same lines with the bending undone')]):
     x=M+n*(S+M); y=T+H; out.paste(im,(x,y)); o.rectangle([x-2,y-2,x+S+1,y+S+1],outline=INK,width=3)
     o.text((x,T+14),title,font=F(46,'SemiBold'),fill=INK); o.text((x+o.textlength(title,font=F(46,'SemiBold'))+22,T+20),sub,font=F(38),fill=GREY)
-px=2/km*S; y=T+H+S+62
-o.line([(M,y),(M+px,y)],fill=INK,width=6); o.text((M+px+20,y),'2 km',font=F(36,'Medium'),fill=INK,anchor='lm')
+px=WALK/2/W*S; y=T+H+S+62
+o.line([(M,y),(M+px,y)],fill=INK,width=6); o.text((M+px+20,y),'half an hour’s walk',font=F(36,'Medium'),fill=INK,anchor='lm')
 x=M+S+M
 o.ellipse([x,y-9,x+18,y+9],fill='white',outline=GREY,width=4); o.text((x+32,y),'station',font=F(36),fill=INK,anchor='lm'); x+=210
 for r,ink in ((15,INK),(9,'white')): o.line([(x+15,y),(x+45,y)],fill=ink,width=2*r); [o.ellipse([c-r,y-r,c+r,y+r],fill=ink) for c in (x+15,x+45)]

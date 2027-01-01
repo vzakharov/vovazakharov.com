@@ -119,8 +119,8 @@ for dots,fill in ((doors,(0,148,84)),(passages,SERVICE)):
 F=lambda s: ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Medium.otf',s)
 def framed(view,out,room):   # a picture of the window, or a part of it, with its key
     M,FOOT=48,100; o=Image.new('RGB',(view.width+2*M,view.height+2*M+FOOT),'white'); o.paste(view,(M,M)); k=ImageDraw.Draw(o)
-    y=M+view.height+62; bar=(20 if room<30 else 10)*room
-    k.line([(M,y),(M+bar,y)],fill=DARK,width=5); k.text((M+bar+18,y),f'{round(bar/room)*5} m',font=F(32),fill=DARK,anchor='lm')
+    y=M+view.height+62; secs=60 if room<30 else 30; bar=round(secs*.28*room)   # by walking time, as the game's own map
+    k.line([(M,y),(M+bar,y)],fill=DARK,width=5); k.text((M+bar+18,y),'a minute’s walk' if secs==60 else 'half a minute’s walk',font=F(32),fill=DARK,anchor='lm')
     x=M+view.width
     for name,c in reversed([('platform, hall',PLATFORM),('way in',(0,148,84)),('service passage',SERVICE),('rooms the track takes',ROCK),('rooms left with no way out',LOST)]):
         x-=k.textlength(name,font=F(32)); k.text((x,y),name,font=F(32),fill=DARK,anchor='lm'); x-=46; k.rectangle([x,y-16,x+32,y+16],fill=c,outline=(150,150,150),width=2); x-=34
