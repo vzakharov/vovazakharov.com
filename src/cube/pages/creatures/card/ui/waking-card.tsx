@@ -4,8 +4,10 @@ import { useEffect, useRef } from 'react';
 import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 
+import { nightsFrom, stateOf } from '@/cube/features/creatures';
+
 import { useMeeting } from '../../meeting';
-import { hourOf, left, nightsFrom, stateOf } from '../../nights';
+import { hourOf, left } from '../../nights';
 import type { WakingAt } from '../../waking';
 import { COPY, Place } from '../../words';
 import { ClockFace } from './clock-face';

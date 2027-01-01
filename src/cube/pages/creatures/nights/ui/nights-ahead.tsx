@@ -1,8 +1,8 @@
 import { type AtEpoch, HOUR_MS } from '@/cube/shared/lib/clock';
+import { nightsFrom } from '@/cube/features/creatures';
 
 import type { WithWakings } from '../../waking';
 import { COPY, Place } from '../../words';
-import { nightsFrom } from '../lib/nights';
 import { hourOf } from '../lib/times';
 import classes from './nights-ahead.module.scss';
 

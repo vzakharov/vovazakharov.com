@@ -1,8 +1,9 @@
 import { Fragment } from 'react';
 
+import { nightsFrom } from '@/cube/features/creatures';
+
 import type { WakingAt } from '../../waking';
 import { COPY, Place } from '../../words';
-import { nightsFrom } from '../lib/nights';
 import { dayOf, hourOf } from '../lib/times';
 import classes from './nights-table.module.scss';
 
