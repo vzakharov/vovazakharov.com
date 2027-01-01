@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 69,
-    "cacheWrite5mTokens": 219455,
+    "inputTokens": 73,
+    "cacheWrite5mTokens": 239171,
     "cacheWrite1hTokens": 284575,
-    "cacheReadTokens": 6789221,
-    "outputTokens": 76966,
-    "thinkingTokens": 19745,
-    "responses": 33,
-    "costUsd": 6.271315200000002
+    "cacheReadTokens": 7244783,
+    "outputTokens": 78849,
+    "thinkingTokens": 19959,
+    "responses": 35,
+    "costUsd": 6.498683600000002
   },
   "estimate": {
     "at": "2027-01-01T14:28:03.602Z",
@@ -58,7 +58,7 @@
   "url": "https://claude.ai/code/session_01WLCYzwFAfbMzNWrbY5HsPh",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-01T14:14:40.552Z",
-  "lastResponseAt": "2027-01-01T14:28:07.329Z",
+  "lastResponseAt": "2027-01-01T14:28:22.409Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
@@ -72,25 +72,25 @@
     "costUsd": 4.424138600000001
   },
   "subagents": {
-    "inputTokens": 23,
-    "cacheWrite5mTokens": 219455,
+    "inputTokens": 27,
+    "cacheWrite5mTokens": 239171,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 1690148,
-    "outputTokens": 20589,
-    "thinkingTokens": 4071,
-    "responses": 11,
-    "costUsd": 1.8471766
+    "cacheReadTokens": 2145710,
+    "outputTokens": 22472,
+    "thinkingTokens": 4285,
+    "responses": 13,
+    "costUsd": 2.074545
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 69,
-      "cacheWrite5mTokens": 219455,
+      "inputTokens": 73,
+      "cacheWrite5mTokens": 239171,
       "cacheWrite1hTokens": 284575,
-      "cacheReadTokens": 6789221,
-      "outputTokens": 76966,
-      "thinkingTokens": 19745,
-      "responses": 33,
-      "costUsd": 6.271315200000002
+      "cacheReadTokens": 7244783,
+      "outputTokens": 78849,
+      "thinkingTokens": 19959,
+      "responses": 35,
+      "costUsd": 6.498683600000002
     }
   },
   "warnings": [],
@@ -106,6 +106,6 @@
   "branchLines": {
     ".md": 8,
     ".yml": -6,
-    ".ts": 402
+    ".ts": 394
   }
 }

@@ -28,8 +28,7 @@ type LeaseState = {
 /**
  * One rental's lease, in the Durable Object named by its label: once armed, its
  * alarm destroys the machine on time and asks again until Vast lists it no
- * more. Each rental has an object of its own, so any number are armed at once,
- * and publishing the Worker again leaves their alarms standing.
+ * more. Publishing the Worker again leaves every alarm standing.
  */
 export class RentalLease {
   private readonly state: LeaseState;

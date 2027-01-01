@@ -27,16 +27,15 @@ or saves a long wait**, not by habit. One run is one card under $0.50 an hour
 for 30 minutes at most, installation included, so $0.25 plus traffic at the
 worst. A script that needs longer on a card fails when the time is up.
 
-**Runs started together go on together, each on a card of its own.** Start each
-with its own `pnpm on:gpu`, without waiting for the one before. Each takes the
-cheapest card the others left.
+**Runs started together each get a card of their own**, the cheapest the others
+left. Start them all at once, each with its own `pnpm on:gpu`.
 
-A run never waits for a card. It falls back to software when no eligible one is
-on offer or others take them all, when a flight has one, when the card's browser
-does not prove fit to draw with, and when the credit is short or cannot be read.
-**The credit must cover $0.25 for every card out, this run's included, and $0.25
-to spare**: $1.50 for five at once. It is counted again once the machine is up,
-since runs started together read it before any of them has ordered.
+A run falls back to software when no eligible card is on offer or others take
+them all, when a flight has one, when the card's browser does not prove fit to
+draw with, and when the credit is short or cannot be read. **The credit must
+cover $0.25 for every card out, this run's included, and $0.25 to spare**: $1.50
+for five at once. It is counted again once the machine is up, since runs started
+together read it before any of them has ordered.
 
 ## How a rental ends
 

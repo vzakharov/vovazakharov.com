@@ -22,7 +22,7 @@ export const isLabel = (label: string, renter: Renter, run = String.raw`\d+`) =>
 /** Where the scripts' Worker answers about the rental ordered under `label`. */
 export const leasePath = (label: string) => `/lease/${label}`;
 
-/** The label of the script's rental that `url`, a `leasePath`, asks about, if it is one. */
+/** The label in `url`, where its path is the `leasePath` of a script's rental. */
 export function labelAsked(url: string): string | undefined {
   const { pathname } = new URL(url);
   const label = pathname.split('/').at(-1) ?? '';
