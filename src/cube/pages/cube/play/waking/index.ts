@@ -1,8 +1,10 @@
 /**
- * A creature out of the player's own drawing, told of over the walk: when there
- * is something to see, the way there, and where its hours are. A push about one
- * is the server's to send, and `notify`'s to ask for; the hours are `world`'s.
+ * How a player hears that something they drew has come alive: a line over the
+ * walk, with the way there, or a push, which they are asked about once they
+ * have pinned. `features/push` has the browser's side, `world` the hours.
  */
 
+export { PushCard } from './ui/push-card';
+export { useNotice } from './ui/use-notice';
 export { useWaking } from './ui/use-waking';
 export { WakingLine, type WakingTelling } from './ui/waking-line';

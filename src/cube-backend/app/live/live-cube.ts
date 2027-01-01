@@ -30,9 +30,10 @@ import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 import { grantingSchema } from '@/cube-backend/shared/cubon-seals';
 import { tendingSchema } from '@/cube-backend/shared/tending';
 import { pusherBy } from '@/cube-backend/shared/web-push';
+import { pushKeyIn } from '@/cube-backend/entities/ledger';
 import { sensed } from '@/cube-backend/features/beings';
 import { beingsIn } from '@/cube-backend/features/beings/index.no-browser';
-import { migrations, pushKeyIn, World } from '@/cube-backend/widgets/world';
+import { migrations, World } from '@/cube-backend/widgets/world';
 
 import {
   FORGOTTEN_PATH,

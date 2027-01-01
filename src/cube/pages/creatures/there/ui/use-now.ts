@@ -1,5 +1,5 @@
 import { SECOND_MS } from '@/cube/shared/lib/clock';
-import { useEachSecond } from '@/cube/shared/lib/each-second';
+import { useEachSecond } from '@/cube/shared/ui';
 
 const thisSecond = (): number => Math.floor(Date.now() / SECOND_MS) * SECOND_MS;
 

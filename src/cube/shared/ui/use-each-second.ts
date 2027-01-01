@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import { SECOND_MS } from './clock';
+import { SECOND_MS } from '../lib/clock';
 
 function everySecond(onChange: () => void): () => void {
   const timer = setInterval(onChange, SECOND_MS);

@@ -33,6 +33,7 @@ import type { Walk } from '../../reach';
 import { Talk, useEcho } from '../../talk';
 import { CubonInHand } from '../../ticket';
 import { useVeil, Veil } from '../../veil';
+import { PushCard } from '../../waking';
 import { walk } from '../../walk';
 import { useHold, useWindows, type WithMenu } from '../../windows';
 import { CornerButtons } from './corner-buttons';
@@ -73,6 +74,8 @@ type CubeCanvasProps = AccountWorded &
     controls: (typeof COPY)['controls'];
     /** The words round the sheet of paper a player jots on. */
     jotter: (typeof COPY)['jotter'];
+    /** The question whether to push to this browser. */
+    notify: (typeof COPY)['notify'];
   };
 
 /** The canvas the cube draws into, filling the viewport. */
@@ -86,6 +89,7 @@ export function CubeCanvas({
   told: toldCopy,
   controls,
   jotter: jotterCopy,
+  notify: notifyCopy,
   paused,
   onMenu,
   gone,
@@ -121,7 +125,7 @@ export function CubeCanvas({
     isFree: free && !paused && !isVeiled,
     isIndoors: floor !== null,
   });
-  const { paper, inventory, viewer, openOffer, sale, cubons } = windows;
+  const { paper, inventory, viewer, openOffer, sale, cubons, notice } = windows;
   const { openAccount, accountDialog, isUncovered, isPaperOut, putAway } =
     windows;
   const {
@@ -375,6 +379,7 @@ export function CubeCanvas({
           copy={cubonCopy}
         />
       )}
+      {notice && <PushCard {...notice} {...{ denials }} copy={notifyCopy} />}
       <AccountDialog
         {...accountDialog}
         opened={!paused && accountDialog.opened}

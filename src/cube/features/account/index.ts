@@ -15,6 +15,7 @@ export {
   logOut,
   NOBODY,
   onErased,
+  onLeaving,
   playerNow,
   renew,
   signIn,

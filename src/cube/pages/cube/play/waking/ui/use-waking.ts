@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 
-import { useEachSecond } from '@/cube/shared/lib/each-second';
+import { useEachSecond } from '@/cube/shared/ui';
 import { useTold, world } from '@/cube/widgets/session';
 
 import {

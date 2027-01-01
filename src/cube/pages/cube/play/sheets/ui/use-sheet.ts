@@ -69,6 +69,7 @@ export function useSheet(
   const hasSheet = (useTold().purse?.sheets ?? []).length > 0;
   const [sheet, setSheet] = useState<SheetOut | null>(null);
   const [how, setHow] = useState<SheetHeld>('flat');
+  const [pins, setPins] = useState(0);
   const laidRef = useRef<SheetLaid | null>(null);
   const lay = useCallback((laid: SheetLaid | null): void => {
     laidRef.current = laid;
@@ -80,6 +81,7 @@ export function useSheet(
     toPin: nextOut,
     spend: (spent) => {
       jottings.draw(spent, []);
+      setPins((before) => before + 1);
     },
   }));
   const jot = useCallback(
@@ -119,5 +121,7 @@ export function useSheet(
     shown: { how, lay, onSwap, onClose },
     hooks,
     jot,
+    /** How many of them the player has pinned up so far. */
+    pins,
   };
 }

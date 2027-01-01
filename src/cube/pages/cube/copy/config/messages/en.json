@@ -280,6 +280,7 @@
     "turn": "Flip",
     "pin": "Pin it here for good: {price}",
     "free": "free",
+    "given": "Pinning gives it away under {licence}.",
     "consent": {
       "title": "Before it goes up",
       "hangs": "This drawing will hang here for everybody to see and, as much as we hate spoilers, might turn into something else too. Once pinned, it becomes part of the game and, eventually, of its public source code.",
@@ -317,6 +318,14 @@
     "follow": "Take me there",
     "met": "It keeps its own hours.\n{timetable}",
     "timetable": "See its timetable"
+  },
+  "notify": {
+    "title": "Want to hear if anything comes of it?",
+    "can": "This browser can tell you, even with the cube closed.",
+    "agree": "Notify me",
+    "decline": "Not now",
+    "blocked": "Your browser says no to that.",
+    "close": "Close"
   },
   "veil": {
     "loading": "Loading"
