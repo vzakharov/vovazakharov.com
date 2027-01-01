@@ -1,15 +1,33 @@
 {
   "total": {
-    "inputTokens": 763,
+    "inputTokens": 1668,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 72838,
-    "cacheReadTokens": 641175,
-    "outputTokens": 3357,
-    "thinkingTokens": 792,
-    "responses": 7,
-    "costUsd": 0.764632
+    "cacheWrite1hTokens": 116143,
+    "cacheReadTokens": 2046475,
+    "outputTokens": 15183,
+    "thinkingTokens": 3878,
+    "responses": 18,
+    "costUsd": 1.6183013399999997
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2027-01-01T17:11:13.053Z",
+    "subjectLine": "docs: draw and measure floor 20 in regions of 640 and 320 m",
+    "parts": [
+      {
+        "hours": 2.0,
+        "grade": "middle",
+        "role": "analyst",
+        "comment": "tracing bent borders at two finer sizes, checking them against the game's own ownership of rooms, and measuring how unevenly they are spaced"
+      },
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "designer",
+        "comment": "maps of thousands of regions need a hierarchy of lines and a close-up to stay readable"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "end_turn",
     "endedOn": null,
@@ -34,18 +52,18 @@
   "url": "https://claude.ai/code/session_01DaohkEYsTZWjqmxZE9uaHA",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-01T17:01:08.845Z",
-  "lastResponseAt": "2027-01-01T17:01:38.748Z",
+  "lastResponseAt": "2027-01-01T17:11:30.127Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 14,
+    "inputTokens": 32,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 72838,
-    "cacheReadTokens": 634165,
-    "outputTokens": 2729,
-    "thinkingTokens": 792,
-    "responses": 6,
-    "costUsd": 0.764173
+    "cacheWrite1hTokens": 116143,
+    "cacheReadTokens": 2026221,
+    "outputTokens": 14145,
+    "thinkingTokens": 3878,
+    "responses": 15,
+    "costUsd": 1.6174161999999999
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,57 +77,57 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 14,
+      "inputTokens": 32,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 72838,
-      "cacheReadTokens": 634165,
-      "outputTokens": 2729,
-      "thinkingTokens": 792,
-      "responses": 6,
-      "costUsd": 0.764173
+      "cacheWrite1hTokens": 116143,
+      "cacheReadTokens": 2026221,
+      "outputTokens": 14145,
+      "thinkingTokens": 3878,
+      "responses": 15,
+      "costUsd": 1.6174161999999999
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 749,
+      "inputTokens": 1636,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 7010,
-      "outputTokens": 628,
+      "cacheReadTokens": 20254,
+      "outputTokens": 1038,
       "thinkingTokens": 0,
-      "responses": 1,
-      "costUsd": 0.000459
+      "responses": 3,
+      "costUsd": 0.00088514
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": {
-    "events": 7,
-    "matched": 6,
-    "matchedTableUsd": 0.764173,
-    "matchedEventUsd": 0.7641730000000001,
+    "events": 18,
+    "matched": 15,
+    "matchedTableUsd": 1.6174161999999999,
+    "matchedEventUsd": 1.6174161999999999,
     "unseen": {
       "agent_classifier": {
-        "inputTokens": 749,
+        "inputTokens": 1636,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 7010,
-        "outputTokens": 628,
+        "cacheReadTokens": 20254,
+        "outputTokens": 1038,
         "thinkingTokens": 0,
-        "responses": 1,
-        "costUsd": 0.000459
+        "responses": 3,
+        "costUsd": 0.00088514
       }
     },
-    "lastAt": "2027-01-01T17:01:42.347Z"
+    "lastAt": "2027-01-01T17:11:31.742Z"
   },
   "operatorWords": {
-    "chat": 30,
+    "chat": 46,
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".py": 128,
-    ".md": 149,
+    ".py": 162,
+    ".md": 156,
     ".ts": 333
   }
 }
