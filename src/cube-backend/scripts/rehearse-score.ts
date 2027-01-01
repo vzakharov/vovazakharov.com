@@ -57,6 +57,9 @@ const CABINET = cabinetOf(10, 1);
 /** Seconds of a play in which whoever only holds the button has scored, and lost. */
 const DONE_WITHIN_S = 120;
 
+/** Plays of which one surely comes to a score. */
+const PLAYS = 10;
+
 /** The world's milliseconds in which a game surely has a tick that sees what a key does. */
 const SEEN_MS = (3 * 1000) / TICKS;
 
@@ -112,6 +115,8 @@ await rehearsed(async ({ hurry, paced, player, worldNow }) => {
   /** Resolves once the game has seen what was just done to a key: frames alone may go by between two of its ticks. */
   const seen = async (): Promise<unknown> =>
     Promise.all([page.drawn(5), passed(SEEN_MS)]);
+  /** Resolves once the glass heeds the button: at first what it asks or tells hears nothing of whoever still hammers it. */
+  const heeded = async (): Promise<void> => passed(1000);
   const tap = async (key: string): Promise<void> => {
     await page.hold(key);
     await seen();
@@ -144,15 +149,30 @@ await rehearsed(async ({ hurry, paced, player, worldNow }) => {
       ? outcome
       : done(isDone, looks - 1);
   };
+  /** Resolves once the play runs on no longer, its end having been on the glass for as long as it stays there. */
+  const over = async (): Promise<void> =>
+    once(async () => {
+      const ran = (await lastPlay(page))?.ticks;
+      await passed(500);
+      return (await lastPlay(page))?.ticks === ran;
+    }, 'The end of the play stays on the glass');
   /** Plays until a play comes to a score with a place on the machine. */
-  const listed = async (isDone: Way['isDone']): Promise<void> => {
+  const listed = async (
+    isDone: Way['isDone'],
+    plays = PLAYS,
+  ): Promise<void> => {
+    assert.ok(plays > 0, 'No play came to a score');
     // A coin in it, the card put away, and the button held from there on.
     await tap('Space');
     await tap('Space');
     await page.hold('Space');
     const { score } = await done(isDone);
     await page.release('Space');
-    if (score === 0) await listed(isDone);
+    if (score > 0) return;
+    // A coin is taken only once the lost play is off the glass. Pressed sooner,
+    // the button held next would put the card away, and not one shot be fired.
+    await over();
+    await listed(isDone, plays - 1);
   };
 
   /** Plays at the machine they are at until they are done with it, and puts the score on it; answers with what the table then says. */
@@ -163,12 +183,7 @@ await rehearsed(async ({ hurry, paced, player, worldNow }) => {
     await listed(isDone);
     await ends?.(page);
     await hurry(worldNow(), pace);
-    // The play runs on for as long as its end is on the glass, and no longer.
-    await once(async () => {
-      const ran = (await lastPlay(page))?.ticks;
-      await passed(500);
-      return (await lastPlay(page))?.ticks === ran;
-    }, 'The end of the play stays on the glass');
+    await over();
     const outcome = await lastOutcome(page);
     const seed = (await lastPlay(page))?.seed;
     assert.ok(outcome !== null && seed !== undefined);
@@ -183,8 +198,7 @@ await rehearsed(async ({ hurry, paced, player, worldNow }) => {
           entry.about === 'scores' &&
           entry.best.some((best) => best.seed === seed),
       );
-    // It hears nothing at first of whoever still hammers the button.
-    await passed(1000);
+    await heeded();
     await inTurn(['KeyD', 'Space'], tap);
     await once(
       async () => (await ofTheirs()) !== undefined,
@@ -192,6 +206,7 @@ await rehearsed(async ({ hurry, paced, player, worldNow }) => {
     );
     await page.drawn(3);
     await shoot(`${where}-table`);
+    await heeded();
 
     const entry = await ofTheirs();
     assert.ok(entry?.about === 'scores');
