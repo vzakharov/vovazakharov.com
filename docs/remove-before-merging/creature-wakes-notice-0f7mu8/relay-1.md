@@ -61,7 +61,7 @@ force from the project's files and the session's harness:
    fixed, and put two questions: **should a push wait for an hour near the one
    the player was last in the cube at** (recommended yes), and **do they want
    the branch on preview**, the only way to see a real push in a real browser.
-   Then parked, with the same two questions. (verbatim in Last agent turn)
+   (verbatim in Last agent turn) Then parked, with the same two questions.
 
 4. **Operator:**
 
@@ -179,21 +179,6 @@ with its tests; bring the plan's decision 5, the privacy page and the squash
 draft in line (`/squash-message update-only`), answer comment 5118339435, and
 run `/polish`. On a no, answer the comment with their reason. On a yes to the
 second, `/preview live vova 3`. Landing it is `/finalize`, on their word.
-
-## Last agent turn
-
-The agent's last turn before the relay, verbatim, appended by
-`scripts/relay-last-reply.py`. It includes the turn's interim messages, usually
-unneeded but harmless; the reply proper is usually its last paragraphs.
-
-```text
-All three tests passed on GitHub: waking, drawing and cubon. I've since tightened one check in the waking test, and that scene passes here.
-
-So [PR #381](https://github.com/vzakharov/vovazakharov.com/pull/381) is ready for you to review. Two things are yours to decide:
-
-1. **Should a push wait for a reasonable hour**, close to the time of day the player was last in the cube? I'd say yes, so nobody's one notification lands at 3 a.m.
-2. **Do you want it on preview?** That's the only way to see a real push arrive in a real browser. You'd need a creature there, made from a drawing pinned on that preview.
-```
 
 ## Last agent turn
 
