@@ -42,10 +42,10 @@ items:
     fresh: true
   - id: metro-turn
     type: sticky
-    updated: [2027-01-01T18:20:06.000Z, agent:cube]
+    updated: [2027-01-01T19:21:00.000Z, agent:cube]
     box: [20674, 130, 380, green]
     icon: 🔀
-    text: 'Lines never cross. Where two meet, each turns a corner, and you change by walking the hall between them. One drawing left the halls out, and Vova asked: “but I liked those interchanges of yours, are they gone now?”'
+    text: 'Lines never cross. Where two meet, each turns a corner, and you change by walking the hall between them. Vova: “I liked those interchanges of yours”'
     fresh: true
   - id: metro-tunnel
     type: sticky
@@ -63,10 +63,10 @@ items:
     fresh: true
   - id: metro-now
     type: sticky
-    updated: [2027-01-01T18:20:09.000Z, agent:cube]
+    updated: [2027-01-01T19:21:01.000Z, agent:cube]
     box: [18624, 480, 380, gray]
     icon: 🚧
-    text: 'No trains in this run, deadly or not. Vova says it’s “quite a bit of work without moving parts (literally)”. Any card here with a train in it is for later'
+    text: 'No trains to begin with, deadly or not. Vova says it’s “quite a bit of work without moving parts (literally)”. Any card here with a train in it is for later'
     fresh: true
   - id: metro-some
     type: sticky
@@ -182,10 +182,10 @@ items:
     fresh: true
   - id: metro-local
     type: sticky
-    updated: [2027-01-01T19:00:01.000Z, agent:cube]
+    updated: [2027-01-01T19:21:02.000Z, agent:cube]
     box: [19854, 1000, 380, blue]
     icon: 🧭
-    text: 'Everything here has to work from one spot alone, with no map of the whole floor. Vova: “later on the same will apply to trains, timetables, etc”. So no line has a last stop to put on its signs: nobody knows where it ends'
+    text: 'Everything here has to work from one spot alone, with no map of the whole floor. Vova: “later on the same will apply to trains, timetables, etc”. So the long lines have no last stop to put on their signs: nobody knows where they end'
     fresh: true
   - id: metro-across
     type: sticky
@@ -301,10 +301,10 @@ items:
     fresh: true
   - id: metro-img-within
     type: image
-    updated: [2027-01-01T19:00:17.000Z, agent:cube]
+    updated: [2027-01-01T19:21:03.000Z, agent:cube]
     box: [20674, 2200, 790]
     src: images/metro-view-within.webp
-    text: 'Halfway through a service passage. The stairs stay, Vova likes them'
+    text: 'Halfway through a service passage. Vova likes the stairs'
     fresh: true
   - id: metro-img-schema
     type: image

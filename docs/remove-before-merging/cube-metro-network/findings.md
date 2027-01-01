@@ -48,7 +48,7 @@ A line drawn anywhere else is no such obstacle: a square of 160 rooms takes 26 m
 
 ## Railways along the borders
 
-Vova's idea: the borders themselves become the railways, and the line is a smooth one, every room its smoothing touches ceasing to be a room of the maze. Whether all borders carry one or some is open.
+Vova's idea: the borders themselves become the railways, and the line is a smooth one, every room its smoothing touches ceasing to be a room of the maze. About a quarter of the 64-room borders carry one.
 
 How long a player who keeps a heading runs before they stand at a border with a railway, and before they are through one (127 starts, minutes, a quarter / half / three quarters there by; the count stops at 10 h). The maze is as it is today, no room taken out of it:
 
@@ -64,7 +64,7 @@ How long a player who keeps a heading runs before they stand at a border with a 
 
 - The bending is continuous but not smooth: a sum of straight-sided patches from 4 rooms wide up, so a border kinks by up to 60°. Eased along itself by a Gaussian of 8 rooms it is a railway: within 1.4 rooms of the border 95% of the time (3.5 at the most), 1% of it tighter than 100 m and 0.1% than 50 m, over 72 km of borders. That reads 32 rooms of border to either side, so a track is worked out from its place alone.
 - **The picture Vova and I have come to** is `floor-20-tracks-touching.webp` with its close-up: the track on the border, and at a corner each of the two lines turning away, eased over 16 rooms there, with curved platforms and a hall between. Vova likes these interchanges. In the blank's window the halls are 56 and 82 m and the tightest bend 59 m; a tunnel for two tracks, 9 m wide, and the stations take 1,217 rooms of 17,920 and leave 266 more in pockets with no way out. Turning over 10 rooms instead: halls of 32 and 50 m, a bend of 42 m, 125 rooms in pockets.
-- Both openings in view are under the track, and become service passages: two doors facing each other across the tunnel, about 4 s apart at a run and 10 at a walk, 2 s and 5 of it in a train’s way (`floor-20-service-passage.webp`). As drawn nobody gets over a line otherwise, short of going round its end or taking a portal: the hall joins only the two platforms on its own side of the tracks, and the two sides of one line are not joined.
+- Both openings in view are under the track, and become service passages: two doors facing each other across the tunnel, about 4 s apart at a run and 10 at a walk, 2 s and 5 of it in a train’s way (`floor-20-service-passage.webp`). There is no innocent way across but round a line's end or through a portal: the hall joins only the two platforms on its own side of the tracks, a footbridge doesn't fit under the ceiling, and an underpass would take all of the nursery's height.
 - The other way, `floor-20-tracks-crossing.webp`: lines go straight on and cross on the level. 115 rooms in pockets, a bend of 83 m, no hall. Borders meet at 17° at the least, at under 30° in 1% of corners, at 68° in the middle (8,836 corners of 128 rooms).
 - `floor-20-touching.webp` is a network of such lines that touch and never cross, 64-room borders, a quarter of them laid. A player is at its track in 4 / 20 / 70 min (101 starts).
 
@@ -106,8 +106,8 @@ How long a player who keeps a heading runs before they stand at a border with a 
 
 **How high it is, and floor 21 below** (`src/cube/shared/lib/room-shape.ts`): slab to slab is 2.5 m, the ceiling 2.3. Each floor is half the size of the one over it, so floor 21, the nursery, is 1.25 m high in floor 20's metres, and the slab between the two is its own, 10 cm of ours. Whatever the track sinks by would come off the nursery's ceiling, twice over in the nursery's metres.
 
-- **This run leaves floor 21 as it is, "a beautiful plot hole"** (Vova). So the depth costs nothing for now, and the track lies 1 m down all along the line, as in the renderings: a real platform's edge, with stairs at the service passages, which Vova likes. A track that dips only at platforms is out: "counternatural".
-- The hole shows in one place only. Nobody sees floors 20 and 21 at once except at the one hatch between them (`src/cube/entities/world/wall/model/rooms.ts`, `withBelow`); elsewhere just the room numbers, `4k - 3` to `4k` under room `k`, give it away.
+- **This run leaves floor 21 as it is, "a beautiful plot hole"** (Vova). So the depth costs nothing for now, and the track lies 1 m down all along the line, as in the renderings: a real platform's edge, with stairs at the service passages, which Vova likes.
+- The plot hole shows in one place only. Nobody sees floors 20 and 21 at once except at the one hatch between them (`src/cube/entities/world/wall/model/rooms.ts`, `withBelow`); elsewhere just the room numbers, `4k - 3` to `4k` under room `k`, give it away.
 - **A line must not take or seal off a hatch's room**, neither the one with the hatch down nor the one under the hatch from floor 19. A hole in a bed a metre down would come out 25 cm over the nursery's floor, and whoever fell from floor 19 would be on the tracks through no fault of their own.
   - How likely: a line takes some 3.5 rooms per room of its length and seals off 0.8 more (the window's three), so with a quarter of the 64-room borders laid it is 1 in 25 for either hatch, 1 in 13 for the two.
   - Nobody has to know where the hatches are. The game asks of every room it draws whether it holds one (`holeQuarter`, `isLanding`: a SHA-256 of the room against the commitment), and a line can ask that of its own rooms: some 1,600 hashes for a stretch between two corners, 60 ms at the 27,000 a second Node makes them the game's way.
@@ -122,8 +122,6 @@ How long a player who keeps a heading runs before they stand at a border with a 
 - The toy train is nobody's design: three painted boxes on black wheels, made from scratch (`toy_train` in `render/nursery.py`). The game's must carry no toymaker's name or logo, nor copy one maker's particular engine.
 - At 1.25 m the track bed would be floor 21's own floor, and its visitors could walk out onto the same rails at half the size. "Weirdness overload" (Vova).
 
-A footbridge doesn't fit under the ceiling and an underpass would take all of the nursery's height, so there is no innocent way across but round a line's end, or through a portal.
-
 **Every station its own** (Vova, 1 January: "make every platform procedurally different", as in the Moscow metro). `render/looks.py`'s `rolled(n)` throws for the colours (8 sets), the wall's pattern (6) with its medallions and dado, the lamps (5), the columns (4, in several sizes), the floor (4), the ceiling and the edge. It is a sketch of the idea, its station numbers picked in a row.
 
 **Names** (`names.ts`; Vova: Dahnencode, six letters, "a bit of usual-station-name-likeness"). A station is a corner of the region grid, so its place is its number: the corner's place along the curve that fills the floor square by square, times a constant so that neighbours don't sound alike, taken out of the 4 million words of two whole syllables. Xezluk, Hezcod, Yorbip. A word comes up 17 times on the floor, the nearest two at least 758 corners apart, two days' walk.
@@ -134,9 +132,9 @@ A footbridge doesn't fit under the ceiling and an underpass would take all of th
 
 **The word for stepping on the tracks**: Vova wants one in place of both "sin", too harsh, and "crime", "a bit of a banal gta-ish air". My proposal is "trespass": railway signs say it, and so does the Lord's Prayer. Not answered yet.
 
-**The schema on a wall** shows only the straightened lines (Vova, 1 January), never the bent ones beside them. `render/schema.py` draws one town and what is about it, every station named.
+**The schema on a wall** shows the straightened lines alone (Vova, 1 January). `render/schema.py` draws one town and what is about it, every station named.
 
-**Not in this run** (Vova, 1 January): killing trains, or any trains, there being no moving parts yet. For later: the backrooms hold goods of better odds or value, since players risk their lives to get there; stepping onto the tracks is a sin, since a player dies only of their own; and perhaps sins are to be called crimes. Being on the tracks is what counts, whether by a service passage or off a platform: a train kills there either way.
+**Not in this run** (Vova, 1 January): killing trains, or any trains, there being no moving parts yet. For later: the backrooms hold goods of better odds or value, since players risk their lives to get there; and stepping onto the tracks is a sin, since a player dies only of their own. Being on the tracks is what counts, whether by a service passage or off a platform: a train kills there either way.
 
 What the track does to getting about is not measured: the times above are in the maze as it is, no room taken out of it.
 
