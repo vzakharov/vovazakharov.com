@@ -4,9 +4,9 @@
  * alight, followed through a portal, put out on the shower floor, standing by
  * whoever lit it while they stand still or are away, killing them at a step,
  * and walking home; then once more with the page closed in the middle of its
- * lunge. The clock leaps between the scenes and goes slowly in them, since a
- * page with no GPU draws two frames a second and moves a body at most 0.1 s in
- * each.
+ * lunge. The clock leaps between the scenes and goes slowly in them, the
+ * slower where no card draws: such a page draws two frames a second and moves a
+ * body at most 0.1 s in each.
  *
  *   pnpm rehearse:cube                 # frames to tmp/cube/rehearsal/
  *   pnpm rehearse:cube --out <dir>     # frames there instead
@@ -33,7 +33,7 @@ import {
   walkFrom,
 } from './lib/rehearsal-places';
 import { rehearsed } from './lib/rehearsal-rig';
-import { lit, minuteOn, onTo, SLOWLY, stageOf } from './lib/rehearsal-stage';
+import { lit, minuteOn, onTo, stageOf } from './lib/rehearsal-stage';
 import { isStandingBy } from './lib/standing-by';
 
 import { say } from '@/kernel/scripts/lib/say';
@@ -52,7 +52,7 @@ async function steppedBack(page: PlayerPage): Promise<void> {
 await rehearsed(async (rig) => {
   const { hurry, worldNow } = rig;
   const stage = stageOf(rig);
-  const { shoot, until } = stage;
+  const { shoot, slowly, until } = stage;
   await hurry(FROM, 1);
   const { page } = await lit(stage, 0);
   const began = worldNow();
@@ -67,7 +67,7 @@ await rehearsed(async (rig) => {
   say(`through ${room}, ${((through - began) / 1000).toFixed(1)} s after`);
   await hurry(Math.max(worldNow(), through - 3000), 0);
   await page.standAt(eyeBefore(door, 0.42));
-  await hurry(worldNow(), SLOWLY);
+  await hurry(worldNow(), slowly);
   await inTurn([-700, -150, 150, 500], async (after) => {
     await until(through + after);
     await shoot(page, `the-portal-${String(after)}`);
@@ -101,7 +101,7 @@ await rehearsed(async (rig) => {
   await page.standAt(
     eyeBy(bath, [last.east - east, 0.23, last.south - south], 0.5),
   );
-  await hurry(worldNow(), SLOWLY);
+  await hurry(worldNow(), slowly);
   await inTurn([-400, 1200, 4000], async (after) => {
     await until(wet + after);
     await shoot(page, `the-shower-${String(after)}`);
@@ -117,15 +117,15 @@ await rehearsed(async (rig) => {
   const other = await rig.player();
   await other.standAt(eyeOn(watches, 0.2, 0.2, [0.7, 0.2, 0.7]));
   assert.ok(await onTo(rig, isStandingBy));
-  await minuteOn(rig, [page, other]);
+  await minuteOn(stage, [page, other]);
   await shoot(page, 'it-stands-by');
   await shoot(other, 'it-stands-by-seen-by-another');
   await page.leave();
   await hurry(worldNow() + 600_000, 0);
-  await minuteOn(rig, [other]);
+  await minuteOn(stage, [other]);
   await hurry(worldNow(), 0);
   await page.standAt(spot);
-  await hurry(worldNow(), SLOWLY);
+  await hurry(worldNow(), slowly);
   await shoot(page, 'come-back-to-it');
   assert.deepEqual(await newsOf(page, 'death'), []);
 
@@ -166,7 +166,7 @@ await rehearsed(async (rig) => {
   await other.standAt(
     eyeBy(roomAt(walks.room), [walks.u, 0.23, walks.v], 0.45),
   );
-  await hurry(worldNow(), SLOWLY);
+  await hurry(worldNow(), slowly);
   await shoot(other, 'half-clean');
   const homing = await onTo(rig, ({ plan }) => plan.next.do === 'stand');
   const stood = homing?.home.stood;
@@ -175,7 +175,7 @@ await rehearsed(async (rig) => {
   say(`home ${((back - had) / 60_000).toFixed(1)} min after the kill`);
   await hurry(Math.max(worldNow(), back - 1500), 0);
   await other.standAt(eyeBy(roomAt(stood.room), [stood.u, 0.23, stood.v], 0.5));
-  await hurry(worldNow(), SLOWLY);
+  await hurry(worldNow(), slowly);
   await inTurn([-600, 1000, 3000], async (after) => {
     await until(back + after);
     await shoot(other, `back-on-its-stand-${String(after)}`);
@@ -195,7 +195,7 @@ await rehearsed(async (rig) => {
   await hurry(worldNow() + 600_000, 0);
   await absent.standAt(left);
   assert.deepEqual(await newsOf(absent, 'death'), []);
-  await hurry(worldNow(), SLOWLY);
+  await hurry(worldNow(), slowly);
   await steppedBack(absent);
   await hurry(worldNow(), 0);
   await absent.leave();
@@ -204,7 +204,7 @@ await rehearsed(async (rig) => {
   say(
     `over ${((worldNow() - lunged) / 60_000).toFixed(1)} min after the lunge, the page closed`,
   );
-  await hurry(worldNow(), SLOWLY);
+  await hurry(worldNow(), slowly);
   await absent.standAt(left);
   const opened = worldNow();
   await inTurn([0, 800, 1600, 2400, 3200, 6000], async (after) => {

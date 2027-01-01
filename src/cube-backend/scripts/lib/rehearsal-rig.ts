@@ -20,6 +20,7 @@ import {
 } from './rehearsal-page';
 
 import { WITH_MOUSE } from '@/cube/scripts/lib/cube-page';
+import { flag } from '@/kernel/scripts/lib/argv';
 import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import {
@@ -29,6 +30,10 @@ import {
   WEBGPU_FLAGS,
 } from '@/scene/scripts/lib/cdp';
 import type { Browser } from '@/scene/scripts/lib/chromium-process';
+import { isSoftware, rendererOf } from '@/scene/scripts/lib/renderer';
+
+/** How fast the clock goes in a scene that a card draws, against the machine's. */
+const ON_A_CARD = Number(flag('pace') ?? '0.5');
 
 /** Runs `command` as a process group of its own, saying what it said in `log`. */
 function started(command: string, args: string[], cwd: string, log: string) {
@@ -90,6 +95,11 @@ export type Clocked = {
 
 /** What a rehearsal is played with. */
 export type Rig = Clocked & {
+  /**
+   * How fast the clock is to go in a scene that wants `inSoftware` of the
+   * machine's where no card draws it: quicker where one does.
+   */
+  paced: (inSoftware: number) => number;
   /** A new player's page, signed in as nobody else. */
   player: () => Promise<PlayerPage>;
 };
@@ -167,6 +177,7 @@ export async function rehearsed(
     ]);
     const chromium = await launch([...WEBGPU_FLAGS, WITH_MOUSE, ...flags]);
     browser = chromium;
+    const isSlow = isSoftware(await rendererOf(chromium));
     let clock: RehearsalClock = { real: 0, world: 0, rate: 1 };
     const tabs: Tab[] = [];
     const hurry: Rig['hurry'] = async (at, rate = 0) => {
@@ -186,6 +197,7 @@ export async function rehearsed(
     };
     await Promise.race([
       play({
+        paced: (inSoftware) => (isSlow ? inSoftware : ON_A_CARD),
         worldNow: () => readAt(clock, Date.now()),
         hurry,
         player: async () => {

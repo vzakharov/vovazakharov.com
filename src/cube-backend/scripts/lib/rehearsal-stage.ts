@@ -29,13 +29,15 @@ import { say } from '@/kernel/scripts/lib/say';
 export const STAGE_FRAMES = framesIn('rehearsal');
 export const FLOOR = Number(flag('floor') ?? '20');
 
-/** How fast the clock goes in a scene, against the machine's. */
+/** How fast the clock goes in a scene no card draws, against the machine's. */
 export const SLOWLY = 0.1;
 
 const settings = await settingsOf(FLOOR, 40);
 
 /** What the scenes are told with: the rig, and a camera numbering its frames. */
 export type Stage = Rig & {
+  /** How fast the clock goes in its scenes, against the machine's. */
+  slowly: number;
   shoot: (page: PlayerPage, what: string) => Promise<void>;
   /** Waits for the world's clock, going slowly, to read `at`. */
   until: (at: number) => Promise<void>;
@@ -43,12 +45,12 @@ export type Stage = Rig & {
 
 /** Has a new player take the `turn`th matchbox on the floor of `matches` at least. */
 async function boxed(
-  { hurry, worldNow, player, shoot, until }: Stage,
+  { hurry, worldNow, slowly, player, shoot, until }: Stage,
   turn: number,
   matches: number,
 ): Promise<PlayerPage> {
   const page = await player();
-  await hurry(worldNow(), SLOWLY);
+  await hurry(worldNow(), slowly);
   await page.standAt(eyeByBox(settings, turn, matches));
   await page.evaluate('void cube.giveCubles(100000)', z.unknown());
   await entered(
@@ -185,7 +187,7 @@ export const onToAll = async (rig: Clocked): Promise<Life[]> => {
  * a leap that long for a dead connection, and opens another.
  */
 export async function minuteOn(
-  { hurry, worldNow }: Clocked,
+  { hurry, worldNow, slowly }: Stage,
   pages: readonly PlayerPage[],
 ): Promise<void> {
   const welcomes = await Promise.all(
@@ -206,15 +208,17 @@ export async function minuteOn(
       }, 'A page never heard of it again'),
     ),
   );
-  await hurry(worldNow(), SLOWLY);
+  await hurry(worldNow(), slowly);
 }
 
 /** The stage of `rig`, its frames numbered as they are shot. */
 export function stageOf(rig: Rig): Stage {
   const { hurry, worldNow } = rig;
+  const slowly = rig.paced(SLOWLY);
   let count = 0;
   return {
     ...rig,
+    slowly,
     shoot: async (page, what) => {
       const at = worldNow();
       await hurry(at, 0);
@@ -228,8 +232,8 @@ export function stageOf(rig: Rig): Stage {
           ? '  it hears of no being'
           : `  ${seen.being.state} in ${seen.pose.room}, ${JSON.stringify(seen.pose)}, after ${JSON.stringify(seen.being.prey)}`,
       );
-      await hurry(at, SLOWLY);
+      await hurry(at, slowly);
     },
-    until: async (at) => sleep(Math.max(0, (at - worldNow()) / SLOWLY)),
+    until: async (at) => sleep(Math.max(0, (at - worldNow()) / slowly)),
   };
 }

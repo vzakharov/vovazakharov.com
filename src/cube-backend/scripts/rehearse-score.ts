@@ -100,13 +100,13 @@ const GETTING_UP: Way = {
   ends: async (page) => page.press('KeyE'),
 };
 
-await rehearsed(async ({ hurry, player, worldNow }) => {
+await rehearsed(async ({ hurry, paced, player, worldNow }) => {
   await hurry(FROM, 1);
   const page = await player();
   await page.standAt(standing(CABINET, BEFORE_GLASS));
 
   /** How fast the world goes for the page that is open. */
-  let pace = SLOWED;
+  let pace = paced(SLOWED);
   const passed = async (ms: number): Promise<void> =>
     playedFor(page, worldNow, ms);
   /** Resolves once the game has seen what was just done to a key: frames alone may go by between two of its ticks. */

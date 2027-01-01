@@ -68,7 +68,7 @@ await rehearsed(async (rig) => {
     ),
   );
   assert.ok(await onTo(rig, isStandingBy));
-  await minuteOn(rig, [page, other]);
+  await minuteOn(stage, [page, other]);
   await shoot(page, 'it-stands-outside');
   await shoot(other, 'it-stands-outside-seen-by-another');
   const seen = await beingSeenBy(page);
@@ -129,7 +129,7 @@ await rehearsed(async (rig) => {
   );
   await until(struck + 11_500);
   assert.ok(await onTo(rig, isStandingBy));
-  await minuteOn(rig, [page]);
+  await minuteOn(stage, [page]);
   assert.deepEqual(await newsOf(page, 'death'), []);
 
   // And a step at it sets it off.
