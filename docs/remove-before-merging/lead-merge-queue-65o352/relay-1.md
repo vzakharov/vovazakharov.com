@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 11:42 UTC on 2027-01-01.
+State checked at 11:50 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -246,6 +246,16 @@ yourself, archive the old and start a new (relay take) on 2"
     first?": "yes"
     - Agent: passed the yes on to #369's session; started Index files: only re-exports, and
       a lint rule for it, `session_01WLCYzwPMHpCUVFSr5BMZ2M`.
+35. **Vova**: "for #374, do I understand it right that we don't have a proper react
+    machinery for the board, just some raw html juggling done at build-time? is it a good
+    idea?"
+    - Agent: right about React; fine for an artifact, wrong for a page of the site.
+      Proposed a normal React page at the same address before #374 merges, and retiring
+      the island board's artifact and the live editing with it.
+36. **Vova**: "#362, let's finalize"; then, quoting "make it a normal React page at the
+    same address, before #374 merges,": "yes, let's do it"
+    - Agent: started a fresh session on each branch by `/relay take`; asked about the
+      island board once more, the yes not naming it.
 
 ## 3. Intent
 
@@ -317,9 +327,13 @@ the session's cost row. `main` is at `0a4690e11` (#377).
   (discussion_r5094663148); two wordings, the arcade's "under the name the cube gives
   you" and the new-key window's "The old one can't be opened again". `rooms` still waits
   20 s for the offer (`timeoutMs` in `rehearsal-page.ts`), which goes to the card.
-- **#362** arcade hunters, move to `/cube/arcade` — draft, 9 files in conflict, after
-  #369. Needs #334's rename script and the layout recipe. Arcade oversize boards,
-  `session_01WLCYzw6ndPKv5izxmtQbrX`.
+- **#362** arcade hunters, move to `/cube/arcade` — draft, 9 files in conflict. **Vova's
+  word to finalize is given, the one to merge is not.** (1) Arcade oversize boards,
+  `session_01WLCYzwhJHH3RaBUj7D2Meu`, took it over at 11:48 with #334's rename script, the
+  layout recipe and the `arcade-scores` overlap in its brief. It merges `main` and vets now,
+  and holds its rehearsals until told that #369 is in, whose fix of `rehearse-score.ts` its
+  `score` needs. It also counts again how many live scores sit on machines whose game
+  changes: Vova was told two, on 30 December.
 - **#369** keeps an old session from deleting the player who came after it, and moves
   the account's rules into their entity — `fix(vova)`, publishes; first in the queue,
   a draft at `78264e529`, which is `b5812ffc1` plus its own parking summary,
@@ -357,15 +371,15 @@ the session's cost row. `main` is at `0a4690e11` (#377).
   lead: yes); rent side by side (discussion_r5113382832, changes the spending guard —
   lead: not now). Seen on the card, unconfirmed: in `cube`'s shots the door still shows
   the old room 150 ms after the portal, right by 500 ms.
-- **#374** the cube board served at `vovazakharov.com/cube/board`, and boards
-  printed as a PDF — draft, not finalized, parked by its session at 16:38. A
-  `feat(vova)`, publishes, and makes any merge that changes the board publish vova
-  whatever its subject says; it retires the cube board's artifact. On
-  https://preview2.vovazakharov.com/cube/board since then, at Vova's ask there.
-  **Waits for Vova**: whether the iPhone copes with it, whether the island board's
-  artifact goes too (lead: yes), whether to delete the two old cube artifacts, then
-  the word to merge. Cube board: one PDF instead of the artifact,
-  `session_01WLCYzweqwbPX7YHr7s6tQJ`.
+- **#374** the cube board at `vovazakharov.com/cube/board`, and boards printed as a PDF — a
+  draft `feat(vova)`, publishes. **Being rebuilt as a React page on Vova's word** (§ 2, items
+  35 and 36), by (1) Cube board: one PDF instead of the artifact,
+  `session_01WLCYzwWk2t5eJU9Ta2wG5R`, since 11:48: a static Next route, only what is on
+  screen drawn, `board:host` gone, the PDF printed from the new page, `talk-near.webp`
+  retaken. After #362. The old page stays on https://preview2.vovazakharov.com/cube/board
+  until it publishes over it.
+  **Waits for Vova**: whether the island board's artifact and live editing go too (lead:
+  yes); whether to delete the two old cube artifacts; the iPhone; then the word to merge.
 - **The layout's recipe** for the branches that also change the board (#363, #361,
   #362, #367, #369) is in #373's description: tell each at its turn. `main` just
   before the layout is `23d235f0d`.
@@ -396,7 +410,9 @@ the session's cost row. `main` is at `0a4690e11` (#377).
 Outside the queue: Fiztech Lyceum prep, which waits for Vova's photos. 🔄 muthur →
 vovazakharov.com, `session_01WLCYzzMUFhBtGViRV1Hvv9`, archived with its `/five-percent`
 question unanswered (§ 8).
-Archived: Voice resynthesis pipeline; Creatures cost and pricing strategy; Cube
+Archived: Arcade oversize boards (`session_01WLCYzw6ndPKv5izxmtQbrX`) and Cube board: one
+PDF instead of the artifact (`session_01WLCYzweqwbPX7YHr7s6tQJ`), each carried on by its
+"(1)"; Voice resynthesis pipeline; Creatures cost and pricing strategy; Cube
 one contract; Cube follow-ups; Diagonal pathways; Lamp fix: draw the cube's light
 faster; Cubons build and questions (the first); Cube board: spread the layout
 evenly.
@@ -466,15 +482,16 @@ Vova's yes being given (§ 2, item 34), then go on dispatching the merges: "I wa
   runs queue for it. Tell #362's and #369's sessions at their turn. Other paid runs are
   asked for.
 - **After every merge to `main`** that changes `src/cube-board` or `src/board`,
-  until #374 lands, message the PDF session, `session_01WLCYzweqwbPX7YHr7s6tQJ`.
+  until #374 lands, message the board's session, `session_01WLCYzwWk2t5eJU9Ta2wG5R`.
 - **Before every merge**, look whether the PR's board files say what it changes.
 - **Index files**, `session_01WLCYzwPMHpCUVFSr5BMZ2M` → behind #369 and #362; publishes
   nothing; tell it when to take `main` in, then ask for Vova's word.
-- **#374** waits for Vova to try the board on the iPhone.
+- **When #369 is in** → tell #362's session, which then catches up, vets, rehearses and
+  attests; then ask Vova for its merge.
+- **#374** → on Vova's answer about the island board, pass it on; its turn is after #362.
 - **The list's items 1 to 4** (the island case, the sidelong's link, the public line for
   signed-in players, the word where a cubon's link is copied) → on Vova's yes, one new
   session once #369 is in; publishes.
-- **#362** → brief its session once #369 is in.
 
 Asked and unanswered, none of it blocking: an issue for a URL per PR (#372); #377's
 three proposals, later by Vova's word; #361's optional ones; the game's name; whether to
