@@ -4,11 +4,12 @@ import { useTold, world } from '@/cube/widgets/session';
 
 import type { MatchesPrompt } from '../../../matches';
 import { SpentLine, type WithTold } from '../../../sale';
+import type { WithHome } from '../../../start';
 import { MatchboxRow, type WithPresses } from '../../matchboxes';
 import { PriceTag } from '../../prompts';
 import classes from './hung-lines.module.scss';
 import { OwedTag, type WithWayBack } from './owed-tag';
-import { ToldLine, type WithHome } from './told-line';
+import { ToldLine } from './told-line';
 
 /** What hangs over the view whatever else is open. */
 export type Hung = WithWayBack &

@@ -105,6 +105,11 @@ async function met(
     ),
     'nothing leads to its hours',
   );
+  assert.equal(
+    await isSo(page, `document.body.innerText.includes('your own room')`),
+    false,
+    'it is taken for a room of theirs',
+  );
 }
 
 async function told(rig: Rig, cast: Cast): Promise<void> {
@@ -131,7 +136,7 @@ async function told(rig: Rig, cast: Cast): Promise<void> {
   await shoot('met', page);
   await hurry(rig.worldNow(), SLOWLY);
   await once(
-    async () => !(await isSo(page, `document.querySelector('output a')`)),
+    async () => isSo(page, `document.querySelector('output a') === null`),
     'The word of its hours never went',
   );
   assert.equal(await isSo(page, isTold), false, 'it is told of again');

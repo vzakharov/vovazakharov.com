@@ -78,11 +78,12 @@ describe('risenFrom', () => {
   it('stands in the room bought', () => {
     const lots = soldIn('8/3/4');
     const risen = risenFrom(roomAt('9/1/1'), purse('8/3/4'), lots);
-    const { ashore, pose } = risen;
+    const { ashore, pose, isHome } = risen;
     const room = roomAt('8/3/4');
     const board = lotMount(plantedWalls, lots, room);
     assert.deepEqual(pose, arrivedHome(room, board));
     assert.equal(ashore, null);
+    assert.equal(isHome, true);
     assert.deepEqual([pose.n, pose.x, pose.y], [8, 3n, 4n]);
   });
 
@@ -129,8 +130,9 @@ const left = {
 
 describe('backWhere', () => {
   it('goes on from the very spot, on their feet and indoors', () => {
-    const { pose, ashore } = backWhere(left);
+    const { pose, ashore, isHome } = backWhere(left);
     assert.equal(roomKey(pose), left.room);
+    assert.notEqual(isHome, true);
     assert.deepEqual(
       [pose.u, pose.v, pose.yaw, pose.eyeAbove, pose.scale],
       [0.31, 0.72, 2, EYE_HEIGHT, 1],

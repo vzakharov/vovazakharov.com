@@ -310,7 +310,7 @@ export function CubeCanvas({
           {...{ windows, woken, hints, paused, denials, prompt, isRead }}
           copy={hints.matches}
           onBack={goOn}
-          isHome={visit.start?.ashore === null}
+          isHome={visit.start?.isHome === true}
           {...pick(offerCopy, 'cubles', 'andTax')}
           told={toldCopy}
           {...{ boxes, presses, out }}

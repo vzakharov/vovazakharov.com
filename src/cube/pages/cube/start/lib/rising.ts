@@ -119,7 +119,7 @@ export function backFrom(
 export function backIn(suite: Suite, lots: WithSold): Start {
   const { room } = wayOut(plantedWalls, suite);
   const board = lotMount(plantedWalls, lots, room);
-  return { ...carriedTo(room), pose: arrivedHome(room, board) };
+  return { ...carriedTo(room), pose: arrivedHome(room, board), isHome: true };
 }
 
 /**

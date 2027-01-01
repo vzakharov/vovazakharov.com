@@ -26,6 +26,7 @@ export {
   pushCheat,
   type Start,
   startsItself,
+  type WithHome,
   writeAwake,
   writeCheat,
   writeNowhere,

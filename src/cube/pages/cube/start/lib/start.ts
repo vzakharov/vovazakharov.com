@@ -38,6 +38,11 @@ export type Ashore = {
   isUntold?: boolean;
 };
 
+export type WithHome = {
+  /** Whether a walk starts in its player's own room, a death or a trip having brought them there, which they are told. */
+  isHome: boolean;
+};
+
 /**
  * Where a walk starts, the hatch it landed on its floor through, and whether
  * that hatch was earned, so that the walk's address may be written back. One
@@ -47,7 +52,8 @@ export type Ashore = {
  */
 export type Start = Posed &
   Hatched &
-  Ashore & {
+  Ashore &
+  Partial<WithHome> & {
     resumable: boolean;
     isArrival?: true;
   };
