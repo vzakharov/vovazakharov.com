@@ -12,6 +12,7 @@ import { forgotten, opened } from './backend';
 import { keepKey, keptKey, markOf } from './cube-key';
 import { folder } from './drive';
 import { driveCopy, type DriveState } from './drive-copy';
+import { dropKept } from './drive-union';
 import { askGoogle } from './google';
 import { type Grant, grantFor } from './grant';
 import {
@@ -79,6 +80,8 @@ let held = NOBODY;
  * it: the cube's folder opens with it, and the Worker learns the account by it.
  */
 let grant: Grant | null = null;
+/** The key last offered, where the Worker refused it as retired: its player's data is deleted, or was to be. */
+let retiredKey: string | null = null;
 /** Stops waiting for Google's window, while a step does. */
 let abandon: (() => void) | null = null;
 /**
@@ -243,6 +246,7 @@ function granted(): Grant {
 async function admit({ pass, refresh }: Grant, key: string): Promise<void> {
   const { bearer: token } = pass;
   const answer = await opened({ token, key });
+  retiredKey = answer === 'retired' ? key : null;
   if (typeof answer === 'string') {
     stepTo({ at: 'refused', reason: answer });
     return;
@@ -326,7 +330,11 @@ async function newKey(drive: string): Promise<string> {
 /**
  * Starts the Google account over with a new key, its old one retired. What the
  * old public ID owns stays in the world: without its key, the server can't tell
- * which ID that was.
+ * which ID that was. What the player of a retired key kept goes from Drive,
+ * their data being deleted, unless another browser has started the account over
+ * since; one who only lost their key keeps it. It goes before the new key is
+ * written, while the old one is there to be refused: a failure at any of it
+ * can then be tried again whole.
  */
 export function startOver(): void {
   shown('enter', async () => {
@@ -334,6 +342,8 @@ export function startOver(): void {
     const { bearer: token } = again.pass;
     stepTo({ at: 'busy' });
     await forgotten({ token });
+    if (retiredKey !== null && (await keptKey(token)) === retiredKey)
+      await dropKept(token);
     await admit(again, await newKey(token));
   });
 }

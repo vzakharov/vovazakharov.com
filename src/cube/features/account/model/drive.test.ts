@@ -81,17 +81,30 @@ describe('the app folder', () => {
       after: [],
     },
   ]) {
-    it(`the deletion in ${world} takes its own files alone, the key first`, async () => {
+    it(`the deletion in ${world} takes its own files alone, the key last`, async () => {
       const google = fakeGoogle();
       for (const name of [...others, ...own].toReversed())
         google.folder.set(name, '{}');
       await folderOf(world).erase(TOKEN);
       assert.deepEqual([...google.folder.keys()].toSorted(), others);
       assert.deepEqual(google.changes, [
-        ...own.map((name) => `DELETE ${name}`),
+        ...own.toReversed().map((name) => `DELETE ${name}`),
         ...after,
       ]);
       await folderOf(world).erase(TOKEN);
     });
   }
+
+  it('the deletion takes what another page wrote before the key was gone', async () => {
+    const google = fakeGoogle();
+    const { folder } = google;
+    for (const name of LIVE) folder.set(name, '{}');
+    const taken = folder.delete.bind(folder);
+    mock.method(folder, 'delete', (name: string) => {
+      if (name === 'cube.json') folder.set('kept.json', '{}');
+      return taken(name);
+    });
+    await folderOf('live').erase(TOKEN);
+    assert.deepEqual([...folder.keys()], []);
+  });
 });

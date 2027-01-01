@@ -122,9 +122,9 @@ export function services() {
   return { google, told, forgetting };
 }
 
-/** Confirms the deletion; the step it comes to. */
-export async function erased(): Promise<SignInStep> {
-  confirmErase();
+/** Has `act` start something on the page; the step it comes to. */
+export async function settled(act: () => void): Promise<SignInStep> {
+  act();
   return new Promise((resolve) => {
     const stop = subscribe(() => {
       const { step } = heldNow();
@@ -134,6 +134,9 @@ export async function erased(): Promise<SignInStep> {
     });
   });
 }
+
+/** Confirms the deletion; the step it comes to. */
+export const erased = async (): Promise<SignInStep> => settled(confirmErase);
 
 /** Settles once Google's window is sent to Google. */
 export async function askedOfGoogle(): Promise<void> {

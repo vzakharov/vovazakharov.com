@@ -18,6 +18,12 @@
       "about": "Look for the “tax paid” tag before the clock goes on, not after",
       "verdict": 0.9,
       "why": "Taken on #364 in the session: “for the two other fixes, do them here as well”, for both frames of the tag. The operator gave no reason."
+    },
+    {
+      "comment": 5101578908,
+      "about": "Starting over after a deletion must not hand the new player the deleted one's map",
+      "verdict": 0.8,
+      "why": "Taken in the lead's session: “if they're worth it let it fix them first”. Built narrower than proposed: the map goes only where the old key was retired, and one who only lost their key keeps it. A deletion now takes the map before the key, in place of clearing at a sign-in that finds no key."
     }
   ]
 }

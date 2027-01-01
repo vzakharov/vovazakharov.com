@@ -83,8 +83,8 @@ describe('deleting the player’s data', () => {
     assert.deepEqual(google.changes, [
       'forget',
       'forget',
-      'DELETE local-cube.json',
       'DELETE local-kept.json',
+      'DELETE local-cube.json',
     ]);
     const forget = { token: TOKEN, ...pick(ME, 'session') };
     assert.deepEqual(told, [forget, forget]);
