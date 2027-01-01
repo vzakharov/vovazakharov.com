@@ -1,14 +1,28 @@
-import { randomBytes } from 'node:crypto';
+import { createHmac } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import nodePath from 'node:path';
 
-import { leaseSchema, RENTAL_MS, type Renter } from '@/rental/shared/lease';
+import { leasePath, leaseSchema, RENTAL_MS } from '@/rental/shared/lease';
 
 import { armedUntil, leaseWorker } from './lease-worker.ts';
 import { reaching } from './reach.ts';
-import { PublicError, type Runtime, whileAt } from './runtime.ts';
+import {
+  isPassing,
+  PublicError,
+  type Runtime,
+  statusOf,
+  whileAt,
+} from './runtime.ts';
 import { publishingSchema, readSettings, stepSchema } from './settings.ts';
-import { limit, newLabel, type Offer, vast } from './vast.ts';
+import {
+  isDeclined,
+  isRentedBy,
+  limit,
+  newLabel,
+  type Offer,
+  type Vast,
+  vast,
+} from './vast.ts';
 
 import { writeRentedBrowser } from '@/kernel/scripts/lib/rented-browser';
 
@@ -36,12 +50,30 @@ const stages = new Map([
   [42, 'starting Chrome'],
 ]);
 
-export type State = { credit: number; offer: Offer | undefined };
+/** How many orders of a run Vast may decline before it gives up on having a card. */
+const DECLINED = 10;
+
+/** `cards` is how many the account rents already. */
+export type State = {
+  credit: number;
+  cards: number;
+  offer: Offer | undefined;
+};
+
+/** Whether `credit` pays for `cards` rentals of full length. */
+const isEnough = (credit: number, cards: number) =>
+  credit >= cards * FULL_LENGTH;
+const SHORT = 'The Vast account is short of credit';
 
 /** Why nothing should be rented as things stand, or `undefined` where a card may be. */
-export function reasonAgainst({ credit, offer }: State): string | undefined {
-  // Twice over, so that a run beside this one never finds the account empty.
-  if (credit < 2 * FULL_LENGTH) return 'The Vast account is short of credit';
+export function reasonAgainst({
+  credit,
+  cards,
+  offer,
+}: State): string | undefined {
+  // Vast takes the money as the time passes, so the cards already out have
+  // most of theirs to spend yet. This one's comes on top, and one to spare.
+  if (!isEnough(credit, cards + 2)) return SHORT;
   if (!offer)
     return `No eligible card is on offer under $${limit.toFixed(2)}/hour`;
   return undefined;
@@ -64,17 +96,20 @@ function account(io: Runtime, env: NodeJS.ProcessEnv) {
 }
 
 /**
- * The offer to rent now. Fails where there is none, or where one of `renters`,
- * by default anyone, has a card already, saying why; spends nothing.
+ * The offer to rent now. Fails where there is none, where a flight has a card,
+ * or where the credit is short beside the other runs', saying why; spends
+ * nothing.
  */
 export async function decide(
   io: Runtime,
   env: NodeJS.ProcessEnv,
-  renters?: readonly Renter[],
 ): Promise<Offer> {
   const { provider } = account(io, env);
-  await provider.ensureIdle(renters);
+  const rentals = await provider.rentals();
+  if (rentals.some(({ label }) => isRentedBy('island', label)))
+    throw new PublicError('An Island flight has a card');
   const state = {
+    cards: rentals.length,
     credit: await provider.credit(),
     offer: await provider.search(),
   };
@@ -84,15 +119,55 @@ export async function decide(
 }
 
 /**
+ * The token the leases' Worker answers to, the same from every run: they all
+ * publish one Worker, and a token of each run's own would shut out a run that
+ * has published and not yet armed. Whoever could work it out from Cloudflare's
+ * could publish the Worker anyway.
+ */
+const launchToken = (cloudflareToken: string) =>
+  createHmac('sha256', cloudflareToken).update('gpu-runs lease').digest('hex');
+
+/**
+ * Orders `offer` under `label`, or the next best each time Vast declines, mostly
+ * for another run or customer who was quicker: runs started together all want
+ * the cheapest.
+ */
+async function orderFirstFree(
+  io: Runtime,
+  provider: Vast,
+  offer: Offer,
+  label: string,
+  gone: ReadonlySet<number> = new Set(),
+): Promise<{ instance: number; offer: Offer }> {
+  io.log(
+    `Ordering one ${offer.gpu_name} at $${offer.dph_total.toFixed(3)}/h plus traffic`,
+  );
+  try {
+    return { instance: await provider.order(offer, label), offer };
+  } catch (error) {
+    if (!isDeclined(error)) throw error;
+    io.log(`Declined: ${String(statusOf(error))}`);
+  }
+  const lost = new Set([...gone, offer.id]);
+  const next = lost.size < DECLINED ? await provider.search(lost) : undefined;
+  if (!next) throw new PublicError('Vast declined every card on offer');
+  return orderFirstFree(io, provider, next, label, lost);
+}
+
+/**
  * Rents a card and leaves its browser ready to start, in the file this answers
  * with, which `RENTED_BROWSER` is to name. The order of events bounds the bill:
- * the Worker's alarm that destroys the machine is armed before the one order is
+ * the Worker's alarm that destroys the machine is armed before any order is
  * placed. However this ends, `cleanUp` has to follow it.
+ *
+ * Any number of runs may be in here at once, and several may have read the
+ * credit before any of them ordered. So each reads it again once its machine is
+ * up, when Vast lists the others' too, and gives its own up if it falls short.
  */
 export async function rent(io: Runtime, env: NodeJS.ProcessEnv) {
   const { provider, run, temp, key } = account(io, env);
   const publishing = readSettings(publishingSchema, env);
-  const { VAST_CLEANUP_KEY: cleanupKey } = publishing;
+  const { VAST_CLEANUP_KEY: cleanupKey, CLOUDFLARE_API_TOKEN } = publishing;
   if (cleanupKey === key)
     throw new PublicError('The shutdown Worker needs a key of its own');
   await provider.instances(cleanupKey);
@@ -106,32 +181,29 @@ export async function rent(io: Runtime, env: NodeJS.ProcessEnv) {
     10_000,
   );
   const label = newLabel('gpu-run', run);
-  const token = randomBytes(32).toString('hex');
+  const token = launchToken(CLOUDFLARE_API_TOKEN);
   const { lease, ready } = await leaseWorker(
     io,
     publishing,
     directory,
-    { ...WORKER, token },
+    // Arming a lease twice is harmless, so any failure that may pass is retried.
+    { ...WORKER, token, route: leasePath(label), again: isPassing },
     leaseSchema,
-    {
-      LAUNCH_TOKEN: token,
-      RENTAL_LABEL: label,
-      VAST_CLEANUP_KEY: cleanupKey,
-    },
+    { LAUNCH_TOKEN: token, VAST_CLEANUP_KEY: cleanupKey },
   );
   await ready();
-  const offer = await decide(io, env);
+  const best = await decide(io, env);
   const deadline = armedUntil(io, await lease('POST'));
-  io.log(
-    `Shutdown armed. Ordering one ${offer.gpu_name} at $${offer.dph_total.toFixed(3)}/h plus traffic`,
-  );
-  const instance = await provider.order(offer, label);
+  io.log('Shutdown armed');
+  const { instance, offer } = await orderFirstFree(io, provider, best, label);
   const ssh = await reaching(
     io,
     provider,
     directory,
     label,
   )(instance, deadline - RENTAL_MS + BOOT_MS, offer.host);
+  const { length: cards } = await provider.rentals();
+  if (!isEnough(await provider.credit(), cards)) throw new PublicError(SHORT);
   io.log('The machine is up. Installing its browser');
   const scripts = io.exec(
     'tar',

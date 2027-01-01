@@ -200,6 +200,11 @@ Steps (stop on first unresolved failure):
    fix it under the two-shot rule. If `/test-on-gh` is still a stub, say so in
    the report rather than implying full coverage.
 
+   **The cube's rehearsals are played here too, on the merged head**: those
+   `pnpm rehearsals:affected` names, as `@.claude/rules/rehearsals.md` says,
+   which also says when a red one tells nothing of the branch. Any other red one
+   is a red dispatch. `no vet` skips this.
+
    Then, before ending the turn, run `/check-merge`
    (`@.claude/skills/check-merge/SKILL.md`) **once**: verification takes a
    while, so `origin/<base>` has often advanced while it ran and the target you

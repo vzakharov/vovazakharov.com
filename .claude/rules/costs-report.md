@@ -55,11 +55,10 @@ header says how `--at` reads a row from before `operatorWords` was counted.
 **A row's `operatorWords` splits into `chat`, `review` and `threads`.** `chat`
 is read off the transcript; `review` sums `reviewPosts`, a person's posts on the
 PRs the session exported, which `scripts/export-github-item.py` hands to
-`post_words.py`; `threads` sums `threadPosts`, their comments in a board's
-threads, which the session holding the board keeps in `threads.json` beside its
-zone files (`{comment id: body}`) and pipes to `post_words.py --kind thread`.
-Both are counted without quotes and fenced blocks, for the next row write to
-fold in, and the branch counts a post once however many of its rows hold it.
+`post_words.py`; `threads` sums `threadPosts`, their comments in a board
+artifact's threads, in the rows of sessions that held one. Both are counted
+without quotes and fenced blocks, for the next row write to fold in, and the
+branch counts a post once however many of its rows hold it.
 
 ## Checking the arithmetic
 

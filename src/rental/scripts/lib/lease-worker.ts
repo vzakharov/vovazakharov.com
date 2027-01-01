@@ -2,13 +2,15 @@ import { unlinkSync, writeFileSync } from 'node:fs';
 import nodePath from 'node:path';
 import { z } from 'zod';
 
-import type { Named } from '@/kernel/shared/typings';
+import type { Named, Routed } from '@/kernel/shared/typings';
 
 import {
   api,
   type Bearing,
-  isRefusal,
   PublicError,
+  type Question,
+  type Retried,
+  retrying,
   type Runtime,
 } from './runtime.ts';
 import type { publishingSchema } from './settings.ts';
@@ -20,14 +22,23 @@ type Account = z.infer<typeof publishingSchema>;
 export const accountUrl = ({ CLOUDFLARE_ACCOUNT_ID }: Account) =>
   `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}`;
 
-/** `token` is the one its `/lease` will answer. */
+/**
+ * `route` is where it will answer about the lease, and `token` to whom. `again`
+ * judges every request about the lease, the one that arms it included.
+ */
 type Published = Named &
-  Bearing & {
+  Bearing &
+  Routed &
+  Retried & {
     /** Its `wrangler.jsonc`. */
     config: string;
   };
 
-/** Publishes the Worker with `secrets`, and answers its origin. */
+/**
+ * Publishes the Worker with `secrets`, and answers its origin. Several runs may
+ * publish one Worker at the same moment, which Cloudflare can refuse, so a
+ * failure is tried again.
+ */
 async function deploy(
   io: Runtime,
   account: Account,
@@ -51,44 +62,48 @@ async function deploy(
   );
   const path = nodePath.join(directory, 'worker.json');
   writeFileSync(path, JSON.stringify(secrets), { mode: 0o600 });
-  io.exec(
-    'pnpm',
-    [
-      'exec',
-      'wrangler',
-      'deploy',
-      '--name',
-      name,
-      '--config',
-      config,
-      '--secrets-file',
-      path,
-    ],
-    150_000,
-    undefined,
-    {
-      NODE_ENV: 'production',
-      PATH: process.env['PATH'],
-      HOME: process.env['HOME'],
-      CI: 'true',
-      WRANGLER_SEND_METRICS: 'false',
-      CLOUDFLARE_API_TOKEN: token,
-      CLOUDFLARE_ACCOUNT_ID,
-    },
-  );
-  unlinkSync(path);
+  const publish = () =>
+    io.exec(
+      'pnpm',
+      [
+        'exec',
+        'wrangler',
+        'deploy',
+        '--name',
+        name,
+        '--config',
+        config,
+        '--secrets-file',
+        path,
+      ],
+      150_000,
+      undefined,
+      {
+        NODE_ENV: 'production',
+        PATH: process.env['PATH'],
+        HOME: process.env['HOME'],
+        CI: 'true',
+        WRANGLER_SEND_METRICS: 'false',
+        CLOUDFLARE_API_TOKEN: token,
+        CLOUDFLARE_ACCOUNT_ID,
+      },
+    );
+  try {
+    await retrying(io, { act: publish, again: () => true, attempts: 5 });
+  } finally {
+    unlinkSync(path);
+  }
   return `https://${name}.${subdomain}.workers.dev`;
 }
 
-const WAIT_MS = 3000;
-const TRIES = 12;
+const ATTEMPTS = 12;
 
 /**
  * Publishes the Worker that will hold a rental's lease, and answers how to ask
  * it. For a while after a deploy some requests still reach the version before
- * it, which refuses the new token without looking at the lease, or, under a name
- * just published, no Worker at all: `lease` asks those again, POST included, and
- * no other failure.
+ * it, which refuses a new token without looking at the lease, or, under a name
+ * just published, no Worker at all: `again` has to hold of both, which
+ * `isRefusal` tells.
  */
 export async function leaseWorker<Lease extends { deadline?: number }>(
   io: Runtime,
@@ -99,32 +114,24 @@ export async function leaseWorker<Lease extends { deadline?: number }>(
   secrets: Record<string, string>,
 ) {
   const origin = await deploy(io, account, directory, published, secrets);
-  async function lease(
-    method: 'GET' | 'POST' | 'DELETE' = 'GET',
-    tries = TRIES,
-  ): Promise<Lease> {
-    try {
-      const { token } = published;
-      return await api(
-        { subject: 'The lease', url: `${origin}/lease`, token, method },
-        schema,
-      );
-    } catch (error) {
-      if (!isRefusal(error) || tries <= 1) throw error;
-    }
-    await io.sleep(WAIT_MS);
-    return lease(method, tries - 1);
-  }
+  const { token, route, again } = published;
+  const url = `${origin}${route}`;
+  const ask = async (method: Question['method']) =>
+    api({ subject: 'The lease', url, token, method }, schema);
+  const lease = async (method: Question['method'] = 'GET') =>
+    retrying(io, { act: async () => ask(method), again, attempts: ATTEMPTS });
   /** Waits for the Worker just published to answer, with no rental still in it. */
-  async function ready(tries = TRIES): Promise<void> {
-    if (!tries)
-      throw new PublicError('Worker unavailable or previous lease pending');
-    const response = await lease('GET', 1).catch(() => null);
-    if (response === null) {
-      await io.sleep(WAIT_MS);
-      return ready(tries - 1);
-    }
-    if (response.deadline !== undefined)
+  async function ready() {
+    const { deadline } = await retrying(io, {
+      act: async () => ask('GET'),
+      again: () => true,
+      attempts: ATTEMPTS,
+    }).catch((error: unknown) => {
+      throw new PublicError('Worker unavailable or previous lease pending', {
+        cause: error,
+      });
+    });
+    if (deadline !== undefined)
       throw new PublicError('The previous rental is still closing');
   }
   return { origin, lease, ready };

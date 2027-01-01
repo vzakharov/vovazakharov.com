@@ -26,20 +26,11 @@
  * declaration off.
  */
 
-import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import ts from 'typescript';
-import { z } from 'zod';
 
-import {
-  CODE,
-  isGround,
-  MAX_BUFFER,
-  reachOf,
-  silentReader,
-  tree,
-} from './lib/test-reach.ts';
+import { changedSince } from './lib/changed-code.ts';
+import { isGround, reachOf, silentReader } from './lib/test-reach.ts';
 
 const {
   values: { base, 'ignore-ground': ignoreGround },
@@ -53,30 +44,7 @@ const {
 });
 if (base === undefined) throw new Error('--base names no commit to read');
 
-/** The file as the branch found it, or nothing where it was not there. */
-function before(file: string): string | undefined {
-  const { status, stdout } = spawnSync('git', ['show', `${base}:${file}`], {
-    encoding: 'utf8',
-    maxBuffer: MAX_BUFFER,
-  });
-  return status === 0 ? stdout : undefined;
-}
-
-const printer = ts.createPrinter({ removeComments: true });
-
-const bare = (file: string, text: string): string =>
-  printer.printFile(
-    ts.createSourceFile(file, text, ts.ScriptTarget.Latest, false),
-  );
-
-function sameCode(file: string): boolean {
-  if (!CODE.test(file) || !tree.has(file)) return false;
-  const old = before(file);
-  return (
-    old !== undefined &&
-    bare(file, old) === bare(file, readFileSync(file, 'utf8'))
-  );
-}
+const { sameCode, hasNewDependencies } = changedSince(base);
 
 const changed = readFileSync(0, 'utf8').split('\n').filter(Boolean);
 const changedCode = new Set(changed.filter((file) => !sameCode(file)));
@@ -94,30 +62,11 @@ function reasonFor(test: string): string | undefined {
     : `undeclared: ${silent} can read files and has no test-reads`;
 }
 
-const manifestSchema = z.looseObject({ scripts: z.unknown() });
-
-/** `package.json` less its `scripts`, which no test runs on. */
-function dependencies(text: string): string {
-  const { scripts: _, ...rest } = manifestSchema.parse(JSON.parse(text));
-  return JSON.stringify(rest);
-}
-
-function groundChanged(): string | undefined {
-  return [...changedCode].find((file) => {
-    if (file === 'package.json') {
-      const old = before(file);
-      return (
-        old === undefined ||
-        !tree.has(file) ||
-        dependencies(old) !== dependencies(readFileSync(file, 'utf8'))
-      );
-    }
-    return isGround(file);
-  });
-}
+const ground = [...changedCode].find((file) =>
+  file === 'package.json' ? hasNewDependencies() : isGround(file),
+);
 
 const reasons = new Map(tests.map((test) => [test, reasonFor(test)]));
-const ground = groundChanged();
 const everything = ground !== undefined && !ignoreGround;
 const picked = tests.filter(
   (test) => everything || reasons.get(test) !== undefined,

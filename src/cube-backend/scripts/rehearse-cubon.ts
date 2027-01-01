@@ -124,7 +124,7 @@ const grant = async (
 };
 
 async function passed(rig: Rig): Promise<void> {
-  const { hurry, player, worldNow } = rig;
+  const { hurry, paced, player, worldNow } = rig;
   const [giver, taker] = [await player(), await player()];
   await giver.standAt(eyeOut(HOME));
   const cubons = await grant(giver, '1', 2);
@@ -199,7 +199,7 @@ async function passed(rig: Rig): Promise<void> {
   assert.equal(await addressOf(giver), roomKey(stall));
   await reads(giver, 'Go back');
   await shoot('followed', giver);
-  await hurry(worldNow(), SLOWLY);
+  await hurry(worldNow(), paced(SLOWLY));
   await giver.leave();
 
   await reads(taker, 'A drawing, on your cubon');
@@ -234,7 +234,7 @@ async function passed(rig: Rig): Promise<void> {
 }
 
 async function redeemed(rig: Rig): Promise<void> {
-  const { hurry, player, worldNow } = rig;
+  const { hurry, paced, player, worldNow } = rig;
   const page = await player();
   await page.standAt(eyeOut(HOME));
   const [cubon] = await grant(page, '2', 1);
@@ -248,7 +248,7 @@ async function redeemed(rig: Rig): Promise<void> {
   // As it is stamped, in capitals.
   await reads(page, 'WAIVED');
   await shoot('waived', page);
-  await hurry(worldNow(), SLOWLY);
+  await hurry(worldNow(), paced(SLOWLY));
   await page.press('KeyJ');
   await sheetIsUp(page);
   await shoot('its-sheet', page);
@@ -290,7 +290,7 @@ await rehearsed(async (rig) => {
   // A page gives a silent connection up by this clock. Were a frame to outlast
   // that, no connection would live to hear where the player stands, and whatever
   // they pinned would be too far from them.
-  await rig.hurry(FROM, SLOWLY);
+  await rig.hurry(FROM, rig.paced(SLOWLY));
   await inTurn(
     scene === undefined ? Object.values(SCENES) : [SCENES[scene]],
     async (play) => play(rig),

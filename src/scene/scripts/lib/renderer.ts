@@ -18,6 +18,12 @@ export const isSoftware = (renderer: string): boolean =>
 export const ADAPTER_NAME =
   "[info.vendor, info.architecture, info.device, info.description].filter(Boolean).join(' ')";
 
+/** The name of what draws in `browser`, for `isSoftware` to judge. */
+export async function rendererOf(browser: Browser): Promise<string> {
+  const { gpu } = infoSchema.parse(await browser.send('SystemInfo.getInfo'));
+  return gpu.auxAttributes.glRenderer;
+}
+
 /**
  * Says on stderr, and in the run's report, what draws in `browser`, by the name
  * it gives itself, so that a software timing is never read as a card's.
@@ -26,11 +32,7 @@ export async function drawnBy(
   browser: Browser,
   isRented: boolean,
 ): Promise<void> {
-  const {
-    gpu: {
-      auxAttributes: { glRenderer: renderer },
-    },
-  } = infoSchema.parse(await browser.send('SystemInfo.getInfo'));
+  const renderer = await rendererOf(browser);
   const where = isRented ? 'rented card' : 'this machine';
   const what = isSoftware(renderer) ? 'software' : 'a real card';
   process.stderr.write(`renderer: ${renderer} (${what}, ${where})\n`);
