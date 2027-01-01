@@ -27,17 +27,20 @@ const PATIENCE = 5000;
 
 const asked = memo<Promise<boolean>>(8);
 
+/** What is at `url`, null where nothing is; fails where it is not all here in time. */
+async function heardFrom(url: string): Promise<unknown> {
+  const answer = await fetch(url, { signal: AbortSignal.timeout(PATIENCE) });
+  return answer.ok ? answer.json() : null;
+}
+
 /** What the world says of whether `claim` would get anybody its cubon, as of the page's first asking. */
 async function askedOf(claim: string): Promise<boolean> {
   if (claimIn(claim) === null) return false;
-  const signal = AbortSignal.timeout(PATIENCE);
-  const url = `${CUBE_BACKEND}${claimPathOf(claim)}`;
-  const answer = await fetch(url, { signal }).catch(
+  const answer = await heardFrom(`${CUBE_BACKEND}${claimPathOf(claim)}`).catch(
     // Out of reach: whoever signs in to claim it hears that then.
     () => null,
   );
-  if (answer?.ok !== true) return true;
-  return claimableSchema.parse(await answer.json()).isGood;
+  return answer === null || claimableSchema.parse(answer).isGood;
 }
 
 /** Whether `claim` still gets anybody its cubon. */

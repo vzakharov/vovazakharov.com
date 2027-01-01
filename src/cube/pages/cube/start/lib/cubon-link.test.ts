@@ -6,10 +6,10 @@ import { claimText } from '@/cube/shared/backend-protocol';
 import { claimInFragment, cubonLink, isClaimable } from './cubon-link';
 
 const CLAIM = claimText({
-  giver: 'a'.repeat(64),
+  giver: 'a'.repeat(43),
   id: '4711-0',
   passed: 2,
-  seal: 'b'.repeat(64),
+  seal: 'b'.repeat(43),
 });
 const PAGE = { origin: 'https://example.com', pathname: '/cube' };
 
@@ -33,5 +33,18 @@ describe('a link to a cubon', () => {
       await Promise.all(cut.map(async (claim) => isClaimable(claim))),
       cut.map(() => false),
     );
+  });
+
+  it('is good while the world is out of reach, even halfway through its answer', async (t) => {
+    const late = new DOMException('signal timed out', 'TimeoutError');
+    const body = new ReadableStream({
+      start: (sent) => {
+        sent.error(late);
+      },
+    });
+    const answer = Promise.resolve(new Response(body));
+    const asked = t.mock.method(globalThis, 'fetch', async () => answer);
+    assert.equal(await isClaimable(CLAIM), true);
+    assert.equal(asked.mock.callCount(), 1);
   });
 });
