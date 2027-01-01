@@ -48,7 +48,9 @@
   "branch": "claude/barrels-only-reexport",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "This is a task for this repository: run it through the `task` skill. Vova asks for it, in their own words, said in the Lead session (https://claude.ai/code/sess…",
-  "prs": [],
+  "prs": [
+    378
+  ],
   "url": "https://claude.ai/code/session_01WLCYzwPMHpCUVFSr5BMZ2M",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-01T11:41:55.008Z",
@@ -100,6 +102,6 @@
   "branchLines": {
     ".md": 10,
     ".yml": 0,
-    ".ts": 150
+    ".ts": 143
   }
 }
