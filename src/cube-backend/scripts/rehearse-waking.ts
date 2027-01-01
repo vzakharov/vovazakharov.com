@@ -116,7 +116,7 @@ async function met(
 }
 
 async function told(rig: Rig, cast: Cast): Promise<void> {
-  const { hurry, wake } = rig;
+  const { hurry, paced, wake } = rig;
   const {
     creature: { name },
     page,
@@ -128,16 +128,16 @@ async function told(rig: Rig, cast: Cast): Promise<void> {
   const isTold = `document.body.innerText.includes('Something you drew')`;
   assert.equal(await isSo(page, isTold), false, 'it is told of by day');
 
-  await hurry(stirsAt + INTO, SLOWLY);
+  await hurry(stirsAt + INTO, paced(SLOWLY));
   await passes(page, 'is about to wake up');
   await shoot('stirring', page);
-  await hurry(outAt + INTO, SLOWLY);
+  await hurry(outAt + INTO, paced(SLOWLY));
   await passes(page, 'is up and about');
   await shoot('out', page);
 
   await met(rig, cast, room, async () => pressed(page, 'up and about'));
   await shoot('met', page);
-  await hurry(rig.worldNow(), SLOWLY);
+  await hurry(rig.worldNow(), paced(SLOWLY));
   await once(
     async () => isSo(page, `document.querySelector('output a') === null`),
     'The word of its hours never went',
@@ -213,7 +213,7 @@ async function outFor(rig: Rig, cast: Cast): Promise<string> {
   await page.standAt(HOME);
   const { room, outAt } = await nightOf(rig, cast);
   say(`${name}, in ${room}`);
-  await rig.hurry(outAt + INTO, SLOWLY);
+  await rig.hurry(outAt + INTO, rig.paced(SLOWLY));
   return room;
 }
 
@@ -265,7 +265,7 @@ const scene = z
   .parse(flag('scene'));
 
 await rehearsed(async (rig) => {
-  await rig.hurry(FROM, SLOWLY);
+  await rig.hurry(FROM, rig.paced(SLOWLY));
   const plays = scene === undefined ? Object.values(SCENES) : [SCENES[scene]];
   await timesInTurn(plays.length, async (at) => {
     const [play, creature] = [plays[at], CREATURES[at]];
