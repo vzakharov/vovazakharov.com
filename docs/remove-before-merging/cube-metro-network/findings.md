@@ -104,16 +104,19 @@ How long a player who keeps a heading runs before they stand at a border with a 
 
 **How wide it is**: two tracks in one tunnel, one each way, 9 m in all. Every room that touches is taken whole, so wall to wall it is 15 m in the median, three rooms, and 10 to 17.5 in nine places of ten (`render/place.py`, the window's three tracks, stations left out).
 
-**How high it is, and floor 21 below** (`src/cube/shared/lib/room-shape.ts`): slab to slab is 2.5 m, the ceiling 2.3. Each floor is half the size of the one over it, so floor 21, the nursery, is 1.25 m high in floor 20's metres, and the slab between the two is its own, 10 cm of ours. Whatever the track sinks by comes off the nursery's ceiling, twice over in the nursery's metres. Undecided, with these to choose from:
+**How high it is, and floor 21 below** (`src/cube/shared/lib/room-shape.ts`): slab to slab is 2.5 m, the ceiling 2.3. Each floor is half the size of the one over it, so floor 21, the nursery, is 1.25 m high in floor 20's metres, and the slab between the two is its own, 10 cm of ours. Whatever the track sinks by would come off the nursery's ceiling, twice over in the nursery's metres.
 
-- **25 cm**: the nursery's ceiling comes down from 2.3 m to 1.8 under the tracks, the least an eye at 1.6 m walks under, there being no crouching in the game. With the platform raised by another 15 cm its edge is 40 cm high, under 2.15 m of ceiling (`platform-low`). My recommendation.
-- **50 cm**, the deep end of what Vova named (0.5–1 m in floor 21's scale): 1.3 m is left below, so crouching would have to come first.
-- **1 m**, a real platform's edge, as the other renderings have it: 30 cm is left below, so the nursery has solid walls there.
-- **1.25 m**: the track bed is floor 21's own floor, and its visitors could walk out onto the same rails at half the size. "Weirdness overload" (Vova).
-- **Nothing**: rails at the rooms' floor and no edge at all (`tunnel-flat`).
-- Vova's idea for the lowered ceiling is to "creatively outplay this somehow". Mine for how (`nursery`): a toy railway on the nursery's floor just under the real one, its toy stations bearing the real ones' names. It needs nothing but the line's own formula, and it makes the nursery a map of the metro. Vova, of the picture: "this is genius". It works only where the nursery keeps its headroom, so it speaks for the 25 cm.
-- **Between stations** (Vova asked; my proposal, not confirmed): the track sinks only at a platform, dipping 25 cm over some ten metres on the way in, and runs at the rooms' floor everywhere else. Then a low ceiling in the nursery always means a station overhead, where a track sunk all along would lower a band 9 m wide, three or four nursery rooms, under the whole line. Service passages lose their steps, so the pictures with steps show the deep version. Under plain track the toy rails show what is above: a toy level crossing for a service passage, a buffer stop for a line's end, and a small arch in the skirting where a nursery wall is in the way, through which the train goes and the player does not. The cost is headroom for a train in the tunnel: 2.3 m rather than 2.55.
-- **The toy train is nobody's design**: three painted boxes on black wheels, made from scratch (`toy_train` in `render/nursery.py`). Before it goes into the game: no toymaker's name or logo, and no copying of one maker's particular engine.
+- **This run leaves floor 21 as it is, "a beautiful plot hole"** (Vova). So the depth costs nothing for now, and the track lies 1 m down all along the line, as in the renderings: a real platform's edge, with stairs at the service passages, which Vova likes. A track that dips only at platforms is out: "counternatural".
+- The hole shows in one place only. Nobody sees floors 20 and 21 at once except at the one hatch between them (`src/cube/entities/world/wall/model/rooms.ts`, `withBelow`); elsewhere just the room numbers, `4k - 3` to `4k` under room `k`, give it away.
+- **A line must not take the room with the hatch**, or floor 21 is out of reach. Nothing here checks that yet, and this run has to.
+
+**Floor 21 later** (`nursery`; Vova, of the picture: "this is genius"): a toy railway on the nursery's floor just under the real line, its toy stations bearing the real ones' names, which makes the nursery a map of the metro and needs nothing but the line's own formula.
+
+- It runs through small holes in the walls, so no wall has to be built otherwise (Vova): the train goes through and the player does not.
+- Under the line one would crouch or crawl (Vova: 1 m here is 2 m there, "0.5 m left for crawling, could be legit"). The slab takes 20 cm of that, so 1 m leaves 30 cm; a track 90 cm down leaves the 50. The picture has 1.8 m, for a track 25 cm down.
+- The toy rails can show what is above: a level crossing for a service passage, a buffer stop for a line's end.
+- The toy train is nobody's design: three painted boxes on black wheels, made from scratch (`toy_train` in `render/nursery.py`). The game's must carry no toymaker's name or logo, nor copy one maker's particular engine.
+- At 1.25 m the track bed would be floor 21's own floor, and its visitors could walk out onto the same rails at half the size. "Weirdness overload" (Vova).
 
 A footbridge doesn't fit under the ceiling and an underpass would take all of the nursery's height, so there is no innocent way across but round a line's end, or through a portal.
 
