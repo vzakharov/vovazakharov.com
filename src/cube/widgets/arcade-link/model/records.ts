@@ -6,12 +6,8 @@ import { LANGUAGE_VERSION } from '@/arcade/entities/game';
 
 import {
   type Denial,
-<<<<<<< HEAD
-  floorOf,
+  floorOfRoom,
   initialsOf,
-  isKeepable,
-=======
->>>>>>> origin/main
   type Recorded,
   roomOfMachine,
   SCORE_PRICE,
@@ -96,7 +92,7 @@ export function recordsOf(world: WorldLink & WithTold) {
           text,
           ...pick(row, 'score'),
           outdoneBy: nth,
-          floor: room === null ? null : floorOf(room),
+          floor: room === null ? null : floorOfRoom(room),
         };
       })
       .toSorted(

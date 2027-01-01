@@ -4,17 +4,10 @@ import type { Seeded, Ticked, WithText } from '@/kernel/shared/typings';
 import type { WithScore } from '@/arcade/shared/scores';
 
 import { gameOf, TELL_NOBODY, type WithGame } from '../../engine';
-<<<<<<< HEAD
 import { type Designed, gameSaid } from './designs';
-import { playthroughOf } from './playthrough';
-import { pressesRead, type Replayable } from './presses';
-import { spellScript } from './script';
-=======
-import { type Designed, designsOf } from './designs';
 import { playthroughOf, type Ticks } from './playthrough';
 import { type Hands, pressesRead, type Replayable } from './presses';
-import { completeScript, readScript, spellScript } from './script';
->>>>>>> origin/main
+import { spellScript } from './script';
 
 /** An act nobody looks at. */
 export type Bare = WithGame & { inside: Bare | null };
@@ -45,31 +38,14 @@ export type Rerun = Ticks & {
  * says no game, or says it in other words than the grammar's own, which a
  * machine never does.
  */
-<<<<<<< HEAD
-export function* outcomeOf(replay: Replay): Generator<void, Outcome | null> {
-  const { text, seed, presses, ticks } = replay;
-  const said = gameSaid(text);
-  if (!('designs' in said) || spellScript(said) !== text) return null;
-  const acts = bareOf(said.designs);
-  const play = playthroughOf({ acts, seed, hasCards: true });
-  const next = pressesRead(presses);
-  while (play.ticks() < ticks && !play.isLost()) {
-    play.tick(next(), TELL_NOBODY);
-    if (play.ticks() % SLICE === 0) yield;
-  }
-  return { ...pick(play.standing(), 'score'), isLost: play.isLost() };
-=======
 export function rerunOf(
   { text, seed }: WithText & Seeded,
   hands: Hands,
 ): Rerun | null {
-  const reading = readScript(text);
-  if (reading.unknown.length > 0) return null;
-  const script = completeScript(reading);
-  if (!('acts' in script) || spellScript(script) !== text) return null;
-  const designs = designsOf(script);
-  if (designs === null) return null;
-  const play = playthroughOf({ acts: bareOf(designs), seed, hasCards: true });
+  const said = gameSaid(text);
+  if (!('designs' in said) || spellScript(said) !== text) return null;
+  const acts = bareOf(said.designs);
+  const play = playthroughOf({ acts, seed, hasCards: true });
   return {
     runTo: (until) => {
       while (play.ticks() < until && !play.isLost())
@@ -89,5 +65,4 @@ export function outcomeOf(replay: Replay): Outcome | null {
   if (rerun === null) return null;
   rerun.runTo(replay.ticks);
   return rerun.outcome();
->>>>>>> origin/main
 }

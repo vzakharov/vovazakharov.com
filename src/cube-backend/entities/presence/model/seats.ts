@@ -4,11 +4,7 @@ import {
   type AtMachine,
   type Coin,
   FIRST_SHARED_FLOOR,
-<<<<<<< HEAD
-  floorOf,
-  isKeepable,
-=======
->>>>>>> origin/main
+  floorOfRoom,
   MOST_AT_ONCE,
   type Movement,
   type Pressed,
@@ -48,7 +44,7 @@ type Seat<F> = AtMachine & { sitter: string; play: Play<F> | null };
 /** The room others see who is at `machine` in, one player to it; null where each has it to themselves. */
 function sharedRoomOf(machine: string): string | null {
   const room = roomOfMachine(machine);
-  return room !== null && floorOf(room) >= FIRST_SHARED_FLOOR ? room : null;
+  return room !== null && floorOfRoom(room) >= FIRST_SHARED_FLOOR ? room : null;
 }
 
 /** What tells whoever comes later of the seat at `machine`: the play there from its beginning, or that there is somebody. */

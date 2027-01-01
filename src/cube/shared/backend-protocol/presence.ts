@@ -44,7 +44,7 @@ export const roomKeySchema = z.string().refine((key) => {
 });
 
 /** The floor of the room whose `roomKeySchema` key is `key`. */
-export const floorOf = (key: string): number => Number.parseInt(key, 10);
+export const floorOfRoom = (key: string): number => Number.parseInt(key, 10);
 
 const axisSchema = z.number().gte(0).lt(1);
 export const locationSchema = z.object({

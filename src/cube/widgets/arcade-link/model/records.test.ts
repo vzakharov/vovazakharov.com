@@ -9,12 +9,7 @@ import {
   ARCADE_KEY,
   type Asked,
   type Denial,
-<<<<<<< HEAD
   initialsOf,
-  LONGEST_PLAY,
-  MOST_KEPT,
-=======
->>>>>>> origin/main
   overlaid,
   type Recorded,
   SCORE_PRICE,

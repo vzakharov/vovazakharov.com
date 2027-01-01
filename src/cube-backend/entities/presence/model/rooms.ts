@@ -7,11 +7,8 @@ import {
   type Filming,
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
-<<<<<<< HEAD
-  floorOf,
-=======
+  floorOfRoom,
   type Hearing,
->>>>>>> origin/main
   type Location,
   type Movement,
   type Presence,
@@ -305,7 +302,7 @@ export class Rooms {
 
     return {
       move: ({ pose, watch: keys, listen: heard, step, ashore }: Movement) => {
-        const floor = floorOf(pose.room);
+        const floor = floorOfRoom(pose.room);
         const shares = floor >= FIRST_SHARED_FLOOR;
         if (keys !== undefined || floor !== lastFloor) {
           lastFloor = floor;
@@ -313,7 +310,7 @@ export class Rooms {
           listen(
             new Set(
               heard?.filter((key) => {
-                const other = floorOf(key);
+                const other = floorOfRoom(key);
                 return (
                   floor >= FIRST_AUDIBLE_FLOOR &&
                   other >= FIRST_AUDIBLE_FLOOR &&

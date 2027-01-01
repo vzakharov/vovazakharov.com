@@ -77,7 +77,7 @@ export {
   type Filming,
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
-  floorOf,
+  floorOfRoom,
   type Location,
   locationSchema,
   type Movement,
