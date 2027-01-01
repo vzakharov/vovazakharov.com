@@ -130,6 +130,8 @@ export {
 } from './talk';
 export {
   bytes32Schema,
+  type Erasure,
+  erasureSchema,
   FORGET_PATH,
   forgetRequestSchema,
   GOOGLE_CLIENT_ID,

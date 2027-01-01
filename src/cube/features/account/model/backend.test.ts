@@ -54,14 +54,15 @@ describe('opened', () => {
 
 describe('forgotten', () => {
   it('posts the token and session to /forget', async () => {
-    const sent = worker(() => new Response(null, { status: 204 }));
-    assert.equal(await forgotten(FORGET), true);
+    const erasure = { isBegunAnew: false };
+    const sent = worker(() => Response.json(erasure));
+    assert.deepEqual(await forgotten(FORGET), erasure);
     assert.deepEqual(sent, [{ path: FORGET_PATH, body: FORGET }]);
   });
 
-  it('is false where the session is of another Google account', async () => {
+  it('is null where the session is of another Google account', async () => {
     worker(() => Response.json({ reason: 'other' }, { status: 403 }));
-    assert.equal(await forgotten(FORGET), false);
+    assert.equal(await forgotten(FORGET), null);
   });
 
   it('throws on a refusal with no session to refuse', async () => {

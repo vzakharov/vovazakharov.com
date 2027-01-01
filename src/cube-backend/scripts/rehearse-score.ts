@@ -19,7 +19,12 @@ import path from 'node:path';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { type Outcome, outcomeOf, type Replay } from '@/arcade/entities/game';
+import {
+  type Outcome,
+  outcomeOf,
+  type Replay,
+  TICKS,
+} from '@/arcade/entities/game';
 
 import {
   ARCADE_KEY,
@@ -51,6 +56,9 @@ const CABINET = cabinetOf(10, 1);
 
 /** Seconds of a play in which whoever only holds the button has scored, and lost. */
 const DONE_WITHIN_S = 120;
+
+/** The world's milliseconds in which a game surely has a tick that sees what a key does. */
+const SEEN_MS = (3 * 1000) / TICKS;
 
 type Scores = Extract<Entry, { about: 'scores' }>;
 
@@ -99,15 +107,17 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
 
   /** How fast the world goes for the page that is open. */
   let pace = SLOWED;
-  // Long enough for a game to have a tick with the key down, and one with it up.
-  const tap = async (key: string): Promise<void> => {
-    await page.hold(key);
-    await page.drawn(5);
-    await page.release(key);
-    await page.drawn(5);
-  };
   const passed = async (ms: number): Promise<void> =>
     playedFor(page, worldNow, ms);
+  /** Resolves once the game has seen what was just done to a key: frames alone may go by between two of its ticks. */
+  const seen = async (): Promise<unknown> =>
+    Promise.all([page.drawn(5), passed(SEEN_MS)]);
+  const tap = async (key: string): Promise<void> => {
+    await page.hold(key);
+    await seen();
+    await page.release(key);
+    await seen();
+  };
   const shoot = async (what: string): Promise<void> => {
     await hurry(worldNow(), 0);
     await page.drawn(3);

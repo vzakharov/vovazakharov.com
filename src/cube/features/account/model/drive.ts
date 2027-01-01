@@ -53,11 +53,12 @@ type WorldFolder = {
   read: (token: string, name: FileName) => Promise<unknown>;
   /** Keeps `value` as `name`, over any kept before. */
   write: (token: string, name: FileName, value: unknown) => Promise<void>;
+  /** Deletes what is kept as `name`, if anything is. */
+  drop: (token: string, name: FileName) => Promise<void>;
   /**
-   * Deletes this world's files and no other's, the key first: a page signed in
-   * elsewhere writes nothing where there is no key. The live world alone then
-   * ends the cube's access at Google: that access is one for all worlds, and
-   * ending it from any other would cut live players off.
+   * Deletes this world's files and no other's. The live world alone then ends
+   * the cube's access at Google: that access is one for all worlds, and ending
+   * it from any other would cut live players off.
    */
   erase: (token: string) => Promise<void>;
 };
@@ -76,7 +77,19 @@ export function folderOf(world: string): WorldFolder {
     return files.find((file) => file.name === named(name))?.id ?? null;
   };
 
+  const drop = async (token: string, name: FileName): Promise<void> => {
+    const files = await listed(token);
+    await Promise.all(
+      files
+        .filter((file) => file.name === named(name))
+        .map(async ({ id }) =>
+          drive(token, `${FILES}/${id}`, { method: 'DELETE' }),
+        ),
+    );
+  };
+
   return {
+    drop,
     read: async (token, name) => {
       const id = await idOf(token, name);
       if (id === null) return null;
@@ -106,19 +119,13 @@ export function folderOf(world: string): WorldFolder {
       });
     },
     erase: async (token) => {
-      const files = await listed(token);
-      const drop = async (dropped: FileName): Promise<void> => {
-        await Promise.all(
-          files
-            .filter(({ name }) => name === named(dropped))
-            .map(async ({ id }) =>
-              drive(token, `${FILES}/${id}`, { method: 'DELETE' }),
-            ),
-        );
-      };
       const [key, kept] = FILE_NAMES;
-      await drop(key);
-      await drop(kept);
+      // Before the key: with that gone and this left, whoever signs in next
+      // would be let in with a new key, and given the deleted player's map.
+      await drop(token, kept);
+      await drop(token, key);
+      // Again: a page signed in elsewhere writes until the key is gone.
+      await drop(token, kept);
       if (isLive) await revoke(token);
     },
   };

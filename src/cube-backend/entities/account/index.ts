@@ -4,5 +4,4 @@
  * the player has in the world is `ledger`'s.
  */
 
-export { type AskAccount } from './model/command';
 export { Account, durableAccounts } from './model/durable-account';

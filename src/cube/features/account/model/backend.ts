@@ -2,6 +2,8 @@ import type { z } from 'zod';
 
 import {
   CUBE_BACKEND,
+  type Erasure,
+  erasureSchema,
   FORGET_PATH,
   type forgetRequestSchema,
   type Refusal,
@@ -42,14 +44,15 @@ export async function opened(
 }
 
 /**
- * Retires the cube key of the Google account `token` proves, and has the world
- * forget the player of `session`. False, and nothing done, where that player is
- * not that account's.
+ * Retires the cube key that `session` was opened with, or, with none, the one
+ * held by the Google account `token` proves, and has the world forget the
+ * player of `session`. Null, and nothing done, where that player is not that
+ * account's.
  */
 export async function forgotten(
   request: z.input<typeof forgetRequestSchema>,
-): Promise<boolean> {
+): Promise<Erasure | null> {
   const allowed = request.session === undefined ? [] : [403];
-  const { ok } = await posted(FORGET_PATH, request, allowed);
-  return ok;
+  const response = await posted(FORGET_PATH, request, allowed);
+  return response.ok ? erasureSchema.parse(await response.json()) : null;
 }
