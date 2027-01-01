@@ -49,7 +49,7 @@ async function shared(cubon: Cubon): Promise<Sharing> {
 
 const IDLE: Sharing = { at: 'idle' };
 
-/** Shares `cubon` when asked to, and tells how that goes until it is to be forgotten. */
+/** Shares `cubon` when asked to, and tells how that goes. */
 export function useShare(cubon: Cubon) {
   const [sharing, setSharing] = useState(IDLE);
   const share = (): void => {

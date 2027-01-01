@@ -8,24 +8,23 @@ import { bytes32Schema, numberedSchema, type Unnumbered } from './wire';
 
 /**
  * What a page asks of the world. `hello` opens every socket: the session of
- * whoever is signed in, and the last `seq` of the ledger the page starts
- * from. `take` has a room's find. `strike` spends a match of `box`, wherever
- * the player is, and `light` puts the one still burning to the room's
- * mannequin. `pick` pockets `what` a room has for drawing: the sheet of paper
- * that is blowing through it or the pen that lies there. `pin` hangs `sheet`,
- * one of theirs, in a restroom with `strokes` on it, under the `licence` they
- * have agreed to. `share` has a claim made on a `cubon` of theirs, which its
- * answer carries; `mark` says whether one `isShared`, since a link made may
- * never be sent; and `claim` takes the cubon of another player's claim.
- * `follow` asks which room a cubon `taken` from them and redeemed is in, as a
- * sheet or a drawing, which is told once, and `heard` says that they know how
- * one taken from them stands. `redeem` has a cubon of theirs be a sheet of
- * paper, and them in a restroom with it. `go` takes the player to a room of
- * theirs, wherever they are, and `back` to where they were before a tax still
- * `owed`. `risen` says the player has watched their death through; `free` gives
- * cubles, where the server's world is a preview. `record` puts the score of the
- * play they were last at on the machine they sit at, whether it was lost or got
- * up from.
+ * whoever is signed in, and the last `seq` of the ledger the page starts from.
+ * `take` has a room's find. `strike` spends a match of `box`, wherever the
+ * player is, and `light` puts the one still burning to the room's mannequin.
+ * `pick` pockets `what` a room has for drawing: the sheet of paper that is
+ * blowing through it or the pen that lies there. `pin` hangs `sheet`, one of
+ * theirs, in a restroom with `strokes` on it, under the `licence` they have
+ * agreed to. `share` has a claim made on a `cubon` of theirs, which its answer
+ * carries; `mark` says whether one `isShared`; and `claim` takes the cubon of
+ * another player's claim. `follow` asks which room a cubon `taken` from them
+ * and redeemed is in, as a sheet or a drawing, which is told once, and `heard`
+ * says that they know how one taken from them stands. `redeem` has a cubon of
+ * theirs be a sheet of paper, and them in a restroom with it. `go` takes the
+ * player to a room of theirs, wherever they are, and `back` to where they were
+ * before a tax still `owed`. `risen` says the player has watched their death
+ * through; `free` gives cubles, where the server's world is a preview. `record`
+ * puts the score of the play they were last at on the machine they sit at,
+ * whether it was lost or got up from.
  */
 export const commandSchema = z.discriminatedUnion('do', [
   numberedSchema.extend({

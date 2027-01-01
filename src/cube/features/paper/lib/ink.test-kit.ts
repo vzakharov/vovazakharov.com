@@ -33,7 +33,7 @@ const rgbOf = (colour: string): Rgb =>
 export const contrast = (colour: string): number =>
   (luminance(SHEET_TONE) + 0.05) / (luminance(rgbOf(colour)) + 0.05);
 
-/** How far apart `a` and `b` look, black and white being 1 apart, and 0.02 the least an eye tells. */
+/** The `lookGap` of two colours, 0.02 being the least an eye tells. */
 export const gapOf = (a: Rgb, b: Rgb): number => lookGap(oklab(a), oklab(b));
 
 /** A context that keeps what it is told to draw: each path with the ink and the width it is drawn in. */

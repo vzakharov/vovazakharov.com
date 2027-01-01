@@ -25,8 +25,7 @@ export type CubonHeld = WithCubon &
 /**
  * A cubon in the player's hands, over the walk, with the pens it brings: to be
  * redeemed, or shared, which leaves it theirs until somebody takes it. A link
- * made may never be sent, so that it is shared is for the player to say, and
- * then it is redeemed no more until they take that back.
+ * made may never be sent, so the player marks it as shared themselves.
  */
 export function CubonInHand({
   cubon,
