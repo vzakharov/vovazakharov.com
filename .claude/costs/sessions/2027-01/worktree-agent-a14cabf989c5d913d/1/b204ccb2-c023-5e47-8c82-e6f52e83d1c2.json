@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 1187,
-    "cacheWrite5mTokens": 194319,
-    "cacheWrite1hTokens": 145330,
-    "cacheReadTokens": 2087138,
-    "outputTokens": 16320,
-    "thinkingTokens": 3624,
-    "responses": 21,
-    "costUsd": 2.8716011399999997
+    "inputTokens": 98039,
+    "cacheWrite5mTokens": 2813571,
+    "cacheWrite1hTokens": 163894,
+    "cacheReadTokens": 46247856,
+    "outputTokens": 612218,
+    "thinkingTokens": 248733,
+    "responses": 237,
+    "costUsd": 37.25536973999997
   },
   "estimate": {
     "at": "2027-01-01T15:31:42.690Z",
@@ -63,7 +63,7 @@
     }
   },
   "sessionId": "b204ccb2-c023-5e47-8c82-e6f52e83d1c2",
-  "branch": "claude/lucid-pasteur-h5796t",
+  "branch": "worktree-agent-a14cabf989c5d913d",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "go per src/cube/features/creatures/RUNBOOK.md (live site)",
   "prs": [
@@ -72,39 +72,39 @@
   "url": "https://claude.ai/code/session_01DaohkBftYxUbFw4JWEu2L1",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-01T15:29:26.549Z",
-  "lastResponseAt": "2027-01-01T15:31:49.333Z",
+  "lastResponseAt": "2027-01-01T16:27:43.680Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 27,
+    "inputTokens": 40,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 145330,
-    "cacheReadTokens": 1538930,
-    "outputTokens": 13700,
-    "thinkingTokens": 3220,
-    "responses": 11,
-    "costUsd": 1.7445339999999998
+    "cacheWrite1hTokens": 163894,
+    "cacheReadTokens": 2831767,
+    "outputTokens": 18765,
+    "thinkingTokens": 4218,
+    "responses": 17,
+    "costUsd": 2.2529654
   },
   "subagents": {
-    "inputTokens": 16,
-    "cacheWrite5mTokens": 194319,
+    "inputTokens": 448,
+    "cacheWrite5mTokens": 2813076,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 534964,
-    "outputTokens": 2403,
-    "thinkingTokens": 404,
-    "responses": 8,
-    "costUsd": 1.1267118000000003
+    "cacheReadTokens": 40810841,
+    "outputTokens": 494357,
+    "thinkingTokens": 244515,
+    "responses": 208,
+    "costUsd": 32.11648019999999
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 43,
-      "cacheWrite5mTokens": 194319,
-      "cacheWrite1hTokens": 145330,
-      "cacheReadTokens": 2073894,
-      "outputTokens": 16103,
-      "thinkingTokens": 3624,
-      "responses": 19,
-      "costUsd": 2.8712457999999996
+      "inputTokens": 96895,
+      "cacheWrite5mTokens": 2813571,
+      "cacheWrite1hTokens": 163894,
+      "cacheReadTokens": 46234612,
+      "outputTokens": 612001,
+      "thinkingTokens": 248733,
+      "responses": 235,
+      "costUsd": 37.25501439999997
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 1144,
@@ -120,10 +120,10 @@
   "warnings": [],
   "compactions": [],
   "telemetry": {
-    "events": 21,
-    "matched": 19,
-    "matchedTableUsd": 2.8712457999999996,
-    "matchedEventUsd": 2.8712457999999996,
+    "events": 237,
+    "matched": 225,
+    "matchedTableUsd": 34.36944559999998,
+    "matchedEventUsd": 34.36944559999998,
     "unseen": {
       "agent_classifier": {
         "inputTokens": 1144,
@@ -134,9 +134,29 @@
         "thinkingTokens": 0,
         "responses": 2,
         "costUsd": 0.00035534
+      },
+      "prompt_suggestion": {
+        "inputTokens": 539,
+        "cacheWrite5mTokens": 495,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 205868,
+        "outputTokens": 79,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.048869600000000006
+      },
+      "compact": {
+        "inputTokens": 95868,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 2386136,
+        "outputTokens": 98800,
+        "thinkingTokens": 0,
+        "responses": 9,
+        "costUsd": 2.8366991999999995
       }
     },
-    "lastAt": "2027-01-01T15:31:50.103Z"
+    "lastAt": "2027-01-01T16:27:43.689Z"
   },
   "operatorWords": {
     "chat": 10,
@@ -145,5 +165,7 @@
   },
   "reviewPosts": {},
   "threadPosts": {},
-  "branchLines": {}
+  "branchLines": {
+    ".md": 135
+  }
 }
