@@ -7,20 +7,13 @@ import { isPublicApi, TEST_API } from '../masd-graph';
 // The convention this holds, and its reasons, are `.claude/rules/barrels.md`.
 
 function belongs(statement: ESTree.Program['body'][number]): boolean {
-  switch (statement.type) {
-    case 'ExportAllDeclaration': {
-      return true;
-    }
-    case 'ExportNamedDeclaration': {
-      return statement.source != null;
-    }
-    case 'ImportDeclaration': {
-      return statement.specifiers.length === 0;
-    }
-    default: {
-      return false;
-    }
+  if (statement.type === 'ExportNamedDeclaration') {
+    return Boolean(statement.source);
   }
+  if (statement.type === 'ImportDeclaration') {
+    return statement.specifiers.length === 0;
+  }
+  return statement.type === 'ExportAllDeclaration';
 }
 
 const rule: Rule.RuleModule = {
