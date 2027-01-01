@@ -16,14 +16,24 @@ COOL, COLD, WARM = (1.25, 1.42, 1.15), (1.1, 1.38, 1.5), (1.0, 0.66, 0.34)
 
 # --- lamps: each takes the lines to hang along, the ground less its rim, a strength and which are alive ---------------
 
+def tube_hanger(strength, rgb=COOL):
+    """Floor 20's tube on its tray: what hangs one at a place, lit or dead."""
+    tube, tray = glow('tube', rgb, strength), surface('lamp tray', (0.2, 0.2, 0.18), 0.5)
+
+    def hang(s, p, a=0.0, lit=True):
+        s.box(tray, (*p, place.CEILING - 0.055), (1.56, 0.12, 0.05), a)
+        s.box(tube if lit else tray, (*p, place.CEILING - 0.1), (1.5, 0.05, 0.04), a)
+
+    return hang
+
+
 def tubes(s, runs, inside, strength, alive, rgb=COOL):
-    """Floor 20's tubes on their trays, with the cables beside them."""
-    tube, tray, cable = glow('tube', rgb, strength), surface('lamp tray', (0.2, 0.2, 0.18), 0.5), surface('tray', (0.05, 0.05, 0.05), 0.5)
+    """Floor 20's tubes, with the cables beside them."""
+    hang, cable = tube_hanger(strength, rgb), surface('tray', (0.05, 0.05, 0.05), 0.5)
     for line in runs:
         for p, a in along(line, 2.5, 1.2):
             if inside.contains(Point(p).buffer(0.7)):
-                s.box(tray, (*p, place.CEILING - 0.055), (1.56, 0.12, 0.05), a)
-                s.box(tube if alive(p) else tray, (*p, place.CEILING - 0.1), (1.5, 0.05, 0.04), a)
+                hang(s, p, a, alive(p))
         for off in (-0.55, 0.55, 0.7):
             bar = LineString(place.beside(line, off)).intersection(inside)
             for part in getattr(bar, 'geoms', [bar]):

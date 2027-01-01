@@ -1,19 +1,16 @@
 # Railways along floor 20's borders, regions of 128 rooms: every border beside lines.ts's town network,
 # and that network again with the bending undone. Reads tmp/regions/m-*.bin and tmp/regions/lines.json
 # (`lines.ts 126 130`).
-import glob, json, zlib
+import json, zlib
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-ROOMS,TRACED,STEP,A0,PER,TOWN=128,64,16,256000,769,16
+import tracks
+from tracks import A0, PER, STEP, TRACED
+ROOMS,TOWN=128,16
 W=8192; X0=2**18-W//2; S=1900; SS=2; k=S*SS/W
 INK=(34,44,50); GREY=(92,104,110)
 F=lambda s,w='Regular': ImageFont.truetype(f'/usr/share/fonts/opentype/inter/Inter-{w}.otf',s)
-L={0:{},1:{}}
-for ax in (0,1):
-    for f in glob.glob(f'tmp/regions/m-{ax}-*.bin'):
-        l0=int(f.rsplit('-',1)[1][:-4])
-        for i,c in enumerate(np.fromfile(f).reshape(-1,PER,2)):
-            if (l0+i)%2==0: L[ax][(l0+i)//2]=(c-X0)*k
+U=ROOMS//TRACED; L={ax:{l//U:(c-X0)*k for l,c in of.items() if l%U==0} for ax,of in tracks.L.items()}
 COLOURS=[(214,39,40),(0,114,188),(0,148,84),(242,140,0),(128,62,152),(0,166,200),(140,90,50),(226,90,160),(112,160,30),(90,100,115)]
 colour=lambda name: COLOURS[zlib.crc32(name.encode())%len(COLOURS)]
 idx=lambda l: min(max((l*ROOMS-A0)//STEP,0),PER-1)

@@ -36,6 +36,10 @@ def smooth(path,sigma):
     """A track along `path`, and where on it each corner is passed."""
     p,at=bent(path); eased,s=ease(p,sigma)
     return eased,[min(int(round(s[a]/FINE)),len(eased)-1) for a in at]
+def normals(q):
+    """The unit step to the track's side at each point."""
+    d=np.gradient(q,axis=0); d/=np.hypot(*d.T)[:,None]
+    return np.stack([-d[:,1],d[:,0]],1)
 def radii(q):
     """The radius of the track's bend at each point, in metres."""
     d=np.gradient(q,FINE,axis=0); dd=np.gradient(d,FINE,axis=0)

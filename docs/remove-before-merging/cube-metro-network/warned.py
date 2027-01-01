@@ -6,7 +6,7 @@ A player keeps to one wall, runs the moment REACT is over, and a room is the tun
 import sys
 import numpy as np
 
-from tracks import ease
+from tracks import ease, normals
 
 BODY, RUN, REACT, TRAIN = 0.3, 3.5, 1.0, 14.0  # metres, metres a second, seconds, metres a second (50 km/h)
 CLEAR = float(sys.argv[1]) if len(sys.argv) > 1 else 0
@@ -36,19 +36,22 @@ def within(keys, p):
 
 turn = np.linspace(0, 2 * np.pi, 16, endpoint=False)
 ring = np.stack([np.cos(turn), np.sin(turn)], 1) * BODY / 5
+
+
+def hides(keys, q, side, reach):
+    """At which points of the track a body fits on that side, beside a train that reaches `reach` metres from the middle."""
+    out = np.arange(reach + BODY, reach + BODY + 4, 0.1)
+    at = q[:, None] + side * normals(q)[:, None] * (out / 5)[None, :, None]
+    return within(keys, at[:, :, None] + ring).all(2).any(1)
+
+
 for name, tunnel, train in (('two tracks, tight', 3.6, 3.5), ('one track, tight', 1.55, 1.45)):
     left, right, bares, seen, total = [], [], [], [], 0
     for q in tracks:
         keys = rooms_by(q, tunnel / 5)
-        d = np.gradient(q, axis=0)
-        d /= np.hypot(*d.T)[:, None]
-        normal = np.stack([-d[:, 1], d[:, 0]], 1)
         total += len(q) * STEP
         for side in (1, -1):
-            out = np.arange(train + CLEAR + BODY, train + CLEAR + BODY + 4, 0.1)
-            at = q[:, None] + side * normal[:, None] * (out / 5)[None, :, None]
-            fits = within(keys, at[:, :, None] + ring).all(2).any(1)
-            where = np.flatnonzero(fits)
+            where = np.flatnonzero(hides(keys, q, side, train + CLEAR))
             here = np.arange(where[0], where[-1] + 1)
             k = np.searchsorted(where, here)
             right.append((where[k] - here) * STEP)

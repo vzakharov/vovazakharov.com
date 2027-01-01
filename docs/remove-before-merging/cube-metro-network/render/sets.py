@@ -7,12 +7,12 @@ from shapely.ops import unary_union
 
 import paint
 import place
+from looks import tube_hanger
 from paint import glow, surface
 from shapes import along
 
 BED = -1.0  # the track bed of a sunken track, under the rooms' floor
 AXLE, GAUGE = 1.9, 0.7175  # from the middle of the tunnel to one track's middle, and from that to a rail
-LAMP = (1.25, 1.42, 1.15)  # floor 20's own light
 STEEL = (0.3, 0.29, 0.28)
 
 
@@ -136,8 +136,7 @@ def maze_rooms(s, rooms, lamp=50.0, dead=()):
     """Floor, ceiling and tubes of rooms of floor 20 as it is today."""
     floor = surface('granite', paint.flags(), 0.34, 0.002, soot=0.45)
     soffit = surface('black soffit', (0.11, 0.105, 0.09), 0.8, soot=0.6)
-    tube = glow('tube', LAMP, lamp)
-    tray = surface('lamp tray', (0.2, 0.2, 0.18), 0.5)
+    hang = tube_hanger(lamp)
     plan = unary_union([place.room(x, y) for x, y in rooms if not place.TAKEN[y, x]])
     s.slab(plan, -0.2, 0, floor)
     s.slab(plan, place.CEILING, place.CEILING + 0.2, soffit)
@@ -147,8 +146,7 @@ def maze_rooms(s, rooms, lamp=50.0, dead=()):
         a, b, _, _ = place.room(x, y).bounds
         for i in (1.25, 3.75):
             for j in (1.25, 3.75):
-                s.box(tube, (a + i, b + j, place.CEILING - 0.1), (1.5, 0.05, 0.04))
-                s.box(tray, (a + i, b + j, place.CEILING - 0.055), (1.56, 0.12, 0.05))
+                hang(s, (a + i, b + j))
 
 
 def office(s, plan, seed=2, lamp=26.0, keep=None, dead=0.08):

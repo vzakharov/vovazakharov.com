@@ -12,6 +12,7 @@ from shapely.ops import unary_union
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
+from tracks import normals
 ROOM, WALL, CEILING = 5.0, 0.12, 2.3  # a room's side, a wall's thickness and a ceiling, as the game has them
 CUT = (0.274, 1.244, 2.1)  # where a doorway is cut along its wall from the north or west end, and its head
 EDGE = 3.45  # from the middle of the two tracks to a platform's edge
@@ -49,9 +50,7 @@ def room(x, y):
 
 def beside(q, off):
     """The track `q` moved `off` metres to its side."""
-    d = np.gradient(q, axis=0)
-    d /= np.hypot(*d.T)[:, None]
-    return q + off * np.stack([-d[:, 1], d[:, 0]], 1)
+    return q + off * normals(q)
 
 
 def within(centre, reach):

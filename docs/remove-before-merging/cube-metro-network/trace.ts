@@ -10,10 +10,9 @@ import { lenses } from '@/cube/entities/world/maze/model/maze-lens';
 import { bends, TILE_SPAN } from '@/cube/entities/world/maze/model/maze-bends';
 import { maze } from '@/cube/entities/world/maze/model/maze';
 import { planted } from '@/cube/entities/world/wall/model/planted';
+import { CELL, N, SIDE } from './floor';
 
 const [mode, out, ...rest] = process.argv.slice(2);
-const n = 20;
-const SIDE = 2 ** (n - 1);
 const { lensAt, unlensed } = lenses(diceOf(planted).push);
 const tiles = bends();
 /** The same without the bends narrower than 2^least rooms, the last to be undone. */
@@ -21,17 +20,17 @@ function roughly(x: number, y: number, least: number): [number, number] {
   const wide = 2 ** least;
   const node = (v: number) => Math.min(Math.floor(v / wide), SIDE / wide - 1);
   const [i, j] = [node(x), node(y)];
-  const tile = tiles.tileAt(n, least, { x: BigInt(Math.floor(i / TILE_SPAN)), y: BigInt(Math.floor(j / TILE_SPAN)) });
+  const tile = tiles.tileAt(N, least, { x: BigInt(Math.floor(i / TILE_SPAN)), y: BigInt(Math.floor(j / TILE_SPAN)) });
   const [east, south] = unlensed(tiles.bendsFrom(tile, i % TILE_SPAN, j % TILE_SPAN), [x - wide * i, y - wide * j]);
   return [wide * i + east, wide * j + south];
 }
 /** The place on the floor that the unbent grid's point (x, y), in rooms, comes from. */
 function placeOf(x: number, y: number): [number, number] {
-  const cell = (v: number) => Math.min(Math.floor(v / 16), SIDE / 16 - 1);
+  const cell = (v: number) => Math.min(Math.floor(v / CELL), SIDE / CELL - 1);
   const [cx, cy] = [cell(x), cell(y)];
-  const lens = lensAt(n, { x: BigInt(cx), y: BigInt(cy) });
-  const [east, south] = unlensed(lens, [x - 16 * cx, y - 16 * cy]);
-  return [16 * cx + east, 16 * cy + south];
+  const lens = lensAt(N, { x: BigInt(cx), y: BigInt(cy) });
+  const [east, south] = unlensed(lens, [x - CELL * cx, y - CELL * cy]);
+  return [CELL * cx + east, CELL * cy + south];
 }
 if (mode === 'trace') {
   // axis, every, step along, from/to across in lines, from/to along in rooms
@@ -50,7 +49,7 @@ if (mode === 'trace') {
   // Every border the picture draws: a few rooms to either side of it belong to the two regions it parts.
   const every = Number(rest[0]); const count = Number(rest[1]);
   const { ownerOf } = maze(planted);
-  const shift = BigInt(Math.log2(every / 16));
+  const shift = BigInt(Math.log2(every / CELL));
   let good = 0; let near = 0; let bad = 0;
   let s = 7; const rnd = () => (s = (s * 48271) % 2147483647) / 2147483647;
   for (let i = 0; i < count; i += 1) {
@@ -60,7 +59,7 @@ if (mode === 'trace') {
     const upright = rnd() < 0.5;
     const ends = [-6, 6].map((off) => {
       const [x, y] = upright ? placeOf(line * every + off, along) : placeOf(along, line * every + off);
-      const cell = ownerOf(n, { x: BigInt(Math.floor(x)), y: BigInt(Math.floor(y)) });
+      const cell = ownerOf(N, { x: BigInt(Math.floor(x)), y: BigInt(Math.floor(y)) });
       return Number((upright ? cell.x : cell.y) >> shift);
     });
     if (ends[0] === line - 1 && ends[1] === line) good += 1;

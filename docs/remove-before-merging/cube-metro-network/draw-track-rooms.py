@@ -8,7 +8,7 @@
 import json, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from tracks import FINE, ease, radii
+from tracks import FINE, ease, normals, radii
 w=json.load(open(sys.argv[1])); CROSS=sys.argv[4]=='cross'; SIGMA=8; TURN=float(sys.argv[5]) if len(sys.argv)>5 else 16
 WIDE,HIGH,E,S,R=w['wide'],w['high'],w['east'],w['south'],w['region']; C=48
 # Corners by 128-room borders. At both corners each line turns the way that bends it least.
@@ -37,9 +37,7 @@ def take(points,r):   # every room a disc about any of the points touches
         for y in range(max(0,int(py-r)),min(HIGH+1,int(py+r))+1):
             for x in range(max(0,int(px-r)),min(WIDE+1,int(px+r))+1):
                 if max(x-px,0,px-x-1)**2+max(y-py,0,py-y-1)**2<r*r: taken[y,x]=True
-def beside(q,a,b,off):
-    d=np.gradient(q,axis=0); d/=np.hypot(*d.T)[:,None]
-    return (q+off*np.stack([-d[:,1],d[:,0]],1))[a:b]
+def beside(q,a,b,off): return (q+off*normals(q))[a:b]
 stations=[]
 for c in (WEST,EAST):
     two=[(q,at[c]) for _,q,at in tracks if c in at]

@@ -118,13 +118,19 @@ def view_corner(s):
     return (764.2, -220.6, EYE + sets.BED), (752.5, -240, 0.35)
 
 
+def stop(s, look, rooms, q, strength=120.0, alive=None, wet=0.35):
+    """The red and the blue line's station with the track `q` through it; returns the tunnel's brick and the walls' look."""
+    ground, over, wall = station.station(s, 1, look, strength, alive)
+    _, brick = sets.tunnel(s, rooms, q, lit=(False,), station=ground, roof=over, girders=False, wet=wet)
+    return brick, station.look_of(ground, wall)
+
+
 def platform(make, strength=120.0, alive=None, wet=0.35):
     def view(s):
         at = (715, -180)
-        ground, over, wall = station.station(s, 1, make(), strength, alive)
         rooms = place.within(at, 95)
-        _, brick = sets.tunnel(s, rooms, near(RED, at, 85), lit=(False,), station=ground, roof=over, girders=False, wet=wet)
-        sets.walls(s, rooms, brick, None, sets.BED, look=station.look_of(ground, wall))
+        brick, look = stop(s, make(), rooms, near(RED, at, 85), strength, alive, wet)
+        sets.walls(s, rooms, brick, None, sets.BED, look=look)
         return (693.2, -170.9, EYE), (722, -179.6, 1.0)
 
     return view
@@ -146,10 +152,9 @@ def low(view):
 
 def hall(make, strength=120.0, alive=None):
     def view(s):
-        ground, over, wall = station.station(s, 1, make(), strength, alive)
         rooms = place.within((732, -145), 75)
-        _, brick = sets.tunnel(s, rooms, near(BLUE, (745, -109), 60), lit=(False,), station=ground, roof=over, girders=False)
-        sets.walls(s, rooms, brick, None, sets.BED, look=station.look_of(ground, wall))
+        brick, look = stop(s, make(), rooms, near(BLUE, (745, -109), 60), strength, alive)
+        sets.walls(s, rooms, brick, None, sets.BED, look=look)
         return (723.5, -163.5, EYE), (738.5, -126, 1.15)
 
     return view
@@ -162,11 +167,10 @@ GAP = {((147, 36), (147, 37))}
 def backrooms(s, strength, lamp):
     """The rooms the red platform sealed off, as floor 2, with one gap broken through to it."""
     at = (727, -178)
-    ground, over, wall = station.station(s, 1, looks.today(), strength, lambda p: p[0] < 706 or p[1] > -150 or 738 < p[0] < 741)
     rooms = place.within(at, 70)
-    _, brick = sets.tunnel(s, rooms, near(RED, at, 70), lit=(False,), station=ground, roof=over, girders=False)
-    sets.walls(s, [r for r in rooms if r not in OFFICE], brick, None, sets.BED, GAP, station.look_of(ground, wall))
-    sets.walls(s, rooms, brick, None, sets.BED, GAP, station.look_of(ground, wall), only=unary_union([place.room(*r) for r in OFFICE]).buffer(0.01))
+    brick, look = stop(s, looks.today(), rooms, near(RED, at, 70), strength, lambda p: p[0] < 706 or p[1] > -150 or 738 < p[0] < 741)
+    sets.walls(s, [r for r in rooms if r not in OFFICE], brick, None, sets.BED, GAP, look)
+    sets.walls(s, rooms, brick, None, sets.BED, GAP, look, only=unary_union([place.room(*r) for r in OFFICE]).buffer(0.01))
     paper = surface('sage paper', paint.office_wall(), 0.85, 0.001, soot=0.45, high=0.25)
     plan = unary_union([place.room(x, y) for x, y in OFFICE])
     sets.office(s, plan, lamp=lamp, keep=box(729, -181, 737, -174))
@@ -208,10 +212,9 @@ def wall(make, strength=120.0):
     """Along a platform's wall, with the station's name on it."""
 
     def view(s):
-        ground, over, mat = station.station(s, 1, make(), strength)
         rooms = place.within((712, -172), 60)
-        _, brick = sets.tunnel(s, rooms, near(RED, (712, -176), 55), lit=(False,), station=ground, roof=over, girders=False)
-        sets.walls(s, rooms, brick, None, sets.BED, look=station.look_of(ground, mat))
+        brick, look = stop(s, make(), rooms, near(RED, (712, -176), 55), strength)
+        sets.walls(s, rooms, brick, None, sets.BED, look=look)
         lamp((702.5, -167.2, 2.25), (702.5, -167.0, 0), 0.9, 75, (1.0, 0.86, 0.66))
         return (699.4, -168.3, EYE), (704.2, -165.1, 1.28)
 

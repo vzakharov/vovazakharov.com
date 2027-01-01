@@ -16,15 +16,11 @@ TUNNEL, REACH = 3.6, 3.5  # metres from the middle: how far a room is taken, how
 angles, bends, bares, long, runs = [], [], [], [], []
 for q in tracks:
     keys = rooms_by(q, TUNNEL / 5)
-    d = np.gradient(q, axis=0)
-    d /= np.hypot(*d.T)[:, None]
-    normal = np.stack([-d[:, 1], d[:, 0]], 1)
-    a = np.degrees(np.arctan2(np.abs(d[:, 1]), np.abs(d[:, 0])))
+    n = np.abs(normals(q))
+    a = np.degrees(np.arctan2(n[:, 0], n[:, 1]))
     a, r = np.minimum(a, 90 - a), radii(q)
     for side in (1, -1):
-        out = np.arange(REACH + BODY, REACH + BODY + 4, 0.1)
-        at = q[:, None] + side * normal[:, None] * (out / 5)[None, :, None]
-        fits = within(keys, at[:, :, None] + ring).all(2).any(1)
+        fits = hides(keys, q, side, REACH)
         where = np.flatnonzero(fits)
         here = np.arange(where[0], where[-1] + 1)
         angles.append(a[here])

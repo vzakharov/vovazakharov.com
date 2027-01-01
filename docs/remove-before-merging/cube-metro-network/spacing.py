@@ -1,13 +1,10 @@
 # How unevenly the bending spaces regions of <rooms> a side: from the middle of each to the middle
 # of its neighbour in a straight line, and their areas, over the traces draw-middle.py reads.
-import glob, sys
+import sys
 import numpy as np
-STEP,A0,PER,TRACED=16,256000,769,64
-L={0:{},1:{}}
-for ax in (0,1):
-    for f in glob.glob(f'tmp/regions/m-{ax}-*.bin'):
-        l0=int(f.rsplit('-',1)[1][:-4])
-        for i,c in enumerate(np.fromfile(f).reshape(-1,PER,2)): L[ax][l0+i]=c*5   # metres
+import tracks
+from tracks import A0, PER, STEP, TRACED
+L={ax:{l:c*5 for l,c in of.items()} for ax,of in tracks.L.items()}   # metres
 for rooms in map(int,sys.argv[1:]):
     h=rooms//2; lines=range(A0//TRACED,(A0+(PER-1)*STEP)//TRACED+1)
     at=lambda x,y: L[0][x//TRACED][(y-A0)//STEP] if x%TRACED==0 else L[1][y//TRACED][(x-A0)//STEP]

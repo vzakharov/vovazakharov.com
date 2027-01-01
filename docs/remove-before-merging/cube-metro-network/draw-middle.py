@@ -2,20 +2,16 @@
 #   draw-middle.py <rooms> [<view, in rooms> [<pixels>]]
 # The view is 8192 rooms, 41 km, unless given. Reads tmp/regions/m-*.bin, traced at 64 rooms,
 # of which the borders of 128 and 256 are every second and every fourth.
-import glob, colorsys, sys
+import colorsys, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+import tracks
+from tracks import A0, PER, STEP, TRACED
 ROOMS=int(sys.argv[1]); W=int(sys.argv[2]) if len(sys.argv)>2 else 8192; S=int(sys.argv[3]) if len(sys.argv)>3 else 2600
-TRACED,STEP,A0,PER=64,16,256000,769
 X0=2**18-W//2; SS=2; k=S*SS/W; Z=S/2600   # Z: letters and lines grow with the picture
 INK=(34,44,50); GREY=(92,104,110)
 F=lambda s,w='Regular': ImageFont.truetype(f'/usr/share/fonts/opentype/inter/Inter-{w}.otf',round(s*Z))
-U=ROOMS//TRACED; L={0:{},1:{}}
-for ax in (0,1):
-    for f in glob.glob(f'tmp/regions/m-{ax}-*.bin'):
-        l0=int(f.rsplit('-',1)[1][:-4])
-        for i,c in enumerate(np.fromfile(f).reshape(-1,PER,2)):
-            if (l0+i)%U==0: L[ax][(l0+i)//U]=(c-X0)*k
+U=ROOMS//TRACED; L={ax:{l//U:(c-X0)*k for l,c in of.items() if l%U==0} for ax,of in tracks.L.items()}
 idx=lambda l:(l*ROOMS-A0)//STEP
 im=Image.new('RGB',(S*SS,S*SS),'white'); d=ImageDraw.Draw(im)
 HUE={(0,0):40,(1,0):205,(0,1):140,(1,1):285}   # the floor's four quarters

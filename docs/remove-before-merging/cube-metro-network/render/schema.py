@@ -48,9 +48,8 @@ def rounded(path, r=0.42):
     return out + [p[-1]]
 
 
-def draw(source, out, centre=None):
+def draw(source, out):
     data = json.load(open(source))
-    here = next(s for s in data['stations'] if s['name'].endswith('Central')) if centre is None else centre
     hubs = [s for s in data['stations'] if s['name'].endswith('Central')]
     middle = np.mean([s['at'] for s in hubs], axis=0)
     here = min(hubs, key=lambda s: np.hypot(*(np.array(s['at']) - middle)))

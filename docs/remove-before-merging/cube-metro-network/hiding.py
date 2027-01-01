@@ -9,6 +9,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+from tracks import normals
 SOURCE = open(f'{HERE}/draw-track-rooms.py').read()
 LAID = SOURCE[: SOURCE.index("im=Image.new('RGB'")]
 SIZES = 'TUNNEL,DEEP,LONG,HALL=.9,1.9,7,.7'
@@ -36,9 +37,7 @@ for name, tunnel, train in (
                 stands &= np.roll(np.roll(inside, a, 0), b, 1)
     away, longest, total = [], 0, 0
     for _, q, at in laid['tracks']:
-        d = np.gradient(q, axis=0)
-        d /= np.hypot(*d.T)[:, None]
-        normal = np.stack([-d[:, 1], d[:, 0]], 1)
+        normal = normals(q)
         seen = (q > 1.5).all(1) & (q[:, 0] < wide + 0.5) & (q[:, 1] < high + 0.5)
         for m in at.values():
             seen &= abs(np.arange(len(q)) - m) * 2.5 > STATION
