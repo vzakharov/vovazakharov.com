@@ -11,7 +11,8 @@ paths:
 that changes a board publishes it (`.claude/rules/deployment.md`).
 
 **A new board is its app, `src/<name>-board`, with the YAML at
-`app/config/<name>.yaml`**, and nothing else: one route serves every such app.
+`app/config/<name>.yaml`**, and its line in `src/masd.json`: one route serves
+every such app.
 
 **`pnpm board pdf <board.yaml>` prints a board as a one-page PDF**, which is
 sent to the operator as a file; `--light` halves its size, for a look on a

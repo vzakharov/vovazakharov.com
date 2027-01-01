@@ -83,9 +83,9 @@ site's static export and publishes each to its own domain. **Merge _is_ deploy**
 **The squash subject is the deploy switch, so it is a production decision, not
 just a log entry.** Only a type in the `gate` job's `publishing` variable
 publishes, and a scope naming a site (`feat(vova):`, `feat(lsa):`) publishes
-that site alone, any other scope all of them. A change to the cube or island
-board always publishes vova. `@.claude/skills/squash-message/SKILL.md` picks the
-subject, and a mixed branch carries the prefix of what it ships.
+that site alone, any other scope all of them. A change to a board always
+publishes vova. `@.claude/skills/squash-message/SKILL.md` picks the subject, and
+a mixed branch carries the prefix of what it ships.
 
 Nothing runs on pull requests, so a green `./scripts/vet.sh` is the only
 pre-merge signal there is. `.claude/rules/deployment.md` carries the rest.
