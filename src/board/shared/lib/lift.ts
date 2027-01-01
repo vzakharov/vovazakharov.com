@@ -1,9 +1,9 @@
 /**
- * The camera's own compositor layer (`#stage.lifted`), raised by a pan: on it
- * a pan frame moves tiles already drawn, where without it every frame repaints
- * and re-rasterises the board. A layer keeps the scale it was rasterised at,
- * blurring text zoomed past it, so any zoom drops it and the board repaints
- * at the new scale as it did before; zooming never raises it.
+ * The camera's own compositor layer (the class `lifted`), raised by a pan: on
+ * it a pan frame moves tiles already drawn, where without it every frame
+ * repaints and re-rasterises the board. A layer keeps the scale it was
+ * rasterised at, blurring text zoomed past it, so any zoom drops it and the
+ * board repaints at the new scale; zooming never raises it.
  */
 
 export type Lift = {
@@ -13,7 +13,7 @@ export type Lift = {
   rest: () => void;
 };
 
-/** `classes` is the stage's class list, the only part of it the lift touches. */
+/** `classes` is the class list `lifted` goes on, the only part of the page the lift touches. */
 export function createLift(
   classes: Pick<DOMTokenList, 'add' | 'remove'>,
   zoom: () => number,

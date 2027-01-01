@@ -1,0 +1,39 @@
+/* A strip of buttons over a board. */
+.group {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.group button {
+  min-width: 34px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 13px var(--font-body);
+  cursor: pointer;
+}
+
+.group button:hover {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.group button:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.group button.fresh {
+  background: var(--fresh);
+  color: var(--fresh-ink);
+}
+
+.group button.fresh:hover {
+  background: color-mix(in srgb, var(--fresh) 85%, #000);
+}

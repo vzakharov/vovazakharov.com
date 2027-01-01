@@ -9,7 +9,8 @@ import type { Point, Zoomed } from '@/scene/shared/lib/plane';
 
 export type Rect = Point & Sized;
 
-const MIN_ZOOM = 0.05;
+/** Low enough that `fitTo` shows a board of 20,000 pixels whole on a phone. */
+const MIN_ZOOM = 0.01;
 const MAX_ZOOM = 3;
 
 const clampZoom = (zoom: number): number =>
@@ -29,6 +30,19 @@ export function zoomAt(camera: Zoomed, anchor: Point, factor: number): Zoomed {
     x: anchor.x - world.x * zoom,
     y: anchor.y - world.y * zoom,
   };
+}
+
+const apart = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
+
+/** A pinch begun at `camera` with fingers at `a` and `b`: where it has the camera once they have moved. */
+export function pinchFrom(
+  camera: Zoomed,
+  a: Point,
+  b: Point,
+): (a: Point, b: Point) => Zoomed {
+  const centre = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  const began = apart(a, b);
+  return (c, d) => zoomAt(camera, centre, apart(c, d) / began);
 }
 
 /** The camera showing all of `bounds` inside a `viewport`, with a margin. */

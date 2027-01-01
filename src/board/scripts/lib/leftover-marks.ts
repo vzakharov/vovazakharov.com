@@ -1,4 +1,4 @@
-import type { Mark } from './board-file.ts';
+import type { Mark } from '@/board/features/filing/index.no-browser';
 
 /**
  * The items of one board a branch left marked as new beside marks of its own:

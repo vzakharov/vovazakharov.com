@@ -29,6 +29,9 @@ const fold = (text: string): string =>
     .replaceAll(/[“”]/g, '"')
     .toLowerCase();
 
+/** A search on a board: its words, and which of the matches it stands on. */
+export type Searched = { query: string; match: number };
+
 /** The ids of the items whose text holds every word of `query`, in the items' order; none for a blank query. */
 export function matching(
   items: readonly PlacedItem[],
@@ -45,6 +48,10 @@ export function matching(
     })
     .map((item) => item.id);
 }
+
+/** The ids of the items marked as added last, in the items' order. */
+export const freshIds = (items: readonly PlacedItem[]): string[] =>
+  items.filter((item) => item.fresh === true).map((item) => item.id);
 
 /** `at` moved by `delta` through `count` places, wrapping at both ends. */
 export const stepped = (at: number, delta: number, count: number): number =>

@@ -27,19 +27,30 @@ env:
   NEXT_PUBLIC_CUBE_SLANTS: ${{ vars.CUBE_SLANTS }}
 
 jobs:
-  # Which subject publishes which site is CLAUDE.md § Deployment. No checkout
-  # step: this job reads the push event and never the tree.
+  # Which subject publishes which site is CLAUDE.md § Deployment. The tree is
+  # read for one thing, whether the push changed a board that vova serves.
   gate:
     runs-on: ubuntu-latest
     outputs:
       vova: ${{ steps.subjects.outputs.vova }}
       receivers: ${{ steps.subjects.outputs.receivers }}
     steps:
+      # The whole history, without its files, for the diff against the push's
+      # `before`.
+      - name: Checkout
+        if: github.event_name == 'push'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: .github
+
       - name: 'Scan the pushed subjects for a publishing prefix'
         id: subjects
         env:
           COMMITS: ${{ toJSON(github.event.commits) }}
           SITE: ${{ inputs.site }}
+          BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
 
@@ -106,10 +117,18 @@ jobs:
               select_site "$scope"
             done <<< "$subjects"
 
+            # /cube/board is the cube board as `main` has it, so a change to it
+            # publishes vova whatever the subject: a board's edits land mostly
+            # as `docs:` and `chore:`.
+            board=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- src/cube-board src/board)
+            if [ -n "$board" ]; then
+              vova=true
+            fi
+
             if [ "$vova" = true ] || [ -n "$receivers" ]; then
               verdict="Deploying — vovazakharov.com: $vova, receivers:$receivers."
             else
-              verdict="Skipping the deploy — no $publishing subject in this push."
+              verdict="Skipping the deploy — no $publishing subject in this push, and no change to the cube board."
             fi
           fi
 

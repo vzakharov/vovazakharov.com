@@ -5,18 +5,20 @@
 // Namespace import: `import { z }` bundles every zod locale (see the item model).
 import * as z from 'zod';
 
+import { createLift } from '@/board/shared/lib/lift';
+import { PRINT } from '@/board/shared/lib/print-address';
 import { itemSchema } from '@/board/entities/item';
+import { layOutSheet } from '@/board/features/sheet';
 
 import { type Capabilities, connect } from '../api/runtime.ts';
 import { byId, required } from '../lib/dom.ts';
-import { createLift } from '../lib/lift.ts';
 import type { Board } from '../model/board.ts';
 import { createStore } from '../model/store.ts';
 import { wireControls } from './controls.ts';
 import { wireGestures } from './gestures.ts';
 import { showStatus } from './status.ts';
 import { render } from './view.ts';
-import { fit } from './viewport.ts';
+import { applyCamera, fit } from './viewport.ts';
 
 function boardOnPage(): Board {
   const status = byId('status');
@@ -73,6 +75,7 @@ function boardOnPage(): Board {
  */
 async function drawBaked(board: Board): Promise<void> {
   document.body.classList.toggle('snapshot', location.hash === '#snapshot');
+  document.body.classList.toggle('printed', location.hash === PRINT);
   render(board);
   fit(board);
   showStatus(board.status, { kind: 'read-only', reason: 'Read-only copy.' });
@@ -123,12 +126,23 @@ function goLive(
   render(board);
 }
 
-/** Draws the baked board read-only, then connects to the artifact's runtime and goes live where it may write. */
+/**
+ * Draws the baked board read-only, then connects to the artifact's runtime and
+ * goes live where it may write. A PDF's sheet stays read-only: going live
+ * redraws every item, which would undo its layout.
+ */
 export async function startBoard(): Promise<void> {
   const board = boardOnPage();
   wireGestures(board);
   wireControls(board);
   await drawBaked(board);
+  if (location.hash === PRINT) {
+    await layOutSheet([board.world, board.lines.ink], (camera) => {
+      board.camera = camera;
+      applyCamera(board);
+    });
+    return;
+  }
   document.body.dataset['ready'] = 'true';
   goLive(board, await live());
 }

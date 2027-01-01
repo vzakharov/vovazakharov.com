@@ -3,13 +3,16 @@
  * from the merged items, which at a board's size (dozens of items) costs less
  * than keeping a diff, and leaves no stale node behind a remote edit.
  */
-import type { Item, PlacedItem } from '@/board/entities/item';
-
-import { centreOf, edgePoint, type Rect } from '../../camera/index.ts';
-import { handStroke, jitter, tiltOf, weightOf } from '../lib/hand.ts';
-import { linkRuns } from '../lib/links.ts';
-
-export type LineItem = Extract<Item, { kind: 'line' }>;
+import type { Rect } from '@/board/shared/lib/camera';
+import type { LineItem, PlacedItem } from '@/board/entities/item';
+import {
+  authorLabel,
+  isTaped,
+  joined,
+  layered,
+  linkRuns,
+  tiltOf,
+} from '@/board/features/drawing';
 
 /** The text field a double-click edits on each kind; lines have none. */
 export const EDITABLE_FIELD = {
@@ -42,16 +45,6 @@ export type RenderOptions = {
   /** Display names for `u_…` author ids, resolved by the `user` capability. */
   names: Readonly<Record<string, string>>;
 };
-
-/** Who wrote an item, as a reader of the board would name them. */
-function authorLabel(
-  author: string,
-  names: Readonly<Record<string, string>>,
-): string {
-  if (author.startsWith('agent:')) return author.slice('agent:'.length);
-  const name = names[author] ?? '';
-  return name === '' ? 'someone' : name;
-}
 
 function element(tag: string, className: string, text?: string): HTMLElement {
   const node = document.createElement(tag);
@@ -149,31 +142,26 @@ function itemBody(
   }
 }
 
-/** Zones first, so everything else sits on top of the area it belongs to. */
-const layer = (item: PlacedItem): number => (item.kind === 'zone' ? 0 : 1);
-
 export function renderItems(
   world: HTMLElement,
   items: readonly PlacedItem[],
   options: RenderOptions,
 ): void {
-  const nodes = items
-    .toSorted((a, b) => layer(a) - layer(b))
-    .map((item) => {
-      const node = itemBody(item, options.names);
-      node.dataset['id'] = item.id;
-      node.style.setProperty('--tilt', `${tiltOf(item.id, item.kind)}deg`);
-      if (jitter(item.id, 'tape') > 0) node.classList.add('taped');
-      node.style.left = `${item.x}px`;
-      node.style.top = `${item.y}px`;
-      if (item.fresh === true) {
-        node.classList.add('fresh');
-        node.append(element('span', 'fresh-tag', 'new'));
-      }
-      if (options.editable && item.kind !== 'text')
-        node.append(element('div', 'resize'));
-      return node;
-    });
+  const nodes = layered(items).map((item) => {
+    const node = itemBody(item, options.names);
+    node.dataset['id'] = item.id;
+    node.style.setProperty('--tilt', `${tiltOf(item.id, item.kind)}deg`);
+    if (isTaped(item.id)) node.classList.add('taped');
+    node.style.left = `${item.x}px`;
+    node.style.top = `${item.y}px`;
+    if (item.fresh === true) {
+      node.classList.add('fresh');
+      node.append(element('span', 'fresh-tag', 'new'));
+    }
+    if (options.editable && item.kind !== 'text')
+      node.append(element('div', 'resize'));
+    return node;
+  });
   world.replaceChildren(...nodes);
 }
 
@@ -207,10 +195,7 @@ function arrowMarker(): SVGElement {
  */
 export type LineLayers = { ink: SVGSVGElement; hits: SVGSVGElement };
 
-/**
- * Each line from edge to edge of the items it joins, drawn as `handStroke`
- * curves; one whose end is gone is skipped.
- */
+/** Each line between the items it joins; one whose end is gone is skipped. */
 export function renderLines(
   layers: LineLayers,
   lines: readonly LineItem[],
@@ -224,10 +209,7 @@ export function renderLines(
     const from = rectOf(line.from);
     const to = rectOf(line.to);
     if (from === undefined || to === undefined) continue;
-    const a = edgePoint(from, centreOf(to));
-    const b = edgePoint(to, centreOf(from));
-    const { d, mid } = handStroke(a, b, line);
-    const { d: echo } = handStroke(a, b, line, 1);
+    const { d, echo, label } = joined(line, from, to);
     const dashed = line.dashed === true ? ' dashed' : '';
     const lineGroup = {
       class: line.fresh === true ? 'line fresh' : 'line',
@@ -237,12 +219,11 @@ export function renderLines(
     hit.append(svg('path', { d, class: 'hit' }));
     hits.push(hit);
     const group = svg('g', lineGroup);
-    const weight = weightOf(line);
     // The stylesheet multiplies every stroke width by it, the hit path's
     // included; the arrowhead, sized in stroke widths, follows.
     if (line.weight !== undefined)
       for (const g of [group, hit])
-        g.style.setProperty('--weight', String(weight));
+        g.style.setProperty('--weight', String(line.weight));
     group.append(
       svg('path', {
         d: echo,
@@ -254,15 +235,16 @@ export function renderLines(
         'marker-end': 'url(#arrow)',
       }),
     );
-    if (line.label !== undefined && line.label !== '') {
-      const label = svg('text', {
-        x: String(mid.x),
-        y: String(mid.y - 12 * weight),
+    if (label !== undefined) {
+      const { text, x, y, transform } = label;
+      const words = svg('text', {
+        x: String(x),
+        y: String(y),
         class: 'label',
-        transform: `rotate(${tiltOf(line.id, 'sticky')} ${mid.x} ${mid.y})`,
+        transform,
       });
-      label.textContent = line.label;
-      group.append(label);
+      words.textContent = text;
+      group.append(words);
     }
     inked.push(group);
   }

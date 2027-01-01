@@ -6,7 +6,8 @@ import {
   toWorld,
   union,
   zoomAt,
-} from '../../camera/index.ts';
+} from '@/board/shared/lib/camera';
+
 import type { Board } from '../model/board.ts';
 import { placed, rectOf } from './view.ts';
 

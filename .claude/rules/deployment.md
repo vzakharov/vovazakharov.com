@@ -28,7 +28,7 @@ states.** Its `publishing` variable is the one place the set of publishing types
 is stated, beside the reason each type is in it. The gate reads the pushed
 commits' subject lines and skips the build for every other type in CLAUDE.md §
 "Git conventions", so a merge of one lands on `main` without spending a deploy.
-Three things follow:
+Four things follow:
 
 - **A merge carrying no publishing type that does change the built site is
   deployed by hand** — run the workflow from the Actions tab
@@ -38,9 +38,13 @@ Three things follow:
   defaulting to `all`; naming one is what lets an unmerged branch publish that
   site alone, and an id the field does not know fails the run rather than
   falling through to every site.
-- **The gate matches subjects only**, in either scoped or breaking form
-  (`feat(cv):`, `fix!:`), and deploys when _any_ commit in the push qualifies —
-  so a `feat:` never gets stranded behind a `docs:` commit pushed alongside it.
+- **A push that changes `src/cube-board` or `src/board` publishes vova whatever
+  its subject**, since `vovazakharov.com/cube/board` serves the cube board as
+  `main` has it.
+- **Otherwise the gate matches subjects only**, in either scoped or breaking
+  form (`feat(cv):`, `fix!:`), and deploys when _any_ commit in the push
+  qualifies — so a `feat:` never gets stranded behind a `docs:` commit pushed
+  alongside it.
 - **A scope that names no site publishes every site**, as an unscoped subject
   does: a change to the shared `src/` may reach every site, so that is the safe
   default, and naming a site is the narrowing —

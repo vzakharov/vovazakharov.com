@@ -1,0 +1,57 @@
+/* What a search did not find steps back, the zones and lines with it. */
+.finding .item:not(.found),
+.finding .lines {
+  opacity: 0.3;
+}
+
+.item.found {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 4px;
+}
+
+.item.found.current {
+  outline: 4px solid var(--accent);
+}
+
+/* What was added last: a hand-cut tag in the top corner and a ring. */
+.item.fresh {
+  box-shadow:
+    0 0 0 3px var(--fresh),
+    var(--lift);
+}
+
+.zone.fresh,
+.text.fresh {
+  box-shadow: none;
+  outline: 3px dashed var(--fresh);
+  outline-offset: 6px;
+}
+
+.fresh-tag {
+  position: absolute;
+  top: -16px;
+  right: -14px;
+  z-index: 1;
+  padding: 1px 10px 3px;
+  border-radius: 3px 8px 4px 9px / 7px 3px 8px 4px;
+  background: var(--fresh);
+  color: var(--fresh-ink);
+  font: 700 22px/1 var(--font-hand);
+  transform: rotate(8deg);
+  pointer-events: none;
+}
+
+.zone > .fresh-tag {
+  top: -22px;
+  right: 24px;
+  font-size: 34px;
+}
+
+.line.fresh .stroke,
+.line.fresh .arrowhead {
+  stroke: var(--fresh);
+}
+
+.line.fresh .label {
+  fill: var(--fresh);
+}

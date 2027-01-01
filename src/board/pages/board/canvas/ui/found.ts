@@ -1,11 +1,8 @@
 import type { PlacedItem } from '@/board/entities/item';
+import { freshIds, matching } from '@/board/features/drawing';
 
 import { byId } from '../lib/dom.ts';
-import { matching } from '../lib/find.ts';
 import type { Board } from '../model/board.ts';
-
-export const freshIds = (items: readonly PlacedItem[]): string[] =>
-  items.filter((item) => item.fresh === true).map((item) => item.id);
 
 /**
  * The find box's matches marked on the world, the one it stands on apart, and
