@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 14:24 UTC on 2027-01-01.
+State checked at 14:32 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -503,9 +503,9 @@ again, takes `main` in and finalizes without merging. After it, start the island
 - **After every merge to `main`** that changes `src/cube-board` or `src/board`,
   until #374 lands, message the board's session, `session_01WLCYzwWk2t5eJU9Ta2wG5R`.
 - **Before every merge**, look whether the PR's board files say what it changes.
-- **#378** is merged as `d52f9d426` on Vova's word (item 37), publishes nothing. Once Suite is
-  green, archive Index files: only re-exports, and a lint rule for it,
-  `session_01WLCYzwPMHpCUVFSr5BMZ2M`. Not answered: discussion_r5116857609, optional, a
+- **#378** is merged as `d52f9d426` on Vova's word (item 37), publishes nothing; Suite green.
+  Index files: only re-exports, and a lint rule for it, `session_01WLCYzwPMHpCUVFSr5BMZ2M`,
+  archived. Not answered: discussion_r5116857609, optional, a
   built-in selector instead of the custom rule [lead: no; the rule works and has 21 tests].
   `deploy.yml` now reads the Worker's address from `backend-protocol/backend.ts`: watch that
   step at the next publishing merge, which is #374's.
