@@ -134,12 +134,7 @@ function spilt(
             ...pick(spot.at, 'yaw'),
             veers: 1.1,
           }),
-          ...spat(
-            room,
-            lipsAt(being),
-            [u, feet.front.at[1] + RIM_UP, v],
-            into,
-          ),
+          ...spat(room, lipsAt(being), [u, feet.front.at[1] + RIM_UP, v], into),
         ]
       : []),
   ];
