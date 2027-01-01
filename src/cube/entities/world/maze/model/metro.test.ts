@@ -10,10 +10,11 @@ import {
   tileOf,
   wallsFrom,
 } from '../../floor';
-import { METRO_FLOOR } from '../../metro';
+import { METRO_FLOOR, METRO_LAYOUT } from '../../metro';
 import { type Cell, cellsFrom, type Room, roomKey } from '../../room';
 import { maze, mazeAfresh, type RolledMaze } from './maze';
-import { squareHolding, wallsToTell } from './told-walls';
+import { digest } from './maze.test-kit';
+import { squareHolding, squareToTell } from './told-walls';
 
 const WORLD = { seed: '20261114', maze: 7 };
 /** A few squares of rooms each way, with a station among them. */
@@ -85,9 +86,19 @@ describe('the metro', () => {
     );
     for (const square of squares.toReversed())
       assert.deepEqual(
-        wallsToTell(afresh, square),
-        wallsToTell(rolled, square),
+        squareToTell(afresh, square),
+        squareToTell(rolled, square),
       );
+  });
+
+  // Another digest wants the next number: see `METRO_LAYOUT`.
+  it('has its walls where its number says', () => {
+    const kinds = CORNERS.flatMap((corner) =>
+      wallsFrom(corner, ACROSS).map((wall) =>
+        rolled.cutKind(METRO_FLOOR, wall),
+      ),
+    );
+    assert.deepEqual([METRO_LAYOUT, digest(kinds.join(','))], [1, '7b911d69']);
   });
 
   it('runs on its own floor alone', () => {

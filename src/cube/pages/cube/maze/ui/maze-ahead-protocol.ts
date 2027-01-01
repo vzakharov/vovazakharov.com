@@ -1,4 +1,10 @@
-import type { GridSquare, Room, Sight, Sown } from '@/cube/entities/world';
+import type {
+  GridSquare,
+  Room,
+  Sight,
+  Sown,
+  SquareTold,
+} from '@/cube/entities/world';
 
 import type { RoomHeld } from '../lib/room-held';
 
@@ -13,8 +19,7 @@ export type ViewAsked = Seated & { known: readonly string[] };
 
 /** The answer to one question. */
 export type LaidAhead =
-  /** The square's walls as `wallsToTell` has them. */
-  | (GridSquare & { kinds: Uint8Array<ArrayBuffer> })
+  | (GridSquare & SquareTold)
   | (Seated & { seen: Sight; held: readonly RoomHeld[] });
 
 export type MazeAhead = {

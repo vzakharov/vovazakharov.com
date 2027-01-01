@@ -46,6 +46,13 @@ import {
 } from './rooms';
 
 /** What tells the floors with nothing of the metro's yet in them. */
+/**
+ * Raised by one whenever a wall of the metro's floor comes to stand elsewhere,
+ * `metro.test.ts` saying when: an answer kept across page loads, which holds
+ * for the walls it was found among, is kept under it.
+ */
+export const METRO_LAYOUT = 1;
+
 type Land = {
   bent: Dice['bent'];
   lens: Lenses;
@@ -118,6 +125,8 @@ export function metro({ bent, lens, regions, cut }: Land): Cutter & Grounds {
 
   return {
     groundOf,
+    spansBy: (room) =>
+      room.n === METRO_FLOOR ? rooms.spansBy(metroRoomAt(room)) : [],
     cutKind: (n, wall) => {
       if (n !== METRO_FLOOR) return cut.cutKind(n, wall);
       assertWall(n, wall);

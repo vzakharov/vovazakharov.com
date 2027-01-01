@@ -1,0 +1,130 @@
+import type { InRoom } from '../../room';
+
+/**
+ * A flat shape with no hollow in it, its corners in turn, clockwise as seen
+ * from above: each side has the shape on its right, going from corner to
+ * corner.
+ */
+export type Convex = readonly InRoom[];
+
+/** A straight line from one place to another, a shape or a wall on one side of it. */
+export type Segment = { a: InRoom; b: InRoom };
+
+/** The whole floor of a room. */
+export const WHOLE_ROOM: Convex = [
+  { u: 0, v: 0 },
+  { u: 1, v: 0 },
+  { u: 1, v: 1 },
+  { u: 0, v: 1 },
+];
+
+/** How far over a side still is no further than on it, in square room sides. */
+const ON_SIDE = 1e-9;
+
+export const betweenSpots = (a: InRoom, b: InRoom, share: number): InRoom => ({
+  u: a.u + (b.u - a.u) * share,
+  v: a.v + (b.v - a.v) * share,
+});
+
+/** How far `at` is on the right of the line from `a` to `b`, times their distance. */
+const rightOf = ({ a, b }: Segment, at: InRoom): number =>
+  (b.u - a.u) * (at.v - a.v) - (b.v - a.v) * (at.u - a.u);
+
+/** The sides of a shape, in turn. */
+export const sidesOf = (shape: Convex): Segment[] =>
+  shape.map((a, nth) => ({ a, b: shape[(nth + 1) % shape.length] ?? a }));
+
+/** What of `shape` is on the right of `line`, and what on its left. */
+function splitBy(
+  shape: Convex,
+  line: Segment,
+): { right: Convex; left: Convex } {
+  const [right, left]: [InRoom[], InRoom[]] = [[], []];
+  for (const { a, b } of sidesOf(shape)) {
+    const [from, to] = [rightOf(line, a), rightOf(line, b)];
+    if (from >= -ON_SIDE) right.push(a);
+    if (from <= ON_SIDE) left.push(a);
+    if (
+      (from > ON_SIDE && to < -ON_SIDE) ||
+      (from < -ON_SIDE && to > ON_SIDE)
+    ) {
+      const on = betweenSpots(a, b, from / (from - to));
+      right.push(on);
+      left.push(on);
+    }
+  }
+  return { right, left };
+}
+
+/** Whether a shape has corners enough to have anything in it. */
+const isShape = (shape: Convex): boolean => shape.length > 2;
+
+/** What `shape` and `other` both cover; null for nothing. */
+export function shared(shape: Convex, other: Convex): Convex | null {
+  let left = shape;
+  for (const side of sidesOf(other)) left = splitBy(left, side).right;
+  return isShape(left) ? left : null;
+}
+
+/** What `shapes` cover once `hole` is cut from them, in shapes again. */
+export const without = (shapes: readonly Convex[], hole: Convex): Convex[] =>
+  shapes.flatMap((shape) => {
+    if (shared(shape, hole) === null) return [shape];
+    const kept: Convex[] = [];
+    let rest = shape;
+    for (const side of sidesOf(hole)) {
+      const { right, left } = splitBy(rest, side);
+      if (isShape(left)) kept.push(left);
+      rest = right;
+    }
+    return kept;
+  });
+
+export const holdsSpot = (shape: Convex, at: InRoom): boolean =>
+  sidesOf(shape).every((side) => rightOf(side, at) >= 0);
+
+/** From what share of a line to what share of it is in a shape; null where none is. */
+function within(
+  { a, b }: Segment,
+  shape: Convex,
+): readonly [from: number, to: number] | null {
+  let [from, to] = [0, 1];
+  for (const side of sidesOf(shape)) {
+    const [start, end] = [rightOf(side, a), rightOf(side, b)];
+    if (start <= ON_SIDE && end <= ON_SIDE) return null;
+    if (start < 0) from = Math.max(from, start / (start - end));
+    if (end < 0) to = Math.min(to, start / (start - end));
+  }
+  return from < to ? [from, to] : null;
+}
+
+/** What of `line` is in `shape`; null for nothing, and for a line along a side of it. */
+export function lineIn(line: Segment, shape: Convex): Segment | null {
+  const share = within(line, shape);
+  return (
+    share && {
+      a: betweenSpots(line.a, line.b, share[0]),
+      b: betweenSpots(line.a, line.b, share[1]),
+    }
+  );
+}
+
+/** What of `lines` is in none of `shapes`. */
+export function linesOutside(
+  lines: readonly Segment[],
+  shapes: readonly Convex[],
+): Segment[] {
+  let left = [...lines];
+  for (const shape of shapes) {
+    left = left.flatMap((line) => {
+      const share = within(line, shape);
+      if (share === null) return [line];
+      const { a, b } = line;
+      return [
+        ...(share[0] > 0 ? [{ a, b: betweenSpots(a, b, share[0]) }] : []),
+        ...(share[1] < 1 ? [{ a: betweenSpots(a, b, share[1]), b }] : []),
+      ];
+    });
+  }
+  return left;
+}

@@ -1,0 +1,144 @@
+import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
+import { METRE } from '@/cube/shared/lib/room-shape';
+
+import type { InRoom } from '../../room';
+import type { Corner } from '../../wall';
+import type { Convex, Segment } from './convex';
+
+/** How high the bed a track is laid on is, from its floor's own level. */
+export const BED = -METRE;
+
+/** What steps are made by, in room sides. */
+export const STEPS_DOWN = {
+  /** How many treads there are between the top and the bed. */
+  treads: 4,
+  tread: 0.26 * METRE,
+  wide: 0.815 * METRE,
+  /** How deep the landing behind a door is. */
+  landing: 0.6 * METRE,
+  /** How far from a corner of the room the nearer rail is. */
+  clear: 0.21 * METRE,
+} as const;
+
+/** How far steps go out into a room, from their landing on. */
+export const STEPS_RUN = STEPS_DOWN.treads * STEPS_DOWN.tread;
+
+/**
+ * Steps down to the bed from one side of a room, railed on both sides: what
+ * they come from is a door, by way of a landing, or the end of a platform.
+ */
+export type Flight = {
+  /** Which side they come from, in the order of `STEPS`. */
+  side: Corner;
+  /** Where along it they begin, from its north or west end. */
+  from: number;
+  /** How far out of it their landing goes, 0 for none. */
+  landing: number;
+  /** Whether the landing is another flight's too, and open to it. */
+  isShared: boolean;
+};
+
+/** The place so far `along` a side of a room from its north or west end, and so far `out` from it. */
+export const offSide = (side: Corner, along: number, out: number): InRoom =>
+  (
+    [
+      { u: 1 - out, v: along },
+      { u: along, v: 1 - out },
+      { u: out, v: along },
+      { u: along, v: out },
+    ] as const
+  )[side];
+
+/** How far along a side of a room `at` is, and how far out from it. */
+export const fromSide = (
+  side: Corner,
+  { u, v }: InRoom,
+): readonly [along: number, out: number] =>
+  (
+    [
+      [v, 1 - u],
+      [u, 1 - v],
+      [v, u],
+      [u, v],
+    ] as const
+  )[side];
+
+/** What of a room so far along a side, and so far out from it, is between two places. */
+export function patchBy(
+  side: Corner,
+  [from, to]: readonly [number, number],
+  [near, far]: readonly [number, number],
+): Convex {
+  const corners = [
+    offSide(side, from, near),
+    offSide(side, to, near),
+    offSide(side, to, far),
+    offSide(side, from, far),
+  ];
+  // Along a side and out from it is clockwise on the north and the east alone.
+  return side === 3 || side === 0 ? corners : corners.toReversed();
+}
+
+/** Where a flight is, along its side and out from it. */
+export const flightReach = ({
+  from,
+  landing,
+}: Flight): {
+  along: readonly [number, number];
+  out: readonly [number, number];
+} => ({
+  along: [from, from + STEPS_DOWN.wide],
+  out: [0, landing + STEPS_RUN],
+});
+
+/** What a flight takes of its room, and so much about it. */
+export function shapeOf(flight: Flight, about = 0): Convex {
+  const { along, out } = flightReach(flight);
+  return patchBy(
+    flight.side,
+    [along[0] - about, along[1] + about],
+    [out[0] - about, out[1] + about],
+  );
+}
+
+/** The flights behind the doors on the sides `hasDoor` says. */
+export function flightsBehind(hasDoor: readonly boolean[]): Flight[] {
+  const { clear, wide, landing } = STEPS_DOWN;
+  // Doors being by the north and west ends of their walls, those of the west
+  // and the north wall come out at one corner.
+  const isShared = hasDoor[2] === true && hasDoor[3] === true;
+  return ([0, 1, 2, 3] as const)
+    .filter((side) => hasDoor[side] === true)
+    .map((side) => {
+      const isBoth = isShared && side > 1;
+      return {
+        side,
+        from: clear,
+        landing: isBoth ? clear + wide : landing,
+        isShared: isBoth,
+      };
+    });
+}
+
+/** How high a flight is at `at`, from its floor's own level; null off it. */
+export function heightOn(flight: Flight, at: InRoom): number | null {
+  const [along, out] = fromSide(flight.side, at);
+  const reach = flightReach(flight);
+  if (along < reach.along[0] || along > reach.along[1]) return null;
+  if (out < reach.out[0] || out > reach.out[1]) return null;
+  return out <= flight.landing ? 0 : (BED * (out - flight.landing)) / STEPS_RUN;
+}
+
+/** The lines a flight's two rails are over. */
+export function railsOf(flight: Flight): Segment[] {
+  const { along, out } = flightReach(flight);
+  const near = flight.isShared ? flight.landing : 0;
+  return along.map((on) => ({
+    a: offSide(flight.side, on, near),
+    b: offSide(flight.side, on, out[1]),
+  }));
+}
+
+if (STEPS_DOWN.clear + STEPS_DOWN.wide > DOORWAY_CUT.to) {
+  throw new RangeError('A landing wider than its door');
+}

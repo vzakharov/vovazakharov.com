@@ -6,6 +6,7 @@
 
 export { TOWN } from './model/lattice';
 export { gateBy, type Town, townBy } from './model/lines';
+export { type Crossing, type Span, spansOf } from './model/spans';
 export { type Spot, squaredBetween } from './model/spots';
 export {
   type Crossroads,

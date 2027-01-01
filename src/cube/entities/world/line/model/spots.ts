@@ -7,3 +7,9 @@ export const squaredBetween = ([ax, ay]: Spot, [bx, by]: Spot): number =>
 /** Told by a square root, which every machine rounds alike, as `Math.hypot` is not. */
 export const lengthBetween = (a: Spot, b: Spot): number =>
   Math.sqrt(squaredBetween(a, b));
+
+/** The way of length 1 from one spot to another. */
+export function wayBetween(a: Spot, b: Spot): Spot {
+  const long = lengthBetween(a, b);
+  return [(b[0] - a[0]) / long, (b[1] - a[1]) / long];
+}

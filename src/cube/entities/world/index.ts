@@ -40,7 +40,8 @@ export {
   type RolledMaze,
   squareHolding,
   squareKey,
-  wallsToTell,
+  type SquareTold,
+  squareToTell,
 } from './maze';
 export {
   arrivedHome,

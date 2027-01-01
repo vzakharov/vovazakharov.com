@@ -11,7 +11,7 @@ import { type Ground, METRO_FLOOR } from '../../metro';
 import { cellsFrom } from '../../room';
 import { mazeAfresh } from './maze';
 import { type Kinded, wallsOf } from './maze.test-kit';
-import { distinctSquares, squareHolding, wallsToTell } from './told-walls';
+import { distinctSquares, squareHolding, squareToTell } from './told-walls';
 
 const WORLD = { seed: '20261114', maze: 7 };
 
@@ -27,7 +27,7 @@ describe('a maze told its walls', () => {
       const told = mazeAfresh(WORLD);
       for (const square of squaresOf(n, walls)) {
         assert.equal(told.isTold(square), false);
-        told.tell(square, wallsToTell(laid, square));
+        told.tell(square, squareToTell(laid, square));
         assert.equal(told.isTold(square), true);
       }
       assert.deepEqual(wallsOf(told, n), walls);
@@ -42,8 +42,9 @@ describe('a maze told its walls', () => {
     for (const room of cellsFrom(corner, 4 * CELL_SIDE)) {
       const at = { n: METRO_FLOOR, ...room };
       const square = squareHolding(at);
-      if (!told.isTold(square)) told.tell(square, wallsToTell(laid, square));
+      if (!told.isTold(square)) told.tell(square, squareToTell(laid, square));
       assert.equal(told.groundOf(at), laid.groundOf(at));
+      assert.deepEqual(told.spansBy(at), laid.spansBy(at));
       grounds.add(told.groundOf(at));
     }
     assert.ok(grounds.has('station') && grounds.has('tunnel'));
@@ -54,7 +55,10 @@ describe('a maze told its walls', () => {
     const room = { n: DEEPEST_FLOOR, x: 2n ** 40n + 21n, y: 2n ** 41n + 3n };
     const square = squareHolding(room);
     for (const [place, kind] of WALL_KINDS.entries()) {
-      rolled.tell(square, new Uint8Array(512).fill(place));
+      rolled.tell(square, {
+        kinds: new Uint8Array(512).fill(place),
+        spans: [],
+      });
       const { n, ...at } = room;
       assert.equal(rolled.cutKind(n, { across: 'south', ...at }), kind);
     }
@@ -63,7 +67,7 @@ describe('a maze told its walls', () => {
   it('still refuses what is no wall of the floor', () => {
     const rolled = mazeAfresh(WORLD);
     const square = squareHolding({ n: 4, x: 0n, y: 0n });
-    rolled.tell(square, wallsToTell(rolled, square));
+    rolled.tell(square, squareToTell(rolled, square));
     assert.throws(() => rolled.cutKind(4, { across: 'east', x: 7n, y: 0n }));
     assert.throws(() => rolled.cutKind(4, { across: 'east', x: -1n, y: 0n }));
   });

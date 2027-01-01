@@ -1,0 +1,39 @@
+import type { Spot } from './spots';
+import { type Track, TRACK_BY } from './tracks';
+
+/** A place on a line: where, and which way the line goes there, its length 1. */
+export type Crossing = { at: Spot; way: Spot };
+
+/**
+ * A stretch of a line from one of its points to the next, short enough to be
+ * taken for straight, and whether the line ends at its first point, and at its
+ * last.
+ */
+export type Span = {
+  from: Crossing;
+  to: Crossing;
+  ends: readonly [boolean, boolean];
+};
+
+/** The stretches `track` has anything laid along. */
+export function spansOf({ points, ways, by, ends }: Track): Span[] {
+  const isLaid = (nth: number): boolean =>
+    (by[nth] ?? TRACK_BY.nothing) !== TRACK_BY.nothing;
+  return points.flatMap((at, nth): Span[] => {
+    const [next, way, wayNext] = [points[nth + 1], ways[nth], ways[nth + 1]];
+    if (next === undefined || way === undefined || wayNext === undefined)
+      return [];
+    if (!isLaid(nth) || !isLaid(nth + 1)) return [];
+    const isLast = nth + 2 === points.length;
+    return [
+      {
+        from: { at, way },
+        to: { at: next, way: wayNext },
+        ends: [
+          nth === 0 ? ends[0] : !isLaid(nth - 1),
+          isLast ? ends[1] : !isLaid(nth + 2),
+        ],
+      },
+    ];
+  });
+}

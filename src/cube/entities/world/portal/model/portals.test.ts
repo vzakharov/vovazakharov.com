@@ -10,6 +10,7 @@ import {
 } from '../../floor';
 import { maze, type RolledMaze, squareHolding, squareKey } from '../../maze';
 import { wallsOf } from '../../maze/index.test-only';
+import { METRO_LAYOUT } from '../../metro';
 import { isRoom } from '../../room';
 import {
   ledTo,
@@ -246,15 +247,16 @@ describe('when a shut portal opens', () => {
 });
 
 describe('portalLaw', () => {
-  it('names every portal wall of the first two floors with portals', () => {
+  it("names every portal wall of the first two floors with portals, and the metro's layout", () => {
     const rolled = maze({ seed: '8675309', maze: 0 });
     const named = portalLaw(rolled).split(',');
     const walls = [first, first + 1].flatMap((n) => portalsOf(rolled, n));
-    assert.equal(named.length, walls.length);
+    assert.equal(named.length, walls.length + 1);
     for (const { wall } of walls) {
       const side = wall.isEast ? 'E' : 'S';
       assert.ok(named.includes(`${wall.n}/${wall.x}/${wall.y}${side}`));
     }
+    assert.ok(named.includes(`metro ${METRO_LAYOUT}`));
   });
 
   it('differs between worlds whose portals stand apart', () => {

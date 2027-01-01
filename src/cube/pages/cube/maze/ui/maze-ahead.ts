@@ -37,7 +37,7 @@ const layer = openAsking<MazeAhead>(
       for (const held of laid.held) tellHeld(held);
       return viewKey(laid.seat);
     }
-    rolled.tell(laid, laid.kinds);
+    rolled.tell(laid, laid);
     return squareKey(laid);
   },
 );

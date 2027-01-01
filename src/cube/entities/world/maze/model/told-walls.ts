@@ -11,6 +11,7 @@ import {
   type WallKind,
   wallsFrom,
 } from '../../floor';
+import type { Span } from '../../line';
 import { type Ground, type Grounds, ROOM_GROUNDS } from '../../metro';
 import { isRoom, type Room } from '../../room';
 
@@ -62,17 +63,26 @@ function groundAt(told: number): Ground {
   return ground;
 }
 
-/**
- * The kinds of every wall named by a room of `square`, and what each room is,
- * for a copy of the same maze to be told. What is no wall between two rooms of
- * the floor, or no room of it, is left 0, never being asked about.
- */
-export function wallsToTell(
-  { cutKind, groundOf }: Cutter & Grounds,
+/** All there is to tell of a square of rooms. */
+export type SquareTold = {
+  /**
+   * The kinds of every wall named by a room of it, and what each room is. What
+   * is no wall between two rooms of the floor, or no room of it, is left 0,
+   * never being asked about.
+   */
+  kinds: Uint8Array<ArrayBuffer>;
+  /** The stretches of track by it. */
+  spans: readonly Span[];
+};
+
+/** What a copy of the same maze is to be told of `square`. */
+export function squareToTell(
+  { cutKind, groundOf, spansBy }: Cutter & Grounds,
   square: GridSquare,
-): Uint8Array<ArrayBuffer> {
+): SquareTold {
   const { n, at } = square;
-  return Uint8Array.from(wallsFrom(cornerOf(at), CELL_SIDE), (wall) => {
+  const corner = cornerOf(at);
+  const kinds = Uint8Array.from(wallsFrom(corner, CELL_SIDE), (wall) => {
     const { x, y } = wall;
     if (!isRoom(n, x, y)) return 0;
     const ground = ROOM_GROUNDS.indexOf(groundOf({ n, x, y })) << GROUND_SHIFT;
@@ -80,39 +90,43 @@ export function wallsToTell(
     if (!isRoom(n, far.x, far.y)) return ground;
     return ground | WALL_KINDS.indexOf(cutKind(n, wall));
   });
+  return { kinds, spans: spansBy({ n, ...corner }) };
 }
 
 export type Told = Cutter &
   Grounds & {
-    /** Takes the walls of `square` as `wallsToTell` gave them of another copy of this very maze. */
-    tell: (square: GridSquare, kinds: Uint8Array) => void;
-    /** Whether the walls of `square` have been told, and so cost nothing to ask about. */
+    /** Takes what `squareToTell` gave of `square` in another copy of this very maze. */
+    tell: (square: GridSquare, told: SquareTold) => void;
+    /** Whether `square` has been told of, and so costs nothing to ask about. */
     isTold: (square: GridSquare) => boolean;
   };
 
 /**
- * `cutKind` and `groundOf` answering from the squares told them, and working
- * out for themselves what is in any other, which takes longer than a frame
- * where nothing of a floor is laid.
+ * `laid` answering from the squares told it, and working out for itself what is
+ * in any other, which takes longer than a frame where nothing of a floor is
+ * laid.
  */
-export function toldFirst({ cutKind, groundOf }: Cutter & Grounds): Told {
-  const told = new Map<string, Uint8Array>();
+export function toldFirst(laid: Cutter & Grounds): Told {
+  const told = new Map<string, SquareTold>();
+  const toldBy = ({ n, x, y }: Room): SquareTold | undefined =>
+    told.get(squareKey(squareHolding({ n, x, y })));
   const toldOf = (n: number, wall: Wall): number | undefined =>
-    told.get(squareKey(squareHolding({ n, ...wall })))?.[placeOfWall(wall)];
+    toldBy({ n, ...wall })?.kinds[placeOfWall(wall)];
   return {
     cutKind: (n, wall) => {
       assertWall(n, wall);
       const kind = toldOf(n, wall);
-      return kind === undefined ? cutKind(n, wall) : kindAt(kind);
+      return kind === undefined ? laid.cutKind(n, wall) : kindAt(kind);
     },
     groundOf: (room) => {
       const { n, x, y } = room;
       const ground = toldOf(n, { across: 'east', x, y });
-      return ground === undefined ? groundOf(room) : groundAt(ground);
+      return ground === undefined ? laid.groundOf(room) : groundAt(ground);
     },
-    tell: (square, kinds) => {
+    spansBy: (room) => toldBy(room)?.spans ?? laid.spansBy(room),
+    tell: (square, one) => {
       if (told.size >= KEPT_SQUARES) told.clear();
-      told.set(squareKey(square), kinds);
+      told.set(squareKey(square), one);
     },
     isTold: (square) => told.has(squareKey(square)),
   };

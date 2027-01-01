@@ -3,7 +3,7 @@
  * run through, and the doors onto them. Where its lines go is `line`'s.
  */
 
-export { metro } from './model/metro';
+export { metro, METRO_LAYOUT } from './model/metro';
 export {
   type Ground,
   type Grounds,

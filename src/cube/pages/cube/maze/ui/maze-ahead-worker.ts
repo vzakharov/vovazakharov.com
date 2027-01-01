@@ -8,7 +8,7 @@ import {
   furnishedRooms,
   maze,
   roomKey,
-  wallsToTell,
+  squareToTell,
 } from '@/cube/entities/world';
 
 import { heldIn } from '../lib/room-held';
@@ -24,10 +24,10 @@ import type {
 
 function squareLaid({ n, at, ...world }: SquareAsked): LaidAhead {
   const rolled = maze(world);
-  const kinds = wallsToTell(rolled, { n, at });
+  const told = squareToTell(rolled, { n, at });
   // `viewHeld` reads this thread's maze, and `kinds` leaves with the answer.
-  rolled.tell({ n, at }, new Uint8Array(kinds));
-  return { n, at, kinds };
+  rolled.tell({ n, at }, { ...told, kinds: new Uint8Array(told.kinds) });
+  return { n, at, ...told };
 }
 
 async function viewHeld({ seat, known }: ViewAsked): Promise<LaidAhead> {

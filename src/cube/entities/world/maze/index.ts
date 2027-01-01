@@ -9,5 +9,6 @@ export {
   distinctSquares,
   squareHolding,
   squareKey,
-  wallsToTell,
+  type SquareTold,
+  squareToTell,
 } from './model/told-walls';

@@ -20,7 +20,7 @@ import {
   TOWN,
 } from './lattice';
 import type { Pass, Town } from './lines';
-import { lengthBetween, type Spot } from './spots';
+import { lengthBetween, type Spot, wayBetween } from './spots';
 
 /** How many rooms across a region with lines about it is, were nothing bent. */
 export const REGION = 64;
@@ -55,8 +55,17 @@ type Going = { on: Leg; isOnward: boolean };
 /** What a point of a track is by. */
 export const TRACK_BY = { nothing: 0, tunnel: 1, platform: 2 } as const;
 
-/** A leg's track: its points, in turn, and what each is by, nothing where a line stops short. */
-export type Track = { points: readonly Spot[]; by: Uint8Array };
+/**
+ * A leg's track: its points, in turn, which way it goes at each, and what each
+ * is by, nothing where a line stops short.
+ */
+export type Track = {
+  points: readonly Spot[];
+  ways: readonly Spot[];
+  by: Uint8Array;
+  /** Whether the line ends at the first point, and at the last. */
+  ends: readonly [boolean, boolean];
+};
 
 /** A station: its middle, and where the tracks that meet there are, a hall going to each from there. */
 export type Station = Centred<Spot> & { halls: readonly Spot[] };
@@ -218,16 +227,34 @@ export function tracks({ townAt, towns, placeOf }: Towns): Tracks {
     );
     const all = [...samples, ...mirrored];
     const count = Math.ceil(long / APART);
+    const at = (along: number): Spot => easedAt(along, all, turns);
     const points = Array.from({ length: count + 1 }, (_, nth) =>
-      easedAt((nth * long) / count, all, turns),
+      at((nth * long) / count),
     );
+    // Told alike at a corner from the leg before it and from the one after.
+    const wayAt = (along: number): Spot =>
+      wayBetween(at(along - APART), at(along + APART));
+    const ways = points.map((_, nth) => {
+      const [from, to] = [points[nth - 1], points[nth + 1]];
+      return from === undefined || to === undefined
+        ? wayAt((nth * long) / count)
+        : wayBetween(from, to);
+    });
     // A border winds about its track, so platforms are measured out along that.
     let gone = 0;
     const alongs = points.map(
       (spot, nth) => (gone += lengthBetween(spot, points[nth - 1] ?? spot)),
     );
     const isBy = standingBy(leg, gone);
-    return { points, by: Uint8Array.from(alongs, (along) => isBy(along)) };
+    return {
+      points,
+      ways,
+      by: Uint8Array.from(alongs, (along) => isBy(along)),
+      ends: [
+        beyond({ on: leg, isOnward: false }) === null,
+        beyond({ on: leg, isOnward: true }) === null,
+      ],
+    };
   }
 
   const trackAlong = (leg: Leg): Track =>

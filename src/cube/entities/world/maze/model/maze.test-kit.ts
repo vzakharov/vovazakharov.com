@@ -6,6 +6,15 @@ import type { RolledMaze } from './maze';
 
 export const sideOf = (n: number): number => Number(roomsAcross(n));
 
+/** A short digest of a long text, by FNV-1a. */
+export function digest(text: string): string {
+  let hash = 0x81_1c_9d_c5;
+  for (const letter of text) {
+    hash = Math.imul(hash ^ (letter.codePointAt(0) ?? 0), 0x01_00_01_93);
+  }
+  return (hash >>> 0).toString(16);
+}
+
 /** Every room of floor `n`, row by row. */
 export const roomsOn = (n: number): Room[] =>
   cellsFrom({ x: 0n, y: 0n }, sideOf(n)).map((cell) => ({ n, ...cell }));
