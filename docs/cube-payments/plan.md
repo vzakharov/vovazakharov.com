@@ -28,8 +28,10 @@ and the elephant below implements it.
   `{ current: SHA-256(P), retired: SHA-256(P)[], banned }`. The first P offered
   is registered; later sign-ins must offer the P whose hash is `current`; a
   retired P is refused. One account, one P: no alts.
-- **"Delete my data"** retires the current hash, has the world undo all that the
-  public ID did there, deletes that world's files in Drive, and on the live site has Google end the cube's access to it. The ID stays in the ledger
+- **"Delete my data"** retires the hash of the P the page's session was opened
+  with, has the world undo all that the public ID did there, and, unless the
+  account holds a new P by then, deletes that world's files in Drive, and on the
+  live site has Google end the cube's access to it. The ID stays in the ledger
   with nothing under it, and in its earlier copies, unlinkable to anyone. The
   record outlives the deletion — the ban and the guard against alts are a
   legitimate interest (GDPR Art. 17(1)(c), Recital 47) — and the privacy policy
@@ -97,8 +99,9 @@ alts with no quota to tune).
     first caller.
   - `app/api` — the fetch handler: `POST /session` `{ token, key }` →
     `{ publicId, session }` or 403 `{ reason }`; `POST /forget`
-    `{ token, session? }` → 204, or 403 where the session is of another Google
-    account. The session is `{ publicId, mark, exp }` sealed with
+    `{ token, session? }` → `{ isBegunAnew }`, true where the account has a new
+    player by then, whose key and Drive files stay, or 403 where the session is
+    of another Google account. The session is `{ publicId, mark, exp }` sealed with
     HMAC(S, "session"), good for 30 days, `mark` telling which P it was opened
     with; the world reads it at every hello, and `/forget` with it. CORS admits vovazakharov.com, the
     preview hosts and `localhost:3000`.
@@ -110,7 +113,10 @@ alts with no quota to tune).
   account's ID is the public ID, kept under `cube.player` with the
   session, which lasts 30 days past the last visit. The account dialog walks the
   steps, offers "Delete my data" (`/forget`, then the files in Drive, Google's access and the browser's copy), and on
-  `other`/`retired` offers to start over.
+  `other`/`retired` offers to start over: after `retired` with an empty map, the
+  old one being a deleted player's, and after `other` with the map kept.
+  Starting over tries the key in Drive first: one the Worker takes is that of a
+  player begun in another browser since, and signs in as them.
 - **Deploy**: `deploy.yml`'s `deploy-cube-worker` job, gated with vova and run
   before its build, deploys the Worker with its secrets through
   `--secrets-file`, unless the hash of its bundle and secrets matches the live

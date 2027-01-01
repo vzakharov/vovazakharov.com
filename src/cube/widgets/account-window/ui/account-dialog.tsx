@@ -193,7 +193,11 @@ function Stepped({
       );
     }
     case 'erased': {
-      return <Text size="sm">{copy.erased}</Text>;
+      return (
+        <Text size="sm">
+          {step.isBegunAnew ? copy.erasedEarlier : copy.erased}
+        </Text>
+      );
     }
     case 'failed': {
       return (

@@ -25,7 +25,7 @@ describe('POST /forget', () => {
   it('refuses the old key from then on, a new one giving a new public ID', async () => {
     const { call, signIn } = worker();
     const { publicId, session } = await signIn(keyOf(1));
-    assert.equal((await call(FORGET_PATH, { token, session })).status, 204);
+    assert.equal((await call(FORGET_PATH, { token, session })).status, 200);
     const old = await call(SESSION_PATH, { token, key: keyOf(1) });
     assert.deepEqual(refusalSchema.parse(await old.json()), {
       reason: 'retired',
@@ -47,10 +47,25 @@ describe('POST /forget', () => {
     const { call, signIn, forgotten } = worker();
     const { session } = await signIn(keyOf(1));
     const mark = await markIn(session);
-    assert.equal((await call(FORGET_PATH, { token })).status, 204);
+    assert.equal((await call(FORGET_PATH, { token })).status, 200);
     assert.deepEqual(forgotten, [{ marks: [mark], account: null }]);
     const old = await call(SESSION_PATH, { token, key: keyOf(1) });
     assert.equal(old.status, 403);
+  });
+
+  it('deletes the old player alone where the account was begun anew', async () => {
+    const { call, signIn, forgotten } = worker();
+    const { publicId, session } = await signIn(keyOf(1));
+    const first = await call(FORGET_PATH, { token, session });
+    assert.deepEqual(await first.json(), { isBegunAnew: false });
+    const fresh = await signIn(keyOf(2));
+    const again = await call(FORGET_PATH, { token, session });
+    assert.deepEqual(await again.json(), { isBegunAnew: true });
+    assert.deepEqual(forgotten.at(-1), {
+      marks: [await markIn(session)],
+      account: publicId,
+    });
+    assert.equal((await signIn(keyOf(2))).publicId, fresh.publicId);
   });
 
   it('deletes nothing for a session of another Google account', async () => {
@@ -82,7 +97,7 @@ describe('POST /forget', () => {
     const { publicId, session } = await signIn(keyOf(1));
     away.times = 1;
     assert.equal((await call(FORGET_PATH, { token, session })).status, 500);
-    assert.equal((await call(FORGET_PATH, { token, session })).status, 204);
+    assert.equal((await call(FORGET_PATH, { token, session })).status, 200);
     assert.deepEqual(
       forgotten.map(({ marks, account }) => [marks.length, account]),
       [[1, publicId]],
