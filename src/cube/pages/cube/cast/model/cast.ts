@@ -38,6 +38,7 @@ import {
   dancedTo,
   dancersCry,
   dancingOne,
+  karen,
   type LastingAct,
   type NightScene,
   nobodyHeard,
@@ -70,6 +71,7 @@ const CAST: ReadonlyMap<string, Part> = new Map([
   ['dancing-one', { act: dancingOne, songs: dancedTo, cry: dancersCry }],
   ['cat-in-a-mug', { act: catInAMug, lasting: tapHeard }],
   ['nobody-in-it', { act: nobodyInIt, lasting: nobodyHeard }],
+  ['karen', { act: karen }],
 ]);
 
 function partOf({ name }: Creature): Part {
@@ -145,7 +147,10 @@ const doorsIn = ({
               {
                 room,
                 leaves,
-                crossing: { ...pick(strolls, 'speed', 'trails'), crosses },
+                crossing: {
+                  ...pick(strolls, 'speed', 'trails', 'kicks'),
+                  crosses,
+                },
               },
             ]
           : [],

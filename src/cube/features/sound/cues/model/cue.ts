@@ -18,6 +18,7 @@ import type { InRoom } from '@/cube/entities/world';
 import { stride } from '../../steps';
 import { breath, grunt, jump, landing, swallow } from './body';
 import { knock, pill, ring, shrinking, stepsAway, thud } from './fixture';
+import { clang, huff, slap, squeak, tut } from './impatience';
 import { kill } from './kill';
 import { rung } from './ladder';
 import { blowOut, matchbox, matchFound, strike } from './match';
@@ -200,6 +201,21 @@ export function samplesOf(
     }
     case 'patter': {
       return patter(seed, rate);
+    }
+    case 'squeak': {
+      return squeak(seed, rate);
+    }
+    case 'slap': {
+      return slap(seed, rate);
+    }
+    case 'clang': {
+      return clang(seed, rate);
+    }
+    case 'tut': {
+      return tut(seed, rate);
+    }
+    case 'huff': {
+      return huff(seed, rate);
     }
     default: {
       throw new TypeError(`Not a cue: ${String(cue satisfies never)}`);

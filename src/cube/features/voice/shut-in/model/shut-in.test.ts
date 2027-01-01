@@ -30,7 +30,7 @@ function loudWhere(samples: Float32Array, isOf: (t: number) => boolean) {
   return powers.reduce((sum, power) => sum + power, 0) / powers.length;
 }
 
-const OWN = ['cat-in-a-mug', 'nobody-in-it', 'sidelong'];
+const OWN = ['cat-in-a-mug', 'karen', 'nobody-in-it', 'sidelong'];
 
 for (const name of OWN) {
   describe(`the cry of ${name}`, () => {

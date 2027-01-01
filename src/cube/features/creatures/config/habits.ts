@@ -1,6 +1,7 @@
 import type { Habits } from '../model/habits';
 import type { CAT_IN_A_MUG } from './cat-in-a-mug';
 import type { DANCING_ONE } from './dancing-one';
+import type { KAREN } from './karen';
 import type { NOBODY_IN_IT } from './nobody-in-it';
 import type { SIDELONG } from './sidelong';
 
@@ -146,5 +147,43 @@ export const NOBODY_IN_IT_HABITS = {
     withinRooms: 5,
     before: 190,
     after: 190,
+  },
+} satisfies Habits;
+
+/** When her legs are out of the paper, when her bald head is, and when she has fetched her hair. */
+const LEGS = 4;
+const BALD = 13;
+const HAIR_FETCHED = 19;
+
+/** What `karen` is like: in a hurry, whatever is in her way. */
+export const KAREN_HABITS = {
+  climbTakes: 24,
+  leaves: {
+    'left-heel': 1.5,
+    'left-toe': 1.5,
+    'left-tick': 1.5,
+    'right-inseam': LEGS,
+    'left-edge': LEGS,
+    legs: LEGS,
+    'left-dash': LEGS,
+    'left-cuff': LEGS,
+    'right-cuff': LEGS,
+    'right-shoe': 7.5,
+    'right-tick': 7.5,
+    skin: BALD,
+    lips: BALD,
+    'left-eye': BALD,
+    'right-eye': BALD,
+    nose: BALD,
+    brows: BALD,
+    hair: HAIR_FETCHED,
+  } satisfies Record<keyof typeof KAREN, number>,
+  strolls: {
+    speed: 0.07,
+    trails: 0,
+    kicks: true,
+    stays: { from: 70, to: 150 },
+    before: 150,
+    after: 170,
   },
 } satisfies Habits;

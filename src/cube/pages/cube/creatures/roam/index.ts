@@ -32,4 +32,10 @@ export {
   thresholdOf,
   waysOut,
 } from './lib/thresholds';
-export { CELLS_ABOUT, costOf, straightened, walkable } from './lib/ways';
+export {
+  CELLS_ABOUT,
+  costOf,
+  straightened,
+  walkable,
+  wayOver,
+} from './lib/ways';

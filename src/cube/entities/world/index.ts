@@ -120,6 +120,7 @@ export {
   type Step,
   stepped,
   STEPS,
+  type Stuff,
   type ThingAt,
   UP,
   wallAcross,

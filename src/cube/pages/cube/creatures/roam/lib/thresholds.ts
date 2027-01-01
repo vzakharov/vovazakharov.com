@@ -15,7 +15,7 @@ import {
   wallAcross,
   type WallMounted,
 } from '@/cube/entities/world';
-import type { Trailing } from '@/cube/features/creatures';
+import type { Kicking, Trailing } from '@/cube/features/creatures';
 
 /** Where a wall's line is stepped over. */
 export type Crossed = {
@@ -97,13 +97,21 @@ export const mountedAs = ({ on, inwards }: Threshold): WallMounted => ({
 /** Where one who goes through a door is as that starts to swing, stands open, starts to fall to and is shut, in room sides past its line. */
 const SWINGS = { opens: -0.21, open: -0.08, falls: 0.375, shut: 0.45 };
 
+/** The same of a door kicked open, which is not touched before a foot is at it. */
+const KICKED: typeof SWINGS = { ...SWINGS, opens: -0.034, open: -0.011 };
+
 /** Someone going through a door, over its line at second `crosses`, at so many room sides a second, the last of them as many behind as it `trails`. */
-type Crossing = WithSpeed & Trailing & { crosses: number };
+type Crossing = WithSpeed & Trailing & Kicking & { crosses: number };
 
 /** The seconds a door gone through swings at. */
-export function swingsOf({ crosses, speed, trails }: Crossing): typeof SWINGS {
+export function swingsOf({
+  crosses,
+  speed,
+  trails,
+  kicks = false,
+}: Crossing): typeof SWINGS {
   const at = (off: number): number => crosses + off / speed;
-  const { opens, open, falls, shut } = SWINGS;
+  const { opens, open, falls, shut } = kicks ? KICKED : SWINGS;
   return {
     opens: at(opens),
     open: at(open),
