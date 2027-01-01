@@ -10,12 +10,15 @@ under its own label, holds its own lease in the gpu-runs Worker and
 destroys only its own rental, so one that dies, is cancelled or races
 another leaves no card billing. The credit check counts the cards
 already out and reads the account again once its own is ordered; the
-limit on a card's price holds for each.
+limit on a card's price holds for each. Where Vast declines an order,
+the next best card is ordered rather than none.
 
 A rehearsal asks the browser what draws it. A card plays at the
 machine's speed, software at a tenth as before. What a rehearsal catches
 by looking, or a key it holds for just so long, is slowed on a card too,
-because word to a rented card and back takes as long as a lunge.
+because word to a rented card and back takes as long as a lunge. The
+score rehearsal no longer plays on without end after a game lost with no
+points: it waits for the glass to be free before the next coin.
 
 `pnpm rehearsals:affected` says which rehearsals a branch can affect,
 from a map of directories and the import graph, and says to play when in
