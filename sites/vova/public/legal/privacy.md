@@ -28,7 +28,7 @@ If a drawing is obscene, or gives away how to reach a real person, I may change 
 
 ## If you ask for notifications
 
-After you pin a drawing, the cube asks whether your browser should notify you if anything comes of it. If you say yes, your browser gets an address from its maker’s push service, which is Google’s, Mozilla’s, Apple’s or Microsoft’s, and the cube’s server keeps that address with your ID, without publishing it. When a creature made after your drawing first wakes, the server sends an empty message to the address, and your browser puts the words to it. So the push service never learns what the message is about, only that this site sent one to your browser, and when.
+After you pin a drawing, the cube asks whether your browser should notify you if anything comes of it. If you say yes, your browser gets an address from its maker’s push service, which is Google’s, Mozilla’s, Apple’s or Microsoft’s, and the cube’s server keeps that address with your ID, without publishing it. When a creature made after your drawing first wakes, the server sends an empty message to the address, and your browser puts the words to it. So the push service never learns what the message is about, only that this site sent one to your browser, and when. If your browser shows nothing, because it was closed, say, the server tries again at later wakings, for up to two weeks.
 
 The server deletes the address when you sign out in that browser, when you delete your data, and when the push service says the browser is no longer there. You can also take the permission back at any time in your browser’s settings.
 
