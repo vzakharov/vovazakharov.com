@@ -7,8 +7,8 @@ first evening the drawing stirs: a line over the walk, or, if they said
 yes to it after pinning, a push from their browser with the cube open or
 closed. Following either one stands them before their drawing, free of
 the teleportation tax that once, and a toast links to the creature's
-timetable at /cube/creatures. The makers of creatures already alive are
-told as well.
+timetable at /cube/creatures. Creatures alive before this are not told
+of.
 
 The server says only which creatures a player has yet to hear of; the
 page works out the hour, and shows none its own build lacks, so a tab

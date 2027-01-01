@@ -53,21 +53,20 @@ notification shown and swiped away, counts as told.
 
 ## Decisions
 
-Each is written into the plan as recommended; the four marked **?** are open for
-the operator, and silence takes the recommendation.
+The first four are the operator's.
 
-1. **? Where push is offered** — on a card of its own after pinning. Not inside
-   the CC0 dialog: whoever ticked "Don't ask me again" never sees that dialog,
-   and those are the players who pin most. _Alternative: a tick box in the
-   dialog._
-2. **? The trip is free, once per creature** — as redeeming a cubon is. Charging
+1. **Push is offered on a card of its own after pinning.** Not inside the CC0
+   dialog: whoever ticked "Don't ask me again" never sees that dialog, and those
+   are the players who pin most.
+2. **The trip is free, once per creature**, as redeeming a cubon is. Charging
    the teleportation tax for answering our own invitation would be rude, and a
-   player without the cubles could not come. _Alternative: the ordinary tax._
-3. **? Makers of the three creatures already alive are told too**, at the first
-   evening after this ships. _Alternative: only creatures made from now on._
-4. **? The line also shows while the creature is out**, not just before. It is
-   out 15–48 real minutes, and a player who comes in then would otherwise miss a
-   creature that is up at that moment. _Alternative: only while it stirs._
+   player without the cubles could not come.
+3. **Only creatures that come alive after this ships are told of**, that being
+   less to build: the row is written where `comesAlive` gives a drawing its
+   creature, which for the three alive today it has already done.
+4. **The line is due from the moment the drawing stirs**, and until its creature
+   is back on the paper at dawn. The creature is out 15–48 real minutes, and a
+   player who comes in then sees the line too.
 5. **A push is repeated each evening until a browser has shown it**, since most
    are closed at any one evening. Each expires at dawn, so nobody is told of a
    waking hours after it. After 14 days of none shown, the line in the game
@@ -98,10 +97,10 @@ them ever an entry of the public ledger:
   an address belongs to whoever signed in there last.
 - **`push_key`** — the one key pair.
 
-`comesAlive` adds a `woken` row for every creature whose drawing is a player's
-and that has none; a creature that leaves `CREATURES` loses its row, so its
-return is news again. `ledger.drop` deletes an account's rows from both tables.
-A drawing hidden since is skipped (`madeOf` is null for it).
+`comesAlive` writes a `woken` row in the one place it gives a player's drawing
+its creature, in the same transaction; a creature that leaves `CREATURES` loses
+its row, so its return is news again. `ledger.drop` deletes an account's rows
+from both tables. A drawing hidden since is skipped (`madeOf` is null for it).
 
 ### When
 
@@ -134,8 +133,8 @@ clock from one place.
   was seen. The address is a secret only that browser and we hold, so it is its
   own credential. The server keeps one push unanswered per player at a time; a
   second creature of theirs waits for its own next evening, which keeps an empty
-  push unambiguous. The case is real: two of today's three drawings were pinned
-  four and a half minutes apart.
+  push unambiguous. The case will come up: two of today's three drawings were
+  pinned four and a half minutes apart.
 
 **A server that posts to an address a client gave it** is a hole unless the
 address is checked: `notify` takes only `https` on the hosts of the four push
@@ -218,10 +217,11 @@ It stays one PR: half of it would tell players in a way the other half changes.
 - **Pure functions**: when a line is due (asleep, stirring, out, a creature this
   build lacks); whether to offer push; the fragment; the allowed hosts, with
   lookalikes (`fcm.googleapis.com.evil.example`).
-- **The world, over its test kit**: a row per player's creature and none for
-  nobody's; told once; push replacing the line; repeat and expiry at dawn; 14
-  days; the 30 minutes; two creatures of one player; 410; the waiver once and
-  the tax after it; `forget` leaving nothing.
+- **The world, over its test kit**: a row for a player's drawing as it comes
+  alive, none for nobody's and none for one alive before; told once; push
+  replacing the line; repeat and expiry at dawn; 14 days; the 30 minutes; two
+  creatures of one player; 410; the waiver once and the tax after it; `forget`
+  leaving nothing.
 - **Permission**: `visit` and `woke` on somebody else's creature are refused;
   `/shown` with an unknown address changes nothing and says nothing.
 - **The signature**: verified with the public half, `aud` and `exp` checked. The
