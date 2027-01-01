@@ -29,7 +29,7 @@ type RoomEquipped = InSetting & { stood: ReturnType<typeof equipped> };
 
 export function equippedIn(room: Room, holeOf: HoleOf): RoomEquipped {
   const setting = plantedSetting(room, holeOf(room));
-  return { setting, stood: equipped(setting, themeOf(room.n)) };
+  return { setting, stood: equipped(setting, themeOf(setting.dress)) };
 }
 
 /**

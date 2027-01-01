@@ -104,6 +104,7 @@ describe('settingOf', () => {
       grain,
       isRestroom: false,
       isByTrack: false,
+      dress: room.n,
     });
   });
 

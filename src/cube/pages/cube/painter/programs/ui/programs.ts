@@ -3,12 +3,14 @@
 import { DEPTH_FORMAT, SCENE_FORMAT } from '@/gpu/shared/frame';
 import { compiled } from '@/gpu/shared/shader';
 
+import { dressesOn, type Worn } from '@/cube/entities/world';
+
 import { outsideLensSource } from '../../../lens';
 import { VERTEX_LAYOUT } from '../../../mesh';
 import { MIRROR_FORMATS } from '../../reflection';
 
 /**
- * A floor's pipelines: its rooms' faces and the boards hung in them, drawn
+ * The pipelines of a floor's dress: its rooms' faces and the boards hung in them, drawn
  * as scene light and the mirrors it leaves; whoever walks among them and the
  * badges on those, drawn as what a mirror may hide; and the lens that makes
  * the frame of that.
@@ -36,10 +38,10 @@ type Layouts = {
 /** Compiles floors' shaders ahead of their being drawn. */
 export type Preparing = {
   /**
-   * Resolves once the shaders of `floors` are compiled, each in the air of
-   * floor `air`, its own where none is given; a floor's faces are uploaded
-   * only after that. Rejects with the compiler's words on a shader that does
-   * not compile.
+   * Resolves once the shaders of `floors` are compiled, one for each dress of
+   * theirs, in the air of floor `air`, the floor's own where none is given; a
+   * floor's faces are uploaded only after that. Rejects with the compiler's
+   * words on a shader that does not compile.
    */
   prepare: (floors: readonly number[], air?: number) => Promise<void>;
 };
@@ -52,10 +54,11 @@ export type Programs = Preparing & {
    */
   outsideLens: () => Promise<GPURenderPipeline>;
   /**
-   * Floor `n`'s program in the air of floor `air`, its own where none is
-   * given; throws where the floor was not prepared so.
+   * The program of a floor's rooms of one dress in the air of floor `air`, the
+   * floor's own where none is given; throws where the floor was not prepared
+   * so.
    */
-  of: (n: number, air?: number) => Program;
+  of: (worn: Worn, air?: number) => Program;
 };
 
 /** What the scene pass writes: scene light, then what a mirror keeps. */
@@ -69,14 +72,15 @@ const WALKER_TARGETS = SCENE_TARGETS.map((target, i) =>
   i === 1 ? target : { ...target, writeMask: 0 },
 );
 
-/** The WGSL of floor `n` in the air of floor `air`. */
-export type SourceOf = (n: number, air: number) => string;
+/** The WGSL of a room dressed as floor `dress` in the air of floor `air`. */
+export type SourceOf = (dress: number, air: number) => string;
 
-const keyOf = (n: number, air: number): string => `${String(n)}/${String(air)}`;
+const keyOf = (dress: number, air: number): string =>
+  `${String(dress)}/${String(air)}`;
 
 /**
- * Each floor's program on `device`, `sourceOf` its WGSL, compiled the first
- * time the floor is prepared; a lens draws into a target of `format`.
+ * Each dress's program on `device`, `sourceOf` its WGSL, compiled the first
+ * time a floor of it is prepared; a lens draws into a target of `format`.
  */
 export function createPrograms(
   device: GPUDevice,
@@ -139,13 +143,13 @@ export function createPrograms(
   const compiling = new Map<string, Promise<Program>>();
   const ready = new Map<string, Program>();
 
-  const compile = async (n: number, air: number): Promise<Program> => {
+  const compile = async (dress: number, air: number): Promise<Program> => {
     const shader = await compiled(
       device,
-      air === n
-        ? `Floor ${String(n)}'s shader`
-        : `Floor ${String(n)}'s shader in floor ${String(air)}'s air`,
-      sourceOf(n, air),
+      air === dress
+        ? `Floor ${String(dress)}'s shader`
+        : `Floor ${String(dress)}'s shader in floor ${String(air)}'s air`,
+      sourceOf(dress, air),
     );
     const pipeline = async (
       layout: GPUPipelineLayout,
@@ -179,7 +183,7 @@ export function createPrograms(
       lensOf(shader),
     ]);
     const program = { faces, walkers, badges, boards, lens };
-    ready.set(keyOf(n, air), program);
+    ready.set(keyOf(dress, air), program);
     return program;
   };
 
@@ -191,19 +195,21 @@ export function createPrograms(
     },
     prepare: async (floors, air) => {
       await Promise.all(
-        floors.map(async (n) => {
-          const key = keyOf(n, air ?? n);
-          const underWay = compiling.get(key) ?? compile(n, air ?? n);
-          compiling.set(key, underWay);
-          return underWay;
-        }),
+        floors.flatMap((n) =>
+          dressesOn(n).map(async (dress) => {
+            const key = keyOf(dress, air ?? n);
+            const underWay = compiling.get(key) ?? compile(dress, air ?? n);
+            compiling.set(key, underWay);
+            return underWay;
+          }),
+        ),
       );
     },
-    of: (n, air = n) => {
-      const program = ready.get(keyOf(n, air));
+    of: ({ n, dress }, air = n) => {
+      const program = ready.get(keyOf(dress, air));
       if (program === undefined) {
         throw new Error(
-          `Floor ${String(n)} is drawn in floor ${String(air)}'s air before it was prepared`,
+          `Floor ${String(n)}'s rooms dressed as floor ${String(dress)}'s are drawn in floor ${String(air)}'s air before it was prepared`,
         );
       }
       return program;

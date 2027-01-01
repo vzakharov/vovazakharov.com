@@ -97,7 +97,7 @@ export function metro({ bent, lens, regions, cut }: Land): Cutter & Grounds {
     wordOf: ([i, j]) => bent.station.at({ i, j }),
   });
   const rooms = metroRooms(lens, laid, cut);
-  const { isDoorOf } = metroDoors(regions, cut, rooms, laid);
+  const { isDoorOf, isCutOff } = metroDoors(regions, cut, rooms, laid);
 
   const isMaze = (room: Cell): boolean =>
     rooms.groundAt(metroRoomAt(room)) === 'maze';
@@ -130,9 +130,17 @@ export function metro({ bent, lens, regions, cut }: Land): Cutter & Grounds {
     return crossroads && stopAt(crossroads);
   };
 
+  /** A region no track comes near has nothing cut off it, which is not worth laying it out to learn. */
+  const isBackroom: Grounds['isBackroom'] = (room) =>
+    room.n === METRO_FLOOR &&
+    rooms.spotsBy(metroRoomAt(room)).length > 0 &&
+    isMaze(room) &&
+    isCutOff(room);
+
   return {
     groundOf,
     stationOf,
+    isBackroom,
     spansBy: (room) =>
       room.n === METRO_FLOOR ? rooms.spansBy(metroRoomAt(room)) : [],
     cutKind: (n, wall) => {

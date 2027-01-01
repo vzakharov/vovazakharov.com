@@ -11,7 +11,13 @@ import {
   wallsFrom,
 } from '../../floor';
 import { METRO_FLOOR, METRO_LAYOUT } from '../../metro';
-import { type Cell, cellsFrom, type Room, roomKey } from '../../room';
+import {
+  type Cell,
+  cellsFrom,
+  isSameCell,
+  type Room,
+  roomKey,
+} from '../../room';
 import { maze, mazeAfresh, type RolledMaze } from './maze';
 import { digest } from './maze.test-kit';
 import { squareHolding, squareToTell } from './told-walls';
@@ -50,6 +56,8 @@ function shutIn(rolled: RolledMaze, corner: Cell): string[] {
 
 describe('the metro', () => {
   const rolled = maze(WORLD);
+  const isBackroom = (cell: Cell): boolean => rolled.isBackroom(on(cell));
+
   for (const corner of CORNERS) {
     const name = `about (${corner.x}, ${corner.y})`;
 
@@ -85,6 +93,27 @@ describe('the metro', () => {
       }
     });
   }
+
+  it('has nothing but its own rooms lead to a backroom', () => {
+    const patch = cellsFrom(MIDDLE, ACROSS);
+    const ways = new Set<string>();
+    for (const wall of wallsFrom(MIDDLE, ACROSS)) {
+      const sides = [wall, farRoom(wall)] as const;
+      const back = sides.find((side) => isBackroom(side));
+      if (!back || rolled.cutKind(METRO_FLOOR, wall) === 'wall') continue;
+      for (const side of sides)
+        if (!isSameCell(side, back) && !isBackroom(side))
+          ways.add(rolled.groundOf(on(side)));
+    }
+    assert.ok(patch.some((cell) => isBackroom(cell)));
+    assert.ok(ways.size > 0 && !ways.has('maze'));
+  });
+
+  it('asks no door of a region it runs by with all its openings left', () => {
+    const corner = { x: 200_400n, y: 90_224n };
+    for (const cell of cellsFrom(corner, 2 * CELL_SIDE))
+      assert.equal(isBackroom(cell), false);
+  });
 
   it('is the same from wherever it is first asked about', () => {
     const afresh = mazeAfresh(WORLD);

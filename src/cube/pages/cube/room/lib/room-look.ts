@@ -119,13 +119,14 @@ export function roomLooks(
   const isLit = (room: Room): boolean =>
     isRoom(room.n, room.x, room.y) &&
     (walls.isRestroom(room) ||
-      (rolled.room.at(room).lamp >= themeOf(room.n).dark &&
+      (rolled.room.at(room).lamp >= themeOf(walls.dressOf(room)).dark &&
         !isSunk(walls.footingOf(room))));
   const look = (room: Room): RoomLook => {
     const { grain } = rolled.room.at(room);
     const roomKind = kindOf(room, walls);
     return {
       ...placed(eye, room),
+      dress: walls.dressOf(room),
       ...wallWords(wallsAbout(room, walls)),
       seed: grain,
       flags: roomFlags({

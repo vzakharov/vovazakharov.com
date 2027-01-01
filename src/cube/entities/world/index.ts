@@ -57,7 +57,7 @@ export {
   type SquareTold,
   squareToTell,
 } from './maze';
-export type { WithStations } from './metro';
+export { dressesOn, type WithDresses, type WithStations } from './metro';
 export {
   arrivedHome,
   arrivedOn,
@@ -105,6 +105,7 @@ export {
   box,
   type Cell,
   type DoorWall,
+  type Dressed,
   type EastOrSouth,
   type EyeRaised,
   face,
@@ -148,6 +149,7 @@ export {
   type WallMounted,
   type Whereabouts,
   type WithQuads,
+  type Worn,
 } from './room';
 export {
   firstOf,

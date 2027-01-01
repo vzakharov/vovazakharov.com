@@ -36,6 +36,7 @@ const shut = (grain: number): Setting => ({
   grain,
   isRestroom: false,
   isByTrack: false,
+  dress: 4,
 });
 
 const LAB: Furnished = { decor: [{ thing: 'lab-bench', perRoom: 0.7 }] };

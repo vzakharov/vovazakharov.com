@@ -5,9 +5,12 @@
 
 export { metro, METRO_LAYOUT } from './model/metro';
 export {
+  dressesOn,
+  dressOf,
   type Ground,
   type Grounds,
   METRO_FLOOR,
   ROOM_GROUNDS,
+  type WithDresses,
   type WithStations,
 } from './model/rooms';

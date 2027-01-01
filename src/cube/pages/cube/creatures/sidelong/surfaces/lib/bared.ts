@@ -92,7 +92,7 @@ function doorwayIn(plane: Plane): Vec3[] {
 
 function bare(face: Face, setting: Setting, along: Ranged | null): Floor {
   const plane = PLANES[face];
-  const { quads } = equipped(setting, themeOf(setting.room.n));
+  const { quads } = equipped(setting, themeOf(setting.dress));
   const solids = quads.map(({ corners }) =>
     corners.map((corner) => seenFrom(plane, corner)),
   );

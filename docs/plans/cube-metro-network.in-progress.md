@@ -45,7 +45,7 @@ from end to end.
   largest piece a tunnel leaves of a region is the region still, with a door
   onto the tunnel at every opening it had there and a door into each station at
   its corner. Crumbs of one or two rooms are niches of the tunnel. Larger ones
-  have a door onto it, and are the backrooms to come.
+  have a door onto it, and those nothing else leads to are the backrooms.
 - **Slanted walls, restrooms, rooms for sale and portals leave the tunnel
   alone.** A walk worked out by the server or a hint finds the way round.
 - **A wide hall is seen a bay at a time** (`sight/model/bays.ts`), by the worker
@@ -90,9 +90,21 @@ about it.
   colour, the two at a station touching and parting, and its scale in minutes on
   foot.
 
+**The backrooms.** The rooms one can only come to over the tracks are the
+offices of floor 2: its carpet, its desks and finds, its sounds. Some one room
+in 500 is one; half of their pieces have four rooms or more, and the largest met
+has 93.
+
+- **What is one** (`isBackroom`): a room of a piece the tunnel cut off, with no
+  way out but doors onto the metro, its neighbours' over a region's border
+  counted in.
+- **How it is dressed** (`dressOf`): every room wears the theme of some floor,
+  its own but for these. What furnishes, sounds and draws a room asks for its
+  dress; its air, its lens, its prices and its lettering stay floor 20's. Any
+  floor can have rooms dressed as another by this.
+
 ## Rest of the elephant
 
-- **Backrooms.** The cut-off rooms get floor 2's look and furniture.
 - **What was there before.** Rooms bought, things left and creatures living
   where a tunnel now runs. Wanted: one technique that serves the next change as
   well, and that the game explains in its own words, since "things will change"
@@ -132,6 +144,10 @@ Vova's.
 - The yellow strip is the same in every station, whatever else differs.
 - The maze's own rooms of floor 20 look as they did, though every station by
   them has a look of its own.
+- Only rooms reached over the tracks alone are backrooms: a cut-off piece with
+  an opening left into the maze of the next region is maze.
+- Backrooms are seen in floor 20's air and through its lens, though floor 2's in
+  everything else, and a dead end among them is for sale like any other.
 - Between the stations where lines meet there is another as soon as there is
   room for one, so they come rather evenly.
 - The beings of the server walk straight off platforms and through handrails.

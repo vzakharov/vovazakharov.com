@@ -29,6 +29,7 @@ const SETTING: Setting = {
   grain: 1,
   isRestroom: false,
   isByTrack: false,
+  dress: ROOM.n,
 };
 const WOOD = { stuff: 'wood' } as const;
 

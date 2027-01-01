@@ -103,8 +103,8 @@ function placeOn(
  */
 function firstBox(settings: readonly Setting[]): Find | null {
   for (const setting of settings) {
-    const { room } = setting;
-    const tops = topsOf(stoodIn(setting, themeOf(room.n).decor)).toSorted(
+    const { room, dress } = setting;
+    const tops = topsOf(stoodIn(setting, themeOf(dress).decor)).toSorted(
       (a, b) => areaOf(b.quad) - areaOf(a.quad),
     );
     for (const top of tops) {
@@ -123,7 +123,7 @@ function firstBox(settings: readonly Setting[]): Find | null {
 export const lyingIn = (setting: Setting, { box }: WithBox): Find | null =>
   roomKey(setting.room) === roomKey(box.room)
     ? box
-    : findIn(setting, themeOf(setting.room.n).decor);
+    : findIn(setting, themeOf(setting.dress).decor);
 
 /**
  * The welcome pen in the rooms of `settings`: on the first desk or lab bench
@@ -136,9 +136,9 @@ export function firstPen(
 ): LyingPen | null {
   const desks = settings
     .flatMap((setting) => {
-      const { room } = setting;
+      const { room, dress } = setting;
       const find = lyingIn(setting, { box });
-      const { decor } = themeOf(room.n);
+      const { decor } = themeOf(dress);
       return writtenAt(setting, FIRST_PEN.kind, find, decor).map((tops) => ({
         room,
         tops,
@@ -209,4 +209,4 @@ export const penLyingIn = (
 ): LyingPen | null =>
   roomKey(setting.room) === roomKey(pen.room)
     ? pen
-    : penIn(setting, find, themeOf(setting.room.n));
+    : penIn(setting, find, themeOf(setting.dress));

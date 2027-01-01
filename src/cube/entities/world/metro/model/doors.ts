@@ -5,7 +5,9 @@
  * piece itself: so nobody is walled in, whatever is taken. The largest piece is
  * the region still. It has a door by every opening the region had where the
  * metro runs now, so that two regions have theirs across the tunnel from each
- * other, and one at each station by it.
+ * other, and one at each station by it. The others are offcuts, with one door
+ * each, and the rooms of those nothing else leads to are backrooms: whoever is
+ * in one came over the metro.
  */
 import type { Centred } from '@/scene/shared/lib/plane';
 
@@ -76,6 +78,17 @@ function nearest<T extends Centred<Spot>>(
 export type MetroDoors = {
   /** Whether a door is in `wall`, between `room`, one left to the maze, and one of the metro's. */
   isDoorOf: (room: Cell, wall: Wall) => boolean;
+  /** Whether only the metro leads to `room`, one left to the maze. */
+  isCutOff: (room: Cell) => boolean;
+};
+
+/** A piece cut off from its region, by the rooms of other regions it still opens to. */
+type Offcut = { onward: readonly Cell[] };
+
+/** What the metro does to one region: the doors cut to get out of it, and which offcut each room cut off from it is in. */
+type Ways = {
+  doors: ReadonlySet<string>;
+  offcuts: ReadonlyMap<MetroRoom, Offcut>;
 };
 
 export function metroDoors(
@@ -84,7 +97,7 @@ export function metroDoors(
   { groundAt, spotsBy }: MetroRooms,
   { stationAt }: Tracks,
 ): MetroDoors {
-  const doors = memo<ReadonlySet<string>>(2 ** 10);
+  const ways = memo<Ways>(2 ** 10);
 
   const isMaze = (room: MetroRoom): boolean => groundAt(room) === 'maze';
 
@@ -184,11 +197,11 @@ export function metroDoors(
     );
   }
 
-  /** Where doors of `main`, what a region still is, are wanted. */
-  function wantedBy(region: Cell, main: Piece): Spot[] {
+  /** Where doors of `main`, what a region still is, are wanted for the openings `out` of it. */
+  function wantedBy(out: readonly Wall[], main: Piece): Spot[] {
     const isMain = new Set(main.rooms);
     const wanted: Spot[] = [];
-    for (const wall of outOf(region)) {
+    for (const wall of out) {
       const sides = [metroRoomAt(wall), metroRoomAt(farRoom(wall))];
       const own = sides.find((room) => isMain.has(room));
       if (own !== undefined && sides.every((room) => isMaze(room))) continue;
@@ -203,22 +216,40 @@ export function metroDoors(
     return wanted;
   }
 
-  function doorsAt(region: Cell): ReadonlySet<string> {
+  /** A piece as an offcut, `out` being the openings there were out of its region. */
+  function offcutOf({ rooms }: Piece, out: readonly Wall[]): Offcut {
+    const isOwn = new Set(rooms);
+    const onward = out.flatMap((wall) => {
+      const [near, far] = [wall, farRoom(wall)];
+      if (!isMaze(metroRoomAt(near)) || !isMaze(metroRoomAt(far))) return [];
+      if (isOwn.has(metroRoomAt(near))) return [far];
+      return isOwn.has(metroRoomAt(far)) ? [near] : [];
+    });
+    return { onward };
+  }
+
+  function waysAt(region: Cell): Ways {
     const [main, ...rest] = piecesOf(within(region));
-    if (main === undefined) return new Set();
+    const offcuts = new Map<MetroRoom, Offcut>();
+    if (main === undefined) return { doors: new Set(), offcuts };
+    const out = outOf(region);
     const cut: Shore[] = [];
     /** A wall that had an opening in it, and by preference one onto a tunnel. */
-    const byRight = ({ shores, rooms }: Piece): Shore => {
+    const byRight = ({ shores }: Piece): Shore | undefined => {
       const opened = shores.filter(({ isOpened }) => isOpened);
-      const found = opened.find(({ isStation }) => !isStation) ?? opened[0];
-      if (found === undefined) {
-        const [x, y] = placeOfMetroRoom(rooms[0] ?? 0);
+      return opened.find(({ isStation }) => !isStation) ?? opened[0];
+    };
+    for (const piece of rest) {
+      const door = byRight(piece);
+      if (door === undefined) {
+        const [x, y] = placeOfMetroRoom(piece.rooms[0] ?? 0);
         throw new Error(`No way out of room (${x}, ${y}) to the metro`);
       }
-      return found;
-    };
-    for (const piece of rest) cut.push(byRight(piece));
-    const wanted = wantedBy(region, main).map((at) => nearest(main.shores, at));
+      cut.push(door);
+      const offcut = offcutOf(piece, out);
+      for (const room of piece.rooms) offcuts.set(room, offcut);
+    }
+    const wanted = wantedBy(out, main).map((at) => nearest(main.shores, at));
     for (const door of wanted) if (door !== null) cut.push(door);
     const stations = main.shores.filter(({ isStation }) => isStation);
     for (const [i, j] of [
@@ -237,19 +268,44 @@ export function metroDoors(
       )
         cut.push(door);
     }
-    if (main.shores.length > 0 && cut.length === rest.length)
-      cut.push(byRight(main));
-    return new Set(cut.map(({ onto }) => mazeWallKey(onto)));
+    if (cut.length === rest.length) {
+      // With every opening it had out of it there still, it has a way out.
+      const door = byRight(main);
+      if (door !== undefined) cut.push(door);
+    }
+    return {
+      doors: new Set(cut.map(({ onto }) => mazeWallKey(onto))),
+      offcuts,
+    };
+  }
+
+  const waysBy = (room: Cell): Ways => {
+    const { x, y } = ownerOf(METRO_FLOOR, room);
+    const across = BigInt(CELLS_ACROSS);
+    const region = { x: x / across, y: y / across };
+    return ways(`${region.x}/${region.y}`, () => waysAt(region));
+  };
+
+  const offcutBy = (room: Cell): Offcut | undefined =>
+    waysBy(room).offcuts.get(metroRoomAt(room));
+
+  /** Offcuts may open to one another over their regions' border, and be cut off together. */
+  function isCutOff(room: Cell): boolean {
+    const own = offcutBy(room);
+    if (own === undefined) return false;
+    const reached = new Set([own]);
+    for (const { onward } of reached) {
+      for (const to of onward) {
+        const next = offcutBy(to);
+        if (next === undefined) return false;
+        reached.add(next);
+      }
+    }
+    return true;
   }
 
   return {
-    isDoorOf: (room, wall) => {
-      const { x, y } = ownerOf(METRO_FLOOR, room);
-      const across = BigInt(CELLS_ACROSS);
-      const region = { x: x / across, y: y / across };
-      return doors(`${region.x}/${region.y}`, () => doorsAt(region)).has(
-        mazeWallKey(wall),
-      );
-    },
+    isDoorOf: (room, wall) => waysBy(room).doors.has(mazeWallKey(wall)),
+    isCutOff,
   };
 }

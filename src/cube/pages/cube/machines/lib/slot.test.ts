@@ -12,6 +12,7 @@ const SETTING = {
   grain: 5,
   isRestroom: false,
   isByTrack: false,
+  dress: 1,
 } as const;
 
 const at = (room: Room, nth = 0) => slotOf({ ...SETTING, room }, nth);

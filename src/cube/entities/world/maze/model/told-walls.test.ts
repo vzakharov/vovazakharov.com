@@ -40,12 +40,15 @@ describe('a maze told its walls', () => {
     const corner = { x: 262_384n, y: 262_224n };
     const grounds = new Set<Ground>();
     const stations = new Set<string>();
+    let backrooms = 0;
     for (const room of cellsFrom(corner, 4 * CELL_SIDE)) {
       const at = { n: METRO_FLOOR, ...room };
       const square = squareHolding(at);
       if (!told.isTold(square)) told.tell(square, squareToTell(laid, square));
       assert.equal(told.groundOf(at), laid.groundOf(at));
       assert.deepEqual(told.spansBy(at), laid.spansBy(at));
+      assert.equal(told.isBackroom(at), laid.isBackroom(at));
+      if (told.isBackroom(at)) backrooms += 1;
       const station = told.stationOf(at);
       assert.deepEqual(station, laid.stationOf(at));
       assert.equal(station !== null, told.groundOf(at) === 'station');
@@ -54,6 +57,7 @@ describe('a maze told its walls', () => {
     }
     assert.ok(grounds.has('station') && grounds.has('tunnel'));
     assert.ok(stations.size > 0);
+    assert.ok(backrooms > 0);
   });
 
   it('answers from what it was told, laying nothing', () => {

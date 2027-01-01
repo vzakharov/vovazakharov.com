@@ -38,6 +38,7 @@ const cutAcross = (corner: Corner): Setting => {
     grain: 0,
     isRestroom: false,
     isByTrack: false,
+    dress: 4,
   };
 };
 

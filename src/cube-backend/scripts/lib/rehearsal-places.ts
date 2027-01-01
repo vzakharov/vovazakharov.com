@@ -174,7 +174,7 @@ export function eyeByBox(
   const { room, found } = nthIn(
     settings,
     (setting) => {
-      const find = findIn(setting, themeOf(setting.room.n).decor);
+      const find = findIn(setting, themeOf(setting.dress).decor);
       return find?.as === 'matchbox' && find.matches >= matches ? find : null;
     },
     turn,

@@ -19,6 +19,12 @@ export type Floored = { n: number };
 /** A room of floor `n`. */
 export type Room = Cell & Floored;
 
+/** What looks, furnishes and sounds a room: the theme of a floor, by its number. */
+export type Dressed = { dress: number };
+
+/** A floor's rooms of one dress. */
+export type Worn = Floored & Dressed;
+
 /** A thing of one room: a pill taken in it, a sign hung in it. */
 export type InRoomOf = { room: Room };
 

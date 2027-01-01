@@ -79,7 +79,7 @@ export function footfall(
   });
   const distance = across ? sidesOff : from.roomsAway;
   if (distance >= EARSHOT) return null;
-  const { footing } = themeOf(n).sound;
+  const { footing } = themeOf(plantedWalls.dressOf(source)).sound;
   return {
     kind: 'footfall',
     strength,

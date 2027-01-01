@@ -29,7 +29,7 @@ export function beingsHeard(ear: Pose, bodies: readonly Body[]): HeardBeing[] {
   return bodies.flatMap((body) => {
     const { id, at, being, gait } = body;
     if (being === undefined) return [];
-    const { footing } = themeOf(at.n).sound;
+    const { footing } = themeOf(plantedWalls.dressOf(at)).sound;
     const from = mouthReach(ear, body);
     return [{ id, seed: seedOf(id), being, gait, footing, from }];
   });

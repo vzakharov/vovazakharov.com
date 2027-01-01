@@ -20,6 +20,7 @@ const shut = (grain: number): Setting => ({
   grain,
   isRestroom: false,
   isByTrack: false,
+  dress: 4,
 });
 
 /** Everything a matchbox is left on, one of each to a crowded room. */

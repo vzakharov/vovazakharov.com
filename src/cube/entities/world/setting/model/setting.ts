@@ -4,6 +4,7 @@ import { type Sides, sidesBy } from '@/cube/shared/lib/sides';
 
 import { type Built, isLevel } from '../../footing';
 import {
+  type Dressed,
   type Facet,
   type InRoomOf,
   type Room,
@@ -66,6 +67,7 @@ export type AnyRoom = InRoomOf & { isRestroom: boolean };
  * `inPlace` stands them in the eye's.
  */
 export type Setting = AnyRoom &
+  Dressed &
   WallsIn & {
     /**
      * Which of its closed sides hold a door, whose doorway and the swing of
@@ -144,6 +146,7 @@ export const settingOf = (
   const { grain } = rolled.room.at(room);
   return {
     room,
+    dress: walls.dressOf(room),
     ...wallsIn(walls, room),
     doors: doorSides(walls, room),
     isByTrack: !isLevel(walls.footingOf(room)),

@@ -341,7 +341,9 @@ export async function createRenderer(
       encodeRepeats(repeats, (repeat) => {
         cover(
           encoder,
-          throughFloor ? programOf(lens).lens : outside.made().lens,
+          throughFloor
+            ? programOf({ n: lens, dress: lens }).lens
+            : outside.made().lens,
           [wholeUniforms.group, lensGroup],
           screen,
           {

@@ -38,6 +38,7 @@ const shut = (n: number, grain: number): Setting => ({
   grain,
   isRestroom: false,
   isByTrack: false,
+  dress: n,
 });
 
 const GRAINS = Array.from({ length: 400 }, (_, i) => 7919 * i + 3);

@@ -3,7 +3,7 @@ import { CEILING_HEIGHT, WALL_HALF } from '@/cube/shared/lib/room-shape';
 import type { Sides } from '@/cube/shared/lib/sides';
 
 import type { RolledMaze } from '../../maze';
-import type { WithStations } from '../../metro';
+import { dressOf, type WithDresses, type WithStations } from '../../metro';
 import {
   type DoorWall,
   isInnerWall,
@@ -28,8 +28,13 @@ export type Doors = { isDoor: (wall: DoorWall) => boolean };
 
 export type Doored = Walls & Doors;
 
-/** A floor's walls and doors, which of its rooms are restrooms or the metro's and of what station, and where its walls slant. */
-export type Laid = Doored & WithRestrooms & WithMetro & WithStations & Slanted;
+/** A floor's walls and doors, which of its rooms are restrooms or the metro's and of what station, what each is dressed as, and where its walls slant. */
+export type Laid = Doored &
+  WithRestrooms &
+  WithMetro &
+  WithStations &
+  WithDresses &
+  Slanted;
 
 /** `room`'s four walls in the order of `STEPS` — east, south, west, north. */
 export function wallsAround(
@@ -70,6 +75,7 @@ export function mazeDoored(rolled: RolledMaze): Laid {
     isRestroom,
     isMetro,
     stationOf: (room) => rolled.stationOf(room),
+    dressOf: (room) => dressOf(rolled, room),
     slants:
       process.env.NEXT_PUBLIC_CUBE_SLANTS === 'off'
         ? STRAIGHT

@@ -4,6 +4,7 @@ import {
   type Room,
   stepped,
   STEPS,
+  type WithDresses,
   type WithStations,
 } from '@/cube/entities/world';
 
@@ -29,10 +30,17 @@ export function stationLookBy(walls: WithStations, room: Room): number {
   return 0;
 }
 
-/** The pillars of `room`: its station's, or its floor's. */
-export function columnOf(walls: WithStations, room: Room): Column {
+/** The pillars of `room`: its station's, or those of what it is dressed as. */
+export function columnOf(
+  walls: WithStations & WithDresses,
+  room: Room,
+): Column {
   const look = lookIn(walls, room);
   return look === null
-    ? { halfWide: themeOf(room.n).pillar, quarterFaces: 0, flares: 0 }
+    ? {
+        halfWide: themeOf(walls.dressOf(room)).pillar,
+        quarterFaces: 0,
+        flares: 0,
+      }
     : stationColumn(look);
 }

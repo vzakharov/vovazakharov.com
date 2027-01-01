@@ -41,12 +41,30 @@ export type WithStations = {
   stationOf: (room: Room) => Stop | null;
 };
 
+/** The floor whose offices the backrooms are dressed as. */
+const BACKROOM_DRESS = 2;
+
+/** The dresses of floor `n`'s rooms, its own first. */
+export const dressesOn = (n: number): readonly number[] =>
+  n === METRO_FLOOR ? [n, BACKROOM_DRESS] : [n];
+
+export type WithDresses = {
+  /** The floor a room is dressed as: its own, but for a backroom. */
+  dressOf: (room: Room) => number;
+};
+
 export type Grounds = WithStations & {
   /** What a room is: on any floor but the metro's, the maze's own. */
   groundOf: (room: Room) => Ground;
+  /** Whether a room of the maze's is one the metro has cut off from the rest of it. */
+  isBackroom: (room: Room) => boolean;
   /** The stretches of track no further than `SPANS_BY` rooms from the square of `CELL_SIDE` rooms a room is in, none on any other floor. */
   spansBy: (room: Room) => readonly Span[];
 };
+
+/** The floor a room is dressed as. */
+export const dressOf = ({ isBackroom }: Grounds, room: Room): number =>
+  isBackroom(room) ? BACKROOM_DRESS : room.n;
 
 /** How far from a room's square the middle of a stretch of track told of is, at the most: past any its rooms have to do with. In rooms. */
 const SPANS_BY = 2;

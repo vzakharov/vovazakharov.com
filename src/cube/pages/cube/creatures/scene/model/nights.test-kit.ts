@@ -95,7 +95,7 @@ export async function nightsOut(
         inside,
         solidsIn: (room) => {
           const setting = inside(room);
-          const { quads } = equipped(setting, themeOf(room.n));
+          const { quads } = equipped(setting, themeOf(setting.dress));
           return [...quads, ...slantIn(setting)].filter(({ corners }) =>
             corners.some(([, up]) => up > 0.01),
           );

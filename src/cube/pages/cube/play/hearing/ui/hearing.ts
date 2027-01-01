@@ -104,7 +104,7 @@ const NO_BODIES = { beings: [], showers: [] };
 /** How the place an eye is in sounds, and the body's size in it. */
 function placeOf(at: Whereabouts): { sound: Sound; scale: number } {
   if (isOutside(at)) return { sound: BEACH, scale: 1 };
-  const { sound } = themeOf(at.n);
+  const { sound } = themeOf(plantedWalls.dressOf(at));
   return { sound, ...pick(at, 'scale') };
 }
 

@@ -136,7 +136,7 @@ export function createPortalPass(
   const badges = createBoardsDrawn(
     device,
     texturing(),
-    (n) => programOf(n, floor).badges,
+    (worn) => programOf(worn, floor).badges,
   );
 
   return {
@@ -145,14 +145,18 @@ export function createPortalPass(
       const next =
         scenery === null
           ? null
-          : drawnOf(device, scenery, (n) => programOf(n, air).faces);
+          : drawnOf(device, scenery, (worn) => programOf(worn, air).faces);
       rooms?.buffer.destroy();
       rooms = next;
     },
     shoot: (encoder, through, { uniforms: data, group, ...shot }) => {
       if (rooms === null) return null;
       device.queue.writeBuffer(uniforms.buffer, 0, data);
-      const stood = drawnOf(device, through.door, (n) => programOf(n).faces);
+      const stood = drawnOf(
+        device,
+        through.door,
+        (worn) => programOf(worn).faces,
+      );
       door?.buffer.destroy();
       door = stood;
       const pass = beginScene(
@@ -166,7 +170,11 @@ export function createPortalPass(
       moving =
         through.moving === null
           ? null
-          : drawnOf(device, through.moving, (n) => programOf(n, floor).walkers);
+          : drawnOf(
+              device,
+              through.moving,
+              (worn) => programOf(worn, floor).walkers,
+            );
       badges.upload(through.badges);
       ink.upload(through.ink);
       if (door !== null) {

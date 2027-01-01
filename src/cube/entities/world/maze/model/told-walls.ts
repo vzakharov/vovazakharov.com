@@ -44,15 +44,16 @@ const placeOfWall = ({ across, x, y }: Wall): number => {
 
 /**
  * What is told of a wall: the place of its kind in `WALL_KINDS`, over that the
- * place in `ROOM_GROUNDS` of the ground of the room that names it, and over that
- * one more than the place among its square's `stations` of the one the room is
- * of.
+ * place in `ROOM_GROUNDS` of the ground of the room that names it, over that
+ * whether the room is a backroom, and over that one more than the place among
+ * its square's `stations` of the one it is of.
  */
 const GROUND_SHIFT = 2;
-const STATION_SHIFT = 4;
+const BACKROOM_BIT = 1 << 4;
+const STATION_SHIFT = 5;
 const TWO_BITS = 3;
 /** The most stations a square can have rooms of: they are a region apart. */
-const MOST_STATIONS = 15;
+const MOST_STATIONS = 7;
 if (Math.max(WALL_KINDS.length, ROOM_GROUNDS.length) > TWO_BITS + 1) {
   throw new RangeError('More to tell of a wall than there are bits for');
 }
@@ -73,9 +74,8 @@ function groundAt(told: number): Ground {
 export type SquareTold = Tracked & {
   /**
    * The kinds of every wall named by a room of it, and what each room is, and
-   * of which station. What
-   * is no wall between two rooms of the floor, or no room of it, is left 0,
-   * never being asked about.
+   * of which station. What is no wall between two rooms of the floor, or no room
+   * of it, is left 0, never being asked about.
    */
   kinds: Uint8Array<ArrayBuffer>;
   /** The stations it has rooms of. */
@@ -84,7 +84,7 @@ export type SquareTold = Tracked & {
 
 /** What a copy of the same maze is to be told of `square`. */
 export function squareToTell(
-  { cutKind, groundOf, stationOf, spansBy }: Cutter & Grounds,
+  { cutKind, groundOf, isBackroom, stationOf, spansBy }: Cutter & Grounds,
   square: GridSquare,
 ): SquareTold {
   const { n, at } = square;
@@ -104,6 +104,7 @@ export function squareToTell(
     if (!isRoom(n, x, y)) return 0;
     const room =
       (ROOM_GROUNDS.indexOf(groundOf({ n, x, y })) << GROUND_SHIFT) |
+      (isBackroom({ n, x, y }) ? BACKROOM_BIT : 0) |
       stationBits(stationOf({ n, x, y }));
     const far = farRoom(wall);
     if (!isRoom(n, far.x, far.y)) return room;
@@ -142,6 +143,12 @@ export function toldFirst(laid: Cutter & Grounds): Told {
     groundOf: (room) => {
       const ground = toldOfRoom(room);
       return ground === undefined ? laid.groundOf(room) : groundAt(ground);
+    },
+    isBackroom: (room) => {
+      const one = toldOfRoom(room);
+      return one === undefined
+        ? laid.isBackroom(room)
+        : (one & BACKROOM_BIT) !== 0;
     },
     stationOf: (room) => {
       const station = toldOfRoom(room);

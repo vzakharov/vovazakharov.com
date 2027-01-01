@@ -39,6 +39,7 @@ export {
   type Cell,
   cellsFrom,
   distinctRooms,
+  type Dressed,
   type Floored,
   type InRoomOf,
   isRoom,
@@ -52,6 +53,7 @@ export {
   stepped,
   STEPS,
   straightSteps,
+  type Worn,
 } from './model/room';
 export { roomNumber } from './model/room-number';
 export {

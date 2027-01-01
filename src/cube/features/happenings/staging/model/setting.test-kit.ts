@@ -23,6 +23,7 @@ export const settingOf = (
   grain,
   isRestroom: false,
   isByTrack: false,
+  dress: 7,
 });
 
 /** A second since the epoch for an act under test to have begun at. */
