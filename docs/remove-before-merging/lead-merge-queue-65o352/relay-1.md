@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 14:19 UTC on 2027-01-01.
+State checked at 14:18 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -271,9 +271,13 @@ yourself, archive the old and start a new (relay take) on 2"
     - Agent: started Rented GPU: a card for each rehearsal, all at once,
       `session_01WLCYzwFAfbMzNWrbY5HsPh`, allowed three sets of five for trying it. Answer:
       about 10 cents the set; 4 min of each run is setting up; the mannequin ones play at a
-      tenth of the speed (`SLOWLY`), set for drawing without a card. Proposed, waiting for
-      Vova: quicker on a card, and only the rehearsals a change can affect before a merge,
-      all of them on `main` after it. On a yes, pass both to that session.
+      tenth of the speed (`SLOWLY`), set for drawing without a card. Asked: "May
+      the new session also speed up the mannequin rehearsals on a GPU, and have us play only
+      the related ones before a merge and all five on main after it?"
+40. **Vova**: "Yes sure"
+    - Agent: passed it on, with a budget for trying of six sets, about 60 cents; merges that
+      can't reach the cube skip the set on `main`. From now on a branch plays only the
+      rehearsals its diff can affect, and its attestation names the rest and why.
 
 ## 3. Intent
 
