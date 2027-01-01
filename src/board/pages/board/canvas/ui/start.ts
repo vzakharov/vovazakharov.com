@@ -94,10 +94,8 @@ type Live = Capabilities & {
   allowed: boolean | null;
 };
 
-/** `undefined` where the page is not on claude.ai, which has nothing to go live with. */
-async function live(): Promise<Live | undefined> {
+async function live(): Promise<Live> {
   const capabilities = await connect();
-  if (capabilities === undefined) return undefined;
   const { user } = capabilities;
   return {
     ...capabilities,
@@ -146,6 +144,5 @@ export async function startBoard(): Promise<void> {
     return;
   }
   document.body.dataset['ready'] = 'true';
-  const found = await live();
-  if (found !== undefined) goLive(board, found);
+  goLive(board, await live());
 }

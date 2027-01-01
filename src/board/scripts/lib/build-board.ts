@@ -141,19 +141,14 @@ async function compose(board: string): Promise<{ html: string; said: string }> {
   };
 }
 
-/** Writes `pages` into `out` with the board's pictures and icons beside them, and says so. */
-async function writeOut(
-  board: string,
-  out: string,
-  pages: Readonly<Record<string, string>>,
-  said: string,
-): Promise<void> {
+/** The page for the Artifact tool, `index.html`, and for a browser opening it from disk, `local.html`, with the board's pictures and icons beside them. */
+export async function buildBoard(board: string, out: string): Promise<void> {
+  const { html, said } = await compose(board);
   await mkdir(path.join(out, IMAGES), { recursive: true });
-  await Promise.all(
-    Object.entries(pages).map(async ([name, html]) =>
-      writeFile(path.join(out, name), html),
-    ),
-  );
+  await Promise.all([
+    writeFile(path.join(out, 'index.html'), html),
+    writeFile(path.join(out, 'local.html'), wrapped(html)),
+  ]);
   const images = await imagesOf(board);
   await Promise.all(
     images.map(async (name) =>
@@ -172,17 +167,6 @@ async function writeOut(
   );
   process.stdout.write(
     `wrote ${path.relative(REPO_ROOT, out)}/index.html (${said}, ${images.length} images, ${icons.length} icons)\n`,
-  );
-}
-
-/** The page for the Artifact tool, `index.html`, and for a browser opening it from disk, `local.html`. */
-export async function buildBoard(board: string, out: string): Promise<void> {
-  const { html, said } = await compose(board);
-  await writeOut(
-    board,
-    out,
-    { 'index.html': html, 'local.html': wrapped(html) },
-    said,
   );
   const copies = copiesFile(board);
   const listed = await readFile(copies, 'utf8').catch(ifMissing(undefined));

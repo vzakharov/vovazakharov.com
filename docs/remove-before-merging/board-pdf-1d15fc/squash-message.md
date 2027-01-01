@@ -5,17 +5,19 @@ Vova asked for the cube board without a claude.ai page, which exists
 once per account and has to be republished on each change. It is now a
 page of the site, and a file on request.
 
-vovazakharov.com/cube/board is the board as `main` has it: read-only,
-unlisted and `noindex`. The deploy writes it into vova's export after
-the build, and a push that changes `src/cube-board` or `src/board`
-publishes vova whatever its subject, since board edits land mostly as
-`docs:` and `chore:`. Fit zooms out far enough for a phone.
+vovazakharov.com/cube/board is the board as `main` has it: a React page
+on a static route, read-only, unlisted and `noindex`. Only what is near
+the screen is in the page, each picture from the smallest of the copies
+the build makes, since the whole board decodes to some 600 MB. A push
+that changes `src/cube-board` or `src/board` publishes vova whatever its
+subject, since board edits land mostly as `docs:` and `chore:`.
 
 `pnpm board pdf <board.yaml>` prints a board whole on one page: vector
 text, at the board's own size, or scaled to fit the 14,400 points a
 side that PDF readers accept. Its pictures become JPEGs, since Chromium
-stores anything else close to uncompressed. The cube board is 21 MB, or
-11 MB with `--light`; `--density` and `--quality` tune it by hand.
+stores anything else close to uncompressed. The cube board
+is 11 MB with `--light`; `--density` and `--quality` tune it by hand. A
+board with a `served.json` prints from its page on the site it names.
 
 The cube board's `copies.json` is gone, and that file now decides
 whether a board is published as an artifact at all. The island board
