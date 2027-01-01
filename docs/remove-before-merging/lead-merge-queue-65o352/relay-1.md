@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 11:50 UTC on 2027-01-01.
+State checked at 12:14 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -255,7 +255,8 @@ yourself, archive the old and start a new (relay take) on 2"
 36. **Vova**: "#362, let's finalize"; then, quoting "make it a normal React page at the
     same address, before #374 merges,": "yes, let's do it"
     - Agent: started a fresh session on each branch by `/relay take`; asked about the
-      island board once more, the yes not naming it.
+      island board once more, the yes not naming it. Then, on notifications, three times:
+      "May I merge 378 now?"
 
 ## 3. Intent
 
@@ -333,7 +334,10 @@ the session's cost row. `main` is at `0a4690e11` (#377).
   layout recipe and the `arcade-scores` overlap in its brief. It merges `main` and vets now,
   and holds its rehearsals until told that #369 is in, whose fix of `rehearse-score.ts` its
   `score` needs. It also counts again how many live scores sit on machines whose game
-  changes: Vova was told two, on 30 December.
+  changes: Vova was told two, on 30 December. By 12:13 `main` at `0a4690e11` was in and vet
+  green on `d82e99fb7c`; three live scores, still two affected. Told to Vova: a page left
+  open across its deploy plays the old hunters while the server replays the new, so its
+  score could come out different (read in the code; lead: leave it).
 - **#369** keeps an old session from deleting the player who came after it, and moves
   the account's rules into their entity — `fix(vova)`, publishes; first in the queue,
   a draft at `78264e529`, which is `b5812ffc1` plus its own parking summary,
@@ -484,8 +488,12 @@ Vova's yes being given (§ 2, item 34), then go on dispatching the merges: "I wa
 - **After every merge to `main`** that changes `src/cube-board` or `src/board`,
   until #374 lands, message the board's session, `session_01WLCYzwWk2t5eJU9Ta2wG5R`.
 - **Before every merge**, look whether the PR's board files say what it changes.
-- **Index files**, `session_01WLCYzwPMHpCUVFSr5BMZ2M` → behind #369 and #362; publishes
-  nothing; tell it when to take `main` in, then ask for Vova's word.
+- **#378**, index files hold re-exports only, `refactor:`, publishes nothing → **attested at
+  `da82f1c159`, the gate walked and clear; waits for Vova's word alone.** First in the queue
+  while #369 is being built; if #369 or #362 lands before it, it catches up again. After it
+  lands, tell both: its lint rule holds their index files too, and `deploy.yml` reads the
+  live Worker's address from `backend-protocol/backend.ts`. Index files: only re-exports, and
+  a lint rule for it, `session_01WLCYzwPMHpCUVFSr5BMZ2M`, to be archived then.
 - **When #369 is in** → tell #362's session, which then catches up, vets, rehearses and
   attests; then ask Vova for its merge.
 - **#374** → on Vova's answer about the island board, pass it on; its turn is after #362.
