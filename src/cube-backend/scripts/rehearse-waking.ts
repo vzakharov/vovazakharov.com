@@ -235,11 +235,23 @@ async function pushed(rig: Rig, cast: Cast): Promise<void> {
   await page.leave();
 }
 
+/**
+ * Whether the start menu is up with the page's code behind it, as page source:
+ * the static HTML has the menu too, and comes up out of the dark.
+ */
+const MENU_UP = `(() => {
+  const play = [...document.querySelectorAll('button')].find(({ textContent }) => textContent === 'Play');
+  const isLive = Object.keys(play ?? {}).some((key) => key.startsWith('__react'));
+  return isLive && document.getAnimations().length === 0;
+})()`;
+
 async function linked(rig: Rig, cast: Cast): Promise<void> {
   const { page } = cast;
   const room = await outFor(rig, cast);
   await page.load('/cube#woken', true);
+  await once(async () => isSo(page, MENU_UP), 'No start menu came up');
   await reads(page, 'Sign in to talk');
+  assert.equal(await page.evaluate('location.hash', z.string()), '#woken');
   await page.shoot(path.join(FRAMES, 'signed-out.jpg'));
   await met(rig, cast, room, async () => page.open('/cube#woken'));
   await shoot('opened', page);
