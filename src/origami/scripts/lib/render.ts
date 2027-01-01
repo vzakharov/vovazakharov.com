@@ -33,16 +33,6 @@ export type Shot = {
   readonly frames: readonly Framing[];
 };
 
-<<<<<<< HEAD
-const consoleCallSchema = z.object({
-  type: z.string(),
-  args: z.array(
-    z.object({ value: z.unknown(), description: z.string().optional() }),
-  ),
-});
-
-=======
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 async function page(): Promise<string> {
   const bundle = await build({
     entryPoints: [path.resolve(import.meta.dirname, 'render-page.ts')],
@@ -89,27 +79,9 @@ export async function render(
     const errors: string[] = [];
     const report = (message: string) => {
       errors.push(message);
-<<<<<<< HEAD
-    });
-    tab.on('Runtime.consoleAPICalled', (params) => {
-      const { type, args } = consoleCallSchema.parse(params);
-      if (type === 'error') {
-        errors.push(
-          args
-            .map(({ value, description }) =>
-              typeof value === 'string'
-                ? value
-                : (description ?? JSON.stringify(value)),
-            )
-            .join(' '),
-        );
-      }
-    });
-=======
     };
     const tab = await openTab(browser, report);
     await watchPageErrors(tab, report);
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
     const healthy = () => {
       if (errors.length > 0) {
         throw new Error(`render page failed:\n${errors.join('\n')}`);

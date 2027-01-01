@@ -36,11 +36,6 @@ import { comesAlive, drawnThere } from './alive';
 import { chronicleIn, type Tell } from './chronicle';
 import { type Figures, figuresIn } from './figures';
 import { forgets } from './forgetting';
-<<<<<<< HEAD:src/cube-backend/app/live/world.ts
-import { gifted } from './gift';
-import type { Order } from './orders';
-=======
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b:src/cube-backend/widgets/world/model/world.ts
 import { saidSchema, type WorldParts } from './parts';
 import { carrying, type Guest, leftBy, type Player } from './players';
 import { reachIn } from './reaching';

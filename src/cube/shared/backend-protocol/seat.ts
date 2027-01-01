@@ -1,10 +1,7 @@
 import { z } from 'zod';
 
-<<<<<<< HEAD
-=======
 import type { Ticked } from '@/kernel/shared/typings';
 
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 import { roomKeySchema } from './presence';
 
 /**

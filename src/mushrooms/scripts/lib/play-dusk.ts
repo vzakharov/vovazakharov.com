@@ -17,16 +17,10 @@ import { z } from 'zod';
 import { DUSK_MS } from '@/mushrooms/shared/world';
 
 import {
-<<<<<<< HEAD
-  type controlsSchema,
-  duskShownSchema,
-  firefliesSchema,
-=======
   type Controls,
   duskShownSchema,
   firefliesSchema,
   type Point,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   pointSchema,
   stateSchema,
   sunAtSchema,
@@ -77,12 +71,7 @@ async function shootFlare(
     '__probe.eye()',
     z.object({ width: z.number(), height: z.number() }),
   );
-<<<<<<< HEAD
-  const off = ({ x, y }: z.infer<typeof pointSchema>) =>
-    Math.hypot(x - width / 2, y - height / 2);
-=======
   const off = ({ x, y }: Point) => Math.hypot(x - width / 2, y - height / 2);
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   const lit = await page.evaluate('__probe.fireflies()', firefliesSchema);
   const tapped = lit
     .filter(({ x, y }) => x > 0 && x < width && y > 0 && y < height)
@@ -115,17 +104,10 @@ async function shootFlare(
 /** Every piece the house picker offers put into each of the opening's mushrooms, the newest first, and the picker closed and the mushroom let go, so no glow of a selection lies over the windows. */
 async function furnish(
   page: Page,
-<<<<<<< HEAD
-  controls: z.infer<typeof controlsSchema>,
-  expect: Expect,
-): Promise<void> {
-  const pick = async (at: z.infer<typeof pointSchema>) => {
-=======
   controls: Controls,
   expect: Expect,
 ): Promise<void> {
   const pick = async (at: Point) => {
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
     await page.tap(at);
     await page.step(6);
   };
@@ -160,11 +142,7 @@ async function furnish(
 
 export async function playDusk(
   page: Page,
-<<<<<<< HEAD
-  controls: z.infer<typeof controlsSchema>,
-=======
   controls: Controls,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
@@ -228,11 +206,7 @@ export async function playDusk(
 /** The meadow on a dark page: in full day all the same, dusk being the game's. */
 export async function playDark(
   page: Page,
-<<<<<<< HEAD
-  _controls: z.infer<typeof controlsSchema>,
-=======
   _controls: Controls,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   expect: Expect,
 ): Promise<void> {
   const opened = await page.evaluate('__probe.dusk()', duskShownSchema);

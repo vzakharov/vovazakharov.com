@@ -34,10 +34,7 @@ export const stateSchema = z.object({
   clock: z.number(),
 });
 export const pointSchema = z.object({ x: z.number(), y: z.number() });
-<<<<<<< HEAD
-=======
 export type Point = z.infer<typeof pointSchema>;
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 /** A flower by its id, at a point. */
 export const flowerAtSchema = pointSchema.extend({ id: z.string() });
 /** `__probe.map()`: as last drawn, the map's centre (plane, clump sizes), middle and scale (CSS px, a clump size), and where its flowers, the child and his heading show (CSS px). */

@@ -16,15 +16,9 @@ import {
 } from '@/mushrooms/shared/world';
 
 import {
-<<<<<<< HEAD
-  type cameraSchema,
-  type controlsSchema,
-  eyeSchema,
-=======
   type Controls,
   eyeSchema,
   type Point,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   pointSchema,
 } from './mushroom-probe-answers.ts';
 import {
@@ -48,17 +42,10 @@ const RISEN = Math.ceil(RISE_EASE * FPS) + 30;
  * stands at the finger's row within `UNDER_SHARE` of the swipe.
  */
 function checkUnderFinger(
-<<<<<<< HEAD
-  camera: z.infer<typeof cameraSchema>,
-  pressed: Seen,
-  start: z.infer<typeof pointSchema>,
-  fingers: ReadonlyArray<z.infer<typeof pointSchema>>,
-=======
   camera: Camera,
   pressed: Seen,
   start: Point,
   fingers: readonly Point[],
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   eyes: readonly Seen[],
   expect: Expect,
   note: (line: string) => void,
@@ -90,13 +77,8 @@ function checkUnderFinger(
 
 export async function playFlightDrag(
   page: Page,
-<<<<<<< HEAD
-  controls: z.infer<typeof controlsSchema>,
-  camera: z.infer<typeof cameraSchema>,
-=======
   controls: Controls,
   camera: Camera,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {

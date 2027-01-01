@@ -23,19 +23,11 @@ import {
 } from '@/mushrooms/entities/mushroom/index.node-safe';
 
 import {
-<<<<<<< HEAD
-  type controlsSchema,
-  eyeSchema,
-  flowerAtSchema,
-  mapShownSchema,
-  type pointSchema,
-=======
   type Controls,
   eyeSchema,
   flowerAtSchema,
   mapShownSchema,
   type Point,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   stateSchema,
 } from './mushroom-probe-answers.ts';
 import {
@@ -70,11 +62,7 @@ const seenSchema = z.array(flowerAtSchema);
 
 export async function playMap(
   page: Page,
-<<<<<<< HEAD
-  controls: z.infer<typeof controlsSchema>,
-=======
   controls: Controls,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
@@ -116,11 +104,7 @@ export async function playMap(
     const { drawn } = shown;
     if (drawn) {
       const { child, ahead, flowers, things, scale } = drawn;
-<<<<<<< HEAD
-      const onSheet = ({ x, y }: z.infer<typeof pointSchema>) =>
-=======
       const onSheet = ({ x, y }: Point) =>
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
         x > 0 && x < eye.width && y > 0 && y < eye.height;
       const off = [child, ...flowers].filter((at) => !onSheet(at));
       expect(
@@ -244,11 +228,7 @@ export async function playMap(
 /** Furnishes the selected mushroom, the newest, with the house picker's `pieces`, and fails unless it holds them after. */
 async function furnishNewest(
   page: Page,
-<<<<<<< HEAD
-  controls: z.infer<typeof controlsSchema>,
-=======
   controls: Controls,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   expect: Expect,
   pieces: readonly number[],
 ): Promise<void> {

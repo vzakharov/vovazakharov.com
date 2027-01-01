@@ -5,10 +5,6 @@ import { isDeepStrictEqual } from 'node:util';
 import {
   type Drawing,
   JOTTED_ON,
-<<<<<<< HEAD
-  pointsIn,
-=======
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   strokesSchema,
 } from '@/cube/shared/backend-protocol';
 import { waveIn } from '@/cube/features/paper/index.test-only';

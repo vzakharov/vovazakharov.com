@@ -26,11 +26,7 @@ import {
 
 import {
   cameraSchema,
-<<<<<<< HEAD
-  type controlsSchema,
-=======
   type Controls,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   eyeSchema,
   insectsSchema,
   pointSchema,
@@ -70,11 +66,7 @@ const BACK_TRIES = 6;
  */
 async function perchesBack(
   page: Page,
-<<<<<<< HEAD
-  controls: z.infer<typeof controlsSchema>,
-=======
   controls: Controls,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   expect: Expect,
   note: Note,
 ): Promise<number> {
@@ -121,11 +113,7 @@ async function perchesBack(
 
 export async function playVeer(
   page: Page,
-<<<<<<< HEAD
-  controls: z.infer<typeof controlsSchema>,
-=======
   controls: Controls,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   expect: Expect,
   note: Note,
 ): Promise<void> {

@@ -6,13 +6,9 @@ import { LANGUAGE_VERSION } from '@/arcade/entities/game';
 
 import {
   type Denial,
-<<<<<<< HEAD
   floorOf,
   initialsOf,
-  LONGEST_PLAY,
-=======
   isKeepable,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   type Recorded,
   roomOfMachine,
   SCORE_PRICE,

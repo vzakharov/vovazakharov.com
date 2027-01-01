@@ -15,20 +15,14 @@ import { createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 
 import {
-<<<<<<< HEAD
-=======
   DAILY_GIFT,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   type Death,
   deathSchema,
   doerOf,
   type Drawing,
   type Entry,
   entrySchema,
-<<<<<<< HEAD
-=======
   FIRST_GIFT,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   type Gift,
   GIFT_DAYS,
   GIFTED_TO,
@@ -218,18 +212,6 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
       const row = db.select().from(drawn).where(eq(drawn.room, room)).get();
       if (row === undefined || pinnedIn(room)?.fate === 'hidden') return null;
       return strokesSchema.parse(row.redrawn ?? row.strokes);
-<<<<<<< HEAD
-    },
-
-    /** Drops a player's own strokes in the restroom of key `room` where others hang in place of them. */
-    keepShown: (room: string): void => {
-      const shown = sql`coalesce(${drawn.redrawn}, ${drawn.strokes})`;
-      db.update(drawn)
-        .set({ strokes: shown, redrawn: null })
-        .where(eq(drawn.room, room))
-        .run();
-=======
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
     },
 
     /** Drops the drawing in the restroom of key `room`. */

@@ -3,11 +3,7 @@ import { z } from 'zod';
 import { LISTED, type WithScore } from '@/arcade/shared/scores';
 
 import { base64url } from './base64url';
-<<<<<<< HEAD
-import { tendedSchema, withInkSchema } from './drawing';
-=======
 import { PIN_LICENCE, tendedSchema, withInkSchema } from './drawing';
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 import { roomKeySchema } from './presence';
 import { machineSchema, seedSchema, sentenceSchema } from './seat';
 import { bytes32Schema, type Unnumbered } from './wire';
@@ -26,26 +22,6 @@ const carriedBoxSchema = z.object({
 });
 
 export type Matchbox = z.infer<typeof carriedBoxSchema>;
-<<<<<<< HEAD
-
-const pointSchema = z.object({ u: z.number(), v: z.number() });
-
-/** Where a room's sign hung when the room was bought. */
-export const mountSchema = z.object({
-  at: pointSchema,
-  facing: pointSchema,
-  onPost: z.boolean(),
-});
-
-/** What a room's sale leaves of it: whose it is, by public ID, and its sign. */
-const lotSchema = z.object({ owner: bytes32Schema, mount: mountSchema });
-
-/** The rooms anybody has bought, by `roomKey`. */
-export type Sold = ReadonlyMap<string, z.infer<typeof lotSchema>>;
-
-export type WithSold = { sold: Sold };
-=======
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 
 /** Whole, and never below nothing. */
 export const cublesSchema = z.number().int().nonnegative();
@@ -80,8 +56,6 @@ export type ScoredAt = z.infer<typeof scoredSchema>;
 /** Grows with every entry written, so that the later of two can be told. */
 const writtenSchema = z.object({ seq: z.number().int().positive() });
 const ofRoomSchema = writtenSchema.extend({ room: roomKeySchema });
-<<<<<<< HEAD
-=======
 
 /** What a room's sale leaves of it: whose it is, by public ID, and its turn among the rooms sold. */
 const lotSchema = writtenSchema.extend({ owner: bytes32Schema });
@@ -90,7 +64,6 @@ const lotSchema = writtenSchema.extend({ owner: bytes32Schema });
 export type Sold = ReadonlyMap<string, z.infer<typeof lotSchema>>;
 
 export type WithSold = { sold: Sold };
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 
 /** One of the beats a room's happenings keep. */
 const beatSchema = z.number().int();
@@ -133,20 +106,12 @@ export type CarriedPen = z.infer<typeof carriedPenSchema>;
  * hangs as nobody's once its player's data is gone, or where no player pinned
  * it. One pinned before its player was asked for a `licence` has none.
  */
-<<<<<<< HEAD
-export const hungDrawingSchema = ofRoomSchema.extend({
-=======
 const hungDrawingSchema = ofRoomSchema.extend({
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   ...tendedSchema.shape,
   about: z.literal('drawing'),
   receipt: receiptSchema,
   reserved: cublesSchema,
-<<<<<<< HEAD
-  from: z.string().min(1).optional(),
-=======
   licence: z.literal(PIN_LICENCE).optional(),
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 });
 
 export type Hung = z.infer<typeof hungDrawingSchema>;

@@ -31,11 +31,8 @@ export const bytes32Schema = z.string().regex(/^[\w-]{43}$/);
  * which the Worker asks Google whose it is.
  */
 const signedSchema = z.object({ token: z.string().min(1) });
-<<<<<<< HEAD
-=======
 
 export const FORGET_PATH = '/forget';
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 
 /**
  * `POST /forget`: the Google account, and the session of the player whose data
@@ -45,16 +42,12 @@ export const forgetRequestSchema = signedSchema.extend({
   session: z.string().optional(),
 });
 
-<<<<<<< HEAD
-/** `POST /session`: the Google account, and the cube key its Drive holds. */
-=======
 export const SESSION_PATH = '/session';
 
 /**
  * `POST /session`: the Google account, and the cube key its Drive holds,
  * answered with a `sessionSchema`, or a `refusalSchema` and a 403.
  */
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 export const sessionRequestSchema = signedSchema.extend({ key: bytes32Schema });
 
 /** Where the page has Google's tokens made, which takes the client's secret. */

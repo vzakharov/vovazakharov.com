@@ -17,11 +17,7 @@ import { WINDOW_SWING } from '@/mushrooms/features/worm-peeks/index.node-safe';
 
 import {
   boxSchema,
-<<<<<<< HEAD
-  type controlsSchema,
-=======
   type Controls,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   poseSchema,
   stateSchema,
   topSchema,
@@ -41,11 +37,7 @@ const SWINGING = Math.ceil((WINDOW_SWING * 1000) / FRAME_MS) - 1;
 
 export async function playWorms(
   page: Page,
-<<<<<<< HEAD
-  controls: z.infer<typeof controlsSchema>,
-=======
   controls: Controls,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {

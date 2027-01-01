@@ -29,10 +29,6 @@ export {
   type Entry,
   entrySchema,
   type Hung,
-<<<<<<< HEAD
-  hungDrawingSchema,
-=======
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   isOfScores,
   type Ledger,
   LEDGER_PATH,
@@ -67,10 +63,7 @@ export {
   filmingSchema,
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
-<<<<<<< HEAD
   floorOf,
-=======
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   type Location,
   locationSchema,
   type Movement,
@@ -82,10 +75,7 @@ export {
   type Pushed,
   roomKeySchema,
   SCREAM_CARRIES,
-<<<<<<< HEAD
-=======
   SOCKET_LIMITS,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   wayThroughSchema,
 } from './presence';
 export {
@@ -107,10 +97,7 @@ export {
 export { initialsOf, shownId, syllablesOf } from './shown-id';
 export {
   bytes32Schema,
-<<<<<<< HEAD
-=======
   FORGET_PATH,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   forgetRequestSchema,
   GOOGLE_CLIENT_ID,
   GOOGLE_PATH,
@@ -119,10 +106,7 @@ export {
   type Refusal,
   REFUSALS,
   refusalSchema,
-<<<<<<< HEAD
-=======
   SESSION_PATH,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   sessionRequestSchema,
   sessionSchema,
   SIGNED_IN_PATH,
@@ -131,20 +115,14 @@ export {
   type Asked,
   type Command,
   commandSchema,
-<<<<<<< HEAD
-=======
   DAILY_GIFT,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   type Death,
   deathSchema,
   type Denial,
   FIRST_GIFT,
   type Gift,
-<<<<<<< HEAD
-=======
   GIFT_DAYS,
   GIFTED_TO,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   type LastPlace,
   lastPlaceSchema,
   type Leaving,

@@ -29,11 +29,7 @@ import { LINGER_MS } from '@/mushrooms/features/insects-fly/index.node-safe';
 
 import { budgetReport } from './frame-budget.ts';
 import {
-<<<<<<< HEAD
-  type controlsSchema,
-=======
   type Controls,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   showerSchema,
   sunSchema,
 } from './mushroom-probe-answers.ts';
@@ -122,11 +118,7 @@ async function turnToRainbow(page: Page): Promise<number> {
 
 export async function playRain(
   page: Page,
-<<<<<<< HEAD
-  controls: z.infer<typeof controlsSchema>,
-=======
   controls: Controls,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {

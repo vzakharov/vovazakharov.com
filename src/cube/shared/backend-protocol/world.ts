@@ -1,17 +1,7 @@
 import { z } from 'zod';
 
-<<<<<<< HEAD
-import { strokesSchema } from './drawing';
-import {
-  cublesSchema,
-  entriesSchema,
-  mountSchema,
-  sheetSchema,
-} from './ledger';
-=======
 import { PIN_LICENCE, strokesSchema } from './drawing';
 import { cublesSchema, entriesSchema, sheetSchema } from './ledger';
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 import { locationSchema, roomKeySchema } from './presence';
 import { bytes32Schema, numberedSchema, type Unnumbered } from './wire';
 
@@ -35,15 +25,7 @@ export const commandSchema = z.discriminatedUnion('do', [
     session: z.string().optional(),
     since: z.number().int().nonnegative(),
   }),
-<<<<<<< HEAD
-  numberedSchema.extend({
-    do: z.literal('buy'),
-    room: roomKeySchema,
-    mount: mountSchema,
-  }),
-=======
   numberedSchema.extend({ do: z.literal('buy'), room: roomKeySchema }),
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   numberedSchema.extend({ do: z.literal('take'), room: roomKeySchema }),
   numberedSchema.extend({ do: z.literal('strike'), box: roomKeySchema }),
   numberedSchema.extend({
@@ -61,10 +43,7 @@ export const commandSchema = z.discriminatedUnion('do', [
     room: roomKeySchema,
     sheet: sheetSchema,
     strokes: strokesSchema,
-<<<<<<< HEAD
-=======
     licence: z.literal(PIN_LICENCE),
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   }),
   numberedSchema.extend({ do: z.literal('go'), room: roomKeySchema }),
   numberedSchema.extend({ do: z.literal('back') }),
@@ -162,8 +141,6 @@ const giftSchema = z.object({
 
 /** Cubles given for showing up, `isFirst` where it was the first time ever. */
 export type Gift = z.infer<typeof giftSchema>;
-<<<<<<< HEAD
-=======
 
 /** What a player is given on the first day ever, and on a later one. */
 export const FIRST_GIFT = 400;
@@ -172,7 +149,6 @@ export const DAILY_GIFT = 100;
 export const GIFTED_TO = 400;
 /** The most gifts a player may have is counted over any this many days in a row. */
 export const GIFT_DAYS = 30;
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 
 /** How many a player set alight that have yet to kill them: a sin each, which a death by it atones for. */
 const sinsSchema = z.object({ sins: z.number().int().nonnegative() });

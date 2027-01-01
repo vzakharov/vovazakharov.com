@@ -35,15 +35,8 @@ const PICTURES = path.resolve(
 const ASKED_WORLD = flag('world') ?? 'live';
 const BACKEND = backendOf(ASKED_WORLD);
 
-<<<<<<< HEAD
-const { waiting, bereft } = waitingIn(
-  ASKED_WORLD,
-  entriesSchema.parse(await told(BACKEND, LEDGER_PATH)),
-  CREATURES,
-=======
 const { waiting, unlicensed } = waitingIn(
   entriesSchema.parse(await told(BACKEND, LEDGER_PATH)),
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 );
 const sheets = await Promise.all(
   waiting.map(async ({ room, receipt, redrawn }) => ({

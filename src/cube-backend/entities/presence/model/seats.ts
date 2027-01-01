@@ -4,12 +4,8 @@ import {
   type AtMachine,
   type Coin,
   FIRST_SHARED_FLOOR,
-<<<<<<< HEAD
   floorOf,
-  LONGEST_PLAY,
-=======
   isKeepable,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   MOST_AT_ONCE,
   type Movement,
   type Pressed,

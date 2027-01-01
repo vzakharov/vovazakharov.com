@@ -16,18 +16,11 @@ import {
 } from '@/mushrooms/features/insects-fly/index.node-safe';
 
 import {
-<<<<<<< HEAD
-  type controlsSchema,
-  eyeSchema,
-  insectPointsSchema,
-  insectsSchema,
-=======
   type Controls,
   eyeSchema,
   insectPointsSchema,
   insectsSchema,
   type Point,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   pointSchema,
 } from './mushroom-probe-answers.ts';
 import { type Expect, FPS, grow, type Page } from './mushroom-probe-drive.ts';
@@ -52,11 +45,7 @@ const PERCH_LOOKS = 24;
 
 export async function playInsects(
   page: Page,
-<<<<<<< HEAD
-  controls: z.infer<typeof controlsSchema>,
-=======
   controls: Controls,
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
@@ -73,11 +62,7 @@ export async function playInsects(
     expectPassedOn,
   } = fliersOn(page, expect);
   /** What a tap at `point` reaches (`topAt`), and where, for a failure to name. */
-<<<<<<< HEAD
-  const reaches = async (point: z.infer<typeof pointSchema> | null) =>
-=======
   const reaches = async (point: Point | null) =>
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
     point === null
       ? 'nothing: it is not drawn'
       : `${String((await topsAt([point]))[0])} at (${point.x.toFixed(0)}, ${point.y.toFixed(0)})`;
@@ -254,13 +239,7 @@ export async function playInsects(
     return candidates[index];
   };
   /** Steps until a tap over the cap reaches the butterfly, while another flies over it. */
-<<<<<<< HEAD
-  const findOver = async (
-    looks: number,
-  ): Promise<z.infer<typeof pointSchema> | undefined> => {
-=======
   const findOver = async (looks: number): Promise<Point | undefined> => {
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
     const point = await overButterfly();
     if (point !== undefined || looks === 0) return point;
     await page.step(2);

@@ -15,7 +15,7 @@ import {
   type InsectKind,
 } from '@/mushrooms/entities/insect/index.node-safe';
 
-import type { pointSchema } from './mushroom-probe-answers.ts';
+import type { Point } from './mushroom-probe-answers.ts';
 import { type Expect, FPS } from './mushroom-probe-drive.ts';
 import { dashPeak, pivotAllowance } from './veer-dash.ts';
 import {
@@ -51,11 +51,6 @@ const BLINK_FRAMES = 8;
 /** How far from the brow, in the clump's size, a blink counts as the brow's. */
 const NEAR_BROW = 2;
 
-<<<<<<< HEAD
-type Spot = z.infer<typeof pointSchema>;
-
-=======
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 /** The most zoom a flier clear of a perch's fade may show at screen `x`: the nearest mushroom's there, with `ZOOM_SLACK`. */
 function zoomBound(lens: Pinhole, x: number): number {
   return (CLUMP_DISTANCE / V_NEAR) * bendAt(lens, x) * ZOOM_SLACK;

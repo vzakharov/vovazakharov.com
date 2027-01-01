@@ -1,15 +1,11 @@
 import { logger } from '@/backend/shared/log';
 import { recorder } from '@/backend/shared/log/index.test-only';
 
-<<<<<<< HEAD
-import { base64url, sessionSchema } from '@/cube/shared/backend-protocol';
-=======
 import {
   base64url,
   SESSION_PATH,
   sessionSchema,
 } from '@/cube/shared/backend-protocol';
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
 
 import { GOOD_TOKEN as token } from '@/cube-backend/shared/google/index.test-only';
 import type { Tending } from '@/cube-backend/shared/tending';
@@ -97,12 +93,8 @@ export function worker({ isPreview = false } = {}) {
       },
     );
   const signIn = async (key: string) =>
-<<<<<<< HEAD
-    sessionSchema.parse(await (await call('/session', { token, key })).json());
-=======
     sessionSchema.parse(
       await (await call(SESSION_PATH, { token, key })).json(),
     );
->>>>>>> 23d235f0d93fcb5334b2fbb6d716adeec7fa607b
   return { records, call, signIn, lines, forgotten, tended, away, resets };
 }
