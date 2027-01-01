@@ -1,0 +1,185 @@
+{
+  "total": {
+    "inputTokens": 50582,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 398716,
+    "cacheReadTokens": 3963723,
+    "outputTokens": 51999,
+    "thinkingTokens": 21098,
+    "responses": 27,
+    "costUsd": 4.971190080000001
+  },
+  "estimate": {
+    "at": "2027-01-01T15:57:39.226Z",
+    "subjectLine": "docs: plan how a player hears that the creature they drew is waking",
+    "parts": [
+      {
+        "hours": 5.0,
+        "grade": "senior",
+        "role": "architect",
+        "comment": "The design spans a Durable Object, Web Push across four push services, a service worker and the walk's own lines, and has to settle deploy order, privacy and delivery to closed browsers before any code: a senior's judgement, half a day of reading and half of deciding."
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2027-01-01T15:52:40.474Z",
+    "contextTokens": 232080,
+    "spend": {
+      "inputTokens": 16,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 144891,
+      "cacheReadTokens": 838878,
+      "outputTokens": 6493,
+      "thinkingTokens": 1352,
+      "responses": 7,
+      "costUsd": 1.4568276
+    }
+  },
+  "sessionId": "489e9bf0-31a4-5737-b035-99a8c0b58fd4",
+  "branch": "claude/creature-wakes-notice-0f7mu8",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "let's a- notify people in-game once their creature is live for the first time (both deployed & about to awaken) b- for future pinnings, suggest notifying them v…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkEVHu1oka3iu774qYb",
+  "operator": null,
+  "firstResponseAt": "2027-01-01T15:51:19.539Z",
+  "lastResponseAt": "2027-01-01T15:58:40.756Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 40,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 398716,
+    "cacheReadTokens": 3652215,
+    "outputTokens": 40681,
+    "thinkingTokens": 21098,
+    "responses": 21,
+    "costUsd": 4.733951000000001
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 2933,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 398716,
+      "cacheReadTokens": 3951255,
+      "outputTokens": 47620,
+      "thinkingTokens": 21098,
+      "responses": 22,
+      "costUsd": 4.944111000000001
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 47649,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 12468,
+      "outputTokens": 4379,
+      "thinkingTokens": 0,
+      "responses": 5,
+      "costUsd": 0.02707908
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2027-01-01T15:55:33.498Z",
+      "trigger": "auto",
+      "compactedFrom": 316945,
+      "summaryChars": 18250,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "docs/plans/creature-wakes-notice.draft.do-not-implement.md",
+        "endedAt": "2027-01-01T15:57:46.894Z",
+        "contextTokens": 217882,
+        "spend": {
+          "inputTokens": 10,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 137391,
+          "cacheReadTokens": 901707,
+          "outputTokens": 13658,
+          "thinkingTokens": 9605,
+          "responses": 6,
+          "costUsd": 1.5526694
+        }
+      },
+      "rereads": {
+        "calls": 13,
+        "byTool": {
+          "Read": 13
+        },
+        "estimatedTokens": 35308,
+        "estimatedUsd": 0.319748
+      },
+      "billedUsd": 0.21015999999999999
+    }
+  ],
+  "telemetry": {
+    "events": 27,
+    "matched": 21,
+    "matchedTableUsd": 4.733951000000001,
+    "matchedEventUsd": 4.733951000000001,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 389,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 12468,
+        "outputTokens": 349,
+        "thinkingTokens": 0,
+        "responses": 2,
+        "costUsd": 0.00033808000000000004
+      },
+      "web_search_tool": {
+        "inputTokens": 27639,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 0,
+        "outputTokens": 1967,
+        "thinkingTokens": 0,
+        "responses": 2,
+        "costUsd": 0.023747400000000002
+      },
+      "compact": {
+        "inputTokens": 2893,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 299040,
+        "outputTokens": 6939,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.21015999999999999
+      },
+      "web_fetch_apply": {
+        "inputTokens": 19621,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 0,
+        "outputTokens": 2063,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.0029936
+      }
+    },
+    "lastAt": "2027-01-01T15:58:40.772Z"
+  },
+  "operatorWords": {
+    "chat": 72,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}
