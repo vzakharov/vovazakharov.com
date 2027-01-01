@@ -32,7 +32,7 @@ Both boards are pages of the site, drawn by the same code, with the YAML in the 
 - **Pictures are also served 1280 and 1920 pixels wide** (`features/pictures/lib/ladder.ts`): the worst spot on a phone fell from 237 MB decoded to 70; the cube's is 66.
 - **The zoom floor is 0.005**, so Fit shows the whole island on a 320-pixel screen, and `fitTo` caps the side margin at a sixteenth of the viewport's width.
 - **The "Read-only copy." pill was removed**: there is no other copy.
-- **The deploy gate matches `src/board` and the glob `src/*-board/**`**, so a third board needs no line there.
+- **The deploy gate matches `src/board` and the glob `src/\*-board/**`\*\*, so a third board needs no line there.
 - **Cards carrying an opaque id for an author show none.** `threads.json` and six pictures no card shows stay in the island's folder, unserved.
 - **The other five-percent proposal, dropping the `updated` stamp from every item, is unanswered on the PR.** The agent advised against it for now, since it would conflict with any branch editing a board, #287 among them.
 
