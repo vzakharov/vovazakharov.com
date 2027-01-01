@@ -12,8 +12,8 @@ one module included, which `vova/barrel-reexports-only` holds. Code in a barrel
 is out of its own slice's reach: a sibling or a test needing it imports the
 slice's entry from inside, a cycle as soon as the barrel re-exports that
 sibling. So it goes in a module beside the barrel, named for what it holds. A
-bare import may stay, `import 'server-only'` or a stylesheet: it declares
-nothing, and its effect is nothing an export could hand on.
+bare import may stay — `import 'server-only'`, a stylesheet — since it binds
+nothing to re-export.
 
 # A barrel says what its group is
 

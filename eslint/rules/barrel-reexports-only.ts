@@ -5,13 +5,7 @@ import path from 'node:path';
 import { isPublicApi, TEST_API } from '../masd-graph';
 
 // The convention this holds, and its reasons, are `.claude/rules/barrels.md`.
-// Outside `src/` an `index.ts` is its folder's main module rather than a public
-// API, so the rule stops at `src/`.
 
-/**
- * Whether `statement` belongs in a barrel: an `export … from`, or a bare import,
- * which declares nothing and whose effect no export could hand on.
- */
 function belongs(statement: ESTree.Program['body'][number]): boolean {
   switch (statement.type) {
     case 'ExportAllDeclaration': {
