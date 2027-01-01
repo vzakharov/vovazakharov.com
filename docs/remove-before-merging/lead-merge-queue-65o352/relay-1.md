@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 14:18 UTC on 2027-01-01.
+State checked at 14:24 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -278,6 +278,16 @@ yourself, archive the old and start a new (relay take) on 2"
     - Agent: passed it on, with a budget for trying of six sets, about 60 cents; merges that
       can't reach the cube skip the set on `main`. From now on a branch plays only the
       rehearsals its diff can affect, and its attestation names the rest and why.
+41. **Vova**, asked "Should the island board become a page of its own too, with its artifact
+    and live editing retired?": "Yep, and we need it DRY across the two boards (probably a
+    new MASD abstract app inherited by both?)"; then "The cube board session doesn't look
+    finished though?"
+    - Agent: right, it was fixing the drag Vova had met on the phone ("moving around is a
+      bit draggy (not unusable though)"). `src/board` already is the shared app. The island
+      page is a PR of its own, by a new session off `main` once #374 is in: the page, as
+      thin as the cube's, then the artifact page, its editing, `copies.json` and its rules
+      removed. Asked whether the live island board holds edits that are not in the repo: it
+      is on another account, and they have to be pulled from there before it is retired.
 
 ## 3. Intent
 
@@ -482,7 +492,9 @@ worktree at `main`, holding nothing unpushed.
 ## 8. Next step
 
 **#362 is live as `471fa3e66`**, `/cube/arcade` answers, Suite green, its session archived.
-**#374 is next**: told to take `main` in and finalize without merging. Go on dispatching the merges: "I want you to dispatch the merging order".
+**#374 is next**: it is fixing the drag Vova met on the phone, then asks Vova to try preview2
+again, takes `main` in and finalizes without merging. After it, start the island session
+(§ 5, item 41). Go on dispatching the merges: "I want you to dispatch the merging order".
 
 - **The card is allowed, standing**: any branch in the queue may play a rehearsal too
   slow for the free runners on it (`pnpm on:gpu rehearse:<name>`) without asking Vova;
