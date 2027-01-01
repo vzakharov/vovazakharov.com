@@ -237,7 +237,7 @@ async function pushed(rig: Rig, cast: Cast): Promise<void> {
 
 /**
  * Whether the start menu is up with the page's code behind it, as page source:
- * the static HTML has the menu too, and comes up out of the dark.
+ * the static HTML has the menu too, and fades it in.
  */
 const MENU_UP = `(() => {
   const play = [...document.querySelectorAll('button')].find(({ textContent }) => textContent === 'Play');

@@ -27,7 +27,7 @@ const PATIENCE = 5000;
 
 const asked = memo<Promise<boolean>>(8);
 
-/** What is at `url`, null where nothing is; fails where it is not all here in time. */
+/** What `url` answers with, null for an error; fails where the answer is not all here in time. */
 async function heardFrom(url: string): Promise<unknown> {
   const answer = await fetch(url, { signal: AbortSignal.timeout(PATIENCE) });
   return answer.ok ? answer.json() : null;
