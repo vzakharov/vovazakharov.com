@@ -26,7 +26,7 @@ const rule: Rule.RuleModule = {
     schema: [],
     messages: {
       ownCode:
-        'A barrel only re-exports. Move what this file declares into a module beside it, named for what it holds, and hand it on with `export … from`; write an import exported again as one `export … from` too. See .claude/rules/barrels.md.',
+        'A barrel only re-exports. Move what this file declares into a module named for what it holds: in one of the slice’s segments (`model/`, `ui/`, `lib/` …), or beside the barrel where the folder is itself a segment of `shared` or `app`. Then hand it on with `export … from`; write an import exported again as one `export … from` too. See .claude/rules/barrels.md.',
     },
   },
 
