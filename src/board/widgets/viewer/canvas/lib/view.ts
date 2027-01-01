@@ -1,7 +1,8 @@
 /**
- * What of a board is drawn: the part of it around the screen, and how finely
- * its pictures need to be. Both hold for a stretch of panning and zooming, so
- * the cards are drawn again only once the camera leaves it.
+ * What of a board is drawn: the part of it around the screen, or from afar all
+ * of it, and how fine its pictures need to be. Both hold for a stretch of
+ * panning and zooming, so the cards are drawn again only once the camera leaves
+ * it.
  */
 import type { Sized } from '@/kernel/shared/typings';
 

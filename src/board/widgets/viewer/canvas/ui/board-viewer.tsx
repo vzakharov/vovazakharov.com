@@ -20,7 +20,7 @@ import { MeasuredCards } from './measured-cards.tsx';
 import { Sheet } from './sheet.tsx';
 import { Toolbar } from './toolbar.tsx';
 
-/** How far tape, tilted corners and bowed lines reach past the items' rects. */
+/** Room for what reaches past the items' rects, tape, tilted corners and bowed lines: the sheet cuts off anything beyond it. */
 const EDGE = 400;
 
 /** Room around an item the camera goes to, in pixels. */
@@ -30,9 +30,10 @@ const isPlaced = (item: Item): item is PlacedItem => item.kind !== 'line';
 const isLine = (item: Item): item is LineItem => item.kind === 'line';
 
 /**
- * A board to look at, over the whole screen. Only what is around the screen is
- * in the page, its pictures no finer than they are seen, and the camera moves
- * one transform: it renders nothing until what is drawn has to change.
+ * A board to look at, over the whole screen. Close up, only what is around the
+ * screen is in the page; pictures are no finer than they are seen, and the
+ * camera moves one transform: it renders nothing until what is drawn has to
+ * change.
  */
 export function BoardViewer({
   items,
