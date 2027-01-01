@@ -4,7 +4,12 @@ import { z } from 'zod';
 
 import type { WithKey } from '@/kernel/shared/typings';
 
-import { isLabel, RENTAL_MS, type Renter } from '@/rental/shared/lease';
+import {
+  isLabel,
+  RENTAL_MS,
+  type Renter,
+  RENTERS,
+} from '@/rental/shared/lease';
 
 import { api, PublicError, type Runtime } from './runtime.ts';
 
@@ -168,9 +173,8 @@ export function vast(
     return all;
   }
 
-  /** Fails if the account already rents a machine for a flight or a run. */
-  async function ensureIdle() {
-    const renters: Renter[] = ['island', 'gpu-run'];
+  /** Fails if the account already rents a machine for one of `renters`. */
+  async function ensureIdle(renters: readonly Renter[] = RENTERS) {
     const isBusy = (await instances()).some(({ label }) =>
       renters.some((one) => label?.startsWith(`${one}-`) === true),
     );

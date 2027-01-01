@@ -11,5 +11,6 @@ export {
   RENTAL_MS,
   rentalSchema,
   type Renter,
+  RENTERS,
   withDeadlineSchema,
 } from './rental';
