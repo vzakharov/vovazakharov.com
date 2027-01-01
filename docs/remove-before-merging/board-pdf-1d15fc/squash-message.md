@@ -11,9 +11,11 @@ from the smallest of the copies the build makes that looks sharp, since
 the whole board decodes to some 600 MB. Close up, only what is near the
 screen is in the page; from afar all of it is, as cards coming and going
 stutter under a swipe. Keeping every card at every zoom was tried and is
-worse: each change of picture has the browser sort them all again. A push
-that changes `src/cube-board` or `src/board` publishes vova whatever its
-subject, since board edits land mostly as `docs:` and `chore:`.
+worse: each change of picture has the browser sort them all again.
+
+A push that changes `src/cube-board` or `src/board` publishes vova
+whatever its subject, since board edits land mostly as `docs:` and
+`chore:`.
 
 `pnpm board pdf <board.yaml>` prints a board whole on one page: vector
 text, at the board's own size, or scaled to fit the 14,400 points a
