@@ -317,7 +317,10 @@ Suite green.
 - **#377** the card's rule for slow rehearsals (`chore:`, publishes nothing; Rented GPU
   scripts review, `session_01WLCYzwCwxs3suAX8DQewp6`) — attested at `a6919946c`, `main`
   `b0f9706ca` in it, gate walked at 23:12 (squash body in the scratchpad, `sq377.body`),
-  merges cleanly with #372. **Vova was asked for the word at 23:12.** Card runs wait for
+  merges cleanly with #372. **Vova was asked for the word at 23:12.** The session
+  parked at 00:08, so the head has moved past the attested one by its summary file
+  alone: on the word, run `/merge #377`, which sweeps the file and attests again; no
+  merge by hand. Card runs wait for
   each other once it is merged; not seen working yet, the first two overlapping runs
   will show it. Three optional proposals for Vova: draw small between pictures
   (discussion_r5113382821; `refuge` then passed in software in 11 min, `score` tripped —
