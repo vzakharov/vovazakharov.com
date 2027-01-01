@@ -1,23 +1,23 @@
 {
   "total": {
-    "inputTokens": 425,
-    "cacheWrite5mTokens": 971059,
-    "cacheWrite1hTokens": 1406705,
-    "cacheReadTokens": 44510764,
-    "outputTokens": 203985,
-    "thinkingTokens": 49706,
-    "responses": 210,
-    "costUsd": 29.09248780000001
+    "inputTokens": 438,
+    "cacheWrite5mTokens": 1072086,
+    "cacheWrite1hTokens": 1409449,
+    "cacheReadTokens": 45158183,
+    "outputTokens": 211016,
+    "thinkingTokens": 52109,
+    "responses": 216,
+    "costUsd": 29.889730600000004
   },
   "estimate": {
-    "at": "2027-01-01T01:43:34.231Z",
+    "at": "2027-01-01T11:58:12.169Z",
     "subjectLine": "fix: old key's session deletes its own player alone, rehearsal races",
     "parts": [
       {
-        "hours": 6.0,
+        "hours": 9.0,
         "grade": "senior",
         "role": "developer",
-        "comment": "Authorization code with permanent IDs, moved to its entity and then corrected across server, wire and page: a mistake deletes a live player's key for good, so every refusal and retry needs a test"
+        "comment": "Authorization code with permanent IDs, moved to its entity and corrected across server, wire and page, then the map and the key through starting over: a mistake deletes a live player's key for good, so every refusal and retry needs a test"
       },
       {
         "hours": 4.5,
@@ -54,39 +54,39 @@
   "url": "https://claude.ai/code/session_01WLCZ113SaQ32mPgWeL9frh",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T17:27:03.559Z",
-  "lastResponseAt": "2027-01-01T11:57:16.270Z",
+  "lastResponseAt": "2027-01-01T11:59:01.390Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 24.538160600000012,
   "ownTurns": {
-    "inputTokens": 308,
+    "inputTokens": 310,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1406705,
-    "cacheReadTokens": 37402171,
-    "outputTokens": 148803,
-    "thinkingTokens": 33196,
-    "responses": 157,
-    "costUsd": 21.711366199999993
+    "cacheWrite1hTokens": 1409449,
+    "cacheReadTokens": 37594644,
+    "outputTokens": 150865,
+    "thinkingTokens": 33366,
+    "responses": 158,
+    "costUsd": 21.81306079999999
   },
   "subagents": {
-    "inputTokens": 117,
-    "cacheWrite5mTokens": 971059,
+    "inputTokens": 128,
+    "cacheWrite5mTokens": 1072086,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 7108593,
-    "outputTokens": 55182,
-    "thinkingTokens": 16510,
-    "responses": 53,
-    "costUsd": 7.381121599999998
+    "cacheReadTokens": 7563539,
+    "outputTokens": 60151,
+    "thinkingTokens": 18743,
+    "responses": 58,
+    "costUsd": 8.0766698
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 425,
-      "cacheWrite5mTokens": 971059,
-      "cacheWrite1hTokens": 1406705,
-      "cacheReadTokens": 44510764,
-      "outputTokens": 203985,
-      "thinkingTokens": 49706,
-      "responses": 210,
-      "costUsd": 29.09248780000001
+      "inputTokens": 438,
+      "cacheWrite5mTokens": 1072086,
+      "cacheWrite1hTokens": 1409449,
+      "cacheReadTokens": 45158183,
+      "outputTokens": 211016,
+      "thinkingTokens": 52109,
+      "responses": 216,
+      "costUsd": 29.889730600000004
     }
   },
   "warnings": [],
@@ -177,8 +177,10 @@
         }
       },
       "rereads": {
-        "calls": 0,
-        "byTool": {},
+        "calls": 2,
+        "byTool": {
+          "Read": 2
+        },
         "estimatedTokens": 0,
         "estimatedUsd": 0.0
       },
@@ -194,10 +196,10 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 134,
-    ".ts": 604,
+    ".md": 139,
+    ".ts": 617,
     ".yaml": 0,
-    ".json": 30,
+    ".json": 36,
     ".tsx": 4
   }
 }

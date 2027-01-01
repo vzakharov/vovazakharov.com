@@ -114,8 +114,9 @@ alts with no quota to tune).
   session, which lasts 30 days past the last visit. The account dialog walks the
   steps, offers "Delete my data" (`/forget`, then the files in Drive, Google's access and the browser's copy), and on
   `other`/`retired` offers to start over: after `retired` with an empty map, the
-  old one being a deleted player's, and after `other` with the map kept. It asks
-  about the key in Drive first, and signs in with one another browser has begun.
+  old one being a deleted player's, and after `other` with the map kept.
+  Starting over tries the key in Drive first: one the Worker takes is that of a
+  player begun in another browser since, and signs in as them.
 - **Deploy**: `deploy.yml`'s `deploy-cube-worker` job, gated with vova and run
   before its build, deploys the Worker with its secrets through
   `--secrets-file`, unless the hash of its bundle and secrets matches the live
