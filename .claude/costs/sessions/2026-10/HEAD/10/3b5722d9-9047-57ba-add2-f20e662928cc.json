@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 1160,
+    "inputTokens": 1166,
     "cacheWrite5mTokens": 210322,
-    "cacheWrite1hTokens": 3235127,
-    "cacheReadTokens": 148885804,
-    "outputTokens": 477738,
-    "thinkingTokens": 113957,
-    "responses": 607,
-    "costUsd": 66.26918679999997
+    "cacheWrite1hTokens": 3239192,
+    "cacheReadTokens": 149444663,
+    "outputTokens": 478913,
+    "thinkingTokens": 114289,
+    "responses": 610,
+    "costUsd": 66.43700259999997
   },
   "estimate": {
     "at": "2026-12-30T15:48:47.402Z",
@@ -48,18 +48,18 @@
   "url": "https://claude.ai/code/session_01WLCYzzCfftRqx9qqeiPViu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T10:11:54.817Z",
-  "lastResponseAt": "2027-01-01T00:08:45.564Z",
+  "lastResponseAt": "2027-01-01T00:09:06.839Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 62.10424920000005,
   "ownTurns": {
-    "inputTokens": 1126,
+    "inputTokens": 1132,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 3235127,
-    "cacheReadTokens": 146262901,
-    "outputTokens": 456346,
-    "thinkingTokens": 105713,
-    "responses": 590,
-    "costUsd": 64.26502019999998
+    "cacheWrite1hTokens": 3239192,
+    "cacheReadTokens": 146821760,
+    "outputTokens": 457521,
+    "thinkingTokens": 106045,
+    "responses": 593,
+    "costUsd": 64.43283599999998
   },
   "subagents": {
     "inputTokens": 34,
@@ -73,14 +73,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 1160,
+      "inputTokens": 1166,
       "cacheWrite5mTokens": 210322,
-      "cacheWrite1hTokens": 3235127,
-      "cacheReadTokens": 148885804,
-      "outputTokens": 477738,
-      "thinkingTokens": 113957,
-      "responses": 607,
-      "costUsd": 66.26918679999997
+      "cacheWrite1hTokens": 3239192,
+      "cacheReadTokens": 149444663,
+      "outputTokens": 478913,
+      "thinkingTokens": 114289,
+      "responses": 610,
+      "costUsd": 66.43700259999997
     }
   },
   "warnings": [],
@@ -403,6 +403,6 @@
   "branchLines": {
     ".cjs": 57,
     ".py": 45,
-    ".md": 454
+    ".md": 457
   }
 }
