@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 14:16 UTC on 2027-01-01.
+State checked at 14:19 UTC on 2027-01-01.
 
 ## 1. Standing constraints
 
@@ -317,7 +317,7 @@ each session when its turn comes, and spots collisions early.
 ## 6. State
 
 This branch: `claude/lead-merge-queue-65o352`, no PR. It holds this file and
-the session's cost row. `main` is at `3fd691b08` (#369), then #362.
+the session's cost row. `main` is at `d52f9d426` (#378).
 
 - **#367** scores of any length, a gift every day, 300 messages in ten seconds —
   merged as `86322fa26` on Vova's "Okay". Deploy and Suite green, its
@@ -478,7 +478,7 @@ worktree at `main`, holding nothing unpushed.
 ## 8. Next step
 
 **#362 is live as `471fa3e66`**, `/cube/arcade` answers, Suite green, its session archived.
-**#378 goes next, its word given** (it was catching up at 14:08), then #374. Go on dispatching the merges: "I want you to dispatch the merging order".
+**#374 is next**: told to take `main` in and finalize without merging. Go on dispatching the merges: "I want you to dispatch the merging order".
 
 - **The card is allowed, standing**: any branch in the queue may play a rehearsal too
   slow for the free runners on it (`pnpm on:gpu rehearse:<name>`) without asking Vova;
@@ -487,14 +487,12 @@ worktree at `main`, holding nothing unpushed.
 - **After every merge to `main`** that changes `src/cube-board` or `src/board`,
   until #374 lands, message the board's session, `session_01WLCYzwWk2t5eJU9Ta2wG5R`.
 - **Before every merge**, look whether the PR's board files say what it changes.
-- **#378**, index files hold re-exports only, `refactor:`, publishes nothing → **attested at
-  `01681668ce` with #369 in, the gate walked and clear, and Vova's word given (item 37).**
-  Held so that #362 goes first: one conflict between them, `src/kernel/shared/typings/index.ts`,
-  costs this one a 6-minute vet and would cost #362 its hour of rehearsals. Once #362 is in,
-  its session takes `main` in, vets, attests, and I merge without asking again. After it
-  lands, tell both: its lint rule holds their index files too, and `deploy.yml` reads the
-  live Worker's address from `backend-protocol/backend.ts`. Index files: only re-exports, and
-  a lint rule for it, `session_01WLCYzwPMHpCUVFSr5BMZ2M`, to be archived then.
+- **#378** is merged as `d52f9d426` on Vova's word (item 37), publishes nothing. Once Suite is
+  green, archive Index files: only re-exports, and a lint rule for it,
+  `session_01WLCYzwPMHpCUVFSr5BMZ2M`. Not answered: discussion_r5116857609, optional, a
+  built-in selector instead of the custom rule [lead: no; the rule works and has 21 tests].
+  `deploy.yml` now reads the Worker's address from `backend-protocol/backend.ts`: watch that
+  step at the next publishing merge, which is #374's.
 - **#374** → rebuilt as a React page at `1ff10769c9`, vet green, on preview2 at
   `/cube/board` (no trailing slash: that answers 404). I opened it at iPhone size in
   Chromium: draws, "Fit" and "New 6" work, no errors. Not finalized. Waits for Vova's try
