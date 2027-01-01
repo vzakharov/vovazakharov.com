@@ -1,0 +1,90 @@
+{
+  "total": {
+    "inputTokens": 46,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 200515,
+    "cacheReadTokens": 4812877,
+    "outputTokens": 39168,
+    "thinkingTokens": 13740,
+    "responses": 24,
+    "costUsd": 3.3502394
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2027-01-01T15:45:07.569Z",
+    "contextTokens": 206999,
+    "spend": {
+      "inputTokens": 16,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 121646,
+      "cacheReadTokens": 873218,
+      "outputTokens": 7548,
+      "thinkingTokens": 2900,
+      "responses": 7,
+      "costUsd": 1.2988356
+    }
+  },
+  "sessionId": "a92efcaf-2f85-55e3-8f62-03ccda0b0289",
+  "branch": "claude/cubon-pens-rx0zc2",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "let's have cubon's set of pens have a more diverse set of colors/implements, so no two coubons are the same. also let's make it 4 colors/pens. Actually let's ma…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkCfvopnZuM8UwT1bpd",
+  "operator": "vzakharov",
+  "firstResponseAt": "2027-01-01T15:43:57.765Z",
+  "lastResponseAt": "2027-01-01T15:51:53.577Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 46,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 200515,
+    "cacheReadTokens": 4812877,
+    "outputTokens": 39168,
+    "thinkingTokens": 13740,
+    "responses": 24,
+    "costUsd": 3.3502394
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 46,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 200515,
+      "cacheReadTokens": 4812877,
+      "outputTokens": 39168,
+      "thinkingTokens": 13740,
+      "responses": 24,
+      "costUsd": 3.3502394
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 24,
+    "matched": 24,
+    "matchedTableUsd": 3.3502394,
+    "matchedEventUsd": 3.3502394,
+    "unseen": {},
+    "lastAt": "2027-01-01T15:51:53.591Z"
+  },
+  "operatorWords": {
+    "chat": 54,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}

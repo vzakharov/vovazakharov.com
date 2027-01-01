@@ -1,71 +1,100 @@
 import { memo } from '@/dice/shared/lib/memo';
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
-import type {
-  CarriedSheet,
-  Inked,
-  PenKind,
+import {
+  type CarriedSheet,
+  type Inked,
+  PEN_KINDS,
+  type PenKind,
 } from '@/cube/shared/backend-protocol';
-import { hsl, toHex } from '@/cube/shared/lib/colour';
+import {
+  hsl,
+  type Look,
+  oklab,
+  type Rgb,
+  toHex,
+} from '@/cube/shared/lib/colour';
 
-/** How many pens of the eight are for colour; the last is for lines. */
-const COLOURS = 7;
+/** How many inks each pen is the best of: with more, sets are farther apart inside and more like one another. */
+const OFFERED = 16;
 
-/** How far a colour may be off its even share of the wheel, in degrees. */
-const OFF = 9;
+/** How light an ink each kind may have: the thinner its line, the darker it has to be to show on paper. */
+const LIGHTEST: Record<PenKind, number> = {
+  ballpoint: 0.5,
+  pencil: 0.6,
+  lipstick: 0.8,
+  marker: 0.8,
+  crayon: 0.9,
+};
 
-const Pens = roll.struct({
-  /** Where on the wheel the first of the colours is. */
-  turn: roll.uniform(0, 360),
-  colours: roll.over(
+/** How much a step in light counts for beside one in hue: two shades of blue are less to draw with than a blue and a red. */
+const LIGHT_COUNTS = 0.5;
+
+/** How far off grey an ink has half the hue it could, by OKLab: past that, a pale lilac is as much a purple as a strong one. */
+const HALF_HUED = 0.05;
+
+const Inks = roll.over(
+  roll.key(PEN_KINDS),
+  roll.over(
     roll.key({ nth: roll.int }),
     roll.struct({
-      off: roll.uniform(-OFF, OFF),
-      saturation: roll.uniform(0.68, 0.95),
-      /** Between the least and the most its place allows. */
-      light: roll.uniform(0, 1),
+      hue: roll.uniform(0, 360),
+      saturation: roll.uniform(0.2, 1),
+      lightness: roll.uniform(0.1, 0.75),
     }),
   ),
-  dark: roll.struct({
-    hue: roll.uniform(0, 360),
-    saturation: roll.uniform(0.2, 0.7),
-    lightness: roll.uniform(0.1, 0.16),
-  }),
-});
-
-/** How light every other colour is, from the least: neighbours on the wheel are told apart by it too. */
-const LEAST_LIGHT = [0.5, 0.33] as const;
-const LIGHTER = 0.08;
-
-const COLOURED: PenKind = 'marker';
-const LINED: PenKind = 'ballpoint';
+);
 
 const word = pathHash('0');
 const sets = memo<readonly Inked[]>(64);
 
+/** `look` as it counts for whoever draws with it, which is mostly by its hue. */
+function countedOf([light, red, yellow]: Look): Look {
+  const strong = HALF_HUED + Math.hypot(red, yellow);
+  return [LIGHT_COUNTS * light, red / strong, yellow / strong];
+}
+
+/** How far apart two inks are for whoever draws with both. */
+function apart(a: Look, b: Look): number {
+  const [one, other] = [countedOf(a), countedOf(b)];
+  return Math.hypot(one[0] - other[0], one[1] - other[1], one[2] - other[2]);
+}
+
+/** How good an ink that looks like `look` is for a pen of `kind` beside those `taken`: one too light is worse than any that is not. */
+const worthOf = (kind: PenKind, look: Look, taken: readonly Look[]): number => {
+  const spare = LIGHTEST[kind] - look[0];
+  return spare < 0
+    ? spare
+    : Math.min(...taken.map((other) => apart(look, other)));
+};
+
+type Offer = { rgb: Rgb; look: Look; worth: number };
+
+/** What any ink offered is better than. */
+const NO_INK: Offer = { rgb: [0, 0, 0], look: [0, 0, 0], worth: -Infinity };
+
 /**
- * The eight pens that come with the cubon of ID `cubon` and with no other:
- * seven markers round the whole colour wheel, and a dark ballpoint for lines.
+ * The pens that come with the cubon of ID `cubon` and with no other: one of
+ * each kind there is, each in an ink far from the others'.
  */
 export const pensOf = (cubon: string): readonly Inked[] =>
   sets(cubon, () => {
-    const { turn, colours, dark } = rollWith(Pens, (path) =>
+    const inks = rollWith(Inks, (path) =>
       word(`cube/cubons/${cubon}/pens/${path}`),
     );
-    const markers = Array.from({ length: COLOURS }, (_, nth): Inked => {
-      const { off, saturation, light } = colours.at({ nth });
-      const hue = (turn + (nth * 360) / COLOURS + off + 360) % 360;
-      const least = LEAST_LIGHT[nth % 2] ?? LEAST_LIGHT[0];
-      return {
-        kind: COLOURED,
-        ink: toHex(hsl(hue, saturation, least + LIGHTER * light)),
-      };
+    const taken: Look[] = [];
+    return PEN_KINDS.map((kind): Inked => {
+      let best = NO_INK;
+      for (let nth = 0; nth < OFFERED; nth += 1) {
+        const { hue, saturation, lightness } = inks.at(kind).at({ nth });
+        const rgb = hsl(hue, saturation, lightness);
+        const look = oklab(rgb);
+        const worth = worthOf(kind, look, taken);
+        if (worth > best.worth) best = { rgb, look, worth };
+      }
+      taken.push(best.look);
+      return { kind, ink: toHex(best.rgb) };
     });
-    const { hue, saturation, lightness } = dark;
-    return [
-      ...markers,
-      { kind: LINED, ink: toHex(hsl(hue, saturation, lightness)) },
-    ];
   });
 
 /** What `sheet` is drawn on with, by whoever carries `pens`: a cubon's sheet takes its own and no others. */

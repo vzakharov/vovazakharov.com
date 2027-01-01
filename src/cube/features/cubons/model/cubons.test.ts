@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { type Inked, strokesSchema } from '@/cube/shared/backend-protocol';
-import { hex, luminance } from '@/cube/shared/lib/colour';
+import {
+  type Inked,
+  PEN_KINDS,
+  strokesSchema,
+} from '@/cube/shared/backend-protocol';
+import { hex, oklab } from '@/cube/shared/lib/colour';
 import {
   isCheapest,
   maze,
@@ -20,18 +24,57 @@ const CUBONS = Array.from({ length: 200 }, (_, nth) => `run-${String(nth)}`);
 const SHEET = { room: '20/3/3', beat: 5 };
 const PEN: Inked = { kind: 'pencil', ink: 0x11_22_33 };
 
-const lightOf = ({ ink }: Inked): number => luminance(hex(ink));
+const lookOf = ({ ink }: Inked) => oklab(hex(ink));
+
+/** A twelfth of the colour wheel, in radians: nearer than that, two hues are one. */
+const TWELFTH = Math.PI / 6;
+
+/** Which sixth of the colour wheel `pen`'s ink is in. */
+const sixthOf = (pen: Inked): number => {
+  const [, red, yellow] = lookOf(pen);
+  return Math.floor((3 * (Math.atan2(yellow, red) + Math.PI)) / Math.PI) % 6;
+};
 
 describe('the pens of a cubon', () => {
-  it('are eight, each of another ink, the last of them dark and for lines', () => {
+  it('are one of each kind, and can all be drawn with', () => {
     for (const cubon of CUBONS) {
       const pens = pensOf(cubon);
+      assert.deepEqual(
+        pens.map(({ kind }) => kind),
+        PEN_KINDS,
+      );
       const strokes = pens.map((pen) => ({ ...pen, points: [1, 1] }));
       assert.deepEqual(strokesSchema.parse(strokes), strokes);
-      assert.equal(new Set(pens.map(({ ink }) => ink)).size, 8);
-      const last = pens.at(-1);
-      assert.ok(last?.kind === 'ballpoint');
-      assert.ok(lightOf(last) < 0.05);
+    }
+  });
+
+  it('are each of a hue of its own, in all but a few sets', () => {
+    const few = CUBONS.filter((cubon) => {
+      const hues = pensOf(cubon)
+        .map((pen) => lookOf(pen))
+        // One nearer to grey than that is of no hue to speak of.
+        .filter(([, red, yellow]) => Math.hypot(red, yellow) > 0.05)
+        .map(([, red, yellow]) => Math.atan2(yellow, red));
+      return hues.some((a, nth) =>
+        hues.slice(nth + 1).some((b) => Math.cos(a - b) > Math.cos(TWELFTH)),
+      );
+    });
+    assert.ok(few.length < 0.06 * CUBONS.length, String(few.length));
+  });
+
+  it('show on paper, those that draw thin being dark', () => {
+    for (const pen of CUBONS.flatMap((cubon) => pensOf(cubon))) {
+      const isThin = pen.kind === 'ballpoint' || pen.kind === 'pencil';
+      assert.ok(lookOf(pen)[0] < (isThin ? 0.65 : 0.92), pen.kind);
+    }
+  });
+
+  it('come in colours from all round the wheel, whichever the kind', () => {
+    for (const kind of PEN_KINDS) {
+      const ofKind = CUBONS.flatMap((cubon) =>
+        pensOf(cubon).filter((pen) => pen.kind === kind),
+      );
+      assert.equal(new Set(ofKind.map((pen) => sixthOf(pen))).size, 6, kind);
     }
   });
 
