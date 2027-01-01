@@ -6,7 +6,7 @@ import { z } from 'zod';
 
 import { RENTAL_MS } from '@/rental/shared/lease';
 
-import { machine, NOW, offer, runner, subdomain } from './renting.fixture.ts';
+import { machine, NOW, offer, runner, subdomain } from './renting.test-kit.ts';
 import { cleanUp, rent } from './renting.ts';
 import type { Runtime } from './runtime.ts';
 
@@ -150,7 +150,7 @@ it('leaves without a card the runs there are none for', async (t) => {
   const ends = await Promise.allSettled(runs.map(async (run) => run.rent()));
   const failures = failuresOf(ends);
   assert.equal(failures.length, 2);
-  for (const failure of failures) assert.match(failure, /went to someone else/);
+  for (const failure of failures) assert.match(failure, /declined every card/);
   assert.equal(holders().length, 3);
 });
 

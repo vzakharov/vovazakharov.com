@@ -14,7 +14,7 @@ import {
   offer,
   runner,
   subdomain,
-} from './renting.fixture.ts';
+} from './renting.test-kit.ts';
 import { cleanUp, decide, reasonAgainst, rent } from './renting.ts';
 import type { Runtime } from './runtime.ts';
 import { choose } from './vast.ts';
@@ -174,6 +174,18 @@ it('asks again what Vast turned away for asking too often', async (t) => {
   const f = fixture(t, {
     'GET /api/v0/users/current/': [often, { credit: 4 }],
     'PUT /api/v0/asks/17/': [often, { success: true, new_contract: 21 }],
+  });
+  await rent(f.io, f.env);
+  assert.equal(f.orders(), 2);
+});
+
+it('orders the next best where Vast declines, whatever it says of why', async (t) => {
+  const f = fixture(t, {
+    'POST /api/v0/bundles/': {
+      offers: [offer, { ...offer, id: 18, dph_total: offer.dph_total + 0.01 }],
+    },
+    'PUT /api/v0/asks/17/': new Response('invalid_args', { status: 400 }),
+    'PUT /api/v0/asks/18/': { success: true, new_contract: 21 },
   });
   await rent(f.io, f.env);
   assert.equal(f.orders(), 2);

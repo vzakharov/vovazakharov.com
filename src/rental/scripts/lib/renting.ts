@@ -6,10 +6,16 @@ import { leasePath, leaseSchema, RENTAL_MS } from '@/rental/shared/lease';
 
 import { armedUntil, leaseWorker } from './lease-worker.ts';
 import { reaching } from './reach.ts';
-import { isPassing, PublicError, type Runtime, whileAt } from './runtime.ts';
+import {
+  isPassing,
+  PublicError,
+  type Runtime,
+  statusOf,
+  whileAt,
+} from './runtime.ts';
 import { publishingSchema, readSettings, stepSchema } from './settings.ts';
 import {
-  isGone,
+  isDeclined,
   isRentedBy,
   limit,
   newLabel,
@@ -44,8 +50,8 @@ const stages = new Map([
   [42, 'starting Chrome'],
 ]);
 
-/** How many cards a run may lose to others before it gives up on having one. */
-const LOSSES = 10;
+/** How many orders of a run Vast may decline before it gives up on having a card. */
+const DECLINED = 10;
 
 /** `cards` is how many the account rents already. */
 export type State = {
@@ -122,8 +128,9 @@ const launchToken = (cloudflareToken: string) =>
   createHmac('sha256', cloudflareToken).update('gpu-runs lease').digest('hex');
 
 /**
- * Orders `offer` under `label`, or the next best each time another run or
- * another customer was quicker: runs started together all want the cheapest.
+ * Orders `offer` under `label`, or the next best each time Vast declines, mostly
+ * for another run or customer who was quicker: runs started together all want
+ * the cheapest.
  */
 async function orderFirstFree(
   io: Runtime,
@@ -138,11 +145,12 @@ async function orderFirstFree(
   try {
     return { instance: await provider.order(offer, label), offer };
   } catch (error) {
-    if (!isGone(error)) throw error;
+    if (!isDeclined(error)) throw error;
+    io.log(`Declined: ${String(statusOf(error))}`);
   }
   const lost = new Set([...gone, offer.id]);
-  const next = lost.size < LOSSES ? await provider.search(lost) : undefined;
-  if (!next) throw new PublicError('Every card on offer went to someone else');
+  const next = lost.size < DECLINED ? await provider.search(lost) : undefined;
+  if (!next) throw new PublicError('Vast declined every card on offer');
   return orderFirstFree(io, provider, next, label, lost);
 }
 
