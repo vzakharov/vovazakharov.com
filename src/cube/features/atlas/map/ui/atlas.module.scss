@@ -2,7 +2,7 @@
 
 // The corner map, bottom right, out of the way of the floor's line and the
 // hint: a press on it opens the floor. The page sets its side, `--corner-map`,
-// which what stands beside it keeps clear of.
+// and places its neighbours by it.
 .corner {
   container-type: inline-size;
   position: fixed;
