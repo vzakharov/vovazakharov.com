@@ -31,6 +31,11 @@ itself: the sign of a room the tracks took hangs where it hung, with
 room is left. The next change to the world has only to say which rooms
 it takes. Nobody has lost one to this.
 
+With so much more to read, a deep floor's worn letters got in the way.
+On floors 9 to 39 each letter of each sign now rolls for itself, so a
+floor's invented E stands beside plain ones, and one can learn to read
+it: one letter in seven on floor 20, where it was two in five.
+
 /cube/metro shows a station at random through a camera over its
 platform, and finds one by name. CUBE_STATION_ARCHES and
 CUBE_TUNNEL_SLANTS, set to off, take the arches and the slanted walls

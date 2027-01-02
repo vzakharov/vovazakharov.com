@@ -203,8 +203,10 @@ Vova's.
 - In a tunnel nothing is furnished, hung, hidden or staged; only knocks and
   footsteps are heard.
 - Bulbs are some 25 m apart, a quarter of them dead.
-- A station's name is lettered as every sign of its floor is, over a third of
-  the letters in the floor's own hand.
+- A station's name is lettered as every sign of its floor is: the floor has a
+  hand of its own for over a third of the letters, and writes each in it, at
+  every place it stands, by the same chance again, so about one in seven of all.
+  Three plates with the name hang by turns, each worn in places of its own.
 - A station's own word belongs to its spot; the word after it says Central,
   Gate, an End or the like where no line goes on, and anything else elsewhere. A
   new word joins a list at its end and renames only the stations that get it.

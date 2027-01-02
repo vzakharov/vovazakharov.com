@@ -214,6 +214,7 @@ Also in force:
 107. **Vova**, of a circle's signs: "maybe directions could indicate the next station in that case?" Built: "next …" either way on its platforms, "Circle Line" in a hall.
 108. **Vova:** "did the letter botchering become worse on floor 20? didn't notice that much of it before?" No: nothing about it changed since 26 December and the branch never touched it. Each floor from 9 down rolls its own worn letters, floor 20 lost B C E I N R Y 1 2 5 7 9, and the metro is the first thing there with much to read. Left as it is, by item 98 ("don't spoil the weirdness").
 109. The agent asked again whether each platform where two lines meet should have its own look, and whether to build the mannequins at the edge now. **Vova:** "1-not clear, 2-let's postpone for now / what I'd want is make the letters less botched. what formula do we use now per-floor?" The first had a false premise: the abrupt change of item 81 was part of a platform credited to no station, fixed the same morning, and no two stations touch (62 looked at). Its card is off the board. The formula (`shared/lettering/script.ts`): each letter and digit is an invented one with a chance of (floor − 8) / 32. Shown beside that slope to the power of 1.5 and of 2, the agent for 1.5.
+110. **Vova**, on that: "how about we have the same slope, but make the to-botcher-or-not-to-botcher itself random (the more definite the lower the floor)?", then "what I mean is that even in the same sentence written, the same letter can be either botchered or not", "you could give a couple examples before baking that in" and "the overall effect would be (statistically) more or less of slope^2, right?" (yes: 15% of letters on floor 20 for 39%, but any of a dozen now and then, where slope² would lose the same one or two always). Shown a picture of five signs on floors 14, 20, 26 and 32, as they were and letter by letter on two signs. **Vova:** "yeah I think that makes sense. btw how are arcade machines special? not to be handled in this pr of course, just wondering" (a machine has one font, a picture a letter; it stays as it was). Built: `glyphAt` in `shared/lettering/script.ts` rolls by the sign, the line and the place in it.
 
 ## 3. Intent
 
@@ -241,14 +242,14 @@ Ruled out: lines sharing a border or crossing; square-looking track; a bent map 
 
 ## 6. State
 
-- Branch `cube-metro-network`, pushed; its code's head `77ee4f7e96`. Working tree clean.
+- Branch `cube-metro-network`, pushed; its code's head `46a69caf03`. Working tree clean.
 - Draft PR https://github.com/vzakharov/vovazakharov.com/pull/383, `feat(vova): a metro on floor 20 of the cube`, its text, QA checklist and `Proposed squash body:` comment up to date (the last from `squash-message.md` beside this file).
-- Preview slot 1 holds this branch; the last run asked for was on `77ee4f7e96`, the joined lines and the circle lines.
+- Preview slot 1 holds this branch; the last run asked for was on `46a69caf03`, the letters botched one by one.
 - The artifact, private: https://claude.ai/artifact/CJqc1nbATKAmTQHAYs4sVf, slug `5b921f57-c6ec-49aa-b25e-0bb9ff6be4be`, version `1798889444-4bb9`, up to date with `77ee4f7e96`. Rebuilt by `scripts/in-site.sh vova tsx src/cube/scripts/build-metro-artifact.ts https://preview.vovazakharov.com` into `tmp/metro-page/`. After the merge it wants the production origin.
 - Main is six commits ahead (`5b99f55374`) and conflicts in about twenty files, mostly `src/cube/features/creatures`, `features/player/body`, `features/decor/room`, `pages/cube/floor`, `pages/cube/scene` and `.claude/rules/boards.md`. Left for `/finalize`, or Vova's ask.
 - One review comment on the PR, 5118991316, is the agent's own `/five-percent` proposal to keep browsers' remembered portals under a number for the layout. `dbfcf8f42` does that; the thread has no reply.
 - The plan is `docs/plans/cube-metro-network.completed.md`.
-- Checks on `77ee4f7e96`: types, lint and format of the changed files, the tests of `entities/world` and of the metro's pages, `type-overlap`, `check:masd`, `masd:clusters`, `check:cycles`, `check:poison`, `knip`, `check:board-marks`. Not run since the slants: `lint:fsd`, the Mantine check, a static build, `test:all`, `./scripts/vet.sh`, and the quality passes (`/polish`).
+- Checks on `46a69caf03`: types, lint and format of the changed files, the tests of whatever letters anything (348) and, on `77ee4f7e96`, those of `entities/world` and of the metro's pages, `type-overlap`, `check:masd`, `masd:clusters`, `check:cycles`, `check:poison`, `knip`, `check:board-marks`. Not run since the slants: `lint:fsd`, the Mantine check, a static build, `test:all`, `./scripts/vet.sh`, and the quality passes (`/polish`).
 - The public ledger was last read on 1 January at about 23:50 UTC: nobody had bought anything a track takes. Read it again before the merge.
 - Nothing is running but the preview's build: no PR subscription, no scheduled task.
 
@@ -265,7 +266,7 @@ Ruled out: lines sharing a border or crossing; square-looking track; a bent map 
 
 ## 8. Next step
 
-Wait for the operator, who walks the preview and sends what they find. Nothing they asked for is unbuilt. Still to hear from them: how much less worn the letters should be (item 109), and how the lamps' flicker, the sounds and the smoothness are on their own machine.
+Wait for the operator, who walks the preview and sends what they find. Nothing they asked for is unbuilt. Still to hear from them: how the lamps' flicker, the sounds and the smoothness are on their own machine.
 
 After that, each on Vova's word:
 
