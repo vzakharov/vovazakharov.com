@@ -32,8 +32,10 @@
 15. _(#381's session: the rehearsal script was at fault, not the feature.)_ Agent's reply: that, and that it needs nothing from the operator.
 16. _(#381 landed. The slot went to #389.)_ Agent's reply: each of #389 and #398 has one conflict and will stop for the operator's yes once it is resolved; offered a line to paste into both, "if everything passes, merge when the dispatcher gives you the slot, resolved conflicts included".
 17. **Operator**: "you know it doesn't have to be them the ones merging, you can do it yourself"
-    - **Agent**: from now on the sessions prepare a PR up to its attestation and the dispatcher merges it. Read the message as covering the resolved conflicts of #389 and #398 when everything passes, and said so; told #389's session. (verbatim in Last agent turn)
+    - **Agent**: from now on the sessions prepare a PR up to its attestation and the dispatcher merges it. Read the message as covering the resolved conflicts of #389 and #398 when everything passes, and said so; told #389's session.
 18. _(#389's session reported it attested with vet green. GitHub had that vet run as failed, so the dispatcher did not merge, sent the two causes back, and told the operator.)_
+19. _(#389's session withdrew the attestation, and said it had taken vet.sh's "vet OK" for its local part as the whole verdict.)_ Agent's reply: that, and a separate task suggested to reword the message. (verbatim in Last agent turn)
+20. _(#389 attested again, checked on GitHub, and merged by the dispatcher. The slot went to #398.)_
 
 ## 3. Intent
 
@@ -42,12 +44,11 @@ Sessions near their merge stop racing: one at a time merges main in and pays for
 ## 4. Decisions
 
 - **The slot** — the right to merge main in, play the pre-merge rehearsals and land. One PR holds it at a time. Everything that survives main moving (quality passes, vet on one's own head) is done while waiting.
-- **Order by size and value, not arrival** — the operator's rule (message 6). Lines added at 14:48 UTC: #392 2,724; #399 1,535; #398 990; #389 683. #389 is ahead of #398 as a feature over a fix.
+- **Order by size and value, not arrival** — the operator's rule (message 6). Lines added at 14:48 UTC: #392 2,724; #399 1,535; #398 990.
 - **The dispatcher merges** — message 17. A session does everything up to the attestation and reports the attested head, how it resolved a conflict, and what it had to change or decide; the dispatcher walks `.claude/skills/finalize/merge.md` § "Step 8 — the gate" over that and GitHub's state, merges by § "Merging" (through `gh api -X PUT repos/…/pulls/<n>/merge`, since `gh pr` is refused here), or takes to the operator what their word does not cover.
 - **Merge words given**:
-  - #389 — "ok let's merge in the order above" (message 3), and message 17, conflict included.
   - #398 — in its own session, "let's finalize yes", then "your call" to a question that named the map-size proposal, the file split and the merge; and message 17, conflict included.
-  - Both hold only if everything passes. A `critical` proposal, or a fix that changes what the game does, goes back to the operator.
+  - It holds only if everything passes. A `critical` proposal, or a fix that changes what the game does, goes back to the operator.
   - #392, #399 — none.
 - **A session may refuse a relayed go-ahead to merge**, since a merge is a deploy; the metro did. The dispatcher merging removes the case.
 - **"Relay take creatures" was not messaged**: its PR #390 had landed.
@@ -61,12 +62,13 @@ Sessions near their merge stop racing: one at a time merges main in and pays for
 
 ## 6. State
 
-Checked 2027-01-02 16:20–16:25 UTC.
+Checked 2027-01-02 16:43 UTC.
 
 - Branch `claude/merge-queue-dispatcher-1sl67j`, no PR, holding this file and the session's cost row alone. No source change was asked for.
-- `main` at bbff900c9 (#381): deployed, suite green; after-merge rehearsals 53317463808 not finished.
-- **#389 floor 9 holds the slot**: head 3ea5d3a09, ready for review, clean. All twelve rehearsals passed on 010717bc0 (run 53317678767), but **vet failed on it** (run 53317680884) while the attestation says green. Cause still on the head: `pressed` declared both in `src/cube-backend/scripts/rehearse-rooms.ts` and, exported, in `scripts/lib/rehearsal-lines.ts`. The other cause, formatting of a working file, left with the sweep. Its session is asked to rename, re-run vet, replay `rooms`, and attest the new head. It also has PR #401, the seams between rooms, not in the queue.
-- **#398 corner map**: head c7678e8b1 (its parked summary), vet green on 8aceebca0. Holding. Since #381 it has one conflict with `main`, in `src/cube-backend/scripts/rehearse-cubon.ts`, which its session has not been told of.
+- `main` at 44904565a (#389, merged by the dispatcher at 16:42): its deploy, suite and after-merge rehearsals had only just started; the dispatcher watches the deploy.
+- **#398 corner map holds the slot** since 16:43: head c7678e8b1, draft, one conflict with `main`, in `src/cube-backend/scripts/rehearse-cubon.ts`. Its session is to finalize up to the attestation and report, not merge.
+- **#401, the seams between rooms**, from #389's session: open, no merge word, its session told to ask for a place once it has one. It also has a question for the operator about floor 27's graffiti changing colour.
+- A separate task, suggested to the operator as a card that shows once this session is opened in the desktop app: `scripts/vet.sh`'s local phase should not print a bare "vet OK". No session works on it.
 - **#392 arcade**: conflicts with `main`; its session waits for the operator on whether cabinets come on floor by floor.
 - **#399 lit match**: conflicts with `main`; its session waits for the operator on whether a second light goes into this PR.
 - The other sessions address this one as session_01DaohkDw1SV2PNSnq6nGoBw, and a message from any of them wakes it even while parked.
@@ -79,7 +81,7 @@ None.
 ## 7. Pointers
 
 - Sessions, as `https://claude.ai/code/<id>`:
-  - #389 session_01DaohkBbuBp79qXYfeuEahf
+  - #401 session_01DaohkBbuBp79qXYfeuEahf, which also landed #389
   - #398 session_01DaohkEdZyV5uQzAR3oAmR3
   - #392 session_01DaohkFQ8NcWssRqGy1Bpib
   - #399 session_01DaohkEZjJ3PbAfj2ijZPf3
@@ -95,10 +97,9 @@ None.
 
 Go on dispatching, by the operator's "I want you to be the merge queue dispatcher here for a while": read where each PR in § 6 stands on GitHub, then
 
-1. when #389's session reports it attested again, read the vet and rehearsal runs' own conclusions on GitHub, walk the gate and merge it, then confirm the commit on `main` and its deploy;
-2. then give the slot to #398 by a message to its session, naming its conflict and asking it to stop at the attestation and report, and merge it the same way;
-3. place any PR newly approved by its size: #392 ahead of #398, #399 after #392;
-4. still unanswered by the operator: whether they want the `/merge` hook taught about the queue.
+1. when #398's session reports it attested, read the vet and rehearsal runs' own conclusions on GitHub, walk the gate and merge it, then confirm the commit on `main` and its deploy;
+2. place any PR newly approved by its size: #392, then #399, with #401 by the size it has then;
+3. still unanswered by the operator: whether they want the `/merge` hook taught about the queue.
 
 A session taking this over from another one first tells every session in § 7 with an open PR its own id, since they report to this one's.
 
@@ -109,12 +110,7 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-Fair point, I'll do the merging. The sessions get each PR ready and report to me, and I check it and press the button. You don't need to paste anything.
+Floor 9's session found how it got that wrong. The vet script prints "vet OK" when its local half passes, while the GitHub half is still running, and [the session](https://claude.ai/code/session_01DaohkBbuBp79qXYfeuEahf) took that as the final result. It has withdrawn the false report on [#389](https://github.com/vzakharov/vovazakharov.com/pull/389) and renamed the function. Vet and the rooms rehearsal have just started on the new commit, and I'll merge once GitHub shows both green.
 
-- **[#389 floor 9](https://github.com/vzakharov/vovazakharov.com/pull/389)** ([session](https://claude.ai/code/session_01DaohkBbuBp79qXYfeuEahf)) has already settled its conflict, and vet and the rehearsals are running now. I've told it to stop short of the merge and message me.
-- **[#398 corner map](https://github.com/vzakharov/vovazakharov.com/pull/398)** ([session](https://claude.ai/code/session_01DaohkEdZyV5uQzAR3oAmR3)) goes next, the same way.
-
-I'm taking your message as a yes to merging both, settled conflicts included, as long as everything passes. If a fix would change how the game behaves, or a review calls something critical, I'll ask you first.
-
-The [arcade](https://github.com/vzakharov/vovazakharov.com/pull/392) ([session](https://claude.ai/code/session_01DaohkFQ8NcWssRqGy1Bpib)) and the [lit match](https://github.com/vzakharov/vovazakharov.com/pull/399) ([session](https://claude.ai/code/session_01DaohkEZjJ3PbAfj2ijZPf3)) still need a merge word from you. Each session also has a question waiting for you: whether cabinets should come on floor by floor, and whether the second light belongs in this PR.
+That message could fool any session, so I've suggested a small separate task to reword it. Its card should appear when you next open this session in the desktop app.
 ```
