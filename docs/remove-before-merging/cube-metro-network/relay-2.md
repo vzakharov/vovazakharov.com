@@ -185,6 +185,10 @@ Also in force:
     Agent: most changes never touched names, but one to where lines run renamed a whole town for one station more. Names now belong to the spot: whatever runs about it, a station that stays put keeps its name. One last change of all names, before anything was live.
 95. **Vova:** (to "changing the naming recipe itself, such as adding another "Park" or "Lane" to the list" would rename them all) "hm, any way to make it not so?", and (to ""End" is now just another word like "Park"") "hm, but that makes little sense topology-wise?"
     Agent: both done. A new word now takes only the stations that get it, and a station no line goes on from has words of its own: End, Edge, Brink, Rest. Nobody else was renamed.
+96. **Vova:** "so you chose the terminus for the sign, is this conventional?"
+    Agent: yes, as in Paris, Berlin and Madrid. Offered the next station under it in smaller letters; no answer yet.
+97. **Vova:** "btw let's have every map show the current line in full (I'm assuming they can't be unmanageably long can they?), and other lines a bit paler"
+    Agent: built and published. They can't: a map is never more than about 25 squares wide. (verbatim in Last agent turn)
 
 ## 3. Intent
 
@@ -197,7 +201,7 @@ Ruled out: lines sharing a border or crossing; square-looking track; a bent map 
 - **Vova's** are in the conversation above and in `findings.md` beside this file.
 - **A station's name is its spot's** (`chart/model/names.ts`): a pinned test fails on any change that would rename the floor. Words may be added at the end of a list, or put in another's place, and rename only the stations that get them or had them. End and its like are for a station every line stops at; where a line ends and another goes on, the station has an ordinary word.
 - **The agent's own** are in the plan under "Settled without Vova".
-- **Open to Vova, both on the board as cards:** should each platform at an interchange have its own line's look (`metro-two-looks`); build the mannequins at the edge now or later (`metro-edge`). Only on a yes, too: "WAY OUT" on an arch's station side. Two older cards stay "Not settled": `metro-crimes`, `metro-across`.
+- **Open to Vova, both on the board as cards:** should each platform at an interchange have its own line's look (`metro-two-looks`); build the mannequins at the edge now or later (`metro-edge`). Only on a yes, too: "WAY OUT" on an arch's station side; the next station in small letters under the terminus on the signs; station names spared floor 20's worn lettering on signs and maps. Two older cards stay "Not settled": `metro-crimes`, `metro-across`.
 - **Terms.** _Town_: 16 × 16 regions, what lines are laid by. _Hub_: the one station of a town its two through lines pass, "… Central"; a line's colour changes there, and signs count it as the line's end. _Dress_: the floor whose theme a room wears (`dressOf`). _Lost_: a bought room the world has made something else of (`isLost`). _Backroom_: a room only the tracks lead to. _Pier_: a wall left standing alone so that a square of rooms has one for a portal. _Sheet_: what hangs where rooms are not laid yet.
 
 ## 5. Errors and dead ends
@@ -210,14 +214,14 @@ Ruled out: lines sharing a border or crossing; square-looking track; a bent map 
 
 ## 6. State
 
-- Branch `cube-metro-network`, pushed; its head before this summary was `765eb0e3bc`. Working tree clean.
+- Branch `cube-metro-network`, pushed; its code's head `190d1ecaff`. Working tree clean.
 - Draft PR https://github.com/vzakharov/vovazakharov.com/pull/383, `feat(vova): a metro on floor 20 of the cube`, its text, QA checklist and `Proposed squash body:` comment up to date (the last from `squash-message.md` beside this file).
-- Preview slot 1 holds this branch; the last run asked for was on `765eb0e3bc`, words of an end's own.
-- The artifact, private: https://claude.ai/artifact/CJqc1nbATKAmTQHAYs4sVf, slug `5b921f57-c6ec-49aa-b25e-0bb9ff6be4be`, version `1798883810-eb5b`, up to date with `765eb0e3bc`. Rebuilt by `scripts/in-site.sh vova tsx src/cube/scripts/build-metro-artifact.ts https://preview.vovazakharov.com` into `tmp/metro-page/`. After the merge it wants the production origin.
+- Preview slot 1 holds this branch; the last run asked for was on `190d1ecaff`, a line's whole map.
+- The artifact, private: https://claude.ai/artifact/CJqc1nbATKAmTQHAYs4sVf, slug `5b921f57-c6ec-49aa-b25e-0bb9ff6be4be`, version `1798885948-ba79`, up to date with `190d1ecaff`. Rebuilt by `scripts/in-site.sh vova tsx src/cube/scripts/build-metro-artifact.ts https://preview.vovazakharov.com` into `tmp/metro-page/`. After the merge it wants the production origin.
 - Main is six commits ahead (`5b99f55374`) and conflicts in about twenty files, mostly `src/cube/features/creatures`, `features/player/body`, `features/decor/room`, `pages/cube/floor`, `pages/cube/scene` and `.claude/rules/boards.md`. Left for `/finalize`, or Vova's ask.
 - One review comment on the PR, 5118991316, is the agent's own `/five-percent` proposal to keep browsers' remembered portals under a number for the layout. `dbfcf8f42` does that; the thread has no reply.
 - The plan is `docs/plans/cube-metro-network.completed.md`.
-- Checks on `765eb0e3bc`: types, lint and format of the changed files, the 609 tests of `entities/world` and of the metro's pages, `type-overlap`, `check:masd`, `masd:clusters`, `check:cycles`, `check:poison`, `knip`, `check:board-marks`. Not run since the slants: `lint:fsd`, the Mantine check, a static build, `test:all`, `./scripts/vet.sh`, and the quality passes (`/polish`).
+- Checks on `190d1ecaff`: types, lint and format of the changed files, the tests of `entities/world` and of the metro's pages, `type-overlap`, `check:masd`, `masd:clusters`, `check:cycles`, `check:poison`, `knip`, `check:board-marks`. Not run since the slants: `lint:fsd`, the Mantine check, a static build, `test:all`, `./scripts/vet.sh`, and the quality passes (`/polish`).
 - The public ledger was last read on 1 January at about 23:50 UTC: nobody had bought anything a track takes. Read it again before the merge.
 - Nothing is running but the preview's build: no PR subscription, no scheduled task.
 
@@ -248,5 +252,5 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-The preview is up, with the new names and signs: [the hall](https://preview.vovazakharov.com/cube#lAF3SGV-X8Dtd_BqRiqHKus) and [the platform](https://preview.vovazakharov.com/cube#lAF3NNB4hKk2r40dibxDEVo). If a tab was already open, reload it to get them.
+The preview is up with the corrected names, and [Fotfuk Rest](https://preview.vovazakharov.com/cube/metro#5151-1951) now lives up to its name. Reload any tab you already had open.
 ```

@@ -38,10 +38,10 @@ items:
     text: 'Changing lines, under a mannequin’s direction'
   - id: metro-img-game-map
     type: image
-    updated: [2027-01-02T03:00:06.000Z, agent:cube]
+    updated: [2027-01-02T10:33:00.000Z, agent:cube]
     box: [19034, 50, 790]
     src: images/metro-game-map.webp
-    text: 'Every station has its map. The lettering is floor 20’s own'
+    text: 'Every platform has a map of its line, end to end. Other lines are paler'
   - id: metro-img-game-office
     type: image
     updated: [2027-01-02T03:00:07.000Z, agent:cube]
