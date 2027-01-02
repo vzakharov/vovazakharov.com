@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { z } from 'zod';
 
 import { pick } from '@/kernel/shared/lib/collections';
-import type { WithChildren } from '@/kernel/shared/typings';
+import type { Sized, WithChildren } from '@/kernel/shared/typings';
 
 import { installConsole } from '@/cube/shared/console';
 import { keeping } from '@/cube/shared/keeping';
@@ -45,8 +45,10 @@ const SHOWS: Record<z.infer<typeof showingSchema>, boolean | null> = {
 /** The key that switches between the corner map and the whole floor. */
 const SWITCH = 'KeyM';
 
-/** The pixels a room's side takes in the corner, and on opening the whole floor. */
+/** The size the corner is drawn by, stretched over its share of the screen, and what a room's side takes of it. */
+const CORNER: Sized = { width: 168, height: 168 };
 const CORNER_SIDE = 18;
+/** The pixels a room's side takes on opening the whole floor. */
 const WHOLE_SIDE = 28;
 
 /** The whole floor's controls' keys, by physical position, and what each types. */
@@ -188,17 +190,15 @@ export function Atlas({
         store.remember(pose.n, charted);
         store.walk(standsOn(plan.slants, pose));
         if (opened !== null) store.open(opened);
-        const corner = cornerRef.current;
-        const size = sizeOf(corner);
         // The corner zooms by the keys the whole floor would take, while it is shut.
         for (const how of wholeCanvas === null ? asked : []) {
           if (how === 'in' || how === 'out') {
-            cornerSide = zoomedSide(cornerSide, how, pose.n, size);
+            cornerSide = zoomedSide(cornerSide, how, pose.n, CORNER);
           }
         }
-        const side = sideWithin(cornerSide, pose.n, size);
+        const side = sideWithin(cornerSide, pose.n, CORNER);
         const players = { pose, sees, walkers };
-        draw(corner, players, centredOn(pose, pose, side));
+        draw(cornerRef.current, players, centredOn(pose, pose, side), CORNER);
         if (wholeCanvas !== null) {
           const wholeSize = sizeOf(wholeCanvas);
           const step = (was: Steered | null, how: Steer | null) =>

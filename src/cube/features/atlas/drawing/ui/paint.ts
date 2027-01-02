@@ -128,10 +128,13 @@ function dots(
     Number(across) * view.side,
     Number(across) * view.side,
   );
-  // Whole pixels, so neighbouring rooms meet with no gap between them.
+  // Whole pixels of the screen, so neighbouring rooms meet with no gap between them.
+  const { a: scale } = context.getTransform();
   const dot = (room: Cell, pixels: number) => {
     const { left, top } = resized(squareOf(view, size, room), pixels);
-    context.fillRect(Math.floor(left), Math.floor(top), pixels, pixels);
+    const from = (at: number) => Math.floor(at * scale) / scale;
+    const wide = Math.ceil(pixels * scale) / scale;
+    context.fillRect(from(left), from(top), wide, wide);
   };
   for (const trod of TROD) {
     context.fillStyle = ROOM_COLOURS[trod](palette);
@@ -255,6 +258,7 @@ export type Told = WithLots & WithDeeds & Laying & Holding;
  * floor's ends and restrooms, what the player has left in rooms and, where
  * given, the players. Whether nothing is left to draw: what waits for the maze
  * to be laid, and the ends and machines still looked for, want drawing again.
+ * The view is the canvas's own size, or as big as `stretched` and stretched over it.
  */
 export function drawingOf(
   atlas: Atlas,
@@ -263,17 +267,18 @@ export function drawingOf(
   canvas: HTMLCanvasElement | null,
   players: Players | null,
   view: MapView,
+  stretched?: Sized,
 ) => boolean {
   const boughtOn = boughtFrom(lots);
   const doneOn = doneFrom({ deeds, isHeld });
   const palettes = new WeakMap<HTMLCanvasElement, Palette>();
-  return (canvas, players, view) => {
+  return (canvas, players, view, stretched) => {
     const context = canvas?.getContext('2d');
     if (canvas === null || context === undefined || context === null)
       return true;
     const palette = palettes.get(canvas) ?? paletteOf(canvas);
     palettes.set(canvas, palette);
-    const size = fitted(canvas);
+    const size = fitted(canvas, stretched);
     const maze = mazeToDraw(view.n, isLaid, lots().sold);
     const known = atlas.floor(view.n);
     const bought = boughtOn(view.n);
