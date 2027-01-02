@@ -26,7 +26,7 @@ import {
 } from '@/cube/entities/world';
 import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
 
-import { framesIn, FROM, isSo, once } from './lib/rehearsal-cues';
+import { framesIn, FROM, isSo, keptUp, once } from './lib/rehearsal-cues';
 import { entriesOf, sold } from './lib/rehearsal-heard';
 import type { PlayerPage } from './lib/rehearsal-page';
 import {
@@ -181,6 +181,10 @@ async function pressed(page: PlayerPage, n: number): Promise<void> {
   );
 }
 
+/** Page source for whether a line that comes and goes by itself has `what` in it. */
+const passing = (what: string): string =>
+  `[...document.querySelectorAll('output')].some(({ textContent }) => textContent.includes('${what}'))`;
+
 /** Two rooms for sale on floor `n` one after the other, the second beside the first. */
 async function pairOn(n: number, across: number): Promise<[Signed, Signed]> {
   const settings = await settingsOf(n, across);
@@ -303,10 +307,13 @@ await rehearsed(async ({ hurry, player }) => {
   await listed(page, LISTS);
   const had = await balanceOf(page);
   await pressed(page, dear.room.n);
-  await once(
-    async () => (await balanceOf(page)) === had - TAX,
-    'The tax was never taken',
-  );
+  await Promise.all([
+    keptUp(page, `${passing('your own room')} && ${passing('−')}`),
+    once(
+      async () => (await balanceOf(page)) === had - TAX,
+      'The tax was never taken',
+    ),
+  ]);
   say(`went to ${roomKey(dear.room)} for ${String(TAX)}`);
   await standsOn(dear.room.n);
   await shoot('arrived');

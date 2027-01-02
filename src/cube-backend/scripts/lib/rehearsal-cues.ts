@@ -59,6 +59,30 @@ export const isSo = async (
   expression: string,
 ): Promise<boolean> => page.evaluate(expression, z.boolean());
 
+/**
+ * Stops whatever comes and goes by itself on `page` once `isUp`, page source,
+ * holds: a slow machine takes its picture long after.
+ */
+export const keptUp = async (
+  page: PlayerPage,
+  isUp: string,
+): Promise<unknown> =>
+  page.evaluate(
+    `new Promise((done) => {
+      const look = () => {
+        if (!(${isUp})) return requestAnimationFrame(look);
+        for (const each of document.getAnimations()) {
+          each.pause();
+          each.currentTime = 700;
+        }
+        done();
+      };
+      look();
+    })`,
+    z.unknown(),
+    { awaitPromise: true },
+  );
+
 /** Resolves once `page` has `line` somewhere on it. */
 export const reads = async (page: PlayerPage, line: string): Promise<void> =>
   once(

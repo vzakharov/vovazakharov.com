@@ -38,4 +38,6 @@ holds a key, it plays through the stage's `closely`, whose docstring says why.
 **A rehearsal can pass with the wrong moment in its shots**, a hand not yet up
 or a creature already gone, so look at every one of them. A shot that comes too
 soon waits for more of the page's `drawn`; `movedOn` in
-`src/cube-backend/scripts/lib/rehearsal-page.ts` says what that counts.
+`src/cube-backend/scripts/lib/rehearsal-page.ts` says what that counts. A line
+that goes by itself goes by the machine's own clock, sooner than a shot is taken
+with no card: `keptUp` in `rehearsal-cues.ts` beside it has it stay.
