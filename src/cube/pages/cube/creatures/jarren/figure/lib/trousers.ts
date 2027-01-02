@@ -177,7 +177,7 @@ const CUFF_DEEP = 74;
 const PROUD = 2;
 
 type Cuff = Centred<Flat> & {
-  halfWide: number;
+  halfSpan: number;
   tilted: number;
   overPurple: readonly [from: number, to: number];
 };
@@ -185,13 +185,13 @@ type Cuff = Centred<Flat> & {
 const CUFFS: Readonly<Record<Side, Cuff>> = {
   left: {
     centre: [395, 1440],
-    halfWide: 118,
+    halfSpan: 118,
     tilted: -0.119,
     overPurple: [-0.9, 0.82],
   },
   right: {
     centre: [789, 1421],
-    halfWide: 106,
+    halfSpan: 106,
     tilted: -0.184,
     overPurple: [-0.68, 0.62],
   },
@@ -199,7 +199,7 @@ const CUFFS: Readonly<Record<Side, Cuff>> = {
 
 /** The bright band round an ankle, gone nearly black wherever it is over purple. */
 function cuffed(drafting: Drafting, pose: Bearing, side: Side): Quad[] {
-  const { centre, halfWide, tilted, overPurple } = CUFFS[side];
+  const { centre, halfSpan, tilted, overPurple } = CUFFS[side];
   const gives =
     (side === 'left' ? 0.488 - pose.leftTip : pose.rightTip) * CUFF_GIVES;
   const turn = tilted + gives;
@@ -211,7 +211,7 @@ function cuffed(drafting: Drafting, pose: Bearing, side: Side): Quad[] {
         centre[1] + cos * down,
         backOf(CUFF_DEEP + PROUD),
       ],
-      aside: [cos * halfWide, sin * halfWide, 0],
+      aside: [cos * halfSpan, sin * halfSpan, 0],
       deep: [0, 0, CUFF_DEEP],
       drawn: [centre[0], centre[1], 0],
     };

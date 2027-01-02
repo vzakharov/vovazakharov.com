@@ -23,7 +23,10 @@ export const { spokenBy, mouthAt, talkHeard } = talker<Worded>(
   ({ text, as }) => `${as ?? ''}/${text}`,
   ({ text, as }) => {
     const worn = as === null ? {} : AS_WORN[as];
-    return { line: spoken(text), voice: { ...ITS_VOICE, ...worn, seed: SEED } };
+    return {
+      uttered: spoken(text),
+      voice: { ...ITS_VOICE, ...worn, seed: SEED },
+    };
   },
 );
 
