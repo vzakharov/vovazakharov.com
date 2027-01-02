@@ -68,7 +68,12 @@ export function pillars(
   if (column.halfWide <= 0) return [];
   const { east, south, roomSide: side } = footprint(eye, room);
   const floorY = slabHeight(eye.n, room.n);
-  const square = { room, placed: placed(eye, room), slants };
+  const square = {
+    room,
+    placed: placed(eye, room),
+    slants,
+    footOf: () => foot,
+  };
   const held = pillaredCorners(square).filter((corner) => !clear[corner]);
   const rings = ringsOf(column, foot);
   const round = roundOf(column);

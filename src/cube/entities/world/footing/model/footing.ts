@@ -4,14 +4,7 @@ import { type Sides, sidesBy } from '@/cube/shared/lib/sides';
 
 import { middleOfSpan, type Span } from '../../line';
 import type { RolledMaze } from '../../maze';
-import {
-  type InRoom,
-  type Room,
-  roomKey,
-  type Step,
-  stepped,
-  STEPS,
-} from '../../room';
+import { type InRoom, type Room, roomKey, STEPS } from '../../room';
 import {
   type Corner,
   CORNER_AT,
@@ -24,7 +17,14 @@ import {
   roomAround,
   turnedCorner,
 } from '../../wall';
-import { type Mark, marksBy, PIT_HALF, type Shaped, stripAlong } from './brink';
+import {
+  type Mark,
+  marksBy,
+  PIT_HALF,
+  type Shaped,
+  stripAlong,
+  TRACK,
+} from './brink';
 import {
   type Convex,
   convexSides,
@@ -41,13 +41,13 @@ import {
   BED,
   type Flight,
   flightsBehind,
-  fromSide,
   heightOn,
-  offSide,
   railsOf,
   shapeOf,
   STEPS_DOWN,
 } from './flight';
+import { givenCorners } from './given';
+import { platformEnds } from './up';
 
 /**
  * What there is to stand on in a room: a floor at the floor's own level, a bed
@@ -58,9 +58,11 @@ export type Footing = {
   raised: readonly Convex[];
   /** What of it is down on the bed. */
   sunk: readonly Convex[];
+  /** What of its square is on the bed as another room's floor: a corner past a slanted wall, given to a tunnel beside it. */
+  given: readonly Convex[];
   /**
-   * Where what is raised ends over the bed, in this room or at its side: each
-   * has the bed on its right.
+   * Where what is raised ends over the bed, in this room, at its side or in a
+   * corner past a slanted wall beside it: each has the bed on its right.
    */
   edges: readonly Segment[];
   /** The edges but where steps go up to them: what is in the way of one who stands below. */
@@ -72,6 +74,8 @@ export type Footing = {
   rails: readonly Segment[];
   /** The stretches of track whose middles are in the room, so that each is one room's. */
   laid: readonly Span[];
+  /** Where in it a foot on the bed comes down on a track's sleepers, a strip to each track. */
+  sleepers: readonly Convex[];
   /**
    * Which of its corners have no column, corner `c` being between side `c` and
    * the one after it: no wall ends there, and it would stand on the bed, or
@@ -90,15 +94,18 @@ export type Built = Laid & WithFooting;
 export const LEVEL_FLOOR: Footing = {
   raised: [WHOLE_ROOM],
   sunk: [],
+  given: [],
   edges: [],
   ledges: [],
   marks: [],
   flights: [],
   rails: [],
   laid: [],
+  sleepers: [],
   clear: [false, false, false, false],
 };
 
+/** Whether all of a room's own floor is at one level: a corner that is `given` is not its. */
 export const isLevel = ({ sunk }: Footing): boolean => sunk.length === 0;
 
 /** Whether a room is level, and all of its floor laid alike. */
@@ -109,12 +116,17 @@ export const isPlain = (footing: Footing): boolean =>
 export const isSunk = ({ raised }: Footing): boolean => raised.length === 0;
 
 /** How high one stands at `at`, from the floor's own level. */
-export function heightAt({ flights, sunk }: Footing, at: InRoom): number {
+export function heightAt(
+  { flights, sunk, given }: Footing,
+  at: InRoom,
+): number {
   for (const flight of flights) {
     const height = heightOn(flight, at);
     if (height !== null) return height;
   }
-  return sunk.some((shape) => holdsSpot(shape, at)) ? BED : 0;
+  const isIn = (shapes: readonly Convex[]): boolean =>
+    shapes.some((shape) => holdsSpot(shape, at));
+  return isIn(sunk) || isIn(given) ? BED : 0;
 }
 
 /** A stretch of a pit: its shape, and which of its sides a platform is by. */
@@ -136,7 +148,7 @@ const COLUMN_CLEAR = 0.22;
 /** How far from its middle a station's column is solid. */
 const COLUMN_SOLID = 0.045;
 
-/** What of the columns in a room's corners is in the way, but where they are `clear`. */
+/** What of the columns in a room's corners is in the way, but in those that are `clear` of one. */
 const columnsIn = (clear: Sides): Segment[] =>
   CORNERS.filter((corner) => !clear[corner]).flatMap((corner) => {
     const { u, v } = CORNER_AT[corner];
@@ -147,58 +159,26 @@ const columnsIn = (clear: Sides): Segment[] =>
     ];
   });
 
-/** The side of `WHOLE_ROOM` across each of `STEPS`. */
-const SIDE_ACROSS = [1, 2, 3, 0] as const;
-
-const middleOf = (shape: Convex): InRoom => ({
-  u: shape.reduce((sum, { u }) => sum + u, 0) / shape.length,
-  v: shape.reduce((sum, { v }) => sum + v, 0) / shape.length,
-});
-
-/** The steps up to the platform `borders` are the ends of, one to a side a pit goes over, clear of the other `flights`. */
-function flightsUp(
-  borders: ReadonlyArray<{ side: Corner; lines: readonly Segment[] }>,
-  strips: readonly Strip[],
-  flights: readonly Flight[],
-): Flight[] {
-  const { clear, wide } = STEPS_DOWN;
-  const taken = flights.map((flight) => shapeOf(flight, clear / 2));
-  const middles = strips.map(({ shape }) => middleOf(shape));
-  const fromPits = (at: InRoom): number =>
-    Math.min(...middles.map(({ u, v }) => (u - at.u) ** 2 + (v - at.v) ** 2));
-  return borders.flatMap(({ side, lines }): Flight[] => {
-    const places = lines.flatMap(({ a, b }) => {
-      const ons = [fromSide(side, a)[0], fromSide(side, b)[0]];
-      const start = Math.max(Math.min(...ons), clear);
-      const end = Math.min(Math.max(...ons), 1 - clear);
-      return end - start < wide ? [] : [start, end - wide];
-    });
-    const [best] = places
-      .map((at): Flight => ({ side, at, landing: 0, isShared: false }))
-      .filter((flight) => {
-        const shape = shapeOf(flight);
-        return taken.every((other) => shared(shape, other) === null);
-      })
-      .map((flight) => ({
-        flight,
-        far: fromPits(offSide(side, flight.at + wide / 2, 0)),
-      }))
-      .toSorted((a, b) => b.far - a.far);
-    return best === undefined ? [] : [best.flight];
-  });
-}
-
 /** What there is to stand on in every room of a maze whose walls are `walls`. */
 export function footings(
-  { groundOf, spansBy }: RolledMaze,
+  rolled: RolledMaze,
   walls: Laid,
 ): (room: Room) => Footing {
+  const { groundOf, spansBy } = rolled;
+  const { givenIn, edgesBy } = givenCorners(rolled, walls);
   const kept = memo<Footing>(2 ** 11);
+  const behindIn = (room: Room): Flight[] =>
+    flightsBehind(doorSides(walls, room));
 
   const stripsBy = (room: Room): Strip[] =>
     spansBy(room)
       .map((span) => stripAbout(span, room))
       .filter(({ shape }) => isInReach(shape));
+
+  const { bordersOf, flightsUp } = platformEnds(rolled, walls, (room) => ({
+    pits: stripsBy(room),
+    behind: behindIn(room),
+  }));
 
   const laidIn = (room: Room): Span[] =>
     spansBy(room).filter((span) => {
@@ -207,6 +187,15 @@ export function footings(
         Math.floor(x) === Number(room.x) && Math.floor(y) === Number(room.y)
       );
     });
+
+  const sleepersIn = (room: Room): Convex[] =>
+    spansBy(room)
+      .flatMap((span) =>
+        [-TRACK.off, TRACK.off].map((middle) =>
+          stripAlong(span, room, [middle - TRACK.half, middle + TRACK.half]),
+        ),
+      )
+      .filter((strip) => isInReach(strip));
 
   /** As `Footing` has it, each of the four rooms about a corner giving the one answer. */
   function clearCorners(room: Room): Sides {
@@ -232,15 +221,25 @@ export function footings(
     });
   }
 
+  /** A room of the maze that has `given` a tunnel its corner. */
+  function giving(given: readonly Convex[]): Footing {
+    let raised = [...LEVEL_FLOOR.raised];
+    for (const shape of given) raised = without(raised, shape);
+    return { ...LEVEL_FLOOR, raised, given };
+  }
+
   /** A station's room: level, but for the pit of a track that runs through it. */
   function station(room: Room): Footing {
     const strips = stripsBy(room);
     const clear = clearCorners(room);
+    const isBare = sidesBy((corner) =>
+      walls.slants.isBare(cornerPoint(room, corner)),
+    );
     const shapes = strips.map(({ shape }) => shape);
     const level: Footing = {
       ...LEVEL_FLOOR,
       marks: marksBy(spansBy(room), shapes, room),
-      rails: columnsIn(clear),
+      rails: columnsIn(sidesBy((corner) => clear[corner] || isBare[corner])),
       clear,
     };
     if (strips.length === 0) return level;
@@ -261,33 +260,22 @@ export function footings(
       edges,
       ledges: edges,
       laid: laidIn(room),
+      sleepers: sleepersIn(room),
     };
   }
 
   /** A tunnel's room: all on the bed, but for the steps in it. */
   function tunnel(room: Room): Footing {
-    const strips = stripsBy(room);
-    const shapes = strips.map(({ shape }) => shape);
-    const isByStation = (step: Step): boolean =>
-      opens(walls, room, step) && groundOf(stepped(room, step)) === 'station';
-    const sides = convexSides(WHOLE_ROOM);
-    const borders = CORNERS.flatMap((side) => {
-      const line = sides[SIDE_ACROSS[side]];
-      if (line === undefined || !isByStation(STEPS[side])) return [];
-      const lines = linesOutside([line], shapes);
-      return [{ side, lines, isWhole: lines[0] === line }];
-    });
-    const behind = flightsBehind(doorSides(walls, room));
-    const up = flightsUp(
-      borders.filter(({ isWhole }) => !isWhole),
-      strips,
-      behind,
-    );
-    const edges = borders.flatMap(({ lines }) => lines);
-    const flights = [...behind, ...up];
+    const up = flightsUp(room);
+    const edges = [
+      ...bordersOf(room).flatMap(({ lines }) => lines),
+      ...edgesBy(room),
+    ];
+    const flights = [...behindIn(room), ...up];
     return {
       raised: [],
       sunk: [WHOLE_ROOM],
+      given: [],
       edges,
       ledges: linesOutside(
         edges,
@@ -297,13 +285,17 @@ export function footings(
       flights,
       rails: flights.flatMap((flight) => railsOf(flight)),
       laid: laidIn(room),
+      sleepers: sleepersIn(room),
       clear: clearCorners(room),
     };
   }
 
   return (room) => {
     const ground = groundOf(room);
-    if (ground === 'maze') return LEVEL_FLOOR;
+    if (ground === 'maze') {
+      const given = givenIn(room);
+      return given.length === 0 ? LEVEL_FLOOR : giving(given);
+    }
     return kept(roomKey(room), () =>
       ground === 'station' ? station(room) : tunnel(room),
     );

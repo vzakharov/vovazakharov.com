@@ -108,7 +108,7 @@ export function walls(
   const absent = (room: Room) => !keys.has(roomKey(room));
   return rooms.flatMap((room) => [
     ...roomWalls(rolled, slants, eye, room, absent, opened, footOf),
-    ...slantsIn({ room, placed: placed(eye, room), slants }),
+    ...slantsIn({ room, placed: placed(eye, room), slants, footOf }),
   ]);
 }
 
@@ -132,7 +132,7 @@ function roomWalls(
   const runEast: Vec3 = [side, 0, 0];
   const beside = (dx: bigint, dy: bigint): Room | null =>
     isRoom(n, x + dx, y + dy) ? { n, x: x + dx, y: y + dy } : null;
-  const square = { room, placed: placed(eye, room), slants };
+  const square = { room, placed: placed(eye, room), slants, footOf };
   /** `door`'s wall, the one on `on`, as its kind draws it, `whole` where it is a plain wall. */
   const drawn = (on: Corner, door: DoorWall, whole: () => Quad[]): Quad[] => {
     if (isSameWall(door, EXIT.wall)) {
