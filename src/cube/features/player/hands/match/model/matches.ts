@@ -1,18 +1,25 @@
 import {
+  acrossPinch,
   blended,
   burningAt,
   CM,
   cross,
   dot,
+  flameOf,
+  flameQuads,
   inAxes,
   MATCH,
+  MATCH_GRIP,
   MATCHBOX,
   matchboxQuads,
   matchQuads,
   minus,
   plus,
   type Pose,
+  PUFF,
   type Quad,
+  smokeQuads,
+  sparkQuads,
   squared,
   times,
   unit,
@@ -31,19 +38,16 @@ import {
   viewOf,
 } from '../../../body';
 import {
-  acrossPinch,
   type Coming,
   comingAxes,
   fromEye,
   inHand,
   labelOf,
   lookedOver,
-  MATCH_GRIP,
   ON_BOX,
   pinchingHand,
   SHOULDER,
 } from '../../hold';
-import { flameOf, flameQuads, PUFF, smokeQuads, sparkQuads } from './flame';
 
 // Places are ahead of the eye, to its right and up, in room sides of a whole
 // body, as `held.ts` has them.

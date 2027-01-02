@@ -1,6 +1,7 @@
 import { ramp } from '@/scene/shared/lib/ease';
 
 import { MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
+import { type Burnt, burntAt } from '@/cube/entities/world';
 
 import { type Cued, NO_CUES } from './cue';
 import type { HandsUp } from './look';
@@ -19,12 +20,6 @@ const LINGERS = 0.6;
 /** Seconds the wrist takes to cock, and then to snap to where the fingers open. */
 const COCK_TIME = 0.16;
 const SNAP_TIME = 0.09;
-
-/**
- * How a match has burnt: it caught `caughtFor` seconds ago, out or not since, 0
- * before it does, and is `burnt` that far down, 0 to 1.
- */
-export type Burnt = { caughtFor: number; burnt: number };
 
 /**
  * A matchbox in the left hand, by the room it was found in, and a match of it
@@ -126,9 +121,6 @@ export const flicked = (match: InHand, next: string | null = match.box) => ({
   next,
   flickedFor: match.flickedFor ?? 0,
 });
-
-/** How far down a match has burnt `t` seconds after it caught, its head at once. */
-const burntAt = (t: number): number => 0.1 + 0.9 * ramp(t, 0, MATCH_BURNS_FOR);
 
 const held = (match: InHand | null, cues: Cued['cues'] = NO_CUES): Handled => ({
   match,

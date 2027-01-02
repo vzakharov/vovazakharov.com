@@ -1,5 +1,8 @@
 import {
+  type Bright,
   burningAt,
+  type Flame,
+  flameOf,
   minus,
   plus,
   times,
@@ -7,7 +10,6 @@ import {
 } from '@/cube/entities/world';
 
 import { type Player, viewOf } from '../../../body';
-import { type Bright, type Flame, flameOf } from './flame';
 import { matchPlaced } from './matches';
 import { thrownFlame } from './thrown';
 

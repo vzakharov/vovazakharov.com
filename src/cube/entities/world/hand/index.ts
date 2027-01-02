@@ -17,3 +17,11 @@ export {
   PRESSING,
 } from './model/hand-shape';
 export { loft, type Lofted, type Ring } from './model/loft';
+export {
+  acrossPinch,
+  palmFor,
+  PINCH_AT,
+  PINCH_AXIS,
+  pinched,
+  shutAround,
+} from './model/pinch';

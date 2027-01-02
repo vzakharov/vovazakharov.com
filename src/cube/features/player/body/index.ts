@@ -37,7 +37,6 @@ export { lighting, putTo } from './model/lighting';
 export { gazeOf, glimpse, type Look, spanOf } from './model/look';
 export {
   boxOut,
-  type Burnt,
   canLight,
   flickOf,
   type InHand,
@@ -94,7 +93,6 @@ export {
   type Flight,
   flightOf,
   letGoOf,
-  SMOKE_HANGS,
   type Thrown,
   thrownAfter,
   type WithThrown,

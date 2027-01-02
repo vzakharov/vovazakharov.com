@@ -14,10 +14,24 @@ export {
 export {
   burningAt,
   MATCH,
+  MATCH_GRIP,
   type MatchAt,
   matchAt,
   matchQuads,
 } from './model/match';
+export {
+  type Bright,
+  type Burnt,
+  burntAt,
+  type Flame,
+  flameOf,
+  flameQuads,
+  PUFF,
+  type Puff,
+  SMOKE_HANGS,
+  smokeQuads,
+  sparkQuads,
+} from './model/match-fire';
 export { type Drawn, MATCHBOX, matchboxQuads } from './model/matchbox';
 export { ownPen, ownSheet } from './model/own';
 export { capAt, type LyingPen, penQuads, purchaseOfPen } from './model/pen';

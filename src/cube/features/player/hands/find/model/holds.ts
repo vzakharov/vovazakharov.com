@@ -1,9 +1,11 @@
 import {
+  acrossPinch,
   capAt,
   CM,
   type Find,
   type LyingPen,
   MATCH,
+  MATCH_GRIP,
   matchAt,
   MATCHBOX,
   matchboxQuads,
@@ -13,6 +15,7 @@ import {
   penQuads,
   plus,
   roomKey,
+  shutAround,
   squared,
   times,
   turnedAbout,
@@ -20,15 +23,7 @@ import {
 } from '@/cube/entities/world';
 
 import type { Found, View } from '../../../body';
-import {
-  acrossPinch,
-  BOX_OUT,
-  inHand,
-  labelOf,
-  MATCH_GRIP,
-  ON_BOX,
-  shutAround,
-} from '../../hold';
+import { BOX_OUT, inHand, labelOf, ON_BOX } from '../../hold';
 import type { Hold, Looked, Palm, Raised } from './hold';
 import { sheetHeld } from './sheet';
 

@@ -4,12 +4,17 @@ import {
   burningAt,
   cross,
   dot,
+  flameOf,
+  flameQuads,
   MATCH,
   type MatchAt,
   matchQuads,
   minus,
   plus,
+  PUFF,
+  type Puff,
   type Quad,
+  smokeQuads,
   times,
   unit,
   UP,
@@ -23,7 +28,6 @@ import {
   type Thrown,
   type View,
 } from '../../../body';
-import { flameOf, flameQuads, PUFF, type Puff, smokeQuads } from './flame';
 import { matchPlaced } from './matches';
 
 /** How far a flight arcs over the straight way down, and how high the hop after it is, in room sides. */

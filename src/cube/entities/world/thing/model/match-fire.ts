@@ -1,13 +1,21 @@
-import {
-  CM,
-  type InRoomOf,
-  plus,
-  type Quad,
-  times,
-  type Vec3,
-} from '@/cube/entities/world';
+import { ramp, smoothstep } from '@/scene/shared/lib/ease';
 
-import { type Burnt, rise, SMOKE_HANGS, type View } from '../../../body';
+import { scaled as times, type Vec3 } from '@/gpu/shared/view';
+
+import { MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
+
+import { CM } from '../../hand';
+import { type Gaze, type InRoomOf, plus, type Quad } from '../../room';
+
+/**
+ * How a match has burnt: it caught `caughtFor` seconds ago, out or not since, 0
+ * before it does, and is `burnt` that far down, 0 to 1.
+ */
+export type Burnt = { caughtFor: number; burnt: number };
+
+/** How far down a match has burnt `t` seconds after it caught, its head at once. */
+export const burntAt = (t: number): number =>
+  0.1 + 0.9 * ramp(t, 0, MATCH_BURNS_FOR);
 
 /** How many times a second a flame is cut anew: it steps, as if by hand, and never flows. */
 const CUTS_A_SECOND = 9;
@@ -37,6 +45,9 @@ const PAPERS = [
 
 const SMOKE = 0x8c_8c_90;
 
+/** Seconds a puff of a dead match's smoke hangs. */
+export const SMOKE_HANGS = 1.1;
+
 /** How many cuts there are from one puff of smoke to the next. */
 const PUFF_EVERY = 2;
 
@@ -62,7 +73,7 @@ export const PUFF = FLAME.high * CM;
 export type Puff = { over: Vec3; plume: number };
 
 /** What faces the eye of `facing`, in `room`. */
-type Seen = InRoomOf & { facing: View };
+type Seen = InRoomOf & { facing: Gaze };
 
 /** A four-cornered piece of paper facing the eye, its corners rightward and upward of `at`. */
 function cutOut(
@@ -95,8 +106,9 @@ const cutAt = (t: number): Cut =>
  * gutters low. Its light steps as it does.
  */
 export function flameOf({ caughtFor: t, burnt }: Burnt, scale: number): Flame {
-  const flaring = FLAME.flare * (rise(t, 0, 0.08) - rise(t, 0.2, 0.5));
-  const ending = rise(burnt, GUTTERS_FROM, 1);
+  const flaring =
+    FLAME.flare * (smoothstep(0, 0.08, t) - smoothstep(0.2, 0.5, t));
+  const ending = smoothstep(GUTTERS_FROM, 1, burnt);
   const duck = DUCKS[Math.floor(t * CUTS_A_SECOND) % DUCKS.length] ?? 0;
   const share =
     (1 + flaring) * (1 - (1 - FLAME.last) * ending) * (1 - duck * ending);

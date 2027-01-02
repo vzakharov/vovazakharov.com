@@ -2,6 +2,7 @@ import {
   blended,
   dot,
   minus,
+  palmFor,
   plus,
   type Quad,
   type Room,
@@ -16,7 +17,6 @@ import {
 import { type Acting, outOf, rise, type View } from '../../../body';
 import {
   fromEye,
-  palmFor,
   pinchingHand,
   RAISED_ELBOW,
   SHOULDER,

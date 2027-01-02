@@ -2,6 +2,7 @@ import {
   blended,
   dot,
   minus,
+  palmFor,
   plus,
   SHEET_SIZE,
   SHEET_TACK,
@@ -16,7 +17,6 @@ import {
 } from '@/cube/entities/world';
 
 import type { View } from '../../../body';
-import { palmFor } from '../../hold';
 import { type Hold, LEFT_ELBOW, type Looked } from './hold';
 
 /** How far in from its edges a sheet is held, and how far under its middle, of its length. */

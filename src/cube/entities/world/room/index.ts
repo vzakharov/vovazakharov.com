@@ -6,6 +6,7 @@
 
 export type {
   EyeRaised,
+  Gaze,
   Gazing,
   GroundPose,
   Heading,
