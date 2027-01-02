@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 83346,
-    "cacheWrite5mTokens": 18455,
-    "cacheWrite1hTokens": 765500,
-    "cacheReadTokens": 26815489,
-    "outputTokens": 196746,
-    "thinkingTokens": 63035,
-    "responses": 147,
-    "costUsd": 15.44480154
+    "inputTokens": 85638,
+    "cacheWrite5mTokens": 19085,
+    "cacheWrite1hTokens": 798394,
+    "cacheReadTokens": 27762424,
+    "outputTokens": 208291,
+    "thinkingTokens": 68016,
+    "responses": 156,
+    "costUsd": 16.110785480000004
   },
   "estimate": {
     "at": "2027-01-02T10:43:26.451Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01DaohkFQ8NcWssRqGy1Bpib",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-02T07:44:00.144Z",
-  "lastResponseAt": "2027-01-02T10:56:27.284Z",
+  "lastResponseAt": "2027-01-02T10:59:41.831Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 2.7956524000000003,
   "ownTurns": {
-    "inputTokens": 201,
+    "inputTokens": 212,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 765500,
-    "cacheReadTokens": 22126497,
-    "outputTokens": 157296,
-    "thinkingTokens": 63035,
-    "responses": 102,
-    "costUsd": 13.6960234
+    "cacheWrite1hTokens": 798394,
+    "cacheReadTokens": 22909165,
+    "outputTokens": 167752,
+    "thinkingTokens": 68016,
+    "responses": 107,
+    "costUsd": 14.324872999999998
   },
   "subagents": {
     "inputTokens": 0,
@@ -79,24 +79,24 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 26123,
-      "cacheWrite5mTokens": 18455,
-      "cacheWrite1hTokens": 765500,
-      "cacheReadTokens": 26658915,
-      "outputTokens": 184759,
-      "thinkingTokens": 63035,
-      "responses": 121,
-      "costUsd": 15.401520000000001
+      "inputTokens": 26673,
+      "cacheWrite5mTokens": 19085,
+      "cacheWrite1hTokens": 798394,
+      "cacheReadTokens": 27585596,
+      "outputTokens": 195226,
+      "thinkingTokens": 68016,
+      "responses": 127,
+      "costUsd": 16.0665882
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 57223,
+      "inputTokens": 58965,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 156574,
-      "outputTokens": 11987,
+      "cacheReadTokens": 176828,
+      "outputTokens": 13065,
       "thinkingTokens": 0,
-      "responses": 26,
-      "costUsd": 0.04328154000000001
+      "responses": 29,
+      "costUsd": 0.044197280000000005
     }
   },
   "warnings": [],
@@ -192,30 +192,30 @@
     }
   ],
   "telemetry": {
-    "events": 147,
-    "matched": 102,
-    "matchedTableUsd": 13.6960234,
-    "matchedEventUsd": 13.696023400000003,
+    "events": 156,
+    "matched": 107,
+    "matchedTableUsd": 14.324872999999998,
+    "matchedEventUsd": 14.324873000000002,
     "unseen": {
       "agent_classifier": {
-        "inputTokens": 14252,
+        "inputTokens": 15994,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 156574,
-        "outputTokens": 8655,
+        "cacheReadTokens": 176828,
+        "outputTokens": 9733,
         "thinkingTokens": 0,
-        "responses": 23,
-        "costUsd": 0.007318439999999999
+        "responses": 26,
+        "costUsd": 0.008234179999999999
       },
       "prompt_suggestion": {
-        "inputTokens": 8085,
-        "cacheWrite5mTokens": 17930,
+        "inputTokens": 8624,
+        "cacheWrite5mTokens": 18560,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 3481988,
-        "outputTokens": 1498,
+        "cacheReadTokens": 3626001,
+        "outputTokens": 1509,
         "thinkingTokens": 0,
-        "responses": 15,
-        "costUsd": 0.9021376000000002
+        "responses": 16,
+        "costUsd": 0.9383562000000002
       },
       "compact": {
         "inputTokens": 17837,
@@ -238,10 +238,10 @@
         "costUsd": 0.0359631
       }
     },
-    "lastAt": "2027-01-02T10:56:27.290Z"
+    "lastAt": "2027-01-02T10:59:45.144Z"
   },
   "operatorWords": {
-    "chat": 728,
+    "chat": 761,
     "review": 0,
     "threads": 0
   },
