@@ -7,17 +7,17 @@
 import type { Numbered } from '@/kernel/shared/typings';
 
 import { type Crossroads, isSameSpot, TOWN } from '../../grid';
-import { circledBy, isThrough, pastBy } from './courses';
+import {
+  circledBy,
+  type Circling,
+  type Gone,
+  isThrough,
+  pastBy,
+} from './courses';
 import { crossroadsIn, haltBy, type Leg, legBy, type Towns } from './halts';
 
 /** A border of the floor's regions: the one that goes east of a crossroads, or south of it. */
 export type FloorBorder = readonly [from: Crossroads, isUpright: boolean];
-
-/** Whether a line goes round and round, or has two ends. */
-type Circling = { isCircle: boolean };
-
-/** The crossroads a line goes by, in turn: on a circle line each once, the first following the last. */
-type Gone = Circling & { past: readonly Crossroads[] };
 
 /** What is known of a line wherever it goes. */
 export type LineToldOf = Numbered &
@@ -57,7 +57,7 @@ function borderNumbered(towns: Towns, number: number): FloorBorder {
   return [[from % across, Math.floor(from / across)], number % 2 === 1];
 }
 
-/** The borders a line goes along, in turn. */
+/** The borders a line goes along, in turn: a circle line has each crossroads once, its first following its last. */
 const stretchesOf = ({ past, isCircle }: Gone): readonly FloorBorder[] =>
   past.flatMap((at, nth) => {
     const next = past[nth + 1] ?? (isCircle ? past[0] : undefined);

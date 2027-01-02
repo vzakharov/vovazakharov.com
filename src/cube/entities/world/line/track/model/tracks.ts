@@ -11,6 +11,8 @@ import type { Centred, WithAlong } from '@/scene/shared/lib/plane';
 
 import { memo } from '@/dice/shared/lib/memo';
 
+import { METRE } from '@/cube/shared/lib/room-shape';
+
 import {
   type Corner,
   type Crossroads,
@@ -54,6 +56,9 @@ const STATION = {
 
 /** A leg gone along from its first corner on, or back. */
 type Going = { on: Leg; isOnward: boolean };
+
+/** Where a tunnel's two tracks are: how far the middle of either is from the tunnel's, and how far its sleepers reach each way from that. */
+export const TRACK = { off: 1.9 * METRE, half: 1.2 * METRE } as const;
 
 /** What a point of a track is by. */
 export const TRACK_BY = { nothing: 0, tunnel: 1, platform: 2 } as const;

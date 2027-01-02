@@ -25,4 +25,5 @@ export {
   type WithDresses,
   type WithStations,
 } from './model/rooms';
+export type { WithServices } from './model/services';
 export { STAIRS_AT, STEPS_DOWN, STEPS_RUN } from './model/steps';

@@ -15,6 +15,7 @@ export {
   squaredBetween,
   stretchesApart,
   TOWN,
+  wayBetween,
 } from './grid';
 export {
   type Bound,
@@ -25,13 +26,40 @@ export {
   haltBy,
   legBy,
   type Line,
+  lineNumbered,
+  type LineToldOf,
   type Pass,
   stretchBetween,
   THROUGH_LINES,
   type Town,
   townBy,
   type Towns,
+  type WholeLine,
+  wholeLine,
 } from './network';
+export {
+  bendAt,
+  besideRun,
+  crossingAt,
+  laying,
+  LONGEST_TRAIN,
+  type Moves,
+  type Run,
+} from './run';
+export {
+  besideAt,
+  type ByEnd,
+  doorsOpen,
+  type Headed,
+  type Side,
+  type SideDice,
+  type Timetable,
+  timetableOf,
+  type TrainAt,
+  type Trains,
+  trainsAt,
+  type WithSideDice,
+} from './timetable';
 export {
   type Crossing,
   headings,
@@ -40,6 +68,7 @@ export {
   REGION,
   type Span,
   spansOf,
+  TRACK,
   TRACK_BY,
   type Tracked,
   type Tracks,

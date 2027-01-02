@@ -16,9 +16,9 @@ import type { WithAlong } from '@/scene/shared/lib/plane';
 import {
   type LineWithStands,
   type Moves,
-  type Pace,
-  paceOf,
   riddenTo,
+  type Ride,
+  rideOf,
   type Run,
 } from '../../run';
 
@@ -40,40 +40,46 @@ const DOORS = { after: 1, before: 4, take: 1.6 } as const;
 const POINTS = { from: 7.5, to: 15.5 } as const;
 
 /** A stand on a train's way: which station it is, by its place among the line's, and when it is there, in seconds since the way began, and how long it has ridden by then. */
-type Call = { stop: number; comesAt: number; leavesAt: number; ridden: number };
+type Call = { stop: number; arrivesAt: number; leavesAt: number; rode: number };
 
-/** Which track the `nth` train to come to an end of a line is rolled. */
-type WithSides = { sideOf: (end: 0 | 1, nth: number) => Side };
-
-/** What is rolled for a line: that, and how far into their way its trains are as the clock begins, from 0 to 1. */
-export type LineDice = WithSides & { phases: readonly [number, number] };
+/** Which track the `nth` train to come to an end of a line is rolled, a line by its number. */
+export type SideDice = (line: number, end: 0 | 1, nth: number) => Side;
 
 /** When a line's trains are where, but for what another line has them do. */
-export type Timetable = LineWithStands &
-  WithSides & {
-    pace: Pace;
-    /** Its stands from the one end to the other, or round, and those on the way back. */
-    calls: readonly [readonly Call[], readonly Call[]];
-    /** How long one way takes, in seconds. */
-    takes: number;
-    /** When a way of either train's began, in seconds of the clock: both at once where the line has ends. */
-    began: readonly [number, number];
-  };
+export type Timetable = LineWithStands & {
+  ride: Ride;
+  /** Its stands from the one end to the other, or round, and those on the way back. */
+  calls: readonly [readonly Call[], readonly Call[]];
+  /** How long one way lasts, in seconds. */
+  eachWay: number;
+  /** When a way of either train's began, in seconds of the clock: both at once where the line has ends. */
+  began: readonly [number, number];
+};
+
+type WithTable = { table: Timetable };
+
+/** Which end of a line: its first, or its last. */
+export type ByEnd = { end: 0 | 1 };
 
 /** A line that ends at the same platforms, and by which of its ends. */
-export type Beside = { table: Timetable; end: 0 | 1 };
+export type Beside = WithTable & ByEnd;
 
 /** A line's timetable, and the lines it shares a Central with, at its first end and at its last. */
-export type Trains = {
-  table: Timetable;
+export type Trains = WithTable & {
   beside: readonly [Beside | null, Beside | null];
 };
 
+export type WithSideDice = { sideOf: SideDice };
+
+/** Whose trains, and by what dice they take their tracks. */
+type Asked = Trains & WithSideDice;
+
+/** How a train goes: which way its front is, by its line's, and how fast, never below 0. */
+export type Headed = WithSpeed & { heading: Side };
+
 /** Where a train is, and how it goes. */
 export type TrainAt = WithAlong &
-  WithSpeed & {
-    /** Which way its front is, by its line's: its speed is never below 0. */
-    heading: Side;
+  Headed & {
     /** The tracks it has at its line's two ends, the one it left last and the one it comes to next. */
     sides: readonly [Side, Side];
     /** The station it stands at, for how long by now, and how long it will yet; null on the way. */
@@ -83,73 +89,77 @@ export type TrainAt = WithAlong &
 /** The stands of one way, from the first on. */
 function callsOf(
   run: Run,
-  pace: Pace,
+  ride: Ride,
   isBack: boolean,
-): { calls: readonly Call[]; takes: number } {
-  const { stands, isCircle, long } = run;
-  const places = isCircle ? [...stands, (stands[0] ?? 0) + long] : stands;
-  const whole = pace.seconds.at(-1) ?? 0;
+): { calls: readonly Call[]; lasts: number } {
+  const { stands, isCircle, extent } = run;
+  const places = isCircle ? [...stands, (stands[0] ?? 0) + extent] : stands;
+  const whole = ride.seconds.at(-1) ?? 0;
   const ridden = places.map((along) => {
-    const since = pace.seconds[pace.alongs.indexOf(along)] ?? 0;
+    const since = ride.seconds[ride.alongs.indexOf(along)] ?? 0;
     return isBack ? whole - since : since;
   });
   const inTurn = [...places.keys()];
   if (isBack) inTurn.reverse();
-  let comesAt = 0;
+  let arrivesAt = 0;
   const calls = inTurn.slice(0, -1).map((stop, nth): Call => {
     const stay = nth === 0 && !isCircle ? END_STAY : STAY;
     const [now, next] = [ridden[stop] ?? 0, ridden[inTurn[nth + 1] ?? 0] ?? 0];
-    const call = { stop: stop % stands.length, comesAt, ridden: now };
-    const leavesAt = comesAt + stay;
-    comesAt = leavesAt + next - now;
+    const call = { stop: stop % stands.length, arrivesAt, rode: now };
+    const leavesAt = arrivesAt + stay;
+    arrivesAt = leavesAt + next - now;
     return { ...call, leavesAt };
   });
-  return { calls, takes: comesAt };
+  return { calls, lasts: arrivesAt };
 }
 
+/** The timetable of a line whose trains are `phases` of their way into it, from 0 to 1, as the clock begins. */
 export function timetableOf(
   run: Run,
   moves: Moves,
-  { phases, sideOf }: LineDice,
+  phases: readonly [number, number],
 ): Timetable {
   const { number, isCircle, met, stands } = run;
   const [first, second] = phases;
-  const pace = paceOf(run, moves);
-  const { calls: there, takes } = callsOf(run, pace, false);
-  const { calls: back } = callsOf(run, pace, true);
+  const ride = rideOf(run, moves);
+  const { calls: there, lasts } = callsOf(run, ride, false);
+  const { calls: back } = callsOf(run, ride, true);
   return {
     number,
     isCircle,
     met,
     stands,
-    pace,
+    ride,
     calls: [there, back],
-    takes,
-    began: [first * takes, (isCircle ? second : first) * takes],
-    sideOf,
+    eachWay: lasts,
+    began: [first * lasts, (isCircle ? second : first) * lasts],
   };
 }
 
 /** Which way, counted from the clock's beginning, a train is on at `seconds`, and when that began. */
 function wayAt(
-  { began, takes }: Timetable,
+  { began, eachWay }: Timetable,
   nth: 0 | 1,
   seconds: number,
 ): { nthWay: number; since: number } {
-  const nthWay = Math.floor((seconds - began[nth]) / takes);
-  return { nthWay, since: seconds - began[nth] - nthWay * takes };
+  const nthWay = Math.floor((seconds - began[nth]) / eachWay);
+  return { nthWay, since: seconds - began[nth] - nthWay * eachWay };
 }
 
 /** The track of the `nth` train to come to an end of a line. */
-function sideAt({ table, beside }: Trains, end: 0 | 1, nth: number): Side {
-  const own = table.sideOf(end, nth);
+function sideAt(
+  { table, beside, sideOf }: Asked,
+  end: 0 | 1,
+  nth: number,
+): Side {
+  const own = sideOf(table.number, end, nth);
   const other = beside[end];
   if (other === null) return own;
-  const comesAt = table.began[0] + nth * table.takes;
+  const arrivesAt = table.began[0] + nth * table.eachWay;
   // The other line's last one to have come: two of its own are minutes apart.
-  const { nthWay, since } = wayAt(other.table, 0, comesAt);
+  const { nthWay, since } = wayAt(other.table, 0, arrivesAt);
   if (since > END_STAY + 2 * OVER) return own;
-  const taken = other.table.sideOf(other.end, nthWay);
+  const taken = sideOf(other.table.number, other.end, nthWay);
   // Two lines told on from one another have one right side between them.
   const theirs = other.end === end ? otherSide(taken) : taken;
   return theirs === own ? otherSide(own) : own;
@@ -158,20 +168,22 @@ function sideAt({ table, beside }: Trains, end: 0 | 1, nth: number): Side {
 /** Where a line's two trains are at `epochMs`, always in one order. */
 export function trainsAt(
   trains: Trains,
+  sideOf: SideDice,
   epochMs: number,
 ): readonly [TrainAt, TrainAt] {
   const { table } = trains;
+  const asked = { ...trains, sideOf };
   const trainAt = (nth: 0 | 1): TrainAt => {
     const { nthWay, since } = wayAt(table, nth, epochMs / 1000);
     const isBack = table.isCircle ? nth === 1 : (nthWay + nth) % 2 !== 0;
     const calls = table.calls[isBack ? 1 : 0];
-    const nthCall = calls.findLastIndex(({ comesAt }) => comesAt <= since);
+    const nthCall = calls.findLastIndex(({ arrivesAt }) => arrivesAt <= since);
     const call = calls[Math.max(0, nthCall)];
     if (call === undefined) throw new Error('A line with no stations');
-    const { stop, comesAt, leavesAt, ridden } = call;
-    const rode = ridden + Math.max(0, since - leavesAt);
-    const whole = table.pace.seconds.at(-1) ?? 0;
-    const { along, speed } = riddenTo(table.pace, isBack ? whole - rode : rode);
+    const { stop, arrivesAt, leavesAt, rode } = call;
+    const gone = rode + Math.max(0, since - leavesAt);
+    const whole = table.ride.seconds.at(-1) ?? 0;
+    const { along, speed } = riddenTo(table.ride, isBack ? whole - gone : gone);
     const ahead: Side = isBack ? -1 : 1;
     const isStanding = since < leavesAt;
     const isTurning = !table.isCircle && nthCall === 0;
@@ -183,11 +195,11 @@ export function trainsAt(
       sides: table.isCircle
         ? [ahead, ahead]
         : [
-            sideAt(trains, 0, isBack ? nthWay + 1 : nthWay),
-            sideAt(trains, 1, isBack ? nthWay : nthWay + 1),
+            sideAt(asked, 0, isBack ? nthWay + 1 : nthWay),
+            sideAt(asked, 1, isBack ? nthWay : nthWay + 1),
           ],
       stand: isStanding
-        ? { stop, stood: since - comesAt, left: leavesAt - since }
+        ? { stop, stood: since - arrivesAt, left: leavesAt - since }
         : null,
     };
   };

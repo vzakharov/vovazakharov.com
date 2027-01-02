@@ -7,7 +7,7 @@ import {
   besideAt,
   doorsOpen,
   END_STAY,
-  type Side,
+  type SideDice,
   type Timetable,
   timetableOf,
   type TrainAt,
@@ -18,11 +18,12 @@ import {
 const MOVES = { speed: 3, pull: 0.2, push: 0.3 } as const;
 const share = (...path: readonly number[]): number => wordBy(...path) / 2 ** 32;
 
+const sideOf: SideDice = (line, end, nth) =>
+  share(line, 3, end, nth) < 0.5 ? 1 : -1;
 const tableOf = (run: Run): Timetable =>
-  timetableOf(run, MOVES, {
-    phases: [share(run.number, 1), share(run.number, 2)],
-    sideOf: (end, nth): Side => (share(run.number, 3, end, nth) < 0.5 ? 1 : -1),
-  });
+  timetableOf(run, MOVES, [share(run.number, 1), share(run.number, 2)]);
+const atOf = (trains: Trains, seconds: number): readonly [TrainAt, TrainAt] =>
+  trainsAt(trains, sideOf, seconds * 1000);
 
 const TABLES = LAID.map(([whole, run]) => ({ whole, table: tableOf(run) }));
 
@@ -54,7 +55,7 @@ const ALL: readonly Trains[] = TABLES.map(({ whole, table }) => ({
 const BEGUN = 1_800_000_000;
 /** Moments of a line's whole round, a second or so apart. */
 function* momentsOf({ table }: Trains, apart: number): Generator<number> {
-  for (let at = 0; at < 2 * table.takes; at += apart) yield BEGUN + at;
+  for (let at = 0; at < 2 * table.eachWay; at += apart) yield BEGUN + at;
 }
 
 describe("a line's trains", () => {
@@ -63,11 +64,11 @@ describe("a line's trains", () => {
     for (const trains of ALL) {
       const { table } = trains;
       const long = table.isCircle
-        ? (table.pace.alongs.at(-1) ?? 0) - (table.pace.alongs[0] ?? 0)
+        ? (table.ride.alongs.at(-1) ?? 0) - (table.ride.alongs[0] ?? 0)
         : Infinity;
       let before: readonly TrainAt[] | null = null;
       for (const seconds of momentsOf(trains, apart)) {
-        const now = trainsAt(trains, seconds * 1000);
+        const now = atOf(trains, seconds);
         for (const [nth, train] of now.entries()) {
           const was = before?.[nth];
           if (was === undefined) continue;
@@ -79,9 +80,9 @@ describe("a line's trains", () => {
         }
         before = now;
       }
-      const period = 2 * table.takes;
+      const period = 2 * table.eachWay;
       const [one, other] = [BEGUN + 77, BEGUN + 77 + period].map((seconds) =>
-        trainsAt(trains, seconds * 1000).map(({ along }) => along),
+        atOf(trains, seconds).map(({ along }) => along),
       );
       for (const [nth, along] of (one ?? []).entries())
         assert.ok(Math.abs(along - (other?.[nth] ?? 0)) < 1e-3);
@@ -92,7 +93,7 @@ describe("a line's trains", () => {
     for (const trains of ALL) {
       const { table } = trains;
       for (const seconds of momentsOf(trains, 7)) {
-        const [one, other] = trainsAt(trains, seconds * 1000);
+        const [one, other] = atOf(trains, seconds);
         if (one.stand === null && other.stand === null)
           assert.equal(one.heading, -other.heading);
         for (const train of [one, other]) {
@@ -112,7 +113,7 @@ describe("a line's trains", () => {
     for (const trains of ALL) {
       const opened = [new Set<number>(), new Set<number>()];
       for (const seconds of momentsOf(trains, 3)) {
-        for (const [nth, train] of trainsAt(trains, seconds * 1000).entries()) {
+        for (const [nth, train] of atOf(trains, seconds).entries()) {
           if (doorsOpen(train) === 0) continue;
           assert.ok(train.stand !== null && train.speed === 0);
           const { stop } = train.stand;
@@ -134,8 +135,8 @@ describe("a line's trains", () => {
       const sides = new Set<string>();
       for (let nth = 0; nth < 60; nth += 1) {
         const seconds =
-          trains.table.began[0] + (1000 + nth) * trains.table.takes + 5;
-        for (const { stand, sides: of } of trainsAt(trains, seconds * 1000)) {
+          trains.table.began[0] + (1000 + nth) * trains.table.eachWay + 5;
+        for (const { stand, sides: of } of atOf(trains, seconds)) {
           assert.ok(stand !== null);
           sides.add(
             `${stand.stop === 0 ? 0 : 1}/${of[stand.stop === 0 ? 0 : 1]}`,
@@ -153,14 +154,14 @@ describe('two lines at a Central', () => {
     /** The trains of a line that come to an end of it, by when and to which track. */
     const comingTo = (trains: Trains, end: 0 | 1, count: number) =>
       Array.from({ length: count }, (_, nth) => {
-        const { began, takes, stands } = trains.table;
-        const comesAt = began[0] + nth * takes;
+        const { began, eachWay, stands } = trains.table;
+        const arrivesAt = began[0] + nth * eachWay;
         const stop = end === 0 ? 0 : stands.length - 1;
-        const train = trainsAt(trains, (comesAt + 1) * 1000).find(
+        const train = atOf(trains, arrivesAt + 1).find(
           ({ stand }) => stand?.stop === stop,
         );
         assert.ok(train !== undefined);
-        return { comesAt, side: train.sides[end] };
+        return { arrivesAt, side: train.sides[end] };
       });
     for (const trains of ALL) {
       for (const end of [0, 1] as const) {
@@ -172,9 +173,9 @@ describe('two lines at a Central', () => {
         pairs += 1;
         const ours = comingTo(trains, end, 400);
         const theirs = comingTo(beside, other.end, 400);
-        for (const { comesAt, side } of ours) {
+        for (const { arrivesAt, side } of ours) {
           for (const their of theirs) {
-            if (Math.abs(their.comesAt - comesAt) > END_STAY + 30) continue;
+            if (Math.abs(their.arrivesAt - arrivesAt) > END_STAY + 30) continue;
             together += 1;
             const isOne =
               (other.end === end ? -their.side : their.side) === side;

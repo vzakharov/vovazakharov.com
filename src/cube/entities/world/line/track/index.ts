@@ -13,6 +13,7 @@ export {
 } from './model/spans';
 export {
   REGION,
+  TRACK,
   type Track,
   TRACK_BY,
   type Tracks,

@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { lengthBetween, type Spot } from '../../grid';
-import { type Pace, paceOf, riddenBy, riddenTo } from './pace';
+import { riddenBy, riddenTo, type Ride, rideOf } from './ride';
 import { bendAt, crossingAt, LONGEST_TRAIN, type Run } from './run';
 import { LAID } from './run.test-kit';
 
 const MOVES = { speed: 3.5, pull: 0.2, push: 0.3 } as const;
-const PACED: ReadonlyArray<readonly [Run, Pace]> = LAID.map(([, run]) => [
+const RIDES: ReadonlyArray<readonly [Run, Ride]> = LAID.map(([, run]) => [
   run,
-  paceOf(run, MOVES),
+  rideOf(run, MOVES),
 ]);
 
 describe("a line's run", () => {
@@ -67,10 +67,10 @@ describe("a line's run", () => {
   it('goes on round a circle line, whatever distance is asked', () => {
     for (const [{ isCircle }, run] of LAID) {
       if (!isCircle) continue;
-      for (const along of [0, 1, run.long / 3, run.long - 0.25]) {
+      for (const along of [0, 1, run.extent / 3, run.extent - 0.25]) {
         const here = crossingAt(run, along);
         for (const round of [-2, -1, 1]) {
-          const there = crossingAt(run, along + round * run.long);
+          const there = crossingAt(run, along + round * run.extent);
           assert.ok(lengthBetween(here.at, there.at) < 1e-6);
           assert.ok(lengthBetween(here.way, there.way) < 1e-6);
         }
@@ -79,10 +79,10 @@ describe("a line's run", () => {
   });
 });
 
-describe("a train's pace", () => {
+describe("a train's ride", () => {
   it('is held in bends, gathered and lost no harder than it may be, and nothing at a stand', () => {
     let held = 0;
-    for (const [run, { alongs, speeds }] of PACED) {
+    for (const [run, { alongs, speeds }] of RIDES) {
       for (const [nth, speed] of speeds.entries()) {
         const along = alongs[nth] ?? 0;
         const isLast = nth === speeds.length - 1;
@@ -102,11 +102,11 @@ describe("a train's pace", () => {
   });
 
   it('tells how long a place takes, and the place again from that', () => {
-    for (const [run, pace] of PACED) {
-      const [first, last] = [pace.alongs[0] ?? 0, pace.alongs.at(-1) ?? 0];
+    for (const [run, ride] of RIDES) {
+      const [first, last] = [ride.alongs[0] ?? 0, ride.alongs.at(-1) ?? 0];
       for (let share = 0; share <= 1; share += 0.01) {
         const along = first + (last - first) * share;
-        const back = riddenTo(pace, riddenBy(pace, along));
+        const back = riddenTo(ride, riddenBy(ride, along));
         assert.ok(Math.abs(back.along - along) < 1e-6, `${run.number}`);
       }
     }

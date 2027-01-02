@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { Spot } from '../../line';
+import { type Spot, TRACK } from '../../line';
 import { maze } from '../../maze';
 import { METRO_FLOOR } from '../../metro';
 import {
@@ -22,7 +22,7 @@ import {
   opens,
   roomAround,
 } from '../../wall';
-import { stripAlong, TRACK } from './brink';
+import { stripAlong } from './brink';
 import {
   betweenSpots,
   type Convex,

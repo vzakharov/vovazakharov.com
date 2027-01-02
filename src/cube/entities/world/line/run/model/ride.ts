@@ -19,7 +19,7 @@ export type Moves = WithSpeed & {
 };
 
 /** A line's places in turn from its first stand on, how fast a train is at each, and how long it has ridden by then, its stays left out. */
-export type Pace = {
+export type Ride = {
   alongs: Float64Array;
   speeds: Float64Array;
   seconds: Float64Array;
@@ -28,15 +28,15 @@ export type Pace = {
 /** Points no farther from a stand than this, in rooms, count as it. */
 const AT_STAND = 0.01;
 
-export function paceOf(run: Run, { speed, pull, push }: Moves): Pace {
-  const { stands, isCircle, long } = run;
+export function rideOf(run: Run, { speed, pull, push }: Moves): Ride {
+  const { stands, isCircle, extent } = run;
   const first = stands[0] ?? 0;
-  const stops = isCircle ? [...stands, first + long] : stands;
+  const stops = isCircle ? [...stands, first + extent] : stands;
   const last = stops.at(-1) ?? first;
   const isStop = (along: number): boolean =>
     stops.some((stop) => Math.abs(stop - along) <= AT_STAND);
   // Once round from a circle line's first stand goes past where its points begin.
-  const round = isCircle ? run.alongs.slice(1).map((one) => one + long) : [];
+  const round = isCircle ? run.alongs.slice(1).map((one) => one + extent) : [];
   const points = [...run.alongs, ...round].filter(
     (along) => along > first && along < last && !isStop(along),
   );
@@ -65,29 +65,29 @@ export function paceOf(run: Run, { speed, pull, push }: Moves): Pace {
 }
 
 /** Where a train is that has ridden so long, its stays left out, and how fast it goes. */
-export function riddenTo(pace: Pace, ridden: number): WithAlong & WithSpeed {
-  const nth = placeIn(pace.seconds, ridden);
-  const [from, to] = [pace.seconds[nth] ?? 0, pace.seconds[nth + 1] ?? 0];
-  const [slow, fast] = [pace.speeds[nth] ?? 0, pace.speeds[nth + 1] ?? 0];
+export function riddenTo(ride: Ride, ridden: number): WithAlong & WithSpeed {
+  const nth = placeIn(ride.seconds, ridden);
+  const [from, to] = [ride.seconds[nth] ?? 0, ride.seconds[nth + 1] ?? 0];
+  const [slow, fast] = [ride.speeds[nth] ?? 0, ride.speeds[nth + 1] ?? 0];
   const since = clamp(ridden - from, 0, to - from);
   const gained = ((fast - slow) * since) / (to - from);
   return {
-    along: (pace.alongs[nth] ?? 0) + (slow + gained / 2) * since,
+    along: (ride.alongs[nth] ?? 0) + (slow + gained / 2) * since,
     speed: slow + gained,
   };
 }
 
 /** How long a train has ridden when it comes to a place `along`. */
-export function riddenBy(pace: Pace, along: number): number {
-  const nth = placeIn(pace.alongs, along);
-  const [from, to] = [pace.alongs[nth] ?? 0, pace.alongs[nth + 1] ?? 0];
-  const [slow, fast] = [pace.speeds[nth] ?? 0, pace.speeds[nth + 1] ?? 0];
+export function riddenBy(ride: Ride, along: number): number {
+  const nth = placeIn(ride.alongs, along);
+  const [from, to] = [ride.alongs[nth] ?? 0, ride.alongs[nth + 1] ?? 0];
+  const [slow, fast] = [ride.speeds[nth] ?? 0, ride.speeds[nth + 1] ?? 0];
   const gone = clamp(along - from, 0, to - from);
   // Speed squared grows evenly with the way gone.
   const now = Math.sqrt(
     slow * slow + ((fast * fast - slow * slow) * gone) / (to - from),
   );
   return (
-    (pace.seconds[nth] ?? 0) + (gone === 0 ? 0 : (2 * gone) / (slow + now))
+    (ride.seconds[nth] ?? 0) + (gone === 0 ? 0 : (2 * gone) / (slow + now))
   );
 }

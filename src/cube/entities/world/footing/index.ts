@@ -3,7 +3,7 @@
  * under it, its edges and steps. How any of it looks is `place`'s.
  */
 
-export { stripAlong, TRACK } from './model/brink';
+export { stripAlong } from './model/brink';
 export {
   betweenSpots,
   type Convex,

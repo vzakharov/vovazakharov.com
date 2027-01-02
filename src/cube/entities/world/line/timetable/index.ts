@@ -6,13 +6,16 @@
 export {
   type Beside,
   besideAt,
+  type ByEnd,
   doorsOpen,
   END_STAY,
-  type LineDice,
+  type Headed,
   type Side,
+  type SideDice,
   type Timetable,
   timetableOf,
   type TrainAt,
   type Trains,
   trainsAt,
+  type WithSideDice,
 } from './model/timetable';

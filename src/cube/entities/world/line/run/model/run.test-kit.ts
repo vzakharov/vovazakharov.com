@@ -6,7 +6,7 @@ import { floorBy, legsOn } from '../../network/index.test-only';
 import { type Tracks, tracks } from '../../track';
 import { laying, type Run } from './run';
 
-const FLOOR = floorBy(0);
+export const FLOOR = floorBy(0);
 
 /** The ground drawn about as a lens does it, by up to ten rooms or so. */
 const placeOf = (x: number, y: number): Spot => [

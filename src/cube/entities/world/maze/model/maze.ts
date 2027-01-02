@@ -20,7 +20,12 @@ import {
   regions,
   type Sown,
 } from '../../floor';
-import { metro, METRO_FLOOR, type WithWatched } from '../../metro';
+import {
+  metro,
+  METRO_FLOOR,
+  type WithServices,
+  type WithWatched,
+} from '../../metro';
 import { type Names, names } from './room-names';
 import { type Told, toldFirst } from './told-walls';
 
@@ -40,6 +45,7 @@ export type RolledMaze = Dice &
   Names &
   WithNamed &
   WithWatched &
+  WithServices &
   WithNumber & {
     /** `cutKind` as if the maze had every floor to itself: the walls that regions, arms and doorways tell of. */
     mazeKind: Doorways['cutKind'];
@@ -67,7 +73,14 @@ export function laidBy(
     ...crosses,
     ...cut,
     ...told,
-    ...pick(taken, 'stationsNamed', 'watchedAt'),
+    ...pick(
+      taken,
+      'stationsNamed',
+      'watchedAt',
+      'linesBy',
+      'layingLine',
+      'sideOf',
+    ),
     mazeKind: (n, wall) => (n === METRO_FLOOR ? cut : told).cutKind(n, wall),
     ...names(owned),
   };

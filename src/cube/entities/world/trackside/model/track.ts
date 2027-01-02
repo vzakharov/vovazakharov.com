@@ -4,14 +4,8 @@ import type { Placed, Wide } from '@/scene/shared/lib/plane';
 
 import { METRE } from '@/cube/shared/lib/room-shape';
 
-import {
-  BED,
-  betweenSpots,
-  type Convex,
-  stripAlong,
-  TRACK,
-} from '../../footing';
-import type { Span } from '../../line';
+import { BED, betweenSpots, type Convex, stripAlong } from '../../footing';
+import { type Span, TRACK } from '../../line';
 import type { Quad, Room } from '../../room';
 import { blockOver, type Made } from './solid';
 

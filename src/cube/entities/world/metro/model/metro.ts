@@ -13,7 +13,6 @@ import {
   CELL_SIDE,
   cornerOfTile,
   type Cutter,
-  type Dice,
   type Doorways,
   farRoom,
   isSameMazeWall,
@@ -24,6 +23,7 @@ import {
   type Wall,
   type WallKind,
   wallsFrom,
+  type WithBent,
 } from '../../floor';
 import {
   type Crossroads,
@@ -49,6 +49,7 @@ import {
   metroRooms,
   middleOfWall,
 } from './rooms';
+import { metroServices, type WithServices } from './services';
 
 /**
  * Raised by one whenever a wall of the metro's floor comes to stand elsewhere,
@@ -65,8 +66,7 @@ const isArched = (): boolean =>
   process.env.NEXT_PUBLIC_CUBE_STATION_ARCHES !== 'off';
 
 /** The floors with nothing of the metro's yet in them, and what they are laid from. */
-type Land = {
-  bent: Dice['bent'];
+type Land = WithBent & {
   lens: Lenses;
   regions: Regions;
   cut: Doorways;
@@ -86,7 +86,7 @@ export function metro({
   lens,
   regions,
   cut,
-}: Land): Cutter & Grounds & WithNamed & WithWatched {
+}: Land): Cutter & Grounds & WithNamed & WithWatched & WithServices {
   const laidTowns = memo<Town>(2 ** 6);
   const piers = memo<Wall | null>();
   const cameras = memo<GroundPose | null>();
@@ -225,6 +225,7 @@ export function metro({
     stationsNamed,
     cameraIn,
     isBackroom,
+    ...metroServices({ towns, laid, bent }, lens),
     spansBy: (room) =>
       room.n === METRO_FLOOR ? rooms.spansBy(metroRoomAt(room)) : [],
     cutKind: (n, wall) => {

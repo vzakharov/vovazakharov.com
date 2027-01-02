@@ -17,6 +17,7 @@ export {
   mazeNumber,
   type Sown,
   sownSchema,
+  type WithBent,
 } from './model/dice';
 export {
   type Cutter,

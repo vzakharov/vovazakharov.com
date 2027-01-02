@@ -28,8 +28,10 @@ export type Run = LineWithStands & {
   xs: Float64Array<ArrayBuffer>;
   ys: Float64Array<ArrayBuffer>;
   alongs: Float64Array<ArrayBuffer>;
+  /** What there is at each, by `TRACK_BY`. */
+  by: Uint8Array<ArrayBuffer>;
   /** How far along its last crossroads is, or, once round, its first. */
-  long: number;
+  extent: number;
 };
 
 /** A stretch of a line from one of its crossroads to the next, the way the line goes. */
@@ -76,6 +78,7 @@ export function* laying(
   const { number, past, halts, isCircle, beyond, met } = line;
   const points: Spot[] = [];
   const alongs: number[] = [];
+  const by: number[] = [];
   /** How far along each crossroads is, from wherever laying began. */
   const at: number[] = [0];
   const middles: [number, number] = [0, 0];
@@ -86,13 +89,15 @@ export function* laying(
     const isOnward = isSameSpot(track.joins[0], from);
     const begun = at.at(-1) ?? 0;
     let gone = begun;
-    for (const spot of isOnward ? track.points : track.points.toReversed()) {
+    const inTurn = [...track.points.entries()];
+    for (const [place, spot] of isOnward ? inTurn : inTurn.toReversed()) {
       // A stretch begins where the one before it ended.
       const since = lengthBetween(points.at(-1) ?? spot, spot);
       if (gone === begun && nth > 0 && since < 1e-6) continue;
       gone += since;
       points.push(spot);
       alongs.push(gone);
+      by.push(track.by[place] ?? TRACK_BY.nothing);
     }
     at.push(gone);
     const isEnd = (end: 0 | 1): boolean =>
@@ -107,11 +112,12 @@ export function* laying(
   const start = isBegunBefore ? (at[1] ?? 0) : 0;
   const placeOf = (nth: number): number =>
     (at[isBegunBefore ? nth + 1 : nth] ?? 0) - start;
-  const long = placeOf(isCircle ? past.length : past.length - 1);
+  const extent = placeOf(isCircle ? past.length : past.length - 1);
   const standAt = (nth: number): number => {
     if (isCircle) return placeOf(nth);
     if (nth === 0 && beyond[0] === null) return middles[0];
-    if (nth === past.length - 1 && beyond[1] === null) return long - middles[1];
+    if (nth === past.length - 1 && beyond[1] === null)
+      return extent - middles[1];
     return placeOf(nth);
   };
   return {
@@ -121,8 +127,9 @@ export function* laying(
     xs: Float64Array.from(points, ([x]) => x),
     ys: Float64Array.from(points, ([, y]) => y),
     alongs: Float64Array.from(alongs, (one) => one - start),
+    by: Uint8Array.from(by),
     stands: halts.map((nth) => standAt(nth)),
-    long,
+    extent,
   };
 }
 
@@ -138,8 +145,8 @@ export function placeIn(sorted: Float64Array, value: number): number {
 }
 
 /** A distance along a run as its points have it: round a circle line, whatever it is. */
-const turnedRound = ({ isCircle, long }: Run, along: number): number =>
-  isCircle ? along - Math.floor(along / long) * long : along;
+const turnedRound = ({ isCircle, extent }: Run, along: number): number =>
+  isCircle ? along - Math.floor(along / extent) * extent : along;
 
 const spotOf = ({ xs, ys }: Run, nth: number): Spot => [
   xs[nth] ?? 0,
@@ -156,6 +163,10 @@ function wayOf(run: Run, nth: number): Spot {
   };
   return wayBetween(spotOf(run, beside(-1)), spotOf(run, beside(1)));
 }
+
+/** What there is so far along a run, by `TRACK_BY`. */
+export const besideRun = (run: Run, along: number): number =>
+  run.by[placeIn(run.alongs, turnedRound(run, along))] ?? TRACK_BY.nothing;
 
 /** Where a run is so far along it, and which way it goes there. */
 export function crossingAt(run: Run, along: number): Crossing {

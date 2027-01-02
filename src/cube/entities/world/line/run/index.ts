@@ -5,13 +5,14 @@
 
 export {
   type Moves,
-  type Pace,
-  paceOf,
   riddenBy,
   riddenTo,
-} from './model/pace';
+  type Ride,
+  rideOf,
+} from './model/ride';
 export {
   bendAt,
+  besideRun,
   crossingAt,
   laying,
   type LineWithStands,

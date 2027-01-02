@@ -27,17 +27,19 @@ import { THROUGH_LINES } from './lines';
 /** What goes as far as a crossroads. */
 export type Bound = { to: Crossroads };
 
+/** Whether a line goes round and round, or has two ends. */
+export type Circling = { isCircle: boolean };
+
+/** The crossroads a line goes by, in turn. */
+export type Gone = Circling & { past: readonly Crossroads[] };
+
 /**
  * A way a line goes on from a station to the one it ends at, `by` the first
  * crossroads on it and `past` every one, both of those among them. On a circle
  * line, which has no end, it is the next station it goes to, and `past` is all
  * the way round to the station itself.
  */
-export type Course = Bound & {
-  by: Crossroads;
-  past: readonly Crossroads[];
-  isCircle: boolean;
-};
+export type Course = Bound & Gone & { by: Crossroads };
 
 /** Whether a leg is of a line that goes on from town to town. */
 export const isThrough = ({ town, line }: Leg): boolean =>
