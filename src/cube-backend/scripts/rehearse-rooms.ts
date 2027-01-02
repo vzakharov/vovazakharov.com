@@ -186,7 +186,7 @@ async function pickedOut(
 }
 
 /** Goes to the room picked out. */
-const pressed = async (page: PlayerPage): Promise<unknown> =>
+const wentThere = async (page: PlayerPage): Promise<unknown> =>
   page.evaluate(`${GO_THERE}.click()`, z.unknown());
 
 /** Page source for whether a line that comes and goes by itself has `what` in it. */
@@ -315,7 +315,7 @@ await rehearsed(async ({ hurry, player }) => {
   await listed(page, LISTS);
   const had = await balanceOf(page);
   await pickedOut(page, dear.room.n, /^Go there for .*\d/);
-  await pressed(page);
+  await wentThere(page);
   await Promise.all([
     keptUp(page, `${passing('your own room')} && ${passing('−')}`),
     once(
@@ -330,7 +330,7 @@ await rehearsed(async ({ hurry, player }) => {
   await listed(page, LISTS);
   await pickedOut(page, middling.room.n, /^Go there for free$/);
   await shoot('here-and-broke');
-  await pressed(page);
+  await wentThere(page);
   await standsOn(middling.room.n);
   assert.equal(await balanceOf(page), had - TAX, 'the next was free');
 
