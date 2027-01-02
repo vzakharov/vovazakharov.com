@@ -1,11 +1,7 @@
-import { clamp } from '@/scene/shared/lib/ease';
-
-import { uttering } from '@/sound/shared/speech';
-
 import type { Vec3 } from '@/cube/entities/world';
 import type { Stay } from '@/cube/features/creatures';
 
-import { type Cried, type LastingAct, secondOf } from '../../../scene';
+import type { Cried, LastingAct } from '../../../scene';
 import { offPaper, placedAs } from '../../figure';
 import {
   COUNTS,
@@ -16,7 +12,7 @@ import {
   type Stretch,
   WEARS,
 } from '../../night';
-import { CLIMBING, type Saying, spokenBy } from '../../speech';
+import { CLIMBING, type Saying, talkHeard } from '../../speech';
 import type { Followed } from './hairs';
 import { followedIn, wayOutIn } from './outing';
 
@@ -138,43 +134,19 @@ const MOUTH = offPaper({ x: 335, y: 559 }, 70);
 export const mouthOf = ({ postureAt }: Followed, t: number): Vec3 =>
   placedAs(postureAt(t).held)(MOUTH);
 
-/** How loud it speaks, 1 being beside the ear, and how many seconds ahead of a word that is told of. */
-const SPEAKS_AT = 0.85;
-const AHEAD = 8;
-
 /** Whatever it is saying, or is about to. */
 export const nobodyHeard: LastingAct = (scene) => {
-  const { creature, night, stays, sinceDusk: since, untilDawn: left } = scene;
-  const { settingOf } = scene;
-  const lasts = since + left;
-  const { planned, roundOf } = nobodysNight(creature, night, stays);
-  return planned.flatMap(({ during: stay }) => {
-    const { room, from, to } = stay;
-    const isOn = since > from - AHEAD && since < to;
-    const setting = isOn ? settingOf(room) : null;
-    if (setting === null) return [];
+  const { creature, night, stays, sinceDusk, untilDawn } = scene;
+  const lasts = sinceDusk + untilDawn;
+  const { roundOf } = nobodysNight(creature, night, stays);
+  return talkHeard(scene, (stay, setting) => {
     const round = roundOf(stay, setting);
-    const way = wayOutIn(scene, stay);
-    return saidIn(stay, round, lasts).flatMap((saying) => {
-      const { at } = saying;
-      if (since <= at - AHEAD) return [];
-      const { line, voice, lips } = spokenBy(saying);
-      const { seconds } = lips;
-      if (since >= at + seconds) return [];
-      const followed = followedIn(stay, round, scene, lasts, way);
-      return [
-        {
-          id: `nobody-in-it/${String(night)}/${at.toFixed(2)}`,
-          cue: 'voice' as const,
-          room,
-          source: mouthOf(followed, clamp(since, at, at + seconds)),
-          loudness: SPEAKS_AT,
-          sinceEpoch: secondOf(scene, at),
-          seconds,
-          made: (rate: number) => uttering(line, voice, rate),
-          muffledAt: Infinity,
-        },
-      ];
-    });
+    return {
+      says: saidIn(stay, round, lasts),
+      mouthBy: (t) => {
+        const way = wayOutIn(scene, stay);
+        return mouthOf(followedIn(stay, round, scene, lasts, way), t);
+      },
+    };
   });
 };

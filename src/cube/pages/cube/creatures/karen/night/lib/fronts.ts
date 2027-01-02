@@ -13,10 +13,20 @@ import { gapBetween, movedBy, outFromWall } from '../../../roam';
 import { isAllInRoom, shortOf, type Stance, type Standing } from '../../gait';
 import { KICK_ASIDE, KICK_REACH } from '../../temper';
 
-type Things = ReturnType<typeof equipped>['things'];
+type Thing = ReturnType<typeof equipped>['things'][number]['thing'];
+
+/** What nobody waits before: no kick does anything to it, or it may have something to say to one. */
+const LET_BE_ALL = [
+  'balloon',
+  'rug',
+  'drain',
+  'mannequin',
+  'curtain',
+  'window',
+] as const satisfies readonly Thing[];
 
 /** What she may be kept waiting by: a thing of a room, or no more than its wall. */
-export type Keeper = Things[number]['thing'] | 'wall';
+export type Keeper = Exclude<Thing, (typeof LET_BE_ALL)[number]> | 'wall';
 
 /** Something flat that she can put a foot to: how high her ticks may go on it, and how she stands before it. */
 export type Front = Standing & {
@@ -24,15 +34,9 @@ export type Front = Standing & {
   highs: readonly number[];
 };
 
-/** What nobody waits before: no kick does anything to it, or it may have something to say to one. */
-const LET_BE: ReadonlySet<Keeper> = new Set<Keeper>([
-  'balloon',
-  'rug',
-  'drain',
-  'mannequin',
-  'curtain',
-  'window',
-]);
+const LET_BE: ReadonlySet<Thing> = new Set(LET_BE_ALL);
+const isKeeper = (thing: Thing): thing is Exclude<Keeper, 'wall'> =>
+  !LET_BE.has(thing);
 
 /** The ways a thing is come at from. */
 const OUTWARDS: readonly InRoom[] = [
@@ -253,17 +257,17 @@ export function frontsIn(
       .map(({ up }) => up);
     return isOpen(stands) ? [{ keeper, highs, stands }] : [];
   };
-  const before = things
-    .filter(({ thing }) => !LET_BE.has(thing))
-    .flatMap(({ thing, quads: own }) =>
-      OUTWARDS.flatMap((out, nth) => {
-        const corners = own.flatMap((quad) => facedFrom(out, quad));
-        const [over, off] = [sidesOf(corners, 0), sidesOf(corners, 2)];
-        return placesAlong(over.from, over.to).flatMap((along) =>
-          frontAt(thing, nth, { along, behind: off.from, off: off.to }),
-        );
-      }),
-    );
+  const before = things.flatMap(({ thing, quads: own }) =>
+    isKeeper(thing)
+      ? OUTWARDS.flatMap((out, nth) => {
+          const corners = own.flatMap((quad) => facedFrom(out, quad));
+          const [over, off] = [sidesOf(corners, 0), sidesOf(corners, 2)];
+          return placesAlong(over.from, over.to).flatMap((along) =>
+            frontAt(thing, nth, { along, behind: off.from, off: off.to }),
+          );
+        })
+      : [],
+  );
   const bare: Front[] = [];
   for (const { out, line, along } of wallsIn(setting)) {
     const where = { along, behind: line, off: line };

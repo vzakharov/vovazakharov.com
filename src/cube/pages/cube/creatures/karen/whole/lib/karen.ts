@@ -10,8 +10,13 @@ import {
   soundingAt,
 } from '../../../scene';
 import { climbing } from '../../climb';
-import { figured, standing } from '../../figure';
+import { figured, posed, standing } from '../../figure';
 import { heldAt, HER_HEIGHT, homeBy, karensNight, ticksBy } from '../../night';
+import { sayingsIn } from '../../talk';
+import { mouthAt } from '../../voice';
+
+/** How wide open her mouth is over the widest of what she says, a shout being 1. */
+const SPEAKS_WIDE = 0.75;
 
 /** Out of her paper, or back into it; nothing where that is too far off to be drawn. */
 function climbedIn(scene: NightScene): Happening {
@@ -43,8 +48,9 @@ function aboutIn(scene: NightScene): Happening {
   const { mark, pose } = heldAt(round, sinceDusk);
   const place = standing(mark);
   const { room } = setting;
+  const gape = SPEAKS_WIDE * mouthAt(sayingsIn(round), sinceDusk);
   return shown(
-    figured({ room, placeOf: () => place }, pose),
+    figured({ room, placeOf: () => place }, posed(pose, { gape })),
     soundingAt(
       round.flatMap(({ cries }) => cries),
       scene,

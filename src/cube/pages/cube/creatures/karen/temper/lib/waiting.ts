@@ -18,7 +18,7 @@ const TAPS_AT_LAST = 6;
 
 /** Seconds before her foot begins to tap, and how long she is still for before she does something about it. */
 const SETTLES = 0.7;
-const HOLDS_STILL = 0.9;
+export const HOLDS_STILL = 0.9;
 
 /** Seconds something she does besides takes, and there are from one to the next at the least. */
 const FIDGET_TAKES = 2.4;
@@ -26,7 +26,7 @@ const FIDGETS_EVERY = 5.5;
 
 /** What she does besides, now and then. */
 const FIDGETS = ['back', 'peer', 'sigh', 'tut', 'shift', 'round'] as const;
-type Fidget = (typeof FIDGETS)[number];
+export type Fidget = (typeof FIDGETS)[number];
 
 const rolls = rollWith(
   roll.over(
@@ -77,7 +77,7 @@ function tapsIn(lasts: number): number[] {
 const fidgets = new WeakMap<Wait, readonly Done[]>();
 
 /** What she does besides, all through a wait. */
-function besides(wait: Wait): readonly Done[] {
+export function besides(wait: Wait): readonly Done[] {
   const known = fidgets.get(wait);
   if (known !== undefined) return known;
   const free = tapsFor(wait.to - wait.from) - 0.8;

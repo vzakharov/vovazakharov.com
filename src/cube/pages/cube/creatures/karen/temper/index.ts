@@ -13,4 +13,11 @@ export {
   kickHeard,
   kicking,
 } from './lib/kick';
-export { type Wait, waitHeard, waiting } from './lib/waiting';
+export {
+  besides,
+  type Fidget,
+  HOLDS_STILL,
+  type Wait,
+  waitHeard,
+  waiting,
+} from './lib/waiting';

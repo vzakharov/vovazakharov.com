@@ -1,6 +1,6 @@
 import type { Centred } from '@/scene/shared/lib/plane';
 
-import { plus, type Quad, unit } from '@/cube/entities/world';
+import { plus, type Quad, unit, type Vec3 } from '@/cube/entities/world';
 
 import { HER_INK } from '../config/ink';
 import { type Flat, lineOf, thinned } from './pens';
@@ -10,6 +10,7 @@ import {
   type Drafting,
   type Moving,
   penned,
+  type Putting,
   quilted,
   type Spot,
   spotCarried,
@@ -86,6 +87,12 @@ const LIPS: readonly Flat[] = [
 ];
 const PARTING: Flat = [497, 843];
 const LIPS_AGAIN = thinned(lineOf('lips'), 12);
+
+/** Where that is in a room, as she holds herself at `place`. */
+export function lipsAt(place: Putting, pose: Bearing): Vec3 {
+  const { at, drawn } = onFace(PARTING, 22);
+  return place(headMoving(pose)(at), drawn);
+}
 
 /** Her lips: a pout that stands off her face, or is wide open round a shout. */
 function mouthed(

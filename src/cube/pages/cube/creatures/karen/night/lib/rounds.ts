@@ -57,13 +57,14 @@ function gone(
       );
     }
     if (stop === undefined) break;
-    const { stands, least, kicks } = stop;
+    const { stands, awaits, least, kicks } = stop;
     const span = until(least * (1 + spare / waited));
     const wait = { ...span, night, waitNth: 100 * visit + leg };
     stretches.push({
       does: 'wait',
       ...span,
       stands,
+      awaits,
       wait,
       cries: waitHeard(wait),
     });
@@ -128,7 +129,15 @@ export function roundIn(
   // Before her sheet again, she waits for the dawn.
   const last = leaves
     ? []
-    : [{ stands: stances[1], rings: [], least: DAWN_IN, kicks: null }];
+    : [
+        {
+          stands: stances[1],
+          awaits: 'dawn' as const,
+          rings: [],
+          least: DAWN_IN,
+          kicks: null,
+        },
+      ];
   const stops = isErrand
     ? callsIn(visited, { fronts, lookouts }, last)
     : passingIn(visited, fronts, door);

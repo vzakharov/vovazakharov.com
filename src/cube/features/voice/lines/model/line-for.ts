@@ -23,6 +23,7 @@ import {
   type Word,
 } from '../../speaking';
 import { named, worded } from '../../words';
+import type { Accent } from './accent';
 import { tongueOf } from './tongue';
 
 /** Where a line says the name of whoever hears it. */
@@ -74,19 +75,30 @@ const inTongue = (said: readonly Token[], n: number): Token[] => {
   );
 };
 
-type SpokenOptions = { tune?: Tune; name?: string | null };
+const inAccent = (said: readonly Token[], accent: Accent): Token[] =>
+  said.map(({ word, mark, rest }, n) => ({
+    word: accent(word, mark, n === said.length - 1),
+    mark,
+    rest,
+  }));
+
+type SpokenOptions = { tune?: Tune; name?: string | null; accent?: Accent };
 
 /**
  * `text` as floor `n` says it: its words from the lexicon or read off their
  * letters, then through the floor's tongue. A `?` at the end raises the pitch
  * there unless `tune` says otherwise. `{name}` is the hearer's own, which no
- * tongue bends, and a crackle where they have none.
+ * tongue bends, and a crackle where they have none. An `accent` is the
+ * speaker's own, whatever the floor's.
  */
 export const spoken = (
   text: string,
   n = 1,
-  { tune, name = null }: SpokenOptions = {},
-): Line => assembled(inTongue(tokens(text, name), n), tune);
+  { tune, name = null, accent }: SpokenOptions = {},
+): Line => {
+  const said = inTongue(tokens(text, name), n);
+  return assembled(accent === undefined ? said : inAccent(said, accent), tune);
+};
 
 /** How many of a list a floor draws among. */
 const WINDOW = 4;

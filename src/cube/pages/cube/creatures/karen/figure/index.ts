@@ -3,6 +3,7 @@
  * pixels of her sheet; where that is in a room is for whoever places her.
  */
 
+export { lipsAt } from './lib/face';
 export { figured, type Part } from './lib/figure';
 export {
   ANKLES,

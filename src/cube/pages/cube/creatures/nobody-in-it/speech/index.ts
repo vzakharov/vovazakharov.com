@@ -10,4 +10,10 @@ export {
   ONE_SHORT,
   OPENS_AS,
 } from './config/script';
-export { lineOn, mouthAt, type Saying, spokenBy } from './lib/saying';
+export {
+  lineOn,
+  mouthAt,
+  type Saying,
+  spokenBy,
+  talkHeard,
+} from './lib/saying';

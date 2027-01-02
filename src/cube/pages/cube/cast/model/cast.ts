@@ -42,6 +42,7 @@ import {
   type FloodAct,
   floodsHeard,
   karen,
+  karenHeard,
   type LastingAct,
   type NightScene,
   nobodyHeard,
@@ -76,7 +77,7 @@ const CAST: ReadonlyMap<string, Part> = new Map([
   ['dancing-one', { act: dancingOne, songs: dancedTo, cry: dancersCry }],
   ['cat-in-a-mug', { act: catInAMug, lasting: tapHeard }],
   ['nobody-in-it', { act: nobodyInIt, lasting: nobodyHeard }],
-  ['karen', { act: karen }],
+  ['karen', { act: karen, lasting: karenHeard }],
   [
     'fish-in-shoes',
     { act: fishInShoes, lasting: floodsHeard, floods: fishsFlood },

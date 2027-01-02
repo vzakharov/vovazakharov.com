@@ -27,12 +27,12 @@ import {
   waiting,
 } from '../../temper';
 import type { Keeper } from './fronts';
-import type { Aim } from './stops';
+import type { Aim, WithAwaited } from './stops';
 
 /** What she does for a while, and what is heard of it, each by its second of the night. */
 export type Stretch = Ranged & { cries: readonly Cried[] } & (
     | { does: 'walk'; steps: readonly Step[]; kicksDoor: boolean }
-    | { does: 'wait'; stands: Stance; wait: Wait }
+    | ({ does: 'wait'; stands: Stance; wait: Wait } & WithAwaited)
     | { does: 'kick'; stands: Stance; hitsAt: number; tick: readonly Quad[] }
   );
 

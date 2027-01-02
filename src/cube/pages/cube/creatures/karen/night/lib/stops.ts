@@ -18,17 +18,24 @@ import {
   stepsOver,
 } from '../../gait';
 import { KICK_TAKES } from '../../temper';
-import type { Front } from './fronts';
+import type { Front, Keeper } from './fronts';
 
 /** A kick to come: of which front, and how high. */
 export type Aim = { front: Front; hitsAt: number };
 
+/** What or whom she waits for: what she stands before, somebody who never turns up, or the night to be over. */
+export type Awaited = Keeper | 'door' | 'somebody' | 'dawn';
+
+/** Told of what that is. */
+export type WithAwaited = { awaits: Awaited };
+
 /** Where she stops in a room, `least` seconds at least and once she has gone her `rings` on the spot, for nothing or to kick something in the end. */
-export type Stop = Standing & {
-  rings: readonly Step[];
-  least: number;
-  kicks: Aim | null;
-};
+export type Stop = Standing &
+  WithAwaited & {
+    rings: readonly Step[];
+    least: number;
+    kicks: Aim | null;
+  };
 
 /** Which room of a night it is, and how many times she has been in that one before. */
 export type OfRoom = OfNight & { visit: number; been: number };
@@ -166,6 +173,7 @@ export function callsIn(
       stands,
       rings: rings < RINGS ? ringAt(stands, 'left', ground) : [],
       least: patienceOf(nightGone) * patience,
+      awaits: kicks?.front.keeper ?? 'somebody',
       kicks,
     };
   };
@@ -226,15 +234,33 @@ export function passingIn(
   const kicked = nearest.flatMap((front): Stop[][] => {
     const hitsAt = highAt(front, 0, been);
     if (hitsAt === undefined) return [];
-    const { stands } = front;
+    const { stands, keeper: awaits } = front;
     return [
-      [{ stands, rings: [], least: IN_PASSING, kicks: { front, hitsAt } }],
+      [
+        {
+          stands,
+          awaits,
+          rings: [],
+          least: IN_PASSING,
+          kicks: { front, hitsAt },
+        },
+      ],
     ];
   });
   const waited =
     door === null
       ? []
-      : [[{ stands: door, rings: [], least: AT_A_DOOR, kicks: null }]];
+      : [
+          [
+            {
+              stands: door,
+              awaits: 'door' as const,
+              rings: [],
+              least: AT_A_DOOR,
+              kicks: null,
+            },
+          ],
+        ];
   const round = [turnedRound(visited, true), turnedRound(visited, false)];
   const tries = [
     ...(kicks < lerp(...KICKS, nightGone) ? kicked : []),
@@ -278,5 +304,5 @@ export function turnedRound(
   const rings = isRinging ? ringAt(stands, 'right', floor) : [];
   return isRinging && rings.length === 0
     ? []
-    : [{ stands, rings, least: LOOKING_BACK, kicks: null }];
+    : [{ stands, awaits: 'somebody', rings, least: LOOKING_BACK, kicks: null }];
 }

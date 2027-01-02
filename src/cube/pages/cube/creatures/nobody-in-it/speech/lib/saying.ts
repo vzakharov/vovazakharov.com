@@ -2,15 +2,9 @@ import type { Stamped, WithText } from '@/kernel/shared/typings';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
-import {
-  type Line,
-  type Lips,
-  lipsOf,
-  type Voiced,
-} from '@/sound/shared/speech';
-
 import { spoken } from '@/cube/features/voice';
 
+import { talker } from '../../../aloud';
 import type { Worn } from '../../heads';
 import { type Occasion, OCCASIONS, SAID_ON } from '../config/script';
 import { AS_WORN, ITS_VOICE } from '../config/voices';
@@ -24,28 +18,14 @@ type Worded = WithText & { as: Worn | null };
 /** Something it says `at` a second of the night. */
 export type Saying = Worded & Stamped;
 
-type Spoken = Voiced & { line: Line; lips: Lips };
-
-const known = new Map<string, Spoken>();
-
-/** How a text sounds from it on such a head, or on none, and the mouth that goes with that. */
-export function spokenBy({ text, as }: Worded): Spoken {
-  const key = `${as ?? ''}/${text}`;
-  const found = known.get(key);
-  if (found !== undefined) return found;
-  const line = spoken(text);
-  const worn = as === null ? {} : AS_WORN[as];
-  const voice = { ...ITS_VOICE, ...worn, seed: SEED };
-  const made = { line, voice, lips: lipsOf(line, voice) };
-  known.set(key, made);
-  return made;
-}
-
-/** How far open its mouth is at `t`, saying whatever of `sayings` it is saying then. */
-export function mouthAt(sayings: readonly Saying[], t: number): number {
-  const now = sayings.findLast(({ at }) => at <= t);
-  return now === undefined ? 0 : spokenBy(now).lips.openAt(t - now.at);
-}
+/** How a text sounds from it on such a head, or on none, and what goes with that. */
+export const { spokenBy, mouthAt, talkHeard } = talker<Worded>(
+  ({ text, as }) => `${as ?? ''}/${text}`,
+  ({ text, as }) => {
+    const worn = as === null ? {} : AS_WORN[as];
+    return { line: spoken(text), voice: { ...ITS_VOICE, ...worn, seed: SEED } };
+  },
+);
 
 const starts = rollWith(
   roll.over(
