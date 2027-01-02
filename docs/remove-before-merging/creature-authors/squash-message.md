@@ -7,12 +7,17 @@ tells of them said nothing of who drew them. Under each drawing on
 the cube, the one their badge has, taken from the receipt the public
 list keeps of the drawing.
 
-The first three were pinned in a preview's world, so no receipt of the
-site's names anybody, and the code says whose they are. Any other
-drawing with nobody on its receipt, such as that of a player who has
-deleted their data, has no name under it.
+The first three were pinned in a preview's world, so their receipts on
+the site name nobody, and a card has no name until its receipt does.
+`tend:drawing` can now write a player of another world onto such a
+receipt (`sign`), or take the name off again, and can bring a drawing
+over from another world with its lines, its moment, its licence and its
+player (`bring`), so that a creature made of it later is that player's.
+After this merges, the first three are to be signed by hand on the live
+site.
 
-The privacy page says that the name is shown there, and until when.
+The privacy page says that the name is shown there and until when, and
+that a drawing pinned on a test version may hang on the site too.
 
 Sole stops to swim twice as often. Its stops could be as far apart as
 its night had time for, 16.5 minutes between two swims at the longest,

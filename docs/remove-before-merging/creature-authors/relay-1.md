@@ -1,7 +1,7 @@
 # Relay 1 — who drew the creatures, and a fish that swims more often
 
-Parked on 2027-01-02 at about 09:15 UTC because the session had gone idle. The
-operator is Vova.
+Parked on 2027-01-02 at about 09:15 UTC because the session had gone idle, and
+rewritten at about 10:25 UTC after Vova came back to it. The operator is Vova.
 
 ## 1. Standing constraints
 
@@ -82,9 +82,14 @@ replies to them are condensed.
     `rooms` rehearsal after #386 never played. It ended: "Once you've seen the
     fish swim, say "merge" and I'll run the full checks and merge #390 if they
     pass."
-27. No message from Vova since. Then a notice that the preview was up: slot 3
-    has the new version, and Sole's swims there by the clock. (verbatim in Last
-    agent turn)
+27. A notice that the preview was up: slot 3 has the new version, and Sole's
+    swims there by the clock. (verbatim in Last agent turn)
+28. Quoting the squash body's "no receipt of the site's names anybody, and the
+    code says whose they are": "can't we "transfer" the receipts from the
+    preview to the live site instead?", then "later on pinning on live drawings
+    created on preview might be a thing, so it'd be great if we had some
+    reusable machinery for this" — built: `sign` and `bring`, the first of
+    them tried on slot 3.
 
 ## 3. Intent
 
@@ -94,16 +99,29 @@ Ruled out: a name beside the title, and a stand-in such as "by nobody".
 
 ## 4. Decisions
 
-- **The receipt first, the code second.** `drawnBy` in
-  `src/cube/features/creatures/model/made.ts` names the player of the first
-  three; `wakingOf` uses it only where the ledger's receipt names nobody. Any
-  other drawing with nobody on its receipt has no caption.
+- **The receipt alone says who drew it.** `drawnBy` is gone from `made.ts`. Two
+  asks of `tend:drawing` and of `cube-drawing.yml` take its place: `sign` writes
+  a player of this or another world onto the receipt of a living drawing that is
+  nobody's (`BY=nobody` takes it off), and `bring` hangs another world's drawing,
+  with its lines, moment, licence and player. They are asks of the tool there
+  was, since both are one more signed request about one drawing.
+- **The three are signed rather than brought**, because the preview has nobody on
+  their receipts by now either: they were re-hung there as nobody's when they
+  came alive.
+- **The ID that goes across is the preview's own**, so the page shows the name
+  Vova knows, Foc Muqwib. Nobody signs in to the live site by that ID, so nobody
+  can take the name off there by deleting their data; `BY=nobody` is for that,
+  and the privacy page says to write to Vova.
+- **`bring` refuses a drawing with no licence.** The one loose drawing on any
+  world today, Foc Muqwib's on slot 1 in 20/317744/230750, has none, so `bring`
+  has been played in tests alone.
 - **`withinRooms: 3` for the fish**, in `config/habits.ts`. Over the same 24
   nights, a cap of 5 gave 36% and 7.3 minutes at the longest, 3 gave 40% and 6.4,
   2 gave 43% and 6.4, and 1 gave 64% but hardly any walking. Three keeps it
   going somewhere. Shorter stops did not help.
-- **One sentence on the privacy page** says that the creatures page shows a cube
-  name "until you delete your data". Added unasked, and Vova was told.
+- **The privacy page** says that the creatures page shows a cube name "until you
+  delete your data", and that a drawing pinned on a test version may hang on the
+  site too. Both added unasked, and Vova was told.
 - **Cube names only on the public page**, never the real names of Vova's sons.
 
 ## 5. Errors and dead ends
@@ -116,41 +134,52 @@ Ruled out: a name beside the title, and a stand-in such as "by nobody".
 - The local phase of `vet.sh` prints an early "vet OK"; only the vet run's own
   conclusion counts.
 - The creature tests take two minutes in one command; split them by directory.
+- `alight.test.ts` times each choice, and fails when several suites run beside
+  it; alone it passes.
+- `cube-drawing.yml` holds one running and one waiting run a world: a third
+  dispatched at once would cancel the second.
 
 ## 6. State
 
-Checked at 09:11 UTC.
+Checked at 10:25 UTC.
 
-- Branch `creature-authors`, at 3994c9e72d before this summary, pushed and clean.
-  `origin/main` is still 5b99f55374, which the branch already contains.
-- [#390](https://github.com/vzakharov/vovazakharov.com/pull/390): draft,
-  mergeable, base `main`, titled "feat(vova): sign creatures' drawings, let Sole
-  swim twice as often". Its body and its squash comment are up to date. No
-  feedback on it.
-- **Run on it:** the creature tests (396 pass), types, lint and formatting of the
-  files changed, and a look at the page at 1200 and 390 px with the live ledger.
-  **Not run:** vet, and the rehearsals; `pnpm rehearsals:affected` names all
-  eleven. `/polish` ran before the last three commits, not over them.
+- Branch `creature-authors`, pushed and clean; 7b65f5720d is the last commit that
+  changes code. `origin/main` is still 5b99f55374, which the branch already
+  contains.
+- [#390](https://github.com/vzakharov/vovazakharov.com/pull/390): draft, base
+  `main`, titled "feat(vova): sign creatures' drawings, let Sole swim twice as
+  often". Its body and its squash comment are up to date. No feedback on it.
+- **Run on it:** the world's, the backend's and the creature pages' tests, types,
+  lint and formatting of the files changed, knip, type-overlap, cycles and
+  check:masd. **Not run:** vet, and the rehearsals; `pnpm rehearsals:affected`
+  named all eleven. `/polish` ran before the last commits, not over them.
 - **Slot 3** ([preview3](https://preview3.vovazakharov.com/cube/creatures)) holds
-  this branch at 3994c9e72d. There the first three are signed and Nobody, Jarren
-  and Sole are not, having been drawn on the live site. Later visible changes are
-  republished to the same slot.
+  this branch at 7b65f5720d, and the first three were signed there by the
+  workflow, from the branch. Nobody, Jarren and Sole are unsigned there, as the
+  privacy page promises for test versions. Later visible changes are republished
+  to the same slot.
+- **On the live site nothing was written.** Until the three are signed there,
+  after the merge, they have no name under them.
 - **After the merge of #386:** suite and deploy green. Run 53268368881 is red
   only because `rooms`' rented machine did not boot in time; attack, cube, refuge
   and score passed.
-- Nothing is running or scheduled: the reminder was deleted, the dev server
-  stopped, and the keepalive has ended.
+- Nothing is scheduled. The keepalive watcher runs while the session lives.
 - No plan file. Estimate for the whole session, its work all done here: 8 h
   senior gameplay-programmer, 3 h senior graphics-programmer, 7 h senior
-  audio-engineer, 1 h senior game-designer, 0.7 h middle developer. Left for the
-  successor: finalizing and merging #390.
+  audio-engineer, 1 h senior game-designer, 5 h senior developer. Left for the
+  successor: finalizing and merging #390, and signing the three.
 - Local branches `jarren`, `fish-swims` and `karen-voice` exist only in this
   container; their content is on `main`.
 
 ## 7. Pointers
 
-- `src/cube/pages/creatures/waking/lib/waking.ts` and its test — whose name a
-  card takes. `src/cube/pages/creatures/card/ui/pinned-sheet.tsx` — the caption.
+- `src/cube/pages/creatures/card/ui/pinned-sheet.tsx` — the caption.
+- `src/cube-backend/scripts/tend-drawing.ts` — what `sign` and `bring` take.
+  `src/cube-backend/widgets/world/model/tending.ts` — what the server refuses.
+- The three on the live site, for `room`: 58/17949970610933402/2933603431434178
+  (Sidelong), 38/71546711872/122434770197 (The dancing one) and
+  21/875618/836929 (Refill), each `world=live ask=sign by='Foc Muqwib'
+  from=preview`, one after another.
 - `src/cube/features/creatures/model/stroll.ts` — how stops are chosen, and what
   `withinRooms` caps, the distance from home included.
 - `src/cube/pages/cube/creatures/fish-in-shoes/night/lib/timetable.ts` — which
@@ -164,10 +193,10 @@ Checked at 09:11 UTC.
 
 ## 8. Next step
 
-Wait for the operator. Vova was last told: "Once you've seen the fish swim, say
-"merge" and I'll run the full checks and merge #390 if they pass." A "merge" goes
-to `/merge`, which finalizes first. Merging is Vova's word alone, and has not
-been given for #390.
+Wait for the operator. Vova was asked two things: to say "merge" once the fish
+and the signatures look right on slot 3, which goes to `/merge`, and to approve
+signing those three drawings on the live site as Foc Muqwib's once the merge has
+deployed. Each is Vova's word alone, and neither has been given.
 
 ## Last agent turn
 

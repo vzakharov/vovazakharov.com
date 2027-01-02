@@ -216,9 +216,10 @@ And everything of the above that needs no creature:
 - **The note**, `awayNote` in `features/paper`: “gon out, backson”, each
   drawing's in a hand and a pen of its own. It hangs still and makes no sound.
 - **The switch**: `POST /drawing`, signed and bound to the entry's `seq`, so
-  that one request changes it once; `pnpm tend:drawing` sends it to a world by
-  name, and the workflow `cube-drawing.yml` runs that, from the default branch
-  only. A full sheet of 4,000 points fits in what a workflow can be given.
+  that one request changes it once; one that brings a drawing has no `seq`, and
+  is refused where that drawing hangs already. `pnpm tend:drawing` sends it to a
+  world by name, and the workflow `cube-drawing.yml` runs that. A full sheet of
+  4,000 points fits in what a workflow can be given.
 - **The coming alive**, `widgets/world/model/alive.ts` on the server: the drawing
   of each of `CREATURES` hangs, and what is reserved for one goes to 0. The
   ledger's `undoing.ts` keeps such a drawing when its player's data goes.
