@@ -31,11 +31,8 @@ import { waterIn } from '../../../cast';
 import { halfAcrossOf } from '../../../lens';
 import type { Selling } from '../../../room';
 import { mountCube, visitors } from '../../../scene';
-<<<<<<< HEAD
 import { stillAsked } from '../../../screen';
-=======
 import { keepingUp } from '../../../seeking';
->>>>>>> origin/main
 import {
   type Follow,
   followPlanted,

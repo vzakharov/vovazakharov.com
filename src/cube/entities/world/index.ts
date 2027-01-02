@@ -171,11 +171,8 @@ export {
   type Step,
   stepped,
   STEPS,
-<<<<<<< HEAD
   straightSteps,
-=======
   type Stuff,
->>>>>>> origin/main
   type ThingAt,
   type Tipped,
   UP,
@@ -328,12 +325,7 @@ export {
   onItsFloor,
   opens,
   outOfWalls,
-<<<<<<< HEAD
-=======
   type PacedRoom,
-  parent,
-  pastWall,
->>>>>>> origin/main
   plant,
   planted,
   plantedWord,

@@ -28,12 +28,8 @@ import {
 } from '../../place';
 import { RECIPES } from '../../things';
 import { toolsFor } from '../../tools';
-<<<<<<< HEAD
-import { furnish, furnished, MOST_QUADS } from './furnish';
-import { shut } from './shut.test-kit';
-=======
 import { frontedIn, furnish, furnished, MOST_QUADS } from './furnish';
->>>>>>> origin/main
+import { shut } from './shut.test-kit';
 
 const room: Room = { n: 4, x: 3n, y: 5n };
 

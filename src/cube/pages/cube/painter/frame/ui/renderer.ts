@@ -205,11 +205,8 @@ export async function createRenderer(
       handLight,
       absorbed,
       lamps,
-<<<<<<< HEAD
       bulbs,
-=======
       flood,
->>>>>>> origin/main
       stage: rooms = own,
     }) => {
       const full = pick(canvas, 'width', 'height');

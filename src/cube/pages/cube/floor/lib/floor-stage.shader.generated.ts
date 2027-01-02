@@ -236,13 +236,7 @@ fn walkerFragment(in: Varying) -> @location(1) vec4f {
 
 /// What a walker made of \`m\` leaves at \`s\`.
 fn walkerOf(in: Varying, s: Surf, m: Material) -> vec4f {
-<<<<<<< HEAD
-  let light =
-    lightOf(s, m) + firelight(in, s.normal, m.albedo) + bulblit(in, s, m);
-  return vec4f(light, -s.far);
-=======
   return vec4f(lightOf(s, m) + flamelit(in, s, m), -s.far);
->>>>>>> origin/main
 }
 
 /// What is drawn on a board, as the paper it is drawn on.

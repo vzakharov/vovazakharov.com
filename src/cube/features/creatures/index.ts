@@ -19,11 +19,7 @@ export { nextNightOf, visitsOf } from './model/night';
 export {
   type Climbed,
   type Climbing,
-<<<<<<< HEAD
-  homesAmong,
-=======
   hungIn,
->>>>>>> origin/main
   type IntoNight,
   madeOf,
   type Outing,

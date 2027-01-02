@@ -2,13 +2,8 @@ import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import { type AtEpoch, HOUR_MS } from '@/cube/shared/lib/clock';
 
-<<<<<<< HEAD
 import { depthOf } from '../../floor';
-import type { Room } from '../../room';
-=======
-import { depthOf } from '../../maze';
 import type { InRoomOf, Room } from '../../room';
->>>>>>> origin/main
 
 const Rolls = roll.struct({
   'restroom-time': roll.struct({

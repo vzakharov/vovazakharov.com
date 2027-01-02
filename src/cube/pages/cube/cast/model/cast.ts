@@ -15,11 +15,7 @@ import {
 } from '@/cube/entities/world';
 import {
   type Creature,
-<<<<<<< HEAD
-  homesAmong,
-=======
   hungIn,
->>>>>>> origin/main
   type NightOut,
   outingOf,
   type Stay,
@@ -28,11 +24,7 @@ import {
   type Strolled,
 } from '@/cube/features/creatures';
 import type { RoomSound } from '@/cube/features/happenings';
-<<<<<<< HEAD
-import { plantedMaze, plantedTraits } from '@/cube/features/player';
-=======
-import { plantedPace } from '@/cube/features/player';
->>>>>>> origin/main
+import { plantedMaze, plantedPace } from '@/cube/features/player';
 import { LAWS } from '@/cube/features/sound';
 import { cryOf, type ShutIn } from '@/cube/features/voice';
 import type { Song, Tuned } from '@/cube/widgets/jukebox';
@@ -105,22 +97,10 @@ export type Heard = RoomSound & InRoomOf;
 type Now = WorldAt & { strolled: Strolled };
 
 /** The restrooms creatures climb out of in a world, by the drawings it was told with. */
-<<<<<<< HEAD
-const homes = new WeakMap<object, ReturnType<typeof homesAmong>>();
-
-function homesIn({ world: { drawings } }: InWorld) {
-  const known = homes.get(drawings);
-  if (known !== undefined) return known;
-  const found = homesAmong(plantedMaze, drawings);
-  homes.set(drawings, found);
-  return found;
-}
-=======
 const homes = new WeakMap<object, ReturnType<typeof hungIn>>();
 
 const homesIn = ({ world: { drawings } }: InWorld) =>
-  keptIn(homes, drawings, hungIn);
->>>>>>> origin/main
+  keptIn(homes, drawings, (told) => hungIn(plantedMaze, told));
 
 /** The night each creature is last known to have been out in, and its stays. */
 const nights = new Map<string, { night: number; stays: readonly Stay[] }>();

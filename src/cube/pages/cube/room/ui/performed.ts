@@ -53,7 +53,6 @@ export function performedOn(
   const sheets = openSheets();
   return (
     { mesh, lenses }: Played,
-<<<<<<< HEAD
     {
       clock,
       epochMs,
@@ -64,11 +63,7 @@ export function performedOn(
       ink,
       ...bearing
     }: Instant,
-  ): Lamplit & { heard: Heard[] } => {
-=======
-    { clock, epochMs, among, walkers, badges, ink, ...bearing }: Instant,
   ): Lamplit & Flooded & { heard: Heard[] } => {
->>>>>>> origin/main
     const { cords, ...plaques } = mesh.plaques(epochMs);
     const { world } = bearing;
     const { lamps, shownIn, ...pinned } = mesh.pinned(

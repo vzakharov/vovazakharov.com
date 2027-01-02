@@ -1,16 +1,19 @@
 ---
-<<<<<<< HEAD
-description: How a board reaches the operator, as a PNG of the section that changed or as an artifact per claude.ai account, and marking what a turn added to it as fresh
-=======
-description: How a board reaches the operator, as a page of the site or as a PDF, and marking what a turn added to it as fresh
->>>>>>> origin/main
+description: How a board reaches the operator, as a page of the site and as a PNG of the section that changed, and marking what a turn added to it as fresh
 paths:
   - 'src/*-board/app/config/**'
 ---
 
 # How a board reaches the operator
 
-<<<<<<< HEAD
+**A board is a page of the site**, unlisted and read-only, at
+`vovazakharov.com/<name>/board`: `/cube/board` and `/island/board`. Every merge
+that changes a board publishes it (`.claude/rules/deployment.md`).
+
+**A new board is its app, `src/<name>-board`, with the YAML at
+`app/config/<name>.yaml`**, and its line in `src/masd.json`: one route serves
+every such app.
+
 **The operator is shown the section a turn changed, as one PNG, never the whole
 board as a PDF.** It is cut from the print, so that lines and cards of other
 zones running across the section show too:
@@ -20,19 +23,6 @@ zones running across the section show too:
   in points;
 - `pdftoppm -r 108 -x … -y … -W … -H … -png -singlefile <pdf> <name>` cuts it
   out, the four in pixels, 1.5 to a point at that resolution.
-=======
-**A board is a page of the site**, unlisted and read-only, at
-`vovazakharov.com/<name>/board`: `/cube/board` and `/island/board`. Every merge
-that changes a board publishes it (`.claude/rules/deployment.md`).
-
-**A new board is its app, `src/<name>-board`, with the YAML at
-`app/config/<name>.yaml`**, and its line in `src/masd.json`: one route serves
-every such app.
-
-**`pnpm board pdf <board.yaml>` prints a board as a one-page PDF**, which is
-sent to the operator as a file; `--light` halves its size, for a look on a
-phone.
->>>>>>> origin/main
 
 # The fresh mark on a board
 

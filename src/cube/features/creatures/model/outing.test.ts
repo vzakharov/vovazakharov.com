@@ -9,7 +9,7 @@ import {
 } from '@/cube/entities/world';
 
 import { type Creature, CREATURES } from './made';
-import { homesAmong, madeOf, outingOf } from './outing';
+import { hungIn, madeOf, outingOf } from './outing';
 
 const HOUR_MS = 3_600_000;
 /** A clock that runs true and stood at midnight at the epoch: its night lasts from 20:00 to 04:00 UTC. */
@@ -72,5 +72,5 @@ await test('it climbs out of a restroom alone, and of none the world has taken s
     [platform, hung],
     [another, {}],
   ]);
-  assert.deepEqual(homesAmong(rolled, drawings), [[creature, restroom.room]]);
+  assert.deepEqual(hungIn(rolled, drawings), [[creature, restroom.room]]);
 });

@@ -255,11 +255,8 @@ export function mountCube(
         ...(walkers?.fires ?? []),
       ]),
       lamps,
-<<<<<<< HEAD
       ...pick(mesh, 'bulbs'),
-=======
       flood: floodFrom(built.pose, flooded),
->>>>>>> origin/main
       clear: airAt(depth),
       detail: quality.detail(),
       waking: outdoor !== null,

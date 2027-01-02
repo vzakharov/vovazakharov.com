@@ -8,21 +8,12 @@ import { POINTS_WITHIN } from '@/cube/features/happenings';
 import type { World } from '@/cube/features/link';
 import { worldDrawings } from '@/cube/features/paper';
 
-<<<<<<< HEAD:src/cube/pages/cube/pictures/ui/room-pictures.ts
 import { shaderOf } from '../../floor';
-import { litFrom, viewProjection } from '../../lens';
+import { floodFrom, litFrom, viewProjection } from '../../lens';
 import { openPortalsNear, readyAhead } from '../../maze';
 import { airAt } from '../../mesh';
 import { createRenderer, type Stage } from '../../painter';
 import { drawingsMade } from '../../pinned';
-=======
-import { shaderOf } from '../../../floor';
-import { floodFrom, litFrom, viewProjection } from '../../../lens';
-import { openPortalsNear, readyAhead } from '../../../maze';
-import { airAt } from '../../../mesh';
-import { createRenderer, type Stage } from '../../../painter';
-import { drawingsMade } from '../../../pinned';
->>>>>>> origin/main:src/cube/pages/cube/page/pictures/ui/room-pictures.ts
 import {
   build,
   type Building,
@@ -186,11 +177,8 @@ export async function openRoomPictures(
       through: null,
       fire: litFrom(pose, fires),
       lamps,
-<<<<<<< HEAD:src/cube/pages/cube/pictures/ui/room-pictures.ts
       ...pick(mesh, 'bulbs'),
-=======
       flood: floodFrom(pose, flooded),
->>>>>>> origin/main:src/cube/pages/cube/page/pictures/ui/room-pictures.ts
       clear: airAt(pose.n),
       detail: 1,
       waking: false,

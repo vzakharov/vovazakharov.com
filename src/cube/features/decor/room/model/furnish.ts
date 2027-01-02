@@ -133,21 +133,17 @@ export function stoodIn(
   setting: Setting,
   decor: readonly Furnishing[],
 ): Stood[] {
-<<<<<<< HEAD
-  if (setting.isRestroom) return restroomThings(setting);
-  if (setting.isByTrack) return [];
-=======
   return setting.isRestroom
     ? restroomThings(setting)
     : frontedIn(setting, decor);
 }
 
-/** The same of a room that is no restroom, and where the front of each thing is. */
+/** The same of a room that is no restroom, and where the front of each thing is: nothing by a track. */
 export function frontedIn(
   setting: Setting,
   decor: readonly Furnishing[],
 ): Array<Stood & Fronted> {
->>>>>>> origin/main
+  if (setting.isByTrack) return [];
   const rolled = rollWith(Decor, pathHash(String(setting.grain)));
   const taken: Bounds[] = [];
   const filled = filling(setting, taken);

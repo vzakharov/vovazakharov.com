@@ -1,19 +1,7 @@
-<<<<<<< HEAD
-import {
-  CUBE_BACKEND,
-  entriesSchema,
-  LEDGER_PATH,
-  overlaid,
-} from '@/cube/shared/backend-protocol';
-import { alteredBy } from '@/cube/entities/ledger';
-import { roomKey } from '@/cube/entities/world';
-import { CREATURES, homesAmong } from '@/cube/features/creatures';
-import { plantedMaze } from '@/cube/features/player';
-=======
 import { roomKey } from '@/cube/entities/world';
 import { CREATURES, hungIn } from '@/cube/features/creatures';
 import { drawingsNow } from '@/cube/features/link';
->>>>>>> origin/main
+import { plantedMaze } from '@/cube/features/player';
 
 import { usePolled } from '../../polling';
 import { type Waking, wakingOf } from '../../waking';
@@ -23,24 +11,13 @@ const ASKS_EVERY = 60_000;
 
 /** The creatures whose drawings hang in the world now, each at the restroom its own is in; null while the world is out of reach. */
 async function wakingNow(): Promise<Waking[] | null> {
-<<<<<<< HEAD
-  const answer = await fetch(`${CUBE_BACKEND}${LEDGER_PATH}`).catch(() => null);
-  if (answer?.ok !== true) return null;
-  const entries = entriesSchema.parse(await answer.json());
-  const { drawings } = alteredBy(overlaid(new Map(), entries));
-  const homes = homesAmong(plantedMaze, drawings);
-  const there = CREATURES.flatMap((creature) => {
-    const own = homes.find(([made]) => made === creature);
-    return own === undefined ? [] : [wakingOf(creature, roomKey(own[1]))];
-=======
   const drawings = await drawingsNow();
   if (drawings === null) return null;
-  const homes = new Map(hungIn(drawings));
+  const homes = new Map(hungIn(plantedMaze, drawings));
   return CREATURES.flatMap((creature) => {
     const room = homes.get(creature);
     if (room === undefined) return [];
     return [wakingOf(creature, room, drawings.get(roomKey(room)))];
->>>>>>> origin/main
   });
 }
 
