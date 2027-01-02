@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
-import { cx } from '@/kernel/shared/lib/class-names';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import { Atlas } from '@/cube/features/atlas';
@@ -41,6 +40,7 @@ import classes from './cube.module.scss';
 import { FrameRate } from './frame-rate';
 import { HandButtons } from './hand-buttons';
 import { type HintsCopy, hintsWorded } from './hints-worded';
+import { OverWalk } from './over-walk';
 import { PressHints } from './press-hints';
 import { TouchControls } from './touch-controls';
 import { useTouchScreen } from './touch-screen';
@@ -257,8 +257,7 @@ export function CubeCanvas({
     <>
       {drawn}
       {veil}
-      {/* What is told over the walk gives way to paper in the hands, which is seen over it too. */}
-      <div className={cx(classes['over'], isPaperOut && classes['hush'])}>
+      <OverWalk isFingered={touch} {...{ isPaperOut }}>
         {floor !== null && (
           <p className={classes['floor']} aria-live="polite">
             {fillSlots(floorLine, { floor })}
@@ -330,7 +329,7 @@ export function CubeCanvas({
             }}
           />
         )}
-      </div>
+      </OverWalk>
       <SaleOffer
         {...sale}
         {...pick(denials, 'away')}

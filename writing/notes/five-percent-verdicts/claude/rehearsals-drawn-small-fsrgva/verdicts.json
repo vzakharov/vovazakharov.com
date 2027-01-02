@@ -1,0 +1,17 @@
+{
+  "pr": 391,
+  "verdicts": [
+    {
+      "comment": 5121576884,
+      "about": "Retire `pnpm on:gpu`, now that no rehearsal needs a rented card",
+      "verdict": 0,
+      "why": "Turned down flat in the session: \"no, keeping\". No reason given."
+    },
+    {
+      "comment": 5121576879,
+      "about": "Redraw the small pictures of sheets when the page is zoomed, on the site too",
+      "verdict": 1,
+      "why": "Taken whole in the session: \"ok\" to doing it in #398, the next PR, once they played zoomed in themselves."
+    }
+  ]
+}

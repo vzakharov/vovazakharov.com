@@ -9,6 +9,8 @@ import { newsOf } from './rehearsal-heard';
 import type { PlayerPage } from './rehearsal-page';
 import type { Clocked } from './rehearsal-rig';
 
+import { FADES_LET_GO, fadesHeldAt } from '@/cube/scripts/lib/fading';
+
 /** The key of the room `page`'s address is of, null while it has none. */
 export async function addressOf(page: PlayerPage): Promise<string | null> {
   const hash = await page.evaluate('location.hash', z.string());
@@ -34,10 +36,7 @@ export const passes = async (page: PlayerPage, line: string): Promise<void> =>
         page,
         `(() => {
           if (!document.body.innerText.includes(${JSON.stringify(line)})) return false;
-          for (const told of document.getAnimations()) {
-            told.pause();
-            told.currentTime = 3000;
-          }
+          ${fadesHeldAt(3000)}
           return true;
         })()`,
       ),
@@ -50,10 +49,7 @@ export const shootingInto =
   async (what: string, by: PlayerPage): Promise<void> => {
     await by.drawn(draws);
     await by.shoot(path.join(frames, `${what}.jpg`));
-    await by.evaluate(
-      'for (const told of document.getAnimations()) told.play();',
-      z.unknown(),
-    );
+    await by.evaluate(FADES_LET_GO, z.unknown());
   };
 
 /**

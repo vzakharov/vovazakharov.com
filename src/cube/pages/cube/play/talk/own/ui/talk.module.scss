@@ -5,7 +5,7 @@
 // middle where there is room for both.
 .foot {
   position: fixed;
-  right: max(192px, calc(50% - 280px));
+  right: max(calc(var(--corner-map) + 24px), calc(50% - 280px));
   bottom: max(8px, env(safe-area-inset-bottom));
   left: max(12px, calc(50% - 280px));
   display: grid;
@@ -63,7 +63,7 @@
 .button {
   position: fixed;
   right: 20px;
-  bottom: 282px;
+  bottom: calc(var(--corner-map) + 114px);
   display: grid;
   place-items: center;
   width: 48px;
@@ -86,7 +86,7 @@
   // A phone lying on its side has no room up there: to the left of them all.
   @media (height <= 460px) {
     right: 230px;
-    bottom: 196px;
+    bottom: calc(var(--corner-map) + 28px);
   }
 }
 

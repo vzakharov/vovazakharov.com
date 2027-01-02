@@ -1,13 +1,15 @@
 @use '../../../../../../styles/unseen';
 
 // The corner map, bottom right, out of the way of the floor's line and the
-// hint: a press on it opens the floor.
+// hint: a press on it opens the floor. The page sets its side, `--corner-map`,
+// and places its neighbours by it.
 .corner {
+  container-type: inline-size;
   position: fixed;
   right: 12px;
   bottom: 12px;
-  width: 168px;
-  height: 168px;
+  width: var(--corner-map);
+  aspect-ratio: 1;
   padding: 0;
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / 45%);
@@ -134,7 +136,7 @@
   background: rgb(0 0 0 / 55%);
   color: rgb(255 255 255 / 85%);
   font:
-    11px / 1.3 system-ui,
+    6.5cqw / 1.3 system-ui,
     sans-serif;
   text-align: left;
 

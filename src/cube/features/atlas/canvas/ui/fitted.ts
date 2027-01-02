@@ -8,10 +8,16 @@ export const sizeOf = (canvas: HTMLCanvasElement | null): Sized => ({
   height: canvas?.clientHeight ?? 0,
 });
 
-/** `canvas` sized to its box at the screen's density, and its size in CSS pixels. */
-export function fitted(canvas: HTMLCanvasElement): Sized {
+/**
+ * Sizes `canvas` to its box at the screen's density, and answers the size to
+ * draw on it by: the box's in CSS pixels or, where given, `stretched`, which
+ * has the box's proportions and is scaled to fill it.
+ */
+export function fitted(canvas: HTMLCanvasElement, stretched?: Sized): Sized {
   const ratio = globalThis.devicePixelRatio;
   fitCanvas(canvas, ratio);
-  canvas.getContext('2d')?.setTransform(ratio, 0, 0, ratio, 0, 0);
-  return sizeOf(canvas);
+  const scale =
+    stretched === undefined ? ratio : canvas.width / stretched.width;
+  canvas.getContext('2d')?.setTransform(scale, 0, 0, scale, 0, 0);
+  return stretched ?? sizeOf(canvas);
 }

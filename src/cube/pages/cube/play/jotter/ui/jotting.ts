@@ -6,7 +6,7 @@ import {
   JOTTED_ON,
   type Stroke,
 } from '@/cube/shared/backend-protocol';
-import { contextOf, fitCanvas } from '@/cube/shared/fit-canvas';
+import { contextOf, fitCanvas, onRefit } from '@/cube/shared/fit-canvas';
 import {
   added,
   drawInk,
@@ -203,8 +203,7 @@ export function openJotting(
   wet.addEventListener('pointerup', onUp);
   wet.addEventListener('pointercancel', onCancel);
   wet.addEventListener('contextmenu', onMenu);
-  const resized = new ResizeObserver(redraw);
-  resized.observe(wet);
+  const refits = onRefit(wet, redraw);
 
   return {
     show: (drawing) => {
@@ -216,7 +215,7 @@ export function openJotting(
       taken = pen;
     },
     dispose: () => {
-      resized.disconnect();
+      refits.dispose();
       wet.removeEventListener('pointerdown', onDown);
       wet.removeEventListener('pointermove', onMove);
       wet.removeEventListener('pointerup', onUp);

@@ -17,6 +17,7 @@ import { eyeBy, eyeByBox, nthIn, settingsOf } from './rehearsal-places';
 import type { Clocked, Rig } from './rehearsal-rig';
 import { isStandingBy } from './standing-by';
 
+import { FADES_LET_GO, fadesHeldAt } from '@/cube/scripts/lib/fading';
 import { flag } from '@/kernel/scripts/lib/argv';
 import { say } from '@/kernel/scripts/lib/say';
 
@@ -112,16 +113,9 @@ export async function ignited(
   await page.standAt(at);
   await page.press('Digit1');
   await until(worldNow() + 1000);
-  // The row fades on the page's clock, which nothing slows.
-  await page.evaluate(
-    'for (const told of document.getAnimations()) { told.pause(); told.currentTime = 500; }',
-    z.unknown(),
-  );
+  await page.evaluate(fadesHeldAt(500), z.unknown());
   await shoot(page, 'the-row');
-  await page.evaluate(
-    'for (const told of document.getAnimations()) told.play();',
-    z.unknown(),
-  );
+  await page.evaluate(FADES_LET_GO, z.unknown());
   await until(worldNow() + 2500);
   // A match fired while the hands still come up is struck, and put to nobody.
   await once(

@@ -3,7 +3,7 @@
   right: 20px;
 
   // Over the map's corner.
-  bottom: 196px;
+  bottom: calc(var(--corner-map) + 28px);
   display: flex;
   gap: 14px;
   align-items: flex-end;
