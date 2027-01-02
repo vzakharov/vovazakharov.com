@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 141430,
-    "cacheWrite5mTokens": 1450695,
-    "cacheWrite1hTokens": 1989186,
-    "cacheReadTokens": 86553420,
-    "outputTokens": 621383,
-    "thinkingTokens": 199368,
-    "responses": 423,
-    "costUsd": 53.33904947999999
+    "inputTokens": 141476,
+    "cacheWrite5mTokens": 1604806,
+    "cacheWrite1hTokens": 2025973,
+    "cacheReadTokens": 91504539,
+    "outputTokens": 644585,
+    "thinkingTokens": 207008,
+    "responses": 447,
+    "costUsd": 55.85834828
   },
   "estimate": {
     "at": "2027-01-02T05:37:47.005Z",
@@ -66,39 +66,39 @@
   "url": "https://claude.ai/code/session_01DaohkBkV85aemE7qr1yj66",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-02T04:12:17.478Z",
-  "lastResponseAt": "2027-01-02T06:38:04.554Z",
+  "lastResponseAt": "2027-01-02T06:45:19.318Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 508,
+    "inputTokens": 528,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1989186,
-    "cacheReadTokens": 58409635,
-    "outputTokens": 298176,
-    "thinkingTokens": 121550,
-    "responses": 269,
-    "costUsd": 33.56096699999999
+    "cacheWrite1hTokens": 2025973,
+    "cacheReadTokens": 60739286,
+    "outputTokens": 307474,
+    "thinkingTokens": 124618,
+    "responses": 280,
+    "costUsd": 34.507233199999995
   },
   "subagents": {
-    "inputTokens": 217,
-    "cacheWrite5mTokens": 1447236,
+    "inputTokens": 243,
+    "cacheWrite5mTokens": 1601347,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 23771776,
-    "outputTokens": 215556,
-    "thinkingTokens": 77818,
-    "responses": 117,
-    "costUsd": 16.302523200000003
+    "cacheReadTokens": 26393244,
+    "outputTokens": 229460,
+    "thinkingTokens": 82390,
+    "responses": 130,
+    "costUsd": 17.8755558
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 134941,
-      "cacheWrite5mTokens": 1450695,
-      "cacheWrite1hTokens": 1989186,
-      "cacheReadTokens": 86419402,
-      "outputTokens": 616901,
-      "thinkingTokens": 199368,
-      "responses": 402,
-      "costUsd": 53.334819399999986
+      "inputTokens": 134987,
+      "cacheWrite5mTokens": 1604806,
+      "cacheWrite1hTokens": 2025973,
+      "cacheReadTokens": 91370521,
+      "outputTokens": 640103,
+      "thinkingTokens": 207008,
+      "responses": 426,
+      "costUsd": 55.85411819999999
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 6489,
@@ -406,8 +406,8 @@
   "threadPosts": {},
   "branchLines": {
     ".md": 273,
-    ".json": 14,
-    ".ts": 19114,
+    ".json": 20,
+    ".ts": 19096,
     ".yaml": 26,
     ".wgsl": 276,
     ".scss": 95,
