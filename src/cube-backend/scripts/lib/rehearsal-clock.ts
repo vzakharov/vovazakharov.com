@@ -45,14 +45,21 @@ const THERE_MS = SOCKET_LIMITS.silence / 6;
  * in `window.told` and what it says of arcade machines in `window.sat`. It
  * tells the world it is there by the machine's time, as the world waits for
  * that: by its own, it would say nothing while its clock stands still, and be
- * taken for gone. A microphone does not stand still with it, and what comes of
- * one meanwhile is not told: to the world it would be a flood in no time.
+ * taken for gone. Nor does the page take the world for gone when its clock
+ * leaps: it has a pong at every clock it is given. A microphone does not stand
+ * still with it, and what comes of one meanwhile is not told: to the world it
+ * would be a flood in no time.
  */
 export const pageOnClock = (clock: RehearsalClock): string => `(() => {
   const now = Date.now.bind(Date);
   const frame = requestAnimationFrame.bind(globalThis);
   let clock = ${JSON.stringify(clock)};
-  window.hurry = (next) => { clock = next; };
+  const worlds = new Set();
+  window.hurry = (next) => {
+    clock = next;
+    for (const world of worlds)
+      world.dispatchEvent(new MessageEvent('message', { data: '${PRESENCE_SOCKET.pong}' }));
+  };
   let latest = 0;
   const read = () => {
     latest = Math.max(latest, clock.world + (now() - clock.real) * clock.rate);
@@ -94,13 +101,17 @@ export const pageOnClock = (clock: RehearsalClock): string => `(() => {
     constructor(...given) {
       super(...given);
       if (!isWorlds(this)) return;
+      worlds.add(this);
       this.addEventListener('message', ({ data }) => {
         if (data !== '${PRESENCE_SOCKET.pong}') window.told.push(JSON.parse(data));
       });
       const there = setInterval(() => {
         if (this.readyState === Socket.OPEN) this.send('${PRESENCE_SOCKET.ping}');
       }, ${String(THERE_MS)});
-      this.addEventListener('close', () => { clearInterval(there); });
+      this.addEventListener('close', () => {
+        clearInterval(there);
+        worlds.delete(this);
+      });
     }
     send(data) {
       const isSaid = isWorlds(this) && data !== '${PRESENCE_SOCKET.ping}';

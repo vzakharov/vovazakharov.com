@@ -4,10 +4,23 @@ import { runInNewContext } from 'node:vm';
 
 import { pacedLoop } from '@/gpu/shared/frame';
 
+import { PRESENCE_SOCKET } from '@/cube/shared/backend-protocol';
+
 import { pageOnClock, readAt, type RehearsalClock } from './rehearsal-clock';
 
 /** The machine's instant at which every page here opens. */
 const OPENED = 1_000_000;
+
+/** A socket as a page opens one, to nowhere. */
+class Line extends EventTarget {
+  static readonly OPEN = 1;
+  readonly url: string;
+
+  constructor(url: string) {
+    super();
+    this.url = url;
+  }
+}
 
 /** A page on a clock `rate` times as fast as the machine's, on a display refreshing `everyMs` by the machine's. */
 function pageAt(rate: number, everyMs: number) {
@@ -18,7 +31,11 @@ function pageAt(rate: number, everyMs: number) {
     hurry: (next: RehearsalClock): unknown => next,
     Date: { now: () => Math.floor(real) },
     performance: {},
-    WebSocket: class {},
+    WebSocket: Line,
+    MessageEvent,
+    setInterval: (): number => 0,
+    clearInterval: (): void => undefined,
+    told: [] as unknown[],
     requestAnimationFrame: (call: () => void): number => asked.push(call),
     cancelAnimationFrame: (id: number): number => id,
   };
@@ -87,6 +104,28 @@ describe('pageOnClock', () => {
       goAt(0.1);
     }
     assert.equal(drawn(), page.drawn);
+  });
+
+  it('has the world answer at every clock it is given, and no other socket', () => {
+    const { page, goAt } = pageAt(1, 1000 / 60);
+    const answered = [PRESENCE_SOCKET.path, '/elsewhere'].map((path) => {
+      const line = new page.WebSocket(`ws://localhost${path}`);
+      const heard: unknown[] = [];
+      line.addEventListener('message', (event) => {
+        assert.ok(event instanceof MessageEvent);
+        heard.push(event.data);
+      });
+      return { line, heard };
+    });
+    goAt(0);
+    goAt(1);
+    answered[0]?.line.dispatchEvent(new Event('close'));
+    goAt(0);
+    assert.deepEqual(
+      answered.map(({ heard }) => heard),
+      [[PRESENCE_SOCKET.pong, PRESENCE_SOCKET.pong], []],
+    );
+    assert.equal(page.told.length, 0);
   });
 
   it('calls no frame that is cancelled, even by one of the same refresh', () => {
