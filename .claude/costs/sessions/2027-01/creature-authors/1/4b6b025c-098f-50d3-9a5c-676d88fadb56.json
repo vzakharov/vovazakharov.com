@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 141861,
+    "inputTokens": 141865,
     "cacheWrite5mTokens": 1904060,
-    "cacheWrite1hTokens": 3162778,
-    "cacheReadTokens": 134757598,
-    "outputTokens": 854873,
-    "thinkingTokens": 275289,
-    "responses": 646,
-    "costUsd": 79.30697008000001
+    "cacheWrite1hTokens": 3167175,
+    "cacheReadTokens": 135180015,
+    "outputTokens": 857119,
+    "thinkingTokens": 276375,
+    "responses": 648,
+    "costUsd": 79.47156548000001
   },
   "estimate": {
     "at": "2027-01-02T10:12:53.197Z",
@@ -73,18 +73,18 @@
   "url": "https://claude.ai/code/session_01DaohkBkV85aemE7qr1yj66",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-02T04:12:17.478Z",
-  "lastResponseAt": "2027-01-02T10:19:46.357Z",
+  "lastResponseAt": "2027-01-02T10:26:55.816Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 75.19860819999997,
   "ownTurns": {
-    "inputTokens": 861,
+    "inputTokens": 865,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 3162778,
-    "cacheReadTokens": 99654188,
-    "outputTokens": 488802,
-    "thinkingTokens": 180566,
-    "responses": 451,
-    "costUsd": 55.012545599999996
+    "cacheWrite1hTokens": 3167175,
+    "cacheReadTokens": 100076605,
+    "outputTokens": 491048,
+    "thinkingTokens": 181652,
+    "responses": 453,
+    "costUsd": 55.177141
   },
   "subagents": {
     "inputTokens": 295,
@@ -98,14 +98,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 135372,
+      "inputTokens": 135376,
       "cacheWrite5mTokens": 1904060,
-      "cacheWrite1hTokens": 3162778,
-      "cacheReadTokens": 134623580,
-      "outputTokens": 850391,
-      "thinkingTokens": 275289,
-      "responses": 625,
-      "costUsd": 79.30274
+      "cacheWrite1hTokens": 3167175,
+      "cacheReadTokens": 135045997,
+      "outputTokens": 852637,
+      "thinkingTokens": 276375,
+      "responses": 627,
+      "costUsd": 79.46733540000001
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 6489,
@@ -559,7 +559,7 @@
     "lastAt": "2027-01-02T05:56:05.997Z"
   },
   "operatorWords": {
-    "chat": 569,
+    "chat": 570,
     "review": 0,
     "threads": 0
   },
@@ -567,7 +567,7 @@
   "threadPosts": {},
   "branchLines": {
     ".yml": 11,
-    ".md": 248,
+    ".md": 287,
     ".ts": 561,
     ".tsx": 9,
     ".scss": 10,
