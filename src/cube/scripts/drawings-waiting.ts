@@ -13,16 +13,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import {
-  backendOf,
-  entriesSchema,
-  LEDGER_PATH,
-} from '@/cube/shared/backend-protocol';
+import { backendOf } from '@/cube/shared/backend-protocol';
 
 import { waitingIn } from './lib/drawings-waiting';
 import { drawnFile } from './lib/drawn-file';
 import { painted } from './lib/painted';
-import { shownIn, told } from './lib/told';
+import { entriesTold, shownIn } from './lib/told';
 
 import { flag } from '@/kernel/scripts/lib/argv';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
@@ -35,9 +31,7 @@ const PICTURES = path.resolve(
 const ASKED_WORLD = flag('world') ?? 'live';
 const BACKEND = backendOf(ASKED_WORLD);
 
-const { waiting, unlicensed } = waitingIn(
-  entriesSchema.parse(await told(BACKEND, LEDGER_PATH)),
-);
+const { waiting, unlicensed } = waitingIn(await entriesTold(BACKEND));
 const sheets = await Promise.all(
   waiting.map(async ({ room, receipt, redrawn }) => ({
     restroom: room,

@@ -6,10 +6,8 @@ import {
   backendOf,
   type Drawing,
   DRAWING_PATH,
-  entriesSchema,
   type Entry,
   type Hung,
-  LEDGER_PATH,
   NOBODYS_ID,
   roomKeySchema,
   strokesSchema,
@@ -20,7 +18,7 @@ import { signedTending, type Tending } from '@/cube-backend/shared/tending';
 import { playerNamed } from './player-named';
 import { sent } from './signed-request';
 
-import { shownIn, told } from '@/cube/scripts/lib/told';
+import { entriesTold, shownIn } from '@/cube/scripts/lib/told';
 
 /** The fate each ask that is of one gives a drawing. */
 const FATED = { hide: 'hidden', 'let-be': null } as const;
@@ -72,9 +70,9 @@ function hungIn(entries: readonly Entry[], { room, pinnedAt }: Asked): Hung {
   return hung;
 }
 
-/** What to sign to have the drawing another world `shown` brought, as the player's its receipt there names or the one `asked` for, if any. */
+/** What to sign to have the drawing `there` brought, as the player's its receipt names, or the one's `asked` for, among those `known`. */
 function bringing(
-  entries: readonly Entry[],
+  known: readonly Entry[],
   asked: Asked,
   there: Elsewhere,
 ): Tending {
@@ -86,9 +84,7 @@ function bringing(
     throw new Error(`The drawing in ${room} was pinned with no licence`);
   if (there.shown === null) throw new Error('No strokes to bring');
   const own =
-    by === undefined
-      ? receipt
-      : { ...receipt, by: playerNamed([...entries, ...there.entries], by) };
+    by === undefined ? receipt : { ...receipt, by: playerNamed(known, by) };
   return {
     room,
     brought: { ...pick(own, 'by', 'at'), licence, strokes: there.shown },
@@ -105,9 +101,10 @@ export function tendingFor(
   const { ask, strokes, by } = asked;
   if (strokes !== undefined && ask !== 'redraw')
     throw new Error(`There are strokes to redraw it with, and “${ask}”`);
+  const known = [...entries, ...(there?.entries ?? [])];
   if (ask === 'bring') {
     if (there === null) throw new Error('No world to bring it from');
-    return bringing(entries, asked, there);
+    return bringing(known, asked, there);
   }
   if ((by !== undefined || there !== null) && ask !== 'sign')
     throw new Error(`There is a player or a world to sign it by, and “${ask}”`);
@@ -124,7 +121,6 @@ export function tendingFor(
     case 'sign': {
       if (by === undefined) throw new Error('No player to sign it by');
       if (by === NOBODY) return { ...named, by: NOBODYS_ID };
-      const known = [...entries, ...(there?.entries ?? [])];
       return { ...named, by: playerNamed(known, by) };
     }
     case 'hide':
@@ -137,16 +133,13 @@ export function tendingFor(
   }
 }
 
-const toldBy = async (backend: string): Promise<Entry[]> =>
-  entriesSchema.parse(await told(backend, LEDGER_PATH));
-
 /** What the world `asked` names, if any, has to say. */
 async function elsewhere(asked: AskedFor): Promise<Elsewhere | null> {
   const { from, ask, room } = askedForSchema.parse(asked);
   if (from === undefined) return null;
   const backend = backendOf(from);
   return {
-    entries: await toldBy(backend),
+    entries: await entriesTold(backend),
     shown: ask === 'bring' ? await shownIn(backend, room) : null,
   };
 }
@@ -159,7 +152,7 @@ export async function tended(
   now: Date,
 ): Promise<void> {
   const tending = tendingFor(
-    await toldBy(backend),
+    await entriesTold(backend),
     asked,
     await elsewhere(asked),
   );

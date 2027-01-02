@@ -1,18 +1,13 @@
 import { z } from 'zod';
 
-import {
-  CUBON_PATH,
-  entriesSchema,
-  type Entry,
-  LEDGER_PATH,
-} from '@/cube/shared/backend-protocol';
+import { CUBON_PATH, type Entry } from '@/cube/shared/backend-protocol';
 
 import { type Granting, signedGrant } from '@/cube-backend/shared/cubon-seals';
 
 import { playerNamed } from './player-named';
 import { sent } from './signed-request';
 
-import { told } from '@/cube/scripts/lib/told';
+import { entriesTold } from '@/cube/scripts/lib/told';
 
 /** The most cubons one run gives. */
 const MOST = 20;
@@ -49,8 +44,7 @@ export async function granted(
   asked: AskedFor,
   now: Date,
 ): Promise<Granting> {
-  const entries = entriesSchema.parse(await told(backend, LEDGER_PATH));
-  const granting = grantingFor(entries, asked);
+  const granting = grantingFor(await entriesTold(backend), asked);
   await sent(backend, CUBON_PATH, await signedGrant(secret, granting, now));
   return granting;
 }
