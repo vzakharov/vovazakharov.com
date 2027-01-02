@@ -48,8 +48,8 @@ export type StoodIn = InRoomOf & { feet: Vec3 };
 /** Where a body stands, and which way it faces. */
 export type Faced = StoodIn & Heading;
 
-/** How a figure holds itself. */
-export type Stance = {
+/** How a figure holds itself from its hips up. */
+export type UpperBody = {
   arms: Pair<Arm>;
   /** The head's turn to the figure's right, radians. */
   headTurn: number;
@@ -58,15 +58,19 @@ export type Stance = {
   headBack?: number;
   /** The body's lean forward from the hips, radians. */
   bowed: number;
-  /** Straight down where not given; the hips stand as high as they allow. */
-  legs?: Pair<Leg>;
-  /** How far the lower foot is off the ground, in body heights. */
-  lift?: number;
   /**
    * The head off its neck, `share` of the way to having the point `up` of its
    * face, in halves of its height, right before `at`.
    */
   thrown?: { at: Vec3; up: number; share: number };
+};
+
+/** How a figure holds itself. */
+export type Stance = UpperBody & {
+  /** Straight down where not given; the hips stand as high as they allow. */
+  legs?: Pair<Leg>;
+  /** How far the lower foot is off the ground, in body heights. */
+  lift?: number;
 };
 
 /** How far from what it is thrown at a head stops, in body heights. */

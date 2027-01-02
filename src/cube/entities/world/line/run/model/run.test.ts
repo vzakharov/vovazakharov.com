@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { lengthBetween, type Spot } from '../../grid';
+import { LONGEST_TRAIN } from '../../track';
 import { riddenBy, riddenTo, type Ride, rideOf } from './ride';
-import { bendAt, crossingAt, LONGEST_TRAIN, type Run } from './run';
+import { bendAt, crossingAt, platformAlong, type Run } from './run';
 import { LAID } from './run.test-kit';
 
 const MOVES = { speed: 3.5, pull: 0.2, push: 0.3 } as const;
@@ -39,6 +40,14 @@ describe("a line's run", () => {
         assert.ok(stand + LONGEST_TRAIN / 2 <= last + 1e-9);
       }
     }
+  });
+
+  it('has a platform by every stand, which a line told backwards has too', () => {
+    for (const [, run] of LAID)
+      for (const stand of run.stands) {
+        const [from, to] = platformAlong(run, stand) ?? [0, 0];
+        assert.ok(from < stand && stand < to, `${run.number} at ${stand}`);
+      }
   });
 
   it('has the trains of two lines stand at one place at a Central', () => {

@@ -28,6 +28,9 @@ export const COACH = {
   under: -0.72 * METRE,
   /** How far from its middle each of its bogies is: where its middle leans as far into a bend as its ends out of it. */
   bogie: 3.5 * METRE,
+  /** How far from its middle the middle of each of its doorways is, two to a side, and how high they are from its floor. */
+  doorway: 2.25 * METRE,
+  doorHigh: 1.84 * METRE,
   /** How far one is from the next. */
   gap: 0.2 * METRE,
 } as const;

@@ -60,11 +60,13 @@ import {
 } from '../../../room';
 import { isCovered } from '../../../screen';
 import type { InsideSet, SheetInHands } from '../../../start';
+import { trainsNear } from '../../../trains';
 import type { CubeOptions, CubeScene, OutsideEye } from '../../contract';
 import { keyedQuality } from '../../quality';
 import { createBuilds } from '../lib/builds';
 import { meshKeyOf } from '../lib/mesh-key';
 import { pushedAt } from '../lib/pushed-door';
+import { stagedEmptiedOf } from '../lib/staged-emptied';
 import { heldOn } from './held-board';
 import { createPortalView } from './portal-view';
 
@@ -256,6 +258,7 @@ export function mountCube(
       ]),
       lamps,
       ...pick(mesh, 'bulbs'),
+      trains: trainsNear(built.pose, at, known.epochMs),
       flood: floodFrom(built.pose, flooded),
       clear: airAt(depth),
       detail: quality.detail(),
@@ -347,15 +350,11 @@ export function mountCube(
     ready: async () => firstFrame.promise,
     setPose: async (next, among = {}) => {
       await firstFrame.promise;
-      const { absorbed = null, emptied } = among;
-      arcade.absorb(absorbed);
+      arcade.absorb(among.absorbed ?? null);
       pose = next;
       staged = among;
       stagedEye = null;
-      stagedEmptied =
-        emptied === undefined
-          ? null
-          : { taken: new Set(emptied), pens: new Set(emptied) };
+      stagedEmptied = stagedEmptiedOf(among);
       ({ door = null, handLight = null, sheet = null, taken = null } = among);
       ownDoor = door;
       await shown(inEyeRoom(next));

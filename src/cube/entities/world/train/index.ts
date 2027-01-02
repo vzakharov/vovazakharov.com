@@ -15,6 +15,7 @@ export {
 } from './model/carriage';
 export { TRAIN_KINDS, type TrainKind, TRAINS } from './model/kinds';
 export {
+  CIRCLE_NAME,
   type Lines,
   lookOf,
   type Service,

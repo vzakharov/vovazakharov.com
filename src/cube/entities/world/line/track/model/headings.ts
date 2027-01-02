@@ -6,7 +6,8 @@ import {
   stretchBetween,
   type Towns,
 } from '../../network';
-import { TRACK_BY, type Tracks } from './tracks';
+import { TRACK_BY } from './standing';
+import type { Tracks } from './tracks';
 
 /** A line's track along its platform at a station, from the platform's middle out, the way it goes on. */
 export type WithTrack = { track: readonly Spot[] };

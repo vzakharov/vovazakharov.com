@@ -4,6 +4,7 @@
  */
 
 export { headings, type HeadingsAt, type WithTrack } from './model/headings';
+export { crossedBy } from './model/points';
 export {
   type Crossing,
   middleOfSpan,
@@ -11,11 +12,5 @@ export {
   spansOf,
   type Tracked,
 } from './model/spans';
-export {
-  REGION,
-  TRACK,
-  type Track,
-  TRACK_BY,
-  type Tracks,
-  tracks,
-} from './model/tracks';
+export { LONGEST_TRAIN, TRACK_BY } from './model/standing';
+export { REGION, TRACK, type Track, type Tracks, tracks } from './model/tracks';

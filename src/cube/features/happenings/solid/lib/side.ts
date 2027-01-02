@@ -1,3 +1,4 @@
+import { WALL_HALF } from '@/cube/shared/lib/room-shape';
 import {
   cross,
   offSlant,
@@ -7,7 +8,6 @@ import {
   times,
   UP,
   type Vec3,
-  WALL_HALF,
 } from '@/cube/entities/world';
 
 /** A room's sides by their place in the world's step order. */

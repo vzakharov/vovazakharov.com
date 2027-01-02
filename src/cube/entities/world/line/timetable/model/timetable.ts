@@ -10,7 +10,7 @@
  */
 import type { WithSpeed } from '@/kernel/shared/typings';
 
-import { lerp, ramp, smoothstep } from '@/scene/shared/lib/ease';
+import { lerp, ramp } from '@/scene/shared/lib/ease';
 import type { WithAlong } from '@/scene/shared/lib/plane';
 
 import {
@@ -21,6 +21,7 @@ import {
   rideOf,
   type Run,
 } from '../../run';
+import { crossedBy } from '../../track';
 
 /** Which of a tunnel's two tracks, by the way its line is told: the right one, or the left. */
 export type Side = 1 | -1;
@@ -35,9 +36,6 @@ const OVER = 15;
 
 /** When a train's doors begin to open after it stands, when they have begun to shut before it leaves, and how long either takes, in seconds. */
 const DOORS = { after: 1, before: 4, take: 1.6 } as const;
-
-/** Where the points to the other track are, in rooms from where a train stands at an end: past the platform's own end, and a train's. */
-const POINTS = { from: 7.5, to: 15.5 } as const;
 
 /** A stand on a train's way: which station it is, by its place among the line's, and when it is there, in seconds since the way began, and how long it has ridden by then. */
 type Call = { stop: number; arrivesAt: number; leavesAt: number; rode: number };
@@ -217,7 +215,7 @@ export function besideAt(
   const fromLast = (stands.at(-1) ?? 0) - along;
   const side = sides[fromFirst < fromLast ? 0 : 1];
   const from = Math.min(fromFirst, fromLast);
-  return lerp(side, heading, smoothstep(POINTS.from, POINTS.to, from));
+  return lerp(side, heading, crossedBy(from));
 }
 
 /** How far the doors of a train are open, from 0 to 1. */

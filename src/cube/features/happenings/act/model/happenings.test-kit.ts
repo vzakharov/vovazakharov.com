@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
 
-import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
+import { CEILING_HEIGHT, WALL_HALF } from '@/cube/shared/lib/room-shape';
 import {
   type InRoom,
   isPast,
   type Quad,
   type Setting,
-  WALL_HALF,
 } from '@/cube/entities/world';
 
 import { isWalledAt, SIDE_FRAMES, SIDES } from '../../solid';

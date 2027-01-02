@@ -16,7 +16,7 @@ export {
   crossingAt,
   laying,
   type LineWithStands,
-  LONGEST_TRAIN,
   placeIn,
+  platformAlong,
   type Run,
 } from './model/run';

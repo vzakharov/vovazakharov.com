@@ -11,12 +11,15 @@ import type { Absorbed } from './absorption';
 import { type Bulblit, BULBS_MOST, bulbsAlight } from './bulblight';
 import type { Firelit } from './firelight';
 import type { OutsideLens } from './outside-lens';
+import { TRAIN_FLOATS, trainFloats, type Trainlit } from './trainlight';
 
 /** Where the bulbs begin among the floats: past a matrix and seven vectors. */
 const BULBS_AT = 16 + 7 * 4;
 
+const TRAINS_AT = BULBS_AT + BULBS_MOST * 4;
+
 /** The floats of `lens-stage.wgsl`'s `Uniforms`. */
-const UNIFORM_FLOATS = BULBS_AT + BULBS_MOST * 4;
+const UNIFORM_FLOATS = TRAINS_AT + TRAIN_FLOATS;
 
 /** The flame the viewer holds, by whose light too the frame is seen; null where there is none. */
 export type HandLit = { handLight: Glow | null };
@@ -27,8 +30,8 @@ type FlameLit = Firelit & HandLit;
 /** The lamps of a restroom in view with a drawing up, and the share of their light it has `left` them; null where there is none. */
 export type Lamplit = { lamps: (InRoomOf & { left: number }) | null };
 
-/** What a frame is seen by: the light of its flames, its lamps and its bulbs, and how much of it the viewer notices. */
-export type SeenBy = FlameLit & Lamplit & Bulblit & Absorbed;
+/** What a frame is seen by: the light of its flames, its lamps, its bulbs and its trains, and how much of it the viewer notices. */
+export type SeenBy = FlameLit & Lamplit & Bulblit & Trainlit & Absorbed;
 
 /**
  * What one pass's `Uniforms` hold, as `lens-stage.wgsl` lays them out; the
@@ -56,6 +59,7 @@ export function uniformsOf({
   handLight,
   lamps,
   bulbs,
+  trains,
 }: Framing): Float32Array<ArrayBuffer> {
   const data = new Float32Array(UNIFORM_FLOATS);
   data.set(viewProjection, 0);
@@ -75,6 +79,7 @@ export function uniformsOf({
   for (const [nth, bulb] of bulbsAlight(bulbs, seen).entries()) {
     data.set(bulb, BULBS_AT + nth * 4);
   }
+  data.set(trainFloats(trains), TRAINS_AT);
   return data;
 }
 

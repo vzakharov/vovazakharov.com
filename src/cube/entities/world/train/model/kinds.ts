@@ -18,6 +18,8 @@ type KindTraits = Moves & {
   odds: readonly [quiet: number, busy: number];
   /** The fewest carriages and the most. */
   carriages: readonly [number, number];
+  /** How wide a doorway is. */
+  doorWide: number;
   /** How much it shakes, from 0 to 1. */
   shake: number;
 };
@@ -32,6 +34,7 @@ export const TRAINS: Record<TrainKind, KindTraits> = {
     pull: 0.8 * METRE,
     push: 0.3 * G,
     carriages: [2, 4],
+    doorWide: 1.3 * METRE,
     shake: 1,
   },
   window: {
@@ -40,6 +43,7 @@ export const TRAINS: Record<TrainKind, KindTraits> = {
     pull: 0.9 * METRE,
     push: 0.28 * G,
     carriages: [1, 3],
+    doorWide: 1.3 * METRE,
     shake: 0.7,
   },
   steel: {
@@ -48,6 +52,7 @@ export const TRAINS: Record<TrainKind, KindTraits> = {
     pull: METRE,
     push: 0.2 * G,
     carriages: [3, 5],
+    doorWide: 1.3 * METRE,
     shake: 0.45,
   },
   office: {
@@ -56,6 +61,7 @@ export const TRAINS: Record<TrainKind, KindTraits> = {
     pull: 1.2 * METRE,
     push: 0.14 * G,
     carriages: [2, 3],
+    doorWide: METRE,
     shake: 0.15,
   },
 };

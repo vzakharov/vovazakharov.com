@@ -24,6 +24,7 @@ import {
   type Played,
 } from '../../../room';
 import { stillAsked } from '../../../screen';
+import { trainsNear } from '../../../trains';
 import type { Take, Taken } from '../lib/room-take';
 import { filmed } from './filmed';
 import { CCTV_FOV, FOOTAGE_DETAIL, FOOTAGE_EVERY, tear } from './footage';
@@ -179,6 +180,7 @@ export async function openRoomPictures(
       fire: litFrom(pose, fires),
       lamps,
       ...pick(mesh, 'bulbs'),
+      trains: trainsNear(pose, at, epochMs),
       flood: floodFrom(pose, flooded),
       clear: airAt(pose.n),
       detail: 1,

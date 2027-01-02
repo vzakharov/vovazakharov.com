@@ -1,10 +1,10 @@
+import { WALL_HALF } from '@/cube/shared/lib/room-shape';
 import {
   dot,
   type Quad,
   type Setting,
   times,
   type Vec3,
-  WALL_HALF,
   type WallMounted,
   type WithQuads,
 } from '@/cube/entities/world';

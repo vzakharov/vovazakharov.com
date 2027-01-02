@@ -42,8 +42,8 @@ export {
   besideRun,
   crossingAt,
   laying,
-  LONGEST_TRAIN,
   type Moves,
+  platformAlong,
   type Run,
 } from './run';
 export {
@@ -64,6 +64,7 @@ export {
   type Crossing,
   headings,
   type HeadingsAt,
+  LONGEST_TRAIN,
   middleOfSpan,
   REGION,
   type Span,

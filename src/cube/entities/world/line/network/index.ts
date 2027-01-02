@@ -9,6 +9,7 @@ export {
   circledBy,
   type Course,
   coursesFrom,
+  endsOf,
 } from './model/courses';
 export {
   crossroadsIn,

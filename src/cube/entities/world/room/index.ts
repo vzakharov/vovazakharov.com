@@ -73,3 +73,9 @@ export {
   type Tipped,
   type Whereabouts,
 } from './model/whereabouts';
+export {
+  cross3 as cross,
+  dot3 as dot,
+  scaled as times,
+  unit3 as unit,
+} from '@/gpu/shared/view';

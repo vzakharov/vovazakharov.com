@@ -20,6 +20,7 @@ export {
   type Stance,
   type StoodIn,
   TRUNK,
+  type UpperBody,
   type UpperHalf,
 } from './model/body';
 export {

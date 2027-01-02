@@ -12,6 +12,7 @@ import type { Seen } from '@/gpu/shared/view';
 
 import { createUniforms, type Firelit, type Lamplit } from '../../../lens';
 import type { Boards, Ink, Scenery, Texturing } from '../../../mesh';
+import type { WithTrains } from '../../../trains';
 import type { InkDrawn } from '../../ink';
 import {
   beginScene,
@@ -24,6 +25,7 @@ import {
   type Shot,
 } from '../../programs';
 import { createReflection } from '../../reflection';
+import type { TrainsDrawn } from '../../trains';
 import { DOORWAY_VERTICES } from '../lib/portal-frame';
 import { PORTAL_PASS } from './portal-pass.shader.generated';
 
@@ -37,8 +39,8 @@ const CORNER_FLOATS = 3;
  * swung past its wall.
  */
 export type Through = {
-  /** The view, and the fire lighting what it sees. */
-  seen: Seen & Firelit & Lamplit;
+  /** The view, the fire lighting what it sees, and the trains there. */
+  seen: Seen & Firelit & Lamplit & WithTrains;
   opening: Float32Array<ArrayBuffer>;
   door: Scenery;
   moving: Scenery | null;
@@ -92,6 +94,7 @@ export function createPortalPass(
   programOf: Programs['of'],
   texturing: Texturing,
   ink: InkDrawn,
+  trains: TrainsDrawn,
 ): PortalPass {
   const reflection = createReflection(device);
   const depth = createDepthTarget(device);
@@ -166,6 +169,8 @@ export function createPortalPass(
       );
       pass.setBindGroup(0, uniforms.group);
       drawRuns(pass, rooms);
+      trains.upload(through.seen.trains);
+      trains.draw(pass, uniforms.group);
       moving?.buffer.destroy();
       moving =
         through.moving === null
@@ -187,6 +192,7 @@ export function createPortalPass(
         badges.draw(pass);
         ink.draw(pass, uniforms.group);
       }
+      trains.drawPanes(pass, uniforms.group);
       pass.end();
       return reflection.run(encoder, through.seen, {
         walkers: moving !== null,
@@ -217,6 +223,7 @@ export function createPortalPass(
       moving?.buffer.destroy();
       badges.dispose();
       ink.dispose();
+      trains.dispose();
       reflection.dispose();
       depth.dispose();
       uniforms.buffer.destroy();

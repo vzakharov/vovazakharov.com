@@ -68,8 +68,7 @@ export {
   besideAt,
   crossingAt,
   doorsOpen,
-  type Headed,
-  type Side,
+  platformAlong,
   type Spot,
   type TrainAt,
   trainsAt,
@@ -142,7 +141,9 @@ export {
   blended,
   box,
   type Cell,
+  cross,
   type DoorWall,
+  dot,
   type Dressed,
   type EastOrSouth,
   type EyeRaised,
@@ -184,7 +185,9 @@ export {
   straightSteps,
   type Stuff,
   type ThingAt,
+  times,
   type Tipped,
+  unit,
   UP,
   wallAcross,
   type WallMounted,
@@ -279,10 +282,11 @@ export { bulbAt, bulbQuads, bulbsIn, mouthsIn } from './trackside';
 export {
   type CarriageAt,
   carriagesAt,
+  CIRCLE_NAME,
   COACH,
   type Service,
-  type TrainKind,
   type TrainLook,
+  TRAINS,
 } from './train';
 export {
   type Address,
@@ -393,11 +397,4 @@ export {
   withOpen,
   type World,
 } from './wall';
-export { WALL_HALF } from '@/cube/shared/lib/room-shape';
 export type { Vec3 } from '@/gpu/shared/view';
-export {
-  cross3 as cross,
-  dot3 as dot,
-  scaled as times,
-  unit3 as unit,
-} from '@/gpu/shared/view';

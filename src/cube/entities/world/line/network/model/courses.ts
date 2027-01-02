@@ -116,6 +116,23 @@ export function pastBy(
       ];
 }
 
+/** Whether a leg's line ends at its first corner, and at its last: a line of a hub's does there, its track going on as another's. */
+export function endsOf(
+  towns: Towns,
+  leg: Leg,
+): readonly [first: boolean, last: boolean] {
+  if (circledBy(towns, leg) !== null) return [false, false];
+  const { at, town, line, nthCorner } = leg;
+  const isEnd = (nth: number): boolean => {
+    const corner = line.corners[nth];
+    if (corner === undefined) return false;
+    if (isThrough(leg) && corner === town.hub) return true;
+    const isLast = nth === 0 || nth === line.corners.length - 1;
+    return isLast && passBeyond(towns, at, corner) === null;
+  };
+  return [isEnd(nthCorner), isEnd(nthCorner + 1)];
+}
+
 /**
  * The ways each line at a station goes on from there, line by line as `passing`
  * has them: two, or one from where a line ends.

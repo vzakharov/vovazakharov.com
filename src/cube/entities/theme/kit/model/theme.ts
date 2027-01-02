@@ -40,12 +40,16 @@ export type FloorTheme = Named &
   };
 
 /**
- * What stands at the head of a floor's shader. A material is chosen by the
+ * What stands at the head of a shader of `STUFF`. A material is chosen by the
  * face's kind, which the compiler cannot prove steady across a pixel's
  * neighbours; relief is measured across them all the same, and is wrong only
  * along an edge between two kinds, where it is not looked for.
  */
 const DIRECTIVES = 'diagnostic(off, derivative_uniformity);';
+
+/** `roots` and what they need as one shader, `STUFF` among them. */
+export const stuffSource = (...roots: readonly Wgsl[]): string =>
+  `${DIRECTIVES}\n\n${assemble(roots)}`;
 
 /** Themes by the number of the floor each is for. */
 export type Floors = Readonly<Partial<Record<number, FloorTheme>>>;
@@ -60,10 +64,10 @@ export const floorSource = (
   { shader, air }: FloorTheme,
   ...stage: readonly Wgsl[]
 ): string =>
-  `${DIRECTIVES}\n\n${assemble([
+  stuffSource(
     wgsl('air', `const AIR = ${vec3f(air)};`),
     shader,
     STUFF,
     CORE,
     ...stage,
-  ])}`;
+  );

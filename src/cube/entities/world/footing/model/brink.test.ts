@@ -12,6 +12,7 @@ const SPAN: Span = {
   from: { at: [300, 399], way: [0, 1] },
   to: { at: [300, 402], way: [0, 1] },
   ends: [false, false],
+  crossed: null,
 };
 const roomAt = (x: number, y: number): Room => ({
   n: 20,
@@ -55,6 +56,7 @@ describe('a platform’s edge', () => {
       from: { at: [300.4, 399], way: [0, 1] },
       to: { at: [300.4, 402], way: [0, 1] },
       ends: [false, false],
+      crossed: null,
     };
     const marks = marksIn([beyond], roomAt(301, 400));
     assert.ok(marks.some(({ as }) => as === 'strip'));
@@ -65,6 +67,7 @@ describe('a platform’s edge', () => {
       from: { at: [299, 400.9], way: [1, 0] },
       to: { at: [302, 400.9], way: [1, 0] },
       ends: [false, false],
+      crossed: null,
     };
     const room = roomAt(300, 400);
     const marks = marksIn([SPAN, other], room);

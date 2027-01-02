@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
+import { ROOM_METRES, WALL_HALF } from '@/cube/shared/lib/room-shape';
 import {
   DAY_HOURS,
   maze,
@@ -13,7 +13,6 @@ import {
   type Setting,
   settingOf,
   traits,
-  WALL_HALF,
   whenItSays,
 } from '@/cube/entities/world';
 

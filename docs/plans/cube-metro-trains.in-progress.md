@@ -36,6 +36,13 @@ is `src/cube-backend/`.
 - **Sound**: the rails sing first, then wind, horn, roar, brakes. Inside, wheels
   knock over the joints and squeal in tight bends, and each kind has a voice:
   creaks, rattling glass, a motor's whine, a hum with tapping blinds.
+- **Heard from far off**, by who has never seen a track too: a low rumble comes
+  through walls and floors into ordinary rooms 200–300 m away, from the side the
+  train is on, and farther along the tunnel. It is the clue that there is a
+  railway, and which way.
+- **Close by it shakes the view**, of whoever is on the platform or beside the
+  track: by its kind, its wear and its speed, gone a few rooms off, and gently
+  on a device that asks for less motion.
 - **Motion blur**, for trains alone: the train smears past a sharp platform, the
   tunnel smears past a sharp carriage.
 - **On the track it kills.** The page sees the hit and says so; the death and
@@ -170,6 +177,11 @@ Each ends in a commit that stands on its own, with its tests.
   nearest two trains, each with its roar, rails and brakes; horn, doors, squeal
   as shots begun from the timetable, so that everybody hears one train. Distance
   is measured along the tunnel, a straight line there crossing walls.
+- The rumble alone is heard through walls, by the straight line to the train and
+  some 50 rooms off, so it needs the trains of the lines that far about a room
+  that has no track itself.
+- What shakes the view of who stands by it is that rumble's own course, so that
+  one sees what one hears.
 - Inside, a source at the ear, as the telephone's. The knocks heard are the
   knocks that shake.
 - Listened to on the sound bench: a pass, a stop, a ride, each kind.

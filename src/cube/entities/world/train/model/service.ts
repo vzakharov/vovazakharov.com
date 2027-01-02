@@ -7,6 +7,7 @@ import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
 import type { WithBent } from '../../floor';
 import {
   type ByEnd,
+  type Crossroads,
   isSameSpot,
   laying,
   legBy,
@@ -35,10 +36,19 @@ export type TrainLook = {
   looksBy: number;
 };
 
-export type Service = Trains & { line: Run; look: TrainLook };
+export type Service = Trains & {
+  line: Run;
+  look: TrainLook;
+  /** What a train is signed for that goes back along the line, and on. */
+  signs: readonly [back: string, onward: string];
+};
 
-/** What lines are laid from. */
-export type Lines = WithBent & { towns: Towns; laid: Tracks };
+/** What lines are laid from, and what the station at a crossroads is called. */
+export type Lines = WithBent & {
+  towns: Towns;
+  laid: Tracks;
+  nameAt: (at: Crossroads) => string | null;
+};
 
 export function lookOf(
   { bent }: WithBent,
@@ -81,6 +91,25 @@ function besideBy(
   return { line, end: isFirst ? 0 : 1 };
 }
 
+/** What a circle line goes by on every sign, having no end to be called by. */
+export const CIRCLE_NAME = 'Circle Line';
+
+/** What a line's trains are signed for: where they end, or that they never do. */
+function signsOf(
+  { nameAt }: Lines,
+  { past, halts, isCircle }: WholeLine,
+): Service['signs'] {
+  const nameOf = (halt: number | undefined): string => {
+    const at = halt === undefined ? undefined : past[halt];
+    const name = at && nameAt(at);
+    if (name === undefined || name === null)
+      throw new Error('A line that ends at no station');
+    return name;
+  };
+  if (isCircle) return [CIRCLE_NAME, CIRCLE_NAME];
+  return [nameOf(halts[0]), nameOf(halts.at(-1))];
+}
+
 /** Lays the line of that number and those it shares a Central with, a stretch at a time; null where no line has it. */
 export function* servicing(
   lines: Lines,
@@ -103,5 +132,11 @@ export function* servicing(
     const table = tableOf(yield* laying(laid, theirs));
     beside[end] = { table, end: theirEnd };
   }
-  return { line: run, look: lookOf(lines, run), table: tableOf(run), beside };
+  return {
+    line: run,
+    look: lookOf(lines, run),
+    signs: signsOf(lines, line),
+    table: tableOf(run),
+    beside,
+  };
 }

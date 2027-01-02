@@ -9,6 +9,7 @@ export { type Drawable, type Drawn, drawnOf, drawRuns } from './ui/drawn';
 export {
   createPrograms,
   type Lensed,
+  type Prepared,
   type Preparing,
   type Programs,
   SCENE_TARGETS,

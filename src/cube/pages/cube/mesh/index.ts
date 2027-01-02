@@ -14,6 +14,7 @@ export {
   type RoomLook,
   type Scenery,
 } from './lib/mesh';
+export { NEAR_LIGHTS } from './lib/near-lights.shader.generated';
 export { airAt, signOf } from './lib/palette';
 export { VERTEX, VERTEX_LAYOUT } from './lib/vertex';
 export {
@@ -21,6 +22,7 @@ export {
   type BoardTextures,
   boardTexturesOn,
   type HungBoards,
+  type Painted,
   type Pictured,
   type Texturing,
   type WithBoards,

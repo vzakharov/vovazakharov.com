@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
+import { CEILING_HEIGHT, WALL_HALF } from '@/cube/shared/lib/room-shape';
 import { sidesBy } from '@/cube/shared/lib/sides';
 import {
   beforeSlant,
@@ -9,7 +9,6 @@ import {
   CORNERS,
   type Setting,
   turnedCorner,
-  WALL_HALF,
 } from '@/cube/entities/world';
 import { slantedWalls } from '@/cube/entities/world/index.test-only';
 import { SLANT_LONG } from '@/cube/features/decor';

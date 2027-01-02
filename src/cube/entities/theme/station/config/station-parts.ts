@@ -2,7 +2,7 @@ import { vec3f, wgsl } from '@/gpu/shared/shader';
 
 import { hex, linear } from '@/cube/shared/lib/colour';
 
-import { LOOK_PARTS, STATION_DYES } from '../model/station-look';
+import { LOOK_PARTS, STATION_DYES, STATION_LAMPS } from '../model/station-look';
 
 const MEMBERS = LOOK_PARTS.map(([name]) => `  ${name}: u32,`).join('\n');
 
@@ -15,6 +15,11 @@ const CASES = STATION_DYES.map((dyes, nth) => {
   const colours = dyes.map((dye) => vec3f(linear(hex(dye)))).join(', ');
   const label = nth === 0 ? 'default' : `case ${String(nth)}u`;
   return `    ${label}: { return Dyes(${colours}); }`;
+}).join('\n');
+
+const LAMPS = STATION_LAMPS.map((shade, nth) => {
+  const label = nth === 0 ? 'default' : `case ${String(nth)}u`;
+  return `    ${label}: { return ${vec3f(shade)}; }`;
 }).join('\n');
 
 /** The parts of a station's look, read from its number, and the colours it is done in. */
@@ -42,6 +47,13 @@ struct Dyes {
 fn dyesOf(look: Look) -> Dyes {
   switch look.dyes {
 ${CASES}
+  }
+}
+
+/// The light a station's lamps give, by which of them it has.
+fn shadeOfLamps(light: u32) -> vec3f {
+  switch light {
+${LAMPS}
   }
 }
 `,

@@ -34,5 +34,6 @@ export {
   floorSource,
   type FloorTheme,
   type Furnished,
+  stuffSource,
 } from './model/theme';
 export { type Wgsl, wgsl } from '@/gpu/shared/shader';

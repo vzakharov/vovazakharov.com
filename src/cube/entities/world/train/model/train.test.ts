@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import { diceOf } from '../../floor';
 import {
   crossingAt,
+  type Crossroads,
   lengthBetween,
   LONGEST_TRAIN,
   TRACK,
@@ -23,7 +24,12 @@ import { type Service, servicing, sidingDice } from './service';
 import { strikeBy } from './struck';
 
 const { bent } = diceOf({ seed: '7', maze: 0 });
-const LINES = { towns: FLOOR, laid: TRACKS, bent };
+const LINES = {
+  towns: FLOOR,
+  laid: TRACKS,
+  bent,
+  nameAt: (at: Crossroads) => at.join('/'),
+};
 const sideOf = sidingDice({ bent });
 
 function serviceOf(number: number): Service {

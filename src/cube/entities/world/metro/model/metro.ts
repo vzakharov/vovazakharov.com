@@ -225,7 +225,10 @@ export function metro({
     stationsNamed,
     cameraIn,
     isBackroom,
-    ...metroLines({ towns, laid, bent }, lens),
+    ...metroLines(
+      { towns, laid, bent, nameAt: (at) => stopAt(at)?.name ?? null },
+      lens,
+    ),
     spansBy: (room) =>
       room.n === METRO_FLOOR ? rooms.spansBy(metroRoomAt(room)) : [],
     cutKind: (n, wall) => {

@@ -18,10 +18,14 @@ export {
 } from './being';
 export {
   type Afoot,
+  DUMMY,
+  figureAt,
   type Gait,
+  GROWN,
   IDLING,
   type StoodIn,
   type Swift,
+  type UpperBody,
 } from './figure';
 export {
   about,

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { WALL_HALF } from '@/cube/shared/lib/room-shape';
 import type { Sides } from '@/cube/shared/lib/sides';
 import {
   beforeSlant,
@@ -8,7 +9,6 @@ import {
   type InRoom,
   type Setting,
   squareWalls,
-  WALL_HALF,
 } from '@/cube/entities/world';
 import { slantedWalls } from '@/cube/entities/world/index.test-only';
 

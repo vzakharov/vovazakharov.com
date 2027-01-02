@@ -35,6 +35,7 @@ import {
   type RoomsInView,
   turningIn,
 } from '../../../room';
+import { trainsNear } from '../../../trains';
 import type { WithVisitors } from '../../contract';
 
 /** What the rooms through a portal door are built by and uploaded to. */
@@ -125,6 +126,7 @@ export function createPortalView({
       if (shown === null || wayKey(shown.way) !== wayKey(way)) return null;
       const placing = beyondOf(frame, way, shown.far);
       const { mesh: view, floors } = shown;
+      const beyond = roomBeyond(shown.far);
       const { rooms } = view;
       const people = others?.draw(view, floors, { epochMs, portalNear });
       const moving = [
@@ -138,10 +140,11 @@ export function createPortalView({
         ink: view.inked(people?.ink ?? []),
         seen: {
           ...seenBeyond(placing, seen),
-          fire: litFrom(roomBeyond(shown.far), people?.fires ?? []),
+          fire: litFrom(beyond, people?.fires ?? []),
           // No drawing hangs in the rooms beyond a portal.
           lamps: null,
           ...pick(view, 'bulbs'),
+          trains: trainsNear(beyond, poseIn(beyond), epochMs),
         },
         opening: doorwayOpening(placing.to, way),
         door: mesh.stood([...doorFrame(door), ...leaf]),

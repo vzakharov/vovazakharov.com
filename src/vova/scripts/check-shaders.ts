@@ -5,8 +5,8 @@
  *   pnpm check:shaders              # all of them
  *   pnpm check:shaders --floor 12   # one floor of the cube
  *
- * The cube's floors and outdoors are compiled whole, since their modules use
- * names that only the whole declares. Every `.wgsl` module none of those holds
+ * The cube's floors, trains and outdoors are compiled whole, since their modules
+ * take names and a directive that only the whole declares. Every `.wgsl` module none of those holds
  * is compiled alone, over what it imports, so a new one needs no listing. A
  * clash between two modules that meet only in some other app's layer goes unseen.
  */
@@ -19,7 +19,11 @@ import { z } from 'zod';
 import { assemble, type Wgsl } from '@/gpu/shared/shader';
 
 import { DEEPEST_FLOOR } from '@/cube/entities/world';
-import { outdoorSources, shaderOf } from '@/cube/pages/cube/index.node-safe';
+import {
+  outdoorSources,
+  shaderOf,
+  trainSource,
+} from '@/cube/pages/cube/index.node-safe';
 
 import { flag } from '@/kernel/scripts/lib/argv';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
@@ -68,6 +72,7 @@ const floorOf = (n: number) => ({
 /** The shaders the cube builds whole. */
 const wholes = () => [
   ...Array.from({ length: DEEPEST_FLOOR }, (_, index) => floorOf(index + 1)),
+  { name: 'trains', source: trainSource() },
   ...outdoorSources().map(({ name, source }) => ({
     name: `outdoor ${name}`,
     source,

@@ -1,12 +1,8 @@
 import { pick } from '@/kernel/shared/lib/collections';
 import type { Angled } from '@/kernel/shared/typings';
 
-import { METRE, ROOM_METRES } from '@/cube/shared/lib/room-shape';
-import {
-  type Setting,
-  WALL_HALF,
-  type WallMounted,
-} from '@/cube/entities/world';
+import { METRE, ROOM_METRES, WALL_HALF } from '@/cube/shared/lib/room-shape';
+import type { Setting, WallMounted } from '@/cube/entities/world';
 
 import { againstWall } from '../../place';
 import { DRYER_MOUTH } from '../config/fixtures';

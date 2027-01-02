@@ -9,6 +9,7 @@ export {
   CORE,
   type Counter,
   type Exposed,
+  FALTERING,
   faltering,
   floorSource,
   type Furnished,
@@ -19,6 +20,7 @@ export {
   roomFlags,
   schemeNumber,
   STUFF,
+  stuffSource,
   type Vignetted,
   type WallsAround,
   type WallWords,
@@ -26,8 +28,10 @@ export {
 } from './kit';
 export {
   isPuddle,
+  STATION_PARTS,
   stationArch,
   stationColumn,
   stationDyes,
+  stationLamps,
   stationLook,
 } from './station';

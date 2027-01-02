@@ -14,10 +14,7 @@ import {
   wayBetween,
 } from '../../grid';
 import { type LineToldOf, stretchBetween, type WholeLine } from '../../network';
-import { type Crossing, type Track, TRACK_BY, type Tracks } from '../../track';
-
-/** The longest a train is, in rooms: where a line's track ends, a train's middle stands no nearer than half of it. */
-export const LONGEST_TRAIN = 11;
+import { type Crossing, TRACK_BY, type Tracks } from '../../track';
 
 /** A line whose trains' stands are known: how far along it, in rooms from its first crossroads, the middle of a train is at each station, in turn. */
 export type LineWithStands = LineToldOf & { stands: readonly number[] };
@@ -52,21 +49,6 @@ function jointsOf({ past, isCircle, beyond }: WholeLine): readonly Joint[] {
   });
 }
 
-/** How far along a stretch's track the middle of the platform at its first end is, or at its last. */
-function platformMiddle(track: Track, ofJoin: 0 | 1): number {
-  let [along, first, last] = [0, Infinity, 0];
-  for (const [nth, spot] of track.points.entries()) {
-    along += lengthBetween(track.points[nth - 1] ?? spot, spot);
-    if (track.by[nth] !== TRACK_BY.platform || track.ofJoin[nth] !== ofJoin)
-      continue;
-    first = Math.min(first, along);
-    last = Math.max(last, along);
-  }
-  if (first > last) throw new Error('No platform where a line ends');
-  const half = LONGEST_TRAIN / 2;
-  return clamp((first + last) / 2, half, along - half);
-}
-
 /**
  * Lays `line` a stretch at a time, yielding after each: a whole one takes
  * longer than anybody waiting for a frame has.
@@ -81,7 +63,8 @@ export function* laying(
   const by: number[] = [];
   /** How far along each crossroads is, from wherever laying began. */
   const at: number[] = [0];
-  const middles: [number, number] = [0, 0];
+  /** How far from either end of the line a train stands that ends there. */
+  const short: [number, number] = [0, 0];
   const joints = jointsOf(line);
   for (const [nth, [from, to]] of joints.entries()) {
     const track = trackBy(...stretchBetween(from, to));
@@ -100,12 +83,14 @@ export function* laying(
       by.push(track.by[place] ?? TRACK_BY.nothing);
     }
     at.push(gone);
-    const isEnd = (end: 0 | 1): boolean =>
-      !isCircle &&
-      beyond[end] === null &&
-      nth === (end === 0 ? 0 : joints.length - 1);
-    if (isEnd(0)) middles[0] = platformMiddle(track, isOnward ? 0 : 1);
-    if (isEnd(1)) middles[1] = platformMiddle(track, isOnward ? 1 : 0);
+    for (const end of [0, 1] as const) {
+      const isEnd = nth === (end === 0 ? 0 : joints.length - 1);
+      if (isCircle || beyond[end] !== null || !isEnd) continue;
+      const isFirst = (end === 0) === isOnward;
+      const stand = track.stands[isFirst ? 0 : 1];
+      if (stand === null) throw new Error('No stand where a line ends');
+      short[end] = isFirst ? stand : gone - begun - stand;
+    }
     yield;
   }
   const isBegunBefore = beyond[0] !== null;
@@ -115,9 +100,8 @@ export function* laying(
   const extent = placeOf(isCircle ? past.length : past.length - 1);
   const standAt = (nth: number): number => {
     if (isCircle) return placeOf(nth);
-    if (nth === 0 && beyond[0] === null) return middles[0];
-    if (nth === past.length - 1 && beyond[1] === null)
-      return extent - middles[1];
+    if (nth === 0 && beyond[0] === null) return short[0];
+    if (nth === past.length - 1 && beyond[1] === null) return extent - short[1];
     return placeOf(nth);
   };
   return {
@@ -167,6 +151,31 @@ function wayOf(run: Run, nth: number): Spot {
 /** What there is so far along a run, by `TRACK_BY`. */
 export const besideRun = (run: Run, along: number): number =>
   run.by[placeIn(run.alongs, turnedRound(run, along))] ?? TRACK_BY.nothing;
+
+/** From where to where along a run the platform is that is beside it at `along`; null where none is. */
+export function platformAlong(
+  run: Run,
+  along: number,
+): readonly [from: number, to: number] | null {
+  const on = turnedRound(run, along);
+  const last = run.alongs.length - 1;
+  // A circle line's last point is its first one over again.
+  const roundsBy = (nth: number): number =>
+    run.isCircle ? Math.floor(nth / last) : 0;
+  const isPlatform = (nth: number): boolean =>
+    run.by[nth - roundsBy(nth) * last] === TRACK_BY.platform;
+  const alongOf = (nth: number): number => {
+    const rounds = roundsBy(nth);
+    return (run.alongs[nth - rounds * last] ?? on) + rounds * run.extent;
+  };
+  const here = placeIn(run.alongs, on);
+  if (!isPlatform(here)) return null;
+  let [first, final] = [here, here];
+  while (isPlatform(first - 1)) first -= 1;
+  while (isPlatform(final + 1)) final += 1;
+  const turned = along - on;
+  return [alongOf(first) + turned, alongOf(final) + turned];
+}
 
 /** Where a run is so far along it, and which way it goes there. */
 export function crossingAt(run: Run, along: number): Crossing {

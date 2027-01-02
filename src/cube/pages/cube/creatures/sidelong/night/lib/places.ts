@@ -1,10 +1,5 @@
-import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
-import {
-  type InRoom,
-  type Setting,
-  WALL_HALF,
-  type WallMounted,
-} from '@/cube/entities/world';
+import { CEILING_HEIGHT, WALL_HALF } from '@/cube/shared/lib/room-shape';
+import type { InRoom, Setting, WallMounted } from '@/cube/entities/world';
 import { type Elbowed, fittedIn } from '@/cube/features/decor';
 
 import {
