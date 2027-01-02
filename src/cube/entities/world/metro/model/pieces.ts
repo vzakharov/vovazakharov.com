@@ -21,9 +21,10 @@ import {
   metroBeside,
   type MetroRoom,
   metroRoomAt,
-  type MetroRooms,
   metroWallBetween,
   middleOfWall,
+  type WithBeside,
+  type WithGrounds,
 } from './rooms';
 
 /** A wall between a room left to the maze and one of the metro's. */
@@ -37,28 +38,31 @@ export type Shore = Centred<Spot> & {
 };
 
 /** A piece of what is left of a region: its rooms, and its walls onto the metro. */
-export type Piece = { rooms: MetroRoom[]; shores: Shore[] };
+export type Remnant = { rooms: MetroRoom[]; shores: Shore[] };
 
 /** A region's cells, and the walls opened between any two of its rooms. */
 export type Within = { regions: readonly Region[]; opened: readonly Wall[] };
 
-/** What a region is in now. */
-export type Left = {
-  /** The pieces that open to none of their region's others, the largest first. */
-  pieces: readonly Piece[];
-  /** The rooms one may go on to from each, inside the region. */
-  beside: ReadonlyMap<MetroRoom, readonly MetroRoom[]>;
+/** What is knocked through for the scraps. */
+export type Knocked = {
   /** The walls of the maze a scrap is come to through now. */
   knocked: ReadonlySet<string>;
   /** The room of another region each room of a scrap is come to from, where it is from one. */
   through: ReadonlyMap<MetroRoom, MetroRoom>;
 };
 
+/** What a region is in now. */
+export type Left = WithBeside &
+  Knocked & {
+    /** The pieces that open to none of their region's others, the largest first. */
+    pieces: readonly Remnant[];
+  };
+
 /** The pieces as they are cut off from each other, and what each room opens to, the metro's among them. */
 function cutUp(
   { regions, opened }: Within,
-  groundAt: MetroRooms['groundAt'],
-): { pieces: Piece[]; beside: Map<MetroRoom, MetroRoom[]> } {
+  groundAt: WithGrounds['groundAt'],
+): { pieces: Remnant[]; beside: Map<MetroRoom, MetroRoom[]> } {
   const isMaze = (room: MetroRoom): boolean => groundAt(room) === 'maze';
   const beside = new Map<MetroRoom, MetroRoom[]>();
   for (const { plot, rooms } of regions) {
@@ -74,7 +78,7 @@ function cutUp(
     beside.get(far)?.push(near);
   }
   const found = new Set<MetroRoom>();
-  const pieces: Piece[] = [];
+  const pieces: Remnant[] = [];
   for (const first of beside.keys()) {
     if (found.has(first)) continue;
     const rooms = new Set([first]);
@@ -104,22 +108,24 @@ function cutUp(
 /** What the metro leaves of a region. */
 export function leftOf(
   within: Within,
-  { groundAt, isScrap }: Pick<MetroRooms, 'groundAt' | 'isScrap'>,
+  { groundAt, isScrap }: WithGrounds,
 ): Left {
   const { pieces, beside } = cutUp(within, groundAt);
   const knocked = new Set<string>();
   const through = new Map<MetroRoom, MetroRoom>();
-  const isOne = ({ rooms }: Piece): boolean =>
+  const isOne = ({ rooms }: Remnant): boolean =>
     rooms.some((one) => isScrap(one));
   const whole = pieces.filter((piece) => !isOne(piece));
   const pieceOf = new Map(
     whole.flatMap((piece) => piece.rooms.map((room) => [room, piece] as const)),
   );
-  const waysOf = ({ rooms }: Piece): { from: MetroRoom; to: MetroRoom }[] =>
+  const waysOf = ({
+    rooms,
+  }: Remnant): Array<{ from: MetroRoom; to: MetroRoom }> =>
     rooms.flatMap((from) => metroBeside(from).map((to) => ({ from, to })));
 
   /** Knocks `scrap` through into a piece of its region; whether there is one beside it. */
-  function joins(scrap: Piece): boolean {
+  function joins(scrap: Remnant): boolean {
     for (const { from, to } of waysOf(scrap)) {
       const piece = pieceOf.get(to);
       if (piece === undefined) continue;
@@ -135,7 +141,7 @@ export function leftOf(
   }
 
   /** Knocks `scrap` through into the region beside its own; whether there is more than a scrap of it there. */
-  function goesThrough(scrap: Piece): boolean {
+  function goesThrough(scrap: Remnant): boolean {
     const way = waysOf(scrap).find(
       ({ to }) => !beside.has(to) && groundAt(to) === 'maze' && !isScrap(to),
     );

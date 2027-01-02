@@ -21,7 +21,7 @@ export const settingOf = (
   doors: OPEN,
   hole,
   grain,
-  luck: 1,
+  plenty: 1,
   isRestroom: false,
   isByTrack: false,
   dress: 7,

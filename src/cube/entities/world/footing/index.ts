@@ -3,12 +3,11 @@
  * under it, its edges and steps. How any of it looks is `place`'s.
  */
 
-export { type Mark, PIT_HALF, stripAlong, TRACK } from './model/brink';
+export { stripAlong, TRACK } from './model/brink';
 export {
   betweenSpots,
   type Convex,
   convexSides,
-  holdsSpot,
   type Segment,
   without,
 } from './model/convex';
@@ -25,7 +24,6 @@ export {
 export {
   type Built,
   type Footing,
-  footings,
   heightAt,
   isLevel,
   isPlain,

@@ -7,7 +7,7 @@ import { type Behind, servicePassages } from './service';
 /** Rooms by the openings between them, each `[one, other]`. */
 function passagesFrom(
   starts: readonly MetroRoom[],
-  openings: readonly (readonly [MetroRoom, MetroRoom])[],
+  openings: ReadonlyArray<readonly [MetroRoom, MetroRoom]>,
   more: Partial<Behind> = {},
 ): MetroRoom[] {
   const beside = new Map<MetroRoom, MetroRoom[]>();
@@ -28,7 +28,7 @@ function passagesFrom(
 }
 
 /** A part of the maze too large for a dead end, entered at `from`. */
-const mazeFrom = (from: MetroRoom): [MetroRoom, MetroRoom][] =>
+const mazeFrom = (from: MetroRoom): Array<[MetroRoom, MetroRoom]> =>
   Array.from({ length: 6 }, (_, nth) => [from + nth, from + nth + 1]);
 
 describe('the service passage behind a tunnel’s door', () => {
@@ -89,7 +89,9 @@ describe('the service passage behind a tunnel’s door', () => {
   });
 
   it('has an opening into the region beside for a way on', () => {
-    const openings = [[1, 2], [2, 3], ...mazeFrom(3)] as [number, number][];
+    const openings = [[1, 2], [2, 3], ...mazeFrom(3)] as Array<
+      [number, number]
+    >;
     assert.ok(passagesFrom([1], openings).includes(3));
     assert.deepEqual(
       passagesFrom([1], openings, { waysOut: (room) => (room === 3 ? 1 : 0) }),
@@ -98,7 +100,6 @@ describe('the service passage behind a tunnel’s door', () => {
   });
 
   it('leaves everybody the rooms at a station’s door', () => {
-    const isPublic = (room: MetroRoom): boolean => room === 2 || room === 7;
     assert.deepEqual(
       passagesFrom(
         [1, 7],
@@ -107,7 +108,7 @@ describe('the service passage behind a tunnel’s door', () => {
           [2, 3],
           [7, 8],
         ],
-        { isPublic },
+        { isPublic: (room) => [2, 7].includes(room) },
       ),
       [1],
     );

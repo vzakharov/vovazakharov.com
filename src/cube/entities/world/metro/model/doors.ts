@@ -28,9 +28,10 @@ import {
 import { REGION, type Spot, squaredBetween, type Tracks } from '../../line';
 import { type Cell, isRoom } from '../../room';
 import {
+  type Knocked,
   type Left,
   leftOf,
-  type Piece,
+  type Remnant,
   type Shore,
   type Within,
 } from './pieces';
@@ -41,7 +42,7 @@ import {
   type MetroRooms,
   middleOfWall,
   placeOfMetroRoom,
-  TAKEN_WITHIN,
+  TRACK_TAKES_WITHIN,
 } from './rooms';
 import { servicePassages } from './service';
 import { STEPS_AT, STEPS_DOWN, STEPS_RUN } from './steps';
@@ -110,7 +111,7 @@ export type MetroDoors = {
 type Offcut = { onward: readonly Cell[] };
 
 /** What the metro does to one region: the doors cut to get out of it, the walls knocked through in it, which offcut each room cut off from it is in, and the service passages. */
-type Ways = Pick<Left, 'knocked' | 'through'> & {
+type Ways = Knocked & {
   doors: ReadonlySet<string>;
   offcuts: ReadonlyMap<MetroRoom, Offcut>;
   service: ReadonlySet<MetroRoom>;
@@ -179,7 +180,7 @@ export function metroDoors(
   }
 
   /** Where doors of `main`, what a region still is, are wanted for the openings `out` of it. */
-  function wantedBy(out: readonly Wall[], main: Piece): Spot[] {
+  function wantedBy(out: readonly Wall[], main: Remnant): Spot[] {
     const isMain = new Set(main.rooms);
     const wanted: Spot[] = [];
     for (const wall of out) {
@@ -198,8 +199,8 @@ export function metroDoors(
   }
 
   /** A piece as an offcut, `out` being the openings there were out of its region. */
-  function offcutOf({ rooms }: Piece, out: readonly Wall[]): Offcut {
-    const isOwn = new Set(rooms);
+  function offcutOf(piece: Remnant, out: readonly Wall[]): Offcut {
+    const isOwn = new Set(piece.rooms);
     const onward = out.flatMap((wall) => {
       const [near, far] = [wall, farRoom(wall)];
       if (!isMaze(metroRoomAt(near)) || !isMaze(metroRoomAt(far))) return [];
@@ -247,9 +248,9 @@ export function metroDoors(
     const cut: Shore[] = [];
     /** Whether a train has room to pass the steps behind a door there, as it has to pass a tunnel's walls. */
     const isClear = (shore: Shore): boolean =>
-      clearOf(shore, spotsBy) > TAKEN_WITHIN.tunnel ** 2;
+      clearOf(shore, spotsBy) > TRACK_TAKES_WITHIN.tunnel ** 2;
     /** A wall onto a tunnel by preference, with room for its steps or the most there is, and one that had an opening in it. */
-    const byRight = ({ shores }: Piece): Shore | undefined => {
+    const byRight = ({ shores }: Remnant): Shore | undefined => {
       const tunnels = shores.filter(({ isStation }) => !isStation);
       const clear = tunnels.filter((shore) => isClear(shore));
       return (

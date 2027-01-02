@@ -46,7 +46,7 @@ const NO_DOORS = [false, false, false, false] as const;
 /** The rest of a setting, which no clear zone depends on. */
 const PLAIN = {
   grain: 0,
-  luck: 1,
+  plenty: 1,
   isRestroom: false,
   isByTrack: false,
   dress: 4,

@@ -23,7 +23,7 @@ const floorWith = (walls: ReturnType<typeof squareWalls>): Floor => {
     doors: [false, false, false, false],
     hole: null,
     grain: 0,
-    luck: 1,
+    plenty: 1,
     isRestroom: false,
     isByTrack: false,
     dress: 4,

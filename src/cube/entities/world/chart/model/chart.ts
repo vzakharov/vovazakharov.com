@@ -31,10 +31,10 @@ export const CHARTED = { east: 3, south: 2 } as const;
 export type WithInk = { inkNumber: number };
 
 /** A region's border a line runs along. */
-export type Stretch = WithInk & { from: Crossroads; to: Crossroads };
+type Stretch = WithInk & { from: Crossroads; to: Crossroads };
 
 /** A station on a map. */
-export type Charted = Named & Placed<Crossroads>;
+type Charted = Named & Placed<Crossroads>;
 
 /**
  * A station as its own walls tell of it: its name, the word its look is rolled

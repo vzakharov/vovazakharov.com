@@ -46,7 +46,7 @@ const TURNS = 60;
 const APART = 0.5;
 
 /** In rooms along a track. */
-export const STATION = {
+const STATION = {
   /** Half a platform's length. */
   half: 7,
   /** How far short of another line one that ends at it stops: the hall between them. */
@@ -75,7 +75,7 @@ export type Track = Ended & {
 };
 
 /** A station: its middle, and where the tracks that meet there are, a hall going to each from there. */
-export type Station = Centred<Spot> & { halls: readonly Spot[] };
+type Station = Centred<Spot> & { halls: readonly Spot[] };
 
 export type Tracks = {
   /** The track along the border that goes east or south of a crossroads; null for one that carries none. */

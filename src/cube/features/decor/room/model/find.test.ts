@@ -28,10 +28,10 @@ const OFFICE: readonly Furnishing[] = [
 
 type Found = { setting: Setting; decor: readonly Furnishing[]; lying: Find };
 
-const search = (decor: readonly Furnishing[], luck = 1): Found[] =>
+const search = (decor: readonly Furnishing[], plenty = 1): Found[] =>
   Array.from({ length: GRAINS }, (_, grain) => ({
     ...shut(grain),
-    luck,
+    plenty,
   })).flatMap((setting) => {
     const lying = findIn(setting, decor);
     return lying === null ? [] : [{ setting, decor, lying }];
@@ -55,7 +55,7 @@ describe('findIn', () => {
     }
   });
 
-  it('lies in twice as many rooms of twice the luck, those of none among them', () => {
+  it('lies in twice as many rooms with twice the plenty, all the others’ among them', () => {
     const lucky = search(STORES, 2);
     const share = lucky.length / stores.length;
     assert.ok(share > 1.85 && share < 2.15, String(share));

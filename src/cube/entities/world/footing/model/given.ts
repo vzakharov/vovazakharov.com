@@ -9,12 +9,7 @@ import {
   turnedCorner,
 } from '../../wall';
 import { type Convex, convexSides, type Segment } from './convex';
-
-/** Whether a room of a maze is down on the bed but for its steps. */
-export const lowIn =
-  ({ groundOf }: RolledMaze) =>
-  (room: Room): boolean =>
-    groundOf(room) === 'tunnel';
+import { lowIn } from './flight';
 
 /** What of a room is past the slanted wall across its `corner`: its first two sides are on those of the room, clockwise. */
 const pastSlant = (corner: Corner): Convex => [

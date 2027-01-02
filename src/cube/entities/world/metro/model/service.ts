@@ -4,7 +4,7 @@
  * with a choice after it. That opening has a door in it, and whatever is this
  * side of it is a backroom.
  */
-import type { MetroRoom } from './rooms';
+import type { MetroRoom, WithBeside } from './rooms';
 
 /** How many rooms on from a door a passage goes at the most, so that all of it is in reach of the track. */
 const MOST_ON = 9;
@@ -12,8 +12,7 @@ const MOST_ON = 9;
 const DEAD_END = 3;
 
 /** The rooms of a region round its tunnels. */
-export type Behind = {
-  beside: ReadonlyMap<MetroRoom, readonly MetroRoom[]>;
+export type Behind = WithBeside & {
   /** How many openings a room has out of its region. */
   waysOut: (room: MetroRoom) => number;
   /** Whether a room has a station's own door in it, which is for everybody. */

@@ -2,13 +2,20 @@ import type { Placed } from '@/scene/shared/lib/plane';
 
 import { METRE } from '@/cube/shared/lib/room-shape';
 
+import type { RolledMaze } from '../../maze';
 import { STEPS_AT, STEPS_DOWN, STEPS_RUN } from '../../metro';
-import type { InRoom } from '../../room';
+import type { InRoom, Room } from '../../room';
 import { type Corner, CORNERS } from '../../wall';
 import type { Convex, Segment } from './convex';
 
 /** How high the bed a track is laid on is, from its floor's own level. */
 export const BED = -METRE;
+
+/** Whether a room of a maze is down on the bed but for its steps. */
+export const lowIn =
+  ({ groundOf }: RolledMaze) =>
+  (room: Room): boolean =>
+    groundOf(room) === 'tunnel';
 
 /** What comes from one side of its room, by the order of `STEPS`. */
 export type BySide = { side: Corner };

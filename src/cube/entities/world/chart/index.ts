@@ -5,11 +5,8 @@
 
 export {
   CHARTED,
-  type Charted,
-  type Charts,
   charts,
   LINE_INKS,
   type Stop,
-  type Stretch,
   type WithInk,
 } from './model/chart';

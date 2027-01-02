@@ -7,7 +7,7 @@ export const shut = (grain: number, n = 4): Setting => ({
   doors: [false, false, false, false],
   hole: null,
   grain,
-  luck: 1,
+  plenty: 1,
   isRestroom: false,
   isByTrack: false,
   dress: n,

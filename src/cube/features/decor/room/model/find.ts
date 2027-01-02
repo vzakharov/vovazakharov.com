@@ -52,9 +52,9 @@ export const LEFT_ON = new Set<Stood['thing']>([
 ]);
 
 /**
- * How many rooms there are to one with a find in it, on every floor, but for
- * those with more `luck`. A find is
- * small enough to be missed more often than seen, so few of them are taken.
+ * How many rooms of a `plenty` of 1 there are to one with a find in it, on
+ * every floor. A find is small enough to be missed more often than seen, so few
+ * of them are taken.
  */
 export const ONE_ROOM_IN = 16;
 
@@ -86,8 +86,8 @@ const unitRoll = roll.uniform(0, 1);
 export const isThere = (
   here: number,
   oneIn: number,
-  { luck }: Setting,
-): boolean => here * oneIn < luck;
+  { plenty }: Setting,
+): boolean => here * oneIn < plenty;
 
 /** A room's spots for a thing, in the order they are tried: which of its tops, where on it, and which way. */
 export const SPOTS = roll.over(

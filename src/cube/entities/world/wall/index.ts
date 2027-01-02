@@ -87,13 +87,7 @@ export {
   under,
 } from './model/hole';
 export { type Joined, joinedTo } from './model/joined';
-export {
-  alongOf,
-  OPENINGS,
-  type Way,
-  wayAcross,
-  wayWithin,
-} from './model/maze-ways';
+export { alongOf, OPENINGS, wayAcross, wayWithin } from './model/maze-ways';
 export { plant } from './model/plant';
 export { planted, plantedWord } from './model/planted';
 export {

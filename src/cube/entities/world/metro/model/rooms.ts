@@ -49,22 +49,26 @@ const BACKROOM_DRESS = 2;
 export const dressesOn = (n: number): readonly number[] =>
   n === METRO_FLOOR ? [n, BACKROOM_DRESS] : [n];
 
-export type WithDresses = {
+export type WithBackrooms = {
+  /** Whether a room of the maze's is one for the metro's staff, which doors alone lead to. */
+  isBackroom: (room: Room) => boolean;
+};
+
+export type WithDresses = WithBackrooms & {
   /** The floor a room is dressed as: its own, but for a backroom. */
   dressOf: (room: Room) => number;
 };
 
-export type Grounds = WithStations & {
-  /** What a room is: on any floor but the metro's, the maze's own. */
-  groundOf: (room: Room) => Ground;
-  /** Whether a room of the maze's is one for the metro's staff, which doors alone lead to. */
-  isBackroom: (room: Room) => boolean;
-  /** The stretches of track no further than `SPANS_BY` rooms from the square of `CELL_SIDE` rooms a room is in, none on any other floor. */
-  spansBy: (room: Room) => readonly Span[];
-};
+export type Grounds = WithStations &
+  WithBackrooms & {
+    /** What a room is: on any floor but the metro's, the maze's own. */
+    groundOf: (room: Room) => Ground;
+    /** The stretches of track no further than `SPANS_BY` rooms from the square of `CELL_SIDE` rooms a room is in, none on any other floor. */
+    spansBy: (room: Room) => readonly Span[];
+  };
 
 /** The floor a room is dressed as. */
-export const dressOf = ({ isBackroom }: Grounds, room: Room): number =>
+export const dressOf = ({ isBackroom }: WithBackrooms, room: Room): number =>
   isBackroom(room) ? BACKROOM_DRESS : room.n;
 
 /** How far from a room's square the middle of a stretch of track may be for the square to be told of it: farther than any that reaches its rooms. In rooms. */
@@ -75,7 +79,11 @@ const SPANS_BY = 2;
  * taken for it whole. In rooms. A tunnel's wall is as near its track as a train
  * lets it be: with the points half a room apart, 0.69 from its middle.
  */
-export const TAKEN_WITHIN = { tunnel: 0.74, platform: 1.9, hall: 0.7 } as const;
+export const TRACK_TAKES_WITHIN = {
+  tunnel: 0.74,
+  platform: 1.9,
+  hall: 0.7,
+} as const;
 /** The most rooms of a scrap. */
 const SCRAP = 2;
 
@@ -114,10 +122,18 @@ export function metroWallBetween(a: MetroRoom, b: MetroRoom): Wall {
   };
 }
 
-export type MetroRooms = {
+export type WithBeside = {
+  /** The rooms of a region one may go on to from each, inside the region. */
+  beside: ReadonlyMap<MetroRoom, readonly MetroRoom[]>;
+};
+
+export type WithGrounds = {
   groundAt: (room: MetroRoom) => Ground;
   /** Whether a room left to the maze is of a scrap the maze has no walk to. */
   isScrap: (room: MetroRoom) => boolean;
+};
+
+export type MetroRooms = WithGrounds & {
   /** The crossroads whose station a room is of; null for a room of none. */
   crossroadsOf: (room: MetroRoom) => Crossroads | null;
   /** The points of tracks in reach of a room. */
@@ -254,8 +270,9 @@ export function metroRooms(
           if (isInReach(spot[0] - west) && isInReach(spot[1] - north)) {
             spots.push(spot);
             const at = track.joins[2 * nth < track.points.length ? 0 : 1];
-            if (by === TRACK_BY.platform) take(spot, TAKEN_WITHIN.platform, at);
-            else take(spot, TAKEN_WITHIN.tunnel, null);
+            if (by === TRACK_BY.platform)
+              take(spot, TRACK_TAKES_WITHIN.platform, at);
+            else take(spot, TRACK_TAKES_WITHIN.tunnel, null);
           }
         }
         spans.push(
@@ -270,7 +287,7 @@ export function metroRooms(
       const station = stationAt(from);
       for (const end of station?.halls ?? []) {
         for (const spot of between(station?.centre ?? end, end))
-          take(spot, TAKEN_WITHIN.hall, from);
+          take(spot, TRACK_TAKES_WITHIN.hall, from);
       }
     }
     const grounds = new Uint8Array(CELL_SIDE * CELL_SIDE);

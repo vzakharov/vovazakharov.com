@@ -105,6 +105,7 @@ describe('settingOf', () => {
       isRestroom: false,
       isByTrack: false,
       dress: room.n,
+      plenty: 1,
     });
   });
 

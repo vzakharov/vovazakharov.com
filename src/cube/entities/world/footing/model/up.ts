@@ -17,8 +17,14 @@ import {
   shared,
   WHOLE_ROOM,
 } from './convex';
-import { type BySide, type Flight, fromSide, offSide, shapeOf } from './flight';
-import { lowIn } from './given';
+import {
+  type BySide,
+  type Flight,
+  fromSide,
+  lowIn,
+  offSide,
+  shapeOf,
+} from './flight';
 
 /** A side a tunnel's room has a station past: where the platform there ends over the bed, and whether that is all of it. */
 type Border = BySide & { lines: readonly Segment[]; isWhole: boolean };

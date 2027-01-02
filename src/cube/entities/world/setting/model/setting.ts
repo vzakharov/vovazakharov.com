@@ -81,11 +81,11 @@ export type Setting = AnyRoom &
     /** The word to roll what stands in the room from. */
     grain: number;
     /** How many times likelier anything lies in it for the taking than in most rooms. */
-    luck: number;
+    plenty: number;
   };
 
-/** The luck of a backroom: nobody but staff has been by to take anything. */
-const BACKROOM_LUCK = 2;
+/** The `plenty` of a backroom: nobody but staff has been by to take anything. */
+const BACKROOM_PLENTY = 2;
 
 /** The setting of each room there is to be drawn, null for one too far off, or not resolved yet. */
 export type Settings = { settingOf: (room: Room) => Setting | null };
@@ -157,7 +157,7 @@ export const settingOf = (
     isByTrack: !isLevel(walls.footingOf(room)),
     hole,
     grain,
-    luck: walls.isBackroom(room) ? BACKROOM_LUCK : 1,
+    plenty: walls.isBackroom(room) ? BACKROOM_PLENTY : 1,
     isRestroom: walls.isRestroom(room),
   };
 };

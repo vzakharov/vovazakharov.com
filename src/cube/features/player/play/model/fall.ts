@@ -53,7 +53,7 @@ export const feetAt = (t: number, over: number): number =>
 export const STEP_DOWN = 0.08;
 
 /** Feet `dt` seconds further on their way down, a body's of `scale`. */
-export function dropped(
+function dropped(
   { feet, speed }: Dropping,
   dt: number,
   scale: number,

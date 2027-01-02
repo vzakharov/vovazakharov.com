@@ -34,7 +34,6 @@ export type Laid = Doored &
   WithMetro &
   WithStations &
   WithDresses &
-  Pick<RolledMaze, 'isBackroom'> &
   Slanted;
 
 /** `room`'s four walls in the order of `STEPS` — east, south, west, north. */

@@ -234,12 +234,12 @@ export function doorLeaf(wall: DoorWall, leaf: Leaf): Quad[] {
       surface,
       tint,
     );
-  /** `print` on the number plate of the face of `sign`. */
-  const printed = (sign: -1 | 1, print: Print): Quad[] => {
-    const normal = run(-sign * out[1], sign * out[0], 0);
+  /** `print` on the number plate of `face`. */
+  const printed = (face: -1 | 1, print: Print): Quad[] => {
+    const normal = run(-face * out[1], face * out[0], 0);
     const right = times(cross3(run(0, 0, 1), normal), METRE);
     const [low, high] = PLATE_UP;
-    const middle = point(wide / 2, sign * (half + 0.0016), (low + high) / 2);
+    const middle = point(wide / 2, face * (half + 0.0016), (low + high) / 2);
     const corner = ([across, up]: Point): Vec3 =>
       plus(middle, plus(times(right, across), times(r, up)));
     const { n, x, y } = wall;

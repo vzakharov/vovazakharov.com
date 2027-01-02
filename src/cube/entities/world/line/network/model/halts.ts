@@ -19,7 +19,7 @@ export type Towns = {
 };
 
 /** What is at a place of the floor told from one of its towns. */
-export type InTown = Placed<Spot> & { town: Town };
+type InTown = Placed<Spot> & { town: Town };
 
 /** A corner with a station, in the town it is told from, and the lines that come there. */
 export type Halt = InTown & { on: Corner; passing: readonly Pass[] };
