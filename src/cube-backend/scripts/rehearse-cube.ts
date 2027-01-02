@@ -209,9 +209,10 @@ await rehearsed(async (rig) => {
   say(
     `over ${((worldNow() - lunged) / 60_000).toFixed(1)} min after the lunge, the page closed`,
   );
-  await goOn();
+  // Opened while the clock stands, or the death would be over before it is looked at.
   await absent.standAt(left);
   const opened = worldNow();
+  await goOn();
   await inTurn([0, 800, 1600, 2400, 3200, 6000], async (after) => {
     await until(opened + after);
     await shoot(absent, `the-death-that-waited-${String(after)}`);
