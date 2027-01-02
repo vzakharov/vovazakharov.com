@@ -23,12 +23,7 @@ import { WITH_MOUSE } from '@/cube/scripts/lib/cube-page';
 import { given } from '@/kernel/scripts/lib/argv';
 import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
-import {
-  launch,
-  openTab,
-  type Tab,
-  WEBGPU_FLAGS,
-} from '@/scene/scripts/lib/cdp';
+import { launch, openTab, WEBGPU_FLAGS } from '@/scene/scripts/lib/cdp';
 import type { Browser } from '@/scene/scripts/lib/chromium-process';
 import { isSoftware, rendererOf } from '@/scene/scripts/lib/renderer';
 
@@ -187,20 +182,15 @@ export async function rehearsed(
     const isSlow = isSoftware(await rendererOf(chromium));
     const detail = isSlow && !given('full') ? SKETCHED : 1;
     let clock: RehearsalClock = { real: 0, world: 0, rate: 1 };
-    const tabs: Tab[] = [];
     const hurry: Rig['hurry'] = async (at, rate = 0) => {
-      clock = { real: Date.now(), world: at, rate };
-      const body = JSON.stringify(clock);
+      const next = { real: Date.now(), world: at, rate };
+      clock = next;
       const answer = await fetch(`${CUBE_BACKEND}${REHEARSAL_PATH}`, {
         method: 'POST',
-        body,
+        body: JSON.stringify(next),
       });
       if (!answer.ok) throw new Error(await answer.text());
-      await Promise.all(
-        tabs.map(async (tab) =>
-          tab.evaluate(`window.hurry?.(${body})`, z.unknown()),
-        ),
-      );
+      await Promise.all(pages.map(async (page) => page.goBy(next)));
       return z.array(lifeSchema).parse(await answer.json());
     };
     await Promise.race([
@@ -212,9 +202,7 @@ export async function rehearsed(
           const tab = await openTab(chromium, (message) => {
             failed.reject(new Error(`A page failed: ${message}`));
           });
-          tabs.push(tab);
-          const id = anyId();
-          const page = playerPage(tab, id, () => clock);
+          const page = playerPage(tab, anyId(), () => clock);
           pages.push(page);
           await page.drawAt(detail);
           return page;

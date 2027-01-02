@@ -27,7 +27,7 @@ export const FLOOR = Number(flag('floor') ?? '20');
  * How fast the clock goes, against the machine's, in a scene no card draws, and
  * in what is played `closely` whatever draws it.
  */
-export const SLOWLY = 0.1;
+const SLOWLY = 0.1;
 
 const settings = await settingsOf(FLOOR, 40);
 

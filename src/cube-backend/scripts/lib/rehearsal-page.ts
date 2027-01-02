@@ -5,6 +5,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
 
 import { pick } from '@/kernel/shared/lib/collections';
+import type { Sized } from '@/kernel/shared/typings';
 
 import {
   base64url,
@@ -108,12 +109,7 @@ const TOLD_OF_PIXELS = `(() => {
 })()`;
 
 /** A page's width and height, and how many pixels it has to each of theirs: one, unless told. */
-type Size = {
-  width: number;
-  height: number;
-  density?: number;
-  isMobile?: boolean;
-};
+type Size = Sized & { pixelRatio?: number; isMobile?: boolean };
 
 /** A player's page: its tab, and what a rehearsal does with it. */
 export type PlayerPage = ReturnType<typeof playerPage>;
@@ -130,11 +126,11 @@ export function playerPage(
   /** The share of its pixels a side the page is drawn at, but for its shots. */
   let detail = 1;
   const drawAt = async (share: number): Promise<void> => {
-    const { width, height, density = 1, isMobile = false } = size;
+    const { width, height, pixelRatio = 1, isMobile = false } = size;
     await tab.send('Emulation.setDeviceMetricsOverride', {
       width,
       height,
-      deviceScaleFactor: density * share,
+      deviceScaleFactor: pixelRatio * share,
       mobile: isMobile,
     });
   };
@@ -197,8 +193,8 @@ export function playerPage(
   /** Resolves once the canvas shows the rooms, which it does when their shaders are compiled. */
   const shown = async (): Promise<void> =>
     finely(async () => {
-      const { density = 1 } = size;
-      const scale = GLANCED / (density * Math.max(detail, GLANCED));
+      const { pixelRatio = 1 } = size;
+      const scale = GLANCED / (pixelRatio * Math.max(detail, GLANCED));
       await poll(
         async () => {
           const clip = { ...MIDDLE, scale };
@@ -249,6 +245,7 @@ export function playerPage(
       },
     );
   };
+  /** Has the page go by `clock`, whatever the rig's reads. */
   const goBy = async (clock: RehearsalClock): Promise<void> => {
     await tab.evaluate(`window.hurry?.(${JSON.stringify(clock)})`, z.unknown());
   };
@@ -287,6 +284,7 @@ export function playerPage(
     open,
     drawn: movedOn,
     shown,
+    goBy,
     ...pick(tab, 'evaluate', 'send'),
     sized,
     /** Makes the page a phone's, a small upright touch screen, or a desktop's again. */
@@ -295,7 +293,7 @@ export function playerPage(
         enabled: isPhone,
       });
       await sized(
-        isPhone ? { ...PHONE, density: 2, isMobile: true } : undefined,
+        isPhone ? { ...PHONE, pixelRatio: 2, isMobile: true } : undefined,
       );
     },
     /** Has the page drawn at `share` of its pixels a side, but for its shots: the fewer, the faster. */

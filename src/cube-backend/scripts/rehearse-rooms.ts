@@ -38,6 +38,7 @@ import {
 } from './lib/rehearsal-places';
 import { rehearsed } from './lib/rehearsal-rig';
 
+import { PHONE } from '@/cube/scripts/lib/cube-page';
 import { say } from '@/kernel/scripts/lib/say';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 
@@ -204,11 +205,11 @@ const LISTS = lots.length + 1;
 await rehearsed(async ({ hurry, player }) => {
   await hurry(FROM, 1);
   const page = await player();
-  /** Room for a list of three to be seen whole, on a phone where told so, `density` pixels to a pixel. */
-  const sized = async (density: number, onPhone = false): Promise<void> => {
+  /** Room for a list of three to be seen whole, on a phone where told so, `pixelRatio` pixels to a pixel. */
+  const sized = async (pixelRatio: number, onPhone = false): Promise<void> => {
     await page.sized({
-      ...(onPhone ? { width: 390, height: 780 } : { width: 1100, height: 520 }),
-      density,
+      ...(onPhone ? PHONE : { width: 1100, height: 520 }),
+      pixelRatio,
     });
   };
   await sized(1);

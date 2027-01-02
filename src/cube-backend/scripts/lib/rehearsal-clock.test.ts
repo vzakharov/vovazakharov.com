@@ -18,7 +18,6 @@ const OPENED = 1_000_000;
 
 /** A socket as a page opens one, to nowhere. */
 class Line extends EventTarget {
-  static readonly OPEN = 1;
   readonly url: string;
 
   constructor(url: string) {
