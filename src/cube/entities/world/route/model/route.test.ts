@@ -74,6 +74,13 @@ describe('route', () => {
     assert.ok(crossed > 0);
   });
 
+  it('goes straight along a tunnel, whichever sides of a border its ends were on', () => {
+    const at = (x: bigint, y: bigint): Room => ({ n: METRO_FLOOR, x, y });
+    const [from, to] = [at(264_347n, 261_253n), at(264_347n, 261_263n)];
+    assert.equal([...route(rolled, METRO_FLOOR, from, to)].length, 10);
+    assert.equal(roomsTo(rolled, from, to, 64), 10);
+  });
+
   it('walks few rooms for every room of distance', () => {
     let [walked, straight] = [0, 0];
     for (const [from, to] of pairs(13, 40, 60)) {

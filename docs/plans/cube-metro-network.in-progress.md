@@ -47,7 +47,9 @@ from end to end.
   its corner. Crumbs of one or two rooms are niches of the tunnel. Larger ones
   have a door onto it, and those nothing else leads to are the backrooms.
 - **Slanted walls, restrooms, rooms for sale and portals leave the tunnel
-  alone.** A walk worked out by the server or a hint finds the way round.
+  alone.** A walk worked out by the server or a hint (`route`) is the shortest
+  there is where that takes up to 128 rooms, tunnels included; a longer one is
+  the maze's own, led round what the metro took.
 - **A wide hall is seen a bay at a time** (`sight/model/bays.ts`), by the worker
   that furnishes the rooms ahead, which hands the page both. Up to some 300
   rooms are in sight at once, against 50 in the maze, so whatever a tunnel's
@@ -122,10 +124,14 @@ will do for the next change, whatever it takes.
 
 ## Rest of the elephant
 
-- **Revenants in the tunnels** (not in this run, Vova). One works its walk out
-  from blocks and gates, so along a tunnel even a walker would outpace it: it
-  has to know the lines as roads. A portal it comes out of ten rooms off is in
-  plain sight there. With trains, one can be led in front of one.
+- **Revenants in the tunnels** (not in this run, Vova). What is held now: of a
+  hundred hunts about a station none went through a wall, and 97 ended within
+  six minutes. What is left: in a backroom more than 200 rooms round from where
+  it starts, one is not walked to, and a hunter was seen looking for a portal to
+  it for half an hour in vain. A quarry more than 128 rooms off is sought
+  through the maze rather than down the line, which has to be known as a road
+  for that. A portal one comes out of ten rooms off is in plain sight in a
+  tunnel. With trains, one can be led in front of one.
 
 ## Settled without Vova
 
@@ -160,8 +166,8 @@ Vova's.
 - Between the stations where lines meet there is another as soon as there is
   room for one, so they come rather evenly.
 - The beings of the server walk straight off platforms and through handrails.
-  They find their way on this floor slower than on others: 0.12 s at the median
-  against 0.07, 1.6 s at worst.
+  They find their way on this floor slower than on others: 0.1 s at the median
+  for the first look of a hunt, 2 s at worst.
 - A room that is gone is not paid back for, and its owner can still go to it
   from the list of their rooms: what they find there is a tunnel and their sign.
 - The sign's words: "Until things changed", and when it is read, "It was a room

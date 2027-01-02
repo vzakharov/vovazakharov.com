@@ -14,7 +14,7 @@ import {
   wayWithin,
 } from '../../wall';
 import { type Passing, passingBy, roomBefore, sidesBetween } from './passing';
-import { roundMetro } from './round-metro';
+import { NEAR_WALK, roundMetro, shortest } from './round-metro';
 
 /**
  * The quadrants of a block of cells in ring order, each by its half east and
@@ -225,16 +225,21 @@ const placeIn = (rolled: RolledMaze, n: number, { x, y }: Cell): Place =>
  * 66 begins as fast as one across floor 12. Drawn lazily, so a reader that stops
  * early pays for what it read. It is a good way, not always the shortest.
  */
-export function route(
+export function* route(
   rolled: RolledMaze,
   n: number,
   from: Cell,
   to: Cell,
 ): Generator<Passing, void> {
   const all = walk(rolled, n, placeIn(rolled, n, from), placeIn(rolled, n, to));
-  return n === METRO_FLOOR
-    ? roundMetro(rolled, { n, ...pick(from, 'x', 'y') }, all)
-    : all;
+  if (n !== METRO_FLOOR) {
+    yield* all;
+    return;
+  }
+  // The blocks know nothing of the tunnels, by which two rooms may be near.
+  const here = { n, ...pick(from, 'x', 'y') };
+  const near = shortest(rolled, here, to, NEAR_WALK);
+  yield* near ?? roundMetro(rolled, here, all);
 }
 
 /** Rooms walked for each room of distance, on average: a floor's walls make a walk wind. */
@@ -294,6 +299,8 @@ export const roomsTo = (
         ];
         return walkedTo(rolled, n, here, there, most);
       }
+      if (most <= NEAR_WALK)
+        return shortest(rolled, from, to, most)?.length ?? Infinity;
       if (sidesBetween(from, to) > most) return Infinity;
       const { steps, whole } = firstOf(route(rolled, n, from, to), most);
       return whole ? steps.length : Infinity;

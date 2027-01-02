@@ -23,8 +23,18 @@ const MOST_SEARCHED = 2 ** 15;
 type Reached = InRoomOf &
   Costed & { by: Passing | null; was: Reached | null; stepped: number };
 
-/** The shortest walk from `from` to `to` through what stands open, doors among it. */
-function shortest(rolled: RolledMaze, from: Room, to: Cell): Passing[] {
+/** The longest walk that is looked for among all there are, in rooms: a few thousand rooms are looked through for one at worst. */
+export const NEAR_WALK = 128;
+
+/** The shortest walk from `from` to `to` through what stands open, doors among it; null where it takes more than `most` rooms. */
+export function shortest(
+  rolled: RolledMaze,
+  from: Room,
+  to: Cell,
+  most: number,
+): Passing[] | null {
+  const crowed = sidesBetween(from, to);
+  if (crowed > most) return null;
   const open = new CheapestFirst<Reached>();
   const found = new Set<string>();
   open.add({
@@ -32,16 +42,11 @@ function shortest(rolled: RolledMaze, from: Room, to: Cell): Passing[] {
     by: null,
     was: null,
     stepped: 0,
-    cost: sidesBetween(from, to),
+    cost: crowed,
   });
   for (;;) {
     const at = open.take();
-    if (at === null || found.size > MOST_SEARCHED) {
-      const { n, x, y } = from;
-      throw new Error(
-        `No way from (${x}, ${y}) to (${to.x}, ${to.y}) on floor ${n}`,
-      );
-    }
+    if (at === null || found.size > MOST_SEARCHED) return null;
     const key = roomKey(at.room);
     if (found.has(key)) continue;
     found.add(key);
@@ -55,16 +60,13 @@ function shortest(rolled: RolledMaze, from: Room, to: Cell): Passing[] {
       if (!isInnerWall(wall)) continue;
       const room = roomBeyond(wall);
       if (found.has(roomKey(room))) continue;
+      const stepped = at.stepped + 1;
+      const cost = stepped + sidesBetween(room, to);
+      if (cost > most) continue;
       const kind = kindIn(rolled, wall);
       if (kind === 'wall') continue;
-      const stepped = at.stepped + 1;
-      open.add({
-        room,
-        by: passingBy({ ...wall, kind }),
-        was: at,
-        stepped,
-        cost: stepped + sidesBetween(room, to),
-      });
+      const by = passingBy({ ...wall, kind });
+      open.add({ room, by, was: at, stepped, cost });
     }
   }
 }
@@ -111,7 +113,10 @@ export function* roundMetro(
       yield passingBy({ ...step, kind: kindIn(rolled, step) });
       continue;
     }
-    const round = shortest(rolled, at, roomBeyond(step));
+    const to = roomBeyond(step);
+    const round = shortest(rolled, at, to, Infinity);
+    if (round === null)
+      throw new Error(`No way from ${roomKey(at)} to ${roomKey(to)}`);
     // The way round may come upon the walk further on than where it was to.
     const places = new Map([
       [roomKey(at), 0],
