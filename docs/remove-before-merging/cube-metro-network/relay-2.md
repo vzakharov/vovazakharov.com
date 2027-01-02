@@ -183,6 +183,8 @@ Also in force:
     Agent: both were one line's two directions. The convention is the end station, so on a platform the signs name where the line ends either way, and in a hall each line is named once, by both ends. Built and published.
 94. **Vova:** "question re. station name change that happened -- how often will it happen in future if we change things? I don't want a small change to lead all station names remixed"
     Agent: most changes never touched names, but one to where lines run renamed a whole town for one station more. Names now belong to the spot: whatever runs about it, a station that stays put keeps its name. One last change of all names, before anything was live.
+95. **Vova:** (to "changing the naming recipe itself, such as adding another "Park" or "Lane" to the list" would rename them all) "hm, any way to make it not so?", and (to ""End" is now just another word like "Park"") "hm, but that makes little sense topology-wise?"
+    Agent: both done. A new word now takes only the stations that get it, and a station no line goes on from has words of its own: End, Edge, Brink, Rest. Nobody else was renamed.
 
 ## 3. Intent
 
@@ -193,7 +195,7 @@ Ruled out: lines sharing a border or crossing; square-looking track; a bent map 
 ## 4. Decisions
 
 - **Vova's** are in the conversation above and in `findings.md` beside this file.
-- **A station's name is its spot's** (`chart/model/names.ts`): a pinned test fails on any change that would rename the floor, one more word in the list of second words included. Such a change needs Vova's word.
+- **A station's name is its spot's** (`chart/model/names.ts`): a pinned test fails on any change that would rename the floor. Words may be added at the end of a list, or put in another's place, and rename only the stations that get them or had them. End and its like are for a station every line stops at; where a line ends and another goes on, the station has an ordinary word.
 - **The agent's own** are in the plan under "Settled without Vova".
 - **Open to Vova, both on the board as cards:** should each platform at an interchange have its own line's look (`metro-two-looks`); build the mannequins at the edge now or later (`metro-edge`). Only on a yes, too: "WAY OUT" on an arch's station side. Two older cards stay "Not settled": `metro-crimes`, `metro-across`.
 - **Terms.** _Town_: 16 × 16 regions, what lines are laid by. _Hub_: the one station of a town its two through lines pass, "… Central"; a line's colour changes there, and signs count it as the line's end. _Dress_: the floor whose theme a room wears (`dressOf`). _Lost_: a bought room the world has made something else of (`isLost`). _Backroom_: a room only the tracks lead to. _Pier_: a wall left standing alone so that a square of rooms has one for a portal. _Sheet_: what hangs where rooms are not laid yet.
@@ -208,14 +210,14 @@ Ruled out: lines sharing a border or crossing; square-looking track; a bent map 
 
 ## 6. State
 
-- Branch `cube-metro-network`, pushed; its head before this summary was `02e590e278`, and only board pictures changed since. Working tree clean.
+- Branch `cube-metro-network`, pushed; its head before this summary was `765eb0e3bc`. Working tree clean.
 - Draft PR https://github.com/vzakharov/vovazakharov.com/pull/383, `feat(vova): a metro on floor 20 of the cube`, its text, QA checklist and `Proposed squash body:` comment up to date (the last from `squash-message.md` beside this file).
-- Preview slot 1 holds this branch; the last run asked for was on `02e590e278`, names by the spot.
-- The artifact, private: https://claude.ai/artifact/CJqc1nbATKAmTQHAYs4sVf, slug `5b921f57-c6ec-49aa-b25e-0bb9ff6be4be`, version `1798882487-141c`, up to date with `02e590e278`. Rebuilt by `scripts/in-site.sh vova tsx src/cube/scripts/build-metro-artifact.ts https://preview.vovazakharov.com` into `tmp/metro-page/`. After the merge it wants the production origin.
+- Preview slot 1 holds this branch; the last run asked for was on `765eb0e3bc`, words of an end's own.
+- The artifact, private: https://claude.ai/artifact/CJqc1nbATKAmTQHAYs4sVf, slug `5b921f57-c6ec-49aa-b25e-0bb9ff6be4be`, version `1798883810-eb5b`, up to date with `765eb0e3bc`. Rebuilt by `scripts/in-site.sh vova tsx src/cube/scripts/build-metro-artifact.ts https://preview.vovazakharov.com` into `tmp/metro-page/`. After the merge it wants the production origin.
 - Main is six commits ahead (`5b99f55374`) and conflicts in about twenty files, mostly `src/cube/features/creatures`, `features/player/body`, `features/decor/room`, `pages/cube/floor`, `pages/cube/scene` and `.claude/rules/boards.md`. Left for `/finalize`, or Vova's ask.
 - One review comment on the PR, 5118991316, is the agent's own `/five-percent` proposal to keep browsers' remembered portals under a number for the layout. `dbfcf8f42` does that; the thread has no reply.
 - The plan is `docs/plans/cube-metro-network.completed.md`.
-- Checks on `02e590e278`: types, lint and format of the changed files, the 604 tests of `entities/world` and of the metro's pages, `type-overlap`, `check:masd`, `masd:clusters`, `check:cycles`, `check:poison`, `knip`, `check:board-marks`. Not run since the slants: `lint:fsd`, the Mantine check, a static build, `test:all`, `./scripts/vet.sh`, and the quality passes (`/polish`).
+- Checks on `765eb0e3bc`: types, lint and format of the changed files, the 609 tests of `entities/world` and of the metro's pages, `type-overlap`, `check:masd`, `masd:clusters`, `check:cycles`, `check:poison`, `knip`, `check:board-marks`. Not run since the slants: `lint:fsd`, the Mantine check, a static build, `test:all`, `./scripts/vet.sh`, and the quality passes (`/polish`).
 - The public ledger was last read on 1 January at about 23:50 UTC: nobody had bought anything a track takes. Read it again before the merge.
 - Nothing is running but the preview's build: no PR subscription, no scheduled task.
 
@@ -246,63 +248,5 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-The game already signs itself exactly this way: it's the signature on the welcome matchbox, dash included. So the sheet gets the same one, dash back in.
-
-Reads as a signature, and the joke lands. Committing it, then finishing the board section and the tunnel photos.
-
-Everything is clean. Pushing it and queueing the preview behind the build that's still running.
-
-It fits, and it isn't noisy: it's one small line in the corner. It's also how Cubeworks already signs itself, word for word, on the welcome matchbox. So the sheet now says "– your friends at Cubeworks", dash included.
-
-**On the preview now**
-- **Directions:**
-  - On a platform, the signs give the next station [left and right](https://preview.vovazakharov.com/cube#lAF3NNB4hKk2r40dibxDEVo).
-  - For "centrals", I took you to mean the halls where two lines meet. There, [arrows point to each platform](https://preview.vovazakharov.com/cube#lAF3SGV-X8Dtd_BqRiqHKus) and name that line's next stations both ways, in the colours from the map.
-- **Arches with names:** [round](https://preview.vovazakharov.com/cube#lAG0-Tf0tgYgHOa92u1-oKU), [pointed](https://preview.vovazakharov.com/cube#lAEd5mx4nBJ0vJCGQdTW5Fk), [yellow](https://preview.vovazakharov.com/cube#lAHrMjM9qNli4G9_ifo-9n8). To get plain doors back, set `CUBE_STATION_ARCHES` to `off` in the repository's variables and deploy. `CUBE_TUNNEL_SLANTS` does the same for the slanted tunnel walls.
-- **Dead ends for sale:** [here's one](https://preview.vovazakharov.com/cube#lAFqsolImn8cZSNQvwSM2bk). The sign is the small white paper on the right.
-- **Names:** no two stations share one, in any world, and nothing is listed by hand. The [metro page artifact](https://claude.ai/artifact/CJqc1nbATKAmTQHAYs4sVf) uses the same names as the preview again. Fotfuk Court is gone, but there's now a [Fotfuk End](https://preview.vovazakharov.com/cube/metro#1118-564).
-
-**On the preview in about 10–25 minutes**
-- **The new signature.**
-- **The abrupt distance:** a tunnel's far lamps now fail before the view ends. From about 45 m they dip, past 65 m they only try to start, and past 85 m they stay dark. Walk towards one and it catches. I've only seen this in stills so far, so tell me how the flicker feels when you move.
-
-Questions for you:
-1. Should each platform at an interchange have its own line's look? That would fix the tiles changing halfway along.
-2. Should I build the mannequins at the platform's edge? One would stop and look at you as if beaten, then climb up, or already be up if you look away.
-
-Both are on the board for now, so neither holds anything up.
-```
-
-## Last agent turn
-
-The agent's last turn before the relay, verbatim, appended by
-`scripts/relay-last-reply.py`. It includes the turn's interim messages, usually
-unneeded but harmless; the reply proper is usually its last paragraphs.
-
-```text
-The game already signs itself exactly this way: it's the signature on the welcome matchbox, dash included. So the sheet gets the same one, dash back in.
-
-Reads as a signature, and the joke lands. Committing it, then finishing the board section and the tunnel photos.
-
-Everything is clean. Pushing it and queueing the preview behind the build that's still running.
-
-It fits, and it isn't noisy: it's one small line in the corner. It's also how Cubeworks already signs itself, word for word, on the welcome matchbox. So the sheet now says "– your friends at Cubeworks", dash included.
-
-**On the preview now**
-- **Directions:**
-  - On a platform, the signs give the next station [left and right](https://preview.vovazakharov.com/cube#lAF3NNB4hKk2r40dibxDEVo).
-  - For "centrals", I took you to mean the halls where two lines meet. There, [arrows point to each platform](https://preview.vovazakharov.com/cube#lAF3SGV-X8Dtd_BqRiqHKus) and name that line's next stations both ways, in the colours from the map.
-- **Arches with names:** [round](https://preview.vovazakharov.com/cube#lAG0-Tf0tgYgHOa92u1-oKU), [pointed](https://preview.vovazakharov.com/cube#lAEd5mx4nBJ0vJCGQdTW5Fk), [yellow](https://preview.vovazakharov.com/cube#lAHrMjM9qNli4G9_ifo-9n8). To get plain doors back, set `CUBE_STATION_ARCHES` to `off` in the repository's variables and deploy. `CUBE_TUNNEL_SLANTS` does the same for the slanted tunnel walls.
-- **Dead ends for sale:** [here's one](https://preview.vovazakharov.com/cube#lAFqsolImn8cZSNQvwSM2bk). The sign is the small white paper on the right.
-- **Names:** no two stations share one, in any world, and nothing is listed by hand. The [metro page artifact](https://claude.ai/artifact/CJqc1nbATKAmTQHAYs4sVf) uses the same names as the preview again. Fotfuk Court is gone, but there's now a [Fotfuk End](https://preview.vovazakharov.com/cube/metro#1118-564).
-
-**On the preview in about 10–25 minutes**
-- **The new signature.**
-- **The abrupt distance:** a tunnel's far lamps now fail before the view ends. From about 45 m they dip, past 65 m they only try to start, and past 85 m they stay dark. Walk towards one and it catches. I've only seen this in stills so far, so tell me how the flicker feels when you move.
-
-Questions for you:
-1. Should each platform at an interchange have its own line's look? That would fix the tiles changing halfway along.
-2. Should I build the mannequins at the platform's edge? One would stop and look at you as if beaten, then climb up, or already be up if you look away.
-
-Both are on the board for now, so neither holds anything up.
+The preview is up, with the new names and signs: [the hall](https://preview.vovazakharov.com/cube#lAF3SGV-X8Dtd_BqRiqHKus) and [the platform](https://preview.vovazakharov.com/cube#lAF3NNB4hKk2r40dibxDEVo). If a tab was already open, reload it to get them.
 ```
