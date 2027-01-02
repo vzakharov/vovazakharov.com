@@ -6,7 +6,7 @@ import type { Service } from '../../train';
 import { squareHolding, squareKey } from './told-walls';
 
 /** The lines that run by a square of rooms, the nearest first, as numbers, and the services of those asked for. */
-export type ServicesTold = {
+type ServicesTold = {
   numbers: readonly number[];
   services: readonly Service[];
 };

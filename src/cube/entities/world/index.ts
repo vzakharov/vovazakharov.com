@@ -65,6 +65,16 @@ export {
   type WhichHand,
 } from './hand';
 export {
+  besideAt,
+  crossingAt,
+  doorsOpen,
+  type Headed,
+  type Side,
+  type Spot,
+  type TrainAt,
+  trainsAt,
+} from './line';
+export {
   distinctSquares,
   maze,
   type RolledMaze,
@@ -266,6 +276,14 @@ export {
   WHOLE_SHEET,
 } from './thing';
 export { bulbAt, bulbQuads, bulbsIn, mouthsIn } from './trackside';
+export {
+  type CarriageAt,
+  carriagesAt,
+  COACH,
+  type Service,
+  type TrainKind,
+  type TrainLook,
+} from './train';
 export {
   type Address,
   type Ajar,
