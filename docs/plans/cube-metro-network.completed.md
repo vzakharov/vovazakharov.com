@@ -17,6 +17,8 @@ most of it, so what would have been asked is settled here and listed under
   name or line may need more.
 - **Nobody is walled in.** Whatever a tunnel cuts through stays reachable, and
   that is held by a test on real regions.
+- **Any world would do.** Nothing is listed for the world there is, no clash of
+  names either: another seed gives another metro with the same promises held.
 - **Every player gets the same floor**, so only sums, products, quotients and
   square roots may enter, as in `floor/model/lens.ts`. The sketch's sines and
   exponentials go.
@@ -40,23 +42,32 @@ from end to end.
   can be read off them.
 - **What it takes** (`metro/model/rooms.ts`): every room the tunnel, a platform
   or a hall touches, told apart by `groundOf`. All of them stand open to one
-  another.
+  another. A tunnel keeps close to its tracks, and where it bends a slanted wall
+  cuts each corner they leave room for; `NEXT_PUBLIC_CUBE_TUNNEL_SLANTS=off`
+  builds the page and the Worker without those.
 - **What it leaves** (`metro/model/doors.ts`), one 64-room region at a time. The
   largest piece a tunnel leaves of a region is the region still, with a door
   onto the tunnel at every opening it had there and a door into each station at
   its corner. Crumbs of one or two rooms are niches of the tunnel. Larger ones
-  have a door onto it, and those nothing else leads to are the backrooms.
+  have a door onto it, and those nothing else leads to are the backrooms. What
+  lies behind a door off the tunnel is a service passage up to where the maze
+  first branches, and there a door stands, staff only by its plaque on the
+  maze's side.
 - **Slanted walls, restrooms, rooms for sale and portals leave the tunnel
   alone.** A walk worked out by the server or a hint (`route`) is the shortest
   there is where that takes up to 128 rooms, tunnels included; a longer one is
   the maze's own, led round what the metro took.
-- **A wide hall is seen a bay at a time** (`sight/model/bays.ts`), by the worker
-  that furnishes the rooms ahead, which hands the page both. Up to some 300
-  rooms are in sight at once, against 50 in the maze, so whatever a tunnel's
-  rooms hold is paid for six times over.
+- **What is seen of a wide hall is reckoned a row at a time** (`world/sight`),
+  by the worker that furnishes the rooms ahead, in some 2 ms and 10 at worst. Up
+  to some 300 rooms are in sight at once, against 50 in the maze, so whatever a
+  tunnel's rooms hold is paid for six times over.
+- **The page never reckons rooms itself** (`pages/cube/unlaid`): where a walker
+  outruns the worker, a sheet hangs across the way, "Loading your experience,
+  pardon the inconvenience", signed by Cubeworks, until the rooms past it are
+  there.
 
 **The track itself.** The bed is a metre down all along; a body walks on it,
-steps off a platform onto it, and comes back up by the steps.
+steps off a platform onto it, and comes back up by the steps or by climbing.
 
 - **What there is to stand on** (`world/footing`): each room of the metro cut
   exactly into floor and bed, the platforms' edges, the steps behind every door
@@ -66,12 +77,15 @@ steps off a platform onto it, and comes back up by the steps.
 - **What stands on it** (`world/trackside`): rails, sleepers, the live rail's
   cover, handrails, a stop where a line ends, and a caged bulb over every door
   and every so often between.
-- **The dark**: a tunnel has no lamps of the floor's, only its bulbs, the
-  sixteen nearest to the eye, a quarter of them dead for good. Its walls are
-  bare concrete and soot with cables along them, with no furniture, finds or
+- **The dark**: a tunnel has no lamps of the floor's, only its bulbs, a quarter
+  of them dead for good. Those far off fail before the rooms in sight end: from
+  45 m they dip, past 65 only try to start, past 85 never do. Its walls are bare
+  concrete and soot with cables along them, with no furniture, finds or
   mannequins; a column never stands on the bed or over its edge.
 - **Its gravel crunches** under whoever walks on it, the player, another or a
-  hunter (`underfootAt`), where a platform sounds of its tiles.
+  hunter (`underfootAt`), sleepers knock, puddles splash, and a platform sounds
+  of its tiles. A player on the tracks now and then loses their footing, oftener
+  running than walking, and the view tips with them.
 - **A step off an edge is a fall**, faster and faster, with a landing; a hole
   over a track drops one all the way to the bed.
 
@@ -80,7 +94,9 @@ about it.
 
 - **Its name** (`world/chart`): six letters of Dahnencode, of where it stands,
   and a second word that is true where it can be: Central at a town's hub, Gate
-  at its gates, End where a line ends.
+  at its gates, End where a line ends. No two stations of a floor share a name,
+  whatever the world's seed: each kind is counted along the floor, and the count
+  is what is lettered.
 - **Its look** (`theme/station`): one number picks colours, a wall pattern, a
   dado, a frieze, a floor, a ceiling, lamps, their warmth and a column, out of
   414,720. The shader draws all of it from that number
@@ -88,9 +104,15 @@ about it.
 - **Platform edges** (`footing/model/brink.ts`): a pale stone rim and a yellow
   strip behind it, cut round the steps and round each other at an interchange.
   Columns stand on the corners of rooms and a body goes round them.
-- **The plates** (`place/model/station-board.ts`, `pages/cube/stations`): on
-  every whole wall of three rooms in four, in turn the name and the map. The map
-  has the crossroads three east and west and two north and south, each line in a
+- **The ways in from the maze** are arches as wide as the room, in the station's
+  colours and a shape of its own, with its name over either face
+  (`NEXT_PUBLIC_CUBE_STATION_ARCHES=off` builds doors instead). A platform's
+  dead end is for sale as any other.
+- **The boards** (`place/model/station-board.ts`, `pages/cube/stations`): on
+  every whole wall, in turn the name, the map, the name, and where the lines go
+  next: on a platform its line's two next stations, in a hall those of every
+  line, an arrow to each platform (`place/model/station-ways.ts`). The map has
+  the crossroads three east and west and two north and south, each line in a
   colour, the two at a station touching and parting, and its scale in minutes on
   foot.
 
@@ -124,6 +146,11 @@ will do for the next change, whatever it takes.
   where players last stood is the server's alone, and who left by a track is
   stood on its bed.
 
+**Finding one's way from outside.** `/cube/metro` draws a station at random, or
+one searched for by the lettered half of its name, seen through its cameras and
+on a map without the floor's hand. `pnpm artifact:metro` makes the same page a
+single file.
+
 ## Left for later runs
 
 - **Trains**, their lights, honks and timetables, each told from one place alone
@@ -149,8 +176,9 @@ Vova's.
   by.
 - Steps are 0.8 m wide. At the tightest walls they reach half a metre into where
   a train will pass.
-- The steps and a platform's ends are the only ways up: no climbing onto a
-  platform from the bed.
+- A mannequin keeps to the steps on its way up, where a player climbs.
+- A far lamp depends on how far the eye is, so two players apart see one lamp
+  differently; two at one place see it alike, and that is the rule.
 - A hole whose room below is a tunnel lands on the bed. The one from 20 down to
   21 opens in the bed like in any floor, and is left with the plot hole.
 - In a tunnel nothing is furnished, hung, hidden or staged; only knocks and
@@ -170,7 +198,8 @@ Vova's.
   everything else, and a dead end among them is for sale like any other.
 - Between the stations where lines meet there is another as soon as there is
   room for one, so they come rather evenly.
-- The name hangs in every other room of a station and the map in one of four.
+- The name hangs in every other room of a station, the map in one of four and
+  the ways on in one of four.
 - The map shows the crossroads three away east and west and two away north and
   south, so that it can be read from where one stands.
 - The live rail's cover is for show: nothing happens to whoever touches it.

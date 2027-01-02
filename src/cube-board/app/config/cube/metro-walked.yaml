@@ -1,0 +1,112 @@
+items:
+  - id: z-metro-walked
+    type: zone
+    updated: [2027-01-02T10:00:00.000Z, agent:cube]
+    box: [21636, -680, 2486, 1290, blue]
+    icon: 🚇
+    text: 'The metro, once Vova had walked it'
+  - id: metro-img-arch
+    type: image
+    updated: [2027-01-02T10:00:01.000Z, agent:cube]
+    box: [21664, -570, 790]
+    src: images/metro-game-arch.webp
+    text: 'The way in from the maze. Every station shapes and paints its own arch'
+    fresh: true
+  - id: metro-img-ways
+    type: image
+    updated: [2027-01-02T10:00:02.000Z, agent:cube]
+    box: [22484, -570, 790]
+    src: images/metro-game-ways.webp
+    text: 'Where to go from here. A line’s colour is the one it has on the map'
+    fresh: true
+  - id: metro-img-sheet
+    type: image
+    updated: [2027-01-02T10:00:03.000Z, agent:cube]
+    box: [23304, -570, 790]
+    src: images/metro-game-sheet.webp
+    text: 'What you meet if you run faster than the rooms ahead can be worked out'
+    fresh: true
+  - id: metro-arch
+    type: sticky
+    updated: [2027-01-02T10:00:10.000Z, agent:cube]
+    box: [21664, 50, 380, green]
+    icon: 🌈
+    text: 'A station begins with an arch as wide as the room, with its name on both sides. Vova had found a plain door “kind of anticlimactic”. Set CUBE_STATION_ARCHES to off on GitHub and deploy, and the doors are back'
+    fresh: true
+  - id: metro-ways
+    type: sticky
+    updated: [2027-01-02T10:00:11.000Z, agent:cube]
+    box: [22074, 50, 380, blue]
+    icon: 👉
+    text: 'On a platform, signs point to the next station left and right. In a hall between two lines, they point to the platforms, and say where each line goes from there'
+    fresh: true
+  - id: metro-count
+    type: sticky
+    updated: [2027-01-02T10:00:12.000Z, agent:cube]
+    box: [22484, 50, 380, yellow]
+    icon: 🔢
+    text: 'No two stations share a name, in this world or any other. Nobody keeps a list. The stations are counted, and the number is what gets spelled. That’s how there came to be a Fotfuk End'
+    fresh: true
+  - id: metro-lots
+    type: sticky
+    updated: [2027-01-02T10:00:13.000Z, agent:cube]
+    box: [22894, 50, 380, orange]
+    icon: 🏷️
+    text: 'A platform’s dead end is a room like any other, and it’s for sale. Your neighbours are mostly a wind'
+    fresh: true
+  - id: metro-service
+    type: sticky
+    updated: [2027-01-02T10:00:14.000Z, agent:cube]
+    box: [23304, 50, 380, gray]
+    icon: 🚪
+    text: 'Behind a door in a tunnel is a service passage, and it ends where the maze first forks. The door there says staff only, but on the maze’s side alone. Vova: “a non-personnel is not expected to be in the tunnels in the first place”'
+    fresh: true
+  - id: metro-footing
+    type: sticky
+    updated: [2027-01-02T10:00:15.000Z, agent:cube]
+    box: [23714, 50, 380, purple]
+    icon: 🦶
+    text: 'On the tracks you lose your footing now and then, and the view tips over with you. Walk, and it happens less. Vova: “the footing-losing feels awesome”'
+    fresh: true
+  - id: metro-fail
+    type: sticky
+    updated: [2027-01-02T10:00:16.000Z, agent:cube]
+    box: [21664, 290, 380, orange]
+    icon: 💡
+    text: 'You can’t see further than 120 metres, and a tunnel shouldn’t just stop there. So its far lamps fail first. They dip, then only try to start, then they’re dark. Walk up to one, and it catches'
+    fresh: true
+  - id: metro-sheet
+    type: sticky
+    updated: [2027-01-02T10:00:17.000Z, agent:cube]
+    box: [22074, 290, 380, blue]
+    icon: 🚧
+    text: 'Rooms far ahead are worked out in the background, so they can’t slow you down. Outrun them, and a sheet hangs across the way: “Loading your experience. Pardon the inconvenience”. It’s signed by Cubeworks'
+    fresh: true
+  - id: metro-slants-off
+    type: sticky
+    updated: [2027-01-02T10:00:18.000Z, agent:cube]
+    box: [22484, 290, 380, gray]
+    icon: 🎚️
+    text: 'Tunnels have a switch of their own for slanted walls. Set CUBE_TUNNEL_SLANTS to off on GitHub and deploy, and they go in steps again'
+    fresh: true
+  - id: metro-page
+    type: sticky
+    updated: [2027-01-02T10:00:19.000Z, agent:cube]
+    box: [22894, 290, 380, green]
+    icon: 🎫
+    text: 'The page cube/metro takes you to a station at random and shows it live, through its own cameras. Or look one up by the made-up half of its name. “Hill” finds nothing, since there’s no end of Hills'
+    fresh: true
+  - id: metro-edge
+    type: sticky
+    updated: [2027-01-02T10:00:20.000Z, agent:cube]
+    box: [23304, 290, 380, pink]
+    icon: 🧗
+    text: 'For later: mannequins take the edge as you do. Going down, they don’t slow or bend a knee. Coming up, one stops and looks at you as if that had beaten it. Then it puts its hands on the edge. Look away, and it’s already up'
+    fresh: true
+  - id: metro-two-looks
+    type: sticky
+    updated: [2027-01-02T10:00:21.000Z, agent:cube]
+    box: [23714, 290, 380, yellow]
+    icon: 🎭
+    text: 'Undecided: where two lines meet, should each platform have a look of its own? As it is, one station’s tiles may turn into another’s half way along a platform, and Vova can’t tell yet “whether it’s a good thing or a bad thing”'
+    fresh: true

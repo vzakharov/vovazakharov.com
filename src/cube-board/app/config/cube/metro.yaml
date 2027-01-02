@@ -7,73 +7,65 @@ items:
     text: 'A metro for floor 20, without trains so far'
   - id: metro-img-game-tunnel
     type: image
-    updated: [2027-01-02T03:00:01.000Z, agent:cube]
+    updated: [2027-01-02T10:00:00.000Z, agent:cube]
     box: [18214, -570, 790]
     src: images/metro-game-tunnel.webp
-    text: 'In the game. A tunnel, with a station at the end of it'
+    text: 'In the game. A tunnel, and far off its lamps giving up'
     fresh: true
   - id: metro-img-game-platform
     type: image
-    updated: [2027-01-02T03:00:02.000Z, agent:cube]
+    updated: [2027-01-02T10:00:00.000Z, agent:cube]
     box: [19034, -570, 790]
     src: images/metro-game-platform.webp
-    text: 'Hobcub’s platforms. The ceiling is the dice’s idea'
-    fresh: true
+    text: 'A station’s platforms. The ceiling is the dice’s idea'
   - id: metro-img-game-pillars
     type: image
-    updated: [2027-01-02T03:00:03.000Z, agent:cube]
+    updated: [2027-01-02T10:00:00.000Z, agent:cube]
     box: [19854, -570, 790]
     src: images/metro-game-pillars.webp
-    text: 'Tegjaf looks nothing like it'
-    fresh: true
+    text: 'Another one looks nothing like it'
   - id: metro-img-game-bend
     type: image
     updated: [2027-01-02T03:00:04.000Z, agent:cube]
     box: [20674, -570, 790]
     src: images/metro-game-bend.webp
     text: 'Nor does this one, where two lines meet'
-    fresh: true
   - id: metro-img-game-interchange
     type: image
     updated: [2027-01-02T03:00:05.000Z, agent:cube]
     box: [18214, 50, 790]
     src: images/metro-game-interchange.webp
     text: 'Changing lines, under a mannequin’s direction'
-    fresh: true
   - id: metro-img-game-map
     type: image
     updated: [2027-01-02T03:00:06.000Z, agent:cube]
     box: [19034, 50, 790]
     src: images/metro-game-map.webp
     text: 'Every station has its map. The lettering is floor 20’s own'
-    fresh: true
   - id: metro-img-game-office
     type: image
     updated: [2027-01-02T03:00:07.000Z, agent:cube]
     box: [19854, 50, 790]
     src: images/metro-game-office.webp
     text: 'A backroom: floor 2’s empty office, reached over the tracks only'
-    fresh: true
   - id: metro-img-game-until
     type: image
     updated: [2027-01-02T03:00:08.000Z, agent:cube]
     box: [20674, 50, 790]
     src: images/metro-game-until.webp
     text: 'A sign on a station’s wall. Somebody’s room was here'
-    fresh: true
   - id: metro-dark
     type: sticky
     updated: [2027-01-02T03:00:09.000Z, agent:cube]
     box: [18214, 680, 380, purple]
     icon: 💡
     text: 'The only light in a tunnel is a bulb over each door, and one now and then between. A quarter of them are dead, and nobody will be changing them'
-    fresh: true
   - id: metro-down
     type: sticky
-    updated: [2027-01-02T03:00:10.000Z, agent:cube]
+    updated: [2027-01-02T10:00:00.000Z, agent:cube]
     box: [18624, 680, 380, green]
     icon: 🪜
-    text: 'You can step off a platform anywhere, and the track is a metre down. To get back up you need the steps, at the end of a platform or behind a service door'
+    text: 'You can step off a platform anywhere, and the track is a metre down. To get back up, take the steps, or put your hands on the edge and climb'
     fresh: true
   - id: metro-crunch
     type: sticky
@@ -81,42 +73,36 @@ items:
     box: [19034, 680, 380, gray]
     icon: 🪨
     text: 'The track lies in gravel, and it crunches. So you’ll hear somebody coming, and they’ll hear you'
-    fresh: true
   - id: metro-looks
     type: sticky
     updated: [2027-01-02T03:00:12.000Z, agent:cube]
     box: [19444, 680, 380, yellow]
     icon: 🎲
     text: 'One number dresses a whole station: tiles, colours, columns, ceiling, lamps. It can come out 414,720 ways, and nobody has looked at them all'
-    fresh: true
   - id: metro-until
     type: sticky
     updated: [2027-01-02T03:00:13.000Z, agent:cube]
     box: [19854, 680, 380, orange]
     icon: 🪧
     text: 'A room you bought where a track runs now is gone. Its sign still hangs there, and under your name it says “until things changed”. So far this has happened to nobody'
-    fresh: true
   - id: metro-again
     type: sticky
     updated: [2027-01-02T03:00:14.000Z, agent:cube]
     box: [20264, 680, 380, blue]
     icon: 🔁
     text: 'That sign can be used again. Vova asked for “a reusable and game-explained technique, because "things will change" is one of the pillars of the game’s philosophy”'
-    fresh: true
   - id: metro-hunted
     type: sticky
     updated: [2027-01-02T03:00:15.000Z, agent:cube]
     box: [20674, 680, 380, pink]
     icon: 🏃
     text: 'A tunnel won’t save you from a revenant. In a simulation, 97 out of 100 had their prey within six minutes'
-    fresh: true
   - id: metro-refuge
     type: sticky
     updated: [2027-01-02T03:00:16.000Z, agent:cube]
     box: [21084, 680, 380, gray]
     icon: 🕳️
     text: 'A backroom might save you. Some are so far round on foot that a revenant looks for a portal instead, and one of them was still looking half an hour later'
-    fresh: true
   - id: metro-img-map
     type: image
     updated: [2027-01-01T18:20:01.000Z, agent:cube]
@@ -165,7 +151,6 @@ items:
     box: [18214, 2040, 380, yellow]
     icon: 🚇
     text: 'Floor 20 looked like a metro platform from the start, down to the wind from a tunnel that wasn’t there. Vova wanted the tunnel. The floor takes three weeks to walk across, and that’s in a straight line and without sleep'
-    fresh: true
   - id: metro-now
     type: sticky
     updated: [2027-01-01T19:21:01.000Z, agent:cube]
@@ -186,10 +171,11 @@ items:
     text: 'In a simulation, half the lost players ran into a track within 20 minutes, and one in four needed more than 70'
   - id: metro-hide
     type: sticky
-    updated: [2027-01-01T18:20:12.000Z, agent:cube]
+    updated: [2027-01-02T10:00:00.000Z, agent:cube]
     box: [19854, 2040, 380, orange]
     icon: 🧍
-    text: 'The trains will kill you. But the tunnel’s walls are the walls of square rooms, so they go in steps, and you can press yourself into a corner while the train goes by'
+    text: 'The trains will kill you. A tunnel keeps close to its tracks, and where it bends, slanted walls cut the corners off. Whatever corners are left are yours to press into while the train goes by'
+    fresh: true
   - id: metro-slant
     type: sticky
     updated: [2027-01-01T18:20:13.000Z, agent:cube]
@@ -232,14 +218,12 @@ items:
     box: [19444, 2330, 380, blue]
     icon: ⚡
     text: 'Two tracks share a tunnel, so you could just step out of a train’s way onto the other one. Now a live rail lies between them, under a yellow cover. With no trains it’s only there for show. Vova hasn’t had a say in it yet'
-    fresh: true
   - id: metro-ends
     type: sticky
     updated: [2027-01-02T03:00:30.000Z, agent:cube]
     box: [19034, 2560, 380, blue]
     icon: 🛑
     text: 'A line may end in the middle of nowhere, at a red stop. On the map above, one end in five does. Vova hasn’t had a say in it yet'
-    fresh: true
   - id: metro-minutes
     type: sticky
     updated: [2027-01-01T18:40:00.000Z, agent:cube]
@@ -254,10 +238,11 @@ items:
     text: 'The rooms left with no way in become backrooms, furnished like the empty office on floor 2. Vova: “otherwise we’ve wasted an entire level design on a floor of 4 rooms”'
   - id: metro-goods
     type: sticky
-    updated: [2027-01-01T18:20:22.000Z, agent:cube]
+    updated: [2027-01-02T10:00:00.000Z, agent:cube]
     box: [20264, 2330, 380, gray]
     icon: 🎁
-    text: 'For later: what you find in the backrooms is worth more, or turns up more often, “as players must risk their lives to get there”'
+    text: 'In a backroom you’re twice as likely to find anything at all. For later: what you find there is worth more too, “as players must risk their lives to get there”'
+    fresh: true
   - id: metro-sin
     type: sticky
     updated: [2027-01-01T18:20:23.000Z, agent:cube]
