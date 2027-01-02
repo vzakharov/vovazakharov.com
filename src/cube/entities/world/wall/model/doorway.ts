@@ -3,7 +3,12 @@ import { CEILING_HEIGHT, WALL_HALF } from '@/cube/shared/lib/room-shape';
 import type { Sides } from '@/cube/shared/lib/sides';
 
 import type { RolledMaze } from '../../maze';
-import { dressOf, type WithDresses, type WithStations } from '../../metro';
+import {
+  dressOf,
+  type Grounded,
+  type WithDresses,
+  type WithStations,
+} from '../../metro';
 import {
   type DoorWall,
   isInnerWall,
@@ -23,17 +28,17 @@ import { isPortal } from './portal';
 import { restroomIn } from './restroom';
 import { slantsOf, tunnelCorners, type WithRestrooms } from './slant';
 import { kindIn } from './wall-kinds';
-import { mazeWalls, type Walls, type WithMetro } from './walls';
+import { mazeWalls, type Walls } from './walls';
 
 export type Doors = { isDoor: (wall: DoorWall) => boolean };
 
 export type Doored = Walls & Doors;
 
-/** A floor's walls, doors and arches, which of its rooms are restrooms or the metro's and of what station, what each is dressed as, and where its walls slant. */
+/** A floor's walls, doors and arches, which of its rooms are restrooms, what ground each is, of what station and dressed as what, and where its walls slant. */
 export type Laid = Doored &
   WithArches &
   WithRestrooms &
-  WithMetro &
+  Grounded &
   WithStations &
   WithDresses &
   Slanted;
@@ -67,8 +72,8 @@ export function mazeDoored(rolled: RolledMaze): Laid {
     (kindIn(rolled, wall) === 'door' || isPortal(wall, rolled));
   const isRestroom: Laid['isRestroom'] = (room) =>
     restroomIn(rolled, room) !== null;
-  const isMetro: Laid['isMetro'] = (room) => rolled.groundOf(room) !== 'maze';
-  const isSquare = (room: Room): boolean => isMetro(room) || isRestroom(room);
+  const isSquare = (room: Room): boolean =>
+    rolled.groundOf(room) !== 'maze' || isRestroom(room);
   // An arch stands in its wall as a door does in its own: no wall by either slants.
   const isCut = (wall: DoorWall): boolean =>
     isDoor(wall) || isArch(rolled, wall);
@@ -85,7 +90,7 @@ export function mazeDoored(rolled: RolledMaze): Laid {
     isDoor,
     isArch: (wall) => isArch(rolled, wall),
     isRestroom,
-    isMetro,
+    groundOf: (room) => rolled.groundOf(room),
     stationOf: (room) => rolled.stationOf(room),
     dressOf: (room) => dressOf(rolled, room),
     isBackroom: (room) => rolled.isBackroom(room),

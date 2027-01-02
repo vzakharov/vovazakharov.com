@@ -358,7 +358,7 @@ export async function build(
       ...hintBoards(rolled, pose, full, paper),
       ...stationBoards(
         pose,
-        stationBoardsSeen(walls, full, holeOf, isBought),
+        stationBoardsSeen(walls, full, holeOf, signed),
         paper,
       ),
     ],

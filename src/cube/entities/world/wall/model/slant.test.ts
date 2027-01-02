@@ -234,7 +234,8 @@ describe('the planted maze’s slants', () => {
         {
           hasDoor: (one) =>
             wallsAround(told(one)).some((wall) => walls.isDoor(wall)),
-          isSquare: (one) => walls.isMetro(told(one)) || walls.isRestroom(one),
+          isSquare: (one) =>
+            walls.groundOf(told(one)) !== 'maze' || walls.isRestroom(one),
           ...pick(none, 'tunnelCornerOf'),
         },
       );

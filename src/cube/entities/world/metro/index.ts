@@ -14,6 +14,7 @@ export {
   dressesOn,
   dressOf,
   type Ground,
+  type Grounded,
   type Grounds,
   METRO_FLOOR,
   ROOM_GROUNDS,

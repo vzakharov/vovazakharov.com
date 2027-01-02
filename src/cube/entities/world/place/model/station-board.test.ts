@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { maze } from '../../maze';
 import { METRO_FLOOR } from '../../metro';
-import { cellsFrom, isSameCell, type Room, stepped } from '../../room';
+import { cellsFrom, type Room, stepped } from '../../room';
 import { mazeDoored } from '../../wall';
 import { sidesOf } from './mount';
 import { type StationBoard, stationBoardsSeen } from './station-board';
@@ -15,8 +15,7 @@ const near: Room[] = cellsFrom({ x: 262_340n, y: 262_180n }, ACROSS).map(
   (cell) => ({ n: METRO_FLOOR, ...cell }),
 );
 const view = { near, below: [], above: [], overhead: null, topmost: null };
-const nobodys = (): boolean => false;
-const boards = stationBoardsSeen(walls, view, () => null, nobodys);
+const boards = stationBoardsSeen(walls, view, () => null, []);
 const isOverArch = ({ says }: StationBoard): boolean => says === 'arch';
 /** Those on the walls of the stations themselves. */
 const hung = boards.filter((board) => !isOverArch(board));
@@ -81,19 +80,23 @@ describe('the boards of the stations', () => {
         room.n === n - 1 && room.x === x / 2n && room.y === y / 2n
           ? { qx: x % 2n === 0n ? 0 : 1, qy: y % 2n === 0n ? 0 : 1 }
           : null,
-      nobodys,
+      [],
     );
     assert.ok(holed.every(({ room }) => room.x !== x || room.y !== y));
     assert.ok(holed.length < boards.length);
   });
 
-  it('leave the walls of a room somebody had bought to its sign', () => {
+  it('leave the middle of a wall to the room’s sign, where that hangs there', () => {
     const [first] = boards;
     assert.ok(first);
-    const isBought = (room: Room): boolean => isSameCell(room, first.room);
-    assert.deepEqual(
-      stationBoardsSeen(walls, view, () => null, isBought),
-      boards.filter(({ room }) => !isBought(room)),
-    );
+    const { room, mount } = first;
+    const signed = (by: number) => {
+      const at = { u: mount.at.u + by, v: mount.at.v + by };
+      return [{ room, sign: { ...mount, at, kind: 'for-sale' as const } }];
+    };
+    const seen = (by: number) =>
+      stationBoardsSeen(walls, view, () => null, signed(by));
+    assert.deepEqual(seen(0), boards.slice(1));
+    assert.deepEqual(seen(0.34), boards);
   });
 });

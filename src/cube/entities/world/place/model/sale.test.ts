@@ -189,7 +189,7 @@ describe('lotSign, rooms bought', () => {
   });
 
   it('says whose a room was that the world has taken since', () => {
-    const taken = { ...tee, isMetro: () => true };
+    const taken = { ...tee, groundOf: () => 'tunnel' as const };
     const kindFor = (lots: Lots) =>
       lotSign(taken, lots, room(3, 0, 0), asked)?.kind;
     assert.equal(kindFor(owned(room(3, 0, 0))), 'was-yours');
@@ -197,9 +197,20 @@ describe('lotSign, rooms bought', () => {
     assert.equal(kindFor(NOTHING), undefined);
   });
 
+  it('sells a station’s dead end as it does the maze’s, and nothing of a tunnel', () => {
+    const kinds = (['station', 'tunnel'] as const).map((ground) => {
+      const grounded = { ...tee, groundOf: () => ground };
+      return lotSign(grounded, NOTHING, room(3, 0, 0), noEnds)?.kind;
+    });
+    assert.deepEqual(kinds, ['for-sale', undefined]);
+  });
+
   it('has a sign for what is left of a suite and another for what was taken', () => {
     const suite = [room(3, 0, 0), room(3, 1, 0)];
-    const halved = { ...tee, isMetro: ({ x }: Room) => x === 1n };
+    const halved = {
+      ...tee,
+      groundOf: ({ x }: Room) => (x === 1n ? 'tunnel' : 'station'),
+    } as const;
     assert.deepEqual(
       suite.map((r) => lotSign(halved, owned(...suite), r, asked)?.kind),
       ['yours', 'was-yours'],

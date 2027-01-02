@@ -64,11 +64,15 @@ export type WithCameras = {
   cameraIn: (room: Room) => GroundPose | null;
 };
 
+export type Grounded = {
+  /** What a room is: on any floor but the metro's, the maze's own. */
+  groundOf: (room: Room) => Ground;
+};
+
 export type Grounds = WithStations &
   WithBackrooms &
-  WithCameras & {
-    /** What a room is: on any floor but the metro's, the maze's own. */
-    groundOf: (room: Room) => Ground;
+  WithCameras &
+  Grounded & {
     /** The stretches of track no further than `SPANS_BY` rooms from the square of `CELL_SIDE` rooms a room is in, none on any other floor. */
     spansBy: (room: Room) => readonly Span[];
   };

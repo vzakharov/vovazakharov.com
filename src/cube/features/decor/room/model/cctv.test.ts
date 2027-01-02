@@ -163,7 +163,7 @@ describe('cctvsIn', () => {
     assert.ok(room !== undefined);
     const lots = soldTo([['anna', room]]);
     assert.equal(cctvsIn(walls, lots, around(room)).length, 1);
-    const taken = { ...walls, isMetro: () => true };
+    const taken = { ...walls, groundOf: () => 'tunnel' as const };
     assert.deepEqual(cctvsIn(taken, lots, around(room)), []);
   });
 

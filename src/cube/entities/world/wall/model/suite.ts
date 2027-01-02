@@ -10,12 +10,14 @@ import type { Doored } from './doorway';
 export type Suite = readonly [Room, ...Room[]];
 
 /**
- * Whether `room`, one somebody bought, is no room any more, the world having
- * made something else of it since. The purchase stands in the ledger and the
- * sign on its wall; whatever else a bought room gives its owner is over.
+ * Whether `room` is no room any more, the world having made something else of
+ * it: a tunnel of the metro's, where a station's room is still one, to buy and
+ * to have. Nobody buys one that is lost. Of one bought before, the purchase
+ * stands in the ledger and the sign on its wall; whatever else a bought room
+ * gives its owner is over.
  */
-export const isLost = ({ isMetro }: Doored, room: Room): boolean =>
-  isMetro?.(room) === true;
+export const isLost = ({ groundOf }: Doored, room: Room): boolean =>
+  groundOf?.(room) === 'tunnel';
 
 /**
  * The suite `room` is in, of the rooms whose keys `has`: a room that `isLost`

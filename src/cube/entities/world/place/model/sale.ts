@@ -132,8 +132,8 @@ function tellsWhose(walls: Doored, lots: WithSold, room: Room): boolean {
  * `room`'s sign, given the rooms bought and `isEnd`, which says whether a room
  * is its floor's landing room — the one the floor above's hole drops a body
  * into — or its holed room. A bought room has one where it `tellsWhose` it is,
- * or was, if it `isLost` by now. Otherwise a room of the maze's own on floor 2
- * and below is for sale when no side of it holds a door, a portal's included,
+ * or was, if it `isLost` by now. Otherwise a room on floor 2 and below that is
+ * not lost is for sale when no side of it holds a door, a portal's included,
  * every side but at most one is a closed wall or opens onto a bought room, the
  * floor's boundary counting as wall, and it is neither end. With nothing bought
  * those are dead ends, and no room of any path from landing to hole can ever
@@ -159,7 +159,7 @@ export function lotSign(
     const kind = isLost(walls, room) ? (`was-${whose}` as const) : whose;
     return { ...lotMount(walls, lots, room), kind };
   }
-  if (room.n < 2 || walls.isMetro?.(room) === true) return null;
+  if (room.n < 2 || isLost(walls, room)) return null;
   const sides = sidesBeside(walls, room, (beyond) => sold.has(beyond));
   const openings = sides.filter(({ is }) => is === 'open');
   const isDoored = sides.some(({ is }) => is === 'door');

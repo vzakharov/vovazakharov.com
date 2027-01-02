@@ -76,10 +76,10 @@ const joinedBits = ({ beside: [first, second], across }: Joined): number =>
 /** What `room` is, as its flags say it. */
 function kindOf(
   room: Room,
-  { isRestroom, isMetro, footingOf }: Built,
+  { isRestroom, groundOf, footingOf }: Built,
 ): Parameters<typeof roomFlags>[0]['roomKind'] {
   if (isRestroom(room)) return 'restroom';
-  if (!isMetro(room)) return 'maze';
+  if (groundOf(room) === 'maze') return 'maze';
   const footing = footingOf(room);
   if (isLevel(footing)) return 'station';
   return isSunk(footing) ? 'tunnel' : 'pit';

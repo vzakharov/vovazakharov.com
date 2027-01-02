@@ -35,7 +35,10 @@ describe('suitesOf', () => {
 
   it('keeps a room the world has taken apart from those that are still there', () => {
     const rooms = ['9/4/4', '9/5/4', '9/6/4'].map((key) => roomAt(key));
-    const taken = { ...walls, isMetro: ({ x }: Room) => x > 4n };
+    const taken = {
+      ...walls,
+      groundOf: ({ x }: Room) => (x > 4n ? 'tunnel' : 'station'),
+    } as const;
     assert.deepEqual(
       suitesOf(taken, rooms).map((suite) => keysOf(suite)),
       [['9/4/4'], ['9/5/4', '9/6/4']],
