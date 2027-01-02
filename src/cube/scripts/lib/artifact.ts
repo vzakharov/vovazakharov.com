@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 /** Where a page has its code go, and its styles. */
-const SLOTS = {
+const PAGE_SLOTS = {
   scripts: '<!-- scripts -->',
   styles: '<!-- styles -->',
 } as const;
@@ -36,8 +36,12 @@ export async function written(
   out: string,
 ): Promise<void> {
   const template = await readFile(path.join(sources, 'index.html'), 'utf8');
-  const styled = filled(template, SLOTS.styles, `<style>\n${styles}</style>`);
-  const html = filled(styled, SLOTS.scripts, scripts);
+  const styled = filled(
+    template,
+    PAGE_SLOTS.styles,
+    `<style>\n${styles}</style>`,
+  );
+  const html = filled(styled, PAGE_SLOTS.scripts, scripts);
   await mkdir(out, { recursive: true });
   await writeFile(path.join(out, 'index.html'), html);
   process.stdout.write(

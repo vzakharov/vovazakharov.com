@@ -4,7 +4,13 @@
  * goes on by itself `happenings`', what players changed `ledger`'s.
  */
 
-export { CHARTED, LINE_INKS, type Stop, type WithInk } from './chart';
+export {
+  CHARTED,
+  LINE_INKS,
+  type Stop,
+  type WithInk,
+  type WithStation,
+} from './chart';
 export {
   CELL_SIDE,
   DEEPEST_FLOOR,
@@ -50,7 +56,7 @@ export {
   turnedAbout,
   type WhichHand,
 } from './hand';
-export { REGION } from './line';
+export { type Crossroads, REGION } from './line';
 export {
   distinctSquares,
   maze,
@@ -60,7 +66,14 @@ export {
   type SquareTold,
   squareToTell,
 } from './maze';
-export { dressesOn, type WithDresses, type WithStations } from './metro';
+export {
+  CROSSROADS_ACROSS,
+  dressesOn,
+  METRO_FLOOR,
+  type Watched,
+  type WithDresses,
+  type WithStations,
+} from './metro';
 export {
   arrivedHome,
   arrivedOn,
@@ -248,6 +261,7 @@ export {
   beyondOf,
   boughtFirst,
   carried,
+  carriedAddress,
   type Corner,
   CORNER_AT,
   CORNERS,

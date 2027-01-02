@@ -76,6 +76,8 @@ const SPANS_BY = 2;
 
 /** How far to either side of the middle of a tunnel's tracks its trains need. In rooms. */
 export const TRACK_CLEAR = 0.69;
+/** How far from it the edge of a platform is. */
+export const PIT_HALF = TRACK_CLEAR;
 
 /**
  * Every room this near a point of a track, a platform's track or a hall is
@@ -87,6 +89,7 @@ export const TRACK_TAKES_WITHIN = {
   platform: 1.9,
   hall: 0.7,
 } as const;
+
 /** The most rooms of a scrap. */
 const SCRAP = 2;
 

@@ -1,0 +1,148 @@
+// A wall of the station the page shows, in the station's own colours: a band of
+// dark tiles with its name over the light ones, where the camera's monitor and
+// the map hang.
+$narrow: 860px;
+
+body:has(.page) {
+  margin: 0;
+}
+
+.page {
+  --wall: #bcb39b;
+  --dark: #6f2724;
+  --bright: #c4a250;
+  --grout: color-mix(in srgb, var(--wall), black 14%);
+  --pale: color-mix(in srgb, var(--bright) 30%, white);
+
+  min-height: 100dvh;
+  background:
+    repeating-linear-gradient(90deg, var(--grout) 0 2px, transparent 2px 48px),
+    repeating-linear-gradient(var(--grout) 0 2px, transparent 2px 48px),
+    var(--wall);
+  color: var(--pale);
+  color-scheme: dark;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+:where(.page) * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.band {
+  border-block: 6px solid var(--bright);
+  background: var(--dark);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 35%);
+
+  h1 {
+    margin: 0;
+    color: var(--bright);
+    font-size: clamp(38px, 6.4vw, 76px);
+    font-weight: 500;
+    line-height: 1.02;
+  }
+
+  p {
+    margin: 10px 0 0;
+  }
+
+  a {
+    color: inherit;
+  }
+}
+
+.sign,
+.wall {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 26px 32px;
+
+  @media (width <= #{$narrow}) {
+    padding: 20px 16px;
+  }
+}
+
+.sign {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 40px;
+  align-items: end;
+  justify-content: space-between;
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  button,
+  a {
+    flex: 1 0 auto;
+    padding: 11px 22px;
+    border: 2px solid var(--bright);
+    border-radius: 3px;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      border-color: white;
+    }
+
+    &:focus-visible {
+      outline: 2px solid white;
+      outline-offset: 2px;
+    }
+  }
+
+  button {
+    background: var(--bright);
+    color: color-mix(in srgb, var(--dark), black 55%);
+  }
+}
+
+.wall {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+  padding-block: 32px 48px;
+
+  @media (width <= #{$narrow}) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-block: 20px 32px;
+  }
+}
+
+.monitor {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border: 10px solid #17181b;
+  border-radius: 8px;
+  background: black;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 45%);
+
+  @media (width <= #{$narrow}) {
+    border-width: 6px;
+  }
+}
+
+.unseen {
+  margin: 0;
+  padding: 24px;
+  background: var(--dark);
+}
+
+.map {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #e4decc;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 40%);
+}

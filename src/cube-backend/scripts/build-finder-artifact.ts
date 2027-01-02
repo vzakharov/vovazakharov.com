@@ -14,8 +14,7 @@
 import { copyFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { SERVERLESS, written } from './lib/artifact';
-
+import { SERVERLESS, written } from '@/cube/scripts/lib/artifact';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import {
   bundleEntry,

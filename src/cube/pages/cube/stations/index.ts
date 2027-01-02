@@ -6,3 +6,4 @@
 
 export { columnOf, stationLookBy } from './lib/look-of';
 export { stationBoards } from './ui/station-board';
+export { drawStationMap } from './ui/station-map-canvas';

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import type { Stop } from '../../chart';
 import {
   CELL_SIDE,
   cornerOfTile,
@@ -107,6 +108,25 @@ describe('the metro', () => {
     const corner = { x: 200_400n, y: 90_224n };
     for (const cell of cellsFrom(corner, 2 * CELL_SIDE))
       assert.equal(isBackroom(cell), false);
+  });
+
+  it('watches each station from a platform of its own, clear of the columns', () => {
+    const stations = new Map<string, Stop>();
+    for (const cell of CORNERS.flatMap((corner) => cellsFrom(corner, ACROSS))) {
+      const station = rolled.stationOf(on(cell));
+      if (station !== null) stations.set(station.at.join('/'), station);
+    }
+    assert.ok(stations.size > 0);
+    for (const station of stations.values()) {
+      const watched = rolled.watchedAt(station.at);
+      assert.deepEqual(watched?.station, station);
+      const { u, v, ...room } = watched.camera;
+      assert.deepEqual(rolled.stationOf(room), station);
+      const fromColumns = [0, 1].flatMap((east) =>
+        [0, 1].map((south) => Math.hypot(u - east, v - south)),
+      );
+      assert.ok(Math.min(...fromColumns) > 0.1);
+    }
   });
 
   it('is the same from wherever it is first asked about', () => {

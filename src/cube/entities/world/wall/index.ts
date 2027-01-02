@@ -6,6 +6,7 @@
 
 export {
   type Address,
+  carriedAddress,
   decodeAddress,
   encodeAddress,
   type Hatched,

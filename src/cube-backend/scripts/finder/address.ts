@@ -3,8 +3,8 @@
  * worker made of a blob has none where the frame is of an opaque origin.
  */
 import {
+  carriedAddress,
   decodeAddress,
-  encodeAddress,
   holesOf,
   planted,
   priceOf,
@@ -28,11 +28,7 @@ export async function openable(fits: readonly Fit[]): Promise<Found | null> {
   const { stance, room, matches } = best;
   return {
     ...best,
-    address: await encodeAddress(planted, {
-      hatch: null,
-      fell: 1,
-      at: stance,
-    }),
+    address: await carriedAddress(planted, stance),
     cubles:
       priceOf(...purchaseOf(best, matches)) + priceOf('mannequin', room.n),
   };

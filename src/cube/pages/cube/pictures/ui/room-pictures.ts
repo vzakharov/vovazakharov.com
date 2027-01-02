@@ -8,12 +8,12 @@ import { POINTS_WITHIN } from '@/cube/features/happenings';
 import type { World } from '@/cube/features/link';
 import { worldDrawings } from '@/cube/features/paper';
 
-import { shaderOf } from '../../../floor';
-import { litFrom, viewProjection } from '../../../lens';
-import { openPortalsNear, readyAhead } from '../../../maze';
-import { airAt } from '../../../mesh';
-import { createRenderer, type Stage } from '../../../painter';
-import { drawingsMade } from '../../../pinned';
+import { shaderOf } from '../../floor';
+import { litFrom, viewProjection } from '../../lens';
+import { openPortalsNear, readyAhead } from '../../maze';
+import { airAt } from '../../mesh';
+import { createRenderer, type Stage } from '../../painter';
+import { drawingsMade } from '../../pinned';
 import {
   build,
   type Building,
@@ -21,8 +21,8 @@ import {
   type Performed,
   performedOn,
   type Played,
-} from '../../../room';
-import { stillAsked } from '../../../screen';
+} from '../../room';
+import { stillAsked } from '../../screen';
 import type { Take, Taken } from '../lib/room-take';
 import { filmed } from './filmed';
 import { CCTV_FOV, FOOTAGE_DETAIL, FOOTAGE_EVERY, tear } from './footage';
@@ -42,6 +42,9 @@ type Picture = Taken &
 
 /** The least time between two frames of the live picture for a player who asks for no motion, in ms. */
 const STILL_EVERY = 1000;
+
+/** How many rooms no picture shows any longer are kept, for one to come back to. */
+const KEPT_UNSHOWN = 3;
 
 /** What a still has of beings. */
 const NO_BEINGS = { quads: [], fires: [], badges: [], ink: [] };
@@ -90,8 +93,19 @@ export async function openRoomPictures(
     }
   });
 
+  /** Lets go of the rooms no picture shows, the latest few left. */
+  const letGo = (): void => {
+    const shown = new Set([...pictures].map(({ take }) => take));
+    const unshown = [...rooms].filter(([take]) => !shown.has(take));
+    for (const [take, staged] of unshown.slice(0, -KEPT_UNSHOWN)) {
+      staged?.dispose();
+      rooms.delete(take);
+    }
+  };
+
   const stageFor = async (take: Take): Promise<void> => {
     const { pose } = take;
+    letGo();
     rooms.set(take, null);
     await readyAhead(pick(pose, 'n', 'x', 'y'), Date.now());
     const mesh = await build(pose, copy, lots(), null);

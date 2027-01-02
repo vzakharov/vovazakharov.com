@@ -1,4 +1,4 @@
-import type { Stop } from '../../chart';
+import type { WithStation } from '../../chart';
 import type { Room } from '../../room';
 import type { View } from '../../sight';
 import type { HoleOf, Laid } from '../../wall';
@@ -7,7 +7,7 @@ import { isLanding } from './landing';
 import { type Hung, wholeWallMounts } from './mount';
 
 /** What of a station hangs on a wall of its own: its name, or a map of the lines about it. */
-export type StationBoard = Hung & { says: 'name' | 'map'; station: Stop };
+export type StationBoard = Hung & WithStation & { says: 'name' | 'map' };
 
 /** What hangs in every room of a station, by how far across the floor it is from its north-west corner: its name in every other, a map in one of four. */
 const HUNG_BY = ['name', 'map', 'name', null] as const;

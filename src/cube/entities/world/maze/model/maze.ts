@@ -1,3 +1,4 @@
+import { pick } from '@/kernel/shared/lib/collections';
 import type { WithNumber } from '@/kernel/shared/typings';
 
 import { memo } from '@/dice/shared/lib/memo';
@@ -18,7 +19,7 @@ import {
   regions,
   type Sown,
 } from '../../floor';
-import { metro, METRO_FLOOR } from '../../metro';
+import { metro, METRO_FLOOR, type WithWatched } from '../../metro';
 import { type Names, names } from './room-names';
 import { type Told, toldFirst } from './told-walls';
 
@@ -36,6 +37,7 @@ export type RolledMaze = Dice &
   Doorways &
   Told &
   Names &
+  WithWatched &
   WithNumber & {
     /** `cutKind` as if the maze had every floor to itself: the walls that regions, arms and doorways tell of. */
     mazeKind: Doorways['cutKind'];
@@ -53,7 +55,8 @@ export function laidBy(
   const crosses = arms(dice.bent, land);
   const cut = doorways(dice.bent, land, crosses);
   const { bent } = dice;
-  const told = toldFirst(metro({ bent, lens, regions: land, cut }));
+  const taken = metro({ bent, lens, regions: land, cut });
+  const told = toldFirst(taken);
   return {
     number,
     ...dice,
@@ -62,6 +65,7 @@ export function laidBy(
     ...crosses,
     ...cut,
     ...told,
+    ...pick(taken, 'watchedAt'),
     mazeKind: (n, wall) => (n === METRO_FLOOR ? cut : told).cutKind(n, wall),
     ...names(owned),
   };

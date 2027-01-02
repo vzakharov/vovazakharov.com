@@ -3,13 +3,20 @@
  * run through, and the doors onto them. Where its lines go is `line`'s.
  */
 
-export { metro, METRO_LAYOUT } from './model/metro';
+export { type Watched } from './model/camera';
+export {
+  CROSSROADS_ACROSS,
+  metro,
+  METRO_LAYOUT,
+  type WithWatched,
+} from './model/metro';
 export {
   dressesOn,
   dressOf,
   type Ground,
   type Grounds,
   METRO_FLOOR,
+  PIT_HALF,
   ROOM_GROUNDS,
   TRACK_CLEAR,
   type WithDresses,

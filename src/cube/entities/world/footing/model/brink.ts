@@ -1,12 +1,9 @@
 import { METRE } from '@/cube/shared/lib/room-shape';
 
 import type { Crossing, Span } from '../../line';
-import { TRACK_CLEAR } from '../../metro';
+import { PIT_HALF } from '../../metro';
 import type { InRoom, Room } from '../../room';
 import { type Convex, isInReach, shared, WHOLE_ROOM, without } from './convex';
-
-/** How far from the middle of its tunnel's tracks the edge of a platform is. */
-export const PIT_HALF = TRACK_CLEAR;
 
 /** Where a tunnel's two tracks are: how far the middle of either is from the tunnel's, and how far its sleepers reach each way from that. */
 export const TRACK = { off: 1.9 * METRE, half: 1.2 * METRE } as const;

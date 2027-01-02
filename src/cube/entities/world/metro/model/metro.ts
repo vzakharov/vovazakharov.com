@@ -26,6 +26,7 @@ import {
   wallsFrom,
 } from '../../floor';
 import {
+  type Crossroads,
   gateBy,
   REGION,
   type Spot,
@@ -35,7 +36,8 @@ import {
   townBy,
   tracks,
 } from '../../line';
-import { type Cell, cellsFrom } from '../../room';
+import { type Cell, cellsFrom, type GroundPose } from '../../room';
+import { platformCameras, type Watched } from './camera';
 import { metroDoors } from './doors';
 import {
   type Ground,
@@ -62,10 +64,24 @@ type Land = {
   cut: Doorways;
 };
 
+/** How many crossroads there are along a side of the metro's floor. */
+export const CROSSROADS_ACROSS = METRO_SIDE / REGION;
+
+export type WithWatched = {
+  /** The station at a crossroads, and its camera; null where there is none of either. */
+  watchedAt: (at: Crossroads) => Watched | null;
+};
+
 /** `cut`'s walls, those of the metro's floor as the metro leaves them. */
-export function metro({ bent, lens, regions, cut }: Land): Cutter & Grounds {
+export function metro({
+  bent,
+  lens,
+  regions,
+  cut,
+}: Land): Cutter & Grounds & WithWatched {
   const laidTowns = memo<Town>(2 ** 6);
   const piers = memo<Wall | null>();
+  const cameras = memo<GroundPose | null>();
 
   const townAt = ([x, y]: Spot): Town =>
     laidTowns(`${x}/${y}`, () => {
@@ -140,6 +156,22 @@ export function metro({ bent, lens, regions, cut }: Land): Cutter & Grounds {
   const isByTrack = (room: Cell): boolean =>
     rooms.spotsBy(metroRoomAt(room)).length > 0;
 
+  const hungAt = platformCameras(rooms);
+  const cameraAt = (at: Crossroads): GroundPose | null =>
+    cameras(at.join('/'), () => {
+      const station = laid.stationAt(at);
+      if (station === null) return null;
+      const { centre, halls } = station;
+      return hungAt(at, halls.length > 0 ? halls : [centre]);
+    });
+
+  const watchedAt: WithWatched['watchedAt'] = (at) => {
+    // Told first, for a track takes far longer to lay than a map.
+    const station = stopAt(at);
+    const camera = station && cameraAt(at);
+    return station && camera && { station, camera };
+  };
+
   const isBackroom: Grounds['isBackroom'] = (room) =>
     room.n === METRO_FLOOR && isByTrack(room) && isMaze(room) && isBehind(room);
 
@@ -158,6 +190,7 @@ export function metro({ bent, lens, regions, cut }: Land): Cutter & Grounds {
   return {
     groundOf,
     stationOf,
+    watchedAt,
     isBackroom,
     spansBy: (room) =>
       room.n === METRO_FLOOR ? rooms.spansBy(metroRoomAt(room)) : [],

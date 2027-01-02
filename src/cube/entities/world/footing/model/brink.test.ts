@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import type { Span } from '../../line';
+import { PIT_HALF } from '../../metro';
 import type { Room } from '../../room';
-import { marksBy, PIT_HALF, stripAlong } from './brink';
+import { marksBy, stripAlong } from './brink';
 import { type Convex, convexSides, shared } from './convex';
 
 /** A track from north to south, its middle on the west side of its room. */

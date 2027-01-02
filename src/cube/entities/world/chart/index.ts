@@ -9,4 +9,5 @@ export {
   LINE_INKS,
   type Stop,
   type WithInk,
+  type WithStation,
 } from './model/chart';

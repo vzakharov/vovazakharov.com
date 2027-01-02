@@ -3,7 +3,7 @@ import type { WithLink } from '@/kernel/shared/typings';
 
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
-  encodeAddress,
+  carriedAddress,
   planted,
   roomAt,
   type Standing,
@@ -24,10 +24,8 @@ export type WakingAt = AtEpoch & WithWaking;
 export type WithWakings = { wakings: readonly Waking[] };
 
 /** The address of the cube that puts one where `at` says. */
-export async function cubeAt(at: Standing): Promise<string> {
-  const address = await encodeAddress(planted, { hatch: null, fell: 1, at });
-  return `/cube#${address}`;
-}
+export const cubeAt = async (at: Standing): Promise<string> =>
+  `/cube#${await carriedAddress(planted, at)}`;
 
 export async function wakingOf(
   creature: Creature,

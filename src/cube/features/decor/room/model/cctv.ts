@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import { clamp } from '@/scene/shared/lib/ease';
 
 import { CEILING_HEIGHT, METRE } from '@/cube/shared/lib/room-shape';
@@ -5,6 +7,7 @@ import {
   CORNER_AT,
   type Doored,
   type Gazing,
+  type GroundPose,
   isLost,
   type Lots,
   opens,
@@ -27,7 +30,7 @@ import {
 import { carriedQuads, type Mapping, yawed } from '../../place';
 import { toolsFor } from '../../tools';
 
-/** A camera over somebody's suite: the room it hangs in, the point it turns about there, and its gaze at rest. */
+/** A security camera: the room it hangs in, the point it turns about there, and its gaze at rest. */
 export type Cctv = Stationed & Gazing;
 
 /**
@@ -42,6 +45,9 @@ const OFF_SLANT = { across: 0.4, beside: 0.32 };
 /** How far under the ceiling it turns, in metres. */
 const UNDER = 0.25;
 const HUNG_AT = CEILING_HEIGHT - UNDER * METRE;
+
+/** How far down the one over a platform looks, in radians. */
+const DOWN_PLATFORM = 0.16;
 
 /** How far to either side it turns, in radians, and the seconds it takes there and back. */
 const TURNS = 0.3;
@@ -118,6 +124,14 @@ export const cctvsIn = (
       return cctv === null ? [] : [cctv];
     }),
   );
+
+/** The camera over a platform. */
+export const cctvOverPlatform = ({ u, v, yaw, ...room }: GroundPose): Cctv => ({
+  room: pick(room, 'n', 'x', 'y'),
+  at: [u, HUNG_AT, v],
+  yaw,
+  elevation: -DOWN_PLATFORM,
+});
 
 /** Where `cctv` looks `seconds` past the epoch: at rest at 0. */
 function gazeOf({ yaw, elevation }: Cctv, seconds: number): Gazing {

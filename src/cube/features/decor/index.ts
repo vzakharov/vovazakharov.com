@@ -39,6 +39,7 @@ export {
   type Cctv,
   cctvEye,
   cctvOver,
+  cctvOverPlatform,
   cctvQuads,
   cctvsIn,
   equipped,

@@ -43,6 +43,8 @@ type Charted = Named & Placed<Crossroads>;
 export type Stop = Charted &
   Seeded & { legs: readonly Stretch[]; stops: readonly Charted[] };
 
+export type WithStation = { station: Stop };
+
 /** What tells a station from any other: a word of its crossroads' own. */
 type StopDice = { wordOf: (at: Crossroads) => number };
 
