@@ -1,0 +1,11 @@
+{
+  "pr": 390,
+  "verdicts": [
+    {
+      "comment": 5121974489,
+      "about": "Have the runbook bring each preview drawing to the live site before its merge",
+      "verdict": 0.2,
+      "why": "Put off, not argued with: \"i wouldn't bother rn; let's merge once we can\". The smaller step, a ready command in the PR, was offered beside it and not taken either."
+    }
+  ]
+}
