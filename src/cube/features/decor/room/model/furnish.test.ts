@@ -28,7 +28,7 @@ import {
 } from '../../place';
 import { RECIPES } from '../../things';
 import { toolsFor } from '../../tools';
-import { furnish, furnished, MOST_QUADS } from './furnish';
+import { frontedIn, furnish, furnished, MOST_QUADS } from './furnish';
 
 const room: Room = { n: 4, x: 3n, y: 5n };
 
@@ -200,6 +200,21 @@ describe('furnish', () => {
       for (const { normal } of quads) {
         const [x, y, z] = normal.map((part) => Math.abs(part));
         assert.ok(y === 1 || Math.abs((x ?? 0) - (z ?? 0)) < 1e-9);
+      }
+    }
+  });
+
+  it('tells where the front of each thing is, with all of that behind it', () => {
+    for (const setting of SETTINGS) {
+      for (const { thing, front, quads } of frontedIn(setting, CROWD)) {
+        const { at, facing } = front;
+        assert.ok(Math.abs(Math.hypot(facing.u, facing.v) - 1) < 1e-9);
+        const before = quads.flatMap(({ corners }) =>
+          corners.map(
+            ([u, , v]) => (u - at.u) * facing.u + (v - at.v) * facing.v,
+          ),
+        );
+        assert.ok(Math.abs(Math.max(...before)) < 1e-9, thing);
       }
     }
   });

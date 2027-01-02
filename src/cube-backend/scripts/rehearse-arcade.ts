@@ -71,8 +71,7 @@ await rehearsed(async ({ hurry, paced, player, worldNow }) => {
   await watches.standAt(beside);
   await reads(watches, 'to play');
 
-  const passes = async (ms: number): Promise<void> =>
-    playedFor(plays, worldNow, ms);
+  const passes = async (ms: number): Promise<void> => playedFor(plays, ms);
   /** Shoots both pages at one instant. */
   const shoot = async (what: string): Promise<void> => {
     await hurry(worldNow(), 0);
@@ -88,8 +87,6 @@ await rehearsed(async ({ hurry, paced, player, worldNow }) => {
       await plays.release(key);
     });
 
-  // At the full rate a page that takes ten seconds over a frame loses its
-  // connection, and what is told meanwhile never reaches it.
   await goOn();
   await plays.press('KeyE');
   await once(
@@ -116,7 +113,6 @@ await rehearsed(async ({ hurry, paced, player, worldNow }) => {
   await watches.standAt(beside);
   await goOn();
   await passes(1500);
-  // A page too slow to answer pings is let go of, and told anew.
   await reads(watches, 'Somebody is playing');
   await shoot('late');
   const [coin] = await machinesTo(watches);

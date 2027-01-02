@@ -9,7 +9,7 @@ import type { World } from '@/cube/features/link';
 import { worldDrawings } from '@/cube/features/paper';
 
 import { shaderOf } from '../../../floor';
-import { litFrom, viewProjection } from '../../../lens';
+import { floodFrom, litFrom, viewProjection } from '../../../lens';
 import { openPortalsNear, readyAhead } from '../../../maze';
 import { airAt } from '../../../mesh';
 import { createRenderer, type Stage } from '../../../painter';
@@ -137,7 +137,7 @@ export async function openRoomPictures(
       badges,
       ink,
     } = isLive ? beings.draw(mesh, lenses, known) : NO_BEINGS;
-    const { lamps } = perform(staged, {
+    const { lamps, flooded } = perform(staged, {
       ...known,
       clock,
       world: world.altered(),
@@ -163,6 +163,7 @@ export async function openRoomPictures(
       through: null,
       fire: litFrom(pose, fires),
       lamps,
+      flood: floodFrom(pose, flooded),
       clear: airAt(pose.n),
       detail: 1,
       waking: false,
@@ -184,12 +185,12 @@ export async function openRoomPictures(
     const { canvas, take, isLive, isInView, drawn, shotAt } = picture;
     if (!isInView) return false;
     if (drawn === 'not') return true;
+    // The page has been zoomed since.
+    if (canvas.width !== pixelsOf(canvas).width) return true;
     if (isLive) {
       const every = still.matches ? STILL_EVERY : FOOTAGE_EVERY;
       return Date.now() - shotAt >= every;
     }
-    // The page has been zoomed since.
-    if (canvas.width !== pixelsOf(canvas).width) return true;
     return drawn === 'early' && search.near(take.pose) !== undefined;
   };
 

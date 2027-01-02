@@ -5,8 +5,7 @@
  * whoever lit it while they stand still or are away, killing them at a step,
  * and walking home; then once more with the page closed in the middle of its
  * lunge. The clock leaps between the scenes, and goes slowly in them where no
- * card draws: such a page draws two frames a second and moves a body at most
- * 0.1 s in each.
+ * card draws.
  *
  *   pnpm rehearse:cube                 # frames to tmp/cube/rehearsal/
  *   pnpm rehearse:cube --out <dir>     # frames there instead
@@ -209,10 +208,12 @@ await rehearsed(async (rig) => {
   say(
     `over ${((worldNow() - lunged) / 60_000).toFixed(1)} min after the lunge, the page closed`,
   );
-  await goOn();
+  // Opened while the clock stands, or the death would be over before it is looked at.
   await absent.standAt(left);
   const opened = worldNow();
-  await inTurn([0, 800, 1600, 2400, 3200, 6000], async (after) => {
+  await goOn();
+  // The death begins 0.9 s in (`UNAWARES`), and the bite is within 0.5 s of that.
+  await inTurn([0, 1100, 1300, 1600, 2400, 3200, 6000], async (after) => {
     await until(opened + after);
     await shoot(absent, `the-death-that-waited-${String(after)}`);
   });

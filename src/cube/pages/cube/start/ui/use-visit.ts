@@ -3,13 +3,17 @@ import { useCallback, useEffect, useState } from 'react';
 import { claimIn } from '@/cube/shared/backend-protocol';
 import { isTakenIn } from '@/cube/entities/ledger';
 import { playerNow } from '@/cube/features/account';
+import { creatureInFragment, hungIn } from '@/cube/features/creatures';
 import { restroomOf } from '@/cube/features/cubons';
-import { plantedMaze } from '@/cube/features/player';
+import { drawingsNow } from '@/cube/features/link';
+import { plantedMaze, plantedPace } from '@/cube/features/player';
 import { world } from '@/cube/widgets/session';
+import { strolled, strollsFound } from '@/cube/widgets/strolls';
 
+import { seeing } from '../../seeking';
 import { claimInFragment, isClaimable } from '../lib/cubon-link';
 import { inStall } from '../lib/in-stall';
-import { backFrom, fallenAt } from '../lib/rising';
+import { backFrom, carriedTo, fallenAt } from '../lib/rising';
 import { type Start, startOf, writeAwake, writeNowhere } from '../lib/start';
 import { leftNow } from './use-last-place';
 
@@ -43,6 +47,21 @@ async function broughtBy(claim: string): Promise<Start | null> {
   return inStall(restroomOf(plantedMaze, cubon.id, isTaken));
 }
 
+/** Where whoever opens a link to the creature called `name` starts: by it, wherever it is now; null where the drawing of none such hangs. */
+async function besideCreature(name: string): Promise<Start | null> {
+  const drawings = (await drawingsNow()) ?? world.told().altered.drawings;
+  const own = hungIn(drawings).find(([creature]) => creature.name === name);
+  if (own === undefined) return null;
+  const [creature, room] = own;
+  const seeks = { creature, room, pace: plantedPace(room) };
+  const standsAt = seeing(seeks, strolled);
+  // The first look only asks for the stroll.
+  standsAt(Date.now());
+  await strollsFound();
+  const pose = standsAt(Date.now());
+  return { ...carriedTo(pose), pose, seeks, isArrival: true };
+}
+
 /** Where `visit` starts: null for a URL that leads nowhere. */
 export async function startOfVisit(
   { start: given, opens }: Visit,
@@ -52,6 +71,8 @@ export async function startOfVisit(
   const { death, isHunted } = world.told();
   if (death !== null) return fallenAt(death);
   const fragment = fragmentNow();
+  const sought = creatureInFragment(fragment);
+  if (sought !== null) return besideCreature(sought);
   const claim = claimInFragment(fragment);
   const brought = claim === null ? null : await broughtBy(claim);
   if (brought !== null) return { ...brought, isArrival: true };

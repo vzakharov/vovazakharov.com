@@ -1,7 +1,8 @@
+import { amid } from '@/scene/shared/lib/ease';
+
 import type { Basin } from '@/cube/features/decor';
 
 import {
-  amid,
   type Gesture,
   gestured,
   HOLDING_ON,

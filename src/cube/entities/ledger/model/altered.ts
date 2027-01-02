@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import type {
   CarriedCubon,
   CarriedPen,
@@ -8,6 +9,19 @@ import type {
   Matchbox,
   Tended,
   WithSold,
+=======
+import {
+  type CarriedPen,
+  type CarriedSheet,
+  type Cubon,
+  type Entry,
+  type Hung,
+  type Ledger,
+  type Matchbox,
+  NOBODYS_ID,
+  type Tended,
+  type WithSold,
+>>>>>>> origin/main
 } from '@/cube/shared/backend-protocol';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 
@@ -35,8 +49,11 @@ export type Emptied = {
 /** When a drawing was pinned, in milliseconds since the epoch. */
 type PinnedThen = { pinnedAt: number };
 
+/** Which restroom's it is, by `roomKey`. */
+export type OfRestroom = { restroom: string };
+
 /** What tells a drawing from every other that ever hung: the key of its restroom, and when it was pinned there. */
-export type PinnedThere = PinnedThen & { restroom: string };
+export type PinnedThere = PinnedThen & OfRestroom;
 
 /** Whether `hung` is that very drawing. */
 export const isPinnedThere = (
@@ -44,8 +61,11 @@ export const isPinnedThere = (
   { room, receipt }: Hung,
 ): boolean => restroom === room && pinnedAt === receipt.at;
 
-/** A drawing on a restroom's wall: when it was pinned, and what has become of it since. */
-export type Pinned = Tended & PinnedThen;
+/** Who pinned a drawing, by public ID; none for one that hangs as nobody's. */
+export type PinnedBy = { by?: string | undefined };
+
+/** A drawing on a restroom's wall: when it was pinned and by whom, and what has become of it since. */
+export type Pinned = Tended & PinnedThen & PinnedBy;
 
 /** When what is drawn on it was last changed, which no two drawings of one restroom share. */
 export const drawnWhen = ({ pinnedAt, redrawn }: Pinned): number =>
@@ -119,7 +139,13 @@ export function alteredBy(ledger: Ledger): Altered {
         .filter(isAbout('drawing'))
         .map(({ room, receipt, fate, redrawn, creature }) => [
           room,
-          { pinnedAt: receipt.at, fate, redrawn, creature },
+          {
+            pinnedAt: receipt.at,
+            by: receipt.by === NOBODYS_ID ? undefined : receipt.by,
+            fate,
+            redrawn,
+            creature,
+          },
         ]),
     ),
   };

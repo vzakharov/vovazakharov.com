@@ -53,13 +53,13 @@ function offWay(spot: Point, a: Point, b: Point): number {
   return between(spot, { x: a.x + dx * along, y: a.y + dy * along });
 }
 
-/** The spots of `way`, its ends left out, that hold its shape within `TOLERANCE`: Ramer, Douglas and Peucker's. */
-function bends(way: readonly Spot[]): Spot[] {
+/** The spots of `way`, its ends left out, that hold its shape within `cut`: Ramer, Douglas and Peucker's. */
+export function bends<S extends Point>(way: readonly S[], cut: number): S[] {
   const first = way[0];
   const last = way.at(-1);
   if (first === undefined || last === undefined) return [];
-  let widest = TOLERANCE;
-  let turn: Spot | undefined;
+  let widest = cut;
+  let turn: S | undefined;
   let at = 0;
   for (const [index, spot] of way.entries()) {
     const off = offWay(spot, first, last);
@@ -67,7 +67,7 @@ function bends(way: readonly Spot[]): Spot[] {
   }
   return turn === undefined
     ? []
-    : [...bends(way.slice(0, at + 1)), turn, ...bends(way.slice(at))];
+    : [...bends(way.slice(0, at + 1), cut), turn, ...bends(way.slice(at), cut)];
 }
 
 /** `points` and those of `spots` after them, in the sheet's whole units. */
@@ -108,7 +108,7 @@ export function moved(pass: Pass, to: Spot): Pass {
   };
   const way: Pass['since'] = [...since, spot];
   if (spot.timeStamp - from.timeStamp < BEAT) return { ...pass, since: way };
-  const shape = bends(way);
+  const shape = bends(way, TOLERANCE);
   return shape.length === 0 && between(from, spot) < SLOWEST
     ? { ...pass, since: way }
     : { ...pass, points: laid(points, [...shape, spot]), since: [spot] };
@@ -117,7 +117,7 @@ export function moved(pass: Pass, to: Spot): Pass {
 /** The stroke `pass` makes with the pen lifted where it is. */
 export const lifted = ({ points, since, ...pen }: Pass): Stroke => ({
   ...pen,
-  points: laid(points, [...bends(since), ...since.slice(-1)]),
+  points: laid(points, [...bends(since, TOLERANCE), ...since.slice(-1)]),
 });
 
 /** Whether `point` is on the sheet. */

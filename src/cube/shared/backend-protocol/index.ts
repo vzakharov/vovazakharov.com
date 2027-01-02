@@ -57,6 +57,7 @@ export {
   POCKET_PREFIX,
   pocketOwnerOf,
   type Receipt,
+  receiptSchema,
   type Recorded,
   SCORE_PRICE,
   type ScoredAt,

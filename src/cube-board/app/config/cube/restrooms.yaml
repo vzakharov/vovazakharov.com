@@ -1,8 +1,8 @@
 items:
   - id: z-restrooms
     type: zone
-    updated: [2026-12-30T17:25:00.000Z, agent:cube]
-    box: [10450, 8210, 3306, 3480, purple]
+    updated: [2027-01-01T21:15:00.000Z, agent:cube]
+    box: [10450, 8210, 3306, 4000, purple]
     icon: 🚽
     text: 'Restrooms, and drawings pinned in their stalls. At night, by the restroom’s clock, some of the drawings climb out'
   - id: restroom-img-first-pen
@@ -216,10 +216,40 @@ items:
     box: [12856, 11120, 380, pink]
     icon: 🫴
     text: 'When somebody takes your cubon, you’re told, and told again once they redeem it, even if you come back days later on another device. “We know where they are, yes?” said Vova. So the second time there’s a button that takes you there, once, and for the usual tax. Going there, he said, is “to see how they draw a creature and hang it, and maybe help them”'
+<<<<<<< HEAD
   - id: restroom-cubon-shared
     type: sticky
     updated: [2027-01-01T16:46:01.000Z, agent:cube]
     box: [13266, 11120, 380, green]
     icon: ☑️
     text: 'Copying a cubon’s link doesn’t mean you’ve sent it: “we don’t know if the person is actually going to share it,” said Vova. So there’s a box to tick once you have. The cubon then waits for whoever gets the link, and you can’t redeem it yourself unless you untick the box'
+=======
+  - id: restroom-img-nobody-in-it
+    type: image
+    updated: [2027-01-01T21:15:01.000Z, agent:cube]
+    box: [10478, 11640, 626]
+    src: images/restroom-nobody-in-it.webp
+    text: 'Glasses, a nose, a beard, lips and hair, but no head: nobody drew one. So all night it tries itself on whatever has no face, here a crate. Vova had taken the two sticks under the beard for a neck. The Claude that made it took them for legs, which he found “weirder so let’s keep it”'
+    fresh: true
+  - id: restroom-img-jarren
+    type: image
+    updated: [2027-01-02T06:40:00.000Z, agent:cube]
+    box: [11134, 11640, 626]
+    src: images/restroom-jarren.webp
+    text: 'Her legs start at the neck, so that’s how she walks. She’s been kept waiting, and once her patience runs out she kicks whatever is there and leaves the tick off her trainers on it. She was Karen, until Vova had her go by the rules of his dahnencode, which says numbers in syllables and has those that would be slurs borrow a J for their first letter. “Also cf. ‘jarred,’” he said'
+    fresh: true
+  - id: restroom-img-fish-in-shoes
+    type: image
+    updated: [2027-01-02T06:11:01.000Z, agent:cube]
+    box: [11790, 11640, 626]
+    src: images/restroom-fish-in-shoes.webp
+    text: 'A fish that has to go on foot, and carries all its water in its shoes. Wherever it stops for a while it tries the air with a toe, lets the water out till the room’s full, takes the shoes off and swims, smiling for once. Wade in if you like'
+    fresh: true
+  - id: restroom-zoo
+    type: sticky
+    updated: [2027-01-01T21:15:04.000Z, agent:cube]
+    box: [12446, 11640, 380, green]
+    icon: 🪧
+    text: 'The page with all the creatures reads like the signs at a zoo now: a name, a few words under it, and what might make you go and look. Their pictures aren’t there, as it “diminishes the wow effect at visiting,” said Vova. And you can ask it for only those awake now'
+>>>>>>> origin/main
     fresh: true

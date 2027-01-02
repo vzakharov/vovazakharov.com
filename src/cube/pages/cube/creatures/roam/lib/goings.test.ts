@@ -20,7 +20,7 @@ import {
 import { freePlace, groundIn } from '@/cube/features/decor';
 
 import { type Goer, goingOver } from './goings';
-import { gapBetween } from './spots';
+import { gapBetween, movedBy } from './spots';
 import { type Threshold, thresholdOf } from './thresholds';
 
 const rolled = maze(planted);
@@ -120,5 +120,37 @@ describe('going to a place in a room', () => {
       assert.ok(gapBetween(last, place) < 1e-6);
       assert.ok(Math.abs(shortTurn(last.yaw - nth)) < 1e-6);
     }
+  });
+
+  it('never turns in an instant, however near the door the place is', () => {
+    let quickest = 0;
+    for (const { floor, from, to } of rooms.slice(0, 6)) {
+      for (const threshold of [from, to]) {
+        for (const off of [0.01, 0.03, 0.1]) {
+          for (let way = 0.1; way < 2 * Math.PI; way += 0.5) {
+            const place = movedBy(threshold.inside, off, way);
+            // The way it looks there is no part of where it turns to that.
+            const at = { ...place, yaw: way * 2 };
+            const spot = { at, via: { ...place, yaw: way * 3 } };
+            const ends =
+              threshold === from
+                ? ([from, spot] as const)
+                : ([spot, to] as const);
+            const going = goingOver(floor, ends, gait, 30);
+            let last = going.at(0);
+            for (let t = 0.05; t <= 30; t += 0.05) {
+              const next = going.at(t);
+              quickest = Math.max(
+                quickest,
+                Math.abs(shortTurn(next.yaw - last.yaw)),
+              );
+              assert.ok(gapBetween(last, next) < 0.05 * 5 * gait.speed);
+              last = next;
+            }
+          }
+        }
+      }
+    }
+    assert.ok(quickest < 0.25, `${quickest}`);
   });
 });

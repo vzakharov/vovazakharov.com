@@ -3,6 +3,8 @@
 
 import { HASH, wgsl } from '@/gpu/shared/shader';
 
+import { CAUSTICS } from '@/nature/shared/water';
+
 import { CORE, FINISH, LIGHT, STUFF } from '../../../kit';
 import { SHAPE } from '../../shape';
 
@@ -168,5 +170,6 @@ fn themeMaterial(s: Surf) -> Material {
   FINISH,
   STUFF,
   SHAPE,
+  CAUSTICS,
   LIGHT,
 );

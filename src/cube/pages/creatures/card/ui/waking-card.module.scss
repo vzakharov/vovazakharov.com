@@ -1,10 +1,21 @@
-// A sheet of paper, pinned to the wall.
+// A sheet of paper, pinned to the wall: the drawing, who it is, and to the
+// right what a zoo puts on a plate by the cage. One under another where that
+// does not fit.
 .card {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 44px 22px 22px;
+  display: grid;
+  grid-template:
+    'drawing name home' auto
+    'drawing lede home' 1fr / minmax(180px, 250px) 1fr minmax(240px, 290px);
+  gap: 14px 32px;
+  padding: 44px 28px 28px;
+
+  @media (width <= 860px) {
+    grid-template: 'name' 'drawing' 'lede' 'home' / 1fr;
+    gap: 12px;
+    padding: 44px 22px 22px;
+  }
+
   background: var(--paper);
   box-shadow:
     0 2px 1px rgb(0 0 0 / 33%),
@@ -30,15 +41,24 @@
 
   h2 {
     margin: 0;
-    font-size: 22px;
-    line-height: 1.2;
+    font-size: clamp(30px, 4vw, 42px);
+    font-weight: 500;
+    line-height: 1.1;
   }
 
-  small {
-    display: block;
+  header {
+    grid-area: name;
+  }
+
+  figure {
+    grid-area: drawing;
+    margin: 0;
+  }
+
+  figcaption {
+    margin-top: 8px;
     color: var(--faint);
-    font-size: 15px;
-    font-weight: 400;
+    text-align: center;
   }
 
   canvas {
@@ -84,15 +104,41 @@
   }
 }
 
-.title {
+.byline {
+  color: var(--faint);
+  font-size: 1.1em;
+}
+
+.lede {
+  grid-area: lede;
+  font-size: 1.15em;
+}
+
+.home {
+  display: flex;
+  flex-direction: column;
+  grid-area: home;
+  gap: 10px;
+  padding-left: 32px;
+  border-left: 1px solid rgb(0 0 0 / 18%);
+
+  @media (width <= 860px) {
+    padding: 12px 0 0;
+    border-top: 1px solid rgb(0 0 0 / 18%);
+    border-left: 0;
+  }
+}
+
+.place {
   display: flex;
   gap: 12px;
   align-items: center;
   justify-content: space-between;
+  color: var(--faint);
 }
 
 .now {
-  font-size: 30px;
+  font-size: 26px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;

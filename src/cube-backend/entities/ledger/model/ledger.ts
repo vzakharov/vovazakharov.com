@@ -120,6 +120,10 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
     return hung?.about === 'drawing' ? hung : null;
   };
 
+  /** What is kept of the strokes drawn in the restroom of key `room`. */
+  const keptOf = (room: string) =>
+    db.select().from(drawn).where(eq(drawn.room, room)).get();
+
   /** The pocket of `account`, null for one who has never had anything. */
   const pocketHeld = (account: string): Pocket | null => {
     const own = standing(thingOf(emptyPocket(account)));
@@ -234,10 +238,13 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
 
     /** What is drawn in the restroom of key `room` for anybody to see, null where nothing is. */
     drawnIn: (room: string): Drawing | null => {
-      const row = db.select().from(drawn).where(eq(drawn.room, room)).get();
+      const row = keptOf(room);
       if (row === undefined || pinnedIn(room)?.fate === 'hidden') return null;
       return strokesSchema.parse(row.redrawn ?? row.strokes);
     },
+
+    /** Whether the strokes of the drawing in the restroom of key `room` are kept here, be it hidden or not. */
+    hasDrawn: (room: string): boolean => keptOf(room) !== undefined,
 
     /** Drops the drawing in the restroom of key `room`. */
     dropDrawn: (room: string): void => {

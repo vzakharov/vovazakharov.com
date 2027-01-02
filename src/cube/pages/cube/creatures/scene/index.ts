@@ -3,16 +3,39 @@
  * answers with.
  */
 
-export { type During, eachNight, type WithRounds } from './model/nights';
+export {
+  type DeedOf,
+  type During,
+  eachNight,
+  eachPlannedNight,
+  type InOrder,
+  type NightOf,
+  outOfPaper,
+  type PlannedOf,
+  type RoundOf,
+  spreadOver,
+  type WhichStay,
+  type WithRounds,
+} from './model/nights';
 export {
   atHome,
   type CreatureAct,
   type CryOfNight,
+  type FloodAct,
   type LastingAct,
   type NightScene,
   type OnSheet,
   type OutAllNight,
   type OverPan,
 } from './model/scene';
-export { fromSheet, offSheet, PAPER_PIXEL } from './model/sheet';
+export {
+  fromSheet,
+  JUST_OFF,
+  lineLeaves,
+  offSheet,
+  onPicture,
+  PAPER_PIXEL,
+  PAPER_UNIT,
+  SHEET_MIDDLE,
+} from './model/sheet';
 export { type Cried, secondOf, soundingAt } from './model/sounding';
