@@ -1,0 +1,212 @@
+> ⛔ **DRAFT — DO NOT IMPLEMENT.** This plan is not approved. Do not edit source
+> while this file is named `*.draft.do-not-implement.md` — prep and spikes go in
+> `tmp/`. On an explicit operator go-ahead, `git mv` it to `*.in-progress.md`
+> and delete this banner (quoting the go-ahead in the commit) _before_ touching
+> code.
+
+# Trains for floor 20's metro
+
+Floor 20 has lines, tracks, stations and maps, and nothing running on them. This
+puts one train each way on every line. You can catch it, ride it, run from it,
+and be run over by it. Taken whole, in one session and one PR.
+
+Paths: `W/` is `src/cube/entities/world/`, `PC/` is `src/cube/pages/cube/`, `B/`
+is `src/cube-backend/`.
+
+## What a player gets
+
+- **One train each way on every line**, its place told by the line and the
+  shared clock alone. A ride takes as long as its track is long: 1 m/s² up to 50
+  km/h, the same down, 20 s of open doors.
+- **At a last station** the train takes one of the two platforms, rolled for
+  each arrival, over a scissors crossing just before it. The driver walks to the
+  other end and it leaves. Where two lines end at one platform of a Central, the
+  train that comes second takes the free track.
+- **Four kinds, rolled per line**: old, steel, shop window, and the rarer
+  office; colours, lamps, front, number of carriages and wear are rolled too. A
+  mannequin drives. A sign on the front says where it ends.
+- **Riding**: doors open on the platform's side and boarding is plain walking.
+  Aboard, you walk about the carriage. It shakes at every rail joint, the old
+  ones most and the office least, and each more or less by its wear. In a bend
+  your head leans out by how hard the bend pushes; in the worst you lose your
+  footing, as on the sleepers. Leave while riding and you are back in the same
+  seat, wherever the train has got to.
+- **Sound**: the rails sing first, then wind, horn, roar, brakes. Inside, wheels
+  knock over the joints and squeal in tight bends, and each kind has a voice:
+  creaks, rattling glass, a motor's whine, a hum with tapping blinds.
+- **Motion blur**, for trains alone: the train smears past a sharp platform, the
+  tunnel smears past a sharp carriage.
+- **On the track it kills.** The page sees the hit and says so; the death and
+  the waking up are the ones there are.
+- **A revenant it hits** is thrown some 30 m the way the train goes, lies, gets
+  up and hunts on. A burning one is out at once. They neither look out for
+  trains nor seek them.
+- **Maps give real ride minutes.**
+
+Not in this run: fare, controller, the toy train, a next-train clock.
+
+## What has been measured
+
+- Cold, as the site builds it, laying a whole line takes 0.15–0.25 s for most
+  and 1 s for a circle; nearly all of it is the lens, 2.25 ms for each 16×16
+  cell met. Laid once and kept, it costs nothing. So lines are laid off the
+  frame, and on the server a few stretches a tick.
+- Unbent length will not do in its place: a stretch is really 0.44–2.3 times as
+  long, which at a fixed time would be a train doing 20 to 115 km/h.
+- At 50 km/h a median bend pushes as a 2° tilt does, one in twenty as 10°, one
+  in a hundred as 21°. Trains do not slow for bends.
+- Track middle to platform edge is 1.55 m, so a carriage 2.8 m wide clears by 15
+  cm on the straight. A rigid 10 m carriage needs a bend of 83 m or more beside
+  a platform; part 2 measures what platforms have, and narrows or shortens the
+  carriage if they have less.
+
+## Parts, in order
+
+Each ends in a commit that stands on its own, with its tests.
+
+### 1. The timetable
+
+- `W/line/network`: `lineBy(towns, leg)` gives a whole line, its stops in one
+  direction, the same from whichever leg it is asked. Its name, and the path of
+  its dice, is its smallest stretch.
+- `W/line/run` (new sub-slice): a line's tracks joined end to end, each point's
+  distance along it in a typed array, and the distances trains stop at: a
+  platform's middle, an end's 7 rooms in, or 19 where the hall takes the
+  first 12.
+- `W/line/timetable` (new sub-slice): runs of a trapezoid's speed, dwells,
+  turning at the ends, half a period between an open line's two trains, a
+  circle's two going opposite ways, phase rolled by name.
+  `trainsAt(run, epochMs)` gives each train's distance, speed, heading, track
+  and doors.
+- The clash at a Central: an arrival looks only at the other line's stay that
+  began before it and overlaps it. No chain can form, since a line's own two
+  arrivals are minutes apart and a stay is under one.
+- Only sums, products, quotients and roots, as the tracks themselves.
+
+### 2. The train
+
+- `W/train` (new sub-slice): the dice, a carriage's plan (sides, doors, seats,
+  poles), and `carriagesAt`, each carriage a chord between its two bogies on the
+  track, crossing between tracks eased over the points.
+- `struckBy(carriages, from, to, body)`: what a train runs through between two
+  moments, swept, so no frame can skip over a body.
+- Measured here: bends beside platforms, steps of service doors near the track,
+  and room for the crossing before every last platform.
+
+### 3. Laid where it is needed
+
+- The page's maze worker answers one more question, a line's run by its name,
+  kept by name. Entering floor 20 asks for the lines in reach.
+- The server lays a few stretches a tick until it has the line, and until then
+  works out no hit.
+- One clock: nothing today corrects a computer's clock, and 100 ms is 1.4 m of
+  train. The socket's first word carries the server's time and the page counts
+  from that.
+
+### 4. Drawing
+
+- `PC/painter/trains`, a pipeline of its own shaped as `ink`'s and `glasses`'. A
+  kind is packed once, in the carriage's own frame, into a buffer that stays;
+  each frame writes a matrix per carriage. The stage's way for bodies would
+  repack and send some 8 MB a frame.
+- Opaque parts through `stuff`, with the room's light read per fragment;
+  interior lamps worked out in the shader; windows blended, after the walkers;
+  headlamps as `beams` in the frame's uniforms, in the metro alone, since
+  nothing stops them at a wall.
+- A carriage is drawn when any room under it is in the mesh.
+- Rails of the scissors crossing in `W/trackside`, with a gap in the live rail.
+- The same hook serves the cameras; portals get theirs.
+- The four kinds from the concept's measures, with more colours than it had, so
+  that lines side by side seldom match.
+
+### 5. Riding
+
+- `walk.ts` is at 396 lines and the server's `world.ts` at 397: both are split
+  first.
+- A standing train overrides `footingOf`: its sides are rails, and at an open
+  door the edge and the pit are gone. So boarding needs nothing new of the body.
+- `features/player/aboard` (new slice): aboard, the pose is the carriage's own,
+  walked with the carriage's own walls; the world's pose is worked out from it
+  and the clock each frame, for the eye, the sound and the presence.
+- `aboard` joins `locationSchema`, optional, so the movement, the last place and
+  the server's copy carry it together. Others place a rider by their own clock.
+  Back after the line has moved on or changed, you stand on the nearest platform
+  and never on the bed.
+- Shake, lean and stumble as above, through `slip.ts`'s tipping of the head;
+  calmed where the device asks for reduced motion.
+- At 2.8 rooms a second the picture would be rebuilt every 0.36 s. Rooms are
+  asked for ahead along the timetable, and the seat of the mesh moves several
+  rooms at a time. Checked on a whole ride: no Cubeworks sheet seen.
+
+### 6. Death on the track
+
+- The page sweeps its own body each frame with `struckBy`, the interval capped
+  after a hidden tab, and sends `{do: 'hit', at}`. The server asks the same
+  function whether a train was there then, and runs the death there is.
+- Signed out, the page holds the death itself, as it holds the rest.
+- A scene of its own in `dying.ts`: headlamps, horn, dark.
+- With no page open nothing hits you.
+
+### 7. Revenants
+
+- `B/features/beings/hunt`: every newly laid course is cut where a train would
+  meet it, followed by being thrown along the track's own points, lying and
+  getting up, clear of the rails. One new state, `felled`; then the hunt goes
+  on, or the way home.
+- A rider counts as out of reach, worked out by the server from the clock: the
+  hunter loses them and wanders, as when they are ashore.
+- The state's schema goes live with the trains, and a page left open from before
+  would not know it: the page learns to pass over a state it does not know.
+- Simulated on floor 20 for the slowest look before and after.
+
+### 8. Sound
+
+- `features/sound/trains`, on the follower the burning and the showers have: the
+  nearest two trains, each with its roar, rails and brakes; horn, doors, squeal
+  as shots begun from the timetable, so that everybody hears one train. Distance
+  is measured along the tunnel, a straight line there crossing walls.
+- Inside, a source at the ear, as the telephone's. The knocks heard are the
+  knocks that shake.
+- Listened to on the sound bench: a pass, a stop, a ride, each kind.
+
+### 9. Motion blur
+
+- A pass over the finished picture: each pixel's own speed from its distance and
+  what it belongs to, train or world, smeared over a shutter of 1/50 s and
+  capped. It runs only while a train moves in the picture or under the player.
+
+### 10. Maps, and the rest
+
+- `W/chart` takes minutes from the ride between two stations, which needs the
+  track between them alone, in place of a minute a border.
+- `/cube/metro` and the board's metro zone say what runs.
+- A `rehearse:train` with real keys and a local Worker: board, ride a stop, get
+  off; be run over, wake up; see a revenant thrown.
+
+## DRY notes
+
+- **One function for where a train is**, `trainsAt` with `carriagesAt`, read by
+  the page's picture, riding, death and sound, by the server's checks and by the
+  cameras. Nothing else knows a train's place.
+- **Reused as they are**: `coursesFrom`'s walking of a line, `trackBy`, the
+  eased crossing of `lib/ease`, `footingOf` for boarding, `walk` and `slip` for
+  the body, the follower and `telephone`'s ear source, `#kill` and `risenFrom`,
+  `brokenOff` and `chosen` for a cut course, `toldOf(…, null)` for a rider out
+  of reach.
+- **Duplicated on purpose**: the trains' pipeline does not go through the
+  stage's way for bodies. Bodies change shape every frame; a carriage never
+  does. One path for both would either resend carriages or keep bodies.
+- **Not extracted**: the concept's Blender scripts and the game's carriages
+  share measures, not code. They are different languages for different uses, and
+  the scripts are not in the repository.
+- **Shared with a later toy train**: `W/train` takes its kinds as data, so a
+  floor 21 would add a kind, a scale and its own line. Nothing is built for it
+  now.
+
+## Settled unless Vova says otherwise
+
+1. Trains run on the right.
+2. They do not slow for bends.
+3. The clock is corrected for the whole game, not for trains alone.
+4. A revenant whose prey has boarded loses them and wanders. It does not wait at
+   the next stop.
