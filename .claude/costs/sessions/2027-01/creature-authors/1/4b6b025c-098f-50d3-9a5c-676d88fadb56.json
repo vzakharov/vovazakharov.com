@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 141773,
+    "inputTokens": 141777,
     "cacheWrite5mTokens": 1904060,
-    "cacheWrite1hTokens": 2694712,
-    "cacheReadTokens": 124799896,
-    "outputTokens": 770054,
+    "cacheWrite1hTokens": 2697036,
+    "cacheReadTokens": 125213396,
+    "outputTokens": 770406,
     "thinkingTokens": 245347,
-    "responses": 599,
-    "costUsd": 71.87416968000001
+    "responses": 601,
+    "costUsd": 71.98251768000002
   },
   "estimate": {
     "at": "2027-01-02T08:06:46.638Z",
@@ -73,18 +73,18 @@
   "url": "https://claude.ai/code/session_01DaohkBkV85aemE7qr1yj66",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-02T04:12:17.478Z",
-  "lastResponseAt": "2027-01-02T08:07:23.021Z",
+  "lastResponseAt": "2027-01-02T08:16:36.148Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 773,
+    "inputTokens": 777,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 2694712,
-    "cacheReadTokens": 89696486,
-    "outputTokens": 403983,
+    "cacheWrite1hTokens": 2697036,
+    "cacheReadTokens": 90109986,
+    "outputTokens": 404335,
     "thinkingTokens": 150624,
-    "responses": 404,
-    "costUsd": 47.5797452
+    "responses": 406,
+    "costUsd": 47.6880932
   },
   "subagents": {
     "inputTokens": 295,
@@ -98,14 +98,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 135284,
+      "inputTokens": 135288,
       "cacheWrite5mTokens": 1904060,
-      "cacheWrite1hTokens": 2694712,
-      "cacheReadTokens": 124665878,
-      "outputTokens": 765572,
+      "cacheWrite1hTokens": 2697036,
+      "cacheReadTokens": 125079378,
+      "outputTokens": 765924,
       "thinkingTokens": 245347,
-      "responses": 578,
-      "costUsd": 71.86993960000001
+      "responses": 580,
+      "costUsd": 71.9782876
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 6489,
@@ -456,7 +456,7 @@
           "Read": 2
         },
         "estimatedTokens": 265,
-        "estimatedUsd": 0.002332
+        "estimatedUsd": 0.002438
       },
       "billedUsd": null
     }
