@@ -29,5 +29,5 @@ follows holds for all of it, and no checker catches a breach:
   only when an old sentence says another game, and costs players every table of
   scores. A game that merely goes otherwise, its hunters smarter, raises the
   minor part, as do new words and other games for machines to hold: scores stay,
-  and browsers look for their games again. `version.test.ts` beside it tells
-  which part a change to the language or the engine needs.
+  and browsers look for their games again. `version.test.ts` in `entities/game`
+  tells which part a change to the language or the engine needs.

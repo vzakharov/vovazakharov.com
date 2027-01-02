@@ -3,10 +3,10 @@ import { describe, it } from 'node:test';
 
 import { chanceAt } from '@/dice/shared/roll';
 
+import { LANGUAGE_VERSION } from '@/arcade/shared/language-version';
 import { LISTED } from '@/arcade/shared/scores';
 import {
   completeScript,
-  LANGUAGE_VERSION,
   type Outcome,
   outcomeOf,
   readScript,

@@ -1,4 +1,4 @@
-import { PAD } from '@/arcade/entities/game';
+import { PAD } from '@/arcade/shared/pad';
 
 /** How far from its middle, as a share of its size, the stick has to be pushed. */
 const SLACK = 0.13;

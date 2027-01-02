@@ -1,6 +1,6 @@
 import type { CanDispose } from '@/kernel/shared/typings';
 
-import { PAD } from '@/arcade/entities/game';
+import { PAD } from '@/arcade/shared/pad';
 import type { WithPicture } from '@/arcade/features/picture';
 
 import type { WithPlay } from '../../play';

@@ -27,7 +27,6 @@ export {
   type Happening,
   HAPPENINGS,
   isSolid,
-  PAD,
   STICKS,
   type Tell,
   TELL_NOBODY,

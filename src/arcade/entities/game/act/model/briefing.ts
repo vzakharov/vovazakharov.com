@@ -1,6 +1,7 @@
 import type { Ticked } from '@/kernel/shared/typings';
 
-import { PAD } from '../../engine';
+import { PAD } from '@/arcade/shared/pad';
+
 import type { Place } from './run';
 
 /** What stands before a game: the card that tells of it and of all inside it, or, on a board just come into, a reminder. */

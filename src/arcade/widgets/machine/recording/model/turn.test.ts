@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it, mock } from 'node:test';
 
 import { blankGlass } from '@/arcade/shared/glass';
-import { PAD } from '@/arcade/entities/game';
+import { PAD } from '@/arcade/shared/pad';
 
 import type { Play } from '../../play';
 import { pictureSeen } from './recording.test-kit';

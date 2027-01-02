@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { blankWorld, PAD } from '../../engine';
+import { PAD } from '@/arcade/shared/pad';
+
+import { blankWorld } from '../../engine';
 import { type Briefing, briefingOf } from './briefing';
 import type { Place } from './run';
 

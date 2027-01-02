@@ -11,6 +11,8 @@ import { z } from 'zod';
 
 import { pathHash } from '@/dice/shared/roll';
 
+import { LANGUAGE_VERSION } from '@/arcade/shared/language-version';
+
 import { TICKS } from '../../design';
 import { bodiesSeen, type Tell } from '../../engine';
 import type { Part } from '../../grammar';
@@ -20,7 +22,6 @@ import { fidgeting } from './fidgeting.test-kit';
 import { type Bare, bareOf } from './outcome';
 import { runOf } from './run';
 import { type Act, spellScript } from './script';
-import { LANGUAGE_VERSION } from './version';
 
 // test-reads: src/arcade/entities/game/act/model/version.sentences.json
 

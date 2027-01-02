@@ -1,5 +1,6 @@
 import { chanceAt } from '@/dice/shared/roll';
 
+import { PAD } from '@/arcade/shared/pad';
 import type { Stepped } from '@/arcade/shared/steps';
 
 import { type Control, type Design, isFaller } from '../../design';
@@ -11,7 +12,6 @@ import {
   type Game,
   holdsOf,
   isUnderWay,
-  PAD,
   STICKS,
   type Tell,
   TELL_NOBODY,

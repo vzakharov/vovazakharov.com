@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { PAD } from '@/arcade/shared/pad';
+
 import type { Control } from '../../../design';
 import { LAMPS } from '../../../design/index.test-only';
 import { begin } from '../../round';
@@ -9,7 +11,6 @@ import {
   gameOf,
   HEADING,
   mark,
-  PAD,
   PLAYER,
   real,
   TELL_NOBODY,

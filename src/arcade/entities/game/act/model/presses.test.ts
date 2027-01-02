@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { PAD } from '../../engine';
+import { PAD } from '@/arcade/shared/pad';
+
 import { pressesFed, pressesRead, pressing } from './presses';
 
 const { left, right, button } = PAD;

@@ -40,18 +40,18 @@ they are about to be surprised.
 Each slice ships whole and is worth having alone, two can be worked on at once,
 and each open PR in the way holds up one slice rather than all four.
 
-**Parent: Load `/cube` in pieces.** No open issue tracks it. Its children:
+**Parent: Load `/cube` in pieces**, #393. Its children:
 
-1. **The arcade comes when a cabinet is seen.** Brings what the others reuse: a
-   way to ask for code and carry on without it, a check that keeps such code out
-   of the first download, and earlier deploys' scripts kept on the site. Touches
-   next to nothing in the open PRs. **This plan specs it.**
-2. **A folder for each creature.** No change for players. After
+1. **The arcade comes when a cabinet is seen**, #394. Brings what the others
+   reuse: a way to ask for code and carry on without it, a check that keeps such
+   code out of the first download, and earlier deploys' scripts kept on the
+   site. Touches next to nothing in the open PRs. **This plan specs it.**
+2. **A folder for each creature**, #395. No change for players. After
    [vzakharov/vovazakharov.com#390](https://github.com/vzakharov/vovazakharov.com/pull/390),
    which edits the shared habits file. Independent of slice 1.
-3. **Creatures come when somebody gets near.** After slices 1 and 2.
-4. **Floors and the outdoors come ahead of the player.** After slice 1 and #383,
-   which brings the sheet and changes how rooms take a floor's look.
+3. **Creatures come when somebody gets near**, #396. After slices 1 and 2.
+4. **Floors and the outdoors come ahead of the player**, #397. After slice 1 and
+   #383, which brings the sheet and changes how rooms take a floor's look.
 
 Related, and not closed by any of them:
 [vzakharov/vovazakharov.com#236](https://github.com/vzakharov/vovazakharov.com/issues/236)

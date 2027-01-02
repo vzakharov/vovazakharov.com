@@ -1,4 +1,4 @@
-import { PAD } from '@/arcade/entities/game';
+import { PAD } from '@/arcade/shared/pad';
 
 /** What each key holds, by position, so any layout plays. */
 const KEYS: Readonly<Record<string, number>> = {

@@ -4,8 +4,8 @@ import { describe, it } from 'node:test';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import { blankGlass } from '@/arcade/shared/glass';
+import { PAD } from '@/arcade/shared/pad';
 import { finished } from '@/arcade/shared/steps';
-import { PAD } from '@/arcade/entities/game';
 
 import type { Answer, Ask, Moment, Order } from '../../asks';
 import { answered } from '../../critic/index.test-only';

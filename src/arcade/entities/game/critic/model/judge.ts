@@ -1,3 +1,4 @@
+import { PAD } from '@/arcade/shared/pad';
 import type { Stepped } from '@/arcade/shared/steps';
 
 import { type Decided, type Design, TICKS } from '../../design';
@@ -5,7 +6,6 @@ import {
   begin,
   type Game,
   gameOf,
-  PAD,
   standingOf,
   type Tallied,
   type World,

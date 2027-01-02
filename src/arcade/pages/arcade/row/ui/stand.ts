@@ -1,5 +1,5 @@
 import { blankGlass, GLASS, type Glass } from '@/arcade/shared/glass';
-import { PAD } from '@/arcade/entities/game';
+import { PAD } from '@/arcade/shared/pad';
 import type { Held } from '@/arcade/widgets/machine';
 
 import { leaning } from '../../hands';

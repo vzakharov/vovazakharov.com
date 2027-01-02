@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { blankGlass } from '@/arcade/shared/glass';
-import { PAD } from '@/arcade/entities/game';
+import { PAD } from '@/arcade/shared/pad';
 
 import { designOf, machineOf } from '../../machine/index.test-only';
 import { PAGE_STANDS } from '../../screens';

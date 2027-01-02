@@ -44,4 +44,3 @@ export {
   type Script,
   spellScript,
 } from './model/script';
-export { LANGUAGE_VERSION } from './model/version';
