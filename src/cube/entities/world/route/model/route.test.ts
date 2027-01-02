@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { maze } from '../../maze';
+import { maze, type RolledMaze } from '../../maze';
 import { METRO_FLOOR } from '../../metro';
 import { type Room, roomKey } from '../../room';
 import { eastKind, kindIn, planted, roomBeyond } from '../../wall';
@@ -79,6 +79,27 @@ describe('route', () => {
     const [from, to] = [at(264_347n, 261_253n), at(264_347n, 261_263n)];
     assert.equal([...route(rolled, METRO_FLOOR, from, to)].length, 10);
     assert.equal(roomsTo(rolled, from, to, 64), 10);
+  });
+
+  it("looks for a walk of the metro's floor once, however often it is asked for", () => {
+    let asked = 0;
+    const counted: RolledMaze = {
+      ...rolled,
+      // What is kept of a maze is kept by its number: nothing is, of this one.
+      number: 'counted',
+      cutKind: (n, wall) => {
+        asked += 1;
+        return rolled.cutKind(n, wall);
+      },
+    };
+    const at = (x: bigint, y: bigint): Room => ({ n: METRO_FLOOR, x, y });
+    const [from, to] = [at(264_262n, 261_420n), at(264_293n, 261_420n)];
+    const steps = [...route(counted, METRO_FLOOR, from, to)];
+    const once = asked;
+    assert.ok(once > 0);
+    assert.deepEqual([...route(counted, METRO_FLOOR, from, to)], steps);
+    assert.equal(roomsTo(counted, from, to, 200), steps.length);
+    assert.equal(asked, once);
   });
 
   it('walks few rooms for every room of distance', () => {

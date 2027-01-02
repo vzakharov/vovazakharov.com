@@ -5,7 +5,7 @@ import { memo } from '@/dice/shared/lib/memo';
 import { type Arm, CELL_SIDE, cellsAt, type Edge } from '../../floor';
 import type { RolledMaze } from '../../maze';
 import { METRO_FLOOR } from '../../metro';
-import { type Cell, type Room, roomKey } from '../../room';
+import type { Cell, Room } from '../../room';
 import {
   alongOf,
   OPENINGS,
@@ -14,7 +14,7 @@ import {
   wayWithin,
 } from '../../wall';
 import { type Passing, passingBy, roomBefore, sidesBetween } from './passing';
-import { NEAR_WALK, roundMetro, shortest } from './round-metro';
+import { NEAR_WALK, roundMetro, shortest, walkKey } from './round-metro';
 
 /**
  * The quadrants of a block of cells in ring order, each by its half east and
@@ -288,24 +288,18 @@ export const roomsTo = (
   to: Cell,
   most: number,
 ): number =>
-  walksCounted(
-    [rolled.number, roomKey(from), to.x, to.y, most].join('/'),
-    () => {
-      const { n } = from;
-      if (n !== METRO_FLOOR) {
-        const [here, there] = [
-          placeIn(rolled, n, from),
-          placeIn(rolled, n, to),
-        ];
-        return walkedTo(rolled, n, here, there, most);
-      }
-      if (most <= NEAR_WALK)
-        return shortest(rolled, from, to, most)?.length ?? Infinity;
-      if (sidesBetween(from, to) > most) return Infinity;
-      const { steps, whole } = firstOf(route(rolled, n, from, to), most);
-      return whole ? steps.length : Infinity;
-    },
-  );
+  walksCounted(walkKey(rolled, from, to, most), () => {
+    const { n } = from;
+    if (n !== METRO_FLOOR) {
+      const [here, there] = [placeIn(rolled, n, from), placeIn(rolled, n, to)];
+      return walkedTo(rolled, n, here, there, most);
+    }
+    if (most <= NEAR_WALK)
+      return shortest(rolled, from, to, most)?.length ?? Infinity;
+    if (sidesBetween(from, to) > most) return Infinity;
+    const { steps, whole } = firstOf(route(rolled, n, from, to), most);
+    return whole ? steps.length : Infinity;
+  });
 
 function walkedTo(
   rolled: RolledMaze,

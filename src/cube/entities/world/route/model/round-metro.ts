@@ -1,3 +1,5 @@
+import { memo } from '@/dice/shared/lib/memo';
+
 import { CheapestFirst, type Costed } from '@/cube/shared/lib/cheapest-first';
 
 import type { RolledMaze } from '../../maze';
@@ -26,8 +28,35 @@ type Reached = InRoomOf &
 /** The longest walk that is looked for among all there are, in rooms: a few thousand rooms are looked through for one at worst. */
 export const NEAR_WALK = 128;
 
-/** The shortest walk from `from` to `to` through what stands open, doors among it; null where it takes more than `most` rooms. */
-export function shortest(
+/** What a walk of at most `most` rooms is remembered by: its maze, its ends and that. */
+export const walkKey = (
+  rolled: RolledMaze,
+  from: Room,
+  to: Cell,
+  most: number,
+): string => [rolled.number, roomKey(from), to.x, to.y, most].join('/');
+
+/** How many walks are remembered: those of one pack about its quarry, in a few MB. */
+const WALKS_KEPT = 2 ** 8;
+const walks = memo<readonly Passing[] | null>(WALKS_KEPT);
+
+/**
+ * The shortest walk from `from` to `to` through what stands open, doors among
+ * it; null where it takes more than `most` rooms. It is remembered, for one
+ * walk is asked for several times over: to count it, to take it, and to tell
+ * which side whoever takes it comes by.
+ */
+export const shortest = (
+  rolled: RolledMaze,
+  from: Room,
+  to: Cell,
+  most: number,
+): readonly Passing[] | null =>
+  walks(walkKey(rolled, from, to, most), () =>
+    searched(rolled, from, to, most),
+  );
+
+function searched(
   rolled: RolledMaze,
   from: Room,
   to: Cell,
