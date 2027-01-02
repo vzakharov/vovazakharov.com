@@ -36,6 +36,7 @@ import {
   type Within,
 } from './pieces';
 import {
+  asCell,
   METRO_FLOOR,
   type MetroRoom,
   metroRoomAt,
@@ -336,10 +337,7 @@ export function metroDoors(
     const { service, through } = waysBy(room);
     const own = metroRoomAt(room);
     const from = through.get(own);
-    if (from !== undefined) {
-      const [x, y] = placeOfMetroRoom(from);
-      return isBehind({ x: BigInt(x), y: BigInt(y) });
-    }
+    if (from !== undefined) return isBehind(asCell(placeOfMetroRoom(from)));
     return service.has(own) || isCutOff(room);
   }
 

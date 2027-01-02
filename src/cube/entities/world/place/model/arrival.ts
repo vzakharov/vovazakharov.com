@@ -47,8 +47,8 @@ function openAhead(walls: Doored, room: Room, step: Step): number {
 }
 
 /**
- * The side `suite` is gone out of by that sees the most rooms on, or, with every side of
- * it shut, that has a door.
+ * The side `suite` is gone out of by that sees the most rooms on, or, with
+ * every side of it shut, that has a door.
  */
 export function wayOut(walls: Doored, suite: Suite): RoomSide {
   const own = new Set(suite.map((room) => roomKey(room)));

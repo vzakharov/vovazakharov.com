@@ -4,6 +4,9 @@ export type Spot = readonly [x: number, y: number];
 /** A corner of the floor's regions, by how many regions are west and north of it. */
 export type Crossroads = readonly [i: number, j: number];
 
+export const isSameSpot = (a: Spot, b: Spot): boolean =>
+  a[0] === b[0] && a[1] === b[1];
+
 export const squaredBetween = ([ax, ay]: Spot, [bx, by]: Spot): number =>
   (ax - bx) * (ax - bx) + (ay - by) * (ay - by);
 

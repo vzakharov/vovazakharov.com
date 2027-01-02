@@ -129,9 +129,9 @@ function laidOf(
 
 /**
  * `arch` in `wall`, each quad in the frame of the room it faces into: two piers
- * and the curve over them with the block for its board, out of both faces of the
- * wall, and what is left of the wall over that. `footOf` is how high the lowest of a room's floor is, from
- * 0 down, where its wall starts.
+ * and the curve over them with the block for its board, out of both faces of
+ * the wall, and what is left of the wall over that. `footOf` is how high the
+ * lowest of a room's floor is, from 0 down, where its wall starts.
  */
 export function archedWall(
   wall: DoorWall,

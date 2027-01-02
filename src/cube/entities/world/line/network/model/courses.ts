@@ -8,6 +8,7 @@
 import {
   type Corner,
   type Crossroads,
+  isSameSpot,
   placeOfCorner,
   type Spot,
   TOWN,
@@ -16,6 +17,7 @@ import {
   crossroadsIn,
   type Halt,
   haltBy,
+  isTown,
   type Leg,
   passBeyond,
   type Towns,
@@ -37,7 +39,8 @@ export type Course = Bound & {
   isCircle: boolean;
 };
 
-const isSame = (a: Spot, b: Spot): boolean => a[0] === b[0] && a[1] === b[1];
+const isThrough = ({ town, line }: Leg): boolean =>
+  town.lines.indexOf(line) < THROUGH_LINES;
 
 /** The place towns meet at that a through line of the town at `at` turns about, in towns from the floor's first: it comes in over the west or east side, and goes out over the north or south one. */
 function turnedAbout(at: Spot, corners: readonly Corner[]): Spot | null {
@@ -58,21 +61,19 @@ const ABOUT = [
 ] as const;
 
 /** The place a leg's line goes round, where that is a circle line; null where it is none. */
-export function circledBy(
-  { townAt, towns }: Towns,
-  { at, town, line }: Leg,
-): Spot | null {
-  if (town.lines.indexOf(line) >= THROUGH_LINES) return null;
-  const middle = turnedAbout(at, line.corners);
+export function circledBy(towns: Towns, leg: Leg): Spot | null {
+  if (!isThrough(leg)) return null;
+  const middle = turnedAbout(leg.at, leg.line.corners);
   if (middle === null) return null;
   const isRound = ABOUT.every(([x, y]) => {
     const beside: Spot = [middle[0] + x, middle[1] + y];
-    if (beside.some((by) => by < 0 || by >= towns)) return false;
-    return townAt(beside)
+    if (!isTown(towns, beside)) return false;
+    return towns
+      .townAt(beside)
       .lines.slice(0, THROUGH_LINES)
       .some(({ corners }) => {
         const about = turnedAbout(beside, corners);
-        return about !== null && isSame(about, middle);
+        return about !== null && isSameSpot(about, middle);
       });
   });
   return isRound ? middle : null;
@@ -84,17 +85,16 @@ type Told = { home: Crossroads | null };
 /** The crossroads a line goes by from a corner of its town, by `step` along its corners, as far as it is told. */
 function pastBy(
   towns: Towns,
-  { at, town, line, nthCorner }: Leg,
+  leg: Leg,
   step: -1 | 1,
   told: Told,
 ): Crossroads[] {
+  const { at, town, line, nthCorner } = leg;
   const { corners } = line;
-  const { hub, lines } = town;
-  const isThrough = lines.indexOf(line) < THROUGH_LINES;
   const isLast = (corner: Corner): boolean =>
     told.home === null
-      ? isThrough && corner === hub
-      : isSame(crossroadsIn(at, corner), told.home);
+      ? isThrough(leg) && corner === town.hub
+      : isSameSpot(crossroadsIn(at, corner), told.home);
   const onward =
     step === 1
       ? corners.slice(nthCorner + 1)

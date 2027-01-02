@@ -1,4 +1,4 @@
-import type { Crossroads, Spot } from '../../grid';
+import { type Crossroads, isSameSpot, type Spot } from '../../grid';
 import { type Course, coursesFrom, haltBy, type Towns } from '../../network';
 import { TRACK_BY, type Tracks } from './tracks';
 
@@ -32,8 +32,7 @@ export const headings =
     function trackToward(by: Crossroads): readonly Spot[] {
       const track = trackBy(...stretchBetween(at, by));
       if (track === null) throw new Error('No track where a line goes on');
-      const [first] = track.joins;
-      const own = first[0] === at[0] && first[1] === at[1] ? 0 : 1;
+      const own = isSameSpot(track.joins[0], at) ? 0 : 1;
       const along = track.points.filter(
         (_, nth) =>
           track.by[nth] === TRACK_BY.platform && track.ofJoin[nth] === own,

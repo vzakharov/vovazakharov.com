@@ -111,11 +111,12 @@ function archSeen(
 
 /**
  * The walls of a set of rooms on one floor: each room's east and south walls,
- * and its west and north ones where no room of the set stands beyond them.
- * The cube's outer walls are always closed; an open wall is drawn as nothing but
+ * and its west and north ones where no room of the set stands beyond them. The
+ * cube's outer walls are always closed; an open wall is drawn as nothing but
  * the arch it may be, one of its station's by `archOf`, a door as its doorway,
  * its leaf shut unless it is `opened`, and of a wall that gave way to a slanted
- * one what of it stands, beside the slanted one itself. `footOf` is how high the lowest of a room's floor is, from 0 down.
+ * one what of it stands, beside the slanted one itself. `footOf` is how high
+ * the lowest of a room's floor is, from 0 down.
  */
 export function walls(
   rolled: RolledMaze,

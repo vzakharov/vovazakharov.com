@@ -117,6 +117,8 @@ export const placeOfMetroRoom = (room: MetroRoom): Spot => [
   Math.floor(room / METRO_SIDE),
 ];
 
+export const asCell = ([x, y]: Spot): Cell => ({ x: BigInt(x), y: BigInt(y) });
+
 /** The rooms beside one, east, south, west and north, but those past the floor's sides. */
 export function metroBeside(room: MetroRoom): MetroRoom[] {
   const [x, y] = placeOfMetroRoom(room);
@@ -130,11 +132,9 @@ export function metroBeside(room: MetroRoom): MetroRoom[] {
 
 /** The wall between two rooms side by side. */
 export function metroWallBetween(a: MetroRoom, b: MetroRoom): Wall {
-  const [x, y] = placeOfMetroRoom(Math.min(a, b));
   return {
     across: Math.abs(a - b) === 1 ? 'east' : 'south',
-    x: BigInt(x),
-    y: BigInt(y),
+    ...asCell(placeOfMetroRoom(Math.min(a, b))),
   };
 }
 

@@ -105,14 +105,15 @@ type Act = { actFor: number } & (
 export type Striding = Cued & { strode: number };
 
 /**
- * The body and what it is up to. `act` is null while it stands or walks,
- * whole or shrunk, which its pose's scale tells apart; `pill` is the one off
- * its shelf, in the hand or swallowed and not yet out of sight; `match` the
- * one in the hands, and `found` the find a hand has gone to, either of which
- * it may walk about with; `thrown` the last match they threw, while there is
- * anything of it to see; `strode` is how far it has walked since its last
- * footfall, in its own room sides; `leant`, for how many seconds it has walked
- * into an edge it could climb; `slips` is what a track has lately done to its feet; `cues` is what happened in the frame that made this player.
+ * The body and what it is up to. `act` is null while it stands or walks, whole
+ * or shrunk, which its pose's scale tells apart; `pill` is the one off its
+ * shelf, in the hand or swallowed and not yet out of sight; `match` the one in
+ * the hands, and `found` the find a hand has gone to, either of which it may
+ * walk about with; `thrown` the last match they threw, while there is anything
+ * of it to see; `strode` is how far it has walked since its last footfall, in
+ * its own room sides; `leant`, for how many seconds it has walked into an edge
+ * it could climb; `slips` is what a track has lately done to its feet; `cues`
+ * is what happened in the frame that made this player.
  */
 export type Player = WithMatch &
   WithFound &

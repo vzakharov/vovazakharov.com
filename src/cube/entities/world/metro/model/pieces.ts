@@ -45,13 +45,13 @@ export type Within = { regions: readonly Region[]; opened: readonly Wall[] };
 
 /** What is knocked through for the scraps. */
 export type Knocked = {
-  /** The walls of the maze a scrap is come to through now. */
+  /** The walls of the maze a scrap is come to through. */
   knocked: ReadonlySet<string>;
   /** The room of another region each room of a scrap is come to from, where it is from one. */
   through: ReadonlyMap<MetroRoom, MetroRoom>;
 };
 
-/** What a region is in now. */
+/** What is left of a region. */
 export type Left = WithBeside &
   Knocked & {
     /** The pieces that open to none of their region's others, the largest first. */

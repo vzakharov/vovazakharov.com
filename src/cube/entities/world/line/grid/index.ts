@@ -26,6 +26,7 @@ export {
 } from './model/lattice';
 export {
   type Crossroads,
+  isSameSpot,
   lengthBetween,
   type Spot,
   squaredBetween,

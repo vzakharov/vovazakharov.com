@@ -15,7 +15,8 @@ function widened(from: number, to: number, size: number): [number, number] {
 /**
  * What the map of a line that goes by `along` shows: all of it, no nearer an
  * edge than a square. No map is taller than wide, or more than twice as wide as
- * tall, so that on a sheet somewhat wider than tall its squares stay near square.
+ * tall, so that on a sheet somewhat wider than tall its squares stay near
+ * square.
  */
 export function frameOf(along: readonly Crossroads[]): Between {
   const [xs, ys] = [along.map(([x]) => x), along.map(([, y]) => y)];

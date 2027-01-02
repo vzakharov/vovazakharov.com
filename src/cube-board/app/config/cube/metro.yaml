@@ -230,7 +230,7 @@ items:
     updated: [2027-01-02T11:30:00.000Z, agent:cube]
     box: [19444, 2560, 380, blue]
     icon: 🕰️
-    text: 'No metres or kilometres on a map, only time. In the game it’s the minutes by train from one station to the next. They’re rough until there are trains: then they’ll come from the track’s real length, with braking and pulling away. Vova: “using "our" distances breaks the idea that it’s all in a 5x5x5m cube”'
+    text: 'A map tells how far in time. In the game it’s the minutes by train from one station to the next. They’re rough until there are trains: then they’ll come from the track’s real length, with braking and pulling away. Vova: “using "our" distances breaks the idea that it’s all in a 5x5x5m cube”'
     fresh: true
   - id: metro-backrooms
     type: sticky

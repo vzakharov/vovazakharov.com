@@ -68,14 +68,14 @@ const slantedIn = (
   });
 
 /**
- * The closed walls a body in `pose`'s room can touch, as segments on the
- * lines `u = 0`, `u = 1`, `v = 0` and `v = 1` of that room's frame, the piers of
+ * The closed walls a body in `pose`'s room can touch, as segments on the lines
+ * `u = 0`, `u = 1`, `v = 0` and `v = 1` of that room's frame, the piers of
  * arches among them, and the slanted ones across its corners and those of the
- * rooms beside it. The closed
- * walls' ends are the door jambs; floor 1's wall stands either side of the
- * doorway out of the cube, and so does the wall of the door `walls` holds
- * ajar, whose leaf stands where it has turned to. One still turning into the
- * body's own room goes past the body instead, which it would pin to the wall.
+ * rooms beside it. The closed walls' ends are the door jambs; floor 1's wall
+ * stands either side of the doorway out of the cube, and so does the wall of
+ * the door `walls` holds ajar, whose leaf stands where it has turned to. One
+ * still turning into the body's own room goes past the body instead, which it
+ * would pin to the wall.
  */
 export function closedWalls(pose: Pose, walls: Ways): Segment[] {
   const { n, x, y } = pose;

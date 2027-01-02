@@ -2,9 +2,16 @@ import { METRE } from '@/cube/shared/lib/room-shape';
 
 import type { WithStation } from '../../chart';
 import type { Wall } from '../../floor';
-import type { Crossing, Crossroads, Spot } from '../../line';
-import type { Cell, GroundPose } from '../../room';
 import {
+  type Crossing,
+  type Crossroads,
+  isSameSpot,
+  lengthBetween,
+  type Spot,
+} from '../../line';
+import type { GroundPose } from '../../room';
+import {
+  asCell,
   METRO_FLOOR,
   METRO_SIDE,
   type MetroRoom,
@@ -47,19 +54,15 @@ const from = ([x, y]: Spot, [dx, dy]: Spot, by: number): Spot => [
   x + dx * by,
   y + dy * by,
 ];
-const apart = ([ax, ay]: Spot, [bx, by]: Spot): number =>
-  Math.hypot(ax - bx, ay - by);
-
 const along = (yaw: number): Spot => [Math.cos(yaw), Math.sin(yaw)];
 
 const floored = ([x, y]: Spot): Spot => [Math.floor(x), Math.floor(y)];
-const cellOfSpot = ([x, y]: Spot): Cell => ({ x: BigInt(x), y: BigInt(y) });
 
 /** The room at a place; null past the floor's sides. */
 const roomUnder = (at: Spot): MetroRoom | null => {
   const place = floored(at);
   return place.every((on) => on >= 0 && on < METRO_SIDE)
-    ? metroRoomAt(cellOfSpot(place))
+    ? metroRoomAt(asCell(place))
     : null;
 };
 
@@ -73,7 +76,7 @@ function isClearOfColumns(at: Spot, yaw: number): boolean {
   const way = along(yaw);
   return [Math.floor(x), Math.ceil(x)].every((column) =>
     [Math.floor(y), Math.ceil(y)].every((row) => {
-      const far = apart(at, [column, row]);
+      const far = lengthBetween(at, [column, row]);
       if (far < COLUMNS.off) return false;
       const ahead = (column - x) * way[0] + (row - y) * way[1];
       return far > COLUMNS.before || ahead < far * Math.cos(COLUMNS.within);
@@ -111,10 +114,8 @@ export function platformCameras(
     if (roomUnder(other) === null) return false;
     const [[x, y], [i, j]] = [floored(one), floored(other)];
     return (
-      (x === i ||
-        isOpen({ across: 'east', ...cellOfSpot([Math.min(x, i), y]) })) &&
-      (y === j ||
-        isOpen({ across: 'south', ...cellOfSpot([i, Math.min(y, j)]) }))
+      (x === i || isOpen({ across: 'east', ...asCell([Math.min(x, i), y]) })) &&
+      (y === j || isOpen({ across: 'south', ...asCell([i, Math.min(y, j)]) }))
     );
   }
 
@@ -145,7 +146,7 @@ export function platformCameras(
     const isOfStation = (at: Spot): boolean => {
       const room = roomUnder(at);
       const of = room === null ? null : crossroadsOf(room);
-      return of !== null && of[0] === station[0] && of[1] === station[1];
+      return of !== null && isSameSpot(of, station);
     };
     const tracks = tracksBy(trackedAt);
     let best: { at: Spot; yaw: number; seen: number } | null = null;
@@ -153,7 +154,8 @@ export function platformCameras(
       for (const side of [1, -1]) {
         const at = from(on, [-way[1] * side, way[0] * side], OFF);
         if (!isOfStation(at) || !isClearOfLamps(at)) continue;
-        if (tracks.some((other) => apart(other.at, at) < OFF_OTHERS)) continue;
+        if (tracks.some((other) => lengthBetween(other.at, at) < OFF_OTHERS))
+          continue;
         if (!isClearOfWalls(at)) continue;
         for (const heading of [1, -1]) {
           // Going on, a place to the right of the track has it to the left.
@@ -171,7 +173,7 @@ export function platformCameras(
     const [west, north] = floored(at);
     return {
       n: METRO_FLOOR,
-      ...cellOfSpot([west, north]),
+      ...asCell([west, north]),
       u: at[0] - west,
       v: at[1] - north,
       yaw,

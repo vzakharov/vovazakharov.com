@@ -1,4 +1,4 @@
-/** What every page of the beings built to be published as an Artifact is put together with. */
+/** What every page built to be published as an Artifact is put together with. */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -8,19 +8,25 @@ const PAGE_SLOTS = {
   styles: '<!-- styles -->',
 } as const;
 
+/** The switches of the cube's world as a build defines them: as this run has them, each on by default. */
+export const BUILD_SWITCHES = Object.fromEntries(
+  (
+    [
+      'NEXT_PUBLIC_CUBE_SLANTS',
+      'NEXT_PUBLIC_CUBE_TUNNEL_SLANTS',
+      'NEXT_PUBLIC_CUBE_STATION_ARCHES',
+    ] as const
+  ).map((name) => [
+    `process.env.${name}`,
+    JSON.stringify(process.env[name] ?? 'on'),
+  ]),
+);
+
 /** The settings the game is built with, for a page that has no server to call. */
 export const SERVERLESS = {
   'process.env.NEXT_PUBLIC_CUBE_BACKEND': 'undefined',
-  'process.env.NEXT_PUBLIC_CUBE_SLANTS': JSON.stringify(
-    process.env.NEXT_PUBLIC_CUBE_SLANTS ?? 'on',
-  ),
-  'process.env.NEXT_PUBLIC_CUBE_TUNNEL_SLANTS': JSON.stringify(
-    process.env.NEXT_PUBLIC_CUBE_TUNNEL_SLANTS ?? 'on',
-  ),
-  'process.env.NEXT_PUBLIC_CUBE_STATION_ARCHES': JSON.stringify(
-    process.env.NEXT_PUBLIC_CUBE_STATION_ARCHES ?? 'on',
-  ),
-} as const;
+  ...BUILD_SWITCHES,
+};
 
 /** `page` holding `text` in place of `slot`. */
 function filled(page: string, slot: string, text: string): string {
