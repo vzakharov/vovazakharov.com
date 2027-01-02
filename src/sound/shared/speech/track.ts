@@ -1,6 +1,7 @@
-import type { Ticked } from '@/kernel/shared/typings';
+import type { Ranged, Ticked } from '@/kernel/shared/typings';
 
-import { ENDINGS, type Key } from './endings';
+import { creaking, type Key } from './creak';
+import { ENDINGS } from './endings';
 import type { Line, Uttered } from './line';
 import { type Band, type Formants, type PhoneSpec, SPECS } from './phone';
 import { lasting, type Piece, PIECES, quiet, voices } from './pieces';
@@ -262,6 +263,19 @@ function pitchKeys(
   });
 }
 
+/** When the throat is to creak: over each run of sounds that do. */
+function creaksIn(phones: readonly Placed[]): Ranged[] {
+  const spans: Ranged[] = [];
+  for (const { sound, starts: from, pieces } of phones) {
+    if (sound.creaks !== true) continue;
+    const to = from + lasting(pieces);
+    const last = spans.at(-1);
+    if (last?.to === from) last.to = to;
+    else spans.push({ from, to });
+  }
+  return spans;
+}
+
 /** Keys that cross from each piece's level to the next over the shorter ramp. */
 function levelKeys(
   pieces: readonly Piece[],
@@ -341,6 +355,11 @@ export function trackOf(line: Line, voice: Voice): Track {
       frames,
       fallback * voice.tract,
     );
+  const pitch = creaking(
+    pitchKeys(phones, line, voice, whole),
+    creaksIn(phones),
+    voice.hertz,
+  );
   const level = (pick: (piece: Piece) => number, fallback: number) =>
     sampled(levelKeys(pieces, pick), frames, fallback);
   return {
@@ -364,7 +383,7 @@ export function trackOf(line: Line, voice: Voice): Track {
         frames,
         2000,
       ),
-      semitones: sampled(pitchKeys(phones, line, voice, whole), frames, 0),
+      semitones: sampled(pitch, frames, 0),
     },
   };
 }

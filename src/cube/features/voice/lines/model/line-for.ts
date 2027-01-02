@@ -23,14 +23,14 @@ import {
   type Word,
 } from '../../speaking';
 import { named, worded } from '../../words';
-import type { Accent } from './accent';
+import type { Accent, Marked } from './accent';
 import { tongueOf } from './tongue';
 
 /** Where a line says the name of whoever hears it. */
 const NAME_SLOT = '{name}';
 
-/** A word of a line, the punctuation after it, and whether a pause follows. */
-type Token = { word: Word; mark: string; rest: boolean };
+/** A word of a line, and whether a pause follows. */
+type Token = Marked & { word: Word; rest: boolean };
 
 const TOKEN = /^(?<letters>[^!,.?]*)(?<mark>[!,.?]*)$/;
 
@@ -77,7 +77,11 @@ const inTongue = (said: readonly Token[], n: number): Token[] => {
 
 const inAccent = (said: readonly Token[], accent: Accent): Token[] =>
   said.map(({ word, mark, rest }, n) => ({
-    word: accent(word, mark, n === said.length - 1),
+    word: accent(word, {
+      mark,
+      isOpening: (said[n - 1]?.mark ?? '.') !== '',
+      isClosing: n === said.length - 1,
+    }),
     mark,
     rest,
   }));

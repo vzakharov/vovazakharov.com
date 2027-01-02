@@ -76,7 +76,29 @@ describe('what a phrase ends on', () => {
   });
 });
 
+/** A sound between two doors, the throat giving over it or not. */
+const between = (creaks: boolean): Line =>
+  line(
+    'fall',
+    ...DOOR,
+    { phone: 'm', creaks },
+    { phone: 'ow', stress: true, creaks },
+    ...DOOR,
+  );
+
 describe('a sound somebody makes their own', () => {
+  it('creaks from where it begins to where it is over, and nowhere else', () => {
+    const [plain, creaky] = [hertzOf(between(false)), hertzOf(between(true))];
+    const given = creaky.flatMap((hertz, n) => (hertz < 90 ? [n] : []));
+    const [from = 0, to = 0] = [given[0], given.at(-1)];
+    assert.equal(given.length, to - from + 1);
+    assert.ok(given.length * FRAME_SECONDS > 0.12, String(given.length));
+    for (const [n, hertz] of creaky.entries()) {
+      if (n > from - 50 && n < to + 50) continue;
+      assert.ok(Math.abs(hertz - (plain[n] ?? 0)) < 1, String(n));
+    }
+  });
+
   it('lasts as much longer as it is drawn out', () => {
     const [usual, drawn] = [1, 2].map(
       (long) => trackOf(line('fall', { phone: 'ow', long }), VOICE).ticks,

@@ -34,6 +34,8 @@ export type Uttered = {
   shift?: Shift;
   /** What the pitch does on this vowel, a phrase ending on it before the line is over. */
   ends?: Tune;
+  /** Whether the throat only ticks over it, and over whatever is next to it that creaks too. */
+  creaks?: boolean;
   /** How loud it is against its usual self: 1 unless said otherwise. */
   loud?: number;
   /** Seconds it takes to swell from, and die into, the sounds beside it. */

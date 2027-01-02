@@ -7,12 +7,17 @@ import {
 
 import type { Word } from '../../speaking';
 
+/** The punctuation after a word, `''` for none. */
+export type Marked = { mark: string };
+
+/** Where a word stands in what is said: what comes after it, whether a phrase begins with it, and whether it is the last of all. */
+type Placing = Marked & { isOpening: boolean; isClosing: boolean };
+
 /**
- * How somebody from somewhere says a word of plain English, by the punctuation
- * after it, `''` for none, and whether it is the last of what is said. The word
- * is written as it ever was.
+ * How somebody from somewhere says a word of plain English, by where it stands.
+ * The word is written as it ever was.
  */
-export type Accent = (word: Word, mark: string, isLast: boolean) => Word;
+export type Accent = (word: Word, placing: Placing) => Word;
 
 /** Where the vowels of a valley girl are in the mouth against anybody else's: the back ones at the front of it, the short front ones lower. */
 const VALLEY: Partial<Record<Phone, Shift>> = {
@@ -77,11 +82,14 @@ const drawnOut = (word: Word, mark: string): number => {
 /**
  * Of the valley: vowels of its own, the stressed ones drawn out, and every
  * phrase but the last of a line going up at its end as though it were asked.
- * How the line itself ends is its tune's to say.
+ * Once a phrase is begun it is too much trouble to keep the voice up, which
+ * creaks on until there is a word to lean on. How the line itself ends is its
+ * tune's to say.
  */
-export const valley: Accent = (word, mark, isLast) => {
+export const valley: Accent = (word, { mark, isOpening, isClosing }) => {
   const long = drawnOut(word, mark);
-  const rises = !isLast && /[!.?]/.test(mark);
+  const creaks = !isOpening && long === 1;
+  const rises = !isClosing && /[!.?]/.test(mark);
   const last = word.sounds.findLastIndex(({ phone }) => isVowel(phone));
   return {
     ...word,
@@ -90,6 +98,7 @@ export const valley: Accent = (word, mark, isLast) => {
         ...moved(sound, word.sounds[n + 1]?.phone),
         ...(sound.stress === true && long !== 1 && { long }),
         ...(rises && n === last && { ends: 'rise' as const }),
+        ...(creaks && { creaks }),
       }),
     ),
   };

@@ -22,6 +22,13 @@ const shiftOf = (text: string) => leantOn(text).shift ?? [1, 1];
 const long = (text: string, nth: number): number =>
   said(text).filter(({ stress }) => stress === true)[nth]?.long ?? 1;
 
+const vowelsIn = (text: string): Uttered[] =>
+  said(text).filter(({ phone }) => isVowel(phone));
+
+/** How many vowels of `text` she only creaks. */
+const creaky = (text: string): number =>
+  vowelsIn(text).filter(({ creaks }) => creaks === true).length;
+
 describe('valley', () => {
   it('leaves what is said as it is written', () => {
     const text = "I'm literally going to kick this door, okay?";
@@ -63,6 +70,20 @@ describe('valley', () => {
     assert.equal(long('door wall', 0), 1);
     assert.ok(long('door, wall', 0) > 1.2);
     assert.ok(long('door. Wall', 0) > long('door, wall', 0));
+  });
+
+  it('creaks once a phrase is begun, but not on what she leans on or ends on', () => {
+    assert.equal(creaky('Door'), 0);
+    assert.equal(creaky('Door, door.'), 0);
+    assert.equal(creaky('You open the door.'), vowelsIn('open the').length);
+    assert.equal(
+      creaky('You literally open the door.'),
+      creaky('You open the door.'),
+    );
+    assert.equal(
+      creaky('You open the door. You open the door.'),
+      2 * creaky('You open the door.'),
+    );
   });
 
   it('asks every phrase but the last, which is as its line has it', () => {
