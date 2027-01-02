@@ -29,10 +29,10 @@ const homes = Array.from({ length: 24 }, (_, nth) =>
 describe('the home of a creature', () => {
   it('is the very restroom it was pinned in, or the one it is said to have', () => {
     for (const creature of CREATURES) {
-      const { home, restroom } = creature;
+      const { hangsAt, restroom } = creature;
       assert.equal(
         roomKey(homeOf(rolled, creature, free)),
-        home ?? restroom,
+        hangsAt ?? restroom,
         creature.name,
       );
     }
@@ -40,7 +40,7 @@ describe('the home of a creature', () => {
 
   it('is another where that one is taken', () => {
     for (const creature of CREATURES) {
-      const taken = creature.home ?? creature.restroom;
+      const taken = creature.hangsAt ?? creature.restroom;
       const next = homeOf(rolled, creature, (key) => key === taken);
       assert.notEqual(roomKey(next), taken);
       assert.ok(restroomIn(rolled, next) !== null);

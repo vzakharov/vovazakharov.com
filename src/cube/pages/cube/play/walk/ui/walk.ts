@@ -30,6 +30,7 @@ import { waterIn } from '../../../cast';
 import { halfAcrossOf } from '../../../lens';
 import type { Selling } from '../../../room';
 import { mountCube, visitors } from '../../../scene';
+import { keepingUp } from '../../../seeking';
 import {
   type Follow,
   followPlanted,
@@ -65,7 +66,7 @@ import { walkOutside } from './walk-outside';
  */
 export function walk(
   canvas: HTMLCanvasElement,
-  { pose: start, resumable, isArrival, ashore, isUntold, ...fallen }: Start,
+  { pose: start, resumable, isArrival, seeks, ...begun }: Start,
   play: boolean,
   { copy, lots }: Selling,
   world: World,
@@ -98,6 +99,7 @@ export function walk(
     ...deathly
   }: Hooks,
 ): Walk {
+  const { ashore, isUntold, ...fallen } = begun;
   const input = play ? null : bindInput(canvas, setFailure, offering);
   const nameOf = (): string | null => {
     const { player } = world.told();
@@ -110,6 +112,7 @@ export function walk(
   const voices = hearing && voicesHeard(world, hearing.ears, keeping.hears);
   const line = voiceLine(keeping, setVoice);
   if (isArrival === true) others?.arrive(start);
+  const trail = keepingUp(seeks, strolled);
   const holedHere = plantedHoled(setFailure);
   /** Frees the pointer, so the mouse can reach a dialog's buttons. */
   const freePointer = (): void => {
@@ -231,7 +234,8 @@ export function walk(
     onFrame:
       input === null
         ? script.onFrame
-        : (pose, seconds, known) => {
+        : (left, seconds, known) => {
+            const pose = trail.from(left, now());
             const dying = death.frame(pose, seconds, known);
             if (dying !== null) {
               arcade.quit();
@@ -367,6 +371,10 @@ export function walk(
   }
   return {
     ...scene,
+    ready: async () => {
+      await scene.ready();
+      trail.seen();
+    },
     answer: (said) => {
       input?.say(said);
     },

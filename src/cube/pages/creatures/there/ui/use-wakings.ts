@@ -1,11 +1,5 @@
-import {
-  CUBE_BACKEND,
-  entriesSchema,
-  LEDGER_PATH,
-  overlaid,
-} from '@/cube/shared/backend-protocol';
-import { alteredBy } from '@/cube/entities/ledger';
-import { CREATURES, madeOf } from '@/cube/features/creatures';
+import { CREATURES, hungIn } from '@/cube/features/creatures';
+import { drawingsNow } from '@/cube/features/link';
 
 import { usePolled } from '../../polling';
 import { type Waking, wakingOf } from '../../waking';
@@ -15,15 +9,13 @@ const ASKS_EVERY = 60_000;
 
 /** The creatures whose drawings hang in the world now, each at the restroom its own is in; null while the world is out of reach. */
 async function wakingNow(): Promise<Waking[] | null> {
-  const answer = await fetch(`${CUBE_BACKEND}${LEDGER_PATH}`).catch(() => null);
-  if (answer?.ok !== true) return null;
-  const entries = entriesSchema.parse(await answer.json());
-  const hung = [...alteredBy(overlaid(new Map(), entries)).drawings];
-  const there = CREATURES.flatMap((creature) => {
-    const own = hung.find(([, pinned]) => madeOf(pinned) === creature);
-    return own === undefined ? [] : [wakingOf(creature, own[0])];
+  const drawings = await drawingsNow();
+  if (drawings === null) return null;
+  const homes = new Map(hungIn(drawings));
+  return CREATURES.flatMap((creature) => {
+    const room = homes.get(creature);
+    return room === undefined ? [] : [wakingOf(creature, room)];
   });
-  return Promise.all(there);
 }
 
 type Known = readonly Waking[] | 'unreachable';

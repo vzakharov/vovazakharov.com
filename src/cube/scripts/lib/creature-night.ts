@@ -47,7 +47,7 @@ export async function firstNight(
 ) {
   const home = isElsewhere
     ? homeOf(plantedMaze, creature, (key) =>
-        [creature.restroom, creature.home].includes(key),
+        [creature.restroom, creature.hangsAt].includes(key),
       )
     : roomAt(creature.restroom);
   const [restroom] = restroomsFrom(plantedMaze, home, 1);

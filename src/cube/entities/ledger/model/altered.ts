@@ -35,8 +35,11 @@ export type Emptied = {
 /** When a drawing was pinned, in milliseconds since the epoch. */
 type PinnedThen = { pinnedAt: number };
 
+/** Which restroom's it is, by `roomKey`. */
+export type OfRestroom = { restroom: string };
+
 /** What tells a drawing from every other that ever hung: the key of its restroom, and when it was pinned there. */
-export type PinnedThere = PinnedThen & { restroom: string };
+export type PinnedThere = PinnedThen & OfRestroom;
 
 /** Whether `hung` is that very drawing. */
 export const isPinnedThere = (

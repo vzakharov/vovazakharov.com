@@ -5,6 +5,8 @@ import {
   type OfNight,
   type RestroomPace,
   restroomTime,
+  type Room,
+  roomAt,
 } from '@/cube/entities/world';
 
 import { type Creature, CREATURES, type OfCreature } from './made';
@@ -36,6 +38,15 @@ export function madeOf(
   if (pinned === undefined || pinned.fate !== undefined) return null;
   return creatures.find(({ name }) => name === pinned.creature) ?? null;
 }
+
+/** Every creature that climbs out of one of `drawings`, which are told by restroom, and the room its own hangs in. */
+export const hungIn = (
+  drawings: ReadonlyMap<string, Tended>,
+): Array<readonly [Creature, Room]> =>
+  [...drawings].flatMap(([key, pinned]) => {
+    const creature = madeOf(pinned);
+    return creature === null ? [] : [[creature, roomAt(key)] as const];
+  });
 
 /**
  * The night out of the creature that climbs out of what is `pinned` in a

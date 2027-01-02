@@ -23,8 +23,8 @@ import type { Homed } from './home';
 
 /**
  * A creature: the `name` its code goes by, in kebab-case, the drawing it climbs
- * out of, the restroom a player pinned that in and when, its home elsewhere
- * where that is another, its habits, and what the creature is, in a sentence,
+ * out of, the restroom a player pinned that in and when, where it hangs
+ * elsewhere if not there, its habits, and what the creature is, in a sentence,
  * for whoever makes the next one. Its card has the rest: what it is called, a few
  * words under that, and a lede, which gives away nothing worth going to see.
  */
@@ -52,7 +52,7 @@ export const CREATURES: readonly Creature[] = [
     lines: SIDELONG,
     ...SIDELONG_HABITS,
     restroom: '26/57/43',
-    home: '58/17949970610933402/2933603431434178',
+    hangsAt: '58/17949970610933402/2933603431434178',
     pinnedAt: 1_798_197_216_259,
     whatItIs:
       'Six thin legs under a box, its long neck folded into a tied sack so that its grinning face lies on its side: it has only ever seen the world sideways, climbs the wall to have it upright, and once a night gets the knot undone and stands its head up.',
@@ -65,7 +65,7 @@ export const CREATURES: readonly Creature[] = [
     lines: DANCING_ONE,
     ...DANCING_ONE_HABITS,
     restroom: '22/35/64',
-    home: '38/71546711872/122434770197',
+    hangsAt: '38/71546711872/122434770197',
     pinnedAt: 1_798_190_598_944,
     whatItIs:
       'A big one in bell-bottoms whom the paper ended before the feet of, and the feet, drawn over its head instead, which dance the night away without it while it tries to learn how, and once a night let it.',
@@ -78,7 +78,7 @@ export const CREATURES: readonly Creature[] = [
     lines: CAT_IN_A_MUG,
     ...CAT_IN_A_MUG_HABITS,
     restroom: '22/36/25',
-    home: '21/875618/836929',
+    hangsAt: '21/875618/836929',
     pinnedAt: 1_798_190_325_888,
     whatItIs:
       'A mug with a cat in it, which it holds by the ear, that fills itself at the basin all night and goes about looking for somebody thirsty.',
