@@ -7,7 +7,13 @@ import type { WithEye } from '@/gpu/shared/view';
 
 import { blankGlass } from '@/arcade/shared/glass';
 import { shelf, shelved } from '@/arcade/features/shelf';
-import type { Machine, Machines, Play, Turn } from '@/arcade/widgets/machine';
+import type {
+  Held,
+  Machine,
+  Machines,
+  Play,
+  Turn,
+} from '@/arcade/widgets/machine';
 
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
@@ -130,9 +136,11 @@ export function openArcade(ears: Ears | null, world: World | null): Arcade {
     if (!glyphs.has(room.n)) glyphs.set(room.n, floorGlyphs(room.n));
     return machinesMade()?.at(slot, glyphs.get(room.n)) ?? null;
   };
+  const heldAt = (at: StandingMachine): Held | null =>
+    machineAt(at)?.held() ?? null;
   /** Shelves a play for its player alone, by the game and the cabinet it was played at. */
   const keep = (at: StandingMachine, play: Play): void => {
-    const held = machineAt(at)?.held() ?? null;
+    const held = heldAt(at);
     if (held === null) return;
     const games = shelved(shelf.games(), {
       ...pick(held, 'text'),
@@ -146,14 +154,11 @@ export function openArcade(ears: Ears | null, world: World | null): Arcade {
   };
   const records = world && recordsOf(world);
   const wire = world && wireTo(world);
-  const watching =
-    world &&
-    watchingOf(world, (at: StandingMachine) => machineAt(at)?.held() ?? null);
+  const watching = world && watchingOf(world, heldAt);
   const begin = (at: StandingMachine): Turn | null => {
     const code = machineCode.now();
-    const machine = machineAt(at);
-    const held = machine?.held() ?? null;
-    const play = machine?.play(ears?.speaker() ?? null) ?? null;
+    const held = heldAt(at);
+    const play = machineAt(at)?.play(ears?.speaker() ?? null) ?? null;
     if (code === null || held === null || play === null) return null;
     return code.turnOf(
       { play, ...pick(held, 'picture') },

@@ -1,4 +1,4 @@
-import { clamp01, smooth } from '@/scene/shared/lib/ease';
+import { smoothstep } from '@/scene/shared/lib/ease';
 
 import {
   chance,
@@ -44,9 +44,9 @@ export function tubeOn(seed: number, rate: number): Float32Array<ArrayBuffer> {
     let switched = 0;
     for (const mode of SWITCH) switched += ringing(mode, t, tune);
     // From a growl to a note, as the beam gets hold of the whole glass.
-    const opening = smooth(clamp01((t - 0.06) / OPENS_AT));
+    const opening = smoothstep(0.06, 0.06 + OPENS_AT, t);
     swing += (tune * (46 + 120 * opening ** 2)) / rate;
-    const rise = smooth(clamp01((t - 0.02) / 0.05));
+    const rise = smoothstep(0.02, 0.07, t);
     const bwoop =
       (Math.sin(CYCLE * swing) + 0.35 * Math.sin(CYCLE * 2 * swing)) *
       rise *
@@ -58,11 +58,11 @@ export function tubeOn(seed: number, rate: number): Float32Array<ArrayBuffer> {
     const crackle = glass(sparks, 2600, 0.7);
     const hum =
       (Math.sin(CYCLE * 100 * t) + 0.5 * Math.sin(CYCLE * 200 * t)) *
-      smooth(clamp01(t / 0.3)) *
+      smoothstep(0, 0.3, t) *
       dying(t - 0.5, 2);
     const whistle =
       Math.sin(CYCLE * WHISTLE * t) *
-      smooth(clamp01((t - 0.15) / 0.3)) *
+      smoothstep(0.15, 0.45, t) *
       dying(t - 0.6, 1.6);
     return (
       0.6 * switched +

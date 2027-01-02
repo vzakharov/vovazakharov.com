@@ -14,11 +14,14 @@ const standing = (id: string, metres: number) => ({
 const LOOKING = { eye: [0, 0, 0] as const satisfies Vec3 };
 const ROW = [standing('far', 14), standing('near', 3), standing('mid', 7)];
 
+/** The power over machines as `ROW` has them, before the first frame. */
+const powered = () => powerOver<(typeof ROW)[number]>();
+
 const idsOf = (all: ReadonlyArray<{ id: string }>) => all.map(({ id }) => id);
 
 /** Every machine of `ROW` as it comes on, frame by frame, the first of `ready` from `from` on. */
 function cameOn(ready: typeof ROW, from = 0): string[] {
-  const power = powerOver<(typeof ROW)[number]>();
+  const power = powered();
   const order: string[] = [];
   for (let now = 0; now < 4000; now += 16) {
     order.push(
@@ -42,7 +45,7 @@ describe('powerOver', () => {
   });
 
   it('has each come on once, however the eye goes on', () => {
-    const power = powerOver<(typeof ROW)[number]>();
+    const power = powered();
     const order: string[] = [];
     let lit = 0;
     for (let now = 0; now < 4000; now += 16) {
@@ -58,7 +61,7 @@ describe('powerOver', () => {
   });
 
   it('has one that comes into sight after all that on already', () => {
-    const power = powerOver<(typeof ROW)[number]>();
+    const power = powered();
     for (let now = 0; now < 9000; now += 16) {
       power.frame(ROW, ROW, LOOKING, now);
     }
@@ -68,7 +71,7 @@ describe('powerOver', () => {
   });
 
   it('is as staged, whatever has happened', () => {
-    const power = powerOver<(typeof ROW)[number]>();
+    const power = powered();
     power.stage(0);
     power.frame(ROW, ROW, LOOKING, 0);
     power.frame(ROW, ROW, LOOKING, 5000);

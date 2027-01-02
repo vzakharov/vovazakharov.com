@@ -34,7 +34,9 @@ const BASE: Tree = {
   'src/app/shared/config/index.ts': 'export const config = 1;',
   'src/app/shared/config/index.server-only.ts': "export * from './year';",
   'src/app/shared/config/year.ts': SERVER_ONLY,
-  'src/cube/pages/cube/index.ts': "export * from './machines';",
+  'src/cube/pages/cube/index.ts':
+    "export * from './machines';\nexport * from './map';",
+  'src/cube/pages/cube/map.ts': 'export const map = 1;',
   'src/cube/pages/cube/machines.ts':
     "export const code = () => import('@/arcade/widgets/machine');",
   'src/arcade/widgets/machine/index.ts':
@@ -202,8 +204,6 @@ describe('poison-check', () => {
       const { status, stderr } = run({
         'src/cube/pages/cube/map.ts':
           "export { game } from '@/arcade/entities/game';",
-        'src/cube/pages/cube/index.ts':
-          "export * from './machines';\nexport * from './map';",
       });
       assert.equal(status, 1);
       assert.equal(
@@ -230,8 +230,6 @@ describe('poison-check', () => {
         run({
           'src/cube/pages/cube/map.ts':
             "import type { game } from '@/arcade/entities/game';\nexport type Game = typeof game;",
-          'src/cube/pages/cube/index.ts':
-            "export * from './machines';\nexport * from './map';",
         }).status,
         0,
       );

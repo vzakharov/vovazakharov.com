@@ -48,6 +48,11 @@ struct Tube {
 /// The most taps a pixel takes along each side where it covers many dots.
 const MOST_TAPS = 6.0;
 
+/// How many dots of \`drawn\` a pixel taking in \`footprint\` of it covers each way.
+fn dotsAcross(drawn: texture_2d<f32>, footprint: vec2f) -> vec2f {
+  return max(footprint * vec2f(textureDimensions(drawn)), vec2f(1e-4));
+}
+
 /// \`drawn\` at \`uv\`, \`across\` dots of it to a pixel: its dots with soft edges
 /// where they are larger than a pixel, and all that a pixel covers where they
 /// are smaller, so that a far glass does not glitter.
@@ -125,8 +130,7 @@ fn beamLight(bent: vec2f, footprint: vec2f) -> vec3f {
   let soft = max(footprint * 2.0, vec2f(0.006));
   let edge = 1.0 - smoothstep(vec2f(0.0), soft, past);
   let pressed = clamp(level / open, vec2f(-1.0), vec2f(1.0)) * 0.5 + 0.5;
-  let size = vec2f(textureDimensions(picture));
-  let across = max(footprint * size / open, vec2f(1e-4));
+  let across = dotsAcross(picture, footprint / open);
   let white =
     mix(vec3f(0.66, 0.88, 1.0), vec3f(1.0, 0.84, 0.62), shining.warmth);
   let bare = 1.0 - smoothstep(0.55, 0.9, beamOn());
@@ -145,7 +149,7 @@ fn tubeLight(tex: vec2f, footprint: vec2f) -> vec3f {
   let corner = max(abs(bent) - vec2f(0.94), vec2f(0.0));
   let rim = 1.0 - smoothstep(0.035, 0.06, length(corner * vec2f(1.0, 0.8)));
   let uv = bent * 0.5 + 0.5;
-  let across = max(footprint * size, vec2f(1e-4));
+  let across = dotsAcross(picture, footprint);
   var shown: vec3f;
   if (shining.on < 1.0 && shining.plainly == 0.0) {
     shown = beamLight(bent, footprint);
@@ -180,8 +184,7 @@ fn catching() -> f32 {
 
 /// The panel at \`tex\`, two lamps lying behind it.
 fn panelLight(tex: vec2f, footprint: vec2f) -> vec3f {
-  let across = footprint * vec2f(textureDimensions(marquee));
-  let shown = seenOn(marquee, tex, max(across, vec2f(1e-4)));
+  let shown = seenOn(marquee, tex, dotsAcross(marquee, footprint));
   let lamp = abs(abs(tex.y - 0.5) - 0.2);
   let ends = smoothstep(0.0, 0.06, tex.x) * smoothstep(0.0, 0.06, 1.0 - tex.x);
   let behind = (0.7 + 0.6 * exp(-lamp * lamp * 40.0)) * mix(0.55, 1.0, ends);
