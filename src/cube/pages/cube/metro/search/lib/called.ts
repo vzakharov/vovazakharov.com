@@ -7,14 +7,14 @@ const OWN_LETTERS = 6;
 /** How many stations are told of where there would be more. */
 const MOST_TOLD = 6;
 
-/** How many crossroads are looked at for one that would do. */
+/** How many are looked for, there or not, before giving up on finding more. */
 const MOST_LOOKED = 1500;
 
 /**
  * The stations whose own word starts as the first of `query` does, as they are
  * found: every one where that is the whole of it, else one of each word. Null
- * stands for each crossroads looked at without finding one, for whoever asks to
- * draw breath at.
+ * stands for each looked for that is not there, for whoever asks to draw breath
+ * at.
  */
 export function* stationsCalled(
   query: string,

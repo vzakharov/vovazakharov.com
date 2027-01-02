@@ -5,6 +5,7 @@ import type { Placed } from '@/scene/shared/lib/plane';
 import { memo } from '@/dice/shared/lib/memo';
 
 import {
+  type Corner,
   type Crossroads,
   type Halt,
   haltBy,
@@ -18,7 +19,7 @@ import {
   type Town,
   type Towns,
 } from '../../line';
-import { crossroadsNamed, stationName, type StopKind } from './names';
+import { namesOn, type Ranked, type StopKind } from './names';
 
 /** How many colours lines are drawn in: those that go on from town to town, and a town's own. */
 const INKS = { through: 4, own: 6 } as const;
@@ -52,8 +53,8 @@ type StopDice = { wordOf: (at: Crossroads) => number };
 export type WithNamed = {
   /**
    * The stations whose own words start with `start`, in lower case, a word at a
-   * time: each of those that share it, and null for every crossroads looked at
-   * on the way that has none. The words come in no order anyone would see, and
+   * time: each of those that share it, and null for every one looked for on the
+   * way that is not there. The words come in no order anyone would see, and
    * nothing is looked at before it is asked for.
    */
   stationsNamed: (start: string) => Iterable<Iterable<Charted | null>>;
@@ -115,11 +116,52 @@ function ownInks({ lines }: Town): ReadonlyMap<Line, number> {
 export function charts(towns: Towns, { wordOf }: StopDice): Charts {
   const inks = memo<ReadonlyMap<Line, number>>(2 ** 6);
   const stops = memo<Stop | null>(2 ** 6);
+  const ranks = memo<ReadonlyMap<Corner, Ranked>>(2 ** 6);
+  const { nameOf, rankedBy } = namesOn(towns.towns ** 2);
+
+  const crossroadsOf = ([tx, ty]: Spot, corner: Corner): Crossroads => {
+    const [x, y] = placeOfCorner(corner);
+    return [tx * TOWN + x, ty * TOWN + y];
+  };
+
+  /** The stations told from the town at `at`, by their corners, where each comes among those of its kind. */
+  const ranksIn = (at: Spot): ReadonlyMap<Corner, Ranked> =>
+    ranks(at.join('/'), () => {
+      const [tx, ty] = at;
+      const counts = new Map<StopKind, number>();
+      const ranked = new Map<Corner, Ranked>();
+      const corners = [...towns.townAt(at).at.keys()];
+      for (const corner of corners.toSorted((a, b) => a - b)) {
+        const halt = haltBy(towns, crossroadsOf(at, corner));
+        // Of the two towns a gate is between, one alone tells of it.
+        if (halt?.at[0] !== tx || halt.at[1] !== ty) continue;
+        const kind = kindOf(halt);
+        const nth = counts.get(kind) ?? 0;
+        counts.set(kind, nth + 1);
+        ranked.set(corner, { kind, nth, town: ty * towns.towns + tx });
+      }
+      return ranked;
+    });
 
   const chartedAt = (at: Crossroads): Charted | null => {
     const halt = haltBy(towns, at);
-    return halt && { at, name: stationName(at, kindOf(halt), wordOf(at)) };
+    const ranked = halt && ranksIn(halt.at).get(halt.on);
+    return ranked ? { at, name: nameOf(ranked) } : null;
   };
+
+  /** The station that comes there, null where its town has fewer of its kind. */
+  function chartedBy(ranked: Ranked): Charted | null {
+    const { kind, town, nth } = ranked;
+    const at = [
+      town % towns.towns,
+      Math.floor(town / towns.towns),
+    ] as const satisfies Spot;
+    for (const [corner, one] of ranksIn(at)) {
+      if (one.kind === kind && one.nth === nth)
+        return { at: crossroadsOf(at, corner), name: nameOf(ranked) };
+    }
+    return null;
+  }
 
   function stretchBy(from: Crossroads, isUpright: boolean): Stretch | null {
     const leg = legBy(towns, from, isUpright);
@@ -161,17 +203,15 @@ export function charts(towns: Towns, { wordOf }: StopDice): Charts {
   }
 
   function* chartedOf(
-    named: Iterable<Crossroads>,
+    named: readonly Ranked[],
   ): Generator<Charted | null, void> {
-    for (const at of named) {
-      if (at.every((on) => on < towns.towns * TOWN)) yield chartedAt(at);
-    }
+    for (const ranked of named) yield chartedBy(ranked);
   }
 
   function* stationsNamed(
     start: string,
   ): Generator<Iterable<Charted | null>, void> {
-    for (const named of crossroadsNamed(start)) yield chartedOf(named);
+    for (const named of rankedBy(start)) yield chartedOf(named);
   }
 
   return {

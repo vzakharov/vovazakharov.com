@@ -5,6 +5,7 @@
  */
 
 export {
+  type Corner,
   type Crossroads,
   isInTown,
   placeOfCorner,

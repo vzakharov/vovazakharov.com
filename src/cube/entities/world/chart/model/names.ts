@@ -1,30 +1,46 @@
 import { encode } from 'dahnencode';
 
-import type { Crossroads } from '../../line';
-
 /** What a station is to its town: where its two through lines meet, where one goes on into the next town, where a line ends, or none of these. */
 export type StopKind = 'hub' | 'gate' | 'end' | 'plain';
 
-/** What is told of a station by its name. */
-const TELLING = { hub: 'Central', gate: 'Gate', end: 'End' } as const;
+/** How many of a kind a town may have, and the words that tell of them. */
+type Telling = { most: number; words: readonly string[] };
 
-/** What one is called where there is nothing to tell. None of it is to be found there. */
-const PLAIN = [
-  'Road',
-  'Street',
-  'Park',
-  'Hill',
-  'Lane',
-  'Square',
-  'Bridge',
-  'Fields',
-  'Green',
-  'Common',
-  'Yard',
-  'Wharf',
-  'Court',
-  'Wood',
-] as const;
+/** What is told of a station by the word after its own: what it is, or, where that is nothing to speak of, something there is none of to be found there. */
+const KINDS = {
+  hub: { most: 1, words: ['Central'] },
+  gate: { most: 4, words: ['Gate'] },
+  end: { most: 15, words: ['End'] },
+  plain: {
+    most: 96,
+    words: [
+      'Road',
+      'Street',
+      'Park',
+      'Hill',
+      'Lane',
+      'Square',
+      'Bridge',
+      'Fields',
+      'Green',
+      'Common',
+      'Yard',
+      'Wharf',
+      'Court',
+      'Wood',
+    ],
+  },
+} as const satisfies Record<StopKind, Telling>;
+
+const KINDS_TOLD = [
+  'hub',
+  'gate',
+  'end',
+  'plain',
+] as const satisfies StopKind[];
+
+/** A station by where it comes: the `nth` of its kind in a town, and how many towns come before that one. */
+export type Ranked = { kind: StopKind; town: number; nth: number };
 
 /** How many whole syllables Dahnencode has, a consonant either side of a vowel, and how many words of two. */
 const SYLLABLES = 2000;
@@ -33,27 +49,6 @@ const WORDS = SYLLABLES * SYLLABLES;
 const SPREAD = 1_234_567;
 /** What undoes it: the two multiplied are one over so many times `WORDS`. */
 const GATHERED = 2_958_903;
-/** How many bits a crossroads' number has, each way. */
-const WAY_BITS = 14;
-
-/** The place of a crossroads along the curve that fills the floor square by square, so that near ones have near numbers. */
-function placeOnCurve([i, j]: Crossroads): number {
-  let place = 0;
-  for (let bit = 0; bit < WAY_BITS; bit += 1)
-    place += (((i >> bit) & 1) + 2 * ((j >> bit) & 1)) * 4 ** bit;
-  return place;
-}
-
-/** The crossroads at a place along that curve. */
-function crossroadsOnCurve(place: number): Crossroads {
-  let [i, j] = [0, 0];
-  for (let bit = 0; bit < WAY_BITS; bit += 1) {
-    const quarter = Math.floor(place / 4 ** bit) % 4;
-    i += quarter % 2 << bit;
-    j += (quarter >> 1) << bit;
-  }
-  return [i, j];
-}
 
 /** One whole syllable: the last of a longer number's, since a small one's own may be a letter or two. */
 const syllable = (nth: number): string => encode(SYLLABLES + nth).slice(-3);
@@ -64,42 +59,74 @@ const syllablesFrom = (start: string): number[] =>
     syllable(nth).startsWith(start),
   );
 
-/**
- * What the station at a crossroads is called: two syllables of Dahnencode, no
- * others' among the four million crossroads next to it, and a word after them
- * that says what the station is, or, where it is nothing to speak of, one
- * `word` draws.
- */
-export function stationName(
-  at: Crossroads,
-  kind: StopKind,
-  word: number,
-): string {
-  const nth = (placeOnCurve(at) * SPREAD) % WORDS;
-  const own = syllable(Math.floor(nth / SYLLABLES)) + syllable(nth % SYLLABLES);
-  const after = kind === 'plain' ? PLAIN[word % PLAIN.length] : TELLING[kind];
-  return `${own.charAt(0).toUpperCase()}${own.slice(1)} ${after}`;
-}
+/** The names of a floor's stations. */
+type Names = {
+  /**
+   * What a station is called: two syllables of Dahnencode, which a few others
+   * far off share, and a word that says what it is. No two stations have both.
+   */
+  nameOf: (ranked: Ranked) => string;
+  /**
+   * The stations whose own words start with `start`, in lower case, all those
+   * of one word together, and the words in no order anyone would see. Most
+   * towns have fewer of a kind than they may, so many of these are not there.
+   */
+  rankedBy: (start: string) => Generator<readonly Ranked[], void>;
+};
 
 /**
- * The crossroads whose stations' own words start with `start`, in lower case,
- * all those of one word together, and the words in no order anyone would see.
- * Some are off the floor, and most have no station.
+ * The names on a floor of so many `towns`. Each kind of station is counted
+ * along the floor by itself, and a station's own word is the one at its number:
+ * so the words come round again within a kind no more often than it has words
+ * to put after them, and each time round has another.
  */
-export function* crossroadsNamed(
-  start: string,
-): Generator<Iterable<Crossroads>, void> {
-  const firsts = syllablesFrom(start.slice(0, 3));
-  const seconds = syllablesFrom(start.slice(3));
-  const words = firsts.length * seconds.length;
-  for (let nth = 0; nth < words; nth += 1) {
-    const word = (nth * SPREAD) % words;
-    const first = firsts[Math.floor(word / seconds.length)] ?? 0;
-    const second = seconds[word % seconds.length] ?? 0;
-    const place = ((first * SYLLABLES + second) * GATHERED) % WORDS;
-    const count = Math.ceil((4 ** WAY_BITS - place) / WORDS);
-    yield Array.from({ length: count }, (_, by) =>
-      crossroadsOnCurve(place + by * WORDS),
+export function namesOn(towns: number): Names {
+  /** How many numbers the kinds before `kind` take. */
+  const firstOf = (kind: StopKind): number =>
+    KINDS_TOLD.slice(0, KINDS_TOLD.indexOf(kind)).reduce(
+      (all, before) => all + towns * KINDS[before].most,
+      0,
     );
+  for (const kind of KINDS_TOLD) {
+    const { most, words }: Telling = KINDS[kind];
+    if (towns * most > WORDS * words.length)
+      throw new RangeError(`More of a kind, ${kind}, than names for them`);
   }
+
+  function nameOf({ kind, town, nth }: Ranked): string {
+    const { most, words }: Telling = KINDS[kind];
+    const number = town * most + nth;
+    const word = ((firstOf(kind) + number) * SPREAD) % WORDS;
+    const own =
+      syllable(Math.floor(word / SYLLABLES)) + syllable(word % SYLLABLES);
+    const after = (word + Math.floor(number / WORDS)) % words.length;
+    return `${own.charAt(0).toUpperCase()}${own.slice(1)} ${words[after] ?? ''}`;
+  }
+
+  /** Every station that may have the word at `word`. */
+  const rankedAs = (word: number): Ranked[] =>
+    KINDS_TOLD.flatMap((kind) => {
+      const { most } = KINDS[kind];
+      const from = (word * GATHERED - firstOf(kind)) % WORDS;
+      const least = from < 0 ? from + WORDS : from;
+      const times = Math.max(0, Math.ceil((towns * most - least) / WORDS));
+      return Array.from({ length: times }, (_, time): Ranked => {
+        const number = least + time * WORDS;
+        return { kind, town: Math.floor(number / most), nth: number % most };
+      });
+    });
+
+  function* rankedBy(start: string): Generator<readonly Ranked[], void> {
+    const firsts = syllablesFrom(start.slice(0, 3));
+    const seconds = syllablesFrom(start.slice(3));
+    const words = firsts.length * seconds.length;
+    for (let turn = 0; turn < words; turn += 1) {
+      const at = (turn * SPREAD) % words;
+      const first = firsts[Math.floor(at / seconds.length)] ?? 0;
+      const second = seconds[at % seconds.length] ?? 0;
+      yield rankedAs(first * SYLLABLES + second);
+    }
+  }
+
+  return { nameOf, rankedBy };
 }
