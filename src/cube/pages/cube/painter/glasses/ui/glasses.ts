@@ -28,6 +28,8 @@ export type Glasses = Drawable & {
   upload: (machines: readonly Glazed[]) => void;
   /** Puts `picture` on the glass of machine `id`, one of those uploaded. */
   paint: (id: string, picture: Glass) => void;
+  /** Has machine `id`, one of those uploaded, `on` so far, 0 to 1: dark at 0, and brightening `plainly` where nothing may jump or flash. */
+  turn: (id: string, on: number, plainly: boolean) => void;
   /** Puts `name` on its marquee and its bands. */
   title: (id: string, name: Glass) => void;
   /** Whether pictures can be put up yet: not before the glasses' shader is compiled. */
@@ -42,9 +44,15 @@ type Held = Grouped & {
   marquee: GPUTexture;
   light: GPUBuffer;
   printed: GPUBindGroup;
+  /** How far on it is, 0 to 1. */
+  on: number;
   isPainted: boolean;
   isTitled: boolean;
 };
+
+/** The bytes of `glass-stage.wgsl`'s `Shining`, and of what is before its `on`. */
+const SHINING_BYTES = 32;
+const BEFORE_ON = 12;
 
 /** How large a marquee is, in dots, as every machine is asked for one. */
 export const MARQUEE = { wide: 320, tall: 80 } as const;
@@ -82,7 +90,7 @@ export function createGlasses(
     const picture = textureOf(device, GLASS);
     const marquee = textureOf(device, MARQUEE);
     const light = device.createBuffer({
-      size: 16,
+      size: SHINING_BYTES,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
     const made: Held = {
@@ -105,6 +113,7 @@ export function createGlasses(
           { binding: 1, resource: sampler },
         ],
       }),
+      on: 0,
       isPainted: false,
       isTitled: false,
     };
@@ -174,9 +183,20 @@ export function createGlasses(
       device.queue.writeBuffer(
         machine.light,
         0,
-        Float32Array.from([...meanLight(picture), 1]),
+        Float32Array.from(meanLight(picture)),
       );
       machine.isPainted = true;
+    },
+    turn: (id, on, plainly) => {
+      if (program === null) return;
+      const machine = heldFor(id, program);
+      if (machine.on === on) return;
+      device.queue.writeBuffer(
+        machine.light,
+        BEFORE_ON,
+        Float32Array.of(on, Number(plainly)),
+      );
+      machine.on = on;
     },
     title: (id, name) => {
       if (program === null) return;
@@ -188,12 +208,15 @@ export function createGlasses(
     isTitled: (id) => held.get(id)?.isTitled ?? false,
     draw: (pass, group) => {
       pass.setBindGroup(0, group);
-      const painted = shown.flatMap(({ id, ...parts }) => {
+      const known = shown.flatMap(({ id, ...parts }) => {
         const machine = held.get(id);
-        return machine?.isPainted === true ? [{ machine, ...parts }] : [];
+        if (machine === undefined) return [];
+        return [
+          { machine, isLit: machine.isPainted && machine.on > 0, ...parts },
+        ];
       });
-      for (const { machine, lit, bands } of painted) {
-        if (lit !== null) {
+      for (const { machine, isLit, lit, bands } of known) {
+        if (lit !== null && isLit) {
           pass.setBindGroup(1, machine.group);
           drawRuns(pass, lit);
         }
@@ -202,8 +225,8 @@ export function createGlasses(
           drawRuns(pass, bands);
         }
       }
-      for (const { machine, thrown } of painted) {
-        if (thrown === null) continue;
+      for (const { machine, isLit, thrown } of known) {
+        if (thrown === null || !isLit) continue;
         pass.setBindGroup(1, machine.group);
         drawRuns(pass, thrown);
       }

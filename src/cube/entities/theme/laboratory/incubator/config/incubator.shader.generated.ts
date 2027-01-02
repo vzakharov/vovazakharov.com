@@ -115,6 +115,9 @@ fn themeMaterial(s: Surf) -> Material {
     case SCREEN, SKIN: {
       return warm(0.85);
     }
+    case TUBE: {
+      return warm(mix(0.12, 0.85, s.live));
+    }
     default: {
       let m = stuff(s);
       return warm(0.22 + 0.25 * luma(m.albedo) + luma(m.emission));

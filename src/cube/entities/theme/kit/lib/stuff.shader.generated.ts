@@ -133,6 +133,15 @@ fn ownedMark(s: Surf, bought: u32, m: Material) -> Material {
     );
 }
 
+/// Dark glass with snow behind it, as far as it is \`lit\`.
+fn snowing(s: Surf, lit: f32) -> Material {
+  let frame = u32(s.time * 24.0);
+  let snow =
+    unitOf(hashOf(cellHash(vec2i(floor(s.uv * 160.0)), s.seed), frame));
+  let light = painted(s, vec3f(0.7, 0.75, 0.8)) * (0.25 + 0.75 * snow);
+  return Material(vec3f(0.01), light * lit, 0.8, vec3f(0.0));
+}
+
 fn stuff(s: Surf) -> Material {
   let fine = valueNoise(s.uv * 90.0, 31u);
   switch s.kind {
@@ -171,11 +180,10 @@ fn stuff(s: Surf) -> Material {
       return polished(painted(s, vec3f(0.03, 0.05, 0.06)), 0.95);
     }
     case SCREEN: {
-      let frame = u32(s.time * 24.0);
-      let snow =
-        unitOf(hashOf(cellHash(vec2i(floor(s.uv * 160.0)), s.seed), frame));
-      let lit = painted(s, vec3f(0.7, 0.75, 0.8)) * (0.25 + 0.75 * snow);
-      return Material(vec3f(0.01), lit, 0.8, vec3f(0.0));
+      return snowing(s, 1.0);
+    }
+    case TUBE: {
+      return snowing(s, s.live);
     }
     case PAPER: {
       return matte(painted(s, vec3f(0.7, 0.68, 0.6)) * (0.94 + 0.08 * fine));

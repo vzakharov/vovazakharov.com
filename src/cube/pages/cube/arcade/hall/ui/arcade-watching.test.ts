@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { afterEach, describe, it, mock } from 'node:test';
+import { afterEach, before, describe, it, mock } from 'node:test';
 
 import { blankGlass } from '@/arcade/shared/glass';
 import { type Held, holdingOf } from '@/arcade/widgets/machine';
@@ -10,6 +10,7 @@ import {
   worldOfSeats,
 } from '@/cube/widgets/arcade-link/index.test-only';
 
+import { machineCode } from '../../../machines';
 import { watchingOf } from './arcade-watching';
 
 const TEXT = 'gather by touch against hunters as walk in open #3';
@@ -46,6 +47,8 @@ const press = (until: number, ...presses: number[]) =>
   ({ seat: 'press', machine: SAT_AT, presses, until }) as const;
 
 describe('watchingOf', () => {
+  before(async () => machineCode.here());
+
   afterEach(() => {
     mock.restoreAll();
   });

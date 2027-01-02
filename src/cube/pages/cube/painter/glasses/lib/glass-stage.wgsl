@@ -10,8 +10,18 @@ import package::cube::entities::theme::kit::lib::core::ROOM;
 @group(1) @binding(0) var picture: texture_2d<f32>;
 @group(1) @binding(1) var marquee: texture_2d<f32>;
 @group(1) @binding(2) var tubeSampler: sampler;
-/// The picture's own light, all of it run together.
-@group(1) @binding(3) var<uniform> thrown: vec4f;
+@group(1) @binding(3) var<uniform> shining: Shining;
+
+/// How a machine shines.
+struct Shining {
+  /// The picture's own light, all of it run together.
+  thrown: vec3f,
+  /// How far on the machine is, 0 to 1.
+  on: f32,
+  /// 1 for an eye spared whatever jumps and flashes, to which a machine coming
+  /// on only grows brighter.
+  plainly: f32,
+}
 
 /// A full turn, in radians.
 const TURN = 6.28318531;
@@ -69,6 +79,39 @@ fn farOf(in: Varying) -> f32 {
   return length(in.position - uniforms.eye.xyz) * ROOM.x;
 }
 
+/// How far the beam of a tube coming on has opened, across and up: a dot in the
+/// middle of the glass, drawn out to a line, which then opens onto the picture.
+fn openedTo() -> vec2f {
+  let across = smoothstep(0.2, 0.42, shining.on);
+  let up = smoothstep(0.48, 0.82, shining.on);
+  return mix(vec2f(0.012, 0.014), vec2f(1.0), vec2f(across * across, up * up));
+}
+
+/// How bright a tube coming on is beside one that is on: its beam spends on a
+/// little of the glass what it will on all of it, and settles once it has.
+fn flaring() -> f32 {
+  let struck = smoothstep(0.0, 0.05, shining.on);
+  return struck * (1.0 + 2.4 * (1.0 - smoothstep(0.5, 1.0, shining.on)));
+}
+
+/// The light of a tube coming on at `bent`, -1 to 1 each way: the picture
+/// pressed into as much of the glass as the beam has opened to, white while
+/// that is hardly any, with what the glass spreads of it all round.
+fn beamLight(bent: vec2f, footprint: vec2f) -> vec3f {
+  let open = openedTo();
+  let past = max(abs(bent) - open, vec2f(0.0));
+  let soft = max(footprint * 2.0, vec2f(0.006));
+  let edge = 1.0 - smoothstep(vec2f(0.0), soft, past);
+  let pressed = clamp(bent / open, vec2f(-1.0), vec2f(1.0)) * 0.5 + 0.5;
+  let size = vec2f(textureDimensions(picture));
+  let across = max(footprint * size / open, vec2f(1e-4));
+  let white = vec3f(0.82, 0.95, 1.0);
+  let bare = 1.0 - smoothstep(0.55, 0.9, shining.on);
+  let drawn = mix(seenOn(picture, pressed, across), white, bare);
+  let spread = exp(-length(past * vec2f(1.0, 0.75)) * 16.0) * bare * 0.3;
+  return (drawn * edge.x * edge.y + white * spread) * flaring();
+}
+
 /// A tube's picture at `tex`: bent as its face is, in lines and stripes of
 /// phosphor where the eye is near enough to tell them, their mean light where
 /// it is not.
@@ -80,7 +123,12 @@ fn tubeLight(tex: vec2f, footprint: vec2f) -> vec3f {
   let rim = 1.0 - smoothstep(0.035, 0.06, length(corner * vec2f(1.0, 0.8)));
   let uv = bent * 0.5 + 0.5;
   let across = max(footprint * size, vec2f(1e-4));
-  let shown = seenOn(picture, uv, across);
+  var shown: vec3f;
+  if (shining.on < 1.0 && shining.plainly == 0.0) {
+    shown = beamLight(bent, footprint);
+  } else {
+    shown = seenOn(picture, uv, across) * shining.on;
+  }
   let dots = uv * size;
   let lines = 1.0 - smoothstep(0.2, 0.5, across.y);
   let scan = 1.0 - 0.34 * lines * cos(TURN * dots.y);
@@ -88,8 +136,26 @@ fn tubeLight(tex: vec2f, footprint: vec2f) -> vec3f {
   let mask = 1.0 + stripes * cos(TURN * (dots.x - vec3f(0.17, 0.5, 0.83)));
   let shade = 1.0 - 0.22 * dot(off * off, off * off) * 0.5;
   // What the glass itself scatters, so that black is not quite black.
-  let haze = thrown.rgb * 0.05 + vec3f(0.0025, 0.003, 0.004);
+  let haze = (shining.thrown * 0.05 + vec3f(0.0025, 0.003, 0.004)) * shining.on;
   return (shown * scan * mask * 2.05 * shade + haze) * rim;
+}
+
+/// How bright the panel's lamps are beside ones long on: they blink twice
+/// before they catch.
+fn catching() -> f32 {
+  if (shining.plainly == 1.0) {
+    return shining.on;
+  }
+  let first = step(0.14, shining.on) - step(0.2, shining.on);
+  let second = step(0.38, shining.on) - step(0.5, shining.on);
+  return
+    0.35 * first
+      + 0.6 * second
+      + step(0.64, shining.on) * mix(
+        0.7,
+        1.0,
+        smoothstep(0.64, 1.0, shining.on),
+      );
 }
 
 /// The panel at `tex`, two lamps lying behind it.
@@ -99,7 +165,7 @@ fn panelLight(tex: vec2f, footprint: vec2f) -> vec3f {
   let lamp = abs(abs(tex.y - 0.5) - 0.2);
   let ends = smoothstep(0.0, 0.06, tex.x) * smoothstep(0.0, 0.06, 1.0 - tex.x);
   let behind = (0.7 + 0.6 * exp(-lamp * lamp * 40.0)) * mix(0.55, 1.0, ends);
-  return (shown * 1.9 + vec3f(0.012)) * behind;
+  return (shown * 1.9 + vec3f(0.012)) * behind * catching();
 }
 
 @fragment
@@ -132,6 +198,9 @@ fn thrownFragment(in: Varying) -> @location(0) vec4f {
     across * (1.0 - away) * (1.0 - away) * smoothstep(-0.05, 0.1, away);
   let share = select(0.17 - 0.11 * away, 0.16 * pool, in.paint == POOL_PART);
   // Eyes used to the dark find a dim glass's light sooner than a bright one's.
-  let found = 0.5 / (0.12 + max(thrown.r, max(thrown.g, thrown.b)));
-  return vec4f(thrown.rgb * share * found, 0.0);
+  let light = shining.thrown;
+  let found = 0.5 / (0.12 + max(light.r, max(light.g, light.b)));
+  let reached = smoothstep(0.45, 0.85, shining.on);
+  let level = select(reached * flaring(), shining.on, shining.plainly == 1.0);
+  return vec4f(light * share * found * level, 0.0);
 }

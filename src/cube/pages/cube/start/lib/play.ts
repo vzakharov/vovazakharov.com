@@ -44,8 +44,9 @@ type Among = {
  * still used to daylight sees the room; the room whose pill is `taken` off its
  * shelf; the rooms, by `roomKey`, `emptied` of what lies in them; the `door` the
  * body holds open, its leaf as it stands; the `handLight` of the flame in its
- * hand; the `sheet` in its hands; the one `pinned` up in a restroom; and how
- * `absorbed` by a machine's game it is.
+ * hand; the `sheet` in its hands; the one `pinned` up in a restroom; how
+ * `absorbed` by a machine's game it is; and how far off the arcade machines are
+ * on.
  */
 export type InsideSet = Among &
   AtHand & {
@@ -57,6 +58,8 @@ export type InsideSet = Among &
     pinned?: StagedPin;
     /** How absorbed the player is; as they are, where none is given. */
     absorbed?: number | null;
+    /** How many metres off the eye the arcade machines are on; everywhere, where none is given. */
+    liveWithin?: number;
   };
 
 /** The door the body holds open, its leaf as it stands, if any. */

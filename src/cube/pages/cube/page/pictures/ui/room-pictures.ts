@@ -4,6 +4,7 @@ import type { CanDispose, WithCanvas } from '@/kernel/shared/typings';
 import { fitCanvas, pixelsOf } from '@/cube/shared/fit-canvas';
 import { clockAt } from '@/cube/shared/lib/clock';
 import { eyeInFrame, planted } from '@/cube/entities/world';
+import { EVERYWHERE } from '@/cube/features/decor';
 import { POINTS_WITHIN } from '@/cube/features/happenings';
 import type { World } from '@/cube/features/link';
 import { worldDrawings } from '@/cube/features/paper';
@@ -160,6 +161,7 @@ export async function openRoomPictures(
       stage,
       handLight: null,
       absorbed: 0,
+      liveWithin: EVERYWHERE,
       through: null,
       fire: litFrom(pose, fires),
       lamps,

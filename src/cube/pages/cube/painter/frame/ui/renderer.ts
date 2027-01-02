@@ -204,6 +204,7 @@ export async function createRenderer(
       hour,
       handLight,
       absorbed,
+      liveWithin,
       lamps,
       flood,
       stage: rooms = own,
@@ -225,6 +226,7 @@ export async function createRenderer(
         fire,
         handLight,
         absorbed,
+        liveWithin,
         lamps,
         outside: lensOutside,
       };

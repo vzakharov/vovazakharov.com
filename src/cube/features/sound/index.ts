@@ -22,7 +22,7 @@ export {
   placedFrom,
   type Reach,
 } from './bodies';
-export { bearingOf, samplesOf, type SoundCue, voicedOf } from './cues';
+export { bearingOf, samplesOf, type SoundCue, tubeOn, voicedOf } from './cues';
 export { isWhole, piecework, whole } from './dsp';
 export {
   BEACH,

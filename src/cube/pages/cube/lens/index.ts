@@ -5,6 +5,7 @@
  */
 
 export {
+  type Absorbed,
   absorbedAfter,
   absorbedNow,
   absorbedOn,
@@ -38,5 +39,6 @@ export {
   type HandLit,
   type Lamplit,
   type SeenBy,
+  type Switched,
   uniformsOf,
 } from './lib/uniforms';

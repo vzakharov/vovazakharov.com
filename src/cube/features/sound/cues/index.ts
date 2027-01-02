@@ -13,3 +13,4 @@ export {
   type SoundCue,
   voicedOf,
 } from './model/cue';
+export { tubeOn } from './model/tube';

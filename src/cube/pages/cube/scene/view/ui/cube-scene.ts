@@ -248,7 +248,7 @@ export function mountCube(
     renderer.draw({
       ...seen,
       handLight,
-      absorbed: arcade.absorbed(),
+      ...arcade.seen(),
       through: portal,
       fire: litFrom(built.pose, [
         ...(staged.fires ?? []),
@@ -336,8 +336,9 @@ export function mountCube(
     await rebuild(target).done;
     resize();
     render();
-    // Both are asked for by the frame that first shows what they are of.
+    // All are asked for by the frame that first shows what they are of.
     await Promise.all([portals.settled(), sheetsPainted(), strollsFound()]);
+    await arcade.settled();
     render();
     await renderer?.drawn();
   };
@@ -346,8 +347,8 @@ export function mountCube(
     ready: async () => firstFrame.promise,
     setPose: async (next, among = {}) => {
       await firstFrame.promise;
-      const { absorbed = null, emptied } = among;
-      arcade.absorb(absorbed);
+      const { emptied } = among;
+      arcade.stage(among);
       pose = next;
       staged = among;
       stagedEye = null;

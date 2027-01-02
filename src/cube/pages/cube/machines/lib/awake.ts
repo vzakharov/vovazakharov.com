@@ -4,8 +4,11 @@ import { dot3, type WithEye } from '@/gpu/shared/view';
 
 import { minus, type Vec3 } from '@/cube/entities/world';
 
+/** A machine's glass by its middle, in the frame of the eye that finds it. */
+export type Centred = WithId & { centredAt: Vec3 };
+
 /** A machine's glass as an eye finds it: its middle, and which way it faces. */
-export type Placing = WithId & { centredAt: Vec3; faces: Vec3 };
+export type Placing = Centred & { faces: Vec3 };
 
 /** An eye, and the way it looks. */
 export type Looking = WithEye & { looks: Vec3 };
