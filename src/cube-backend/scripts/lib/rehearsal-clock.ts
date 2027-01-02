@@ -47,9 +47,9 @@ export const SLOW_FRAME_MS = 100;
  * refreshes more and then none. The page keeps what it hears from the world in
  * `window.told` and what it says of arcade machines in `window.sat`. It never
  * takes the world for gone, however long a frame took it or far its clock
- * leapt: it has a pong before each. A microphone does not stand still with the
- * clock, and what comes of one meanwhile is not told: to the world it would be
- * a flood in no time.
+ * leapt: it has a pong before each frame. A microphone does not stand still
+ * with the clock, and what comes of one meanwhile is not told: to the world it
+ * would be a flood in no time.
  */
 export const pageOnClock = (clock: RehearsalClock): string => `(() => {
   const now = Date.now.bind(Date);

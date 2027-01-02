@@ -153,7 +153,7 @@ export function playerPage(
       code,
       key: code.startsWith('Key') ? code.slice(3).toLowerCase() : code,
     });
-  /** Has the page draw at `refreshes` more alone. */
+  /** Has the page draw at `refreshes` more and then stop; `Infinity` has it go on. */
   const drawOnly = async (refreshes: number): Promise<void> => {
     await tab.evaluate(`window.drawOnly?.(${String(refreshes)})`, z.unknown());
   };

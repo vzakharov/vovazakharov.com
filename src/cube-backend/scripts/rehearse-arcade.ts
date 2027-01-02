@@ -113,7 +113,6 @@ await rehearsed(async ({ hurry, paced, player, worldNow }) => {
   await watches.standAt(beside);
   await goOn();
   await passes(1500);
-  // A page too slow to answer pings is let go of, and told anew.
   await reads(watches, 'Somebody is playing');
   await shoot('late');
   const [coin] = await machinesTo(watches);

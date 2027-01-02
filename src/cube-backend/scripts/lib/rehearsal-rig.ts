@@ -32,8 +32,8 @@ const ON_A_CARD = 1;
 
 /**
  * The share of its pixels a side a page is drawn at where no card draws it, but
- * for its shots: some thirty times as many frames a second as at all of them,
- * which `--full` has it drawn at throughout.
+ * for its shots: it draws some thirty times as many frames a second so. `--full`
+ * has it drawn at every pixel throughout.
  */
 const SKETCHED = 0.1;
 

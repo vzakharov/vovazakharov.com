@@ -8,11 +8,11 @@ type Due = { call: () => void; due: number };
 type Timer = Due & { armed: ReturnType<typeof setTimeout> };
 
 /**
- * A clock that goes as it is told, and the timers that wait by it. One as long
- * as a socket may be silent never goes off: a page busy with a frame, or whose
- * clock leapt, has said nothing for as long and is there all the same. It
- * stands in for the machine's, so it is made before anything is put in their
- * place.
+ * A clock that goes as it is told, and the timers that wait by it. A timer as
+ * long as a socket may be silent never goes off: a page may say nothing for that
+ * long, busy with a frame or its clock having leapt, and be there all the same.
+ * Make it before `Date.now` and `setTimeout` are replaced, since it counts by
+ * the machine's own.
  */
 export function toldClock() {
   const realNow = Date.now.bind(Date);

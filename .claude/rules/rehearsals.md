@@ -22,14 +22,13 @@ graphics card:
 `gh api -X POST repos/vzakharov/vovazakharov.com/actions/workflows/rehearsals.yml/dispatches -f ref=<branch> -f 'inputs[only]=drawing, pack'`.
 Without `only` it plays them all. `pnpm on:gpu rehearse:<name>` plays one on a
 rented card, for what only a card shows; `src/rental/README.md` says what that
-spends. `talk` never can: its microphone is a file the rented machine does not
-get.
+spends. `talk` cannot be played there: its microphone is a file the rented
+machine does not get.
 
 **With no card, a page is drawn at a tenth of its size a side, and at its full
-size for its shots alone**, its clock standing meanwhile. So what goes by
-between two shots is seen by nobody: a fault to be looked for there is looked
-for with `--full`, which draws every frame at full size and takes hours, or on a
-card, which always does.
+size for its shots alone**, its clock standing meanwhile. So nobody sees what
+goes by between two shots: look for a fault there with `--full`, which draws
+every frame at full size and takes hours, or on a card, which always does.
 
 **A scene goes at the machine's own speed on a card, and slowly in software.**
 `stageOf` sees to that, and a rehearsal that sets the clock's rate itself asks
@@ -37,6 +36,6 @@ the rig's `paced` for it. What it has to catch by looking, or by how long it
 holds a key, it plays through the stage's `closely`, whose docstring says why.
 
 **A rehearsal can pass with the wrong moment in its shots**, a hand not yet up
-or a creature already gone, so look at every one of them. What a shot waits for
-is counted by the page's `drawn` in frames as slow as a frame gets, a tenth of a
-second of the world's each, however quickly they come.
+or a creature already gone, so look at every one of them. A shot that comes too
+soon waits for more of the page's `drawn`; `movedOn` in
+`src/cube-backend/scripts/lib/rehearsal-page.ts` says what that counts.

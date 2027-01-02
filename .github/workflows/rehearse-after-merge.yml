@@ -3,8 +3,7 @@ name: Rehearse after merge
 # Every one of the cube's rehearsals, on `main`, after each merge that can reach
 # any of them. Before the merge a branch plays only those it can affect, and one
 # wrongly left out shows nowhere else. The deploy does not wait for it, so a red
-# run may mean a live break; GitHub mails whoever merged. It rents no card:
-# nobody waits for it, so there is no time worth paying for.
+# run may mean a live break; GitHub mails whoever merged.
 on:
   push:
     branches: [main]
