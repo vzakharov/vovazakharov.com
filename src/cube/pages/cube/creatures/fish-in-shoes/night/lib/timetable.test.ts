@@ -19,12 +19,20 @@ await describe('a night of the fish in shoes', async () => {
     for (const night of nights) goesWithoutGap(night, fishsNight);
   });
 
-  await it('floods some room every night, and never the one its sheet hangs in', () => {
+  await it('floods every room it stays in, but never the one its sheet hangs in', () => {
     for (const { creature, night, stays } of nights) {
       const flooded = timetableOf(creature, night, stays).filter(({ deeds }) =>
         deeds.some(({ does }) => does === 'flood'),
       );
-      assert.ok(flooded.length > 0, `none on night ${String(night)}`);
+      const away = stays.filter(
+        ({ isErrand, enters, leaves }) =>
+          isErrand && enters !== null && leaves !== null,
+      );
+      assert.ok(away.length > 0, `none on night ${String(night)}`);
+      assert.deepEqual(
+        flooded.map(({ during }) => during),
+        away,
+      );
       for (const { during, deeds } of flooded) {
         assert.ok(during.enters !== null && during.leaves !== null);
         for (const { from, to } of deeds) {

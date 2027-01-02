@@ -160,8 +160,8 @@ function about(
 
 /**
  * A fish that has to go on foot, all night: both its eyes are on the one side of
- * it, and all the water it has is in its shoes. It tries the air of one room
- * after another, and where that will do it lets the water out, and swims.
+ * it, and all the water it has is in its shoes. Wherever it stays a while it
+ * tries the air, lets the water out, and swims.
  */
 export const fishInShoes: CreatureAct = (scene) => {
   const { creature, night, stays, sinceDusk: since, untilDawn } = scene;

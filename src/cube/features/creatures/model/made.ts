@@ -117,9 +117,9 @@ export const CREATURES: readonly Creature[] = [
     restroom: '32/188901643/337147660',
     pinnedAt: 1_798_823_927_952,
     whatItIs:
-      'A glum fish that has to go on foot, with both its eyes on one side and all the water it has in its laced-up shoes: it tries the air of one room after another with a toe, and where that will do it lets the water out until the room is full of it, and swims.',
+      'A glum fish that has to go on foot, with both its eyes on one side and all the water it has in its laced-up shoes: it trudges through one room after another, and wherever it stays a while it tries the air with a toe, lets the water out until the room is full of it, and swims.',
     title: 'Sole',
     byline: 'A fish that has to go on foot',
-    lede: 'Both its eyes are on one side, and all the water it has is in its laced-up shoes. It tries the air of one room after another with a toe, and is very hard to please.',
+    lede: 'Both its eyes are on one side, and all the water it has is in its laced-up shoes. It trudges through one room after another, and now and then stops to try the air with a toe.',
   },
 ];

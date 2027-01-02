@@ -17,8 +17,6 @@ type DryDeed = (typeof DRY_DEEDS)[number];
 const Rolls = roll.over(
   roll.key({ night: roll.int }),
   roll.struct({
-    /** Whether the air of the room it stays in for the `nth` time will do. */
-    suits: roll.over(roll.key({ nth: roll.int }), roll.uniform(0, 1)),
     /** What it does `inOrder`, of whatever it did not do last. */
     does: roll.over(roll.key({ inOrder: roll.int }), roll.uniform(0, 1)),
   }),
@@ -30,23 +28,14 @@ const rollsFor = (night: number) =>
   ).at({ night });
 type Rolled = ReturnType<typeof rollsFor>;
 
-/** How often a room will do. */
-const SUITS = 0.6;
+/** Whether it floods the room of a stay: any it is in for long enough, but that its sheet hangs in. */
+const isFlooded = ({ from, to, enters, leaves, isErrand }: Stay): boolean =>
+  isErrand &&
+  enters !== null &&
+  leaves !== null &&
+  to - from >= FLOOD_LEAST + 2 * WALKS;
 
-/** The stays it floods the room of: those that will do, and the last that might have where none does. Never that its sheet hangs in. */
-function floodedIn(stays: readonly Stay[], rolled: Rolled): Set<Stay> {
-  const long = stays.filter(
-    ({ from, to, enters, leaves, isErrand }) =>
-      isErrand &&
-      enters !== null &&
-      leaves !== null &&
-      to - from >= FLOOD_LEAST + 2 * WALKS,
-  );
-  const suit = long.filter((_, nth) => rolled.suits.at({ nth }) < SUITS);
-  return new Set(suit.length > 0 ? suit : long.slice(-1));
-}
-
-/** What it does in `lasts` seconds of a room that will not do, the first of it the night's `inOrder`th. */
+/** What it does in `lasts` seconds of a room it does not flood, the first of it the night's `inOrder`th. */
 function dryDeeds(lasts: number, inOrder: number, rolled: Rolled): DryDeed[] {
   const does: DryDeed[] = [];
   let left = lasts - WALKS;
@@ -69,8 +58,8 @@ function dryDeeds(lasts: number, inOrder: number, rolled: Rolled): DryDeed[] {
 
 /**
  * Everything the fish does on `night`, stay by stay, but climb out and in and
- * what it stops for on its way through a room: in those that will not do it does
- * what there is to do without water, and in those that will it has its shoes off.
+ * what it stops for on its way through a room: in those it floods it has its
+ * shoes off, and in any other it does what there is to do without water.
  */
 export function timetableOf(
   creature: Creature,
@@ -78,13 +67,12 @@ export function timetableOf(
   stays: readonly Stay[],
 ): Planned[] {
   const rolled = rollsFor(night);
-  const flooded = floodedIn(stays, rolled);
   let inOrder = 0;
   return stays.map((stay): Planned => {
     if (!stay.isErrand) return { during: stay, deeds: [] };
     const out = outOfPaper(stay, creature);
     const lasts = out.to - out.from;
-    if (flooded.has(stay)) {
+    if (isFlooded(stay)) {
       const deed = { from: out.from + WALKS, to: out.to - WALKS, inOrder };
       inOrder += 1;
       return { during: stay, deeds: [{ does: 'flood', ...deed }] };
