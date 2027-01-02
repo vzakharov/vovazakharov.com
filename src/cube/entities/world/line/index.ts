@@ -15,6 +15,8 @@ export {
   TOWN,
 } from './grid';
 export {
+  type Bound,
+  crossroadsIn,
   gateBy,
   type Halt,
   haltBy,
@@ -27,12 +29,16 @@ export {
 } from './network';
 export {
   type Crossing,
+  headings,
+  type HeadingsAt,
   middleOfSpan,
   REGION,
   type Span,
   spansOf,
+  stretchBetween,
   TRACK_BY,
   type Tracked,
   type Tracks,
   tracks,
+  type WithTrack,
 } from './track';

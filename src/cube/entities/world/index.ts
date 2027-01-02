@@ -116,6 +116,7 @@ export {
   signsSeen,
   type StationBoard,
   stationBoardsSeen,
+  type WayOn,
   wayOut,
   type WithLots,
 } from './place';

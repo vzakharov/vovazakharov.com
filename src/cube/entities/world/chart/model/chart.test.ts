@@ -4,10 +4,12 @@ import { describe, it } from 'node:test';
 import {
   type Crossroads,
   gateBy,
+  headings,
   TOWN,
   type Town,
   townBy,
   type Towns,
+  tracks,
 } from '../../line';
 import { CHARTED, charts, LINE_INKS, type Stop } from './chart';
 
@@ -36,7 +38,11 @@ const FLOOR: Towns = (() => {
 })();
 
 const wordOf = ([i, j]: Crossroads): number => (i * 7907 + j * 104_729) >>> 0;
-const { stopAt } = charts(FLOOR, { wordOf });
+const LAID = tracks({ ...FLOOR, placeOf: (x, y) => [x, y] });
+const { stopAt } = charts(FLOOR, {
+  wordOf,
+  headingsAt: headings(FLOOR, LAID),
+});
 
 const ACROSS = FLOOR.towns * TOWN;
 const STOPS: readonly Stop[] = Array.from(
@@ -81,6 +87,40 @@ describe('the map at a station', () => {
         [from, to].some((end) => keyOf(end) === keyOf(at)),
       );
       assert.ok(new Set(through.map(({ inkNumber }) => inkNumber)).size === 1);
+    }
+  });
+
+  it('tells of the next station every way on, which tells of this one back', () => {
+    const named = new Map(STOPS.map((stop) => [stop.name, stop]));
+    for (const { name, platforms } of STOPS) {
+      assert.ok(platforms.length > 0 && platforms.length <= 3);
+      for (const ways of platforms) {
+        assert.ok(ways.length === 1 || ways.length === 2);
+        for (const way of ways) {
+          const back = (named.get(way.name)?.platforms ?? [])
+            .flat()
+            .filter((one) => one.name === name);
+          assert.deepEqual(
+            back.map(({ inkNumber }) => inkNumber),
+            [way.inkNumber],
+          );
+        }
+      }
+    }
+  });
+
+  it('has a platform go on from its middle out, its two ways on apart', () => {
+    for (const { platforms } of STOPS) {
+      for (const [{ track = [] } = {}, other] of platforms) {
+        const [from, to] = [track[0], track.at(-1)];
+        const beyond = other?.track.at(-1);
+        assert.ok(from !== undefined && to !== undefined);
+        const long = Math.hypot(to[0] - from[0], to[1] - from[1]);
+        assert.ok(long > 3, `only ${long} rooms of platform`);
+        if (beyond === undefined) continue;
+        const apart = Math.hypot(beyond[0] - to[0], beyond[1] - to[1]);
+        assert.ok(apart > long);
+      }
     }
   });
 

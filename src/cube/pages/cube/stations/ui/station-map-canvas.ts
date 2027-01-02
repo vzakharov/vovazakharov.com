@@ -35,11 +35,12 @@ const PAPER = 0xe4_de_cc;
 const RULED = 0xcf_c8_b3;
 const INK = 0x1d_1b_18;
 /** The lines' colours, `LINE_INKS` of them: those from town to town first. */
-const INKS = [
+export const LINE_DYES = [
   0xb3_26_2b, 0x1f_4f_a0, 0x2a_7a_3f, 0xd0_78_1a, 0x6c_3a_8c, 0x1b_8a_90,
   0x7a_4a_2b, 0xc0_57_8e, 0x85_86_1e, 0x66_6a_72,
 ] as const;
-if (INKS.length !== LINE_INKS) throw new RangeError('Not a colour to a line');
+if (LINE_DYES.length !== LINE_INKS)
+  throw new RangeError('Not a colour to a line');
 
 /** How thick a line is drawn, and how far from a corner it starts to turn. */
 const LINE = 11;
@@ -103,7 +104,7 @@ export function drawStationMap(script: Script, station: Stop): OffscreenCanvas {
     const radius = isChange ? 12 : 8;
     context.beginPath();
     context.arc(x, y, radius, 0, 2 * Math.PI);
-    context.fillStyle = cssHex(isHere ? INKS[0] : PAPER);
+    context.fillStyle = cssHex(isHere ? LINE_DYES[0] : PAPER);
     context.fill();
     context.lineWidth = 5;
     context.strokeStyle = cssHex(INK);
@@ -112,7 +113,7 @@ export function drawStationMap(script: Script, station: Stop): OffscreenCanvas {
     context.beginPath();
     context.arc(x, y, radius + 9, 0, 2 * Math.PI);
     context.lineWidth = 4;
-    context.strokeStyle = cssHex(INKS[0]);
+    context.strokeStyle = cssHex(LINE_DYES[0]);
     context.stroke();
   };
 
@@ -159,7 +160,7 @@ export function drawStationMap(script: Script, station: Stop): OffscreenCanvas {
     const turn = shortOf(corner, start, TURN);
     context.lineWidth = LINE;
     context.lineCap = 'round';
-    context.strokeStyle = cssHex(INKS[inkNumber] ?? INK);
+    context.strokeStyle = cssHex(LINE_DYES[inkNumber] ?? INK);
     context.beginPath();
     context.moveTo(start.x, start.y);
     context.lineTo(turn.x, turn.y);

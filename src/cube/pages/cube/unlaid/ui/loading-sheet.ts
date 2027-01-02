@@ -28,7 +28,7 @@ const INKS = {
 const SAYS = {
   loading: { text: 'LOADING YOUR EXPERIENCE', cap: 33, foot: 118 },
   pardon: { text: 'PARDON THE INCONVENIENCE', cap: 22, foot: 222 },
-  signed: { text: '— CUBEWORKS', cap: 16, foot: 304 },
+  signed: { text: '– CUBEWORKS', cap: 16, foot: 304 },
 } as const;
 
 /** The mark after who signed it: half its side, and how far off the name is. */

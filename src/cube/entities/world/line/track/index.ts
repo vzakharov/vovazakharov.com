@@ -4,6 +4,12 @@
  */
 
 export {
+  headings,
+  type HeadingsAt,
+  stretchBetween,
+  type WithTrack,
+} from './model/headings';
+export {
   type Crossing,
   middleOfSpan,
   type Span,

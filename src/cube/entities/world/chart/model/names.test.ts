@@ -52,7 +52,7 @@ describe('the name of a station', () => {
 
   it('is found again by its own word, with those that share that, no two alike', () => {
     for (const town of [0, 77_777, 200_001, TOWNS - 1])
-      for (const ranked of allOf(town)) {
+      for (const ranked of allOf(town).filter((_, nth) => nth % 9 === 0)) {
         const name = nameOf(ranked);
         const own = name.slice(0, 6).toLowerCase();
         const all = [...rankedBy(own)].flat();

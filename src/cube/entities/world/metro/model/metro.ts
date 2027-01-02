@@ -28,6 +28,7 @@ import {
 import {
   type Crossroads,
   gateBy,
+  headings,
   REGION,
   type Spot,
   squaredBetween,
@@ -119,6 +120,7 @@ export function metro({
   const laid = tracks({ ...towns, placeOf });
   const { stopAt, stationsNamed } = charts(towns, {
     wordOf: ([i, j]) => bent.station.at({ i, j }),
+    headingsAt: headings(towns, laid),
   });
   const rooms = metroRooms(lens, laid, cut);
   const { isDoorOf, isKnocked, isBehind } = metroDoors(

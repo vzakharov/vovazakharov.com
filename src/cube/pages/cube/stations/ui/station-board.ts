@@ -10,11 +10,12 @@ import {
   type Pose,
   type StationBoard,
   type Stop,
+  type WayOn,
 } from '@/cube/entities/world';
 
 import { BOARD_WIDE, letteredBoard } from '../../boards';
 import type { Boards, Scenery } from '../../mesh';
-import { drawStationMap } from './station-map-canvas';
+import { drawStationMap, LINE_DYES } from './station-map-canvas';
 
 /** The plate with a station's name: 1.6 m by 35 cm on floor 1, over everyone's heads. */
 const PLATE: BoardShape = { width: 0.32, height: 0.07, hungAt: 0.365 };
@@ -36,39 +37,110 @@ const plateOf =
     return canvas;
   };
 
+/** What a board is, and what paints it on floor `n`. */
+type Said = {
+  shape: BoardShape;
+  draw: (n: number, station: Stop) => OffscreenCanvas;
+};
+
+/** How wide the board is and where its top hangs, level with a name's plate, and how tall a row of it is, all in room sides. */
+const WAYS = { wide: 0.42, top: 0.4, row: 0.055 };
+
+/** In pixels of its texture: round the rows, a line's colour beside each, and how far in the words start and end. */
+const EDGE = 14;
+const STRIPE = { from: 30, wide: 16, short: 12 };
+const WORDS = [62, BOARD_WIDE - 34] as const;
+
+/** What goes before and after a name: an arrow on the side it points to. */
+const ABOUT = {
+  left: ['← to ', ''],
+  ahead: ['↑ to ', ''],
+  back: ['↓ to ', ''],
+  right: ['to ', ' →'],
+} as const satisfies Record<WayOn['pointed'], readonly [string, string]>;
+
+/** The board that tells the `ways` on from a station, a row to each: dark on bright, where a name's plate is bright on dark. */
+function waysBoard(ways: readonly WayOn[]): Said {
+  const pixels = BOARD_WIDE / WAYS.wide;
+  const row = Math.round(WAYS.row * pixels);
+  const tall = 2 * EDGE + row * ways.length;
+  const height = tall / pixels;
+  const shape: BoardShape = {
+    width: WAYS.wide,
+    height,
+    hungAt: WAYS.top - height / 2,
+  };
+  const draw: Said['draw'] = (n, { seed }) => {
+    const [, dark, bright] = stationDyes(stationLook(seed));
+    const { canvas, block, write } = letteredBoard(
+      n,
+      hex(bright),
+      hex(dark),
+      tall,
+    );
+    for (const [nth, way] of ways.entries()) {
+      const top = EDGE + nth * row;
+      block(
+        hex(LINE_DYES[way.inkNumber] ?? dark),
+        STRIPE.from,
+        top + STRIPE.short,
+        STRIPE.wide,
+        row - 2 * STRIPE.short,
+      );
+      const [before, after] = ABOUT[way.pointed];
+      write(
+        `${before}${way.name}${after}`,
+        row / 2,
+        hex(dark),
+        (top + row / 2) / tall,
+        {
+          span: WORDS,
+        },
+      );
+    }
+    return canvas;
+  };
+  return { shape, draw };
+}
+
 const SAID = {
   name: { shape: PLATE, draw: plateOf(PLATE) },
   arch: { shape: ARCH_BOARD, draw: plateOf(ARCH_BOARD) },
   map: {
     shape: SHEET,
-    draw: (n: number, station: Stop) => drawStationMap(scriptOf(n), station),
+    draw: (n, station) => drawStationMap(scriptOf(n), station),
   },
-} as const;
+} as const satisfies Record<string, Said>;
 
-/** What of their stations the boards `hung` say, as an eye at `pose` sees them, packed by `paper`: each station's under one texture a kind. */
+const saidBy = (board: StationBoard): Said =>
+  board.says === 'ways' ? waysBoard(board.ways) : SAID[board.says];
+
+/** A texture of its own for every board that is not another over again. */
+const boardId = (board: StationBoard): string =>
+  [
+    'station',
+    board.says,
+    ...board.station.at,
+    ...(board.says === 'ways'
+      ? board.ways.map(({ name, pointed }) => `${pointed} ${name}`)
+      : []),
+  ].join('/');
+
+/** What of their stations the boards `hung` say, as an eye at `pose` sees them, packed by `paper`: those that say the same under one texture. */
 export const stationBoards = (
   pose: Pose,
   hung: readonly StationBoard[],
   paper: (facets: readonly Facet[]) => Scenery,
 ): Boards[] =>
-  [
-    ...Map.groupBy(
-      hung,
-      ({ says, station: { at } }) => `station/${says}/${at.join('/')}`,
-    ),
-  ].flatMap(([id, boards]) => {
+  [...Map.groupBy(hung, boardId)].flatMap(([id, boards]) => {
     const [first] = boards;
     if (first === undefined) return [];
-    const {
-      room: { n },
-      says,
-      station,
-    } = first;
-    const { shape, draw } = SAID[says];
+    const { room: stands, station } = first;
+    const { shape, draw } = saidBy(first);
     return [
       {
         id,
-        image: () => draw(n, station),
+        image: () => draw(stands.n, station),
         scenery: paper(
           boards.flatMap(({ room, mount }) =>
             boardFacets(mount, shape, room, placed(pose, room)),

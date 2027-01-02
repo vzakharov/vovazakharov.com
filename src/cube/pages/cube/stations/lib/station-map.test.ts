@@ -21,6 +21,7 @@ const STATION: Stop = {
     { name: 'Yorbip Square', at: [101, 200] },
     { name: 'Duknem End', at: [109, 200] },
   ],
+  platforms: [],
 };
 
 describe('a station’s map', () => {

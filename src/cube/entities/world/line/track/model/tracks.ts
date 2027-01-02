@@ -13,20 +13,19 @@ import { memo } from '@/dice/shared/lib/memo';
 
 import {
   type Corner,
-  cornerAt,
   type Crossroads,
   isInTown,
   lengthBetween,
-  placeOfCorner,
   type Spot,
-  TOWN,
   wayBetween,
 } from '../../grid';
 import {
+  crossroadsIn,
   haltBy,
   type Leg,
   legBy,
   type Pass,
+  passBeyond,
   type Town,
   type Towns,
 } from '../../network';
@@ -130,11 +129,6 @@ const cornersOf = ({
   return [from, to];
 };
 
-const crossroadsOf = ({ at }: Leg, corner: Corner): Crossroads => {
-  const [x, y] = placeOfCorner(corner);
-  return [TOWN * at[0] + x, TOWN * at[1] + y];
-};
-
 export function tracks({ townAt, towns, placeOf }: PlacedTowns): Tracks {
   const borders = memo<readonly Spot[]>(2 ** 10);
   const laid = memo<Track>(2 ** 10);
@@ -144,7 +138,7 @@ export function tracks({ townAt, towns, placeOf }: PlacedTowns): Tracks {
   function borderOf(leg: Leg): readonly Spot[] {
     const [from, to] = cornersOf(leg);
     const isUpright = isUprightFrom(leg);
-    const [i, j] = crossroadsOf(leg, Math.min(from, to));
+    const [i, j] = crossroadsIn(leg.at, Math.min(from, to));
     const spots = borders(`${i}/${j}/${isUpright}`, () =>
       Array.from({ length: READ.points + 1 }, (_, nth) => {
         const on = (nth * REGION) / READ.points;
@@ -164,26 +158,15 @@ export function tracks({ townAt, towns, placeOf }: PlacedTowns): Tracks {
     if (next >= 0 && next < line.corners.length - 1) {
       return { on: { ...leg, nthCorner: next }, isOnward };
     }
-    const end = cornersOf(leg)[isOnward ? 1 : 0];
-    if (isInTown(end)) return null;
-    const [x, y] = placeOfCorner(end);
-    const over = (on: number): number => (on === 0 ? -1 : on === TOWN ? 1 : 0);
-    const beside: Spot = [at[0] + over(x), at[1] + over(y)];
-    if (beside.some((on) => on < 0 || on >= towns)) return null;
-    const town = townAt(beside);
-    const [pass] =
-      town.at.get(cornerAt(x - TOWN * over(x), y - TOWN * over(y))) ?? [];
-    if (pass === undefined) {
-      throw new Error(`No line goes on into town (${beside.join(', ')})`);
-    }
+    const pass = passBeyond(
+      { townAt, towns },
+      at,
+      cornersOf(leg)[isOnward ? 1 : 0],
+    );
+    if (pass === null) return null;
     const isFirst = pass.nthCorner === 0;
     return {
-      on: {
-        ...pass,
-        at: beside,
-        town,
-        nthCorner: isFirst ? 0 : pass.nthCorner - 1,
-      },
+      on: { ...pass, nthCorner: isFirst ? 0 : pass.nthCorner - 1 },
       isOnward: isFirst,
     };
   }
@@ -257,7 +240,7 @@ export function tracks({ townAt, towns, placeOf }: PlacedTowns): Tracks {
     const stood = alongs.map(standingBy(leg, gone));
     const [first, last] = cornersOf(leg);
     return {
-      joins: [crossroadsOf(leg, first), crossroadsOf(leg, last)],
+      joins: [crossroadsIn(leg.at, first), crossroadsIn(leg.at, last)],
       points,
       ways,
       by: Uint8Array.from(stood, ({ standsBy }) => standsBy),

@@ -1,3 +1,4 @@
+import { pick } from '@/kernel/shared/lib/collections';
 import type { Named, Seeded } from '@/kernel/shared/typings';
 
 import type { Placed } from '@/scene/shared/lib/plane';
@@ -5,19 +6,24 @@ import type { Placed } from '@/scene/shared/lib/plane';
 import { memo } from '@/dice/shared/lib/memo';
 
 import {
+  type Bound,
   type Corner,
   type Crossroads,
+  crossroadsIn,
   type Halt,
   haltBy,
+  type HeadingsAt,
   isInTown,
   legBy,
   type Line,
   type Pass,
   placeOfCorner,
   type Spot,
+  stretchBetween,
   TOWN,
   type Town,
   type Towns,
+  type WithTrack,
 } from '../../line';
 import { kindTold, namesOn, type Ranked, type StopKind } from './names';
 
@@ -32,22 +38,36 @@ export const CHARTED = { east: 3, south: 2 } as const;
 export type WithInk = { inkNumber: number };
 
 /** A region's border a line runs along. */
-type Stretch = WithInk & { from: Crossroads; to: Crossroads };
+type Stretch = WithInk & Bound & { from: Crossroads };
 
 /** A station on a map. */
 export type Charted = Named & Placed<Crossroads>;
 
+/** The next station along a line, by its name, and the line's colour. */
+export type Next = Named & WithInk;
+
+/** A way a line goes on from a station. */
+export type Way = Next & WithTrack;
+
 /**
  * A station as its own walls tell of it: its name, the word its look is rolled
- * from, and the lines and stations about it, its own among them.
+ * from, the lines and stations about it, its own among them, and the ways on
+ * from each of its platforms, a line having one.
  */
 export type Stop = Charted &
-  Seeded & { legs: readonly Stretch[]; stops: readonly Charted[] };
+  Seeded & {
+    legs: readonly Stretch[];
+    stops: readonly Charted[];
+    platforms: ReadonlyArray<readonly Way[]>;
+  };
 
 export type WithStation = { station: Stop };
 
-/** What tells a station from any other: a word of its crossroads' own. */
-type StopDice = { wordOf: (at: Crossroads) => number };
+/** What a station's walls tell of it by: a word of its crossroads' own, and where its lines go on. */
+type StopDice = {
+  wordOf: (at: Crossroads) => number;
+  headingsAt: HeadingsAt;
+};
 
 /** What finds a station by its name. */
 export type WithNamed = {
@@ -113,16 +133,11 @@ function ownInks({ lines }: Town): ReadonlyMap<Line, number> {
   return inks;
 }
 
-export function charts(towns: Towns, { wordOf }: StopDice): Charts {
+export function charts(towns: Towns, { wordOf, headingsAt }: StopDice): Charts {
   const inks = memo<ReadonlyMap<Line, number>>(2 ** 6);
   const stops = memo<Stop | null>(2 ** 6);
   const ranks = memo<ReadonlyMap<Corner, Ranked>>(2 ** 6);
   const { nameOf, rankedBy } = namesOn(towns.towns ** 2);
-
-  const crossroadsOf = ([tx, ty]: Spot, corner: Corner): Crossroads => {
-    const [x, y] = placeOfCorner(corner);
-    return [tx * TOWN + x, ty * TOWN + y];
-  };
 
   /** The stations told from the town at `at`, by their corners, where each comes among those of its kind. */
   const ranksIn = (at: Spot): ReadonlyMap<Corner, Ranked> =>
@@ -132,7 +147,7 @@ export function charts(towns: Towns, { wordOf }: StopDice): Charts {
       const ranked = new Map<Corner, Ranked>();
       const corners = [...towns.townAt(at).at.keys()];
       for (const corner of corners.toSorted((a, b) => a - b)) {
-        const halt = haltBy(towns, crossroadsOf(at, corner));
+        const halt = haltBy(towns, crossroadsIn(at, corner));
         // Of the two towns a gate is between, one alone tells of it.
         if (halt?.at[0] !== tx || halt.at[1] !== ty) continue;
         const own = kindOf(halt);
@@ -159,7 +174,7 @@ export function charts(towns: Towns, { wordOf }: StopDice): Charts {
     ] as const satisfies Spot;
     for (const [corner, one] of ranksIn(at)) {
       if (one.kind === kind && one.inTown === inTown)
-        return { at: crossroadsOf(at, corner), name: nameOf(ranked) };
+        return { at: crossroadsIn(at, corner), name: nameOf(ranked) };
     }
     return null;
   }
@@ -179,6 +194,19 @@ export function charts(towns: Towns, { wordOf }: StopDice): Charts {
           : INKS.through + own,
     };
   }
+
+  const platformsAt = (at: Crossroads): Stop['platforms'] =>
+    headingsAt(at).map((ways) =>
+      ways.map(({ by, to, track }) => {
+        const [next, leg] = [
+          chartedAt(to),
+          stretchBy(...stretchBetween(at, by)),
+        ];
+        if (next === null || leg === null)
+          throw new Error('A line goes on to no station');
+        return { ...pick(next, 'name'), ...pick(leg, 'inkNumber'), track };
+      }),
+    );
 
   function stopBy(at: Crossroads): Stop | null {
     const own = chartedAt(at);
@@ -200,6 +228,7 @@ export function charts(towns: Towns, { wordOf }: StopDice): Charts {
         [false, true].flatMap((isUpright) => stretchBy(from, isUpright) ?? []),
       ),
       stops: about.flatMap((to) => chartedAt(to) ?? []),
+      platforms: platformsAt(at),
     };
   }
 
