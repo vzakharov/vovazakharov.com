@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { fillSlots } from '@/kernel/shared/i18n';
 import type { WithOnClose } from '@/kernel/shared/typings';
 
+import { PaperTick } from '../../held-paper';
 import type { WithJotterCopy } from '../../pens';
 import classes from './pin-consent.module.scss';
 
@@ -66,18 +67,11 @@ export function PinConsent({ price, copy, onAgree, onClose }: PinConsentProps) {
         })}
       </p>
       <p>{consent.own}</p>
-      <label className={classes['remember']} htmlFor="pin-consent-remember">
-        <input
-          id="pin-consent-remember"
-          aria-label={consent.remember}
-          type="checkbox"
-          checked={isForGood}
-          onChange={({ target }) => {
-            setIsForGood(target.checked);
-          }}
-        />
-        <span>{consent.remember}</span>
-      </label>
+      <PaperTick
+        label={consent.remember}
+        isTicked={isForGood}
+        onTick={setIsForGood}
+      />
       <div className={classes['answers']}>
         <button ref={declineRef} type="button" onClick={onClose}>
           {consent.decline}

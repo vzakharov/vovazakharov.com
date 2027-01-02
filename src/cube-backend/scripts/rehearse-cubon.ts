@@ -3,8 +3,9 @@
  * machine, in three scenes:
  *
  * - `passed`: the operator grants a player two, who hears of them, looks at
- *   what they carry and at one of them, and copies a link to it; opens that link
- *   themselves, to no effect; and then somebody not signed in does, turns up in
+ *   what they carry and at one of them, copies a link to it, and marks it as
+ *   shared, so that the key brings out the other; opens that link themselves, to
+ *   no effect; and then somebody not signed in does, turns up in
  *   a restroom, signs in there, and has the cubon in their hands, the first
  *   player hearing that it is taken. They redeem it, are taken nowhere, being
  *   there, and the first player hears of that too, and follows it there, for the
@@ -127,6 +128,15 @@ const shoot = async (what: string, by: PlayerPage): Promise<void> => {
   );
 };
 
+/** Shoots the two cubons of `by`'s player among what they carry. */
+const shootCarried = async (what: string, by: PlayerPage): Promise<void> => {
+  await by.press('KeyI');
+  await by.click('Cubons 2');
+  await shoot(what, by);
+  await by.press('KeyI');
+  await by.drawn(2);
+};
+
 const NOBODYS = (): boolean => false;
 
 /** Resolves once `page` has so many cubons, and so many haunted sheets. */
@@ -192,11 +202,7 @@ async function passed(rig: Rig): Promise<void> {
   const cubons = await grant(giver, '1', 2);
   await passes(giver, 'Somebody has sent you 2 cubons');
   await shoot('sent', giver);
-  await giver.press('KeyI');
-  await giver.click('Cubons 2');
-  await shoot('carried', giver);
-  await giver.press('KeyI');
-  await giver.drawn(2);
+  await shootCarried('carried', giver);
 
   await giver.press('KeyC');
   await isOut(giver);
@@ -210,9 +216,31 @@ async function passed(rig: Rig): Promise<void> {
   assert.ok(link.startsWith(`${SITE}/cube#cubon=`), link);
   const claiming = link.slice(SITE.length);
   const shared = cubons.at(-1) ?? '';
+
+  say('and marks it as shared');
+  await giver.evaluate(
+    `document.querySelector('dialog[open] input[type="checkbox"]').click()`,
+    z.unknown(),
+  );
+  await reads(giver, 'Kept for whoever you sent it to');
+  await entered(
+    giver,
+    (entry) =>
+      entry.about === 'player' &&
+      entry.cubons?.at(-1)?.isShared === true &&
+      entry.cubons.at(0)?.isShared === undefined,
+    'The cubon was never marked',
+  );
+  assert.ok(await isSo(giver, `${REDEEM_BUTTON}.disabled`));
+  await shoot('marked', giver);
+  await giver.press('KeyC');
+  await shootCarried('one-marked', giver);
+  await giver.press('KeyC');
+  await isOut(giver);
+  assert.ok(await isSo(giver, `!${REDEEM_BUTTON}.disabled`));
   await giver.press('KeyC');
 
-  say('the giver opens it themselves');
+  say('the giver opens the link themselves');
   await giver.open(claiming);
   await passes(giver, 'already yours');
   await giver.shown();
