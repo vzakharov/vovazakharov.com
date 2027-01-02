@@ -1,10 +1,17 @@
-import type { CanDispose, Ending } from '@/kernel/shared/typings';
+import type { CanDispose } from '@/kernel/shared/typings';
 
 import { MOST_HEARD } from '@/cube/shared/backend-protocol';
 import type { Keeping } from '@/cube/shared/keeping';
 import type { Pose } from '@/cube/entities/world';
 import type { World } from '@/cube/features/link';
-import { type Emitter, LAWS, levelAt, placedFrom } from '@/cube/features/sound';
+import {
+  type Clocked,
+  LAWS,
+  levelAt,
+  type Mouthpieces,
+  placedFrom,
+  type Sounding,
+} from '@/cube/features/sound';
 import { type Saying, saying } from '@/cube/features/talk';
 
 import { type Body, mouthReach, seedOf } from '../../../others';
@@ -18,16 +25,8 @@ type Voices = CanDispose & {
   hear: (bodies: readonly Body[], ear: Pose) => void;
 };
 
-/** What goes by a clock that counts seconds. */
-type Ticking = { context: { currentTime: number } };
-
-type Mouthpiece = Emitter & Ticking;
-
 /** What of the page's `Ears` a voice comes through. */
-export type VoiceEars = {
-  speaker: () => Ticking | null;
-  outlet: () => Mouthpiece | null;
-};
+export type VoiceEars = Mouthpieces & { speaker: () => Clocked | null };
 
 /** The level a voice is asked for from, and the one under which it no longer is, both too faint to be missed: apart, for a listener between them not to ask at every step. */
 const ASKED_FROM = 0.01;
@@ -43,7 +42,7 @@ const DIES = 0.15;
 const RESTS = 3;
 
 /** One of them, over once the last of it there is ends, by its outlet's clock. */
-type Voice = Ending & { mouth: Saying; outlet: Mouthpiece };
+type Voice = Sounding & { mouth: Saying };
 
 /** The voices `world` tells of, through `ears`, of those whom `hears` has on by the names on their badges. */
 export function voicesHeard(

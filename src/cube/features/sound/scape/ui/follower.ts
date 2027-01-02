@@ -1,4 +1,5 @@
 import { keptIn } from '@/kernel/shared/cache';
+import type { Ending } from '@/kernel/shared/typings';
 
 import type { RatedSamples, Rendering } from '@/sound/shared/signal';
 
@@ -18,6 +19,18 @@ export type Emitter = Movable<'heard'> & {
 
 /** A place in the room that something else plays into, on the one strand it has. */
 export type Outlet = Emitter & Speaker;
+
+/** What goes by a clock that counts seconds. */
+export type Clocked = { context: { currentTime: number } };
+
+/** An outlet, to whatever only has it play what it is given. */
+export type Mouthpiece = Emitter & Clocked;
+
+/** One thing sounding through a mouthpiece, over at `endsAt` by its clock. */
+export type Sounding = Ending & { outlet: Mouthpiece };
+
+/** Where mouthpieces come from: none while nothing can be heard. */
+export type Mouthpieces = { outlet: () => Mouthpiece | null };
 
 /** What sounds through an outlet of its own. */
 export type WithOutlet = { outlet: Outlet };

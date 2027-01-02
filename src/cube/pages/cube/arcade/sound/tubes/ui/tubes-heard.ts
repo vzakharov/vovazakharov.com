@@ -1,15 +1,15 @@
-import type { CanDispose, Ending } from '@/kernel/shared/typings';
+import type { CanDispose } from '@/kernel/shared/typings';
 
 import { rollsOf } from '@/arcade/shared/rolls';
 
 import type { Pose } from '@/cube/entities/world';
 import {
-  type Ears,
   LAWS,
   levelAt,
+  type Mouthpieces,
   placedFrom,
+  type Sounding,
   tubeOn,
-  type WithOutlet,
 } from '@/cube/features/sound';
 
 import type { StandingMachine } from '../../../../machines';
@@ -21,8 +21,7 @@ export type Tubes = CanDispose & {
   hear: (begun: readonly StandingMachine[], ear: Pose) => void;
 };
 
-/** One coming on: what it sounds from, and when it is over by its outlet's clock. */
-type Tube = Ending & WithOutlet & { standing: StandingMachine };
+type Tube = Sounding & { standing: StandingMachine };
 
 /** Samples a second: a tube has nothing higher than its whistle. */
 const RATE = 22_050;
@@ -39,7 +38,7 @@ const placing = (standing: StandingMachine, ear: Pose) => {
   };
 };
 
-export function tubesHeard({ outlet }: Ears): Tubes {
+export function tubesHeard({ outlet }: Mouthpieces): Tubes {
   let sounding: readonly Tube[] = [];
 
   const begin = (standing: StandingMachine, ear: Pose): Tube[] => {
@@ -48,7 +47,7 @@ export function tubesHeard({ outlet }: Ears): Tubes {
     if (from === null) return [];
     const { currentTime: at } = from.context;
     const rolls = rollsOf(standing.slot.number).under('tube');
-    const samples = tubeOn(rolls.whole('seed', 0, 0xff_ff_ff), RATE);
+    const samples = tubeOn(rolls.whole('seed', 0, 999_999), RATE);
     from.place(placed);
     from.sound({ samples, rate: RATE }, at);
     const endsAt = at + samples.length / RATE + RINGS;
