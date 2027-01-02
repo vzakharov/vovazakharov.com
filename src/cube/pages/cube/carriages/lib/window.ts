@@ -255,7 +255,8 @@ export const shopWindow: Fitting = (dice, doorWide) => {
           : endWall(white, soft, PANE, roof, SPRING)),
       ];
     },
-    lampRow: [PITCH, LAMPS_HIGH, 0, SHOWN - 0.3],
+    // Whoever drives it is on show, in as much light as the rest of it.
+    lampRow: [PITCH, LAMPS_HIGH, 0, NOSE_AT],
     lampGlow: lampLight(dice),
     lights: {
       spans: [
