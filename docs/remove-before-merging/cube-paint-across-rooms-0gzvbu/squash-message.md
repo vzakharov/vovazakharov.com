@@ -15,8 +15,8 @@ pictures, tools, wallpaper and tiles, still go by the room's word.
 
 Paint still breaks where two faces meet: at corners, along the ceiling's
 edge, and between a slanted wall and a straight one. One seam is left
-every 64 rooms, where the shader's count of them starts over. Floor 9's
-chipped paint and the restrooms are as they were.
+every 64 rooms, where the shader's count of them starts over. The
+restrooms are as they were.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
