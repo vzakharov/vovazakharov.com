@@ -63,6 +63,17 @@ describe('play, a climb onto a platform', () => {
     }
   });
 
+  it('turns a body to the edge the short way, whichever way it faces', () => {
+    for (const yaw of [0.3, 2 * Math.PI - 0.3]) {
+      const climb = walked(standingOn(0.75, yaw), ways, isUp, null, 300).filter(
+        ({ act }) => act?.act === 'climbing',
+      );
+      assert.ok(climb.length > 0);
+      for (const { pose } of climb)
+        assert.ok(Math.abs(pose.yaw - yaw) < 0.4, `${yaw} to ${pose.yaw}`);
+    }
+  });
+
   it('puts both hands on the edge, and takes them off it', () => {
     const played = walked(standingOn(0.75), ways, isUp, null, 300);
     const on = played.find(

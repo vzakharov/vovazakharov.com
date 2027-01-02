@@ -1,7 +1,7 @@
 import { lerp } from '@/scene/shared/lib/ease';
 
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
-import { shortTurn } from '@/cube/shared/lib/turn';
+import { nearestTurn, shortTurn } from '@/cube/shared/lib/turn';
 import {
   groundAt,
   type InRoom,
@@ -91,7 +91,13 @@ export function climbAhead(
   const [u, v] = offTo(pose, onto);
   const isPast = (u * toward.u + v * toward.v) / far > away + radius / 2;
   return isPast && groundAt(walls, onto) === 0
-    ? { act: 'climbing', under: pose, by: { u, v }, edge, climbsAt }
+    ? {
+        act: 'climbing',
+        under: pose,
+        by: { u, v },
+        edge,
+        climbsAt: nearestTurn(pose.yaw, climbsAt),
+      }
     : null;
 }
 
