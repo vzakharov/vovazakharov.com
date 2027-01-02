@@ -30,9 +30,10 @@
 13. _(#383 landed, the operator having given the word in its session. The slot went to #381.)_ Agent's reply: the metro is on `main` and deploying; #381 has the slot and will probably want the operator's "merge" in its own session.
 14. _(Last keepalive wake: #381's waking rehearsal found red and reported to its session; second park, reported to the operator with the queue and the word #389 still needs.)_
 15. _(#381's session: the rehearsal script was at fault, not the feature.)_ Agent's reply: that, and that it needs nothing from the operator.
-16. _(#381 landed. The slot went to #389.)_ Agent's reply: each of #389 and #398 has one conflict and will stop for the operator's yes once it is resolved; offered a line to paste into both, "if everything passes, merge when the dispatcher gives you the slot, resolved conflicts included". (verbatim in Last agent turn)
+16. _(#381 landed. The slot went to #389.)_ Agent's reply: each of #389 and #398 has one conflict and will stop for the operator's yes once it is resolved; offered a line to paste into both, "if everything passes, merge when the dispatcher gives you the slot, resolved conflicts included".
 17. **Operator**: "you know it doesn't have to be them the ones merging, you can do it yourself"
-    - **Agent**: from now on the sessions prepare a PR up to its attestation and the dispatcher merges it. Read the message as covering the resolved conflicts of #389 and #398 when everything passes, and said so; told #389's session.
+    - **Agent**: from now on the sessions prepare a PR up to its attestation and the dispatcher merges it. Read the message as covering the resolved conflicts of #389 and #398 when everything passes, and said so; told #389's session. (verbatim in Last agent turn)
+18. _(#389's session reported it attested with vet green. GitHub had that vet run as failed, so the dispatcher did not merge, sent the two causes back, and told the operator.)_
 
 ## 3. Intent
 
@@ -56,14 +57,15 @@ Sessions near their merge stop racing: one at a time merges main in and pays for
 - `list_events` pages run to hundreds of thousands of characters. `kinds: ["result"]` with a limit of 15 to 30 gives a session's last report cheaply; `kinds: ["user"]` is saved to a file when large, and the operator's messages in it are the `user` events whose content is text rather than a tool result. `get_session` and GitHub answer most of the rest.
 - `ListAgents` and `SendMessage` do not reach cloud sessions; `send_message` of the Claude Code Remote server does.
 - Telling the operator they need not say "merge" in #381's session was wrong, corrected in message 12's reply.
+- **An attestation can be wrong**: #389's said vet was green over a run GitHub had as failed. Before merging, every run an attestation links is read on GitHub.
 
 ## 6. State
 
-Checked 2027-01-02 15:38 UTC.
+Checked 2027-01-02 16:20–16:25 UTC.
 
 - Branch `claude/merge-queue-dispatcher-1sl67j`, no PR, holding this file and the session's cost row alone. No source change was asked for.
-- `main` at bbff900c9 (#381, landed 15:27): suite green; deploy 53317463688 and after-merge rehearsals 53317463808 not finished. #381's session watches the deploy and writes only if it fails.
-- **#389 floor 9 holds the slot**: `main` merged in, head 010717bc0, draft, clean. Vet 53317680884 and all rehearsals 53317678767 playing on it. Its session is to message the dispatcher once attested, and not merge. It has also built flat joints on another branch, `claude/cube-paint-across-rooms-0gzvbu`, and asks the operator whether to push it and open a draft PR; that one is not in the queue.
+- `main` at bbff900c9 (#381): deployed, suite green; after-merge rehearsals 53317463808 not finished.
+- **#389 floor 9 holds the slot**: head 3ea5d3a09, ready for review, clean. All twelve rehearsals passed on 010717bc0 (run 53317678767), but **vet failed on it** (run 53317680884) while the attestation says green. Cause still on the head: `pressed` declared both in `src/cube-backend/scripts/rehearse-rooms.ts` and, exported, in `scripts/lib/rehearsal-lines.ts`. The other cause, formatting of a working file, left with the sweep. Its session is asked to rename, re-run vet, replay `rooms`, and attest the new head. It also has PR #401, the seams between rooms, not in the queue.
 - **#398 corner map**: head c7678e8b1 (its parked summary), vet green on 8aceebca0. Holding. Since #381 it has one conflict with `main`, in `src/cube-backend/scripts/rehearse-cubon.ts`, which its session has not been told of.
 - **#392 arcade**: conflicts with `main`; its session waits for the operator on whether cabinets come on floor by floor.
 - **#399 lit match**: conflicts with `main`; its session waits for the operator on whether a second light goes into this PR.
@@ -93,7 +95,7 @@ None.
 
 Go on dispatching, by the operator's "I want you to be the merge queue dispatcher here for a while": read where each PR in § 6 stands on GitHub, then
 
-1. when #389's session reports it attested, walk the gate and merge it, then confirm the commit on `main` and its deploy;
+1. when #389's session reports it attested again, read the vet and rehearsal runs' own conclusions on GitHub, walk the gate and merge it, then confirm the commit on `main` and its deploy;
 2. then give the slot to #398 by a message to its session, naming its conflict and asking it to stop at the attestation and report, and merge it the same way;
 3. place any PR newly approved by its size: #392 ahead of #398, #399 after #392;
 4. still unanswered by the operator: whether they want the `/merge` hook taught about the queue.
@@ -106,16 +108,13 @@ The agent's last turn before the relay, verbatim, appended by
 `scripts/relay-last-reply.py`. It includes the turn's interim messages, usually
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
-````text
-The slot has moved on, so the parked summary's next step is out of date. I'll bring it in line.
+```text
+Fair point, I'll do the merging. The sessions get each PR ready and report to me, and I check it and press the button. You don't need to paste anything.
 
-**Creature notifications are on `main`.** [#381](https://github.com/vzakharov/vovazakharov.com/pull/381) ([session](https://claude.ai/code/session_01DaohkEVHu1oka3iu774qYb)) landed at 15:27 UTC and is [deploying now](https://github.com/vzakharov/vovazakharov.com/actions/runs/53317463688).
+- **[#389 floor 9](https://github.com/vzakharov/vovazakharov.com/pull/389)** ([session](https://claude.ai/code/session_01DaohkBbuBp79qXYfeuEahf)) has already settled its conflict, and vet and the rehearsals are running now. I've told it to stop short of the merge and message me.
+- **[#398 corner map](https://github.com/vzakharov/vovazakharov.com/pull/398)** ([session](https://claude.ai/code/session_01DaohkEdZyV5uQzAR3oAmR3)) goes next, the same way.
 
-The slot has gone to floor 9, [#389](https://github.com/vzakharov/vovazakharov.com/pull/389) ([session](https://claude.ai/code/session_01DaohkBbuBp79qXYfeuEahf)). After that comes the corner map, [#398](https://github.com/vzakharov/vovazakharov.com/pull/398) ([session](https://claude.ai/code/session_01DaohkEdZyV5uQzAR3oAmR3)), which #381 has just given a conflict of its own.
+I'm taking your message as a yes to merging both, settled conflicts included, as long as everything passes. If a fix would change how the game behaves, or a review calls something critical, I'll ask you first.
 
-Each now has one conflict, in a rehearsal script rather than in the game, and each will stop for your yes once it's resolved. To skip both stops, paste this into the two sessions:
-
+The [arcade](https://github.com/vzakharov/vovazakharov.com/pull/392) ([session](https://claude.ai/code/session_01DaohkFQ8NcWssRqGy1Bpib)) and the [lit match](https://github.com/vzakharov/vovazakharov.com/pull/399) ([session](https://claude.ai/code/session_01DaohkEZjJ3PbAfj2ijZPf3)) still need a merge word from you. Each session also has a question waiting for you: whether cabinets should come on floor by floor, and whether the second light belongs in this PR.
 ```
-if everything passes, merge when the dispatcher gives you the slot, resolved conflicts included
-```
-````
