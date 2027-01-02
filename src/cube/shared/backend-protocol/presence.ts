@@ -150,10 +150,19 @@ const badgedSchema = z.object({ badge: z.string().optional() });
 export type Badged = z.infer<typeof badgedSchema>;
 
 /**
+ * What a player's body has on it, besides where it is: its badge, and when it
+ * `struck` the last match in its hand, burnt out since or not, in milliseconds
+ * since the epoch.
+ */
+const wornSchema = badgedSchema.extend({ struck: z.number().optional() });
+
+export type Worn = z.infer<typeof wornSchema>;
+
+/**
  * A null pose removes the body. A body that is no player's carries the `being`
  * it is.
  */
-const bodySchema = badgedSchema.extend({
+const bodySchema = wornSchema.extend({
   id: z.string(),
   pose: locationSchema.nullable(),
   being: beingSchema.optional(),

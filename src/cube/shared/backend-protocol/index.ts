@@ -92,6 +92,7 @@ export {
   SCREAM_CARRIES,
   SOCKET_LIMITS,
   wayThroughSchema,
+  type Worn,
 } from './presence';
 export {
   ARCADE_KEY,

@@ -2,7 +2,6 @@ import { pick } from '@/kernel/shared/lib/collections';
 import type { WithId } from '@/kernel/shared/typings';
 
 import {
-  type Badged,
   type Body,
   type Filming,
   FIRST_AUDIBLE_FLOOR,
@@ -18,6 +17,7 @@ import {
   type Talked,
   type Talking,
   unsounded,
+  type Worn,
 } from '@/cube/shared/backend-protocol';
 
 import { audiences } from './audiences';
@@ -175,7 +175,7 @@ export class Rooms {
 
   /**
    * Shows a player's body where it now is to all who see it there. Those who
-   * only hear it get its step without its badge.
+   * only hear it get its step without what it wears.
    */
   #appear(event: Presence, pose: Location): void {
     const { step, ...body } = event;
@@ -245,7 +245,14 @@ export class Rooms {
     let listening = new Set<string>();
     let count = 0;
     let lastFloor = 0;
-    let worn: Badged = {};
+    let worn: Worn = {};
+    /** Has the body wear `next` from now on, and tells those who see it. */
+    const puts = (next: Worn) => {
+      worn = next;
+      const room = this.#rooms.get(this.#stands.get(id) ?? '');
+      const pose = room?.occupants.get(id)?.pose ?? null;
+      if (pose !== null) this.#appear({ id, pose, ...worn }, pose);
+    };
 
     // No snapshots or departures for rooms heard only through a slab.
     const listen = (next: Set<string>) => {
@@ -356,14 +363,15 @@ export class Rooms {
       },
       /** The rooms it watches the players in, the same set until it watches others. */
       watched: () => (viewer.shares ? viewer.watched : NOTHING),
-      /** Has the body wear `badge` from now on, none for null, and tells those who see it. */
+      /** Has the body be whoever wears `badge`, nobody for null, their hands empty. */
       wear: (badge: string | null) => {
         if ((worn.badge ?? null) === badge) return;
-        worn = badge === null ? {} : { badge };
         if (badge === null) talk.stop();
-        const room = this.#rooms.get(this.#stands.get(id) ?? '');
-        const pose = room?.occupants.get(id)?.pose ?? null;
-        if (pose !== null) this.#appear({ id, pose, ...worn }, pose);
+        puts(badge === null ? {} : { badge });
+      },
+      /** Has the body hold up a match it struck at `epochMs`. */
+      strike: (epochMs: number) => {
+        puts({ ...worn, struck: epochMs });
       },
       /** Has those who see the body told what it says at `now`; whoever wears no badge, or stands where players do not meet, says nothing. */
       talk: (said: Talking, now: number) => {
