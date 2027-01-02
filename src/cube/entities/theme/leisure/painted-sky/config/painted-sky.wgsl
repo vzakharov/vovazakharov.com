@@ -41,30 +41,33 @@ fn toCloud(at: vec2f, salt: u32, clear: f32) -> f32 {
 /// and to its trunk. It stops growing at SHADOW_REACH, so that two trees'
 /// distances agree where one's stretch of the row meets the next.
 fn toTrees(at: vec2f, ground: f32) -> vec2f {
-  let word = cellHash(vec2i(i32(floor(at.x / 1.7)), 0), 293u);
+  let stretch = 1.7;
+  let word = cellHash(vec2i(i32(floor(at.x / stretch)), 0), 293u);
   let size = mix(0.16, 0.34, unitOf(word));
-  let x = spaced(at.x, 1.7) - 0.7 * (unitOf(mix32(word)) - 0.5);
+  let x = spaced(at.x, stretch) - 0.7 * (unitOf(mix32(word)) - 0.5);
   let up = at.y - ground - 0.5 - size;
   let tree = vec2f(length(vec2f(x, up)) - size, max(abs(x) - 0.035, up));
   let isMissing = unitOf(mix32(word ^ 0x5bu)) < 0.35;
   return min(select(tree, vec2f(SHADOW_REACH), isMissing), vec2f(SHADOW_REACH));
 }
 
-/// Where the paint has come off `at` a point `h` metres up, 1, and where it
-/// holds, 0: specks at the foot of a wall, and patches anywhere, the middle of
-/// the sky included.
-fn bare(at: vec2f, h: f32, seed: u32) -> f32 {
-  let grain = fbm(at * 6.0, seed ^ 0x93u, 3);
-  let patches = fbm(at * 1.1, seed ^ 0x95u, 2) + 0.1 * grain;
-  return max(step(0.86, patches), step(0.9, grain + 0.22 * exp(-h / 0.35)));
+/// 1 where the paint has come off and 0 where it holds: specks at the foot of
+/// a wall, and patches anywhere, the middle of the sky included.
+fn bare(s: Surf) -> f32 {
+  let grain = fbm(s.uv * 6.0, s.seed ^ 0x93u, 3);
+  let patches = fbm(s.uv * 1.1, s.seed ^ 0x95u, 2) + 0.1 * grain;
+  return max(step(0.86, patches), step(0.9, grain + 0.22 * exp(-s.p.y / 0.35)));
 }
 
 /// `paint` brushed on plaster, `brush` being its strokes, and gone where
 /// `gone` is 1.
-fn coated(s: Surf, paint: vec3f, brush: f32, gone: f32) -> vec3f {
+fn coated(s: Surf, paint: Material, brush: f32, gone: f32) -> Material {
   let trowel = fbm(s.uv * vec2f(3.0, 7.0), 304u, 3);
   let plaster = vec3f(0.2, 0.17, 0.15) * (0.55 + 0.9 * trowel);
-  return mix(paint * (0.9 + 0.14 * brush), plaster, gone);
+  var coat = paint;
+  coat.albedo = mix(paint.albedo * (0.9 + 0.14 * brush), plaster, gone);
+  coat.gloss *= 1.0 - gone;
+  return embossed(s, coat, 0.5 * brush - gone, 0.002);
 }
 
 /// A painted landscape as deep as a real one: sky and cumulus, far hills,
@@ -102,7 +105,8 @@ fn mural(s: Surf) -> Material {
   let trees = toTrees(near, brow);
   colour = cutOut(colour, vec3f(0.2, 0.1, 0.04), trees.y);
   colour = cutOut(colour, vec3f(0.05, 0.24, 0.07), trees.x);
-  let bloom = worley(near * 4.5, 291u);
+  let blooms = 4.5;
+  let bloom = worley(near * blooms, 291u);
   let petal =
     oneOf(
       bloom.y * 2.0 - 1.0,
@@ -115,7 +119,7 @@ fn mural(s: Surf) -> Material {
     mix(
       vec3f(0.12, 0.36, 0.06),
       petal,
-      inside(bloom.x / 4.5 - 0.03) * step(0.5, bloom.y),
+      inside(bloom.x / blooms - 0.03) * step(0.5, bloom.y),
     );
   colour = cutOut(colour, meadow, near.y - brow);
 
@@ -123,10 +127,7 @@ fn mural(s: Surf) -> Material {
   colour = cutOut(colour, vec3f(0.03, 0.16, 0.05), front.y - bush);
 
   let brush = valueNoise(vec2f(s.uv.x * 14.0, h * 130.0), 292u);
-  let gone = bare(s.uv, h, s.seed);
-  let coat = coated(s, colour, brush, gone);
-  return
-    embossed(s, polished(coat, 0.14 * (1.0 - gone)), 0.5 * brush - gone, 0.002);
+  return coated(s, polished(colour, 0.14), brush, bare(s));
 }
 
 /// The ceilings whose sky slides the wrong way: one room in this many.
@@ -137,9 +138,8 @@ const WRONG_WAY_ONE_IN = 1u;
 /// nothing shows while the eye stands still, and a step forward moves the
 /// clouds as a step back should.
 fn above(s: Surf, depth: f32) -> vec2f {
-  let world = vec2f(s.cell) * ROOM.xz + s.p.xz;
   let out = s.view.xz * s.far;
-  let eye = world - out;
+  let eye = s.uv - out;
   let isWrong = hashOf(s.seed, 0x94u) % WRONG_WAY_ONE_IN == 0u;
   return
     select(eye, -eye, isWrong) + out + s.view.xz / max(s.view.y, 0.05) * depth;
@@ -150,7 +150,8 @@ fn above(s: Surf, depth: f32) -> vec2f {
 fn sunned(s: Surf) -> Material {
   let p = s.p.xz - ROOM.xz * 0.5;
   let r = length(p);
-  let disc = inside(r - 0.42);
+  let rim = r - 0.42;
+  let disc = inside(rim);
   let wave = 0.06 * sin(atan2(p.y, p.x) * 3.0 + f32(s.seed & 7u));
   let ray =
     step(0.5, fract(atan2(p.y, p.x) * 14.0 / 6.2832))
@@ -169,21 +170,12 @@ fn sunned(s: Surf) -> Material {
       vec3f(0.72, 0.72, 0.69),
       toCloud(above(s, 0.8) * 0.45, 303u, 0.6),
     );
-  sky = cutOut(sky, vec3f(0.5, 0.48, 0.4), r - 0.42);
+  sky = cutOut(sky, vec3f(0.5, 0.48, 0.4), rim);
   sky = mix(sky, vec3f(0.72, 0.52, 0.04), ray);
   let brush = valueNoise(s.uv * vec2f(120.0, 14.0), 295u);
-  let gone = bare(s.uv, s.p.y, s.seed) * (1.0 - disc);
   let level = lampLevel(s, vec2i(0), 0.0);
-  return
-    embossed(
-      s,
-      glowing(
-        coated(s, sky, brush, gone),
-        lamps().colour * (2.2 * disc * level),
-      ),
-      0.5 * brush - gone,
-      0.002,
-    );
+  let sunlit = glowing(sky, lamps().colour * (2.2 * disc * level));
+  return coated(s, sunlit, brush, bare(s) * (1.0 - disc));
 }
 
 /// Poured rubber crumb: terracotta, with a blue river, green banks and
