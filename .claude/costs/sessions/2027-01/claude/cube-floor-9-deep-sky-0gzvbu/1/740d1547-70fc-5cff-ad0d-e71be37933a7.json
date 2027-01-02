@@ -1,0 +1,139 @@
+{
+  "total": {
+    "inputTokens": 3690,
+    "cacheWrite5mTokens": 3355,
+    "cacheWrite1hTokens": 223893,
+    "cacheReadTokens": 6195588,
+    "outputTokens": 41469,
+    "thinkingTokens": 17490,
+    "responses": 36,
+    "costUsd": 3.85979182
+  },
+  "estimate": {
+    "at": "2027-01-02T07:01:17.937Z",
+    "subjectLine": "feat: give floor 9 of the cube a deep painted sky that stays a wall",
+    "parts": [
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "layered parallax in a procedural shader: depths, silhouettes, chips and seams tuned by eye against renders, on walls, slants and ceiling alike"
+      },
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "what makes a painted outdoors uncanny rather than a window, and how the floor stays apart from its two childhood neighbours, is a design judgement"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2027-01-02T06:47:32.708Z",
+    "contextTokens": 105796,
+    "spend": {
+      "inputTokens": 4,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 43632,
+      "cacheReadTokens": 162080,
+      "outputTokens": 1143,
+      "thinkingTokens": 47,
+      "responses": 2,
+      "costUsd": 0.40434800000000004
+    }
+  },
+  "sessionId": "740d1547-70fc-5cff-ad0d-e71be37933a7",
+  "branch": "claude/cube-floor-9-deep-sky-0gzvbu",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "trying to figure out if there's enough conceptual difference between cube's floors 9 and 33 (screenshots in case numbering's changed since it was snapshotted on…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkBbuBp79qXYfeuEahf",
+  "operator": "vzakharov",
+  "firstResponseAt": "2027-01-02T06:47:16.493Z",
+  "lastResponseAt": "2027-01-02T07:27:05.862Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 58,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 223893,
+    "cacheReadTokens": 5811874,
+    "outputTokens": 40138,
+    "thinkingTokens": 17490,
+    "responses": 29,
+    "costUsd": 3.7565107999999996
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 1136,
+      "cacheWrite5mTokens": 3355,
+      "cacheWrite1hTokens": 223893,
+      "cacheReadTokens": 6162866,
+      "outputTokens": 40173,
+      "thinkingTokens": 17490,
+      "responses": 31,
+      "costUsd": 3.8585611999999996
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 2554,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 32722,
+      "outputTokens": 1296,
+      "thinkingTokens": 0,
+      "responses": 5,
+      "costUsd": 0.00123062
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 35,
+    "matched": 28,
+    "matchedTableUsd": 3.6161951999999995,
+    "matchedEventUsd": 3.6161951999999995,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 2554,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 32722,
+        "outputTokens": 1296,
+        "thinkingTokens": 0,
+        "responses": 5,
+        "costUsd": 0.00123062
+      },
+      "prompt_suggestion": {
+        "inputTokens": 1078,
+        "cacheWrite5mTokens": 3355,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 350992,
+        "outputTokens": 35,
+        "thinkingTokens": 0,
+        "responses": 2,
+        "costUsd": 0.10205040000000001
+      }
+    },
+    "lastAt": "2027-01-02T07:26:52.798Z"
+  },
+  "operatorWords": {
+    "chat": 134,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}
