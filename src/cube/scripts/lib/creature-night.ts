@@ -1,5 +1,3 @@
-import { pick } from '@/kernel/shared/lib/collections';
-
 import { type Altered, UNALTERED } from '@/cube/entities/ledger';
 import {
   NIGHT,
@@ -40,15 +38,17 @@ type Looked = { asHidden: boolean; isElsewhere: boolean };
 
 /**
  * The first night a creature is out from the page's own instant on, in the
- * restroom its player pinned it in, or elsewhere: in one rolled by its name, on
- * whatever floor, its `homeFloor` or not.
+ * restroom its player pinned it in, or elsewhere: in the one it would have were
+ * that taken, and its home too.
  */
 export async function firstNight(
   creature: Creature,
   { asHidden, isElsewhere }: Looked,
 ) {
   const home = isElsewhere
-    ? homeOf(plantedMaze, pick(creature, 'name'), () => false)
+    ? homeOf(plantedMaze, creature, (key) =>
+        [creature.restroom, creature.home].includes(key),
+      )
     : roomAt(creature.restroom);
   const [restroom] = restroomsFrom(plantedMaze, home, 1);
   if (restroom === undefined || roomKey(restroom.room) !== roomKey(home))

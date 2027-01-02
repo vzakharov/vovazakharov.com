@@ -23,9 +23,9 @@ import type { Homed } from './home';
 
 /**
  * A creature: the `name` its code goes by, in kebab-case, the drawing it climbs
- * out of, the restroom a player pinned that in and when, the floor it is at
- * home on elsewhere, its habits, and what the creature is, in a sentence, for
- * whoever makes the next one. Its card has the rest: what it is called, a few
+ * out of, the restroom a player pinned that in and when, its home elsewhere
+ * where that is another, its habits, and what the creature is, in a sentence,
+ * for whoever makes the next one. Its card has the rest: what it is called, a few
  * words under that, and a lede, which gives away nothing worth going to see.
  */
 export type Creature = Named &
@@ -52,7 +52,7 @@ export const CREATURES: readonly Creature[] = [
     lines: SIDELONG,
     ...SIDELONG_HABITS,
     restroom: '26/57/43',
-    homeFloor: 58,
+    home: '58/17949970610933402/2933603431434178',
     pinnedAt: 1_798_197_216_259,
     whatItIs:
       'Six thin legs under a box, its long neck folded into a tied sack so that its grinning face lies on its side: it has only ever seen the world sideways, climbs the wall to have it upright, and once a night gets the knot undone and stands its head up.',
@@ -65,6 +65,7 @@ export const CREATURES: readonly Creature[] = [
     lines: DANCING_ONE,
     ...DANCING_ONE_HABITS,
     restroom: '22/35/64',
+    home: '38/71546711872/122434770197',
     pinnedAt: 1_798_190_598_944,
     whatItIs:
       'A big one in bell-bottoms whom the paper ended before the feet of, and the feet, drawn over its head instead, which dance the night away without it while it tries to learn how, and once a night let it.',
@@ -77,6 +78,7 @@ export const CREATURES: readonly Creature[] = [
     lines: CAT_IN_A_MUG,
     ...CAT_IN_A_MUG_HABITS,
     restroom: '22/36/25',
+    home: '21/875618/836929',
     pinnedAt: 1_798_190_325_888,
     whatItIs:
       'A mug with a cat in it, which it holds by the ear, that fills itself at the basin all night and goes about looking for somebody thirsty.',
@@ -89,7 +91,6 @@ export const CREATURES: readonly Creature[] = [
     lines: NOBODY_IN_IT,
     ...NOBODY_IN_IT_HABITS,
     restroom: '25/7311889/7530304',
-    homeFloor: 25,
     pinnedAt: 1_798_730_571_014,
     whatItIs:
       'Glasses, a nose, a beard, lips and eleven hairs on two short legs, a whole disguise whose maker never drew the head: it puts itself on whatever in a room has no face, holds forth as that until it slips off, and goes to look for a head that fits.',
@@ -102,7 +103,6 @@ export const CREATURES: readonly Creature[] = [
     lines: KAREN,
     ...KAREN_HABITS,
     restroom: '14/5438/4282',
-    homeFloor: 14,
     pinnedAt: 1_798_729_515_742,
     whatItIs:
       'A furious woman with no body between her neck and her trousers, who has been kept waiting: she turns about on two huge trainers that point apart like a pair of compasses, taps a toe at one thing after another until her patience runs out, kicks it, and leaves her tick on it.',
@@ -115,7 +115,6 @@ export const CREATURES: readonly Creature[] = [
     lines: FISH_IN_SHOES,
     ...FISH_IN_SHOES_HABITS,
     restroom: '32/188901643/337147660',
-    homeFloor: 32,
     pinnedAt: 1_798_823_927_952,
     whatItIs:
       'A glum fish that has to go on foot, with both its eyes on one side and all the water it has in its laced-up shoes: it tries the air of one room after another with a toe, and where that will do it lets the water out until the room is full of it, and swims.',
