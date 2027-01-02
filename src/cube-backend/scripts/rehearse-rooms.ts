@@ -161,7 +161,7 @@ async function listed(page: PlayerPage, count: number): Promise<void> {
 /** The button that goes to the room picked out, page source. */
 const GO_THERE = `document.querySelector('section button')`;
 
-/** Picks out the room of floor `n`, whose way there then reads `way`. */
+/** Picks out the room of floor `n`, and holds the words of its button to `way`. */
 async function pickedOut(
   page: PlayerPage,
   n: number,

@@ -38,7 +38,7 @@ import footage from './footage.module.scss';
 import { RoomPicture, usePictures } from './room-picture';
 import classes from './your-rooms.module.scss';
 
-/** The tax on a trip to a room of one’s own, which takes whoever is short of it for free. */
+/** What a trip to a room of one’s own costs whoever can pay it. */
 const TRIP = taxOf({ on: 'teleportation' });
 
 type WithOffer = { offer: (typeof COPY)['offer'] };
