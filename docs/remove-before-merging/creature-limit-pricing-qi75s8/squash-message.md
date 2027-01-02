@@ -4,22 +4,22 @@ Proposed squash body:
 Everybody who opened /cube downloaded every part of it before the first
 room appeared, and it is about to hold hundreds of creatures. Its parts
 therefore start coming when they are wanted. The arcade is the first:
-some 150 KB compressed of a page of 1,070, now asked for when a cabinet
+153 KB of the page's 1,040, compressed, now asked for when a cabinet
 comes into sight.
 
-Until its games are there every cabinet is switched off: black glass, no
-offer to play, no sound. Once they are, and the player is near enough to
-see it, the nearest comes on as an old tube does, a dot, a line, then
-its self-test, and the others follow, each in a way rolled from its own
+Until it is here every cabinet is switched off: black glass, no offer to
+play, no sound. Once it is, and the player is near enough to see one,
+the nearest comes on as an old tube does, a dot, a line, then its
+self-test, and the others follow, each in a way rolled from its own
 number. A download that fails leaves them off and is asked for again
-every five seconds while one is in sight. PAD and LANGUAGE_VERSION move
-to arcade/shared, because through them the cube took in the games' whole
-vocabulary. check:poison now fails a page whose plain imports reach code
-that is meant to come later.
+every five seconds while one is in sight. check:poison fails a page
+whose plain imports reach code that is meant to come later.
 
 A deploy used to take a page's scripts from under every open tab, which
 code that comes later would meet far more often. The scripts of earlier
 deploys now stay on the site for three days.
+
+Closes #394
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
