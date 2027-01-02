@@ -39,7 +39,8 @@ export type Course = Bound & {
   isCircle: boolean;
 };
 
-const isThrough = ({ town, line }: Leg): boolean =>
+/** Whether a leg is of a line that goes on from town to town. */
+export const isThrough = ({ town, line }: Leg): boolean =>
   town.lines.indexOf(line) < THROUGH_LINES;
 
 /** The place towns meet at that a through line of the town at `at` turns about, in towns from the floor's first: it comes in over the west or east side, and goes out over the north or south one. */
@@ -83,7 +84,7 @@ export function circledBy(towns: Towns, leg: Leg): Spot | null {
 type Told = { home: Crossroads | null };
 
 /** The crossroads a line goes by from a corner of its town, by `step` along its corners, as far as it is told. */
-function pastBy(
+export function pastBy(
   towns: Towns,
   leg: Leg,
   step: -1 | 1,

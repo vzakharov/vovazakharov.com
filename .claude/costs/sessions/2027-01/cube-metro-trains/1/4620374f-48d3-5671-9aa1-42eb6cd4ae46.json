@@ -1,29 +1,29 @@
 {
   "total": {
-    "inputTokens": 1063858,
+    "inputTokens": 1068515,
     "cacheWrite5mTokens": 7862799,
-    "cacheWrite1hTokens": 17926012,
-    "cacheReadTokens": 606535367,
-    "outputTokens": 5168360,
-    "thinkingTokens": 1473529,
-    "responses": 2969,
-    "costUsd": 409.93729627999977
+    "cacheWrite1hTokens": 18340772,
+    "cacheReadTokens": 613850948,
+    "outputTokens": 5289374,
+    "thinkingTokens": 1507713,
+    "responses": 3002,
+    "costUsd": 417.1488372199998
   },
   "estimate": {
-    "at": "2027-01-02T15:42:08.413Z",
+    "at": "2027-01-02T15:53:22.823Z",
     "subjectLine": "feat: build a metro on floor 20 and run trains through it",
     "parts": [
       {
         "hours": 6.0,
         "grade": "middle",
         "role": "analyst",
-        "comment": "Tracing bent borders exactly, easing them into tracks, timing simulated players and would-be trains against running, and what each part must read to be worked out from one place."
+        "comment": "Tracing bent borders exactly, easing them into tracks, timing simulated players and would-be trains against running, measuring how busy each line is, and what each part must read to be worked out from one place."
       },
       {
-        "hours": 13.0,
+        "hours": 14.0,
         "grade": "senior",
         "role": "game-designer",
-        "comment": "Which borders carry a line, how lines meet, how a player crosses, names and signs, losing one's footing; then trains: how rare, how they turn round, what riding feels like, what they do to whoever is on the track."
+        "comment": "Which borders carry a line, how lines meet, how a player crosses, names and signs, losing one's footing; then trains: how rare, which kind runs where, how they turn round, what riding feels like, what they do to whoever is on the track."
       },
       {
         "hours": 5.0,
@@ -32,10 +32,10 @@
         "comment": "Maps of thousands of regions, a station-wall schema, a page to look a station up on, a loading sheet, and two board zones of some sixty cards and pictures each need to stay readable."
       },
       {
-        "hours": 38.0,
+        "hours": 48.0,
         "grade": "senior",
         "role": "technical-artist",
-        "comment": "Twenty lit interiors in Blender from the game's real rooms, a generator giving each station its look, arches, slanted tunnels, and four kinds of train built in and out for the live renderer, with dice that vary each by line."
+        "comment": "Twenty lit interiors in Blender, a generator giving each station its look, arches, slanted tunnels, four kinds of train built in and out for the live renderer and varied by line, and tunnels and stations whose walls, lamps, sleepers and damp take after that train."
       },
       {
         "hours": 16.0,
@@ -44,10 +44,10 @@
         "comment": "Tunnel lamps that fail with distance in step in page and shader, a live camera's picture, sight along a floor by bands; then lit carriages moving through the picture and blur that follows each surface's own motion."
       },
       {
-        "hours": 52.0,
+        "hours": 54.0,
         "grade": "senior",
         "role": "gameplay-programmer",
-        "comment": "Lines, tracks and rooms worked out from any one place, unique names with no list, routes, climbing, slipping; then a timetable from the shared clock, riding in a moving frame, death on the track, revenants thrown, and rooms laid ahead at train speed."
+        "comment": "Lines, tracks and rooms worked out from any one place, unique names with no list, routes, climbing, slipping; then a timetable with each kind's speed and braking for bends, riding in a moving frame, death on the track, revenants thrown, rooms laid ahead at train speed."
       },
       {
         "hours": 6.0,
@@ -85,18 +85,18 @@
   "url": "https://claude.ai/code/session_01DaohkEYsTZWjqmxZE9uaHA",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-01T17:01:08.845Z",
-  "lastResponseAt": "2027-01-02T15:46:41.990Z",
+  "lastResponseAt": "2027-01-02T16:04:00.337Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 391.91393170000003,
   "ownTurns": {
-    "inputTokens": 3869,
+    "inputTokens": 3925,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 17926012,
-    "cacheReadTokens": 459374442,
-    "outputTokens": 3112596,
-    "thinkingTokens": 1218358,
-    "responses": 2040,
-    "costUsd": 297.5503804
+    "cacheWrite1hTokens": 18340772,
+    "cacheReadTokens": 466138564,
+    "outputTokens": 3195768,
+    "thinkingTokens": 1252542,
+    "responses": 2070,
+    "costUsd": 303.8849488
   },
   "subagents": {
     "inputTokens": 1115,
@@ -110,24 +110,24 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 925198,
+      "inputTokens": 929688,
       "cacheWrite5mTokens": 7862799,
-      "cacheWrite1hTokens": 17926012,
-      "cacheReadTokens": 605182719,
-      "outputTokens": 5112740,
-      "thinkingTokens": 1473529,
-      "responses": 2752,
-      "costUsd": 409.83209379999965
+      "cacheWrite1hTokens": 18340772,
+      "cacheReadTokens": 612492066,
+      "outputTokens": 5233409,
+      "thinkingTokens": 1507713,
+      "responses": 2784,
+      "costUsd": 417.04338319999977
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 138660,
+      "inputTokens": 138827,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 1352648,
-      "outputTokens": 55620,
+      "cacheReadTokens": 1358882,
+      "outputTokens": 55965,
       "thinkingTokens": 0,
-      "responses": 217,
-      "costUsd": 0.10520248000000003
+      "responses": 218,
+      "costUsd": 0.10545402000000002
     }
   },
   "warnings": [],
@@ -2417,31 +2417,93 @@
         }
       },
       "rereads": {
-        "calls": 2,
+        "calls": 4,
         "byTool": {
-          "Read": 2
+          "Read": 4
         },
-        "estimatedTokens": 21327,
-        "estimatedUsd": 0.1855366
+        "estimatedTokens": 30966,
+        "estimatedUsd": 0.27737259999999997
       },
       "billedUsd": 2.2325276
+    },
+    {
+      "at": "2027-01-02T15:49:13.233Z",
+      "trigger": "auto",
+      "compactedFrom": 306464,
+      "summaryChars": 44387,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/cube/entities/world/line/network/model/whole.ts",
+        "endedAt": "2027-01-02T15:54:16.801Z",
+        "contextTokens": 257734,
+        "spend": {
+          "inputTokens": 11,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 188411,
+          "cacheReadTokens": 1152074,
+          "outputTokens": 28680,
+          "thinkingTokens": 21121,
+          "responses": 6,
+          "costUsd": 2.3113468
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 12186,
+        "estimatedUsd": 0.134046
+      },
+      "billedUsd": 0.406265
+    },
+    {
+      "at": "2027-01-02T16:00:50.355Z",
+      "trigger": "auto",
+      "compactedFrom": 304275,
+      "summaryChars": 51795,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 19,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 149463,
+          "cacheReadTokens": 1778336,
+          "outputTokens": 11635,
+          "thinkingTokens": 2280,
+          "responses": 10,
+          "costUsd": 1.7841471999999998
+        }
+      },
+      "rereads": {
+        "calls": 4,
+        "byTool": {
+          "Read": 4
+        },
+        "estimatedTokens": 16659,
+        "estimatedUsd": 0.1381568
+      },
+      "billedUsd": 0.47045600000000004
     }
   ],
   "telemetry": {
-    "events": 2969,
-    "matched": 2596,
-    "matchedTableUsd": 372.32828959999944,
-    "matchedEventUsd": 372.32828959999944,
+    "events": 3001,
+    "matched": 2625,
+    "matchedTableUsd": 378.53222259999944,
+    "matchedEventUsd": 378.53222259999944,
     "unseen": {
       "agent_classifier": {
-        "inputTokens": 70526,
+        "inputTokens": 70693,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 1352648,
-        "outputTokens": 49773,
+        "cacheReadTokens": 1358882,
+        "outputTokens": 50118,
         "thinkingTokens": 0,
-        "responses": 212,
-        "costUsd": 0.045465580000000005
+        "responses": 213,
+        "costUsd": 0.04571712000000001
       },
       "prompt_suggestion": {
         "inputTokens": 138003,
@@ -2454,14 +2516,14 @@
         "costUsd": 3.6771556000000003
       },
       "compact": {
-        "inputTokens": 782211,
+        "inputTokens": 786645,
         "cacheWrite5mTokens": 16424,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 25872023,
-        "outputTokens": 1272064,
+        "cacheReadTokens": 26417248,
+        "outputTokens": 1309561,
         "thinkingTokens": 0,
-        "responses": 96,
-        "costUsd": 33.8266486
+        "responses": 98,
+        "costUsd": 34.703369599999995
       },
       "web_search_tool": {
         "inputTokens": 68134,
@@ -2474,10 +2536,10 @@
         "costUsd": 0.0597369
       }
     },
-    "lastAt": "2027-01-02T15:47:00.185Z"
+    "lastAt": "2027-01-02T16:03:42.506Z"
   },
   "operatorWords": {
-    "chat": 4253,
+    "chat": 4299,
     "review": 18,
     "threads": 0
   },
@@ -2486,6 +2548,6 @@
   },
   "threadPosts": {},
   "branchLines": {
-    ".md": 245
+    ".md": 239
   }
 }

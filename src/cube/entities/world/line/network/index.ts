@@ -27,3 +27,11 @@ export {
   type Town,
   townBy,
 } from './model/lines';
+export {
+  type FloorBorder,
+  lineNumbered,
+  type LineToldOf,
+  stretchBetween,
+  type WholeLine,
+  wholeLine,
+} from './model/whole';

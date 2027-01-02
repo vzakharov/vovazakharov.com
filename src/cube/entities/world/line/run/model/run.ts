@@ -1,0 +1,188 @@
+/**
+ * A whole line's track end to end, and the places its trains stand at. Every
+ * point of it has its distance along the line, so a train is one number on it.
+ *
+ * Only sums, products, quotients and square roots may enter, as in `tracks`.
+ */
+import { clamp, lerp } from '@/scene/shared/lib/ease';
+
+import {
+  type Crossroads,
+  isSameSpot,
+  lengthBetween,
+  type Spot,
+  wayBetween,
+} from '../../grid';
+import { type LineToldOf, stretchBetween, type WholeLine } from '../../network';
+import { type Crossing, type Track, TRACK_BY, type Tracks } from '../../track';
+
+/** The longest a train is, in rooms: where a line's track ends, a train's middle stands no nearer than half of it. */
+export const LONGEST_TRAIN = 11;
+
+/** A line whose trains' stands are known: how far along it, in rooms from its first crossroads, the middle of a train is at each station, in turn. */
+export type LineWithStands = LineToldOf & { stands: readonly number[] };
+
+/** A line's track as one. All distances along it are told as its stands are, below 0 on another line's track before its first crossroads. */
+export type Run = LineWithStands & {
+  /** Where its points are, east and south, and how far along each is. */
+  xs: Float64Array<ArrayBuffer>;
+  ys: Float64Array<ArrayBuffer>;
+  alongs: Float64Array<ArrayBuffer>;
+  /** How far along its last crossroads is, or, once round, its first. */
+  long: number;
+};
+
+/** A stretch of a line from one of its crossroads to the next, the way the line goes. */
+type Joint = readonly [from: Crossroads, to: Crossroads];
+
+/** What of a line is laid: what it goes by, and a stretch of another's past each end where the track goes on. */
+function jointsOf({ past, isCircle, beyond }: WholeLine): readonly Joint[] {
+  const [before, after] = beyond;
+  const all = [
+    ...(before === null ? [] : [before]),
+    ...past,
+    ...(isCircle ? past.slice(0, 1) : []),
+    ...(after === null ? [] : [after]),
+  ];
+  return all.slice(1).flatMap((to, nth): Joint[] => {
+    const from = all[nth];
+    return from === undefined ? [] : [[from, to]];
+  });
+}
+
+/** How far along a stretch's track the middle of the platform at its first end is, or at its last. */
+function platformMiddle(track: Track, ofJoin: 0 | 1): number {
+  let [along, first, last] = [0, Infinity, 0];
+  for (const [nth, spot] of track.points.entries()) {
+    along += lengthBetween(track.points[nth - 1] ?? spot, spot);
+    if (track.by[nth] !== TRACK_BY.platform || track.ofJoin[nth] !== ofJoin)
+      continue;
+    first = Math.min(first, along);
+    last = Math.max(last, along);
+  }
+  if (first > last) throw new Error('No platform where a line ends');
+  const half = LONGEST_TRAIN / 2;
+  return clamp((first + last) / 2, half, along - half);
+}
+
+/**
+ * Lays `line` a stretch at a time, yielding after each: a whole one takes
+ * longer than anybody waiting for a frame has.
+ */
+export function* laying(
+  { trackBy }: Tracks,
+  line: WholeLine,
+): Generator<undefined, Run> {
+  const { number, past, halts, isCircle, beyond, met } = line;
+  const points: Spot[] = [];
+  const alongs: number[] = [];
+  /** How far along each crossroads is, from wherever laying began. */
+  const at: number[] = [0];
+  const middles: [number, number] = [0, 0];
+  const joints = jointsOf(line);
+  for (const [nth, [from, to]] of joints.entries()) {
+    const track = trackBy(...stretchBetween(from, to));
+    if (track === null) throw new Error('No track where a line goes on');
+    const isOnward = isSameSpot(track.joins[0], from);
+    const begun = at.at(-1) ?? 0;
+    let gone = begun;
+    for (const spot of isOnward ? track.points : track.points.toReversed()) {
+      // A stretch begins where the one before it ended.
+      const since = lengthBetween(points.at(-1) ?? spot, spot);
+      if (gone === begun && nth > 0 && since < 1e-6) continue;
+      gone += since;
+      points.push(spot);
+      alongs.push(gone);
+    }
+    at.push(gone);
+    const isEnd = (end: 0 | 1): boolean =>
+      !isCircle &&
+      beyond[end] === null &&
+      nth === (end === 0 ? 0 : joints.length - 1);
+    if (isEnd(0)) middles[0] = platformMiddle(track, isOnward ? 0 : 1);
+    if (isEnd(1)) middles[1] = platformMiddle(track, isOnward ? 1 : 0);
+    yield;
+  }
+  const isBegunBefore = beyond[0] !== null;
+  const start = isBegunBefore ? (at[1] ?? 0) : 0;
+  const placeOf = (nth: number): number =>
+    (at[isBegunBefore ? nth + 1 : nth] ?? 0) - start;
+  const long = placeOf(isCircle ? past.length : past.length - 1);
+  const standAt = (nth: number): number => {
+    if (isCircle) return placeOf(nth);
+    if (nth === 0 && beyond[0] === null) return middles[0];
+    if (nth === past.length - 1 && beyond[1] === null) return long - middles[1];
+    return placeOf(nth);
+  };
+  return {
+    number,
+    isCircle,
+    met,
+    xs: Float64Array.from(points, ([x]) => x),
+    ys: Float64Array.from(points, ([, y]) => y),
+    alongs: Float64Array.from(alongs, (one) => one - start),
+    stands: halts.map((nth) => standAt(nth)),
+    long,
+  };
+}
+
+/** The last of `sorted`, rising, that is no more than `value`, by its place, and never the very last of them. */
+export function placeIn(sorted: Float64Array, value: number): number {
+  let [low, high] = [0, Math.max(0, sorted.length - 2)];
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2);
+    if ((sorted[middle] ?? Infinity) <= value) low = middle;
+    else high = middle - 1;
+  }
+  return low;
+}
+
+/** A distance along a run as its points have it: round a circle line, whatever it is. */
+const turnedRound = ({ isCircle, long }: Run, along: number): number =>
+  isCircle ? along - Math.floor(along / long) * long : along;
+
+const spotOf = ({ xs, ys }: Run, nth: number): Spot => [
+  xs[nth] ?? 0,
+  ys[nth] ?? 0,
+];
+
+/** Which way a run goes at one of its points: along the two beside it. */
+function wayOf(run: Run, nth: number): Spot {
+  const last = run.alongs.length - 1;
+  const beside = (by: number): number => {
+    if (!run.isCircle) return clamp(nth + by, 0, last);
+    // Its last point is its first one over again.
+    return nth + by < 0 ? last - 1 : nth + by > last ? 1 : nth + by;
+  };
+  return wayBetween(spotOf(run, beside(-1)), spotOf(run, beside(1)));
+}
+
+/** Where a run is so far along it, and which way it goes there. */
+export function crossingAt(run: Run, along: number): Crossing {
+  const on = turnedRound(run, along);
+  const nth = placeIn(run.alongs, on);
+  const [from, to] = [run.alongs[nth] ?? 0, run.alongs[nth + 1] ?? 0];
+  const share = clamp((on - from) / (to - from), 0, 1);
+  const [a, b] = [spotOf(run, nth), spotOf(run, nth + 1)];
+  const [wayA, wayB] = [wayOf(run, nth), wayOf(run, nth + 1)];
+  const between = (one: Spot, other: Spot): Spot => [
+    lerp(one[0], other[0], share),
+    lerp(one[1], other[1], share),
+  ];
+  return {
+    at: between(a, b),
+    way: wayBetween([0, 0], between(wayA, wayB)),
+  };
+}
+
+/** How far to either side of a place its bend is told by, in rooms: as far as a carriage reaches. */
+const BEND_BY = 2;
+
+/** How hard a run bends so far along it: 1 over the bend's radius in rooms, above 0 to the right. */
+export function bendAt(run: Run, along: number): number {
+  const [before, after] = [
+    crossingAt(run, along - BEND_BY).way,
+    crossingAt(run, along + BEND_BY).way,
+  ];
+  return (before[0] * after[1] - before[1] * after[0]) / (2 * BEND_BY);
+}

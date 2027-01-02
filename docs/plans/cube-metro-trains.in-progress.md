@@ -10,15 +10,23 @@ is `src/cube-backend/`.
 ## What a player gets
 
 - **One train each way on every line**, its place told by the line and the
-  shared clock alone. A ride takes as long as its track is long: 1 m/s² up to 50
-  km/h, the same down, 20 s of open doors.
+  shared clock alone. A ride takes as long as its track is long and its train is
+  fast: 40 km/h for an old one, 45 for a shop window, 60 for steel, 70 for an
+  office, gathered at about 1 m/s² and lost the same, 20 s of open doors. The
+  modern ones brake for a tight bend; the old one takes it at its full 40.
 - **At a last station** the train takes one of the two platforms, rolled for
   each arrival, over a scissors crossing just before it. The driver walks to the
   other end and it leaves. Where two lines end at one platform of a Central, the
   train that comes second takes the free track.
 - **Four kinds, rolled per line**: old, steel, shop window, and the rarer
-  office; colours, lamps, front, number of carriages and wear are rolled too. A
-  mannequin drives. A sign on the front says where it ends.
+  office; colours, lamps, front, number of carriages and wear are rolled too.
+  The more other lines call at a line's stations, the likelier it has a modern
+  one, by odds and never by rule. A mannequin drives. A sign on the front says
+  where it ends.
+- **A line takes after its train**, told from its tunnel before any train comes:
+  dark brick, wooden sleepers and a few failing bulbs for the old, bare concrete
+  and tubes for steel, pale panels and an even strip of light for the office.
+  Its stations lean the same way.
 - **Riding**: doors open on the platform's side and boarding is plain walking.
   Aboard, you walk about the carriage. It shakes at every rail joint, the old
   ones most and the office least, and each more or less by its wear. In a bend
@@ -48,7 +56,10 @@ Not in this run: fare, controller, the toy train, a next-train clock.
 - Unbent length will not do in its place: a stretch is really 0.44–2.3 times as
   long, which at a fixed time would be a train doing 20 to 115 km/h.
 - At 50 km/h a median bend pushes as a 2° tilt does, one in twenty as 10°, one
-  in a hundred as 21°. Trains do not slow for bends.
+  in a hundred as 21°.
+- Of 18,000 lines, a town's own meets 2 others at its stations, one that runs
+  from town to town 9, a circle 23 (medians). That number sets the odds of a
+  modern train.
 - Track middle to platform edge is 1.55 m, so a carriage 2.8 m wide clears by 15
   cm on the straight. A rigid 10 m carriage needs a bend of 83 m or more beside
   a platform; part 2 measures what platforms have, and narrows or shortens the
@@ -60,18 +71,17 @@ Each ends in a commit that stands on its own, with its tests.
 
 ### 1. The timetable
 
-- `W/line/network`: `lineBy(towns, leg)` gives a whole line, its stops in one
-  direction, the same from whichever leg it is asked. Its name, and the path of
-  its dice, is its smallest stretch.
+- `W/line/network`: `wholeLine(towns, leg)` gives a whole line, the same from
+  whichever leg it is asked. Its number, and the path of its dice, is its
+  smallest stretch's.
 - `W/line/run` (new sub-slice): a line's tracks joined end to end, each point's
-  distance along it in a typed array, and the distances trains stop at: a
-  platform's middle, an end's 7 rooms in, or 19 where the hall takes the
-  first 12.
-- `W/line/timetable` (new sub-slice): runs of a trapezoid's speed, dwells,
-  turning at the ends, half a period between an open line's two trains, a
-  circle's two going opposite ways, phase rolled by name.
-  `trainsAt(run, epochMs)` gives each train's distance, speed, heading, track
-  and doors.
+  distance along it in a typed array, the distances trains stop at, and how fast
+  a train goes at each point: as fast as its kind may, held in bends, gathered
+  and lost evenly.
+- `W/line/timetable` (new sub-slice): stays, turning at the ends, half a period
+  between an open line's two trains, a circle's two going opposite ways, phase
+  rolled by number. `trainsAt(trains, epochMs)` gives each train's distance,
+  speed, heading, track and doors.
 - The clash at a Central: an arrival looks only at the other line's stay that
   began before it and overlaps it. No chain can form, since a line's own two
   arrivals are minutes apart and a stay is under one.
@@ -79,9 +89,10 @@ Each ends in a commit that stands on its own, with its tests.
 
 ### 2. The train
 
-- `W/train` (new sub-slice): the dice, a carriage's plan (sides, doors, seats,
-  poles), and `carriagesAt`, each carriage a chord between its two bogies on the
-  track, crossing between tracks eased over the points.
+- `W/train` (new sub-slice): the dice, the kinds' odds by how many lines a line
+  meets, their speeds and how hard a bend may push in them, a carriage's plan
+  (sides, doors, seats, poles), and `carriagesAt`, each carriage a chord between
+  its two bogies on the track, crossing between tracks eased over the points.
 - `struckBy(carriages, from, to, body)`: what a train runs through between two
   moments, swept, so no frame can skip over a body.
 - Measured here: bends beside platforms, steps of service doors near the track,
@@ -169,7 +180,16 @@ Each ends in a commit that stands on its own, with its tests.
   what it belongs to, train or world, smeared over a shutter of 1/50 s and
   capped. It runs only while a train moves in the picture or under the player.
 
-### 10. Maps, and the rest
+### 10. Lines that take after their trains
+
+- Pictures first, from the game's own tunnels: an old line, a steel one, an
+  office one, and several of the shop window, with a station of each. None of it
+  is built in before Vova has seen them.
+- A line's kind reaches the tunnel's material and bulbs as the station's word
+  does now: walls, lamps, sleepers, damp, and the rails' joints, whose knock is
+  the one the sound and the shake have. Nothing moves on the map.
+
+### 11. Maps, and the rest
 
 - `W/chart` takes minutes from the ride between two stations, which needs the
   track between them alone, in place of a minute a border.
@@ -200,7 +220,6 @@ Each ends in a commit that stands on its own, with its tests.
 ## Settled unless Vova says otherwise
 
 1. Trains run on the right.
-2. They do not slow for bends.
-3. The clock is corrected for the whole game, not for trains alone.
-4. A revenant whose prey has boarded loses them and wanders. It does not wait at
+2. The clock is corrected for the whole game, not for trains alone.
+3. A revenant whose prey has boarded loses them and wanders. It does not wait at
    the next stop.
