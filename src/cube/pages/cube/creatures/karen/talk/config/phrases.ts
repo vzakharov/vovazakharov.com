@@ -26,7 +26,7 @@ export const HER_LINES = {
     'Is it like, on?',
     'Hello? Is anybody in there?',
     'Are you {broken}?',
-    'Do you even {job}?',
+    'Can you even {job}?',
     'Is this {thing} even {real}?',
     'I can see you, {thing}.',
   ],
