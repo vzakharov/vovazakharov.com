@@ -3,10 +3,10 @@ import { describe, it } from 'node:test';
 
 import type { Spot } from '../../line';
 import { maze } from '../../maze';
-import { METRO_FLOOR } from '../../metro';
+import { METRO_FLOOR, STEPS_DOWN } from '../../metro';
 import { cellsFrom, type Room } from '../../room';
 import { planted } from '../../wall';
-import { offSide, STEPS_DOWN } from './flight';
+import { offSide } from './flight';
 import { mazeBuilt } from './footing';
 
 const rolled = maze(planted);
@@ -68,10 +68,7 @@ describe('the steps up to a platform', () => {
       };
       const rooms = cellsFrom(corner, ACROSS)
         .map((cell): Room => ({ n: METRO_FLOOR, ...cell }))
-        .filter((room) => {
-          const ground = rolled.groundOf(room);
-          return ground === 'tunnel' || ground === 'niche';
-        });
+        .filter((room) => rolled.groundOf(room) === 'tunnel');
       const inPatch = (room: Room, { u, v }: InPatchParams): Spot => [
         Number(room.x - corner.x) + u,
         Number(room.y - corner.y) + v,

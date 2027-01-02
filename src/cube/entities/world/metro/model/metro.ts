@@ -22,6 +22,7 @@ import {
   type Regions,
   tileOf,
   type Wall,
+  type WallKind,
   wallsFrom,
 } from '../../floor';
 import {
@@ -51,7 +52,7 @@ import {
  * `metro.test.ts` saying when: an answer kept across page loads, which holds
  * for the walls it was found among, is kept under it.
  */
-export const METRO_LAYOUT = 1;
+export const METRO_LAYOUT = 2;
 
 /** The floors with nothing of the metro's yet in them, and what they are laid from. */
 type Land = {
@@ -97,7 +98,12 @@ export function metro({ bent, lens, regions, cut }: Land): Cutter & Grounds {
     wordOf: ([i, j]) => bent.station.at({ i, j }),
   });
   const rooms = metroRooms(lens, laid, cut);
-  const { isDoorOf, isCutOff } = metroDoors(regions, cut, rooms, laid);
+  const { isDoorOf, isKnocked, isBehind } = metroDoors(
+    regions,
+    cut,
+    rooms,
+    laid,
+  );
 
   const isMaze = (room: Cell): boolean =>
     rooms.groundAt(metroRoomAt(room)) === 'maze';
@@ -130,12 +136,24 @@ export function metro({ bent, lens, regions, cut }: Land): Cutter & Grounds {
     return crossroads && stopAt(crossroads);
   };
 
-  /** A region no track comes near has nothing cut off it, which is not worth laying it out to learn. */
+  /** Whether a track comes near `room`: a region none does is the maze's own, which is not worth laying it out to learn. */
+  const isByTrack = (room: Cell): boolean =>
+    rooms.spotsBy(metroRoomAt(room)).length > 0;
+
   const isBackroom: Grounds['isBackroom'] = (room) =>
-    room.n === METRO_FLOOR &&
-    rooms.spotsBy(metroRoomAt(room)).length > 0 &&
-    isMaze(room) &&
-    isCutOff(room);
+    room.n === METRO_FLOOR && isByTrack(room) && isMaze(room) && isBehind(room);
+
+  /** The kind of `wall`, between two rooms left to the maze: whatever leads to a backroom from any other is a door. */
+  function kindLeft(wall: Wall): WallKind {
+    const n = METRO_FLOOR;
+    const kind = cut.cutKind(n, wall);
+    if (kind === 'door') return kind;
+    const far = farRoom(wall);
+    if (!isByTrack(wall) && !isByTrack(far)) return kind;
+    if (kind === 'wall' && !isKnocked(wall)) return kind;
+    if (isBackroom({ n, ...wall }) !== isBackroom({ n, ...far })) return 'door';
+    return kind === 'wall' ? 'passage' : kind;
+  }
 
   return {
     groundOf,
@@ -148,7 +166,7 @@ export function metro({ bent, lens, regions, cut }: Land): Cutter & Grounds {
       assertWall(n, wall);
       const far = farRoom(wall);
       const [isNear, isFar] = [isMaze(wall), isMaze(far)];
-      if (isNear && isFar) return cut.cutKind(n, wall);
+      if (isNear && isFar) return kindLeft(wall);
       if (isNear || isFar)
         return isDoorOf(isNear ? wall : far, wall) ? 'door' : 'wall';
       return isSameMazeWall(pierOf(tileOf(wall)), wall) ? 'wall' : 'passage';

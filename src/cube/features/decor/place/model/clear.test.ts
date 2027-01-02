@@ -44,7 +44,13 @@ const HOLED: Room = { n: 4, x: 0n, y: 0n };
 const NO_DOORS = [false, false, false, false] as const;
 
 /** The rest of a setting, which no clear zone depends on. */
-const PLAIN = { grain: 0, isRestroom: false, isByTrack: false, dress: 4 };
+const PLAIN = {
+  grain: 0,
+  luck: 1,
+  isRestroom: false,
+  isByTrack: false,
+  dress: 4,
+};
 
 const SHUT = [true, true, true, true] as const;
 

@@ -13,9 +13,9 @@ import {
   patchBy,
   railsOf,
   type Segment,
-  STEPS_DOWN,
   without,
 } from '../../footing';
+import { STEPS_DOWN } from '../../metro';
 import { box, type Quad, type Room } from '../../room';
 import { blockOver, lying, type Made, upright } from './solid';
 

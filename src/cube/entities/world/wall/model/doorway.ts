@@ -34,6 +34,7 @@ export type Laid = Doored &
   WithMetro &
   WithStations &
   WithDresses &
+  Pick<RolledMaze, 'isBackroom'> &
   Slanted;
 
 /** `room`'s four walls in the order of `STEPS` — east, south, west, north. */
@@ -76,6 +77,7 @@ export function mazeDoored(rolled: RolledMaze): Laid {
     isMetro,
     stationOf: (room) => rolled.stationOf(room),
     dressOf: (room) => dressOf(rolled, room),
+    isBackroom: (room) => rolled.isBackroom(room),
     slants:
       process.env.NEXT_PUBLIC_CUBE_SLANTS === 'off'
         ? STRAIGHT

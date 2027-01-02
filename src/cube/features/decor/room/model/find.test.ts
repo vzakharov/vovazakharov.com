@@ -28,13 +28,14 @@ const OFFICE: readonly Furnishing[] = [
 
 type Found = { setting: Setting; decor: readonly Furnishing[]; lying: Find };
 
-const search = (decor: readonly Furnishing[]): Found[] =>
-  Array.from({ length: GRAINS }, (_, grain) => shut(grain)).flatMap(
-    (setting) => {
-      const lying = findIn(setting, decor);
-      return lying === null ? [] : [{ setting, decor, lying }];
-    },
-  );
+const search = (decor: readonly Furnishing[], luck = 1): Found[] =>
+  Array.from({ length: GRAINS }, (_, grain) => ({
+    ...shut(grain),
+    luck,
+  })).flatMap((setting) => {
+    const lying = findIn(setting, decor);
+    return lying === null ? [] : [{ setting, decor, lying }];
+  });
 
 const stores = search(STORES);
 const bare = search([{ thing: 'locker', perRoom: 2 }]);
@@ -52,6 +53,17 @@ describe('findIn', () => {
       const share = (lying.length / GRAINS) * ONE_ROOM_IN;
       assert.ok(share > 0.85 && share < 1.15, String(share));
     }
+  });
+
+  it('lies in twice as many rooms of twice the luck, those of none among them', () => {
+    const lucky = search(STORES, 2);
+    const share = lucky.length / stores.length;
+    assert.ok(share > 1.85 && share < 2.15, String(share));
+    const at = new Map(
+      lucky.map(({ setting, lying }) => [setting.grain, lying]),
+    );
+    for (const { setting, lying } of stores)
+      assert.deepEqual(at.get(setting.grain), lying);
   });
 
   it('lies on the floor where nothing has a place for it, off the hole', () => {

@@ -11,10 +11,17 @@ import {
   isSunk,
   offSide,
   patchBy,
-  STEPS_DOWN,
 } from '../../footing';
+import { STEPS_DOWN } from '../../metro';
 import { type InRoomOf, type Quad, type Room, STEPS } from '../../room';
-import { CORNERS, doorSides, type Laid, opens } from '../../wall';
+import {
+  CORNERS,
+  doorSides,
+  HALVES,
+  type Laid,
+  opens,
+  wallsAround,
+} from '../../wall';
 import { blockOver, type Made } from './solid';
 
 /** One in how many rooms along a tunnel has a bulb of its own on its wall. */
@@ -47,7 +54,13 @@ export function bulbsIn(walls: Laid, footing: Footing, room: Room): Bulb[] {
     return over.map((side) => ({ room, side, along: DOORWAY_CUT.middle }));
   // Two rows apart, so that those on the far wall come between those on the near.
   if ((room.x + 2n * room.y) % EVERY !== 0n) return [];
-  const bare = CORNERS.find((side) => !opens(walls, room, STEPS[side]));
+  const around = wallsAround(room);
+  // Half a wall is no wall to hang one in the middle of.
+  const bare = CORNERS.find(
+    (side) =>
+      !opens(walls, room, STEPS[side]) &&
+      HALVES.every((half) => walls.slants.stands(around[side], half)),
+  );
   return bare === undefined ? [] : [{ room, side: bare, along: 0.5 }];
 }
 

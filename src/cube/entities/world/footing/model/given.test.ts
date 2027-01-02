@@ -24,9 +24,9 @@ const { slants, footingOf } = mazeBuilt(rolled);
 /** Rooms whose corners a slanted wall gives to a tunnel, and to a station by one, with a station by the one and a tunnel by the other. */
 const PATCHES = [
   { x: 264_378n, y: 261_227n },
-  { x: 409_974n, y: 438_537n },
-  { x: 98_933n, y: 69_713n },
-  { x: 39_202n, y: 383_389n },
+  { x: 409_955n, y: 438_533n },
+  { x: 262_374n, y: 262_305n },
+  { x: 202_964n, y: 252_691n },
 ];
 const ACROSS = 24;
 

@@ -16,16 +16,19 @@ import {
   roomKey,
   STEPS,
 } from '../../room';
-import { doorSides, opens, planted } from '../../wall';
+import { doorSides, HALVES, opens, planted, wallsAround } from '../../wall';
 import { bulbAt, bulbQuads, bulbsIn, mouthsIn } from './bulb';
 import { ground } from './ground';
 import { tracks } from './track';
 
 const walls = mazeBuilt(maze(planted));
 
-/** The rooms about a station of two lines. */
-const rooms: Room[] = cellsFrom({ x: 262_340n, y: 262_180n }, 72).map(
-  (cell) => ({ n: METRO_FLOOR, ...cell }),
+/** The rooms about a station of two lines, and along a tunnel with service doors. */
+const rooms: Room[] = [
+  { x: 262_340n, y: 262_180n },
+  { x: 264_300n, y: 261_200n },
+].flatMap((corner) =>
+  cellsFrom(corner, 72).map((cell) => ({ n: METRO_FLOOR, ...cell })),
 );
 const footed = rooms
   .map((room) => ({ room, footing: walls.footingOf(room) }))
@@ -123,7 +126,12 @@ describe('a tunnel’s lights', () => {
         const { side } = bulb;
         assert.ok(!opens(walls, room, STEPS[side]) || hasDoor[side]);
         if (hasDoor[side]) doors += 1;
-        else bare += 1;
+        else {
+          bare += 1;
+          const wall = wallsAround(room)[side];
+          for (const half of HALVES)
+            assert.ok(walls.slants.stands(wall, half), roomKey(room));
+        }
         const at = bulbAt(bulb);
         assert.ok(at[1] < CEILING_HEIGHT);
         assert.ok(at[0] > 0 && at[0] < 1 && at[2] > 0 && at[2] < 1);

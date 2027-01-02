@@ -36,6 +36,7 @@ const cutAcross = (corner: Corner): Setting => {
     doors: [false, false, false, false],
     hole: null,
     grain: 0,
+    luck: 1,
     isRestroom: false,
     isByTrack: false,
     dress: 4,

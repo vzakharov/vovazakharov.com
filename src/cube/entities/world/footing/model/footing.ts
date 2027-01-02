@@ -4,6 +4,7 @@ import { type Sides, sidesBy } from '@/cube/shared/lib/sides';
 
 import { middleOfSpan, type Span } from '../../line';
 import type { RolledMaze } from '../../maze';
+import { STEPS_DOWN } from '../../metro';
 import { type InRoom, type Room, roomKey, STEPS } from '../../room';
 import {
   type Corner,
@@ -44,7 +45,6 @@ import {
   heightOn,
   railsOf,
   shapeOf,
-  STEPS_DOWN,
 } from './flight';
 import { givenCorners } from './given';
 import { platformEnds } from './up';

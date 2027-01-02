@@ -1,32 +1,14 @@
 import type { Placed } from '@/scene/shared/lib/plane';
 
-import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import { METRE } from '@/cube/shared/lib/room-shape';
 
+import { STEPS_AT, STEPS_DOWN, STEPS_RUN } from '../../metro';
 import type { InRoom } from '../../room';
 import { type Corner, CORNERS } from '../../wall';
 import type { Convex, Segment } from './convex';
 
 /** How high the bed a track is laid on is, from its floor's own level. */
 export const BED = -METRE;
-
-/** What steps are made by, in room sides. */
-export const STEPS_DOWN = {
-  /** How many treads there are between the top and the bed. */
-  treads: 4,
-  tread: 0.26 * METRE,
-  wide: 0.815 * METRE,
-  /** How deep the landing behind a door is. */
-  landing: 0.6 * METRE,
-  /** How far from a corner of the room steps up to a platform keep. */
-  clear: 0.21 * METRE,
-} as const;
-
-/** How far along its wall steps behind a door start, their middle being the doorway's. */
-const BEHIND_DOOR = DOORWAY_CUT.middle - STEPS_DOWN.wide / 2;
-
-/** How far steps go out into a room, from their landing on. */
-export const STEPS_RUN = STEPS_DOWN.treads * STEPS_DOWN.tread;
 
 /** What comes from one side of its room, by the order of `STEPS`. */
 export type BySide = { side: Corner };
@@ -127,8 +109,8 @@ export function flightsBehind(hasDoor: readonly boolean[]): Flight[] {
     const isBoth = isShared && side < 2;
     return {
       side,
-      at: BEHIND_DOOR,
-      landing: isBoth ? 1 - BEHIND_DOOR : STEPS_DOWN.landing,
+      at: STEPS_AT,
+      landing: isBoth ? 1 - STEPS_AT : STEPS_DOWN.landing,
       isShared: isBoth,
     };
   });
@@ -153,8 +135,4 @@ export function railsOf(flight: Flight): Segment[] {
     a: offSide(flight.side, on, near),
     b: offSide(flight.side, on, out[1]),
   }));
-}
-
-if (STEPS_DOWN.wide > DOORWAY_CUT.to - DOORWAY_CUT.from) {
-  throw new RangeError('A landing wider than its door');
 }

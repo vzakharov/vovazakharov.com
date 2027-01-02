@@ -10,6 +10,7 @@ const SETTING = {
   doors: [false, false, false, false],
   hole: null,
   grain: 5,
+  luck: 1,
   isRestroom: false,
   isByTrack: false,
   dress: 1,

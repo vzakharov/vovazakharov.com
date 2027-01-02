@@ -5,6 +5,7 @@ import { cross3, scaled as times, type Vec3 } from '@/gpu/shared/view';
 import { roll, rollWith } from '@/dice/shared/roll';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
+import type { Point } from '@/cube/shared/lettering';
 import { METRE, WALL_HALF } from '@/cube/shared/lib/room-shape';
 import type { Surface } from '@/cube/shared/lib/surface';
 
@@ -19,8 +20,9 @@ import {
   wallFrame,
 } from '../../room';
 import { planted, plantedWord } from './planted';
+import { type Print, RESTROOM_PRINT, staffPrint } from './plate-print';
 import { restroomBehind } from './restroom';
-import { RESTROOM_SIGN } from './restroom-sign';
+import { staffBehind } from './staff';
 
 /** Into the east or south room of a wall (1), or the west or north one (-1). */
 type Toward = { toward: 1 | -1 };
@@ -187,26 +189,27 @@ export function doorFrame(wall: DoorWall): Quad[] {
 
 /** How high a leaf's number plate goes from and to, in metres. */
 const PLATE_UP = [1.55, 1.62] as const;
-const GLYPH_INK = 0x22_24_28;
+const PRINT_INK = 0x22_24_28;
 
-/**
- * How big the `RESTROOM_SIGN` is on the number plate of a restroom's door,
- * blank on any other, in metres: so small that only one near the door makes it
- * out.
- */
-const GLYPH_SIDE = 0.06;
+/** What is on the number plate of the door in `wall` for whoever is outside, and the side of it the room `behind` is on; null for a plate left blank. */
+function signOn(wall: DoorWall): { behind: 1 | -1; print: Print } | null {
+  const restroom = restroomBehind(rolled, wall);
+  if (restroom !== null) return { behind: restroom, print: RESTROOM_PRINT };
+  const behind = staffBehind(rolled, wall);
+  return behind === null ? null : { behind, print: staffPrint(wall.n) };
+}
 
 /**
  * The leaf hung in `wall`'s doorway as `doorLook` has it, turned as `leaf` has
  * it, each quad in the frame of the room it stands in: painted wood with, on
  * each face, a chrome lever on its backplate by the free edge, a kick plate
- * and a number plate, a restroom's with the `RESTROOM_SIGN` on its outer one.
+ * and a number plate, the outer one with what `signOn` says is on it.
  */
 export function doorLeaf(wall: DoorWall, leaf: Leaf): Quad[] {
   const { run, at, own } = wallFrame(wall);
   const { hinge, run: out } = swing({ ...wall, ...leaf });
   const { paint, hinge: hungOn } = doorLook(wall);
-  const behind = restroomBehind(rolled, wall);
+  const sign = signOn(wall);
   // Along the leaf from its hinge, through it, and up it, a metre each.
   const p = run(out[0] * METRE, out[1] * METRE, 0);
   const q = run(-out[1] * METRE, out[0] * METRE, 0);
@@ -231,45 +234,27 @@ export function doorLeaf(wall: DoorWall, leaf: Leaf): Quad[] {
       surface,
       tint,
     );
-  /** The `RESTROOM_SIGN` on the number plate of the face of `sign`. */
-  const glyph = (sign: -1 | 1): Quad[] => {
+  /** `print` on the number plate of the face of `sign`. */
+  const printed = (sign: -1 | 1, print: Print): Quad[] => {
     const normal = run(-sign * out[1], sign * out[0], 0);
     const right = times(cross3(run(0, 0, 1), normal), METRE);
     const [low, high] = PLATE_UP;
     const middle = point(wide / 2, sign * (half + 0.0016), (low + high) / 2);
-    const { side, parts } = RESTROOM_SIGN;
-    const corner = (across: number, under: number): Vec3 => {
-      const [a, u] = [across / side - 0.5, 0.5 - under / side];
-      const off = plus(times(right, a), times(r, u));
-      return plus(middle, times(off, GLYPH_SIDE));
-    };
+    const corner = ([across, up]: Point): Vec3 =>
+      plus(middle, plus(times(right, across), times(r, up)));
     const { n, x, y } = wall;
-    return parts.flatMap((lines) =>
-      lines.slice(1).flatMap(([down, from, to], nth): Quad[] => {
-        const above = lines[nth];
-        if (above === undefined) return [];
-        const [top, topFrom, topTo] = above;
-        return [
-          {
-            corners: [
-              corner(from, down),
-              corner(to, down),
-              corner(topTo, top),
-              corner(topFrom, top),
-            ],
-            normal,
-            room: { n, x, y },
-            surface: 'paper',
-            paint: GLYPH_INK,
-          },
-        ];
-      }),
-    );
+    return print.map(([a, b, c, d]) => ({
+      corners: [corner(a), corner(b), corner(c), corner(d)],
+      normal,
+      room: { n, x, y },
+      surface: 'paper',
+      paint: PRINT_INK,
+    }));
   };
-  const faced = (sign: -1 | 1): Quad[] => {
-    // Shut, a leaf hung on `from` has its face of sign 1 to the east or south.
-    const faces = hungOn === 'from' ? sign : -sign;
-    const skin = sign * (half + 0.001);
+  const faced = (face: -1 | 1): Quad[] => {
+    // Shut, a leaf hung on `from` has its face 1 to the east or south.
+    const faces = hungOn === 'from' ? face : -face;
+    const skin = face * (half + 0.001);
     const plate = (
       [a0, a1]: readonly [number, number],
       [u0, u1]: readonly [number, number],
@@ -279,7 +264,7 @@ export function doorLeaf(wall: DoorWall, leaf: Leaf): Quad[] {
       leaning(
         point(a0, skin, u0),
         [times(p, a1 - a0), times(r, u1 - u0)],
-        times(q, sign),
+        times(q, face),
         surface,
         tint,
       );
@@ -287,7 +272,7 @@ export function doorLeaf(wall: DoorWall, leaf: Leaf): Quad[] {
     return [
       ...block(
         [latch - 0.065, latch + 0.065],
-        sign < 0 ? [-half - 0.05, -half] : [half, half + 0.05],
+        face < 0 ? [-half - 0.05, -half] : [half, half + 0.05],
         [1, 1.025],
         'metal',
         CHROME,
@@ -295,7 +280,9 @@ export function doorLeaf(wall: DoorWall, leaf: Leaf): Quad[] {
       plate([latch - 0.03, latch + 0.03], [0.93, 1.11], 'metal', CHROME),
       plate([0.005, wide - 0.005], [DOOR.clear, 0.2], 'metal', STEEL),
       plate([wide / 2 - 0.1, wide / 2 + 0.1], PLATE_UP, 'paper', PAPER),
-      ...(behind !== null && faces === -behind ? glyph(sign) : []),
+      ...(sign !== null && faces === -sign.behind
+        ? printed(face, sign.print)
+        : []),
     ];
   };
   return own([

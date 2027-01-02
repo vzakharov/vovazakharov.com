@@ -14,3 +14,4 @@ export {
   type WithDresses,
   type WithStations,
 } from './model/rooms';
+export { STEPS_AT, STEPS_DOWN, STEPS_RUN } from './model/steps';

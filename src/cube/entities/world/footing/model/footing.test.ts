@@ -81,8 +81,7 @@ describe('the footing of a room', () => {
         assert.equal(footingOf(room), LEVEL_FLOOR);
       }
       if (ground === 'station' && isLevel(footingOf(room))) halls += 1;
-      if (ground === 'tunnel' || ground === 'niche')
-        assert.ok(!isLevel(footingOf(room)));
+      if (ground === 'tunnel') assert.ok(!isLevel(footingOf(room)));
     }
     assert.ok(level > 0 && halls > 0);
   });
@@ -141,7 +140,7 @@ describe('the footing of a room', () => {
     let doors = 0;
     for (const room of rooms) {
       const ground = rolled.groundOf(room);
-      if (ground !== 'tunnel' && ground !== 'niche') continue;
+      if (ground !== 'tunnel') continue;
       const { flights } = footingOf(room);
       for (const [side, hasDoor] of doorSides(walls, room).entries()) {
         if (!hasDoor) continue;

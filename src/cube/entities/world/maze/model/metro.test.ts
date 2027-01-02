@@ -11,13 +11,7 @@ import {
   wallsFrom,
 } from '../../floor';
 import { METRO_FLOOR, METRO_LAYOUT } from '../../metro';
-import {
-  type Cell,
-  cellsFrom,
-  isSameCell,
-  type Room,
-  roomKey,
-} from '../../room';
+import { type Cell, cellsFrom, type Room, roomKey } from '../../room';
 import { maze, mazeAfresh, type RolledMaze } from './maze';
 import { digest } from './maze.test-kit';
 import { squareHolding, squareToTell } from './told-walls';
@@ -94,19 +88,19 @@ describe('the metro', () => {
     });
   }
 
-  it('has nothing but its own rooms lead to a backroom', () => {
-    const patch = cellsFrom(MIDDLE, ACROSS);
+  it('has doors alone lead to a backroom', () => {
     const ways = new Set<string>();
     for (const wall of wallsFrom(MIDDLE, ACROSS)) {
-      const sides = [wall, farRoom(wall)] as const;
-      const back = sides.find((side) => isBackroom(side));
-      if (!back || rolled.cutKind(METRO_FLOOR, wall) === 'wall') continue;
+      const kind = rolled.cutKind(METRO_FLOOR, wall);
+      const sides = [wall, farRoom(wall)];
+      if (kind === 'wall') continue;
+      const [near, far] = sides.map((side) => isBackroom(side));
+      if (near === far) continue;
+      assert.equal(kind, 'door', `${wall.x}/${wall.y} ${wall.across}`);
       for (const side of sides)
-        if (!isSameCell(side, back) && !isBackroom(side))
-          ways.add(rolled.groundOf(on(side)));
+        if (!isBackroom(side)) ways.add(rolled.groundOf(on(side)));
     }
-    assert.ok(patch.some((cell) => isBackroom(cell)));
-    assert.ok(ways.size > 0 && !ways.has('maze'));
+    assert.ok(ways.has('tunnel') && ways.has('maze'));
   });
 
   it('asks no door of a region it runs by with all its openings left', () => {
@@ -140,7 +134,7 @@ describe('the metro', () => {
         rolled.cutKind(METRO_FLOOR, wall),
       ),
     );
-    assert.deepEqual([METRO_LAYOUT, digest(kinds.join(','))], [1, '7b911d69']);
+    assert.deepEqual([METRO_LAYOUT, digest(kinds.join(','))], [2, '34b595db']);
   });
 
   it('runs on its own floor alone', () => {

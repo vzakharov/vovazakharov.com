@@ -52,7 +52,8 @@ export const LEFT_ON = new Set<Stood['thing']>([
 ]);
 
 /**
- * How many rooms there are to one with a find in it, on every floor. A find is
+ * How many rooms there are to one with a find in it, on every floor, but for
+ * those with more `luck`. A find is
  * small enough to be missed more often than seen, so few of them are taken.
  */
 export const ONE_ROOM_IN = 16;
@@ -80,6 +81,13 @@ const LIFT = 0.0005 / ROOM_METRES;
 const OFF_WALLS = 0.001 / ROOM_METRES;
 
 const unitRoll = roll.uniform(0, 1);
+
+/** Whether what one in `oneIn` rooms has is in this one, by its roll `here`. */
+export const isThere = (
+  here: number,
+  oneIn: number,
+  { luck }: Setting,
+): boolean => here * oneIn < luck;
 
 /** A room's spots for a thing, in the order they are tried: which of its tops, where on it, and which way. */
 export const SPOTS = roll.over(
@@ -232,7 +240,7 @@ export function findIn(
   decor: readonly Furnishing[],
 ): Find | null {
   const { matchbox } = rollWith(Rolls, pathHash(String(setting.grain)));
-  if (matchbox.here * ONE_ROOM_IN >= 1) return null;
+  if (!isThere(matchbox.here, ONE_ROOM_IN, setting)) return null;
   const things = stoodIn(setting, decor);
   const tops = topsOf(things);
   const floor = floorUnder(

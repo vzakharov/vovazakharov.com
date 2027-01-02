@@ -1,5 +1,6 @@
 import { middleOfSpan, squaredBetween } from '../../line';
 import type { RolledMaze } from '../../maze';
+import { STEPS_DOWN } from '../../metro';
 import { type Room, stepped, STEPS } from '../../room';
 import {
   type Corner,
@@ -16,14 +17,7 @@ import {
   shared,
   WHOLE_ROOM,
 } from './convex';
-import {
-  type BySide,
-  type Flight,
-  fromSide,
-  offSide,
-  shapeOf,
-  STEPS_DOWN,
-} from './flight';
+import { type BySide, type Flight, fromSide, offSide, shapeOf } from './flight';
 import { lowIn } from './given';
 
 /** A side a tunnel's room has a station past: where the platform there ends over the bed, and whether that is all of it. */
