@@ -13,7 +13,7 @@ import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 /** When the world's clock starts in every rehearsal. */
 export const FROM = Date.UTC(2026, 11, 23, 12);
 
-/** How fast the world goes while a game is on in it: a frame takes a machine with no GPU so long. */
+/** How fast the world goes while a game is on in it, on a machine with no GPU. */
 export const SLOWED = 0.15;
 
 /** How long a scene is given to come to what it is about, on the machine's clock. */

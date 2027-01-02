@@ -87,8 +87,6 @@ await rehearsed(async ({ hurry, paced, player, worldNow }) => {
       await plays.release(key);
     });
 
-  // At the full rate a page that takes ten seconds over a frame loses its
-  // connection, and what is told meanwhile never reaches it.
   await goOn();
   await plays.press('KeyE');
   await once(
