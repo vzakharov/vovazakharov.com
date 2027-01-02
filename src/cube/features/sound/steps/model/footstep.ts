@@ -3,9 +3,7 @@ import { clamp01 } from '@/scene/shared/lib/ease';
 import type { Underfoot } from '@/cube/shared/lib/acoustics';
 
 import {
-  chance,
   dying,
-  dyingEach,
   filterOf,
   noiseOf,
   ringing,
@@ -13,6 +11,7 @@ import {
   type Sounding,
   type Struck,
 } from '../../dsp';
+import { shifting } from './stones';
 
 /** The sole's scrape: noise through a band that may slide as it dies. */
 type Scuff = Struck & {
@@ -108,6 +107,29 @@ const TREADS: Record<Underfoot, Tread> = {
     click: 0.15,
     modes: [],
   },
+  // An old tie knocking on its bed, what is loose about it, and the rail it
+  // holds singing a little.
+  sleepers: {
+    seconds: 0.42,
+    thump: { hz: 92, dies: 0.07, force: 0.75 },
+    scuff: { hz: 2300, dies: 0.13, force: 0.45, resonance: 0.7, sweep: -0.3 },
+    stones: 70,
+    click: 0.3,
+    modes: [
+      { hz: 205, dies: 0.07, force: 0.4 },
+      { hz: 388, dies: 0.045, force: 0.2 },
+      { hz: 1460, dies: 0.34, force: 0.03 },
+    ],
+  },
+  // Water thrown off stones, and its drops coming down about the foot.
+  puddle: {
+    seconds: 0.5,
+    thump: { hz: 66, dies: 0.05, force: 0.35 },
+    scuff: { hz: 1300, dies: 0.34, force: 1, resonance: 1.1, sweep: 0.9 },
+    stones: 60,
+    click: 0.08,
+    modes: [],
+  },
   sand: {
     seconds: 0.3,
     thump: { hz: 46, dies: 0.07, force: 0.4 },
@@ -135,9 +157,6 @@ const TREADS: Record<Underfoot, Tread> = {
 export const stepSeconds = (footing: Underfoot): number =>
   TREADS[footing].seconds;
 
-/** Seconds one loose stone is heard shifting. */
-const STONE_DIES = 0.02;
-
 /** Seconds the first contact's click lasts. */
 const CLICK_DIES = 0.004;
 
@@ -164,13 +183,9 @@ export function footstep(
   const tunes = modes.map(() => tune * (1 + 0.02 * noise()));
   const push = 0.3 + 0.7 * clamp01(strength);
   const band = filterOf('band', rate);
-  const settling = stones > 0 ? dyingEach(STONE_DIES, rate) : 1;
-  let shifting = 1;
+  const shifted = stones > 0 ? shifting(stones, noise, rate) : () => 1;
   return sampled(seconds, rate, (t) => {
-    shifting *= settling;
-    if (stones > 0 && chance(noise) < stones / rate) {
-      shifting = 0.25 + 0.75 * chance(noise);
-    }
+    const loose = shifted();
     const scraped =
       band(
         noise(),
@@ -179,7 +194,7 @@ export function footstep(
       ) *
       Math.min(1, t / CLICK_RISES) *
       dying(t, scuff.dies) *
-      shifting *
+      loose *
       scuff.force;
     const rung = modes.reduce(
       (sum, mode, index) => sum + ringing(mode, t, tunes[index]),

@@ -4,6 +4,7 @@
 import { HASH, wgsl } from '@/gpu/shared/shader';
 
 import { CORE, FINISH, LIGHT, STUFF } from '../../../kit';
+import { PUDDLES } from '../../../station';
 import { SHAPE } from '../../shape';
 
 export const TUNNEL_SHADER = wgsl(
@@ -70,7 +71,7 @@ fn ballast(s: Surf) -> Material {
   let gap = smoothstep(0.02, 0.45, 1.0 - stone.x);
   let oil = fbm(s.uv * 0.8, 337u, 4);
   let dust = mix(vec3f(0.12, 0.11, 0.1), vec3f(0.12, 0.07, 0.045), oil);
-  let pool = smoothstep(0.66, 0.7, fbm(s.uv * 0.35, 338u, 3));
+  let pool = waterOn(s.uv);
   let colour = dust * shade * (0.4 + 0.6 * gap) * (0.8 + 0.3 * small.y);
   return
     embossed(
@@ -145,5 +146,6 @@ fn tunnelLight(s: Surf, m: Material, lamps: Lamps) -> vec3f {
   LIGHT,
   STUFF,
   SHAPE,
+  PUDDLES,
   HASH,
 );

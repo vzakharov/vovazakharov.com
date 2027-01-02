@@ -120,7 +120,8 @@ function leafOf(pose: Pose, ajar: Ajar): Segment {
   return { a: onWall(pose, ajar, hinge, 0), b: onWall(pose, ajar, ...edge) };
 }
 
-function closestOn({ a, b }: Segment, p: InRoom): InRoom {
+/** The point of a segment nearest `p`. */
+export function closestOn({ a, b }: Segment, p: InRoom): InRoom {
   const du = b.u - a.u;
   const dv = b.v - a.v;
   const t = ((p.u - a.u) * du + (p.v - a.v) * dv) / (du * du + dv * dv);
@@ -167,7 +168,7 @@ function rebase(w: number): [number, bigint] {
 }
 
 /** How far under an edge a body's feet are for all its width to keep clear of it, in room sides. */
-const WHOLLY_UNDER = 0.1;
+export const WHOLLY_UNDER = 0.1;
 
 /**
  * `pose` moved by `(du, dv)` room sides, colliding as a body of its scale and

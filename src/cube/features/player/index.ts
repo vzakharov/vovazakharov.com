@@ -46,6 +46,7 @@ export {
   STILL,
   swingingOf,
   takenOf,
+  tippedBy,
   type Told,
   WALK_STRIDE,
   type WithPushed,

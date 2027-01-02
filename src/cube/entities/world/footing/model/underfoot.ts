@@ -1,5 +1,5 @@
 import type { Pose, Room, Spotted } from '../../room';
-import type { Segment } from './convex';
+import { holdsSpot, type Segment } from './convex';
 import { BED } from './flight';
 import {
   type Footing,
@@ -18,6 +18,11 @@ export const groundAt = ({ footingOf }: Grounded, at: Spotted): number =>
 /** Whether one at a place among some walls stands on a track's bed. */
 export const isOnBed = (walls: Grounded, at: Spotted): boolean =>
   groundAt(walls, at) === BED;
+
+/** Whether one at a place among some walls stands on a track itself: on its bed, and between the ends of its sleepers. */
+export const isOnSleepers = (walls: Grounded, at: Spotted): boolean =>
+  isOnBed(walls, at) &&
+  walls.footingOf?.(at).sleepers.some((strip) => holdsSpot(strip, at)) === true;
 
 /** What is in the way of a body by its feet: always, and of one who stands lower than it. */
 type Underfoot = { rails: Segment[]; ledges: Segment[] };

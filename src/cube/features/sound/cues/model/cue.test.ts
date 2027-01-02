@@ -28,6 +28,7 @@ const CUES: readonly SoundCue[] = [
   { kind: 'rung', limb: 'hand', ladder: 'aluminium' },
   { kind: 'rung', limb: 'foot', ladder: 'wood' },
   { kind: 'splash', strength: 0.7 },
+  { kind: 'slip', strength: 0.7 },
   { kind: 'step', strength: 0.6, footing: 'sand' },
   { kind: 'step', strength: 0.6, footing: 'wet-sand' },
   { kind: 'step', strength: 0.6, footing: 'shallows' },

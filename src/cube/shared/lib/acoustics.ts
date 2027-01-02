@@ -9,6 +9,8 @@ export const FOOTINGS = [
   'soft',
   'hollow',
   'gravel',
+  'sleepers',
+  'puddle',
 ] as const;
 type Footing = (typeof FOOTINGS)[number];
 

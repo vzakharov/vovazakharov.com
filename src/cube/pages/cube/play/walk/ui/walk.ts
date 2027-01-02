@@ -21,12 +21,14 @@ import {
   swingingOf,
   takenOf,
   targetOf,
+  tippedBy,
 } from '@/cube/features/player';
 
 import { openArcade } from '../../../arcade';
 import { halfAcrossOf } from '../../../lens';
 import type { Selling } from '../../../room';
 import { mountCube, visitors } from '../../../scene';
+import { stillAsked } from '../../../screen';
 import {
   type Follow,
   followPlanted,
@@ -198,11 +200,13 @@ export function walk(
     };
     return pose.n === 1 ? { ...shown, lens } : shown;
   };
-  /** The same with its hands, and what is in them. */
+  const still = stillAsked();
+  /** The same with its hands, what is in them, and how its feet have its head. */
   const indoorsAt = (inside: Player, dt: number) => {
     const across = halfAcrossOf(aspect());
     return {
       ...bodyAt(inside, dt),
+      roll: still.matches ? 0 : tippedBy(inside),
       moving: handsOf(inside, across),
       sheet: sheet.inHands(inside, across),
     };

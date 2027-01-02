@@ -66,4 +66,9 @@ export {
   wallAcross,
   wallFrame,
 } from './model/wall-frame';
-export { isOutside, type Outside, type Whereabouts } from './model/whereabouts';
+export {
+  isOutside,
+  type Outside,
+  type Tipped,
+  type Whereabouts,
+} from './model/whereabouts';

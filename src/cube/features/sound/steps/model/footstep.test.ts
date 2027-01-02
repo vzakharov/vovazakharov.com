@@ -94,6 +94,18 @@ describe('footstep', () => {
     assert.ok(bright('gravel') > bright('concrete'));
   });
 
+  it('knocks on a sleeper where the gravel by it crunches', () => {
+    assert.ok(bright('gravel') > 1.5 * bright('sleepers'));
+    assert.ok(late('sleepers') < late('gravel'));
+    assert.ok(uneven('sleepers') > uneven('wood'));
+  });
+
+  it('splashes in a puddle, longer than in a wet room and not as dry as on its stones', () => {
+    assert.ok(late('puddle') > 2 * late('wet'));
+    assert.ok(bright('puddle') < bright('gravel'));
+    assert.ok(stepSeconds('puddle') > stepSeconds('gravel'));
+  });
+
   it('gives on dry sand, packs when wet, and sloshes in the shallows', () => {
     assert.ok(bright('sand') > bright('wet-sand'));
     assert.ok(late('shallows') > 2 * late('wet-sand'));

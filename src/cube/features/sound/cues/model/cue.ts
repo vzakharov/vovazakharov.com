@@ -16,7 +16,7 @@ import type {
 import type { InRoom } from '@/cube/entities/world';
 
 import { stride } from '../../steps';
-import { breath, grunt, jump, landing, swallow } from './body';
+import { breath, grunt, jump, landing, slip, swallow } from './body';
 import { knock, pill, ring, shrinking, stepsAway, thud } from './fixture';
 import { kill } from './kill';
 import { rung } from './ladder';
@@ -87,7 +87,7 @@ export type SoundCue =
   | { kind: 'pill' }
   | { kind: 'swallow' }
   | { kind: 'rung'; limb: Limb; ladder: Ladder }
-  | { kind: 'splash'; strength: number }
+  | { kind: 'splash' | 'slip'; strength: number }
   | { kind: 'breath'; effort: number }
   | { kind: 'grunt' }
   | { kind: 'shrink' }
@@ -106,7 +106,7 @@ export const SHRINK_SECONDS = 3;
 
 /**
  * The samples of `cue` at `rate`, on a floor that is `footing` underfoot. A
- * step names its own footing; a landing and steps going away take the
+ * step names its own footing; a landing, a slip and steps going away take the
  * floor's.
  */
 export function samplesOf(
@@ -137,6 +137,9 @@ export function samplesOf(
     }
     case 'splash': {
       return splash(cue.strength, seed, rate);
+    }
+    case 'slip': {
+      return slip(cue.strength, footing, seed, rate);
     }
     case 'breath': {
       return breath(cue.effort, seed, rate);
@@ -226,6 +229,7 @@ const BODILY: ReadonlySet<SoundCue['kind']> = new Set([
   'step',
   'jump',
   'landing',
+  'slip',
   'breath',
   'grunt',
   'swallow',
@@ -239,6 +243,7 @@ const GAINS: Record<Exclude<SoundCue['kind'], RoomCue | 'footfall'>, number> = {
   swallow: 0.5,
   rung: 0.6,
   splash: 0.7,
+  slip: 0.6,
   breath: 0.35,
   grunt: 0.5,
   shrink: 0.6,

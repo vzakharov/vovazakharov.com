@@ -21,8 +21,6 @@ export {
   offSide,
   patchBy,
   railsOf,
-  STEPS_DOWN,
-  STEPS_RUN,
 } from './model/flight';
 export {
   type Built,
@@ -39,5 +37,6 @@ export {
   groundAt,
   type Grounded,
   isOnBed,
+  isOnSleepers,
   underfootOf,
 } from './model/underfoot';

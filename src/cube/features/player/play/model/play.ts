@@ -4,6 +4,7 @@ import {
   arrivedOn,
   DEEPEST_FLOOR,
   groundAt,
+  isOnSleepers,
   offTo,
   type Pose,
 } from '@/cube/entities/world';
@@ -13,17 +14,21 @@ import {
   ajarOf,
   carriedThrough,
   caughtAt,
+  climbAhead,
+  climbing,
   type Cue,
   type Cued,
   doorAfter,
   EYE_HEIGHT,
-  foundAfter,
   gazeOf,
   glimpse,
+  heldBack,
   type Holed,
   type InHand,
   type Input,
   isInSight,
+  isSliding,
+  LEAN_TIME,
   letGoOf,
   lighting,
   matchAfter,
@@ -34,23 +39,24 @@ import {
   type Player,
   pressedOpen,
   putTo,
-  reachedFor,
+  raised,
   reachFor,
   RUN_SPEED,
+  slipAt,
+  slipsAfter,
   spanOf,
   standingAt,
   step,
   stillHeld,
   stridesIn,
+  sunk,
   taking,
   thrownAfter,
   WALK_STRIDE,
   type Ways,
-  type WithFound,
   type WithThrown,
 } from '../../body';
 import {
-  type Aim,
   aimFor,
   type Around,
   NONE_AROUND,
@@ -67,6 +73,7 @@ import {
   onHole,
   STEP_DOWN,
 } from './fall';
+import { findingAfter } from './finding';
 import { scaleAt, SHRINK_TIME } from './shrink';
 
 function shrink(
@@ -106,7 +113,7 @@ function shrink(
 /** How far `to` is from `from`, in `from`'s room sides, across rooms. */
 const walked = (from: Pose, to: Pose): number => Math.hypot(...offTo(from, to));
 
-/** A body on its feet `dt` seconds on: walking, its footfalls, a step off an edge, a hop into a hole. */
+/** A body on its feet `dt` seconds on: walking, its footfalls, a slip on a track, a step off an edge, a climb up one, a hop into a hole. */
 function walk(
   player: Player,
   input: Input,
@@ -114,8 +121,8 @@ function walk(
   walls: Ways,
   here: Holed | null,
 ): Player {
-  const { pose, act } = player;
-  const stepped = step(pose, input, dt, walls);
+  const { pose, act, slips } = player;
+  const stepped = step(pose, heldBack(input, player), dt, walls);
   const ground = groundAt(walls, pose);
   if (groundAt(walls, stepped) < ground - STEP_DOWN) {
     const eyeAbove = EYE_HEIGHT * pose.scale + ground;
@@ -127,6 +134,12 @@ function walk(
   }
   const t = (act?.actFor ?? 0) + dt;
   const landing = act !== null && t < LANDING_TIME;
+  const climb = landing ? null : climbAhead(stepped, input, walls);
+  const leant = climb === null ? 0 : player.leant + dt;
+  if (climb !== null && leant >= LEAN_TIME) {
+    const climbs = { ...climb, actFor: 0 };
+    return { ...player, pose: stepped, leant: 0, act: climbs, cues: NO_CUES };
+  }
   const moved: Pose = landing
     ? {
         ...stepped,
@@ -137,13 +150,24 @@ function walk(
   const strode = player.strode + went;
   const stride = WALK_STRIDE * stridesIn(input);
   const footfall = strode >= stride && dt > 0;
+  const slipped =
+    footfall && isOnSleepers(walls, moved)
+      ? [slipAt(moved, input.running, slips)]
+      : [];
   const steps: readonly Cue[] = footfall
-    ? [{ cue: 'step', strength: Math.min(1, went / dt / RUN_SPEED) }]
+    ? [
+        { cue: 'step', strength: Math.min(1, went / dt / RUN_SPEED) },
+        ...slipped
+          .filter((slip) => isSliding(slip))
+          .map(({ howBad }) => ({ cue: 'slip', strength: howBad }) as const),
+      ]
     : NO_CUES;
   const walking = {
     ...player,
     pose: moved,
     strode: footfall ? strode % stride : strode,
+    leant,
+    slips: [...slips, ...slipped],
   };
   if (landing) {
     return { ...walking, act: { act: 'landing', actFor: t }, cues: steps };
@@ -165,59 +189,6 @@ function walk(
   return { ...walking, act: null, cues: steps };
 }
 
-/**
- * Whether the hands of `player`, busy with a find, have a press to answer
- * instead: any that does something, `aim` being what the hand's answers.
- */
-const isCalledAway = (
-  { act, match }: Player,
-  { fire, view, match: order }: Input,
-  aim: Aim | null,
-): boolean =>
-  act !== null ||
-  aim !== null ||
-  ((fire || view) && match !== null) ||
-  (order !== null && order !== 'denied');
-
-/**
- * What the hands have by the end of a frame `dt` seconds long that made of
- * `player` one that has `acted`: a find they have just set out for, `aim`'s, or
- * what they had, unless they are called away from it. A sheet or a pen of the
- * player's own comes out only while the body stands, and a sheet stays out while
- * it is being pinned up.
- */
-function findingAfter(
-  player: Player,
-  acted: Player,
-  input: Input,
-  dt: number,
-  aim: Aim | null,
-): Cued & WithFound {
-  const { act, found } = player;
-  const isPinning =
-    act?.act === 'pinning' || (act === null && acted.act?.act === 'pinning');
-  if (isPinning) {
-    const heard = { told: null, spread: null, penSeen: null, isPinning };
-    return foundAfter(acted.found, heard, dt);
-  }
-  const isReaching = act === null && aim?.at === 'find';
-  return foundAfter(
-    isReaching
-      ? reachedFor(aim.find)
-      : isCalledAway(player, input, aim)
-        ? null
-        : found,
-    {
-      // What is told in the frame of the press is of another question.
-      told: isReaching ? null : input.told,
-      spread: act === null ? input.spread : null,
-      penSeen: act === null ? input.penSeen : null,
-      isPinning,
-    },
-    dt,
-  );
-}
-
 function played(
   player: Player,
   input: Input,
@@ -236,6 +207,7 @@ function played(
   if (act?.act === 'falling') return fall({ ...player, act }, input, dt, walls);
   if (act?.act === 'dropping')
     return drop({ ...player, act }, input, dt, walls);
+  if (act?.act === 'climbing') return climbing({ ...player, act }, dt, walls);
   if (
     act === null &&
     input.goTo !== null &&
@@ -301,8 +273,11 @@ const flownOn = (
  * own size; walking onto any hole it hops in, falls `DROP` and lands a whole
  * body of the floor below, its knees giving for `LANDING_TIME`. A body that
  * walks off an edge, as a platform's, drops to what is under it and lands the
- * same. A whole body walks over a hole. A standing body that asks to go to a
- * floor the cube has arrives on it that same frame, as `arrivedOn` has it,
+ * same; under an edge, a whole one that goes on walking into it for `LEAN_TIME`
+ * climbs it. On a track its feet come down crooked, and now and then one slides
+ * away: the body is thrown aside, slowed and lowered, and level again within
+ * `SLIP_TIME`. A whole body walks over a hole. A standing body that asks to go
+ * to a floor the cube has arrives on it that same frame, as `arrivedOn` has it,
  * keeping its gaze.
  *
  * A standing body using the hand on a closed door opens it, and it swings
@@ -334,7 +309,11 @@ export function play(
 ): Player {
   const { isDoor, beyond, pushed = null } = walls;
   const held = caughtAt(was.pose, was.door, pushed);
-  const player = { ...was, door: stillHeld(held, isDoor) };
+  const player = {
+    ...raised(was),
+    door: stillHeld(held, isDoor),
+    slips: slipsAfter(was.slips, dt),
+  };
   const { pose, act, door } = player;
   const aim = input.use
     ? aimFor(player, { ...around, shelf: here?.shelf ?? null, isDoor })
@@ -348,7 +327,10 @@ export function play(
   const inHand = matchAfter(acted.match, input, dt, {
     busy: act !== null,
     tucked:
-      finding.found !== null || doing === 'taking' || doing === 'shrinking',
+      finding.found !== null ||
+      doing === 'taking' ||
+      doing === 'shrinking' ||
+      doing === 'climbing',
     isLighting: act?.act === 'lighting',
     isCalled: aim !== null,
   });
@@ -365,5 +347,8 @@ export function play(
   const standing = act === null && next.act === null;
   const opened =
     standing && aim?.at === 'door' ? pressedOpen(aim.door, pushed) : null;
-  return { ...next, door: doorAfter(next.door, next.pose, opened, dt) };
+  return sunk({
+    ...next,
+    door: doorAfter(next.door, next.pose, opened, dt),
+  });
 }

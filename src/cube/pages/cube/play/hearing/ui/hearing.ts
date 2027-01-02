@@ -143,7 +143,9 @@ function soundOf(cue: Cue, place: Sound): SoundCue | null {
   if (cue.cue === 'rung') {
     return { kind: 'rung', ...pick(cue, 'limb'), ladder: LADDER_MATERIAL };
   }
-  if (cue.cue === 'splash') return { kind: 'splash', ...pick(cue, 'strength') };
+  if (cue.cue === 'splash' || cue.cue === 'slip') {
+    return { kind: cue.cue, ...pick(cue, 'strength') };
+  }
   if (cue.cue === 'landing') {
     const { speed } = cue;
     return { kind: 'landing', speed };

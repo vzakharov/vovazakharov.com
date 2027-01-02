@@ -15,6 +15,7 @@ import type { HoldingDoor } from './door';
 import type { WithFound } from './found';
 import type { Looking } from './look';
 import type { WithMatch } from './match';
+import type { WithSlips } from './slip';
 import type { Input } from './step';
 import type { WithThrown } from './thrown';
 
@@ -67,13 +68,27 @@ type Putting<A extends string> = Handling<
 export type Dropping = WithSpeed & { feet: number };
 
 /**
+ * A body on its way up over the `edge` of a platform it stood `under`, in whose
+ * room the edge is: `climbsAt` is the yaw it goes at, and `by` how far that
+ * takes it.
+ */
+export type Climbing = {
+  act: 'climbing';
+  under: Pose;
+  by: InRoom;
+  edge: InRoom;
+  climbsAt: number;
+};
+
+/**
  * What the body is in the middle of, for `actFor` seconds: `taking` its
  * room's pill; `lighting` a mannequin; `pinning` its sheet up on a wall that
  * faces `faceward`; `shrinking` where it stood when it swallowed, its gaze
  * resting at `yaw` and `elevation` under whatever the look does with it;
  * `falling` from `from` into the shaft at `to`, over ground that is `over` its
  * floor's level; `dropping` off an edge, its feet as far off its floor's level
- * and as fast as it says; or `landing`, its knees giving, on what was below.
+ * and as fast as it says; `landing`, its knees giving, on what was below; or
+ * `climbing` back up.
  */
 type Act = { actFor: number } & (
   | Taking
@@ -83,6 +98,7 @@ type Act = { actFor: number } & (
   | { act: 'falling'; from: InRoom; to: InRoom; over: number }
   | ({ act: 'dropping' } & Dropping)
   | { act: 'landing' }
+  | Climbing
 );
 
 /** A body on its feet: the metres walked since its last footfall. */
@@ -95,16 +111,18 @@ export type Striding = Cued & { strode: number };
  * one in the hands, and `found` the find a hand has gone to, either of which
  * it may walk about with; `thrown` the last match they threw, while there is
  * anything of it to see; `strode` is how far it has walked since its last
- * footfall, in its own room sides; `cues` is what happened in the frame that
- * made this player.
+ * footfall, in its own room sides; `leant`, for how many seconds it has walked
+ * into an edge it could climb; `slips` is what a track has lately done to its feet; `cues` is what happened in the frame that made this player.
  */
 export type Player = WithMatch &
   WithFound &
   WithThrown &
   HoldingDoor &
-  Striding & {
+  Striding &
+  WithSlips & {
     act: Act | null;
     pill: InRoomOf | null;
+    leant: number;
   };
 
 export type Acting<A extends Act['act']> = Player & {
@@ -121,6 +139,8 @@ export const standingAt = (pose: Pose): Player => ({
   thrown: null,
   door: null,
   strode: 0,
+  leant: 0,
+  slips: [],
   cues: NO_CUES,
 });
 

@@ -1,7 +1,7 @@
 import type { Named } from '@/kernel/shared/typings';
 
 /** The one-shot cues the sound bench listens to, each as it is mixed for a whole body. */
-import { GROUNDS, LADDERS } from '@/cube/shared/lib/acoustics';
+import { GROUNDS, LADDERS, type Underfoot } from '@/cube/shared/lib/acoustics';
 import { CREATURES } from '@/cube/features/creatures';
 import {
   samplesOf,
@@ -21,7 +21,8 @@ export type Sampled = { samples: Float32Array };
 
 type Take = Named & Sampled & { takenAt: number };
 
-const CUES: ReadonlyArray<readonly [string, SoundCue]> = [
+/** Each cue by a name, and the floor it is taken on where that is not tile. */
+const CUES: ReadonlyArray<readonly [string, SoundCue, Underfoot?]> = [
   ['pill', { kind: 'pill' }],
   ['swallow', { kind: 'swallow' }],
   ...LADDERS.flatMap((ladder) =>
@@ -34,6 +35,14 @@ const CUES: ReadonlyArray<readonly [string, SoundCue]> = [
     (strength) =>
       [`splash-${String(strength)}`, { kind: 'splash', strength }] as const,
   ),
+  ...[0.6, 1].map(
+    (strength) =>
+      [
+        `slip-${String(strength)}`,
+        { kind: 'slip', strength },
+        'sleepers',
+      ] as const,
+  ),
   ['matchbox', { kind: 'matchbox' }],
   ['match-found', { kind: 'match-found' }],
   ['cap', { kind: 'cap' }],
@@ -43,14 +52,15 @@ const CUES: ReadonlyArray<readonly [string, SoundCue]> = [
   ['blow-out', { kind: 'blow-out' }],
   ['gift', { kind: 'gift' }],
   ['kill', { kind: 'kill' }],
-  ...[...GROUNDS, 'gravel' as const].flatMap((footing) =>
-    [0.4, 1].map(
-      (strength) =>
-        [
-          `step-${footing}-${String(strength)}`,
-          { kind: 'step', strength, footing },
-        ] as const,
-    ),
+  ...([...GROUNDS, 'gravel', 'sleepers', 'puddle'] as const).flatMap(
+    (footing) =>
+      [0.4, 1].map(
+        (strength) =>
+          [
+            `step-${footing}-${String(strength)}`,
+            { kind: 'step', strength, footing },
+          ] as const,
+      ),
   ),
 ];
 
@@ -77,12 +87,12 @@ function tap(): Take {
 
 /** Every cue at its mix level, three seeds each, the waking groan, the tap and the cries. */
 export function cueTakes(): Take[] {
-  const cues = CUES.flatMap(([name, cue]) =>
+  const cues = CUES.flatMap(([name, cue, footing = 'tile']) =>
     [1, 2, 3].map((seed) => {
       const { loudness } = voicedOf(cue, 1);
       return {
         name: `${name}-${String(seed)}`,
-        samples: samplesOf(cue, 'tile', seed, RATE).map(
+        samples: samplesOf(cue, footing, seed, RATE).map(
           (sample) => loudness * sample,
         ),
         takenAt: RATE,

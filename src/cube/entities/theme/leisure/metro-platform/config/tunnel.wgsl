@@ -7,6 +7,7 @@ import package::cube::entities::theme::kit::lib::finish::{band, damp};
 import package::cube::entities::theme::kit::lib::light::{Lamps, roomLight};
 import package::cube::entities::theme::kit::lib::stuff::stuff;
 import package::cube::entities::theme::leisure::shape::lib::shape::slabs;
+import package::cube::entities::theme::station::config::puddles::waterOn;
 import package::gpu::shared::shader::hash::{fbm, valueNoise, worley};
 
 /// How far down the bed is, in metres.
@@ -70,7 +71,7 @@ fn ballast(s: Surf) -> Material {
   let gap = smoothstep(0.02, 0.45, 1.0 - stone.x);
   let oil = fbm(s.uv * 0.8, 337u, 4);
   let dust = mix(vec3f(0.12, 0.11, 0.1), vec3f(0.12, 0.07, 0.045), oil);
-  let pool = smoothstep(0.66, 0.7, fbm(s.uv * 0.35, 338u, 3));
+  let pool = waterOn(s.uv);
   let colour = dust * shade * (0.4 + 0.6 * gap) * (0.8 + 0.3 * small.y);
   return
     embossed(

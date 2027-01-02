@@ -16,6 +16,7 @@ import {
   type Pose,
   type Quad,
   roomKey,
+  type Tipped,
 } from '@/cube/entities/world';
 import { POINTS_WITHIN } from '@/cube/features/happenings';
 import { worldDrawings } from '@/cube/features/paper';
@@ -106,13 +107,10 @@ export function mountCube(
   let stagedEye: (OutsideEye & Laddered) | null = null;
   /** The rooms the last pose it set wants nothing left lying in. */
   let stagedEmptied: Emptied | null = null;
-  /**
-   * What the frame hook last gave: the outside eye, the lens for an eye on
-   * floor 1 as for one outside, and the ladder.
-   */
+  /** What the frame hook last gave: the outside eye, the lens for it or for one on floor 1, the ladder, and how an eye inside is tipped. */
   let hooked: OutsideEye | null = null;
   let through: OutsideLens | null = null;
-  let hookedState: Laddered = {};
+  let hookedState: Laddered & Partial<Tipped> = {};
   let renderer: Renderer | null = null;
   let perform: Performed | null = null;
   let hold: ReturnType<typeof heldOn> | null = null;
@@ -227,13 +225,14 @@ export function mountCube(
         : { eye: toCube(outdoor.outside.eye), side: 1 };
     const depth = at.n - Math.log2(at.scale);
     const showsOutside = first && (outdoor !== null || at.n === 1);
+    const { roll } = outdoor?.outside ?? hookedState;
     const seen = {
       viewProjection: viewProjection(
         outdoor === null ? at : gazeInCube(outdoor.outside),
         eye,
         width / height,
         side * at.scale,
-        showsOutside ? { roll: outdoor?.outside.roll, far: OUTSIDE_FAR } : {},
+        { roll, far: showsOutside ? OUTSIDE_FAR : undefined },
       ),
       eye,
     };
@@ -301,7 +300,7 @@ export function mountCube(
     handLight = next.handLight ?? staged.handLight ?? null;
     sheet = next.sheet ?? staged.sheet ?? null;
     taken ??= staged.taken ?? null;
-    hookedState = { ladderGone };
+    hookedState = { ladderGone, ...pick(next, 'roll') };
     through = lens ?? null;
     hooked =
       outside === undefined ? null : { outside, lens: lens ?? OUTSIDE_LENS };
