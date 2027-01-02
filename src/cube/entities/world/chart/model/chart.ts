@@ -18,7 +18,7 @@ import {
   type Town,
   type Towns,
 } from '../../line';
-import { stationName, type StopKind } from './names';
+import { crossroadsNamed, stationName, type StopKind } from './names';
 
 /** How many colours lines are drawn in: those that go on from town to town, and a town's own. */
 const INKS = { through: 4, own: 6 } as const;
@@ -34,7 +34,7 @@ export type WithInk = { inkNumber: number };
 type Stretch = WithInk & { from: Crossroads; to: Crossroads };
 
 /** A station on a map. */
-type Charted = Named & Placed<Crossroads>;
+export type Charted = Named & Placed<Crossroads>;
 
 /**
  * A station as its own walls tell of it: its name, the word its look is rolled
@@ -48,8 +48,19 @@ export type WithStation = { station: Stop };
 /** What tells a station from any other: a word of its crossroads' own. */
 type StopDice = { wordOf: (at: Crossroads) => number };
 
+/** What finds a station by its name. */
+export type WithNamed = {
+  /**
+   * The stations whose own words start with `start`, in lower case, a word at a
+   * time: each of those that share it, and null for every crossroads looked at
+   * on the way that has none. The words come in no order anyone would see, and
+   * nothing is looked at before it is asked for.
+   */
+  stationsNamed: (start: string) => Iterable<Iterable<Charted | null>>;
+};
+
 /** The stations of the floor, each told from the towns its map goes into. */
-export type Charts = { stopAt: (at: Crossroads) => Stop | null };
+type Charts = WithNamed & { stopAt: (at: Crossroads) => Stop | null };
 
 const isEndOf = ({ line, nthCorner }: Pass): boolean =>
   nthCorner === 0 || nthCorner === line.corners.length - 1;
@@ -149,5 +160,22 @@ export function charts(towns: Towns, { wordOf }: StopDice): Charts {
     };
   }
 
-  return { stopAt: (at) => stops(at.join('/'), () => stopBy(at)) };
+  function* chartedOf(
+    named: Iterable<Crossroads>,
+  ): Generator<Charted | null, void> {
+    for (const at of named) {
+      if (at.every((on) => on < towns.towns * TOWN)) yield chartedAt(at);
+    }
+  }
+
+  function* stationsNamed(
+    start: string,
+  ): Generator<Iterable<Charted | null>, void> {
+    for (const named of crossroadsNamed(start)) yield chartedOf(named);
+  }
+
+  return {
+    stopAt: (at) => stops(at.join('/'), () => stopBy(at)),
+    stationsNamed,
+  };
 }

@@ -1,0 +1,65 @@
+// The field over the page's buttons, in the colours of the station it shows, and
+// what it finds on a board of its own hung under it.
+.search {
+  position: relative;
+  flex: 1 1 100%;
+
+  input {
+    width: 100%;
+    padding: 11px 16px;
+    border: 2px solid var(--bright);
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--dark), black 35%);
+    color: var(--pale);
+    font: inherit;
+
+    &::placeholder {
+      color: color-mix(in srgb, var(--pale), transparent 35%);
+    }
+
+    &:focus-visible {
+      border-color: white;
+      outline: 2px solid white;
+      outline-offset: 2px;
+    }
+  }
+}
+
+.found {
+  position: absolute;
+  z-index: 1;
+  inset: calc(100% + 6px) 0 auto;
+  padding: 6px;
+  border: 2px solid var(--bright);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--dark), black 35%);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 45%);
+
+  &:empty {
+    display: none;
+  }
+
+  p {
+    margin: 6px 10px;
+  }
+
+  button {
+    display: block;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 2px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      outline: none;
+      background: var(--bright);
+      color: color-mix(in srgb, var(--dark), black 55%);
+    }
+  }
+}

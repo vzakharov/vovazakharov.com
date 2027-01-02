@@ -6,6 +6,7 @@
 
 export {
   CHARTED,
+  type Charted,
   LINE_INKS,
   type Stop,
   type WithInk,

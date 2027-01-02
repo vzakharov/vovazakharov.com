@@ -11,6 +11,7 @@ import type { Stop } from '@/cube/entities/world';
 
 import { COPY as CUBE_COPY } from '../../../copy';
 import { FootageMarks, RoomPicture, usePictures } from '../../../monitor';
+import { StationSearch } from '../../search';
 import { goToAnother, useStation } from '../../station';
 import COPY from '../config/messages/en.json';
 import classes from './metro-page.module.scss';
@@ -55,6 +56,7 @@ export function StationThere({ origin }: Required<WithOrigin>) {
             </p>
           </div>
           <div className={classes['ways']}>
+            <StationSearch />
             <button type="button" onClick={goToAnother}>
               {COPY.another}
             </button>

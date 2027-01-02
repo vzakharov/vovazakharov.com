@@ -7,7 +7,7 @@
  */
 import { memo } from '@/dice/shared/lib/memo';
 
-import { charts } from '../../chart';
+import { charts, type WithNamed } from '../../chart';
 import {
   assertWall,
   CELL_SIDE,
@@ -85,7 +85,7 @@ export function metro({
   lens,
   regions,
   cut,
-}: Land): Cutter & Grounds & WithWatched {
+}: Land): Cutter & Grounds & WithNamed & WithWatched {
   const laidTowns = memo<Town>(2 ** 6);
   const piers = memo<Wall | null>();
   const cameras = memo<GroundPose | null>();
@@ -117,7 +117,7 @@ export function metro({
 
   const towns = { townAt, towns: METRO_SIDE / REGION / TOWN };
   const laid = tracks({ ...towns, placeOf });
-  const { stopAt } = charts(towns, {
+  const { stopAt, stationsNamed } = charts(towns, {
     wordOf: ([i, j]) => bent.station.at({ i, j }),
   });
   const rooms = metroRooms(lens, laid, cut);
@@ -219,6 +219,7 @@ export function metro({
     groundOf,
     stationOf,
     watchedAt,
+    stationsNamed,
     cameraIn,
     isBackroom,
     spansBy: (room) =>
