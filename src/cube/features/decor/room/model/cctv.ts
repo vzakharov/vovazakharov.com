@@ -25,6 +25,7 @@ import {
   type Vec3,
   type WayOut,
   wayOut,
+  type WithCameras,
 } from '@/cube/entities/world';
 
 import { carriedQuads, type Mapping, yawed } from '../../place';
@@ -132,6 +133,16 @@ export const cctvOverPlatform = ({ u, v, yaw, ...room }: GroundPose): Cctv => ({
   yaw,
   elevation: -DOWN_PLATFORM,
 });
+
+/** The cameras hung in `rooms`, each over the platforms of a station. */
+export const cctvsOverPlatforms = (
+  { cameraIn }: WithCameras,
+  rooms: readonly Room[],
+): Cctv[] =>
+  rooms.flatMap((room) => {
+    const camera = cameraIn(room);
+    return camera === null ? [] : [cctvOverPlatform(camera)];
+  });
 
 /** Where `cctv` looks `seconds` past the epoch: at rest at 0. */
 function gazeOf({ yaw, elevation }: Cctv, seconds: number): Gazing {

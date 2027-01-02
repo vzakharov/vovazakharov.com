@@ -71,6 +71,7 @@ export {
   dressesOn,
   METRO_FLOOR,
   type Watched,
+  type WithCameras,
   type WithDresses,
   type WithStations,
 } from './metro';

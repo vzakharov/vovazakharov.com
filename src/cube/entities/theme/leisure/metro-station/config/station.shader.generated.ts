@@ -105,7 +105,8 @@ fn paved(s: Surf, look: Look) -> Material {
 }
 
 /// Where a lamp of a look is, 0 to 1, and what holds it, \`at\` metres from its
-/// middle.
+/// middle. None reaches farther than 0.65 m north or south: the stations'
+/// cameras hang between the rows, as \`camera.ts\` of the world's metro has it.
 fn lampShape(at: vec2f, look: Look) -> vec2f {
   let far = length(at);
   switch look.lamp {

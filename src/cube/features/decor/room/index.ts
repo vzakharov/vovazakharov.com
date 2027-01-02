@@ -12,6 +12,7 @@ export {
   cctvOverPlatform,
   cctvQuads,
   cctvsIn,
+  cctvsOverPlatforms,
 } from './model/cctv';
 export { findIn } from './model/find';
 export { furnish } from './model/furnish';

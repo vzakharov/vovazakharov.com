@@ -19,6 +19,7 @@ export {
   PIT_HALF,
   ROOM_GROUNDS,
   TRACK_CLEAR,
+  type WithCameras,
   type WithDresses,
   type WithStations,
 } from './model/rooms';

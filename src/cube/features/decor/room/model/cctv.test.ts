@@ -6,11 +6,13 @@ import { cross3, dot3, moved, type Vec3 } from '@/gpu/shared/view';
 import { METRE } from '@/cube/shared/lib/room-shape';
 import { themeOf } from '@/cube/entities/theme';
 import {
+  groundAt,
   holesOf,
   isLost,
   type Lots,
   maze,
   mazeBuilt,
+  METRO_FLOOR,
   opens,
   planted,
   type Quad,
@@ -24,7 +26,14 @@ import {
   wayOut,
 } from '@/cube/entities/world';
 
-import { cctvEye, cctvOver, cctvsIn } from './cctv';
+import {
+  type Cctv,
+  cctvEye,
+  cctvOver,
+  cctvOverPlatform,
+  cctvsIn,
+  cctvsOverPlatforms,
+} from './cctv';
 import { furnish } from './furnish';
 
 const walls = mazeBuilt(maze(planted));
@@ -65,6 +74,30 @@ function isThrough({ corners, normal }: Quad, from: Vec3, to: Vec3): boolean {
   return sides.every((side) => side >= 0) || sides.every((side) => side <= 0);
 }
 
+/** Those of `cctvs` with something that stands in their room before their glass, turned as far either way as they go. */
+async function shutOnes(cctvs: readonly Cctv[]): Promise<string[]> {
+  const roomTraits = traits(planted.seed);
+  const holeOf = await holesOf(
+    planted,
+    cctvs.map(({ room }) => room),
+  );
+  return cctvs.flatMap((cctv) => {
+    const { room, elevation } = cctv;
+    const setting = settingOf(walls, roomTraits, room, holeOf(room));
+    const quads = furnish(setting, themeOf(setting.dress).decor);
+    // At rest, and at the end of its way to either side.
+    const isShut = [0, 6, 18].some((seconds) => {
+      const { u, eyeAbove, v, yaw } = cctvEye(cctv, seconds);
+      // Two metres down its gaze.
+      const [along, down] = [Math.cos(elevation), Math.sin(elevation)];
+      const gaze: Vec3 = [along * Math.cos(yaw), down, along * Math.sin(yaw)];
+      const to = moved([u, eyeAbove, v], gaze, 2 * METRE);
+      return quads.some((quad) => isThrough(quad, [u, eyeAbove, v], to));
+    });
+    return isShut ? [roomKey(room)] : [];
+  });
+}
+
 const around = (room: Room): Room[] => STEPS.map((step) => stepped(room, step));
 
 describe('cctvOver', () => {
@@ -84,28 +117,11 @@ describe('cctvOver', () => {
   });
 
   it('has nothing that stands in its room at its glass', async () => {
-    const roomTraits = traits(planted.seed);
     // Floors of tall things, which stand in the corners.
     const cctvs = [11, 36, 38, 46, 56].flatMap((n) =>
       roomsOf(n).flatMap((room) => cctvOver(walls, [room]) ?? []),
     );
-    const holeOf = await holesOf(
-      planted,
-      cctvs.map(({ room }) => room),
-    );
-    for (const cctv of cctvs) {
-      const { room, yaw, elevation } = cctv;
-      const setting = settingOf(walls, roomTraits, room, holeOf(room));
-      const { u, eyeAbove, v } = cctvEye(cctv, 0);
-      // Two metres down its gaze.
-      const [along, down] = [Math.cos(elevation), Math.sin(elevation)];
-      const gaze: Vec3 = [along * Math.cos(yaw), down, along * Math.sin(yaw)];
-      const to = moved([u, eyeAbove, v], gaze, 2 * METRE);
-      const isShut = furnish(setting, themeOf(room.n).decor).some((quad) =>
-        isThrough(quad, [u, eyeAbove, v], to),
-      );
-      assert.ok(!isShut, roomKey(room));
-    }
+    assert.deepEqual(await shutOnes(cctvs), []);
   });
 
   it('turns to either side and back, its glass by the point it turns about', () => {
@@ -167,5 +183,45 @@ describe('cctvsIn', () => {
       }
     }
     assert.ok(met > 0);
+  });
+});
+
+describe('cctvsOverPlatforms', () => {
+  /** The rooms about the middle of the metro's floor, some stations among them. */
+  const across = 128;
+  const rooms = Array.from(
+    { length: across ** 2 },
+    (_, at): Room => ({
+      n: METRO_FLOOR,
+      x: BigInt(262_144 + (at % across)),
+      y: BigInt(262_144 + Math.floor(at / across)),
+    }),
+  );
+  const rolled = maze(planted);
+  const cctvs = cctvsOverPlatforms(rolled, rooms);
+
+  it('hangs one camera to a station, where the station is watched from', () => {
+    const stations = new Set<string>();
+    for (const cctv of cctvs) {
+      const station = rolled.stationOf(cctv.room);
+      assert.ok(station !== null);
+      const watched = rolled.watchedAt(station.at);
+      assert.ok(watched !== null);
+      assert.deepEqual(cctv, cctvOverPlatform(watched.camera));
+      stations.add(station.at.join('/'));
+    }
+    assert.ok(cctvs.length > 0);
+    assert.equal(stations.size, cctvs.length);
+  });
+
+  it('hangs each over a platform, with nothing before its glass', async () => {
+    for (const { room, at } of cctvs)
+      assert.equal(groundAt(walls, { ...room, u: at[0], v: at[2] }), 0);
+    assert.deepEqual(await shutOnes(cctvs), []);
+  });
+
+  it('hangs none on a floor of no metro', () => {
+    const others = OPEN.filter(({ n }) => n !== METRO_FLOOR);
+    assert.deepEqual(cctvsOverPlatforms(rolled, others), []);
   });
 });

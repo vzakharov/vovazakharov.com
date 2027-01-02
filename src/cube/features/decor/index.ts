@@ -42,6 +42,7 @@ export {
   cctvOverPlatform,
   cctvQuads,
   cctvsIn,
+  cctvsOverPlatforms,
   equipped,
   findIn,
   furnish,

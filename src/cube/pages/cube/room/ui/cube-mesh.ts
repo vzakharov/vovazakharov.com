@@ -53,6 +53,7 @@ import {
 import {
   type Cctv,
   cctvsIn,
+  cctvsOverPlatforms,
   type PinSpot,
   type RestroomClock,
 } from '@/cube/features/decor';
@@ -384,7 +385,10 @@ export async function build(
     machines: held.flatMap(({ setting, stood }) =>
       standingIn(setting, stood.cabinets, pose, lookOf),
     ),
-    cctvs: cctvsIn(walls, lots, full.near),
+    cctvs: [
+      ...cctvsIn(walls, lots, full.near),
+      ...cctvsOverPlatforms(rolled, full.near),
+    ],
     clocks,
     rooms: new Map(
       [...full.near, ...full.below, ...full.above].map((room) => [

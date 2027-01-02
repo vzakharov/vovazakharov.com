@@ -1,8 +1,9 @@
 import { METRE } from '@/cube/shared/lib/room-shape';
 
 import type { WithStation } from '../../chart';
+import type { Wall } from '../../floor';
 import type { Crossing, Crossroads, Spot } from '../../line';
-import type { GroundPose } from '../../room';
+import type { Cell, GroundPose } from '../../room';
 import {
   METRO_FLOOR,
   METRO_SIDE,
@@ -25,14 +26,22 @@ const TURNED = 0.3;
 /** Columns stand in the corners of rooms: how far a camera keeps from all of them, and how far from any before it, within so much of the way it looks. In rooms and radians. */
 const COLUMNS = { off: 0.16, before: 0.45, within: 0.8 };
 
+/** How far it keeps from any wall, in rooms. */
+const OFF_WALLS = 0.12;
+
+/** Where across its room, from the north, the middles of a station's rows of lamps are, and how far from them a camera hangs: clear of the widest that `station.wgsl` draws. In rooms. */
+const LAMPS = { rows: [0.25, 0.75], off: 0.15 };
+
 /** The ways a view is told good by, to either side of its middle, and how far along each, in rooms. */
 const LOOKS = [-0.5, -0.25, 0, 0.25, 0.5];
 const VIEW_FAR = 12;
+/** How far apart the points are that a view is followed by, in rooms. */
+const STRIDE = 0.25;
 /** What a room before it counts for that is no station's: a tunnel is dark. */
 const DARK = 0.25;
 
-/** How far apart the rooms are whose stretches of track are asked for, in rooms: each answer is of a square of as many. */
-const SQUARE = 8;
+/** How far to each side of a station's own spots its tracks are asked for, in rooms: each answer is of a whole square, wider than that. */
+const ABOUT = 8;
 
 const from = ([x, y]: Spot, [dx, dy]: Spot, by: number): Spot => [
   x + dx * by,
@@ -43,13 +52,20 @@ const apart = ([ax, ay]: Spot, [bx, by]: Spot): number =>
 
 const along = (yaw: number): Spot => [Math.cos(yaw), Math.sin(yaw)];
 
+const floored = ([x, y]: Spot): Spot => [Math.floor(x), Math.floor(y)];
+const cellOfSpot = ([x, y]: Spot): Cell => ({ x: BigInt(x), y: BigInt(y) });
+
 /** The room at a place; null past the floor's sides. */
 const roomUnder = (at: Spot): MetroRoom | null => {
-  const [x, y] = [Math.floor(at[0]), Math.floor(at[1])];
-  return [x, y].every((on) => on >= 0 && on < METRO_SIDE)
-    ? metroRoomAt({ x: BigInt(x), y: BigInt(y) })
+  const place = floored(at);
+  return place.every((on) => on >= 0 && on < METRO_SIDE)
+    ? metroRoomAt(cellOfSpot(place))
     : null;
 };
+
+/** Whether what hangs from the ceiling `at` a place hangs from no lamp. */
+const isClearOfLamps = ([, y]: Spot): boolean =>
+  LAMPS.rows.every((row) => Math.abs((y % 1) - row) > LAMPS.off);
 
 /** Whether no column is at a camera `at`, nor right before it as it looks along `yaw`. */
 function isClearOfColumns(at: Spot, yaw: number): boolean {
@@ -68,22 +84,19 @@ function isClearOfColumns(at: Spot, yaw: number): boolean {
 /**
  * Hangs the camera of a station: back from the edge of a platform, turned along
  * the track and to it, where the most of the station is before it. Null for
- * one with no room for a camera.
+ * one with no room for a camera. `isOpen` says whether nothing stands where a
+ * wall might.
  */
-export function platformCameras({
-  groundAt,
-  crossroadsOf,
-  spansBy,
-}: MetroRooms): (
-  station: Crossroads,
-  trackedAt: readonly Spot[],
-) => GroundPose | null {
-  /** The tracks no more than a square or so from `spots`. */
+export function platformCameras(
+  { groundAt, crossroadsOf, spansBy }: MetroRooms,
+  isOpen: (wall: Wall) => boolean,
+): (station: Crossroads, trackedAt: readonly Spot[]) => GroundPose | null {
+  /** The tracks about `spots`. */
   function tracksBy(spots: readonly Spot[]): Crossing[] {
     const found = new Map<string, Crossing>();
     for (const spot of spots) {
-      for (const east of [-SQUARE, 0, SQUARE]) {
-        for (const south of [-SQUARE, 0, SQUARE]) {
+      for (const east of [-ABOUT, 0, ABOUT]) {
+        for (const south of [-ABOUT, 0, ABOUT]) {
           const room = roomUnder([spot[0] + east, spot[1] + south]);
           for (const { from: on } of room === null ? [] : spansBy(room))
             found.set(on.at.join('/'), on);
@@ -93,20 +106,40 @@ export function platformCameras({
     return [...found.values()];
   }
 
-  /** How much of a station is to be seen from `at` along `yaw`: what is open to either side of that way, in rooms. */
-  function seenFrom(at: Spot, yaw: number): number {
+  /** Whether no wall is between two places, in one room or in two side by side. */
+  function isOpenBetween(one: Spot, other: Spot): boolean {
+    if (roomUnder(other) === null) return false;
+    const [[x, y], [i, j]] = [floored(one), floored(other)];
+    return (
+      (x === i ||
+        isOpen({ across: 'east', ...cellOfSpot([Math.min(x, i), y]) })) &&
+      (y === j ||
+        isOpen({ across: 'south', ...cellOfSpot([i, Math.min(y, j)]) }))
+    );
+  }
+
+  const isClearOfWalls = (at: Spot): boolean =>
+    [0, 1, 2, 3].every((side) =>
+      isOpenBetween(at, from(at, along((side * Math.PI) / 2), OFF_WALLS)),
+    );
+
+  /** How far there is to see from `at` along `way`, in rooms, a tunnel's counting for less. */
+  function seenAlong(at: Spot, way: Spot): number {
     let seen = 0;
-    for (const look of LOOKS) {
-      const way = along(yaw + look);
-      for (let far = 1; far <= VIEW_FAR; far += 1) {
-        const room = roomUnder(from(at, way, far));
-        const ground = room === null ? 'maze' : groundAt(room);
-        if (ground === 'maze') break;
-        seen += ground === 'station' ? 1 : DARK;
-      }
+    let here = at;
+    for (let far = STRIDE; far <= VIEW_FAR; far += STRIDE) {
+      const next = from(at, way, far);
+      const room = isOpenBetween(here, next) ? roomUnder(next) : null;
+      if (room === null) break;
+      seen += STRIDE * (groundAt(room) === 'station' ? 1 : DARK);
+      here = next;
     }
     return seen;
   }
+
+  /** How much of a station is to be seen from `at`, looking along `yaw` and to either side. */
+  const seenFrom = (at: Spot, yaw: number): number =>
+    LOOKS.reduce((seen, look) => seen + seenAlong(at, along(yaw + look)), 0);
 
   return (station, trackedAt) => {
     const isOfStation = (at: Spot): boolean => {
@@ -119,8 +152,9 @@ export function platformCameras({
     for (const { at: on, way } of tracks) {
       for (const side of [1, -1]) {
         const at = from(on, [-way[1] * side, way[0] * side], OFF);
-        if (!isOfStation(at)) continue;
+        if (!isOfStation(at) || !isClearOfLamps(at)) continue;
         if (tracks.some((other) => apart(other.at, at) < OFF_OTHERS)) continue;
+        if (!isClearOfWalls(at)) continue;
         for (const heading of [1, -1]) {
           // Going on, a place to the right of the track has it to the left.
           const yaw =
@@ -134,11 +168,10 @@ export function platformCameras({
     }
     if (best === null) return null;
     const { at, yaw } = best;
-    const [west, north] = [Math.floor(at[0]), Math.floor(at[1])];
+    const [west, north] = floored(at);
     return {
       n: METRO_FLOOR,
-      x: BigInt(west),
-      y: BigInt(north),
+      ...cellOfSpot([west, north]),
       u: at[0] - west,
       v: at[1] - north,
       yaw,

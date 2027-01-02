@@ -22,7 +22,7 @@ import {
   type Tracked,
   type Tracks,
 } from '../../line';
-import type { Cell, Room } from '../../room';
+import type { Cell, GroundPose, Room } from '../../room';
 
 /** The floor the metro runs on. */
 export const METRO_FLOOR = 20;
@@ -59,8 +59,14 @@ export type WithDresses = WithBackrooms & {
   dressOf: (room: Room) => number;
 };
 
+export type WithCameras = {
+  /** The camera over a station's platform, where a room is the one it hangs in. */
+  cameraIn: (room: Room) => GroundPose | null;
+};
+
 export type Grounds = WithStations &
-  WithBackrooms & {
+  WithBackrooms &
+  WithCameras & {
     /** What a room is: on any floor but the metro's, the maze's own. */
     groundOf: (room: Room) => Ground;
     /** The stretches of track no further than `SPANS_BY` rooms from the square of `CELL_SIDE` rooms a room is in, none on any other floor. */

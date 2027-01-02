@@ -122,6 +122,9 @@ describe('the metro', () => {
       assert.deepEqual(watched?.station, station);
       const { u, v, ...room } = watched.camera;
       assert.deepEqual(rolled.stationOf(room), station);
+      assert.deepEqual(rolled.cameraIn(room), watched.camera);
+      // Between the rows its lamps are in.
+      for (const row of [0.25, 0.75]) assert.ok(Math.abs(v - row) > 0.13);
       const fromColumns = [0, 1].flatMap((east) =>
         [0, 1].map((south) => Math.hypot(u - east, v - south)),
       );

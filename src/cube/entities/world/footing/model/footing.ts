@@ -18,13 +18,7 @@ import {
   roomAround,
   turnedCorner,
 } from '../../wall';
-import {
-  type Mark,
-  marksBy,
-  type Shaped,
-  stripAlong,
-  TRACK,
-} from './brink';
+import { type Mark, marksBy, type Shaped, stripAlong, TRACK } from './brink';
 import {
   type Convex,
   convexSides,

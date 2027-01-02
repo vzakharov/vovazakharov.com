@@ -36,7 +36,7 @@ import {
   townBy,
   tracks,
 } from '../../line';
-import { type Cell, cellsFrom, type GroundPose } from '../../room';
+import { type Cell, cellsFrom, type GroundPose, isSameCell } from '../../room';
 import { platformCameras, type Watched } from './camera';
 import { metroDoors } from './doors';
 import {
@@ -156,7 +156,12 @@ export function metro({
   const isByTrack = (room: Cell): boolean =>
     rooms.spotsBy(metroRoomAt(room)).length > 0;
 
-  const hungAt = platformCameras(rooms);
+  /** Whether nothing stands where `wall` might, both its rooms being the metro's. */
+  const isPassage = (wall: Wall): boolean =>
+    ![wall, farRoom(wall)].some((room) => isMaze(room)) &&
+    !isSameMazeWall(pierOf(tileOf(wall)), wall);
+
+  const hungAt = platformCameras(rooms, isPassage);
   const cameraAt = (at: Crossroads): GroundPose | null =>
     cameras(at.join('/'), () => {
       const station = laid.stationAt(at);
@@ -170,6 +175,13 @@ export function metro({
     const station = stopAt(at);
     const camera = station && cameraAt(at);
     return station && camera && { station, camera };
+  };
+
+  const cameraIn: Grounds['cameraIn'] = (room) => {
+    const at =
+      room.n === METRO_FLOOR ? rooms.crossroadsOf(metroRoomAt(room)) : null;
+    const camera = at && cameraAt(at);
+    return camera && isSameCell(camera, room) ? camera : null;
   };
 
   const isBackroom: Grounds['isBackroom'] = (room) =>
@@ -191,6 +203,7 @@ export function metro({
     groundOf,
     stationOf,
     watchedAt,
+    cameraIn,
     isBackroom,
     spansBy: (room) =>
       room.n === METRO_FLOOR ? rooms.spansBy(metroRoomAt(room)) : [],
@@ -202,7 +215,7 @@ export function metro({
       if (isNear && isFar) return kindLeft(wall);
       if (isNear || isFar)
         return isDoorOf(isNear ? wall : far, wall) ? 'door' : 'wall';
-      return isSameMazeWall(pierOf(tileOf(wall)), wall) ? 'wall' : 'passage';
+      return isPassage(wall) ? 'passage' : 'wall';
     },
   };
 }

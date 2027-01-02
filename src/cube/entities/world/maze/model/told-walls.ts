@@ -14,7 +14,13 @@ import {
 } from '../../floor';
 import type { Tracked } from '../../line';
 import { type Ground, type Grounds, ROOM_GROUNDS } from '../../metro';
-import { isRoom, type Room } from '../../room';
+import {
+  cellsFrom,
+  type GroundPose,
+  isRoom,
+  isSameCell,
+  type Room,
+} from '../../room';
 
 /** How many squares are kept told: a long walk's, and what its portals lead to, in 2 MB. */
 const KEPT_SQUARES = 2 ** 12;
@@ -80,13 +86,17 @@ export type SquareTold = Tracked & {
   kinds: Uint8Array<ArrayBuffer>;
   /** The stations it has rooms of. */
   stations: readonly Stop[];
+  /** The cameras that hang in its rooms. */
+  cameras: readonly GroundPose[];
 };
 
 /** What a copy of the same maze is to be told of `square`. */
 export function squareToTell(
-  { cutKind, groundOf, isBackroom, stationOf, spansBy }: Cutter & Grounds,
+  rolled: Cutter & Grounds,
   square: GridSquare,
 ): SquareTold {
+  const { cutKind, groundOf, isBackroom, stationOf, cameraIn, spansBy } =
+    rolled;
   const { n, at } = square;
   const corner = cornerOf(at);
   const stations: Stop[] = [];
@@ -110,7 +120,13 @@ export function squareToTell(
     if (!isRoom(n, far.x, far.y)) return room;
     return room | WALL_KINDS.indexOf(cutKind(n, wall));
   });
-  return { kinds, stations, spans: spansBy({ n, ...corner }) };
+  const cameras =
+    stations.length === 0
+      ? []
+      : cellsFrom(corner, CELL_SIDE).flatMap(
+          (room) => cameraIn({ n, ...room }) ?? [],
+        );
+  return { kinds, stations, cameras, spans: spansBy({ n, ...corner }) };
 }
 
 export type Told = Cutter &
@@ -154,6 +170,12 @@ export function toldFirst(laid: Cutter & Grounds): Told {
       const station = toldOfRoom(room);
       if (station === undefined) return laid.stationOf(room);
       return toldBy(room)?.stations[(station >> STATION_SHIFT) - 1] ?? null;
+    },
+    cameraIn: (room) => {
+      const one = toldBy(room);
+      return one === undefined
+        ? laid.cameraIn(room)
+        : (one.cameras.find((camera) => isSameCell(camera, room)) ?? null);
     },
     spansBy: (room) => toldBy(room)?.spans ?? laid.spansBy(room),
     tell: (square, one) => {

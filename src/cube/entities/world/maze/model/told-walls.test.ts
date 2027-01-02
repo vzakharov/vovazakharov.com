@@ -40,13 +40,16 @@ describe('a maze told its walls', () => {
     const corner = { x: 262_384n, y: 262_224n };
     const grounds = new Set<Ground>();
     const stations = new Set<string>();
-    let backrooms = 0;
+    let [backrooms, cameras] = [0, 0];
     for (const room of cellsFrom(corner, 4 * CELL_SIDE)) {
       const at = { n: METRO_FLOOR, ...room };
       const square = squareHolding(at);
       if (!told.isTold(square)) told.tell(square, squareToTell(laid, square));
       assert.equal(told.groundOf(at), laid.groundOf(at));
       assert.deepEqual(told.spansBy(at), laid.spansBy(at));
+      const camera = told.cameraIn(at);
+      assert.deepEqual(camera, laid.cameraIn(at));
+      if (camera !== null) cameras += 1;
       assert.equal(told.isBackroom(at), laid.isBackroom(at));
       if (told.isBackroom(at)) backrooms += 1;
       const station = told.stationOf(at);
@@ -56,7 +59,8 @@ describe('a maze told its walls', () => {
       if (station !== null) stations.add(station.name);
     }
     assert.ok(grounds.has('station') && grounds.has('tunnel'));
-    assert.ok(stations.size > 0);
+    assert.equal(stations.size, 1);
+    assert.equal(cameras, 1);
     assert.ok(backrooms > 0);
   });
 
@@ -68,6 +72,7 @@ describe('a maze told its walls', () => {
       rolled.tell(square, {
         kinds: new Uint8Array(512).fill(place),
         stations: [],
+        cameras: [],
         spans: [],
       });
       const { n, ...at } = room;
