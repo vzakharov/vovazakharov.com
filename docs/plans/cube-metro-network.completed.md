@@ -116,11 +116,11 @@ about it.
   line that goes on from town to town ends at each Central, where its colour
   does. A map is that of the nearest platform (`nearestPlatform`): its line in
   full, every station of it named, and whatever other lines run about it, paler,
-  named where there is room. At a Central, where the colour changes, that is the
-  line either way. It is as large as the line needs (`chart/model/frame.ts`),
-  from 7 squares by 5 to some 25 by 25, its lettering smaller where the names
-  crowd (`stations/lib/map-names.ts`), and a square of it is so many minutes on
-  foot.
+  only the stations where they meet named, and smaller (Vova: "just some of
+  them"). At a Central, where the colour changes, that is the line either way.
+  It is as large as the line needs (`chart/model/frame.ts`), from 7 squares by 5
+  to some 25 by 25, its lettering smaller where the names crowd
+  (`stations/lib/map-names.ts`), and a square of it is so many minutes on foot.
 
 **The backrooms.** The rooms one can only come to over the tracks are the
 offices of floor 2: its carpet, its desks and finds, its sounds. Some one room
@@ -210,8 +210,8 @@ Vova's.
   room for one, so they come rather evenly.
 - The name hangs in every other room of a station, the map in one of four and
   the ways on in one of four.
-- A map is always north up, whichever wall it hangs on. Of other lines' stations
-  it names those that leave its own line's names clear, about four in five.
+- A map is always north up, whichever wall it hangs on. About one in twenty of
+  the other lines' interchanges has no clear room for its name and goes without.
 - The live rail's cover is for show: nothing happens to whoever touches it.
 - Any four by four rooms of a floor may have a portal, which needs a wall. Where
   such a square is all tunnel or hall, one wall is left standing on its own, the

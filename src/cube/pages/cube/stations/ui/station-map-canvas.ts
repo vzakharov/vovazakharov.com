@@ -208,13 +208,15 @@ export function drawStationMap(
     context.stroke();
   }
   for (const one of stations) mark(pixelOf(one.on), one);
-  const { capital, names } = mapNames({
+  const names = mapNames({
     sheet: [SHEET.left, SHEET.top, SHEET.right, SHEET.bottom],
     dots: stations
       .toSorted((a, b) => Number(b.isHere) - Number(a.isHere))
       .map(({ name, isOfLine, isHere, isChange, on }) => ({
         name,
         isOfLine,
+        // Of the other lines, the stations one changes at.
+        isNamed: isOfLine || isChange,
         ...pixelOf(on),
         radius: radiusOf(isChange) + scale * (isHere ? 11 : MARK.rim / 2),
       })),
@@ -227,7 +229,7 @@ export function drawStationMap(
     lineThick: scale * LINE,
     measure: (text) => measure(text, script),
   });
-  for (const { isOfLine, written } of names) {
+  for (const { isOfLine, capital, written } of names) {
     for (const row of written) {
       write(row.text, capital, PAPER, row, BOARD_NIB + HALO);
       write(row.text, capital, shade(INK, isOfLine), row);
