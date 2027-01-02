@@ -1,6 +1,6 @@
 ---
 description: What vovazakharov.com and the cube keep about you, why, and how to have it deleted.
-date: 2027-01-01
+date: 2027-01-02
 author: vova
 ---
 
@@ -22,7 +22,7 @@ A cubon is on the list with whoever holds it, and then with the drawing it paid 
 
 You can make drawings and put them up across the cube. They’re there for everybody, so don’t draw what you wouldn’t want seen. Before a drawing goes up, you are asked to give it away, under [CC0](https://creativecommons.org/publicdomain/zero/1.0/): anybody may use it for anything, without asking you and without naming you. If you tick “Don’t ask me again” there, your answer goes for everything you put up later from that browser. The public list says of each drawing that you agreed.
 
-A creature for the cube may be made after a drawing, and then the creature and the drawing go into the repository. From then on both are part of the cube, so the drawing may also hang, without your ID, elsewhere in the cube and on test versions of this site.
+A creature for the cube may be made after a drawing, and then the creature and the drawing go into the repository. From then on both are part of the cube, so the drawing may also hang, without your ID, elsewhere in the cube and on test versions of this site. [The page about the creatures](/cube/creatures) shows your cube name under your drawing, until you delete your data.
 
 If a drawing is obscene, or gives away how to reach a real person, I may change or hide it. The server then keeps the original and shows it to nobody.
 
