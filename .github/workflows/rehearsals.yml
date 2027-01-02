@@ -1,9 +1,10 @@
 name: Rehearsals
 run-name: Rehearsals · ${{ inputs.only || 'all' }}
 
-# The cube's rehearsals, each on a runner of its own: with no GPU one takes up to
-# an hour, and any two would want the same ports. Dispatched by hand, since what
-# they are for is their shots, which somebody has to look at.
+# The cube's rehearsals, each on a runner of its own, since any two would want
+# the same ports. Dispatched by hand before a merge, since what they are for is
+# their shots, which somebody has to look at; rehearse-after-merge.yml calls it
+# for every one of them.
 on:
   workflow_dispatch:
     inputs:
@@ -11,6 +12,7 @@ on:
         description: Rehearsals to play, separated by commas or spaces, as "drawing, pack"; empty plays all but the slow ones, which need a card
         type: string
         default: ''
+  workflow_call:
 
 permissions:
   contents: read
@@ -57,6 +59,9 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
+      # After a merge nobody waits for them, and the account's runners are few:
+      # taken all at once, they would keep the deploy and every vet waiting.
+      max-parallel: ${{ github.event_name == 'push' && 4 || 20 }}
       matrix:
         name: ${{ fromJSON(needs.pick.outputs.names) }}
     name: ${{ matrix.name }}
