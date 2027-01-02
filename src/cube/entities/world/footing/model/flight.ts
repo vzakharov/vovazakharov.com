@@ -3,7 +3,7 @@ import type { Placed } from '@/scene/shared/lib/plane';
 import { METRE } from '@/cube/shared/lib/room-shape';
 
 import type { RolledMaze } from '../../maze';
-import { STEPS_AT, STEPS_DOWN, STEPS_RUN } from '../../metro';
+import { STAIRS_AT, STEPS_DOWN, STEPS_RUN } from '../../metro';
 import type { InRoom, Room } from '../../room';
 import { type Corner, CORNERS } from '../../wall';
 import type { Convex, Segment } from './convex';
@@ -116,8 +116,8 @@ export function flightsBehind(hasDoor: readonly boolean[]): Flight[] {
     const isBoth = isShared && side < 2;
     return {
       side,
-      at: STEPS_AT,
-      landing: isBoth ? 1 - STEPS_AT : STEPS_DOWN.landing,
+      at: STAIRS_AT,
+      landing: isBoth ? 1 - STAIRS_AT : STEPS_DOWN.landing,
       isShared: isBoth,
     };
   });

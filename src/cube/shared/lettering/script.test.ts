@@ -7,9 +7,9 @@ import {
   glyphAt,
   glyphIn,
   LATIN,
-  lineOf,
   type Script,
   scriptOf,
+  scriptOfLine,
 } from './script';
 
 const inventedOn = (n: number): string[] =>
@@ -111,7 +111,7 @@ describe('a letter written', () => {
     const isBotchedAt = (nth: number): boolean =>
       glyphAt(own, nth, script) !== latinGlyph(own);
     assert.equal(new Set(LINES.map((_, nth) => isBotchedAt(nth))).size, 2);
-    for (const other of [lineOf(script, 'two'), scriptOf(24, 'other')])
+    for (const other of [scriptOfLine(script, 'two'), scriptOf(24, 'other')])
       assert.notDeepEqual(botchedIn(other), botchedIn(script));
     assert.deepEqual(botchedIn(scriptOf(24, 'sign')), botchedIn(script));
   });

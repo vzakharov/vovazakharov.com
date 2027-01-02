@@ -1,4 +1,4 @@
-import type { Column } from '@/cube/shared/lib/column';
+import type { Column } from '@/cube/shared/structure';
 import {
   stationArch,
   stationColumn,

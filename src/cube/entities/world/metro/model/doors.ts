@@ -46,7 +46,7 @@ import {
   TRACK_TAKES_WITHIN,
 } from './rooms';
 import { servicePassages } from './service';
-import { STEPS_AT, STEPS_DOWN, STEPS_RUN } from './steps';
+import { STAIRS_AT, STEPS_DOWN, STEPS_RUN } from './steps';
 
 /** How many cells a side of a region of the metro's is. */
 const CELLS_ACROSS = REGION / CELL_SIDE;
@@ -86,7 +86,7 @@ function clearOf(
   if (isStation) return Infinity;
   const [x, y] = [Number(onto.x), Number(onto.y)];
   const out = (STEPS_DOWN.landing + STEPS_RUN) * (to > from ? 1 : -1);
-  const feet = [STEPS_AT, STEPS_AT + STEPS_DOWN.wide].map(
+  const feet = [STAIRS_AT, STAIRS_AT + STEPS_DOWN.wide].map(
     (along): Spot =>
       onto.across === 'east'
         ? [x + 1 + out, y + along]

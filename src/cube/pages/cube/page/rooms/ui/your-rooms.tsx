@@ -22,9 +22,15 @@ import { plantedWalls } from '@/cube/features/player';
 import { useTold, world } from '@/cube/widgets/session';
 
 import type { COPY } from '../../../copy';
+import {
+  FootageMarks,
+  lots,
+  RoomPicture,
+  type Taken,
+  takeOf,
+  usePictures,
+} from '../../../footage';
 import { MAPPED } from '../../../map';
-import { FootageMarks, lots, RoomPicture, usePictures } from '../../../monitor';
-import { type Taken, takeOf } from '../../../pictures';
 import {
   SpentLine,
   TaxToo,

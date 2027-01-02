@@ -1,12 +1,12 @@
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
+import { METRE } from '@/cube/shared/lib/room-shape';
 import type {
   Arch,
   ArchBlocks,
   ArchShape,
   OnArch,
-} from '@/cube/shared/lib/arch';
-import { METRE } from '@/cube/shared/lib/room-shape';
+} from '@/cube/shared/structure';
 
 import { stationDyes, stationLook } from './station-look';
 

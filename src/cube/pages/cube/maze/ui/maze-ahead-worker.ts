@@ -11,7 +11,7 @@ import {
   squareToTell,
 } from '@/cube/entities/world';
 
-import { heldIn } from '../lib/room-held';
+import { roomHeldIn } from '../lib/room-held';
 import { viewFrom } from '../lib/room-seen';
 import { throughHoles } from '../lib/rooms-about';
 import { plantedWelcome } from '../lib/welcome';
@@ -37,7 +37,7 @@ async function viewHeld({ seat, known }: ViewAsked): Promise<LaidAhead> {
   const has = new Set(known);
   const held = furnishedRooms(view)
     .filter((room) => !has.has(roomKey(room)))
-    .map((room) => heldIn(room, holeOf, welcome));
+    .map((room) => roomHeldIn(room, holeOf, welcome));
   return { seat, seen, held };
 }
 

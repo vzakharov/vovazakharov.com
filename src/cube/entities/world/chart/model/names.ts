@@ -3,9 +3,9 @@ import { encode } from 'dahnencode';
 import type { Numbered } from '@/kernel/shared/typings';
 
 /** What stations are numbered by: a town's one hub, the one gate each side of it has, and the crossroads of any other. */
-const COUNTS = ['plain', 'hub', 'gate'] as const;
-type Count = (typeof COUNTS)[number];
-const KINDS = [...COUNTS, 'end'] as const;
+const NUMBERED_KINDS = ['plain', 'hub', 'gate'] as const;
+type Count = (typeof NUMBERED_KINDS)[number];
+const KINDS = [...NUMBERED_KINDS, 'end'] as const;
 
 /** What a station is to its town: where its two through lines meet, where one goes on into the next town, where no line goes on from, or none of these. */
 export type StopKind = (typeof KINDS)[number];
@@ -147,7 +147,7 @@ export function namesOn(
 ): Names {
   /** How many numbers those counted before take. */
   const firstOf = (count: Count): number =>
-    COUNTS.slice(0, COUNTS.indexOf(count)).reduce(
+    NUMBERED_KINDS.slice(0, NUMBERED_KINDS.indexOf(count)).reduce(
       (all, before) => all + places[before],
       0,
     );
@@ -177,7 +177,7 @@ export function namesOn(
 
   /** Every station that may have the word at `word`, those surest to be there first. */
   const numberedAs = (word: number): StopNumber[] =>
-    COUNTS.toReversed().flatMap((kind) => {
+    NUMBERED_KINDS.toReversed().flatMap((kind) => {
       const from = (word * GATHERED - firstOf(kind)) % WORDS;
       const least = from < 0 ? from + WORDS : from;
       const times = Math.max(0, Math.ceil((places[kind] - least) / WORDS));

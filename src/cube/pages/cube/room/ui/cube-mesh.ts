@@ -72,9 +72,9 @@ import {
 import { type Bulblit, FAR } from '../../lens';
 import { standingIn, type WithMachines } from '../../machines';
 import {
-  heldIn,
   plantedWelcome,
   type RoomHeld,
+  roomHeldIn,
   throughHoles,
   viewFrom,
 } from '../../maze';
@@ -263,7 +263,7 @@ export async function build(
   const paper = (facets: readonly Facet[]) => asPaper(facets, lookOf);
   const welcome = await plantedWelcome();
   const held = furnishedRooms(full).map((room) =>
-    heldIn(room, holeOf, welcome),
+    roomHeldIn(room, holeOf, welcome),
   );
   const { bulbs, quads: lit } = bulbsNear(
     pose,
@@ -338,7 +338,7 @@ export async function build(
       ...signBoards(
         pose,
         signed,
-        (room) => heldIn(room, holeOf, welcome).name,
+        (room) => roomHeldIn(room, holeOf, welcome).name,
         lots,
         copy,
         paper,

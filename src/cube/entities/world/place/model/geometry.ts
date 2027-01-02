@@ -1,6 +1,5 @@
-import type { Arch } from '@/cube/shared/lib/arch';
-import type { Column } from '@/cube/shared/lib/column';
 import { SLAB_THICK } from '@/cube/shared/lib/room-shape';
+import type { Arch, Column } from '@/cube/shared/structure';
 
 import type { Stop } from '../../chart';
 import { BED, type Footing, isLevel, LEVEL_FLOOR } from '../../footing';

@@ -47,7 +47,7 @@ export const scriptOf = (n: number, writtenOn = ''): Script => ({
 export const LATIN: Script = scriptOf(1);
 
 /** `script` as one `line` of its sign is written in, its letters rolled apart from the other lines'. */
-export const lineOf = (script: Script, line: string): Script => ({
+export const scriptOfLine = (script: Script, line: string): Script => ({
   ...script,
   writtenOn: `${script.writtenOn}/${line}`,
 });

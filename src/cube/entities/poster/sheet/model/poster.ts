@@ -1,13 +1,13 @@
 import {
   bounds,
   LATIN,
-  lineOf,
   measure,
   placedAt,
   type Point,
   type Polyline,
   type Script,
   scriptOf,
+  scriptOfLine,
   strokes,
 } from '@/cube/shared/lettering';
 import { hsl, hueOf, type Rgb } from '@/cube/shared/lib/colour';
@@ -246,11 +246,11 @@ export function posterOf(n: number): PosterPart[] {
       strokes: [
         ...written(
           name,
-          lineOf(script, 'name'),
+          scriptOfLine(script, 'name'),
           CAPTION_CAP,
           MARGIN + CAPTION_CAP * LEADING,
         ),
-        ...written(detail, lineOf(script, 'detail'), CAPTION_CAP, MARGIN),
+        ...written(detail, scriptOfLine(script, 'detail'), CAPTION_CAP, MARGIN),
       ],
       nibWide: CAPTION_CAP * NIB,
       tint: inkOf(n),

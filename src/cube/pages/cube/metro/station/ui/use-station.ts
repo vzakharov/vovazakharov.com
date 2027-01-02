@@ -10,7 +10,7 @@ import {
 } from '@/cube/entities/world';
 import { cctvOverPlatform } from '@/cube/features/decor';
 
-import { takeBy, type Taken } from '../../../pictures';
+import { takeBy, type Taken } from '../../../footage';
 import { anyStation, fragmentOf, stationIn } from '../lib/any-station';
 
 /** A station as the page shows it, and where in the cube one stands on its platform, where the camera looks from. */

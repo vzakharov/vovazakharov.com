@@ -11,7 +11,7 @@ import {
   roomKey,
 } from '@/cube/entities/world';
 
-import { heldIn, heldRooms, tellHeld } from './room-held';
+import { heldRooms, roomHeldIn, tellHeld } from './room-held';
 import { plantedWelcome } from './welcome';
 
 const roomOf = (x: bigint, y: bigint): Room => ({ n: 7, x, y });
@@ -29,26 +29,26 @@ const unasked: HoleOf = () => {
   throw new Error('a room kept was worked out again');
 };
 
-describe('heldIn', () => {
+describe('roomHeldIn', () => {
   it('says the same of a room told by another thread as of one worked out here', async () => {
     const [holeOf, welcome] = [
       await holesOf(planted, rooms),
       await plantedWelcome(),
     ];
     for (const room of rooms) {
-      const held = heldIn(room, holeOf, welcome);
+      const held = roomHeldIn(room, holeOf, welcome);
       assert.equal(roomKey(held.setting.room), roomKey(room));
       const told = structuredClone(held);
       assert.deepEqual(told, held);
       tellHeld(told);
-      assert.equal(heldIn(room, unasked, welcome), told);
+      assert.equal(roomHeldIn(room, unasked, welcome), told);
     }
   });
 
   it('forgets the longest unasked for first, and only once many are kept', async () => {
     const [room = roomOf(0n, 0n)] = rooms;
     const welcome = await plantedWelcome();
-    const held = heldIn(room, await holesOf(planted, [room]), welcome);
+    const held = roomHeldIn(room, await holesOf(planted, [room]), welcome);
     const elsewhere = (at: number) => ({
       ...held,
       setting: { ...held.setting, room: { n: 40, x: BigInt(at), y: 0n } },

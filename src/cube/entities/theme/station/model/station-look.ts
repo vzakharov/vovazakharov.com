@@ -1,7 +1,7 @@
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
-import type { Column } from '@/cube/shared/lib/column';
 import { METRE } from '@/cube/shared/lib/room-shape';
+import type { Column } from '@/cube/shared/structure';
 
 import { MOST_LOOKS } from '../../kit';
 

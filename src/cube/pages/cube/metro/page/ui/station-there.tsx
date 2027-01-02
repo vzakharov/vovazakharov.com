@@ -10,7 +10,7 @@ import { stationDyes, stationLook } from '@/cube/entities/theme';
 import type { Stop } from '@/cube/entities/world';
 
 import { COPY as CUBE_COPY } from '../../../copy';
-import { FootageMarks, RoomPicture, usePictures } from '../../../monitor';
+import { FootageMarks, RoomPicture, usePictures } from '../../../footage';
 import { StationSearch } from '../../search';
 import { goToAnother, useStation } from '../../station';
 import COPY from '../config/messages/en.json';

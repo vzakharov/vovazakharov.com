@@ -1,4 +1,4 @@
-import { METRE, WALL_HALF } from './room-shape';
+import { METRE, WALL_HALF } from '../lib/room-shape';
 
 /** How wide the pier is that an arch stands on at either end of its wall, and the band of its blocks over the opening, in room sides. */
 export const PIER_WIDE = 0.2 * METRE;

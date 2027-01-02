@@ -9,6 +9,7 @@ import {
   boxOut,
   glowOf,
   handsOf,
+  headTipOf,
   isCarried,
   isStanding,
   onSill,
@@ -21,7 +22,6 @@ import {
   swingingOf,
   takenOf,
   targetOf,
-  tippedBy,
 } from '@/cube/features/player';
 import { strolled } from '@/cube/widgets/strolls';
 
@@ -212,7 +212,7 @@ export function walk(
     const across = halfAcrossOf(aspect());
     return {
       ...bodyAt(inside, dt),
-      roll: still.matches ? 0 : tippedBy(inside),
+      roll: still.matches ? 0 : headTipOf(inside),
       moving: handsOf(inside, across),
       sheet: sheet.inHands(inside, across),
     };

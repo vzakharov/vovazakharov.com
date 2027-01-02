@@ -4,12 +4,12 @@ import type { Labeled } from '@/kernel/shared/typings';
 
 import { world } from '@/cube/widgets/session';
 
+import type { Selling } from '../../../room';
 import {
   openRoomPictures,
   type RoomPictures,
   type Taken,
 } from '../../pictures';
-import type { Selling } from '../../room';
 import { lots } from '../lib/lots';
 import classes from './room-picture.module.scss';
 

@@ -55,14 +55,14 @@ export const tellHeld = (held: RoomHeld): void => {
   rooms.tell(roomKey(held.setting.room), held);
 };
 
-/** The keys of the rooms `heldIn` answers for at no cost. */
+/** The keys of the rooms `roomHeldIn` answers for at no cost. */
 export const heldRooms = (): string[] => rooms.keys();
 
 /**
  * What `room` holds, worked out once however many times it comes into view:
  * the planted world never moves its furniture.
  */
-export const heldIn = (
+export const roomHeldIn = (
   room: Room,
   holeOf: HoleOf,
   welcome: Welcome,

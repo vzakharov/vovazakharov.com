@@ -4,7 +4,7 @@ import type { Point } from '@/scene/shared/lib/plane';
 
 import { memo } from '@/dice/shared/lib/memo';
 
-import type { Costed } from '@/cube/shared/lib/cheapest-first';
+import type { Costed } from '@/cube/shared/cheapest-first';
 import type { OfLine } from '@/cube/entities/world';
 
 /** A rectangle of a sheet, by its sides in pixels, y down. */

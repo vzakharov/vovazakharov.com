@@ -1,6 +1,6 @@
 import { scriptOf } from '@/cube/shared/lettering';
-import { ARCH_BOARD } from '@/cube/shared/lib/arch';
 import { hex } from '@/cube/shared/lib/colour';
+import { ARCH_BOARD } from '@/cube/shared/structure';
 import { stationDyes, stationLook } from '@/cube/entities/theme';
 import {
   boardFacets,

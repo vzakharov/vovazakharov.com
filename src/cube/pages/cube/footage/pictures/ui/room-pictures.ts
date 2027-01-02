@@ -8,12 +8,12 @@ import { POINTS_WITHIN } from '@/cube/features/happenings';
 import type { World } from '@/cube/features/link';
 import { worldDrawings } from '@/cube/features/paper';
 
-import { shaderOf } from '../../floor';
-import { floodFrom, litFrom, viewProjection } from '../../lens';
-import { openPortalsNear, readyAhead } from '../../maze';
-import { airAt } from '../../mesh';
-import { createRenderer, type Stage } from '../../painter';
-import { drawingsMade } from '../../pinned';
+import { shaderOf } from '../../../floor';
+import { floodFrom, litFrom, viewProjection } from '../../../lens';
+import { openPortalsNear, readyAhead } from '../../../maze';
+import { airAt } from '../../../mesh';
+import { createRenderer, type Stage } from '../../../painter';
+import { drawingsMade } from '../../../pinned';
 import {
   build,
   type Building,
@@ -21,8 +21,8 @@ import {
   type Performed,
   performedOn,
   type Played,
-} from '../../room';
-import { stillAsked } from '../../screen';
+} from '../../../room';
+import { stillAsked } from '../../../screen';
 import type { Take, Taken } from '../lib/room-take';
 import { filmed } from './filmed';
 import { CCTV_FOV, FOOTAGE_DETAIL, FOOTAGE_EVERY, tear } from './footage';

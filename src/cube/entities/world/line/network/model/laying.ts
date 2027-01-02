@@ -1,6 +1,6 @@
 import type { Random } from '@/kernel/shared/lib/mulberry32';
 
-import { CheapestFirst, type Costed } from '@/cube/shared/lib/cheapest-first';
+import { CheapestFirst, type Costed } from '@/cube/shared/cheapest-first';
 
 import { STEPS } from '../../../room';
 import {

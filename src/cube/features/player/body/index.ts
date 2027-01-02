@@ -116,7 +116,7 @@ export {
   thrownAfter,
   type WithThrown,
 } from './model/thrown';
-export { tippedBy } from './model/tipped';
+export { headTipOf } from './model/tipped';
 export { type View, viewOf } from './model/view';
 export { upToView, type Viewing } from './model/viewing';
 export {

@@ -1,8 +1,8 @@
 import { HASH, wgsl } from '@/gpu/shared/shader';
 
-import { POOLS } from '../model/puddle';
+import { STANDING_WATER } from '../model/puddle';
 
-const { perMetre, salt, octaves, from, to } = POOLS;
+const { perMetre, salt, octaves, from, to } = STANDING_WATER;
 
 /** Where water stands on a track's bed, by the numbers `isPuddle` goes by. */
 export const PUDDLES = wgsl(

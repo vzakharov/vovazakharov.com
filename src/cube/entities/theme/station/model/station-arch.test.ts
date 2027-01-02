@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { ARCH_BOARD, PIER_WIDE } from '@/cube/shared/lib/arch';
 import { BODY_RADIUS, EYE_HEIGHT } from '@/cube/shared/lib/body';
 import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
+import { ARCH_BOARD, PIER_WIDE } from '@/cube/shared/structure';
 
 import { stationArch } from './station-arch';
 import { stationDyes, stationLook } from './station-look';

@@ -1,7 +1,7 @@
 import type { Named } from '@/kernel/shared/typings';
 
+import type { Costed } from '@/cube/shared/cheapest-first';
 import { bounds, type Point, type Polyline } from '@/cube/shared/lettering';
-import type { Costed } from '@/cube/shared/lib/cheapest-first';
 
 import {
   FRAME_TALL,

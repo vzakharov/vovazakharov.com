@@ -14,7 +14,7 @@ export const STEPS_DOWN = {
 } as const;
 
 /** How far along its wall steps behind a door start, their middle being the doorway's. */
-export const STEPS_AT = DOORWAY_CUT.middle - STEPS_DOWN.wide / 2;
+export const STAIRS_AT = DOORWAY_CUT.middle - STEPS_DOWN.wide / 2;
 
 /** How far steps go out into a room, from their landing on. */
 export const STEPS_RUN = STEPS_DOWN.treads * STEPS_DOWN.tread;

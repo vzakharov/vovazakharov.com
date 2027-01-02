@@ -185,7 +185,7 @@ const placeInSquare = (room: MetroRoom): number => {
 };
 
 /** So many rooms from `from`, or as many as there are on the floor that way. */
-const heldOn = (at: number, from: number): number =>
+const asFarOn = (at: number, from: number): number =>
   Math.max(0, Math.min(METRO_SIDE, at + from)) - from;
 
 /** Points every half a room from one to another, both among them. */
@@ -220,7 +220,7 @@ export function metroRooms(
         [low, on],
         [high, on],
       ] as const) {
-        const [u, v] = lensed(lens, [heldOn(x, west), heldOn(y, north)]);
+        const [u, v] = lensed(lens, [asFarOn(x, west), asFarOn(y, north)]);
         x0 = Math.min(x0, u);
         x1 = Math.max(x1, u);
         y0 = Math.min(y0, v);

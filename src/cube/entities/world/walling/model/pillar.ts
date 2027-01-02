@@ -1,8 +1,8 @@
 import { cross3, unit3, type Vec3 } from '@/gpu/shared/view';
 
-import type { Column } from '@/cube/shared/lib/column';
 import { CEILING_HEIGHT, METRE } from '@/cube/shared/lib/room-shape';
 import type { Sides } from '@/cube/shared/lib/sides';
+import type { Column } from '@/cube/shared/structure';
 
 import { minus, type Quad, type Room } from '../../room';
 import { footprint, placed, slabHeight } from '../../setting';

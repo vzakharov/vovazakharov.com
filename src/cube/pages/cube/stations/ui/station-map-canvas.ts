@@ -2,10 +2,10 @@ import type { Point } from '@/scene/shared/lib/plane';
 
 import {
   BOARD_NIB,
-  lineOf,
   measure,
   paintStrokes,
   type Script,
+  scriptOfLine,
   strokes,
 } from '@/cube/shared/lettering';
 import { colourBetween, cssHex, hex, toHex } from '@/cube/shared/lib/colour';
@@ -122,7 +122,7 @@ export function drawStationMap(
     isOfLine ? colour : toHex(colourBetween(hex(colour), hex(PAPER), PALE));
 
   const wideOf = (text: string, line = text): number =>
-    measure(text, lineOf(script, line));
+    measure(text, scriptOfLine(script, line));
   const write = (
     text: string,
     cap: number,
@@ -131,7 +131,7 @@ export function drawStationMap(
     nib = BOARD_NIB,
     line = text,
   ): void => {
-    paintStrokes(context, strokes(text, lineOf(script, line)), {
+    paintStrokes(context, strokes(text, scriptOfLine(script, line)), {
       leftPixel: at.x,
       baseline: at.y,
       pixelsPerUnit: cap,

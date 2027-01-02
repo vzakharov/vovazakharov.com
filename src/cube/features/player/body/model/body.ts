@@ -1,6 +1,6 @@
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
-import { PIER_WIDE } from '@/cube/shared/lib/arch';
 import { BODY_RADIUS } from '@/cube/shared/lib/body';
+import { PIER_WIDE } from '@/cube/shared/structure';
 import {
   type Ajar,
   type DoorWall,

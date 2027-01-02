@@ -1,7 +1,7 @@
 import { cross3, dot3, scaled, unit3, type Vec3 } from '@/gpu/shared/view';
 
-import { type Arch, ARCH_BOARD, PIER_WIDE } from '@/cube/shared/lib/arch';
 import { CEILING_HEIGHT, METRE, WALL_HALF } from '@/cube/shared/lib/room-shape';
+import { type Arch, ARCH_BOARD, PIER_WIDE } from '@/cube/shared/structure';
 
 import {
   type DoorWall,

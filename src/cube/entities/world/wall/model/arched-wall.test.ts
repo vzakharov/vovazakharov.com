@@ -3,8 +3,8 @@ import { describe, it } from 'node:test';
 
 import { cross3, dot3, unit3 } from '@/gpu/shared/view';
 
-import { type Arch, ARCH_BOARD, PIER_WIDE } from '@/cube/shared/lib/arch';
 import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
+import { type Arch, ARCH_BOARD, PIER_WIDE } from '@/cube/shared/structure';
 
 import { type DoorWall, minus, type Quad } from '../../room';
 import { archedWall } from './arched-wall';

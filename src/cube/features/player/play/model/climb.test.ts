@@ -8,9 +8,9 @@ import { cellsFrom, METRO_FLOOR } from '@/cube/entities/world/index.test-only';
 
 import {
   CLIMB_TIME,
+  headTipOf,
   LEAN_TIME,
   plantedWalls,
-  tippedBy,
   viewOf,
 } from '../../body';
 import {
@@ -58,8 +58,8 @@ describe('play, a climb onto a platform', () => {
         const by = Math.abs(eye - (all[nth] ?? Number.NaN));
         assert.ok(by < 0.6 * FRAME, `the eye jumps ${by} at ${nth}`);
       }
-      assert.ok(climb.some((player) => tippedBy(player) > 0.05));
-      assert.equal(tippedBy(last), 0);
+      assert.ok(climb.some((player) => headTipOf(player) > 0.05));
+      assert.equal(headTipOf(last), 0);
     }
   });
 

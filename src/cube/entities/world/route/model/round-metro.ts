@@ -1,6 +1,6 @@
 import { memo } from '@/dice/shared/lib/memo';
 
-import { CheapestFirst, type Costed } from '@/cube/shared/lib/cheapest-first';
+import { CheapestFirst, type Costed } from '@/cube/shared/cheapest-first';
 
 import type { RolledMaze } from '../../maze';
 import {

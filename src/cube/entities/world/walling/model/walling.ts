@@ -1,11 +1,11 @@
 import type { Vec3 } from '@/gpu/shared/view';
 
-import type { Arch } from '@/cube/shared/lib/arch';
 import {
   CEILING_HEIGHT,
   roomsAcross,
   WALL_HALF,
 } from '@/cube/shared/lib/room-shape';
+import type { Arch } from '@/cube/shared/structure';
 
 import type { Stop } from '../../chart';
 import { isPassable } from '../../floor';

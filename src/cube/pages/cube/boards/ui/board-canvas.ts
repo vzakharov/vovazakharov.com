@@ -1,13 +1,13 @@
 import {
   BOARD_NIB,
   type Glyph,
-  lineOf,
   measure,
   paintStrokes,
   placedAt,
   type Polyline,
   scrawled,
   scriptOf,
+  scriptOfLine,
   strokes,
 } from '@/cube/shared/lettering';
 import { cssRgb, type Rgb } from '@/cube/shared/lib/colour';
@@ -107,7 +107,7 @@ export function letteredBoard(
     ink,
     write: (text, cap, colour, height, { lead, hand, span } = {}) => {
       const shift = lead?.advance ?? 0;
-      const written = lineOf(script, String(height));
+      const written = scriptOfLine(script, String(height));
       const lines = placedAt(strokes(text, written), 1, shift);
       const drawn = hand === undefined ? lines : scrawled(lines, hand);
       ink(

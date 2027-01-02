@@ -4,7 +4,7 @@
  * what furnishes a room `decor`'s.
  */
 
-export { equippedIn, heldIn, type RoomHeld } from './lib/room-held';
+export { equippedIn, type RoomHeld, roomHeldIn } from './lib/room-held';
 export { viewFrom } from './lib/room-seen';
 export { throughHoles } from './lib/rooms-about';
 export { plantedWelcome } from './lib/welcome';

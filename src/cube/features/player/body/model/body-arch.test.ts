@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { PIER_WIDE } from '@/cube/shared/lib/arch';
 import { BODY_RADIUS, EYE_HEIGHT } from '@/cube/shared/lib/body';
+import { PIER_WIDE } from '@/cube/shared/structure';
 import {
   maze,
   mazeBuilt,
