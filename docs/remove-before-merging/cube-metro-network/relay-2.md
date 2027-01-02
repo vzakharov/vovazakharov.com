@@ -17,7 +17,10 @@ Vova's words, where they bind what comes next:
 Also in force:
 
 - A merge is a deploy and needs Vova's own word. Nothing has been said about merging yet.
-- Publishing to a preview slot needs Vova's word too; it was asked for and not answered.
+- "the game should be reproducible at any new world hash": nothing is hardcoded for this one.
+- "cubeworks should be an undersign, not anchor element". "a non-personnel is not expected to be in the tunnels in the first place".
+- "in the page/artifact, let's not use font mangling", and its search goes by the dahnencode word alone.
+- The branch is on preview slot 1 with Vova's word, and is republished there after each visible change, unasked.
 - A rented graphics card (`pnpm on:gpu time:cube`) costs Vova money: ask first.
 - Push to `cube-metro-network` only; never force-push.
 - The cube's rules are in `src/cube/CLAUDE.md`. Floor 20's layout may use only sums, products, quotients and square roots.
@@ -108,60 +111,133 @@ Also in force:
 53. **Vova:** "Don't stop between bites, I won't have the chance to review for now"
     Agent: went on through the track, the stations, the backrooms, what was there before, hunters' ways, gravel, the board and the quality passes, settling open choices and listing them.
     Then reported: all built; the choices likeliest to be overturned; what only Vova can judge (how smooth it is on a real card, how the gravel sounds); the conflict with main. It asked: "Want me to publish this branch to preview.vovazakharov.com?" (verbatim in Last agent turn)
-
-No message of Vova's since. What follows is the keepalive's last wake, which parked the session.
+54. **Vova:** "Of course!" (to publishing on the preview)
+    Agent: published to slot 1, https://preview.vovazakharov.com, where the branch has been since.
+55. **Vova:** "And give me a couple links to some characteristic spots so I don’t have to go around searching :)", then "can you give me the links already pls"
+    Agent: gave nine.
+56. **Vova:** (two screenshots) "these are some interesting designs :)" `#lAGfv0uywrLEn1O_JRUwfFw`
+    Agent: the steps stood away from the door on one side; fixed, with a test that walks every door both ways.
+57. **Vova:** "let's have the sound of walking right on tracks a bit different than just gravel. also let's make it a bit clumsy, with the occasional slip of the foot, you know? maybe camera rotating briefly here and there (rotating around the front-looking axis, as you loose your footing, you know?)"
+58. **Vova:** "there are puddles here and there -- let them sound too"
+59. **Vova:** (screenshot) "some mislighting (#lAGDJ2WBXVGel1hN2u7EWZ8)", "not even mislighting, misrendering"
+60. **Vova:** (the minimap) "the "paths" mode looks weirdly in the tunnel (btw you might want to fix bugs in subagents?)"
+    Agent: all four built or fixed.
+61. **Vova:** "let's also make a page (cube/metro) and an artifact that rolls for a random station", "can you publish it as an artefact first even before publishing on preview?", "but pls publish the artifact first"
+    Agent: made both; the artifact is private to Vova's account.
+62. **Vova:** "will the cameras be placed in the real maze too, like they're done for rooms?"
+    Agent: yes, and built so.
+63. **Vova:** (screenshot) "#lAGYW9wkRoEG9kmWOKwGMwc -- the distance is cut off too abruptly. I understand we need to have a limit on how far ahead we can see, but maybe there are more creative ways to show this"
+    Agent: the far lamps fail: they dip, then only try to start, then are dark.
+64. **Vova:** "couldn't take a match in a backroom -- 'the world is out of reach' -- the server updating perhaps?"
+    Agent: the server laid whole regions on one thread; its longest stall went from 18 s to 0.7.
+65. **Vova:** "btw, let's make the odds of finding _anything_ in a backroom twice as high (in a DRY way ofc)"
+    Agent: done.
+66. **Vova:** "wow is the artefact rendering cctv with webgpu right in the artefact?"
+    Agent: yes.
+67. **Vova:** (screenshot) "this one (#lAE3N7dhd2QdnZ9fEB4CNeA) lacks a ladder -- intended? / btw let's make it possible to "climb" back onto the platform with some animation"
+    Agent: not intended, fixed; climbing built.
+68. **Vova:** "one more: draw me a map with a relatively curved tunnel section with a service passage leading to it, I want to show two ideas to a) make service passages lead with backrooms, and b) make tunnels feel more claustrophobic"
+69. **Vova:** "the metro artefact/page isn't biased towards floor edges, is it? got a couple reasonably close to it in a row"
+    Agent: it isn't, counted over some thousands of rolls.
+70. **Vova:** "also let's have any door leading to a backroom have an inconspicuous personnel-only plaque on it"
+71. **Vova:** (a drawing over the map) "roughly: 1- tunnels: we use existing slanted-walls machinery to make the tunnels narrower, in a way that doesn't make them feel so vast from the inside, with a much lesser minimum clearance from the tracks by the side. Not saying the walls I drew are actual -- this is just for the idea. Also note the ? marked on the right -- I'm not sure how such a big space showed up as belonging to the tunnel -- so it might be also about the algorithm in which we calculate this rather than specific clearances. The second ? (near the circled door) shows the spot I'm not sure about how to handle once the wall moves -- but perhaps this is already handled by the algorithm itself. 2- backrooms leading to service passages: we start roaming from the service passage in all ways, until we're at an opening after which there is a room with >1 openings from it. We then make that last "one-way" opening a wall with a personnel-only-plaqued door on it (the plaque should be only from the outside ofc). Not that the service passage itself doesn't count -- e.g. after the same circled door, there are two openings outside the tunnel, but we only start roaming from that room, so we can't make the service passage itself personnel-only (from outside the tunnel). let me know if that's confusing, I can try to explain better"
+    Agent: tunnels averaged 3.2 rooms across for tracks that need seven metres; rewrote which rooms a tunnel takes, and built the staff doors as described.
+72. **Vova:** (to that) "let's see if this works even before the slants, maybe we won't need them after all", and "any chance to deploy this to preview even before fully finished?"
+73. **Vova:** "the footing-losing feels awesome. the tunnels look better. let's build wall slanting in tunnels under an env, default-on"
+74. **Vova:** (the climbing arms cut off in mid-air) "oops"
+75. **Vova:** "can you show an example of with/without slants on the map example already used?", then "yeah so slants don't change much. what about a curvier bend?"
+    Agent: drew both.
+76. **Vova:** "when walking (not running) along tracks, let's shake slightlier and lose footing rarer"
+77. **Vova:** "there should be no personnel-only plaques when coming from the tracks -- a non-personnel is not expected to be in the tunnels in the first place"
+    Agent: done, all of these.
+78. **Vova:** "what do you think is weirder? letting mannequins climb onto platforms like we do, or not letting them move onto them without stairs at all?", then "agreed with the capability argument; then again maybe that'd be a creepy reveal in itself?"
+    Agent: agreed a behaviour, for later: going down, they step off without slowing or bending a knee; coming up, one stops at the edge and looks at you as if that had beaten it, then puts its hands on the edge and climbs, facing you, for about as long as a player does. It pauses only while watched; unseen, it's already up. Asked whether to build it now; not answered.
+79. **Vova:** (a plain door into a station) "I feel like such entrances to stations are kind of anticlimacting (which could of course be part of the point) -- but let's maybe (under an env) try them as room-wall-wide arcs, styled to each station (regardless of whether it would be a door or an opening otherwise)?"
+    Agent: built, on by default.
+80. **Vova:** "lol is the 360 turn when climbing intended?" (with a recording)
+    Agent: no, fixed.
+81. **Vova:** (a platform whose look changes half way) "the change between stations is sometimes too abrupt (here, #lAH2M6Y5ApBICzrJ-YUORDU) -- haven't figured out whether it's a good thing or a bad thing yet, but maybe you'll have ideas"
+    Agent: proposed that each platform at an interchange have its own line's look. Not answered.
+82. **Vova:** (at Fotfuk Court) "fotfuk. beautifully unhinged. don't tell tarantino", then "how do i reach that, uhm, fotfuk court? can we have the metro page accept search queries?", "coffin lol, you know what to search for", "can you update the artefact with the search thing before we continue?", "let the search only use the dahnencode part (not "fields" for example)", "in the page/artifact, let's not use font mangling"
+    Agent: all done.
+83. **Vova:** "do we want to have a sign with the station name hanging in the arc? or is the headroom quite unforgiving as it is?"
+    Agent: over the arch, on both faces.
+84. **Vova:** "side question, why do we have 2.3m not 2.5 ceiling? 20 cm for the slab?"
+    Agent: yes.
+85. **Vova:** "after the preview is published, let's also have direction indications on stations "to <this station> / to <that station>" (when connected on both ends), respectively "to <connecting station>" for "centrals""
+86. **Vova:** "we have sometimes several stations with the same name, any way to avoid this?", "uhm, won't it take like ages?" (of counting every station), then "don't know if you've finished with this one already, but just want to say one thing I want to avoid at all costs is hardcoding which names need to be deduplicated -- the game should be reproducible at any new world hash"
+    Agent: every station gets a number of its own and the number is what is spelled, so names can't meet, in this world or another, with no list.
+87. **Vova:** "platforms have dead ends that aren't purchasable (here #lAFxbL5tsBZAcgQw5D_QDsI), I think they should be"
+    Agent: done.
+88. **Vova:** (a recording) "not sure what exactly is causing it, but got some serious lags while moving (here, #lAGFFe6lawq3vHTIQlAL3O8). assuming it's because of calculating far-rooms; as suggested before let's put this to workers, with some "loading your experience, pardon the inconvenience -cubeworks (logo)" glitch to show where nothing is calculated yet"
+    Agent: rooms ahead are laid in a worker, sight got about 20 times cheaper, and the sheet hangs where nothing is laid yet.
+89. **Vova:** "do station names alphabetically correlate with location?"
+    Agent: no.
+90. **Vova:** "btw "batman" (suggested as placeholder) is an interesting case in terms of IP, no?"
+    Agent: changed the placeholder; a name that comes up by itself stays.
+91. **Vova:** "why are station names different in the preview compared to artefact? i'm guessing intended because smth changed in rolling, but just want to double check"
+    Agent: yes, the renumbering; the artifact was brought up to date.
+92. **Vova:** (the loading sheet) "lol. but cubeworks should be an undersign, not anchor element", then "would "your friends at cubeworks" fit, or would it be too noisy?"
+    Agent: it fits, as the same "– YOUR FRIENDS AT CUBEWORKS" the welcome matchbox has.
+93. **Vova:** (a hall's sign: two names to the left, one to the right) "why two station names to the left? I'd expect either the closest or the end station (depending on what the common convention is)"
+    Agent: both were one line's two directions. The convention is the end station, so on a platform the signs name where the line ends either way, and in a hall each line is named once, by both ends. Built and published.
+94. **Vova:** "question re. station name change that happened -- how often will it happen in future if we change things? I don't want a small change to lead all station names remixed"
+    Agent: most changes never touched names, but one to where lines run renamed a whole town for one station more. Names now belong to the spot: whatever runs about it, a station that stays put keeps its name. One last change of all names, before anything was live.
 
 ## 3. Intent
 
-An actual metro on floor 20 that players walk about in: dark, poorly lit tunnels one reaches by service doors, stations each unlike the other, backrooms one risks something for. This run is the place without trains. Trains that kill, better finds in the backrooms, a toy train on floor 21 and another word for "sin" come later, and the layout is meant to carry them.
+An actual metro on floor 20 that players walk about in: dark, poorly lit tunnels, stations each unlike the other, backrooms one risks something for. Vova walks it on the preview and sends what strikes them, several messages at a time; each gets fixed, pushed and republished to slot 1 unasked. This run is the place without trains. Trains that kill, better finds in the backrooms, mannequins at the edge, a toy train on floor 21 and another word for "sin" come later, and the layout is meant to carry them.
 
-Ruled out: lines sharing a border or crossing; square-looking track; a bent map on the walls; metres on the maps; a track that dips at stations; a 25 cm platform; moving or looking for hatches.
+Ruled out: lines sharing a border or crossing; square-looking track; a bent map on the walls; metres on the maps; a track that dips at stations; a 25 cm platform; moving or looking for hatches; any list of names; filtering names.
 
 ## 4. Decisions
 
 - **Vova's** are in the conversation above and in `findings.md` beside this file.
-- **The agent's own, made while Vova was away**, are in the plan under "Settled without Vova". None has been put to Vova one by one. The four named in the last report as likeliest to be overturned: borders 64 rooms apart rather than 128; a line may end in the open at a red stop; no climbing back onto a platform but by the steps; nobody is paid back for a lost room.
-- **Two cards on the board stay "Not settled"**: what to call stepping on the tracks (`metro-crimes`) and no innocent way across (`metro-across`). Vova has settled neither.
-- **Terms.** _Town_: 16 × 16 regions, what lines are laid by. _Dress_: the floor whose theme a room wears (`dressOf`). _Lost_: a bought room the world has made something else of (`isLost`). _Backroom_: a room only the tracks lead to. _Pier_: a wall left standing alone so that a square of rooms has one for a portal.
+- **A station's name is its spot's** (`chart/model/names.ts`): a pinned test fails on any change that would rename the floor, one more word in the list of second words included. Such a change needs Vova's word.
+- **The agent's own** are in the plan under "Settled without Vova".
+- **Open to Vova, both on the board as cards:** should each platform at an interchange have its own line's look (`metro-two-looks`); build the mannequins at the edge now or later (`metro-edge`). Only on a yes, too: "WAY OUT" on an arch's station side. Two older cards stay "Not settled": `metro-crimes`, `metro-across`.
+- **Terms.** _Town_: 16 × 16 regions, what lines are laid by. _Hub_: the one station of a town its two through lines pass, "… Central"; a line's colour changes there, and signs count it as the line's end. _Dress_: the floor whose theme a room wears (`dressOf`). _Lost_: a bought room the world has made something else of (`isLost`). _Backroom_: a room only the tracks lead to. _Pier_: a wall left standing alone so that a square of rooms has one for a portal. _Sheet_: what hangs where rooms are not laid yet.
 
 ## 5. Errors and dead ends
 
-- The game's pages are opened by scripts from `sites/vova`, not the repository's root: from the root the dev server exits with 1. `scripts/in-site.sh vova …` does it.
-- Without the multiplayer server the page reports refused connections to `ws://localhost:8787`; that is all it is.
+- The game's pages are opened by scripts from `sites/vova`, not the repository's root: `scripts/in-site.sh vova …` does it. Without the multiplayer server the page reports refused connections to `ws://localhost:8787`; that is all it is.
 - A wall moved on floor 20 needs `METRO_LAYOUT` raised and the new digest pinned in `maze/model/metro.test.ts`, or browsers keep portals that are gone.
-- `route` had two people ten rooms apart in a tunnel 270 rooms apart, the maze's blocks knowing nothing of tunnels; near ones are now searched for outright (`NEAR_WALK`).
-- In a tunnel seen in software one pipe by the right edge of the picture has strong rainbow fringes from the floor's lens. Left as it is; worth a look on a real card.
+- Photos of the failing lamps taken at random moments looked alike, a dip lasting under 0.3 s: stop the clock at a chosen moment instead.
+- A board hung on a wall is at most a third of it wide, furniture as high as boards keeping only that third clear.
+- Vova dislikes long jobs run without a word on how long: say the time, and say what is being done when they haven't heard for a while.
 
 ## 6. State
 
-- Branch `cube-metro-network`, pushed; its head before this summary was `ed6915219`. Working tree clean.
-- Draft PR https://github.com/vzakharov/vovazakharov.com/pull/383, `feat(vova): a metro on floor 20 of the cube`, its text and QA checklist up to date, with addresses that start a walk in a tunnel, a station, a hall, a passage and a backroom. Its `Proposed squash body:` comment is posted from `squash-message.md` beside this file.
-- It conflicts with main, which is two commits ahead (`25821c31f`, `0868cfee5`), in `.claude/rules/boards.md` alone: this branch wrote there that a board is shown as a PNG, main that boards are served as pages and artifacts retired. `/finalize` merges the base.
+- Branch `cube-metro-network`, pushed; its head before this summary was `02e590e278`, and only board pictures changed since. Working tree clean.
+- Draft PR https://github.com/vzakharov/vovazakharov.com/pull/383, `feat(vova): a metro on floor 20 of the cube`, its text, QA checklist and `Proposed squash body:` comment up to date (the last from `squash-message.md` beside this file).
+- Preview slot 1 holds this branch; the last run asked for was on `02e590e278`, names by the spot.
+- The artifact, private: https://claude.ai/artifact/CJqc1nbATKAmTQHAYs4sVf, slug `5b921f57-c6ec-49aa-b25e-0bb9ff6be4be`, version `1798882487-141c`, up to date with `02e590e278`. Rebuilt by `scripts/in-site.sh vova tsx src/cube/scripts/build-metro-artifact.ts https://preview.vovazakharov.com` into `tmp/metro-page/`. After the merge it wants the production origin.
+- Main is six commits ahead (`5b99f55374`) and conflicts in about twenty files, mostly `src/cube/features/creatures`, `features/player/body`, `features/decor/room`, `pages/cube/floor`, `pages/cube/scene` and `.claude/rules/boards.md`. Left for `/finalize`, or Vova's ask.
 - One review comment on the PR, 5118991316, is the agent's own `/five-percent` proposal to keep browsers' remembered portals under a number for the layout. `dbfcf8f42` does that; the thread has no reply.
 - The plan is `docs/plans/cube-metro-network.completed.md`.
-- Checks: 2,916 game tests passed on `4f7c9a78e`, with lint, types, the repo's gates and `check:shaders --floor 20`; only documents changed since. `./scripts/vet.sh` has not been run; it is `/finalize`'s.
-- The public ledger was last read on 1 January at about 23:50 UTC: 76 entries, one on floor 20, a sheet already carried off, so nobody loses anything. Read it again before the merge.
-- Timed in software only: a hall draws in 616 ms a frame, a platform 607, a tunnel 486, the maze 738 to 834.
-- Nothing is running: no CI, no PR subscription, no scheduled task.
-- The session's estimate, 44.6 senior-hours, covers the work as done; what is left is `/finalize`'s.
+- Checks on `02e590e278`: types, lint and format of the changed files, the 604 tests of `entities/world` and of the metro's pages, `type-overlap`, `check:masd`, `masd:clusters`, `check:cycles`, `check:poison`, `knip`, `check:board-marks`. Not run since the slants: `lint:fsd`, the Mantine check, a static build, `test:all`, `./scripts/vet.sh`, and the quality passes (`/polish`).
+- The public ledger was last read on 1 January at about 23:50 UTC: nobody had bought anything a track takes. Read it again before the merge.
+- Nothing is running but the preview's build: no PR subscription, no scheduled task.
 
 ## 7. Pointers
 
 - The plan, above: what is built and where, what is left for later runs, what was settled without Vova.
 - `findings.md` beside this file: every number and rule of the study. `renders/` and `render/`: the Blender pictures and how they were made. All of this folder goes at `/finalize`.
-- The code: `src/cube/entities/world/` `line`, `chart`, `metro`, `footing`, `trackside`, `route`; `src/cube/entities/theme/station`; `src/cube/pages/cube/stations`.
-- The board: `src/cube-board/app/config/cube/metro.yaml` (as built) and `metro-drawn.yaml` (the earlier renderings and the nursery). To show it, as `.claude/rules/boards.md` says: `pnpm -s board pdf src/cube-board/app/config/cube.yaml`, then in `tmp/board` `pdftoppm -r 80 -x 13396 -y 80 -W 2520 -H 4820 -png -singlefile cube.pdf metro-zone`.
+- The code: `src/cube/entities/world/` `line`, `chart`, `metro`, `footing`, `trackside`, `route`, `place`; `src/cube/entities/theme/station`; `src/cube/pages/cube/` `stations`, `metro`, `maze`, `lens`.
+- Switches: `NEXT_PUBLIC_CUBE_TUNNEL_SLANTS`, `NEXT_PUBLIC_CUBE_STATION_ARCHES`, set from the repository variables `CUBE_TUNNEL_SLANTS` and `CUBE_STATION_ARCHES`; `off` turns each off.
+- The board: `src/cube-board/app/config/cube/` `metro.yaml`, `metro-drawn.yaml`, `metro-walked.yaml`. To show the last: `pnpm -s board pdf src/cube-board/app/config/cube.yaml`, then `pdftoppm -r 108 -x 18700 -y 60 -W 2900 -H 1500 -png -singlefile tmp/board/cube.pdf tmp/board/walked`.
+- Publishing: `gh api -X POST repos/vzakharov/vovazakharov.com/actions/workflows/preview.yml/dispatches -f ref=cube-metro-network -f 'inputs[site]=vova' -f 'inputs[slot]=1'`.
 - `src/cube/CLAUDE.md`: the world's rules.
 - The session this was written by: https://claude.ai/code/session_01DaohkEYsTZWjqmxZE9uaHA. Its scripts for measuring and photographing were in `tmp/metro/`, which is not in the repo.
 
 ## 8. Next step
 
-Wait for the operator. The question put to them last is open: "Want me to publish this branch to preview.vovazakharov.com?" A yes is `/preview live vova`.
+Wait for the operator, who walks the preview and sends what they find. Nothing they asked for is unbuilt. Still to hear from them: the two open questions in § 4, and how the lamps' flicker, the sounds and the smoothness are on their own machine.
 
 After that, each on Vova's word:
 
-1. Whatever they change among the choices made without them.
-2. `/finalize`, then the merge, with the ledger read again for entries on floor 20 before it.
+1. Whatever they send from the next walk.
+2. `/finalize`, with the ledger read again for floor 20 before the merge, then the merge, then the artifact rebuilt with the production origin.
 
 ## Last agent turn
 
@@ -170,37 +246,63 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-The quality passes are in and all 2,916 game tests pass on the final commit. Next I'll check the two board cards the agent asked about, then update the pull request.
+The game already signs itself exactly this way: it's the signature on the welcome matchbox, dash included. So the sheet gets the same one, dash back in.
 
-Nothing of this run is left to build, so I'll close the plan: add the remaining choices I made for you, mark it done, and propose the merge commit's text.
+Reads as a signature, and the joke lands. Committing it, then finishing the board section and the tunnel photos.
 
-The pull request now has its new text and a proposed merge message. Last, I'm re-cutting the board picture, because the quality pass split the metro section in two.
+Everything is clean. Pushing it and queueing the preview behind the build that's still running.
 
-The metro on floor 20 is built: everything planned for this run is done, pushed and waiting for you in [the pull request](https://github.com/vzakharov/vovazakharov.com/pull/383). All 2,916 game tests pass. I haven't run the full pre-merge check, which belongs to finalizing.
+It fits, and it isn't noisy: it's one small line in the corner. It's also how Cubeworks already signs itself, word for word, on the welcome matchbox. So the sheet now says "– your friends at Cubeworks", dash included.
 
-**What's there**
-- **Tunnels:** they are dark and curved, with two tracks a metre down in gravel that crunches. Service doors have stairs.
-- **Stations:** each has its own name, look and map of the lines around it.
-- **Backrooms:** rooms you can only reach over the tracks are furnished like floor 2's office.
-- **Lost rooms:** if a track took a room somebody had bought, its sign still hangs there, saying "until things changed". As of last night nobody had lost one. I'll check again before the merge.
+**On the preview now**
+- **Directions:**
+  - On a platform, the signs give the next station [left and right](https://preview.vovazakharov.com/cube#lAF3NNB4hKk2r40dibxDEVo).
+  - For "centrals", I took you to mean the halls where two lines meet. There, [arrows point to each platform](https://preview.vovazakharov.com/cube#lAF3SGV-X8Dtd_BqRiqHKus) and name that line's next stations both ways, in the colours from the map.
+- **Arches with names:** [round](https://preview.vovazakharov.com/cube#lAG0-Tf0tgYgHOa92u1-oKU), [pointed](https://preview.vovazakharov.com/cube#lAEd5mx4nBJ0vJCGQdTW5Fk), [yellow](https://preview.vovazakharov.com/cube#lAHrMjM9qNli4G9_ifo-9n8). To get plain doors back, set `CUBE_STATION_ARCHES` to `off` in the repository's variables and deploy. `CUBE_TUNNEL_SLANTS` does the same for the slanted tunnel walls.
+- **Dead ends for sale:** [here's one](https://preview.vovazakharov.com/cube#lAFqsolImn8cZSNQvwSM2bk). The sign is the small white paper on the right.
+- **Names:** no two stations share one, in any world, and nothing is listed by hand. The [metro page artifact](https://claude.ai/artifact/CJqc1nbATKAmTQHAYs4sVf) uses the same names as the preview again. Fotfuk Court is gone, but there's now a [Fotfuk End](https://preview.vovazakharov.com/cube/metro#1118-564).
 
-**What only you can judge**
-- **Smoothness:** I could only time it without a graphics card. There, a station hall drew no slower than the maze.
-- **The gravel's sound:** I've only seen it as a picture.
+**On the preview in about 10–25 minutes**
+- **The new signature.**
+- **The abrupt distance:** a tunnel's far lamps now fail before the view ends. From about 45 m they dip, past 65 m they only try to start, and past 85 m they stay dark. Walk towards one and it catches. I've only seen this in stills so far, so tell me how the flicker feels when you move.
 
-**My choices you're most likely to overturn**
-- Region borders are 64 rooms apart, not 128.
-- A line may end in the middle of nowhere, at a red stop.
-- You can't climb back onto a platform from the tracks, only use the steps.
-- Nobody is paid back for a lost room.
+Questions for you:
+1. Should each platform at an interchange have its own line's look? That would fix the tiles changing halfway along.
+2. Should I build the mannequins at the platform's edge? One would stop and look at you as if beaten, then climb up, or already be up if you look away.
 
-The rest are in [the plan](https://github.com/vzakharov/vovazakharov.com/blob/cube-metro-network/docs/plans/cube-metro-network.completed.md), under "Settled without Vova".
+Both are on the board for now, so neither holds anything up.
+```
 
-**Before the merge**
-- The branch conflicts with two newer changes on main, which gets sorted out when we finalize.
-- The open review note on the pull request, about browsers remembering old portals, is already dealt with.
+## Last agent turn
 
-I'd try it on a preview site before merging. You'd see how smooth it is on your own card, and the pull request has links that start you right in a tunnel, a station or a backroom. Otherwise floor 20 takes weeks to cross, which is realistic for a metro but poor for testing.
+The agent's last turn before the relay, verbatim, appended by
+`scripts/relay-last-reply.py`. It includes the turn's interim messages, usually
+unneeded but harmless; the reply proper is usually its last paragraphs.
 
-Want me to publish this branch to preview.vovazakharov.com?
+```text
+The game already signs itself exactly this way: it's the signature on the welcome matchbox, dash included. So the sheet gets the same one, dash back in.
+
+Reads as a signature, and the joke lands. Committing it, then finishing the board section and the tunnel photos.
+
+Everything is clean. Pushing it and queueing the preview behind the build that's still running.
+
+It fits, and it isn't noisy: it's one small line in the corner. It's also how Cubeworks already signs itself, word for word, on the welcome matchbox. So the sheet now says "– your friends at Cubeworks", dash included.
+
+**On the preview now**
+- **Directions:**
+  - On a platform, the signs give the next station [left and right](https://preview.vovazakharov.com/cube#lAF3NNB4hKk2r40dibxDEVo).
+  - For "centrals", I took you to mean the halls where two lines meet. There, [arrows point to each platform](https://preview.vovazakharov.com/cube#lAF3SGV-X8Dtd_BqRiqHKus) and name that line's next stations both ways, in the colours from the map.
+- **Arches with names:** [round](https://preview.vovazakharov.com/cube#lAG0-Tf0tgYgHOa92u1-oKU), [pointed](https://preview.vovazakharov.com/cube#lAEd5mx4nBJ0vJCGQdTW5Fk), [yellow](https://preview.vovazakharov.com/cube#lAHrMjM9qNli4G9_ifo-9n8). To get plain doors back, set `CUBE_STATION_ARCHES` to `off` in the repository's variables and deploy. `CUBE_TUNNEL_SLANTS` does the same for the slanted tunnel walls.
+- **Dead ends for sale:** [here's one](https://preview.vovazakharov.com/cube#lAFqsolImn8cZSNQvwSM2bk). The sign is the small white paper on the right.
+- **Names:** no two stations share one, in any world, and nothing is listed by hand. The [metro page artifact](https://claude.ai/artifact/CJqc1nbATKAmTQHAYs4sVf) uses the same names as the preview again. Fotfuk Court is gone, but there's now a [Fotfuk End](https://preview.vovazakharov.com/cube/metro#1118-564).
+
+**On the preview in about 10–25 minutes**
+- **The new signature.**
+- **The abrupt distance:** a tunnel's far lamps now fail before the view ends. From about 45 m they dip, past 65 m they only try to start, and past 85 m they stay dark. Walk towards one and it catches. I've only seen this in stills so far, so tell me how the flicker feels when you move.
+
+Questions for you:
+1. Should each platform at an interchange have its own line's look? That would fix the tiles changing halfway along.
+2. Should I build the mannequins at the platform's edge? One would stop and look at you as if beaten, then climb up, or already be up if you look away.
+
+Both are on the board for now, so neither holds anything up.
 ```
