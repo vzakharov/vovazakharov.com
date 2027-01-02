@@ -49,7 +49,6 @@ import {
   sheetIsUp,
 } from './lib/rehearsal-strokes';
 
-import { FADES_LET_GO, fadesHeldAt } from '@/cube/scripts/lib/fading';
 import { flag } from '@/kernel/scripts/lib/argv';
 import { say } from '@/kernel/scripts/lib/say';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
@@ -57,38 +56,6 @@ import { inTurn } from '@/scene/scripts/lib/in-turn';
 /** Where whoever is granted a cubon stands: a room of floor 20, as good as any. */
 const HOME = roomAt('20/3/3');
 
-<<<<<<< HEAD
-/** The key of the room `page`'s address is of, null while it has none. */
-async function addressOf(page: PlayerPage): Promise<string | null> {
-  const hash = await page.evaluate('location.hash', z.string());
-  const address = await decodeAddress(planted, hash.slice(1));
-  return address && roomKey(address.at);
-}
-
-/** Clicks the line of `page`'s that says `words`. */
-const pressed = async (page: PlayerPage, words: string): Promise<unknown> =>
-  page.evaluate(
-    `[...document.querySelectorAll('button')].find(({ textContent }) => textContent.includes(${JSON.stringify(words)})).click()`,
-    z.unknown(),
-  );
-
-/** Resolves once `page` says `line`, which goes by itself, and keeps it up till the page is next shot. */
-const passes = async (page: PlayerPage, line: string): Promise<void> =>
-  once(
-    async () =>
-      isSo(
-        page,
-        `(() => {
-          if (!document.body.innerText.includes(${JSON.stringify(line)})) return false;
-          ${fadesHeldAt(3000)}
-          return true;
-        })()`,
-      ),
-    `Nothing said “${line}”`,
-  );
-
-=======
->>>>>>> origin/main
 /** The button that redeems the cubon in the hands, as page source; undefined there while none is out. */
 const REDEEM_BUTTON = `[...document.querySelectorAll('dialog[open] button')].find(({ textContent }) => textContent === 'Redeem')`;
 
@@ -127,11 +94,6 @@ const shootCarried = async (what: string, by: PlayerPage): Promise<void> => {
   await shoot(what, by);
   await by.press('KeyI');
   await by.drawn(2);
-<<<<<<< HEAD
-  await by.shoot(path.join(FRAMES, `${what}.jpg`));
-  await by.evaluate(FADES_LET_GO, z.unknown());
-=======
->>>>>>> origin/main
 };
 
 const NOBODYS = (): boolean => false;
