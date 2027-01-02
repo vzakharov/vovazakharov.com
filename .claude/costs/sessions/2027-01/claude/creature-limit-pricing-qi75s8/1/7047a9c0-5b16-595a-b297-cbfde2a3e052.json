@@ -1,29 +1,29 @@
 {
   "total": {
-    "inputTokens": 3980,
-    "cacheWrite5mTokens": 1893,
-    "cacheWrite1hTokens": 170961,
-    "cacheReadTokens": 3695434,
-    "outputTokens": 31127,
-    "thinkingTokens": 8781,
-    "responses": 22,
-    "costUsd": 2.74331934
+    "inputTokens": 48732,
+    "cacheWrite5mTokens": 2131,
+    "cacheWrite1hTokens": 198086,
+    "cacheReadTokens": 5158842,
+    "outputTokens": 44836,
+    "thinkingTokens": 14463,
+    "responses": 33,
+    "costUsd": 3.4846123400000004
   },
   "estimate": {
-    "at": "2027-01-02T07:52:34.943Z",
+    "at": "2027-01-02T09:13:01.629Z",
     "subjectLine": "docs: size how many creatures the cube can hold, and how to price them",
     "parts": [
       {
-        "hours": 3.0,
+        "hours": 5.0,
         "grade": "senior",
         "role": "architect",
-        "comment": "the limit has to be measured across bundle, frame time, tests and coupling before it can be named"
+        "comment": "the limit and the yearly cost have to be measured across bundle, tests, coupling and past runs, and set against how other games hold hundreds of creatures"
       },
       {
-        "hours": 1.0,
+        "hours": 2.0,
         "grade": "senior",
         "role": "game-designer",
-        "comment": "a price that rises with scarcity has to fit the cube's cubles, cubons and public ledger"
+        "comment": "a price that rises with scarcity or with the queue has to fit the cube's cubles, cubons and public ledger"
       }
     ],
     "comment": null
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01DaohkFQ8NcWssRqGy1Bpib",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-02T07:44:00.144Z",
-  "lastResponseAt": "2027-01-02T08:48:47.543Z",
+  "lastResponseAt": "2027-01-02T09:13:11.553Z",
   "pricesAsOf": "2026-12-22",
-  "claudeCodeTotalUsd": null,
+  "claudeCodeTotalUsd": 2.7956524000000003,
   "ownTurns": {
-    "inputTokens": 36,
+    "inputTokens": 47,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 170961,
-    "cacheReadTokens": 3255403,
-    "outputTokens": 25323,
-    "thinkingTokens": 8781,
-    "responses": 18,
-    "costUsd": 2.5253726000000003
+    "cacheWrite1hTokens": 198086,
+    "cacheReadTokens": 4471399,
+    "outputTokens": 34905,
+    "thinkingTokens": 14463,
+    "responses": 23,
+    "costUsd": 3.1772558
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,53 +77,53 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 2811,
-      "cacheWrite5mTokens": 1893,
-      "cacheWrite1hTokens": 170961,
-      "cacheReadTokens": 3682190,
-      "outputTokens": 30615,
-      "thinkingTokens": 8781,
-      "responses": 20,
-      "costUsd": 2.742814
+      "inputTokens": 3361,
+      "cacheWrite5mTokens": 2131,
+      "cacheWrite1hTokens": 198086,
+      "cacheReadTokens": 5131578,
+      "outputTokens": 40302,
+      "thinkingTokens": 14463,
+      "responses": 26,
+      "costUsd": 3.4475356
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 1169,
+      "inputTokens": 45371,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 13244,
-      "outputTokens": 512,
+      "cacheReadTokens": 27264,
+      "outputTokens": 4534,
       "thinkingTokens": 0,
-      "responses": 2,
-      "costUsd": 0.0005053400000000001
+      "responses": 7,
+      "costUsd": 0.03707674000000001
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": {
-    "events": 22,
-    "matched": 18,
-    "matchedTableUsd": 2.5253726000000003,
-    "matchedEventUsd": 2.5253726000000003,
+    "events": 33,
+    "matched": 23,
+    "matchedTableUsd": 3.1772558,
+    "matchedEventUsd": 3.1772558,
     "unseen": {
       "agent_classifier": {
-        "inputTokens": 1169,
+        "inputTokens": 2400,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 13244,
-        "outputTokens": 512,
+        "cacheReadTokens": 27264,
+        "outputTokens": 1202,
         "thinkingTokens": 0,
-        "responses": 2,
-        "costUsd": 0.0005053400000000001
+        "responses": 4,
+        "costUsd": 0.00111364
       },
       "prompt_suggestion": {
-        "inputTokens": 539,
-        "cacheWrite5mTokens": 1893,
+        "inputTokens": 1078,
+        "cacheWrite5mTokens": 2131,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 213645,
-        "outputTokens": 127,
+        "cacheReadTokens": 447037,
+        "outputTokens": 232,
         "thinkingTokens": 0,
-        "responses": 1,
-        "costUsd": 0.062569
+        "responses": 2,
+        "costUsd": 0.11540740000000001
       },
       "compact": {
         "inputTokens": 2236,
@@ -134,12 +134,22 @@
         "thinkingTokens": 0,
         "responses": 1,
         "costUsd": 0.15487240000000002
+      },
+      "web_search_tool": {
+        "inputTokens": 42971,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 0,
+        "outputTokens": 3332,
+        "thinkingTokens": 0,
+        "responses": 3,
+        "costUsd": 0.0359631
       }
     },
-    "lastAt": "2027-01-02T08:48:47.550Z"
+    "lastAt": "2027-01-02T09:13:13.554Z"
   },
   "operatorWords": {
-    "chat": 70,
+    "chat": 153,
     "review": 0,
     "threads": 0
   },
