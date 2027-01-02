@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 164541,
-    "cacheWrite5mTokens": 1931545,
-    "cacheWrite1hTokens": 3928233,
-    "cacheReadTokens": 184904427,
-    "outputTokens": 840910,
-    "thinkingTokens": 251976,
-    "responses": 954,
-    "costUsd": 94.47994105499986
+    "inputTokens": 165202,
+    "cacheWrite5mTokens": 1931647,
+    "cacheWrite1hTokens": 3930589,
+    "cacheReadTokens": 185635303,
+    "outputTokens": 841766,
+    "thinkingTokens": 251993,
+    "responses": 958,
+    "costUsd": 94.65860415499986
   },
   "estimate": {
     "at": "2027-01-02T11:30:35.250Z",
@@ -63,18 +63,18 @@
   "url": "https://claude.ai/code/session_01DaohkEdZyV5uQzAR3oAmR3",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-02T05:25:08.007Z",
-  "lastResponseAt": "2027-01-02T17:08:57.950Z",
+  "lastResponseAt": "2027-01-02T17:15:49.005Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 88.18520487500003,
   "ownTurns": {
-    "inputTokens": 1222,
+    "inputTokens": 1226,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 3928233,
-    "cacheReadTokens": 143050738,
-    "outputTokens": 488591,
-    "thinkingTokens": 157551,
-    "responses": 627,
-    "costUsd": 69.81271959999991
+    "cacheWrite1hTokens": 3930589,
+    "cacheReadTokens": 143533984,
+    "outputTokens": 489090,
+    "thinkingTokens": 157568,
+    "responses": 629,
+    "costUsd": 69.93821279999992
   },
   "subagents": {
     "inputTokens": 314,
@@ -88,24 +88,24 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 111368,
-      "cacheWrite5mTokens": 1909688,
-      "cacheWrite1hTokens": 3928233,
-      "cacheReadTokens": 184223794,
-      "outputTokens": 806267,
-      "thinkingTokens": 250643,
-      "responses": 850,
-      "costUsd": 94.43776379999993
+      "inputTokens": 111911,
+      "cacheWrite5mTokens": 1909790,
+      "cacheWrite1hTokens": 3930589,
+      "cacheReadTokens": 184947660,
+      "outputTokens": 806859,
+      "thinkingTokens": 250660,
+      "responses": 853,
+      "costUsd": 94.61621299999993
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 53173,
+      "inputTokens": 53291,
       "cacheWrite5mTokens": 21857,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 680633,
-      "outputTokens": 34643,
+      "cacheReadTokens": 687643,
+      "outputTokens": 34907,
       "thinkingTokens": 1333,
-      "responses": 104,
-      "costUsd": 0.04217725500000001
+      "responses": 105,
+      "costUsd": 0.042391155000000014
     }
   },
   "warnings": [],
@@ -605,30 +605,30 @@
     }
   ],
   "telemetry": {
-    "events": 954,
-    "matched": 774,
-    "matchedTableUsd": 87.52312617499992,
-    "matchedEventUsd": 87.52312617499992,
+    "events": 958,
+    "matched": 776,
+    "matchedTableUsd": 87.64861937499992,
+    "matchedEventUsd": 87.64861937499992,
     "unseen": {
       "prompt_suggestion": {
-        "inputTokens": 32340,
-        "cacheWrite5mTokens": 15963,
+        "inputTokens": 32879,
+        "cacheWrite5mTokens": 16065,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 14615792,
-        "outputTokens": 5240,
+        "cacheReadTokens": 14856412,
+        "outputTokens": 5333,
         "thinkingTokens": 0,
-        "responses": 60,
-        "costUsd": 3.2850224000000003
+        "responses": 61,
+        "costUsd": 3.3379784000000003
       },
       "agent_classifier": {
-        "inputTokens": 31405,
+        "inputTokens": 31523,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 676168,
-        "outputTokens": 27336,
+        "cacheReadTokens": 683178,
+        "outputTokens": 27600,
         "thinkingTokens": 0,
-        "responses": 100,
-        "costUsd": 0.023570180000000003
+        "responses": 101,
+        "costUsd": 0.023784080000000003
       },
       "compact": {
         "inputTokens": 77496,
@@ -661,7 +661,7 @@
         "costUsd": 0.012163199999999999
       }
     },
-    "lastAt": "2027-01-02T17:09:00.031Z"
+    "lastAt": "2027-01-02T17:15:50.673Z"
   },
   "operatorWords": {
     "chat": 475,
