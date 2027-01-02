@@ -7,12 +7,16 @@ tells of them said nothing of who drew them. Under each drawing on
 the cube, the one their badge has, taken from the receipt the public
 list keeps of the drawing.
 
-A drawing nobody in this world pinned names nobody, and its card says
-nothing of it: that of a player who has deleted their data, and the
-first three, which were pinned in a preview's world and hang on the
-site by the code alone.
+The first three were pinned in a preview's world, so no receipt of the
+site's names anybody, and the code says whose they are. Any other
+drawing with nobody on its receipt, such as that of a player who has
+deleted their data, has no name under it.
 
 The privacy page says that the name is shown there, and until when.
+
+Sole stops to swim twice as often. Its stops could be as far apart as
+its night had time for, 16.5 minutes between two swims at the longest,
+and are now three rooms apart at most, which makes it 6.4 minutes.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
