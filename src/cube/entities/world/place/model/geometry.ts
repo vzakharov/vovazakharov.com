@@ -88,17 +88,17 @@ export function faces(
           'ceiling',
         )
       : slabOf(view.topmost);
+  const wallsOf = (rooms: readonly Room[]): Quad[] =>
+    walls(rolled, slants, pose, rooms, opened, archOf, footOf);
   const walled = walledRooms(view);
   return [
     ...[...view.near, ...view.below, ...view.above].flatMap((room) =>
       slabOf(room),
     ),
     ...lid,
-    ...walls(rolled, slants, pose, view.near, opened, archOf, footOf),
-    ...walls(rolled, slants, pose, view.below, opened, archOf, footOf),
-    ...(view.overhead === null
-      ? []
-      : walls(rolled, slants, pose, [view.overhead], opened, archOf, footOf)),
+    ...wallsOf(view.near),
+    ...wallsOf(view.below),
+    ...(view.overhead === null ? [] : wallsOf([view.overhead])),
     ...walled.flatMap((room) =>
       pillars(
         slants,

@@ -20,6 +20,10 @@ export type Towns = {
   towns: number;
 };
 
+/** Whether the floor has a town so many towns east and south of its first. */
+export const isTown = ({ towns }: Towns, at: Spot): boolean =>
+  at.every((by) => by >= 0 && by < towns);
+
 /** What is at a place of the floor told from one of its towns. */
 type InTown = Placed<Spot> & { town: Town };
 
@@ -43,17 +47,13 @@ export const crossroadsIn = (at: Spot, corner: Corner): Crossroads => {
  * The line that comes to a corner on a side of the town at `at`, as the next
  * town past that side has it; null for any other corner, and where no town is.
  */
-export function passBeyond(
-  { townAt, towns }: Towns,
-  at: Spot,
-  on: Corner,
-): Leg | null {
+export function passBeyond(towns: Towns, at: Spot, on: Corner): Leg | null {
   if (isInTown(on)) return null;
   const [x, y] = placeOfCorner(on);
   const over = (by: number): number => (by === 0 ? -1 : by === TOWN ? 1 : 0);
   const beside: Spot = [at[0] + over(x), at[1] + over(y)];
-  if (beside.some((by) => by < 0 || by >= towns)) return null;
-  const town = townAt(beside);
+  if (!isTown(towns, beside)) return null;
+  const town = towns.townAt(beside);
   const [pass] =
     town.at.get(cornerAt(x - TOWN * over(x), y - TOWN * over(y))) ?? [];
   if (pass === undefined) {
@@ -64,14 +64,14 @@ export function passBeyond(
 
 /** The leg along the border that goes east or south of a crossroads; null for one that carries no line. */
 export function legBy(
-  { townAt, towns }: Towns,
+  towns: Towns,
   from: Crossroads,
   isUpright: boolean,
 ): Leg | null {
   const [i, j] = from;
   const at = [Math.floor(i / TOWN), Math.floor(j / TOWN)] as const;
-  if (at.some((on) => on < 0 || on >= towns)) return null;
-  const town = townAt(at);
+  if (!isTown(towns, at)) return null;
+  const town = towns.townAt(at);
   const pass = town.along.get(borderFrom(cornerIn(at, from), isUpright));
   return pass === undefined ? null : { at, town, ...pass };
 }

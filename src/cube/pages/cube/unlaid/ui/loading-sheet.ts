@@ -7,6 +7,7 @@ import {
   paintStrokes,
   strokes,
 } from '@/cube/shared/lettering';
+import { cssHex } from '@/cube/shared/lib/colour';
 import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
 import { cubeMark, MARK_INKS } from '@/cube/entities/label';
 
@@ -16,12 +17,10 @@ import { glitchOf, SHEET_FRAMES } from '../lib/glitches';
 const WIDE = 768;
 const TALL = Math.round(WIDE * CEILING_HEIGHT);
 
-const css = (ink: number): string => `#${ink.toString(16).padStart(6, '0')}`;
-
 const INKS = {
-  ground: css(MARK_INKS.side),
-  grey: css(MARK_INKS.floors),
-  light: css(MARK_INKS.lines),
+  ground: cssHex(MARK_INKS.side),
+  grey: cssHex(MARK_INKS.floors),
+  light: cssHex(MARK_INKS.lines),
 };
 
 /** The lines of it: what each says, how high its capitals are and where its foot is, in pixels. */
@@ -68,7 +67,7 @@ const wideOf = ({ text, cap }: Lettered): number => measure(text, LATIN) * cap;
 function drawMark(context: Context, x: number, y: number): void {
   const mark = cubeMark([0, 0], MARK.half);
   for (const part of ['side', 'floors', 'lines'] as const) {
-    context.fillStyle = css(MARK_INKS[part]);
+    context.fillStyle = cssHex(MARK_INKS[part]);
     for (const patch of mark[part]) {
       context.beginPath();
       for (const [along, up] of patch) context.lineTo(x + along, y - up);

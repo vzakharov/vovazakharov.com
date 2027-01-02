@@ -8,6 +8,8 @@ export {
   type Corner,
   type Crossroads,
   isInTown,
+  isSameSpot,
+  lengthBetween,
   placeOfCorner,
   type Spot,
   squaredBetween,

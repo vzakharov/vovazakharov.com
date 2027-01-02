@@ -19,6 +19,7 @@ import {
   STARTS_IN_MS,
 } from './rehearsal-page';
 
+import { BUILD_SWITCHES } from '@/cube/scripts/lib/artifact';
 import { WITH_MOUSE } from '@/cube/scripts/lib/cube-page';
 import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
@@ -146,12 +147,10 @@ export async function rehearsed(
         path.join(kept, 'state'),
         '--var',
         `CUBE_SECRET:${SECRET}`,
-        '--define',
-        `process.env.NEXT_PUBLIC_CUBE_SLANTS:'${process.env.NEXT_PUBLIC_CUBE_SLANTS ?? 'on'}'`,
-        '--define',
-        `process.env.NEXT_PUBLIC_CUBE_TUNNEL_SLANTS:'${process.env.NEXT_PUBLIC_CUBE_TUNNEL_SLANTS ?? 'on'}'`,
-        '--define',
-        `process.env.NEXT_PUBLIC_CUBE_STATION_ARCHES:'${process.env.NEXT_PUBLIC_CUBE_STATION_ARCHES ?? 'on'}'`,
+        ...Object.entries(BUILD_SWITCHES).flatMap(([name, value]) => [
+          '--define',
+          `${name}:${value}`,
+        ]),
         '--show-interactive-dev-session=false',
       ],
       REPO_ROOT,
