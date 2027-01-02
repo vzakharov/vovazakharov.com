@@ -150,10 +150,10 @@ kill. Besides:
   `drawing` entry names the `creature`. The server hangs what is missing as it
   wakes, in every world: a drawing pinned in that very world stays where it is,
   and any other goes, as nobody's, to the restroom its code names, or where that
-  is taken to one rolled by the creature's name. Whose it is, the receipt alone
-  says: `ASK=sign pnpm tend:drawing` gives one of nobody's its player back, and
-  `ASK=bring` hangs a drawing of one world in another, as its player's, so that
-  a creature made of it is there by its maker.
+  is taken to one rolled by the creature's name. Whose it is, its receipt says:
+  `ASK=sign pnpm tend:drawing` writes a player onto one that is nobody's, and
+  `ASK=bring` hangs a drawing of one world in another as its player's, so that a
+  creature made of it bears their name there.
 - **A drawing is pinned under CC0**, which a screen asks for and the entry says.
   Only those may go into a public repository, so only of those is anything made.
 - **Hidden is a word in the ledger**: the `drawing` entry's `fate`. Open pages

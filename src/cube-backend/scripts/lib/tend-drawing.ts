@@ -70,7 +70,7 @@ function hungIn(entries: readonly Entry[], { room, pinnedAt }: Asked): Hung {
   return hung;
 }
 
-/** What to sign to have the drawing `there` brought, as the player's its receipt names, or the one's `asked` for, among those `known`. */
+/** What to sign to have the drawing `there` brought, by whoever its receipt names, or by the player `asked` for, one of those `known`. */
 function bringing(
   known: readonly Entry[],
   asked: Asked,
@@ -91,7 +91,7 @@ function bringing(
   };
 }
 
-/** What to sign for what is `asked`, by how `entries` have the drawing now, and those of the world it names, if any; throws where it cannot be done. */
+/** What to sign for what is `askedFor`, by how `entries` have the drawing now, and what is `there`, in the other world it names, if any; throws where it cannot be done. */
 export function tendingFor(
   entries: readonly Entry[],
   askedFor: AskedFor,

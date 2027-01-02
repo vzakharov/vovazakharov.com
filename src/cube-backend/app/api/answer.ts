@@ -191,7 +191,7 @@ async function signedIn<Said>(
   return said;
 }
 
-/** The answer to what was done, or to what was not for a `refusal`, in the words of `errors`. */
+/** A 204 where it was done, or a 409 with why not, in the words `errors` has for the `refusal`. */
 const answered = <Refused extends string>(
   refusal: Refused | null,
   errors: Readonly<Record<Refused, string>>,

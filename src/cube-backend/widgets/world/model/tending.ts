@@ -39,10 +39,10 @@ function hangs(
 /**
  * Does to a drawing at `now` what `tending` says, or says why not: one that was
  * changed since that was signed, or is gone, is left as it is, and the strokes
- * of one a creature climbs out of are the code's to change. Only of such a one
- * can it be said anew whose it is, and never to take it from one player for
- * another. How a drawing twitches, bulges and cries, every page works out for
- * itself. Runs inside one transaction.
+ * of one a creature climbs out of are the code's to change. Only such a one can
+ * be signed anew, and never from one player over to another. How a drawing
+ * twitches, bulges and cries, every page works out for itself. Runs inside one
+ * transaction.
  */
 export function tends(
   floor: Floor,

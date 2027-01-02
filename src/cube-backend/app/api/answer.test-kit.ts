@@ -46,7 +46,7 @@ export function worker({ isPreview = false } = {}) {
   const log = logger(sink, { ray: 'r1' });
   const forgotten: Forgotten[] = [];
   const tended: Tending[] = [];
-  /** Does what it is told once, as the world does by the `seq` it moves on. */
+  /** Does each thing it is told once, as the world does. */
   const tend = async (tending: Tending): Promise<TendRefusal | null> => {
     if (tended.some((done) => isDeepStrictEqual(done, tending)))
       return 'changed';

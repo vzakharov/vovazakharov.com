@@ -53,13 +53,7 @@ export const tendingSchema = z.union([
 
 export type Tending = z.infer<typeof tendingSchema>;
 
-/**
- * Why a drawing was left as it is: it was `changed` since, or is gone; its
- * strokes are the code's, as it is `living`; nothing climbs out of it, so it is
- * its player's or nowhere, and `unmade`; it is `signed` by another player; the
- * restroom is `taken`, or is `no-restroom`; or it hangs in that world already,
- * and would `twice`.
- */
+/** Why a drawing was left as it is, or was not hung; `TEND_ERRORS` in `app/api` says each in words. */
 export const TEND_REFUSALS = [
   'changed',
   'living',

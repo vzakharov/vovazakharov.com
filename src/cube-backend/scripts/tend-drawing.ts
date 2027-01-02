@@ -12,14 +12,13 @@
  * - `redraw`: `STROKES`, the JSON of a sheet's strokes, hang in place of its
  *   player's own, which nobody is shown from then on;
  * - `undo-redraw`: its player's own hang again;
- * - `sign`: its receipt, which names nobody, as where a creature's drawing was
- *   pinned in another world, says from then on that it is `BY` a player; or,
- *   with `BY=nobody`, names its player no more. Only one a creature climbs out
- *   of can be signed;
- * - `bring`: the drawing that hangs in that restroom of the world `FROM` hangs
- *   in that of `WORLD` too, pinned at the same moment by the same player, or
- *   `BY` another. By that restroom and that moment a creature made of it takes
- *   it for its own in either world.
+ * - `sign`: the receipt of a creature's drawing that names nobody, as where that
+ *   was pinned in another world, says it is `BY` a player; with `BY=nobody`, it
+ *   names nobody again;
+ * - `bring`: the drawing in that restroom of the world `FROM` hangs in
+ *   `WORLD`'s too, pinned at the same moment by the same player, or `BY`
+ *   another. The restroom and the moment are what a creature made of it knows
+ *   it by, in either world.
  *
  * `BY` is a player who has signed in to `WORLD` or to `FROM`, by the name they
  * are shown by or by public ID. **One who never signed in to `WORLD` cannot take

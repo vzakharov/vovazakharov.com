@@ -117,9 +117,8 @@ export type CarriedPen = z.infer<typeof carriedPenSchema>;
  * the cubles paid for it are only `reserved`: all of them until a creature climbs
  * out of it, and none from then on. A creature's, its lines being in the code,
  * hangs as nobody's once its player's data is gone, or where no player pinned
- * it and its receipt has not been signed since. One pinned before its player was
- * asked for a `licence` has none. One pinned for nothing has the `cubon` that
- * paid for it.
+ * it, until its receipt is signed. One pinned before its player was asked for a
+ * `licence` has none. One pinned for nothing has the `cubon` that paid for it.
  */
 const hungDrawingSchema = ofRoomSchema.extend({
   ...tendedSchema.shape,

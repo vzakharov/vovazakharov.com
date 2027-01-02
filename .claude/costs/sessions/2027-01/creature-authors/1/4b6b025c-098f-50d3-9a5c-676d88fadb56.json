@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 141906,
-    "cacheWrite5mTokens": 2163486,
+    "inputTokens": 141912,
+    "cacheWrite5mTokens": 2190665,
     "cacheWrite1hTokens": 3200203,
-    "cacheReadTokens": 139019068,
-    "outputTokens": 884561,
-    "thinkingTokens": 290055,
-    "responses": 669,
-    "costUsd": 82.34973408000002
+    "cacheReadTokens": 140096775,
+    "outputTokens": 895173,
+    "thinkingTokens": 294480,
+    "responses": 673,
+    "costUsd": 82.91343448
   },
   "estimate": {
     "at": "2027-01-02T10:12:53.197Z",
@@ -73,7 +73,7 @@
   "url": "https://claude.ai/code/session_01DaohkBkV85aemE7qr1yj66",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-02T04:12:17.478Z",
-  "lastResponseAt": "2027-01-02T10:37:37.978Z",
+  "lastResponseAt": "2027-01-02T10:39:14.148Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 75.19860819999997,
   "ownTurns": {
@@ -87,25 +87,25 @@
     "costUsd": 55.8214192
   },
   "subagents": {
-    "inputTokens": 321,
-    "cacheWrite5mTokens": 2160027,
+    "inputTokens": 327,
+    "cacheWrite5mTokens": 2187206,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 32975583,
-    "outputTokens": 282811,
-    "thinkingTokens": 108063,
-    "responses": 172,
-    "costUsd": 23.052755599999998
+    "cacheReadTokens": 34053290,
+    "outputTokens": 293423,
+    "thinkingTokens": 112488,
+    "responses": 176,
+    "costUsd": 23.616456
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 135417,
-      "cacheWrite5mTokens": 2163486,
+      "inputTokens": 135423,
+      "cacheWrite5mTokens": 2190665,
       "cacheWrite1hTokens": 3200203,
-      "cacheReadTokens": 138885050,
-      "outputTokens": 880079,
-      "thinkingTokens": 290055,
-      "responses": 648,
-      "costUsd": 82.345504
+      "cacheReadTokens": 139962757,
+      "outputTokens": 890691,
+      "thinkingTokens": 294480,
+      "responses": 652,
+      "costUsd": 82.9092044
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 6489,
@@ -570,7 +570,7 @@
   "branchLines": {
     ".yml": 11,
     ".md": 287,
-    ".ts": 561,
+    ".ts": 549,
     ".tsx": 9,
     ".scss": 10,
     ".json": 1
