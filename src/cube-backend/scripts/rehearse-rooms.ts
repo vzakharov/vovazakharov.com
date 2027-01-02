@@ -215,8 +215,14 @@ await rehearsed(async ({ hurry, player }) => {
   await sized(1);
   const shoot = async (what: string): Promise<void> =>
     page.shoot(path.join(FRAMES, `${what}.jpg`));
+  /**
+   * Resolves once the world has answered: a page whose clock then leaps gives
+   * its connection up, and fails for anything still unanswered on it.
+   */
   const given = async (count: number): Promise<void> => {
-    await page.evaluate(`void cube.giveCubles(${String(count)})`, z.unknown());
+    await page.evaluate(`cube.giveCubles(${String(count)})`, z.number(), {
+      awaitPromise: true,
+    });
   };
   const standsOn = async (n: number): Promise<void> => {
     await gone(page);
