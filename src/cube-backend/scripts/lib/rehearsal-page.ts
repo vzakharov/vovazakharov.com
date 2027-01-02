@@ -1,6 +1,7 @@
 /** What a rehearsal does with a page of a player's. */
 import fs from 'node:fs';
 import path from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
 
 import { pick } from '@/kernel/shared/lib/collections';
@@ -42,6 +43,12 @@ export const STARTS_IN_MS = 600_000;
 /** The pages' size. A small one draws the faster on a machine with no GPU. */
 const VIEWPORT = { width: 800, height: 500 };
 
+/** Frames a page draws anew at a shot's detail before it is taken: each is made of the last few. */
+const SETTLES = 4;
+
+/** How long a page that may draw no more is given for those, in milliseconds. */
+const SETTLES_IN_MS = 20_000;
+
 /** The middle of the page, where only the canvas draws. */
 const MIDDLE = { x: 200, y: 150, width: 400, height: 200, scale: 1 };
 
@@ -52,6 +59,14 @@ const DRAWN_BYTES = 8000;
 const IDENTITY_KEY = 'cube.player';
 
 const satSchema = z.array(seatingSchema);
+
+/** A page's width and height, and how many pixels it has to each of theirs: one, unless told. */
+type Size = {
+  width: number;
+  height: number;
+  density?: number;
+  isMobile?: boolean;
+};
 
 /** A player's page: its tab, and what a rehearsal does with it. */
 export type PlayerPage = ReturnType<typeof playerPage>;
@@ -64,6 +79,26 @@ export function playerPage(
   /** What the page runs before its own scripts, each opening's in place of the last. */
   const scripts: string[] = [];
   const mark = anyId();
+  let size: Size = VIEWPORT;
+  /** The share of its pixels a side the page is drawn at, but for its shots. */
+  let detail = 1;
+  const drawAt = async (share: number): Promise<void> => {
+    const { width, height, density = 1, isMobile = false } = size;
+    await tab.send('Emulation.setDeviceMetricsOverride', {
+      width,
+      height,
+      deviceScaleFactor: density * share,
+      mobile: isMobile,
+    });
+  };
+  /** Has the page drawn at `share` of its pixels a side at least while `look` looks at it. */
+  const finely = async <T>(look: () => Promise<T>, share = 1): Promise<T> => {
+    if (detail >= share) return look();
+    await drawAt(share);
+    const seen = await look();
+    await drawAt(detail);
+    return seen;
+  };
   const press = async (code: string, isDown: boolean) =>
     tab.send('Input.dispatchKeyEvent', {
       type: isDown ? 'keyDown' : 'keyUp',
@@ -84,15 +119,16 @@ export function playerPage(
     );
   };
   /** Resolves once the canvas shows the rooms, which it does when their shaders are compiled. */
-  const shown = async (): Promise<void> => {
-    await poll(
-      async () => {
-        const shot = await shotOf(tab, { format: 'png', clip: MIDDLE });
-        return shot.length > DRAWN_BYTES;
-      },
-      { timeoutMs: STARTS_IN_MS, everyMs: 200, missing: 'No room was drawn' },
-    );
-  };
+  const shown = async (): Promise<void> =>
+    finely(async () => {
+      await poll(
+        async () => {
+          const shot = await shotOf(tab, { format: 'png', clip: MIDDLE });
+          return shot.length > DRAWN_BYTES;
+        },
+        { timeoutMs: STARTS_IN_MS, everyMs: 200, missing: 'No room was drawn' },
+      );
+    });
   /** Page source that has the player signed in from `now` on. */
   const signedInAt = async (now: number): Promise<string> => {
     const session = await sealed(SECRET, { publicId: id, mark }, new Date(now));
@@ -133,19 +169,50 @@ export function playerPage(
       },
     );
   };
+  const goBy = async (clock: RehearsalClock): Promise<void> => {
+    await tab.evaluate(`window.hurry?.(${JSON.stringify(clock)})`, z.unknown());
+  };
+  /**
+   * Shoots the page once it has `settled` at a shot's detail. Its clock stands
+   * meanwhile, or what the shot is of would be over by then.
+   */
+  const shotTo = async (
+    file: string,
+    settled: () => Promise<unknown>,
+    share?: number,
+  ): Promise<void> => {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const taken = async (): Promise<Buffer> =>
+      shotOf(tab, { format: 'jpeg', quality: 82 });
+    const stilled = async (): Promise<Buffer> => {
+      const real = Date.now();
+      await goBy({ real, world: readAt(clockNow(), real), rate: 0 });
+      const still = await finely(async () => {
+        await settled();
+        return taken();
+      }, share);
+      await goBy(clockNow());
+      return still;
+    };
+    const shot = detail < 1 ? await stilled() : await taken();
+    fs.writeFileSync(file, shot);
+    process.stdout.write(`shot ${path.relative(REPO_ROOT, file)}\n`);
+  };
   return {
     id,
     open,
     drawn,
     shown,
     ...pick(tab, 'evaluate', 'send'),
-    /** Has the page drawn at `detail` of its pixels a side: the fewer, the faster. */
-    drawAt: async (detail: number): Promise<void> => {
-      await tab.send('Emulation.setDeviceMetricsOverride', {
-        ...VIEWPORT,
-        deviceScaleFactor: detail,
-        mobile: false,
-      });
+    /** Gives the page another size than every page starts with, or that one again. */
+    sized: async (next: Size = VIEWPORT): Promise<void> => {
+      size = next;
+      await drawAt(detail);
+    },
+    /** Has the page drawn at `share` of its pixels a side, but for its shots: the fewer, the faster. */
+    drawAt: async (share: number): Promise<void> => {
+      detail = share;
+      await drawAt(share);
     },
     /** Opens the cube anew with the player at `pose`. */
     standAt: async (pose: Pose): Promise<void> => {
@@ -193,13 +260,13 @@ export function playerPage(
       tab.evaluate('window.told', heardSchema.array()),
     /** All the page has said of what its player does at arcade machines since it opened. */
     sat: async (): Promise<Seating[]> => tab.evaluate('window.sat', satSchema),
-    shoot: async (file: string): Promise<void> => {
-      fs.mkdirSync(path.dirname(file), { recursive: true });
-      fs.writeFileSync(
-        file,
-        await shotOf(tab, { format: 'jpeg', quality: 82 }),
-      );
-      process.stdout.write(`shot ${path.relative(REPO_ROOT, file)}\n`);
-    },
+    /** Shoots the page, with `share` of its pixels a side at least. */
+    shoot: async (file: string, share?: number): Promise<void> =>
+      shotTo(file, async () => drawn(SETTLES), share),
+    /** Shoots the page as it stands, though it may draw no more. */
+    caught: async (file: string): Promise<void> =>
+      shotTo(file, async () =>
+        Promise.race([drawn(SETTLES), sleep(SETTLES_IN_MS)]),
+      ),
   };
 }

@@ -242,11 +242,9 @@ await rehearsed(async (rig) => {
   // The same on a phone, whose button stands in for the key.
   const sized = async (isPhone: boolean): Promise<void> => {
     await page.send('Emulation.setTouchEmulationEnabled', { enabled: isPhone });
-    await page.send('Emulation.setDeviceMetricsOverride', {
-      ...(isPhone ? { width: 390, height: 780 } : { width: 800, height: 500 }),
-      deviceScaleFactor: 1,
-      mobile: isPhone,
-    });
+    await page.sized(
+      isPhone ? { width: 390, height: 780, isMobile: true } : undefined,
+    );
   };
   await sized(true);
   await page.standAt(eyeAtSpot(0.45));

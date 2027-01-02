@@ -34,6 +34,12 @@ import { isSoftware, rendererOf } from '@/scene/scripts/lib/renderer';
 /** How fast the clock goes in a scene that a card draws, against the machine's. */
 const ON_A_CARD = 1;
 
+/**
+ * The share of its pixels a side a page is drawn at where no card draws it, but
+ * for its shots: some thirty times as many frames a second as at all of them.
+ */
+const SKETCHED = 0.1;
+
 /** Runs `command` as a process group of its own, saying what it said in `log`. */
 function started(command: string, args: string[], cwd: string, log: string) {
   const out = fs.openSync(log, 'w');
@@ -207,7 +213,7 @@ export async function rehearsed(
           const id = anyId();
           const page = playerPage(tab, id, () => clock);
           pages.push(page);
-          await page.drawAt(1);
+          await page.drawAt(isSlow ? SKETCHED : 1);
           return page;
         },
       }),
@@ -216,7 +222,7 @@ export async function rehearsed(
   } catch (error) {
     await Promise.allSettled(
       pages.map(async (page, at) =>
-        page.shoot(path.join(REPO_ROOT, `tmp/cube/failed-${String(at)}.jpg`)),
+        page.caught(path.join(REPO_ROOT, `tmp/cube/failed-${String(at)}.jpg`)),
       ),
     );
     const said = fs.existsSync(workerLog)

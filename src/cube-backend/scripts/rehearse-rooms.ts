@@ -206,19 +206,15 @@ await rehearsed(async ({ hurry, player }) => {
   const page = await player();
   /** Room for a list of three to be seen whole, on a phone where told so, `density` pixels to a pixel. */
   const sized = async (density: number, onPhone = false): Promise<void> => {
-    await page.send('Emulation.setDeviceMetricsOverride', {
+    await page.sized({
       ...(onPhone ? { width: 390, height: 780 } : { width: 1100, height: 520 }),
-      deviceScaleFactor: density,
-      mobile: false,
+      density,
     });
   };
   await sized(1);
   const shoot = async (what: string): Promise<void> =>
     page.shoot(path.join(FRAMES, `${what}.jpg`));
-  /**
-   * Resolves once the world has answered: a page whose clock then leaps gives
-   * its connection up, and fails for anything still unanswered on it.
-   */
+  /** Resolves once the world has given them, and fails where it refuses. */
   const given = async (count: number): Promise<void> => {
     await page.evaluate(`cube.giveCubles(${String(count)})`, z.number(), {
       awaitPromise: true,
