@@ -53,12 +53,19 @@ it('takes nobody to a room that is not theirs, nor a tax for it', async () => {
   assert.equal(anna.balance(), TAX);
 });
 
-it('takes nobody a cuble short, and nobody dead', async () => {
+it('is free to whoever is short of the tax, and takes none of what they have', async () => {
   const world = standing();
   const anna = await owner(world, TAX - 1);
-  assert.equal(await anna.ask(go), 'short');
+  assert.equal(await anna.ask(go), null);
   assert.equal(anna.balance(), TAX - 1);
-  await anna.ask({ do: 'free', count: 1 });
+  anna.close();
+  const [welcome] = (await world.signedIn(ANNA)).news('welcome');
+  assert.equal(welcome?.left?.room, go.room);
+});
+
+it('takes nobody dead', async () => {
+  const world = standing();
+  const anna = await owner(world, TAX);
   world.being(({ kill }) => {
     kill(ANNA, deathIn(DEEP));
   });

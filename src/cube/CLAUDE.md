@@ -43,9 +43,9 @@ catches a breach of any of them:
   for whoever comes next. Whatever is sold is a `Payable` with its base price in
   `entities/world/thing/model/price.ts`, dearer the higher the floor; what costs
   the same on every floor is a tax, on getting somewhere, never on a thing, with
-  its rate in the same file. A score is the one thing sold at one price
-  everywhere, `SCORE_PRICE`, kept beside its entry since `/cube/arcade` sells it
-  too and holds no floors.
+  its rate in the same file, and it stops nobody: whoever is short of it pays
+  none. A score is the one thing sold at one price everywhere, `SCORE_PRICE`,
+  kept beside its entry since `/cube/arcade` sells it too and holds no floors.
 
 A purchase is an `Entry` of the one ledger
 (`shared/backend-protocol/ledger.ts`), held by the server and copied to the
