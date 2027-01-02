@@ -44,6 +44,9 @@ export type Gazing = Heading & {
   elevation: number;
 };
 
+/** A gaze's own axes, unit and square to each other, in its room's frame. */
+export type Gaze = { ahead: Vec3; right: Vec3; up: Vec3 };
+
 /** Which room a thing is in, and where in it. */
 export type Spotted = Room & InRoom;
 

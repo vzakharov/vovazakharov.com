@@ -20,6 +20,7 @@ import {
   BOX_OF_TWO,
   DEEP,
   idOf,
+  inSight,
   light,
   mannequinOn,
   ownerOf,
@@ -205,6 +206,28 @@ describe('striking a match', () => {
     };
     await strikes(BOX);
     await strikes(LOOSE);
+  });
+
+  it('shows on the body of whoever struck it by the moment the beings fear it from, and only where it was', async () => {
+    const { signedIn, clock } = standing();
+    const [anna, boris] = [await signedIn(ANNA), await signedIn(BORIS)];
+    await boris.watch(DEEP);
+    await anna.stand(DEEP);
+    const struckSeen = () =>
+      [...inSight(boris).values()].map(({ struck }) => struck);
+    await anna.ask(strike);
+    assert.deepEqual(struckSeen(), [undefined], 'no box to strike it on');
+    await anna.ask(take);
+    clock.now += 60_000;
+    await anna.ask(strike);
+    const at = clock.now;
+    assert.deepEqual(struckSeen(), [at]);
+    clock.now += 1000;
+    await anna.stand({ ...DEEP });
+    assert.deepEqual(struckSeen(), [at]);
+    // The figure a player leaves behind holds nothing.
+    anna.close();
+    assert.deepEqual(struckSeen(), [undefined]);
   });
 });
 

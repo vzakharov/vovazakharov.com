@@ -171,7 +171,7 @@ export class Seats<F extends Following> {
     };
 
     return {
-      ...pick(body, 'film', 'hear', 'talk', 'wear'),
+      ...pick(body, 'film', 'hear', 'strike', 'talk', 'wear'),
       move: (movement: Movement): void => {
         body.move(movement);
         const { pose, ashore } = movement;

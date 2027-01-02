@@ -1,9 +1,9 @@
 import type { WithEye } from '@/gpu/shared/view';
 
-import { cross, type Pose, type Vec3 } from '@/cube/entities/world';
+import { cross, type Gaze, type Pose, type Vec3 } from '@/cube/entities/world';
 
 /** An eye in its room's frame, and its gaze's own axes there. */
-export type View = WithEye & { ahead: Vec3; right: Vec3; up: Vec3 };
+export type View = WithEye & Gaze;
 
 export function viewOf({ u, v, eyeAbove, yaw, elevation }: Pose): View {
   const flat = Math.cos(elevation);

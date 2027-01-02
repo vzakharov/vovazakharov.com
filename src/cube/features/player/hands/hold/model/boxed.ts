@@ -1,10 +1,12 @@
 import {
+  acrossPinch,
   type Axes,
   CM,
   dot,
   inAxes,
   MATCHBOX,
   plus,
+  shutAround,
   squared,
   type ThingAt,
   times,
@@ -12,13 +14,9 @@ import {
 } from '@/cube/entities/world';
 
 import type { View } from '../../../body';
-import { acrossPinch, shutAround } from './pinch';
 
 /** How far shut a hand is on the box, its lid and floor between the pads. */
 export const ON_BOX = shutAround(MATCHBOX.tall / CM);
-
-/** How far up its stick a match is pinched, in room sides. */
-export const MATCH_GRIP = 0.0032;
 
 /** How far out of the pinch the box's middle is, along the fingers, in cm. */
 export const BOX_OUT = 3.6;

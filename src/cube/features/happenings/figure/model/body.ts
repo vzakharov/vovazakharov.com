@@ -24,15 +24,7 @@ import {
   type Turn,
   turned,
 } from '../../solid';
-
-/**
- * An arm: swung forward from hanging and spread out from the body, radians,
- * its forearm bent a further `elbow` forward; or held straight out at a point
- * of the room's frame, or `raised` a share of the way to it from hanging.
- */
-export type Arm =
-  | { armSwing: number; splayed: number; elbow?: number }
-  | { toward: Vec3; raised?: number };
+import type { Arm } from './arm';
 
 /** A leg: its thigh swung forward from hanging, its shin bent back, radians. */
 export type Leg = { thigh: number; shinBack: number };
@@ -71,8 +63,6 @@ export type Stance = {
 
 /** How far from what it is thrown at a head stops, in body heights. */
 const STOPS = 0.05;
-
-export const ARM_DOWN = { armSwing: 0, splayed: 0.06 } as const satisfies Arm;
 
 /**
  * What a figure's clothes and its head are made of, and how long its arms are,

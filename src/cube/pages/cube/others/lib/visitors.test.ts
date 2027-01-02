@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { pick } from '@/kernel/shared/lib/collections';
+
 import { themeOf } from '@/cube/entities/theme';
 import { arrivedOn, roomAt, roomKey } from '@/cube/entities/world';
 import { someoneAt } from '@/cube/features/happenings';
@@ -18,6 +20,9 @@ import {
 const ear = { ...arrivedOn(66), x: 2n ** 64n, y: 2n ** 64n };
 /** The figure `track` draws at `now`, on a clock standing still. */
 const shown = (track: Track, now: number) => someoneAt(bodyOn(track, now), 0);
+/** What the body `track` follows has on it at `now`. */
+const onIt = (track: Track, now: number) =>
+  pick(bodyOn(track, now), 'badge', 'struck');
 const next = { ...ear, y: ear.y + 1n };
 const source = { ...next, room: roomKey(next) };
 
@@ -146,12 +151,15 @@ describe('nearby walkers', () => {
     tracks.delete(walking);
     assert.deepEqual(positions(), []);
   });
-  it('keeps the badge a body was last told of with, as it walks and as it snaps', () => {
-    const badge = 'Mey Buzbof';
-    const named = moved(undefined, source, 0, { badge });
-    const on = moved(named, { ...source, u: 0.6 }, MOVE_MS, { badge });
-    assert.equal(bodyOn(on, MOVE_MS).badge, badge);
-    assert.equal(bodyOn(moved(on, source, 2 * MOVE_MS), 0).badge, undefined);
+  it('keeps what a body was last told of with on it, as it walks and as it snaps', () => {
+    const worn = { badge: 'Mey Buzbof', struck: 1000 };
+    const told = moved(undefined, source, 0, worn);
+    const on = moved(told, { ...source, u: 0.6 }, MOVE_MS, worn);
+    assert.deepEqual([onIt(told, 0), onIt(on, MOVE_MS)], [worn, worn]);
+    assert.deepEqual(onIt(moved(on, source, 2 * MOVE_MS), 0), {
+      badge: undefined,
+      struck: undefined,
+    });
   });
   it('walks smoothly across a room boundary and settles in place', () => {
     const before = moved(undefined, { ...ear, room: roomKey(ear), v: 0.98 }, 0);

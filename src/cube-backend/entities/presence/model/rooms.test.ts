@@ -275,6 +275,31 @@ describe('live rooms', () => {
     assert.deepEqual(sees.events.slice(4), [{ id: 'body', pose: null }, worn]);
   });
 
+  it('tells of a struck match to who sees the body, whenever they come, and not to who hears it', () => {
+    const rooms = new Rooms();
+    const [body, sees, hears, late] = ['body', 'sees', 'hears', 'late'].map(
+      (id) => join(rooms, id),
+    );
+    assert.ok(body && sees && hears && late);
+    const watch = [west.room];
+    sees.move({ pose: west, watch });
+    const above = { ...west, room: '6/0/0' };
+    hears.move({ pose: above, watch: [], listen: watch });
+    body.wear('Mey Buzbof');
+    body.move({ pose: west });
+    body.strike(1000);
+    body.move({ pose: west, step: 1 });
+    const lit = { id: 'body', pose: west, badge: 'Mey Buzbof', struck: 1000 };
+    const step = { strength: 1, count: 1 };
+    assert.deepEqual(sees.events.slice(1), [lit, { ...lit, step }]);
+    assert.deepEqual(hears.events, [{ id: 'body', pose: west, step }]);
+    late.move({ pose: east, watch });
+    assert.deepEqual(late.events.at(-1), lit);
+    // Whoever the body is next has struck nothing.
+    body.wear(null);
+    assert.deepEqual(sees.events.at(-1), { id: 'body', pose: west });
+  });
+
   it('accepts 65-bit coordinates and rejects invalid positions and oversized subscriptions', () => {
     const last = '66/36893488147419103231/0';
     assert.ok(

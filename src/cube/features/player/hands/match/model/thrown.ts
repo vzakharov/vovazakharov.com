@@ -4,12 +4,17 @@ import {
   burningAt,
   cross,
   dot,
+  flameOf,
+  flameQuads,
   MATCH,
   type MatchAt,
   matchQuads,
   minus,
   plus,
+  PUFF,
+  type Puff,
   type Quad,
+  smokeQuads,
   times,
   unit,
   UP,
@@ -23,7 +28,6 @@ import {
   type Thrown,
   type View,
 } from '../../../body';
-import { flameOf, flameQuads, PUFF, type Puff, smokeQuads } from './flame';
 import { matchPlaced } from './matches';
 
 /** How far a flight arcs over the straight way down, and how high the hop after it is, in room sides. */
@@ -124,9 +128,13 @@ export function thrownFlame(thrown: Thrown) {
   const { match, drawnAt } = pathOf(thrown)(flight);
   const caughtFor = was.caughtFor + thrownFor;
   const left = 1 - BLOWN * overFloor(flight);
-  const { reaches, bright } = flameOf({ ...was, caughtFor }, drawnAt);
+  const { over, reaches, bright } = flameOf(
+    match,
+    { ...was, caughtFor },
+    drawnAt,
+  );
   return {
-    foot: burningAt(match, drawnAt, was.burnt),
+    over,
     reaches: reaches * left,
     bright: bright * left,
     caughtFor,
@@ -161,7 +169,7 @@ export function thrownQuads(thrown: Thrown, facing: View): Quad[] {
       : []),
     ...(flame === null
       ? []
-      : flameQuads(flame.foot, flame.reaches, flame.caughtFor, seen)),
+      : flameQuads(flame.over, flame.reaches, flame.caughtFor, seen)),
     ...smokeQuads(
       puffAt,
       smoked + thrownFor,

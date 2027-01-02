@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { cross3 as cross, dot3 as dot, type Vec3 } from '@/gpu/shared/view';
+import {
+  cross3 as cross,
+  dot3 as dot,
+  scaled as times,
+  type Vec3,
+} from '@/gpu/shared/view';
 
-import { minus, type Quad } from '../../room';
-import { armsHand } from './arms-hand';
+import { minus, plus, type Quad } from '../../room';
+import { armsHand, armsPinch } from './arms-hand';
 import type { WhichHand } from './grip';
 import { CM } from './hand';
 import { NAIL } from './hand-shape';
@@ -22,6 +27,25 @@ const cornersOf = (quads: readonly Quad[]): Vec3[] =>
 
 const skinOf = (quads: readonly Quad[]): Vec3[] =>
   cornersOf(quads.filter(({ surface }) => surface === 'skin'));
+
+describe('armsPinch', () => {
+  it('is between the thumb and the forefinger of the hand that pinches, whosever and however small', () => {
+    for (const side of ['left', 'right'] as const) {
+      for (const scale of [1, 0.5]) {
+        const end = [AT, [0.6, 0.8, 0], [0, 0, 1], side, scale] as const;
+        const { centred, lengthwise, faceward } = armsPinch(...end);
+        const near = (toward: number) => {
+          const pad = plus(centred, times(faceward, toward * CM * scale));
+          const skin = skinOf(armsHand(...end, ROOM, 'pinching'));
+          return Math.min(...skin.map((at) => Math.hypot(...minus(at, pad))));
+        };
+        for (const toward of [1, -1])
+          assert.ok(near(toward) < 1.5 * CM * scale, `${side} ${toward}`);
+        assert.ok(Math.abs(dot(lengthwise, faceward)) < 1e-9);
+      }
+    }
+  });
+});
 
 describe('armsHand', () => {
   for (const side of ['left', 'right'] as const) {

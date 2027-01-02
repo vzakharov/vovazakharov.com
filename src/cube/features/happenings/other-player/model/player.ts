@@ -2,9 +2,10 @@ import type { Saying } from '@/kernel/shared/typings';
 
 import type { Scaling } from '@/scene/shared/lib/plane';
 
-import type { Badged } from '@/cube/shared/backend-protocol';
+import type { Worn } from '@/cube/shared/backend-protocol';
 import {
   armsHand,
+  armsPinch,
   cross,
   type Facet,
   facet,
@@ -15,11 +16,13 @@ import {
   times,
   unit,
   type Vec3,
+  type WhichHand,
 } from '@/cube/entities/world';
 
 import {
   type Afoot,
   bodyOf,
+  type Dress,
   DUMMY,
   type Faced,
   GROWN,
@@ -29,9 +32,17 @@ import {
   TRUNK,
 } from '../../figure';
 import { bar } from '../../solid';
+import {
+  type Firelight,
+  type Held,
+  heldAt,
+  heldLight,
+  heldQuads,
+  holdingUp,
+} from './held-match';
 
 /** Another player's body as it is at an instant. */
-export type SomePlayer = Faced & Scaling & Afoot & Badged;
+export type SomePlayer = Faced & Scaling & Afoot & Worn;
 
 /**
  * A badge as an office has it, in body heights: a clip gripping the left
@@ -121,49 +132,87 @@ function clipped(room: Room, joints: Joints) {
 }
 
 /** A mannequin's body, its arms cut short for a player's own hands. */
-const HANDED = { ...DUMMY, sleeves: 0.26 };
+const HANDED: Dress = { ...DUMMY, sleeves: 0.26 };
 
-/** Both of a player's hands, thumbs ahead and palms to the thighs while the arms hang. */
-const handsAt = ({ room, scale }: SomePlayer, { arms, side }: Joints): Quad[] =>
-  (['left', 'right'] as const).flatMap((which, index) => {
-    const { elbow, hand } = arms[index === 0 ? 0 : 1];
-    const inward = which === 'left' ? side : times(side, -1);
-    const along = unit(minus(hand, elbow));
-    return armsHand(hand, along, inward, which, scale, room);
-  });
+/**
+ * What `armsHand` and `armsPinch` take first of a player's hand: the thumb
+ * ahead and the palm to the thigh while the arm hangs.
+ */
+const handOn = ({ arms, side }: Joints, which: WhichHand) => {
+  const { elbow, hand } = arms[which === 'left' ? 0 : 1];
+  const inward = which === 'left' ? side : times(side, -1);
+  return [hand, unit(minus(hand, elbow)), inward, which] as const;
+};
 
-/** How a body with a player in it holds itself. */
-function stanceOf({ going }: SomePlayer, seconds: number): Stance {
+/** Where a player has what the thumb and forefinger of their right hand hold. */
+const pinchedBy = ({ scale }: Scaling, joints: Joints) =>
+  armsPinch(...handOn(joints, 'right'), scale);
+
+/** Both of a player's hands, and the match `held` in the right one. */
+function handsAt(
+  player: SomePlayer,
+  joints: Joints,
+  held: Held | null,
+): Quad[] {
+  const { room, scale } = player;
+  const empty = armsHand(...handOn(joints, 'left'), scale, room);
+  const right = handOn(joints, 'right');
+  return held === null
+    ? [...empty, ...armsHand(...right, scale, room)]
+    : [
+        ...empty,
+        ...armsHand(...right, scale, room, 'pinching'),
+        ...heldQuads(held, pinchedBy(player, joints), player),
+      ];
+}
+
+/** How a body with a player in it holds itself, a match `held` in its right hand. */
+function stanceOf(
+  { going }: SomePlayer,
+  seconds: number,
+  held: Held | null,
+): Stance {
   const stride = strideOf(going);
+  const [left, right] = stride.arms;
   return {
     ...stride,
+    arms: [left, held === null ? right : holdingUp(right, held)],
     headTurn: 0.04 * Math.sin(seconds),
     bowed: stride.bowed + 0.01 * Math.sin(seconds * 2),
   };
 }
 
-const standing = (player: SomePlayer, seconds: number, dress = DUMMY) => {
+const standing = (
+  player: SomePlayer,
+  seconds: number,
+  held: Held | null = null,
+  dress = HANDED,
+) => {
   const { room, feet, yaw, scale } = player;
-  const stance = stanceOf(player, seconds);
+  const stance = stanceOf(player, seconds, held);
   return bodyOf(room, feet, yaw, GROWN * scale, stance, dress);
 };
 
 /**
  * `player` at `seconds` on the clock, a badge they wear with the blank card it
  * has from afar: a mannequin's body with the hands a player sees as their own,
- * or, `fromAfar`, with a mannequin's stumps.
+ * or, `fromAfar`, with a mannequin's stumps, unless they hold up a match, whose
+ * flame is still to be seen from there.
  */
 export function playerAt(
   player: SomePlayer,
   seconds: number,
   fromAfar = false,
 ): Quad[] {
+  const held = heldAt(player, seconds);
+  const isHanded = held !== null || !fromAfar;
   const { legs, trunk, arms, skull, joints } = standing(
     player,
     seconds,
-    fromAfar ? DUMMY : HANDED,
+    held,
+    isHanded ? HANDED : DUMMY,
   );
-  const hands = fromAfar ? [] : handsAt(player, joints);
+  const hands = isHanded ? handsAt(player, joints, held) : [];
   const quads = [...legs, ...trunk, ...arms, ...hands, ...skull];
   return player.badge === undefined
     ? quads
@@ -176,4 +225,15 @@ export function badgeOf(player: SomePlayer, seconds: number): Badge | null {
   if (says === undefined) return null;
   const { face } = clipped(room, standing(player, seconds).joints);
   return { says, face };
+}
+
+/** The light of the match `player` holds up at `seconds` on the clock; null for none burning. */
+export function matchlightOf(
+  player: SomePlayer,
+  seconds: number,
+): Firelight | null {
+  const held = heldAt(player, seconds);
+  if (held === null) return null;
+  const { joints } = standing(player, seconds, held);
+  return heldLight(held, pinchedBy(player, joints), player);
 }

@@ -19,7 +19,7 @@ import {
 } from '../../../body';
 import { fromEye } from './boxed';
 import { leading, thingBetween } from './carried';
-import type { Coming } from './pinch';
+import type { Coming } from './coming';
 
 /** Where the middle of a box looked at is held. */
 const LOOKED_AT = { ahead: 0.046, right: 0, up: -0.002 } as const;

@@ -101,9 +101,9 @@ fn lightOf(s: Surf, m: Material) -> vec3f {
   return themeLight(s, m);
 }
 
-/// What a burning body's fire adds to a point of \`albedo\`. Nothing shades it,
-/// so past a wall it still reaches what faces it, and it dies out a little
-/// over a room away.
+/// What a burning body's fire, or the match in another player's hand, adds to a
+/// point of \`albedo\`. Nothing shades it, so past a wall it still reaches what
+/// faces it, and it dies out a little over a room away.
 fn firelight(in: Varying, normal: vec3f, albedo: vec3f) -> vec3f {
   let to = (uniforms.fire.xyz - in.position) * ROOM.x;
   let d2 = dot(to, to);

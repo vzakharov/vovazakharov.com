@@ -10,7 +10,6 @@ import {
 import { shortTurn, yawBetween } from '@/cube/shared/lib/turn';
 import {
   blended,
-  type InRoomOf,
   plus,
   type Quad,
   type Room,
@@ -26,9 +25,16 @@ import {
   GROWN,
   type Joints,
   type Leg,
+  mixed,
   type Stance,
   strideOf,
 } from '../../figure';
+import {
+  type Firelight,
+  matchlightOf,
+  playerAt,
+  type SomePlayer,
+} from '../../other-player';
 import { bar, puff, wisps, yawTo } from '../../solid';
 import { type OnStand, standPlate } from '../../staging';
 import { type Bared, bared, MOUTH_UP } from './bared';
@@ -42,7 +48,6 @@ import {
   flames,
   hissing,
 } from './fire';
-import { playerAt, type SomePlayer } from './player';
 
 /** One being out of all of them: what it is up to, and the seed of what is its alone. */
 export type Individual = Being & Seeded;
@@ -78,15 +83,6 @@ const flung = (side: number, seconds: number): Arm => ({
   armSwing: 2.75 + 0.55 * Math.sin(9.1 * seconds + 2 * side),
   splayed: 0.42 + 0.4 * Math.sin(7.3 * seconds + 1.3 + 2.4 * side),
 });
-
-/** An arm `share` of the way from one hold to another; one that points is raised to it from hanging. */
-const mixed = (from: Arm, to: Arm, share: number): Arm =>
-  'toward' in from || 'toward' in to
-    ? { ...to, ...('toward' in to && { raised: share }) }
-    : {
-        armSwing: lerp(from.armSwing, to.armSwing, share),
-        splayed: lerp(from.splayed, to.splayed, share),
-      };
 
 /** How far `someone`'s head is turned to keep on what it watches. */
 function watching({ feet, yaw, watches }: Someone): number {
@@ -318,7 +314,7 @@ const timed = (being: Being, epochMs: number) => ({
  * Any body but the viewer's own at `epochMs`, in its room's frame: a
  * mannequin at its gait, and on a being what its state puts on it — flames,
  * soot, steam, a face. The same for every viewer of one instant, but that a
- * player's hands are left out `fromAfar`.
+ * player's empty hands are left out `fromAfar`.
  */
 export function someoneAt(
   someone: Someone,
@@ -366,21 +362,21 @@ export function someoneAt(
   return quads;
 }
 
-/** A fire's light: its body's room, where it hangs in that room's frame, and how strong it is. */
-export type Firelight = InRoomOf & { hangs: Vec3; shines: number };
-
-/** The light a body gives at `epochMs`; null for one that is not on fire. */
+/** The light a body gives at `epochMs`, on fire or with a lit match in its hand; null for any other. */
 export function firelightOf(
-  { room, feet, scale, being }: Someone,
+  someone: Someone,
   epochMs: number,
 ): Firelight | null {
-  if (being === undefined) return null;
+  const { room, feet, scale, being } = someone;
+  if (being === undefined) return matchlightOf(someone, epochMs / 1000);
   const { seconds, age } = timed(being, epochMs);
   const burning = fireOf(being, age);
   if (burning === null) return null;
+  const { shines, flickers } = brightness(burning, seconds);
   return {
     room,
     hangs: plus(feet, times(UP, 1.05 * GROWN * scale)),
-    shines: scale * brightness(burning, seconds),
+    shines: scale * shines,
+    flickers,
   };
 }

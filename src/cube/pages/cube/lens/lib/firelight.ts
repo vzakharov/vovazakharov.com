@@ -12,11 +12,15 @@ export type Firelit = { fire: LitFrom };
 
 const UNLIT: LitFrom = [0, 0, 0, 0];
 
-/** Of `fires`, the one lighting the eye's room, `frame`, the most. */
+/**
+ * Of `fires`, the one lighting the eye's room, `frame`, the most, by what it
+ * gives when it does not flicker: two alike would else take turns, and the
+ * light jump between them.
+ */
 export function litFrom(frame: Room, fires: readonly Firelight[]): LitFrom {
   let brightest = UNLIT;
   let most = 0;
-  for (const { hangs: at, shines, room } of fires) {
+  for (const { hangs: at, shines, flickers, room } of fires) {
     const { origin, roomSide } = placed(frame, room);
     const x = origin[0] + at[0] * roomSide;
     const y = origin[1] + at[1] * roomSide;
@@ -24,7 +28,7 @@ export function litFrom(frame: Room, fires: readonly Firelight[]): LitFrom {
     const comes = shines / (0.1 + Math.hypot(x - 0.5, y, z - 0.5) ** 2);
     if (comes > most) {
       most = comes;
-      brightest = [x, y, z, shines * roomSide];
+      brightest = [x, y, z, shines * flickers * roomSide];
     }
   }
   return brightest;

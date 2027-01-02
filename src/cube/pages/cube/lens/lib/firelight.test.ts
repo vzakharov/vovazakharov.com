@@ -10,6 +10,7 @@ const fire = (over: Partial<Firelight> = {}): Firelight => ({
   room,
   hangs: [0.5, 0.3, 0.5],
   shines: 1,
+  flickers: 1,
   ...over,
 });
 
@@ -36,5 +37,20 @@ describe('the fire that lights a frame', () => {
       assert.equal(litFrom(room, fires)[3], 0.4);
     }
     assert.equal(litFrom(room, [far, next])[0], 1.5);
+  });
+
+  it('flickers, and stays the same one as another flares over it', () => {
+    for (const [flickers, over] of [
+      [0.6, 1.4],
+      [1, 0.6],
+    ] as const) {
+      const aside = fire({ hangs: [0.6, 0.3, 0.5], flickers: over });
+      assert.deepEqual(litFrom(room, [aside, fire({ flickers })]), [
+        0.5,
+        0.3,
+        0.5,
+        flickers,
+      ]);
+    }
   });
 });

@@ -8,6 +8,7 @@ import {
   isRoom,
   type Pose,
   type Quarter,
+  SMOKE_HANGS,
 } from '@/cube/entities/world';
 
 import { walk } from './body';
@@ -27,8 +28,6 @@ const FLIES = 0.58;
 const HOPS = 0.2;
 /** Seconds it lies there. */
 const LIES = 1.6;
-/** Seconds a puff of a dead match's smoke hangs, the last one over where it lay. */
-export const SMOKE_HANGS = 1.1;
 /** How many flights long the fall of one that meets no floor is: past the slab, to the floor below. */
 const PLUNGES = 1.3;
 

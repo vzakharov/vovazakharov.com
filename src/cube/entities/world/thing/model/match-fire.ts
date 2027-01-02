@@ -1,13 +1,22 @@
-import {
-  CM,
-  type InRoomOf,
-  plus,
-  type Quad,
-  times,
-  type Vec3,
-} from '@/cube/entities/world';
+import { ramp, smoothstep } from '@/scene/shared/lib/ease';
 
-import { type Burnt, rise, SMOKE_HANGS, type View } from '../../../body';
+import { scaled as times, type Vec3 } from '@/gpu/shared/view';
+
+import { MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
+
+import { CM } from '../../hand';
+import { type Gaze, type InRoomOf, plus, type Quad } from '../../room';
+import { burningAt, type MatchAt } from './match';
+
+/**
+ * How a match has burnt: it caught `caughtFor` seconds ago, out or not since, 0
+ * before it does, and is `burnt` that far down, 0 to 1.
+ */
+export type Burnt = { caughtFor: number; burnt: number };
+
+/** How far down a match has burnt `t` seconds after it caught, its head at once. */
+export const burntAt = (t: number): number =>
+  0.1 + 0.9 * ramp(t, 0, MATCH_BURNS_FOR);
 
 /** How many times a second a flame is cut anew: it steps, as if by hand, and never flows. */
 const CUTS_A_SECOND = 9;
@@ -37,6 +46,9 @@ const PAPERS = [
 
 const SMOKE = 0x8c_8c_90;
 
+/** Seconds a puff of a dead match's smoke hangs. */
+export const SMOKE_HANGS = 1.1;
+
 /** How many cuts there are from one puff of smoke to the next. */
 const PUFF_EVERY = 2;
 
@@ -52,17 +64,20 @@ const DUCKS = [0, 0.3, 0.1, 0.4, 0.15, 0.35, 0] as const;
 /** How bright a flame is, 1 for a match burning. */
 export type Bright = { bright: number };
 
-/** A flame: how high over its foot it `reaches`, in room sides, and its light. */
-export type Flame = Bright & { reaches: number };
+/** What rises off a match, `over` the point it burns at. */
+type Rising = { over: Vec3 };
+
+/** A flame: how high it `reaches`, in room sides, and its light. */
+export type Flame = Bright & Rising & { reaches: number };
 
 /** How high the smoke of a match in the hand puffs: as its flame did. */
 export const PUFF = FLAME.high * CM;
 
-/** A puff of smoke as it is given off: `over` what, and how high its `plume` stands. */
-export type Puff = { over: Vec3; plume: number };
+/** A puff of smoke as it is given off: how high its `plume` stands. */
+export type Puff = Rising & { plume: number };
 
 /** What faces the eye of `facing`, in `room`. */
-type Seen = InRoomOf & { facing: View };
+type Seen = InRoomOf & { facing: Gaze };
 
 /** A four-cornered piece of paper facing the eye, its corners rightward and upward of `at`. */
 function cutOut(
@@ -90,17 +105,23 @@ const cutAt = (t: number): Cut =>
   CUTS[Math.floor(t * CUTS_A_SECOND) % CUTS.length] ?? CUTS[0];
 
 /**
- * The flame of a match that caught `t` seconds ago and is `burnt` of the way
- * down, in the hand of a body at `scale`: it flares, burns, and at the last
- * gutters low. Its light steps as it does.
+ * The flame of the match `at` some place, that caught `t` seconds ago and is
+ * `burnt` of the way down, in the hand of a body at `scale`: it flares, burns,
+ * and at the last gutters low. Its light steps as it does.
  */
-export function flameOf({ caughtFor: t, burnt }: Burnt, scale: number): Flame {
-  const flaring = FLAME.flare * (rise(t, 0, 0.08) - rise(t, 0.2, 0.5));
-  const ending = rise(burnt, GUTTERS_FROM, 1);
+export function flameOf(
+  at: MatchAt,
+  { caughtFor: t, burnt }: Burnt,
+  scale: number,
+): Flame {
+  const flaring =
+    FLAME.flare * (smoothstep(0, 0.08, t) - smoothstep(0.2, 0.5, t));
+  const ending = smoothstep(GUTTERS_FROM, 1, burnt);
   const duck = DUCKS[Math.floor(t * CUTS_A_SECOND) % DUCKS.length] ?? 0;
   const share =
     (1 + flaring) * (1 - (1 - FLAME.last) * ending) * (1 - duck * ending);
   return {
+    over: burningAt(at, scale, burnt),
     reaches: FLAME.high * CM * share * scale,
     bright: (0.4 + 0.6 * cutAt(t).tallBy) * share,
   };

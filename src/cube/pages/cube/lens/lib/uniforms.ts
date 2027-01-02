@@ -17,7 +17,7 @@ const UNIFORM_FLOATS = 16 + 7 * 4;
 /** The flame the viewer holds, by whose light too the frame is seen; null where there is none. */
 export type HandLit = { handLight: Glow | null };
 
-/** Both flames a frame is seen by: the nearest burning body's and the hand's. */
+/** Both flames a frame is seen by: the one that lights the eye's room the most and the one in the viewer's hand. */
 type FlameLit = Firelit & HandLit;
 
 /** The lamps of a restroom in view with a drawing up, and the share of their light it has `left` them; null where there is none. */

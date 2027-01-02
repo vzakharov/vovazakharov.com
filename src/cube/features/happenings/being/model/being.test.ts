@@ -103,7 +103,7 @@ describe('a being', () => {
           being: { state: 'lit', since: SINCE, seed: SEED },
         },
         SINCE + 1000 * age,
-      )?.shines;
+      )?.flickers;
     const strengths = new Set(
       Array.from({ length: 100 }, (_, at) => flame(5 + at / 100)),
     );

@@ -393,7 +393,9 @@ export class World {
     const player = this.#players.get(account);
     if (order.do === 'risen' && player !== undefined) player.dead = false;
     answers(guest, order.ask, answer);
+    if (denied !== null) return;
+    if (order.do === 'strike') body.strike(epochMs);
     // A fire lit, a room bought, a match struck: each is news to a being.
-    if (denied === null) this.tick();
+    this.tick();
   }
 }

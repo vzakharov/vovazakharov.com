@@ -27,8 +27,8 @@ import type { PlayerPage } from './lib/rehearsal-page';
 import {
   eyeBefore,
   eyeBy,
-  eyeOn,
   eyeToward,
+  inSightOf,
   walkFrom,
 } from './lib/rehearsal-places';
 import { rehearsed } from './lib/rehearsal-rig';
@@ -110,11 +110,13 @@ await rehearsed(async (rig) => {
   const way = walkFrom(bath, 4);
   const [stands, watches] = [way.at(-1), way.at(-2)];
   assert.ok(stands !== undefined && watches !== undefined);
+  // A walk goes through doors as well, and none is seen through.
+  assert.ok(inSightOf(watches, 1).has(roomKey(stands)));
   await hurry(worldNow(), 0);
   const spot = eyeToward(stands, watches);
   await page.standAt(spot);
   const other = await rig.player();
-  await other.standAt(eyeOn(watches, 0.2, 0.2, [0.7, 0.2, 0.7]));
+  await other.standAt(eyeToward(watches, stands, 0.3));
   assert.ok(await onTo(rig, isStandingBy));
   await minuteOn(stage, [page, other]);
   await shoot(page, 'it-stands-by');

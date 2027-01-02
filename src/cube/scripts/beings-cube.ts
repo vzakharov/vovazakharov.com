@@ -1,7 +1,7 @@
 /**
  * Shoots a mannequin set alight in the rooms of `/cube` on the dev server,
  * through every state it goes through, a run's and a walk's phases side by
- * side, and the shower it is put out under.
+ * side, the shower it is put out under, and a player holding up a match.
  *
  *   pnpm beings:cube                       # frames to tmp/cube/beings/
  *   pnpm beings:cube --only face,run       # those whose names hold one of these
@@ -144,6 +144,12 @@ const HUNT: Gait = { footfalls: 0.1, swiftness: HUNT_SPEED };
 const SIDE = { away: 0.02, aside: 0.46 } as const;
 const [SERVICE, GARAGE, ATTIC] = [6, 7, 43];
 
+/** `shot` of a player who struck a match `ago` seconds before it. */
+const matched = (shot: Shot, ago = 4): Shot => ({
+  ...shot,
+  someone: { ...shot.someone, struck: shot.instant - 1000 * ago },
+});
+
 /** A shower running, a while in, and the eye on it. */
 const showering = firstOf(settingsOn(SHOWER_FLOOR, SEARCHED), (setting) => {
   for (let at = SEARCHED_FROM; at < SEARCHED_FROM + 6 * 3600; at += 60) {
@@ -202,6 +208,25 @@ const SHOTS: readonly Shot[] = [
     byMatch: true,
   },
   { ...staged('attic-by-match', ATTIC, IDLING, undefined), byMatch: true },
+  ...[['lit', SERVICE] as const, ['dark', GARAGE] as const].flatMap(
+    ([how, n]) => {
+      const match = (
+        what: string,
+        from: Parameters<typeof staged>[4],
+        gait = IDLING,
+        ago?: number,
+      ) =>
+        matched(staged(`match-${how}-${what}`, n, gait, undefined, from), ago);
+      return [
+        match('front', FRONT),
+        match('side', SIDE),
+        match('behind', { away: -0.3, aside: 0.3 }),
+        match('across', { away: 1.1, aside: 0.1 }),
+        match('run', SIDE, RUN),
+        match('out', FRONT, IDLING, 10.2),
+      ];
+    },
+  ),
   // As the victim sees it come, in a lit room and in the dark.
   ...[0.7, 0.36, 0.26, 0.22, 0.18].flatMap((away) => {
     const from = { away, aside: 0.01 };
@@ -234,8 +259,16 @@ const BURNS = {
     staged('burns', SERVICE, HUNT, aged('hunting', 9, seed), FRONT, 0.2),
   ),
 };
+/** A match coming up as it is struck and, burnt out, going down. */
+const RAISING = {
+  what: 'match-raised',
+  shots: [0.06, 0.12, 0.18, 0.3, 9.9, 10.3, 10.7, 10.9].map((ago) =>
+    matched(staged('match-raised', SERVICE, IDLING, undefined), ago),
+  ),
+};
 const SHEETS = [
   BURNS,
+  RAISING,
   phases('phases-walk', WALK_SPEED),
   phases('phases-run', RUN_SPEED),
   phases('phases-lit', RUN_SPEED, 'lit'),
