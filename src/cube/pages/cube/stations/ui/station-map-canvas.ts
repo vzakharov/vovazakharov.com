@@ -4,7 +4,7 @@ import {
   BOARD_NIB,
   measure,
   paintStrokes,
-  scriptOf,
+  type Script,
   strokes,
 } from '@/cube/shared/lettering';
 import { WALK_SPEED } from '@/cube/shared/lib/body';
@@ -65,12 +65,11 @@ function shortOf(corner: Point, from: Point, by: number): Point {
   };
 }
 
-/** The map of `station` on floor `n` as a canvas to upload. */
-export function drawStationMap(n: number, station: Stop): OffscreenCanvas {
+/** The map of `station` lettered in `script`, as a canvas to upload. */
+export function drawStationMap(script: Script, station: Stop): OffscreenCanvas {
   const canvas = new OffscreenCanvas(WIDE, TALL);
   const context = canvas.getContext('2d');
   if (context === null) throw new Error('No 2D canvas to draw a map on');
-  const script = scriptOf(n);
   const [, dark, bright] = stationDyes(stationLook(station.seed));
   const { bends, stations } = stationMap(station);
 

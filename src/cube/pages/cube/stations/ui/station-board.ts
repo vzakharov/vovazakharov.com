@@ -1,3 +1,4 @@
+import { scriptOf } from '@/cube/shared/lettering';
 import { ARCH_BOARD } from '@/cube/shared/lib/arch';
 import { hex } from '@/cube/shared/lib/colour';
 import { stationDyes, stationLook } from '@/cube/entities/theme';
@@ -38,7 +39,10 @@ const plateOf =
 const SAID = {
   name: { shape: PLATE, draw: plateOf(PLATE) },
   arch: { shape: ARCH_BOARD, draw: plateOf(ARCH_BOARD) },
-  map: { shape: SHEET, draw: drawStationMap },
+  map: {
+    shape: SHEET,
+    draw: (n: number, station: Stop) => drawStationMap(scriptOf(n), station),
+  },
 } as const;
 
 /** What of their stations the boards `hung` say, as an eye at `pose` sees them, packed by `paper`: each station's under one texture a kind. */
