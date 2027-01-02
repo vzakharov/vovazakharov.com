@@ -11,7 +11,7 @@ import {
 } from '../../../scene';
 import { climbing } from '../../climb';
 import { figured, posed, standing } from '../../figure';
-import { heldAt, HER_HEIGHT, homeBy, karensNight, ticksBy } from '../../night';
+import { heldAt, HER_HEIGHT, homeBy, jarrensNight, ticksBy } from '../../night';
 import { sayingsIn } from '../../talk';
 import { mouthAt } from '../../voice';
 
@@ -44,7 +44,7 @@ function aboutIn(scene: NightScene): Happening {
   const stay = stayAt(stays, sinceDusk);
   const setting = settingOf(stay.room);
   if (setting === null) return NOTHING;
-  const round = karensNight(creature, night, stays).roundOf(stay, setting);
+  const round = jarrensNight(creature, night, stays).roundOf(stay, setting);
   const { mark, pose } = heldAt(round, sinceDusk);
   const place = standing(mark);
   const { room } = setting;
@@ -62,7 +62,7 @@ function aboutIn(scene: NightScene): Happening {
 /** The ticks she has left by then, in every room there is to be seen. */
 function tickedOff(scene: NightScene): Quad[] {
   const { creature, night, stays, sinceDusk, settingOf } = scene;
-  const { roundOf } = karensNight(creature, night, stays);
+  const { roundOf } = jarrensNight(creature, night, stays);
   return stays
     .filter(({ from }) => from < sinceDusk)
     .flatMap((stay) => {
@@ -72,11 +72,11 @@ function tickedOff(scene: NightScene): Quad[] {
 }
 
 /**
- * Karen, who is kept waiting: whatever does not open, answer or hurry up by
+ * Jarren, who is kept waiting: whatever does not open, answer or hurry up by
  * the time she has tapped her patience away is kicked, and has her tick on it
  * until dawn.
  */
-export const karen: CreatureAct = (scene) => {
+export const jarren: CreatureAct = (scene) => {
   const { creature, climbedFor } = scene;
   if (climbedFor <= 0) return NOTHING;
   const { quads, sounds } =

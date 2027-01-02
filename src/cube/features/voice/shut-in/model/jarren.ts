@@ -83,9 +83,9 @@ const tutsOf = ({ from, gasps }: Heave, own: Dice): Knock[] =>
  * the inside quicker and quicker, a tongue clicked, a growl through shut teeth
  * that climbs until the whole foot is put to the paper, and a breath let go of.
  */
-export function karen(seed: number, seconds: number, rate: number): Rendering {
+export function jarren(seed: number, seconds: number, rate: number): Rendering {
   const dice = rollsOf(seed);
-  const own = rollsUnder(dice, 'karen');
+  const own = rollsUnder(dice, 'jarren');
   const random = noiseOf(dice);
   const heaves = heavesOf(dice, seconds);
   const low = span(176, 214, own('low'));

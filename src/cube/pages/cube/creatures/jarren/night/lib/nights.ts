@@ -4,7 +4,7 @@ import { eachNight } from '../../../scene';
 import { type Round, roundIn } from './rounds';
 
 /** A night of hers, found once: how she goes about each room of it. */
-export const karensNight = eachNight<object, Round>(
+export const jarrensNight = eachNight<object, Round>(
   ({ climbTakes }, night, stays) => {
     const nightLasts = stays.at(-1)?.to ?? 0;
     return [

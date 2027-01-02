@@ -31,7 +31,7 @@ const wordsIn = (text: string): string[] =>
     .split(/\s+/)
     .filter(Boolean);
 
-describe('what Karen says', () => {
+describe('what Jarren says', () => {
   it('is made of words written down with how they sound', () => {
     const all = [
       ...Object.values(CALLED_BY_HER).flatMap(({ name, jobs }) => [

@@ -33,7 +33,7 @@ function loudWhere(samples: Float32Array, isOf: (t: number) => boolean) {
 const OWN = [
   'cat-in-a-mug',
   'fish-in-shoes',
-  'karen',
+  'jarren',
   'nobody-in-it',
   'sidelong',
 ];

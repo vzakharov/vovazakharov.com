@@ -1,13 +1,13 @@
 import type { LastingAct } from '../../../scene';
 import { lipsAt, standing } from '../../figure';
-import { heldAt, karensNight } from '../../night';
+import { heldAt, jarrensNight } from '../../night';
 import { sayingsIn } from '../../talk';
 import { talkHeard } from '../../voice';
 
 /** Whatever she is saying, or is about to. */
-export const karenHeard: LastingAct = (scene) => {
+export const jarrenHeard: LastingAct = (scene) => {
   const { creature, night, stays } = scene;
-  const { roundOf } = karensNight(creature, night, stays);
+  const { roundOf } = jarrensNight(creature, night, stays);
   return talkHeard(scene, (stay, setting) => {
     const round = roundOf(stay, setting);
     return {

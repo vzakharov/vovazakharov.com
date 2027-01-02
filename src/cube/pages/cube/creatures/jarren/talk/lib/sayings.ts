@@ -23,7 +23,7 @@ const draws = rollWith(
     roll.key({ night: roll.int, wait: roll.int, draw: roll.int }),
     roll.uniform(0, 1),
   ),
-  (path) => pathHash('0')(`cube/creatures/karen/talk/${path}`),
+  (path) => pathHash('0')(`cube/creatures/jarren/talk/${path}`),
 );
 
 /** The next of those each time it is asked. */

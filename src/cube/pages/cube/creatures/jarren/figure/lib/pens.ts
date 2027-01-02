@@ -1,4 +1,4 @@
-import { KAREN } from '@/cube/features/creatures';
+import { JARREN } from '@/cube/features/creatures';
 
 /** A point of the sheet, in its pixels: across it, and down it. */
 export type Flat = readonly [x: number, y: number];
@@ -7,8 +7,8 @@ export type Flat = readonly [x: number, y: number];
 const PER_POINT = 1.6;
 
 /** The pen's own line `name`, every point of it. */
-export function lineOf(name: keyof typeof KAREN): Flat[] {
-  const { points } = KAREN[name];
+export function lineOf(name: keyof typeof JARREN): Flat[] {
+  const { points } = JARREN[name];
   return Array.from(
     { length: points.length / 2 },
     (_, i): Flat => [

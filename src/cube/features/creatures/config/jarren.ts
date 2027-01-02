@@ -9,8 +9,8 @@ const PEN_6 = { kind: 'marker', ink: 0x25_ee_2a } as const;
 const PEN_7 = { kind: 'marker', ink: 0x0f_9f_8e } as const;
 const PEN_8 = { kind: 'marker', ink: 0x28_79_eb } as const;
 
-/** What `karen` climbs out of. */
-export const KAREN = {
+/** What `jarren` climbs out of. */
+export const JARREN = {
   skin: {
     ...PEN_1,
     points: [

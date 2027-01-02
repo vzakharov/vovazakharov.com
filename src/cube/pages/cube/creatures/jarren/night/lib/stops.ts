@@ -58,7 +58,7 @@ const rolls = rollWith(
       ),
     }),
   ),
-  (path) => pathHash('0')(`cube/creatures/karen/rooms/${path}`),
+  (path) => pathHash('0')(`cube/creatures/jarren/rooms/${path}`),
 );
 
 /** One step of so many is the other way round, for her to see who is behind her. */

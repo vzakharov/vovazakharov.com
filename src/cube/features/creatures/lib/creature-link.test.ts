@@ -25,7 +25,7 @@ describe('a link to a creature', () => {
   });
 
   it('is told from any other fragment', () => {
-    for (const other of ['', 'awake', 'AbC_-9', 'cubon=karen', 'creature'])
+    for (const other of ['', 'awake', 'AbC_-9', 'cubon=jarren', 'creature'])
       assert.equal(creatureInFragment(other), null);
   });
 });

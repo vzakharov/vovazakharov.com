@@ -1,5 +1,5 @@
 /**
- * Karen, as she was drawn and as she holds herself. What is hers counts in the
+ * Jarren, as she was drawn and as she holds herself. What is hers counts in the
  * pixels of her sheet; where that is in a room is for whoever places her.
  */
 

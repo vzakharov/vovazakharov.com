@@ -222,19 +222,19 @@ items:
     src: images/restroom-nobody-in-it.webp
     text: 'Glasses, a nose, a beard, lips and hair, but no head: nobody drew one. So all night it tries itself on whatever has no face, here a crate. Vova had taken the two sticks under the beard for a neck. The Claude that made it took them for legs, which he found “weirder so let’s keep it”'
     fresh: true
-  - id: restroom-img-karen
+  - id: restroom-img-jarren
     type: image
-    updated: [2027-01-01T21:15:02.000Z, agent:cube]
+    updated: [2027-01-02T06:11:00.000Z, agent:cube]
     box: [11134, 11640, 626]
-    src: images/restroom-karen.webp
-    text: 'Her legs start at the neck, so that’s how she walks. She’s been kept waiting, and once her patience runs out she kicks whatever is there and leaves the tick off her trainers on it. “If the Karens Guild ever issues a cease & desist,” said Vova, “we rename to jaren”'
+    src: images/restroom-jarren.webp
+    text: 'Her legs start at the neck, so that’s how she walks. She’s been kept waiting, and once her patience runs out she kicks whatever is there and leaves the tick off her trainers on it. She was Karen, until Vova had her go by the rules of his dahnencode, where a slur borrows a J for its first letter. “Also cf. ‘jarred,’” he said'
     fresh: true
   - id: restroom-img-fish-in-shoes
     type: image
-    updated: [2027-01-01T22:36:41.000Z, agent:cube]
+    updated: [2027-01-02T06:11:01.000Z, agent:cube]
     box: [11790, 11640, 626]
     src: images/restroom-fish-in-shoes.webp
-    text: 'A fish that has to go on foot, and carries all its water in its shoes. It tries the air of one room after another with a toe. Once or twice a night a room will do, so it lets the water out till that’s full, takes the shoes off and swims, smiling for once. Wade in if you like'
+    text: 'A fish that has to go on foot, and carries all its water in its shoes. Wherever it stops for a while it tries the air with a toe, lets the water out till the room’s full, takes the shoes off and swims, smiling for once. Wade in if you like'
     fresh: true
   - id: restroom-zoo
     type: sticky

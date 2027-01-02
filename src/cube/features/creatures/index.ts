@@ -4,7 +4,7 @@
  * looks like and does there is the page's `creatures`.
  */
 
-export { KAREN } from './config/karen';
+export { JARREN } from './config/jarren';
 export { creatureInFragment, creatureLink } from './lib/creature-link';
 export { asDrawing } from './model/drawn';
 export type { Climber, Kicking, Trailing } from './model/habits';

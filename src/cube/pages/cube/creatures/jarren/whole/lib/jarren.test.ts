@@ -16,15 +16,15 @@ import {
   soundsOnce,
 } from '../../../scene/index.test-only';
 import { HER_INK } from '../../figure/index.test-only';
-import { karensNight } from '../../night';
+import { jarrensNight } from '../../night';
 import { KICK_LANDS } from '../../temper';
-import { karen } from './karen';
+import { jarren } from './jarren';
 
 const isTick = ({ paint }: Quad): boolean => paint === HER_INK.tickLeft.paint;
 
-const nights = (await nightsOut('karen', 8)).map(
+const nights = (await nightsOut('jarren', 8)).map(
   (night): Acted => ({
-    act: karen,
+    act: jarren,
     night,
     isBody: (quad) => !isTick(quad),
   }),
@@ -32,7 +32,7 @@ const nights = (await nightsOut('karen', 8)).map(
 
 /** What she does in each room of a night. */
 function roundsOf({ night: { creature, night, stays, inside } }: Acted) {
-  const { roundOf } = karensNight(creature, night, stays);
+  const { roundOf } = jarrensNight(creature, night, stays);
   return stays.map((stay) => ({
     stay,
     round: roundOf(stay, inside(stay.room)),
@@ -42,7 +42,7 @@ function roundsOf({ night: { creature, night, stays, inside } }: Acted) {
 const ticksAt = ({ act, night }: Acted, since: number): Quad[] =>
   act(night.sceneAt(since)).quads.filter((quad) => isTick(quad));
 
-await describe('Karen', async () => {
+await describe('Jarren', async () => {
   await it('climbs out line by line, none of it out while it is on the paper', () => {
     for (const acted of nights) climbsLineByLine(acted);
   });

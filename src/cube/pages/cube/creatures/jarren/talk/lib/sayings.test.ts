@@ -2,17 +2,17 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { type Acted, nightsOut } from '../../../scene/index.test-only';
-import { karensNight, type Round } from '../../night';
+import { jarrensNight, type Round } from '../../night';
 import { HOLDS_STILL } from '../../temper';
 import { spokenBy } from '../../voice';
 import { type Saying, sayingsIn } from './sayings';
 
-const nights = await nightsOut('karen', 6);
+const nights = await nightsOut('jarren', 6);
 
 type Night = Acted['night'];
 
 const roundsOf = ({ creature, night, stays, inside }: Night): Round[] => {
-  const { roundOf } = karensNight(creature, night, stays);
+  const { roundOf } = jarrensNight(creature, night, stays);
   return stays.map((stay) => roundOf(stay, inside(stay.room)));
 };
 
@@ -24,7 +24,7 @@ const rounds = nights.flatMap((night) => roundsOf(night));
 const endOf = (saying: Saying): number =>
   saying.at + spokenBy(saying).lips.seconds;
 
-describe('when Karen says something', () => {
+describe('when Jarren says something', () => {
   it('is silent through a kick, and while she makes a noise of her own', () => {
     for (const round of rounds) {
       for (const saying of sayingsIn(round)) {
@@ -79,7 +79,7 @@ describe('when Karen says something', () => {
   });
 
   it('says the same on the same night, and other things on another', async () => {
-    const [again] = await nightsOut('karen', 1);
+    const [again] = await nightsOut('jarren', 1);
     const [first, second] = nights;
     assert.ok(again && first && second);
     assert.deepEqual(told(again), told(first));

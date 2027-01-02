@@ -38,7 +38,7 @@ const rolls = rollWith(
       late: roll.uniform(0, 1),
     }),
   ),
-  (path) => pathHash('0')(`cube/creatures/karen/fidgets/${path}`),
+  (path) => pathHash('0')(`cube/creatures/jarren/fidgets/${path}`),
 );
 
 /** A thing she does besides, from when on, and to which `hand` of hers. */

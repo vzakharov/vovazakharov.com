@@ -3,7 +3,7 @@ import type { Rendering } from '@/sound/shared/signal';
 import { undecided } from '../../undecided';
 import { catInAMug } from './cat-in-a-mug';
 import { fishInShoes } from './fish-in-shoes';
-import { karen } from './karen';
+import { jarren } from './jarren';
 import { nobodyInIt } from './nobody-in-it';
 import { sidelong } from './sidelong';
 
@@ -19,7 +19,7 @@ const CRIES: ReadonlyMap<string, ShutIn> = new Map([
   ['nobody-in-it', nobodyInIt],
   ['fish-in-shoes', fishInShoes],
   ['sidelong', sidelong],
-  ['karen', karen],
+  ['jarren', jarren],
 ]);
 
 /** The cry of the creature called `name` out of its drawing; `undecided` for one nobody gave a cry, and for a drawing that is no creature's yet. */

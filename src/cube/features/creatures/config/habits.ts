@@ -3,7 +3,7 @@ import type { CAT_IN_A_MUG } from './cat-in-a-mug';
 import type { DANCING_ONE } from './dancing-one';
 import type { FISH_OUTLINED } from './fish-in-shoes';
 import type { FISH_FILLED_IN } from './fish-in-shoes-filled';
-import type { KAREN } from './karen';
+import type { JARREN } from './jarren';
 import type { NOBODY_IN_IT } from './nobody-in-it';
 import type { SIDELONG } from './sidelong';
 
@@ -157,8 +157,8 @@ const LEGS = 4;
 const BALD = 13;
 const HAIR_FETCHED = 19;
 
-/** What `karen` is like: in a hurry, whatever is in her way. */
-export const KAREN_HABITS = {
+/** What `jarren` is like: in a hurry, whatever is in her way. */
+export const JARREN_HABITS = {
   climbTakes: 24,
   leaves: {
     'left-heel': 1.5,
@@ -179,7 +179,7 @@ export const KAREN_HABITS = {
     nose: BALD,
     brows: BALD,
     hair: HAIR_FETCHED,
-  } satisfies Record<keyof typeof KAREN, number>,
+  } satisfies Record<keyof typeof JARREN, number>,
   strolls: {
     speed: 0.07,
     trails: 0,

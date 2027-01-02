@@ -3,7 +3,7 @@ Proposed squash body:
 ```
 Three more drawings were waiting on the live site, and something has now
 climbed out of each. Nobody is a disguise with no head in it, which puts
-itself on whatever in a room has no face and talks as that. Karen waits
+itself on whatever in a room has no face and talks as that. Jarren waits
 at one thing after another, complaining of it in a creaky valley girl
 accent, until her patience runs out, kicks it, and leaves a tick, sooner
 and sooner as dawn comes near. A fish carries all its water in its
