@@ -16,7 +16,7 @@ Only the part about floor 20; the rest of that session was about merging other b
    Agent: began tracing the borders; Vova interrupted it. Later answered that it is calculable: 65,536 regions of 10.24 km. The picture was offered and not drawn.
 3. **Vova:** "what would be one with ~1km across? if too busy for a single image, choose a sub-region where it'd make sense"
    Agent: drew the middle 41 × 41 km cut to 1.28 km, the size nearest to 1 km (`floor-20-middle-1km.webp`).
-4. **Vova:** "how much would one 1x1 km region be in terms of *pre-skewing* number of rooms (NxN), and how much time would it take an average player to reach its border (post-skewing), factoring in both distance & complexity?"
+4. **Vova:** "how much would one 1x1 km region be in terms of _pre-skewing_ number of rooms (NxN), and how much time would it take an average player to reach its border (post-skewing), factoring in both distance & complexity?"
    Agent: 256 × 256 rooms; about 2.7 h running or 6.7 h walking for a player who keeps one heading and remembers every room; the other kinds of player are in `findings.md`.
 5. **Vova:** "how large can it be for it to be around half an hour running, headed in one direction (btw when you're headed in one direction, you'll likely to run into a dead-end at some point, is that factored in?)"
    Agent: about 100 × 100 rooms, which no region of the maze is: 64 takes 13 min, 128 takes 47. Dead ends are factored in. Asked whether this was for spacing out stations, and recommended regions of 128 if so. (verbatim in Last agent turn)
