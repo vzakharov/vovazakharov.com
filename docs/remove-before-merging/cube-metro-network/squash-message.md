@@ -4,24 +4,37 @@ Proposed squash body:
 Floor 20 has looked like a metro platform since it was drawn, down to
 the wind from a tunnel that was not there. Now the tunnel is. A quarter
 of the maze's region borders carry a line: two tracks on a bed a metre
-down, dark but for a bulb over each door, with a door wherever the
-border had an opening. Where lines meet they touch and turn away, never
-crossing, and every station has a name, a look of its own and a map of
-the lines about it. There are no trains yet.
+down, in a tunnel as narrow as they allow, lit by a bare bulb here and
+there. Where lines meet they touch and turn away, never crossing. Every
+station has a look of its own, a name no other has, a map, signs that
+say where its lines end, and an arch for a way in. There are no trains
+yet.
 
 All of it is worked out from the place one asks about, with no map of
-the floor kept anywhere, so that whatever comes later, trains included,
-can be worked out the same way. What one stands on is no longer flat
-everywhere: the walk, the fall, the thrown match, the hunters and the
-drawing all ask one place how high the ground is. Rooms which only the
-tracks lead to are backrooms, dressed as the office of floor 2, since
-any room can now wear another floor's theme.
+the floor kept anywhere and nothing fitted to this world's dice, so that
+whatever comes later, trains included, can be worked out the same way.
+What one stands on is no longer flat everywhere: the walk, the fall, the
+climb back, the hunters and the drawing all ask one place how high the
+ground is. Rooms which only the tracks lead to are backrooms, dressed as
+the office of floor 2, since any room can now wear another floor's
+theme.
+
+Tunnels are long, and looking down one cost up to half a second a step.
+Sight now goes by bands of rooms, a worker lays out the rooms ahead, and
+the page waits for it: whoever outruns it meets a sheet from Cubeworks
+where the maze is not there yet. A tunnel's far lamps fail before the
+end of what can be drawn, so the view never stops short.
 
 The world has changed under rooms already bought, and the game says so
 itself: the sign of a room the tracks took hangs where it hung, with
 "until things changed" under its owner's name, and nothing else of the
 room is left. The next change to the world has only to say which rooms
 it takes. Nobody has lost one to this.
+
+/cube/metro shows a station at random through a camera over its
+platform, and finds one by name. CUBE_STATION_ARCHES and
+CUBE_TUNNEL_SLANTS, set to off, take the arches and the slanted walls
+away.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```

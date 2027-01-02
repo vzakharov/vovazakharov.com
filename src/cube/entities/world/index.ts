@@ -8,6 +8,7 @@ export {
   CHARTED,
   type Charted,
   LINE_INKS,
+  ownWord,
   type Stop,
   type WithInk,
   type WithStation,

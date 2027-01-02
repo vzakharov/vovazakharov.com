@@ -38,7 +38,7 @@ items:
     updated: [2027-01-02T10:00:11.000Z, agent:cube]
     box: [22074, 50, 380, blue]
     icon: 👉
-    text: 'On a platform, signs point to the next station left and right. In a hall between two lines, they point to the platforms, and say where each line goes from there'
+    text: 'On a platform, signs say where the line ends, left and right. In a hall between two lines, they point to each platform, and call its line by its two ends. The long lines end at a Central'
     fresh: true
   - id: metro-count
     type: sticky

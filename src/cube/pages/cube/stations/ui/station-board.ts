@@ -6,6 +6,7 @@ import {
   boardFacets,
   type BoardShape,
   type Facet,
+  ownWord,
   placed,
   type Pose,
   type StationBoard,
@@ -51,13 +52,17 @@ const EDGE = 14;
 const STRIPE = { from: 30, wide: 16, short: 12 };
 const WORDS = [62, BOARD_WIDE - 34] as const;
 
-/** What goes before and after a name: an arrow on the side it points to. */
+/** What goes before and after a line: an arrow on the side it points to. */
 const ABOUT = {
-  left: ['← to ', ''],
-  ahead: ['↑ to ', ''],
-  back: ['↓ to ', ''],
-  right: ['to ', ' →'],
+  left: ['← ', ''],
+  ahead: ['↑ ', ''],
+  back: ['↓ ', ''],
+  right: ['', ' →'],
 } as const satisfies Record<WayOn['pointed'], readonly [string, string]>;
+
+/** What a line is called: by where it goes, or, both ways at once, by what it runs between, which fits a row without the words that say what either is. */
+const called = ({ ends: [one = '', other] }: WayOn): string =>
+  other === undefined ? `to ${one}` : `${ownWord(one)} – ${ownWord(other)}`;
 
 /** The board that tells the `ways` on from a station, a row to each: dark on bright, where a name's plate is bright on dark. */
 function waysBoard(ways: readonly WayOn[]): Said {
@@ -89,7 +94,7 @@ function waysBoard(ways: readonly WayOn[]): Said {
       );
       const [before, after] = ABOUT[way.pointed];
       write(
-        `${before}${way.name}${after}`,
+        `${before}${called(way)}${after}`,
         row / 2,
         hex(dark),
         (top + row / 2) / tall,
@@ -122,7 +127,7 @@ const boardId = (board: StationBoard): string =>
     board.says,
     ...board.station.at,
     ...(board.says === 'ways'
-      ? board.ways.map(({ name, pointed }) => `${pointed} ${name}`)
+      ? board.ways.map((way) => `${way.pointed} ${called(way)}`)
       : []),
   ].join('/');
 

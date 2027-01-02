@@ -40,7 +40,7 @@ const facing = (u: number, v: number): WallMounted => ({
   facing: { u, v },
 });
 const told = (ways: readonly WayOn[]): string[] =>
-  ways.map(({ pointed, name }) => `${pointed} ${name}`);
+  ways.map(({ pointed, ends }) => `${pointed} ${ends.join(' – ')}`);
 
 describe('the ways on that a board tells', () => {
   it('are its own platform’s two along the track, left and right of a reader', () => {
@@ -69,11 +69,10 @@ describe('the ways on that a board tells', () => {
     ]);
   });
 
-  it('are every line’s in a hall, toward its platform', () => {
+  it('are in a hall the lines themselves, each once by its ends, toward its platform', () => {
     assert.deepEqual(told(waysOn(STATION, roomAt(20n, 29n), facing(1, 0))), [
       'left Wegvus Hill',
-      'right Yorbip Square',
-      'right Duknem End',
+      'right Duknem End – Yorbip Square',
     ]);
   });
 });

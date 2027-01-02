@@ -16,4 +16,11 @@ export {
   passBeyond,
   type Towns,
 } from './model/halts';
-export { gateBy, type Line, type Pass, type Town, townBy } from './model/lines';
+export {
+  gateBy,
+  type Line,
+  type Pass,
+  THROUGH_LINES,
+  type Town,
+  townBy,
+} from './model/lines';

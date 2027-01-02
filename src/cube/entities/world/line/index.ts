@@ -23,6 +23,7 @@ export {
   legBy,
   type Line,
   type Pass,
+  THROUGH_LINES,
   type Town,
   townBy,
   type Towns,

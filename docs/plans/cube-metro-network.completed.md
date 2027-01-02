@@ -109,12 +109,13 @@ about it.
   (`NEXT_PUBLIC_CUBE_STATION_ARCHES=off` builds doors instead). A platform's
   dead end is for sale as any other.
 - **The boards** (`place/model/station-board.ts`, `pages/cube/stations`): on
-  every whole wall, in turn the name, the map, the name, and where the lines go
-  next: on a platform its line's two next stations, in a hall those of every
-  line, an arrow to each platform (`place/model/station-ways.ts`). The map has
-  the crossroads three east and west and two north and south, each line in a
-  colour, the two at a station touching and parting, and its scale in minutes on
-  foot.
+  every whole wall, in turn the name, the map, the name, and where the lines go:
+  on a platform the stations its line ends at either way, in a hall every line
+  by its two ends, an arrow to each platform (`place/model/station-ways.ts`). A
+  line that goes on from town to town ends at each Central, where its colour
+  does. The map has the crossroads three east and west and two north and south,
+  each line in a colour, the two at a station touching and parting, and its
+  scale in minutes on foot.
 
 **The backrooms.** The rooms one can only come to over the tracks are the
 offices of floor 2: its carpet, its desks and finds, its sounds. Some one room

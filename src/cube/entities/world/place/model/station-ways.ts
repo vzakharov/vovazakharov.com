@@ -1,12 +1,17 @@
-import type { Next, Stop, Way } from '../../chart';
+import { pick } from '@/kernel/shared/lib/collections';
+
+import type { Stop, Way, WithInk } from '../../chart';
 import type { Room, WallMounted } from '../../room';
 
 /** Which way whoever reads a board on a wall is to go, in the order a board has them. */
 const POINTED = ['left', 'ahead', 'back', 'right'] as const;
 type Pointed = (typeof POINTED)[number];
 
-/** The next station a line goes on to, and which way that is for a reader. */
-export type WayOn = Next & { pointed: Pointed };
+/** A line as a board has it: the station it ends at one way, or both it runs between. */
+type Line = WithInk & { ends: readonly string[] };
+
+/** A line, and which way it is for a reader. */
+export type WayOn = Line & { pointed: Pointed };
 
 /** How far from its track the middle of a platform's own room is at the most, in rooms: one farther off is a hall's. */
 const PLATFORM_WITHIN = 2.7;
@@ -35,10 +40,19 @@ function nearestOf(ways: readonly Way[], at: Flat) {
   return places.toSorted((a, b) => a.away - b.away)[0];
 }
 
+/** The lines along a platform, by its `ways` on: each by where it ends, in one order at every station it has. */
+const linesOf = (ways: readonly Way[]): Line[] =>
+  [...Map.groupBy(ways, ({ inkNumber }) => inkNumber)].map(
+    ([inkNumber, along]) => ({
+      inkNumber,
+      ends: along.map(({ name }) => name).toSorted(),
+    }),
+  );
+
 /**
  * What a board at `mount` in `room` says of the ways on from its station: on a
- * platform, where its own line goes either way along the track; farther from
- * any, in a hall, where each line goes, toward its platform.
+ * platform, where its own line ends either way along the track; farther from
+ * any, in a hall, which lines there are, each toward its platform.
  */
 export function waysOn(
   { platforms }: Stop,
@@ -60,19 +74,19 @@ export function waysOn(
   const told =
     own !== undefined && own.away < PLATFORM_WITHIN
       ? own.ways.map((way) => ({
-          way,
-          goes: way === own.way ? own.onward : opposite(own.onward),
+          ends: [way.name],
+          ...pick(way, 'inkNumber'),
+          pointed: pointedTo(
+            way === own.way ? own.onward : opposite(own.onward),
+          ),
         }))
       : near.flatMap(({ ways, toward }) =>
-          ways.map((way) => ({ way, goes: toward })),
+          linesOf(ways).map((line) => ({
+            ...line,
+            pointed: pointedTo(toward),
+          })),
         );
-  return told
-    .map(({ way: { name, inkNumber }, goes }) => ({
-      name,
-      inkNumber,
-      pointed: pointedTo(goes),
-    }))
-    .toSorted(
-      (a, b) => POINTED.indexOf(a.pointed) - POINTED.indexOf(b.pointed),
-    );
+  return told.toSorted(
+    (a, b) => POINTED.indexOf(a.pointed) - POINTED.indexOf(b.pointed),
+  );
 }

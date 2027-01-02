@@ -90,22 +90,43 @@ describe('the map at a station', () => {
     }
   });
 
-  it('tells of the next station every way on, which tells of this one back', () => {
+  it('tells where each line ends, either end of which tells of the other', () => {
     const named = new Map(STOPS.map((stop) => [stop.name, stop]));
     for (const { name, platforms } of STOPS) {
       assert.ok(platforms.length > 0 && platforms.length <= 3);
       for (const ways of platforms) {
         assert.ok(ways.length === 1 || ways.length === 2);
-        for (const way of ways) {
-          const back = (named.get(way.name)?.platforms ?? [])
-            .flat()
-            .filter((one) => one.name === name);
-          assert.deepEqual(
-            back.map(({ inkNumber }) => inkNumber),
-            [way.inkNumber],
-          );
+        for (const [inkNumber, along] of Map.groupBy(
+          ways,
+          (way) => way.inkNumber,
+        )) {
+          // Where a line goes one way alone, it ends here.
+          const [one = name, other = name] = along.map((way) => way.name);
+          for (const [end, back] of [
+            [one, other],
+            [other, one],
+          ] as const) {
+            const from = (named.get(end)?.platforms ?? [])
+              .flat()
+              .filter((way) => way.inkNumber === inkNumber)
+              .map((way) => way.name);
+            assert.deepEqual(from, [back]);
+          }
         }
       }
+    }
+  });
+
+  it('ends at a central station each line that goes on past its town', () => {
+    const gates = STOPS.filter(
+      ({ name, at }) =>
+        name.endsWith(' Gate') && at.every((on) => on > 0 && on < ACROSS),
+    );
+    assert.ok(gates.length > 10);
+    for (const { platforms } of gates) {
+      const ends = platforms.flat().map(({ name }) => name);
+      assert.equal(ends.length, 2);
+      assert.ok(ends.every((end) => end.endsWith(' Central')));
     }
   });
 

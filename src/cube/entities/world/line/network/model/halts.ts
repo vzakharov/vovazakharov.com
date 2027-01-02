@@ -10,7 +10,7 @@ import {
   type Spot,
   TOWN,
 } from '../../grid';
-import type { Pass, Town } from './lines';
+import { type Pass, THROUGH_LINES, type Town } from './lines';
 
 /** All the towns of the metro's floor. */
 export type Towns = {
@@ -98,20 +98,38 @@ export function haltBy(
 /** What goes as far as a crossroads. */
 export type Bound = { to: Crossroads };
 
-/** A way a line goes on from a station to the next one, `by` the first crossroads on it. */
+/** A way a line goes on from a station to the one it ends at, `by` the first crossroads on it. */
 export type Course = Bound & { by: Crossroads };
 
+/**
+ * The station a line ends at, gone on with by `step` along its corners. Those
+ * that go on from town to town would end at the floor's edge alone, so each is
+ * taken to end at the next hub, where its colour does.
+ */
+function endOf(
+  towns: Towns,
+  { at, town, line, nthCorner }: Leg,
+  step: -1 | 1,
+): Crossroads {
+  const { corners } = line;
+  const { hub, lines } = town;
+  const isThrough = lines.indexOf(line) < THROUGH_LINES;
+  if (isThrough && (corners.indexOf(hub) - nthCorner) * step > 0)
+    return crossroadsIn(at, hub);
+  const last = corners.at(step === 1 ? -1 : 0) ?? hub;
+  const beyond = passBeyond(towns, at, last);
+  return beyond === null
+    ? crossroadsIn(at, last)
+    : crossroadsIn(beyond.at, beyond.town.hub);
+}
+
 /** The ways a line goes on from a corner of its town, as far as the town tells. */
-const coursesIn = (at: Spot, { line, nthCorner }: Pass): Course[] =>
-  [-1, 1].flatMap((step) => {
-    const { corners, stops } = line;
-    const next = corners[nthCorner + step];
-    if (next === undefined) return [];
-    // A line has a station at either end, so it comes to one.
-    let nth = nthCorner + step;
-    while (!stops.has(nth)) nth += step;
-    const stop = corners[nth] ?? next;
-    return [{ by: crossroadsIn(at, next), to: crossroadsIn(at, stop) }];
+const coursesIn = (towns: Towns, leg: Leg): Course[] =>
+  ([-1, 1] as const).flatMap((step) => {
+    const next = leg.line.corners[leg.nthCorner + step];
+    return next === undefined
+      ? []
+      : [{ by: crossroadsIn(leg.at, next), to: endOf(towns, leg, step) }];
   });
 
 /**
@@ -120,11 +138,11 @@ const coursesIn = (at: Spot, { line, nthCorner }: Pass): Course[] =>
  */
 export function coursesFrom(
   towns: Towns,
-  { at, on, passing }: Halt,
+  { at, town, on, passing }: Halt,
 ): ReadonlyArray<readonly Course[]> {
   const beyond = passBeyond(towns, at, on);
   return passing.map((pass) => [
-    ...coursesIn(at, pass),
-    ...(beyond === null ? [] : coursesIn(beyond.at, beyond)),
+    ...coursesIn(towns, { at, town, ...pass }),
+    ...(beyond === null ? [] : coursesIn(towns, beyond)),
   ]);
 }

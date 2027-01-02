@@ -8,10 +8,10 @@ export {
   type Charted,
   charts,
   LINE_INKS,
-  type Next,
   type Stop,
   type Way,
   type WithInk,
   type WithNamed,
   type WithStation,
 } from './model/chart';
+export { ownWord } from './model/names';

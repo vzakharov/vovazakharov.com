@@ -51,6 +51,9 @@ type Passing = {
 /** The corner a town's two lines that go on into the next towns meet at. */
 type WithHub = { hub: Corner };
 
+/** How many of a town's lines go on into the next towns. */
+export const THROUGH_LINES = 2;
+
 export type Town = Passing &
   WithHub & {
     /** Those two first, the one from the west before the one from the east. */

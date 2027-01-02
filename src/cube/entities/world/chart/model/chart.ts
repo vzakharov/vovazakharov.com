@@ -20,6 +20,7 @@ import {
   placeOfCorner,
   type Spot,
   stretchBetween,
+  THROUGH_LINES,
   TOWN,
   type Town,
   type Towns,
@@ -43,11 +44,8 @@ type Stretch = WithInk & Bound & { from: Crossroads };
 /** A station on a map. */
 export type Charted = Named & Placed<Crossroads>;
 
-/** The next station along a line, by its name, and the line's colour. */
-export type Next = Named & WithInk;
-
-/** A way a line goes on from a station. */
-export type Way = Next & WithTrack;
+/** A way a line goes on from a station, by the name of the one it ends at. */
+export type Way = Named & WithInk & WithTrack;
 
 /**
  * A station as its own walls tell of it: its name, the word its look is rolled
@@ -115,7 +113,7 @@ function throughInk(
 /** The colours of a town's own lines, none the same as one it meets while there are enough. */
 function ownInks({ lines }: Town): ReadonlyMap<Line, number> {
   const inks = new Map<Line, number>();
-  for (const [nth, line] of lines.slice(2).entries()) {
+  for (const [nth, line] of lines.slice(THROUGH_LINES).entries()) {
     const corners = new Set(line.corners);
     const met = new Set(
       [...inks]
@@ -198,13 +196,13 @@ export function charts(towns: Towns, { wordOf, headingsAt }: StopDice): Charts {
   const platformsAt = (at: Crossroads): Stop['platforms'] =>
     headingsAt(at).map((ways) =>
       ways.map(({ by, to, track }) => {
-        const [next, leg] = [
+        const [end, leg] = [
           chartedAt(to),
           stretchBy(...stretchBetween(at, by)),
         ];
-        if (next === null || leg === null)
-          throw new Error('A line goes on to no station');
-        return { ...pick(next, 'name'), ...pick(leg, 'inkNumber'), track };
+        if (end === null || leg === null)
+          throw new Error('A line ends at no station');
+        return { ...pick(end, 'name'), ...pick(leg, 'inkNumber'), track };
       }),
     );
 

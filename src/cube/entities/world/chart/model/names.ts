@@ -71,6 +71,10 @@ const syllablesFrom = (start: string): number[] =>
     syllable(nth).startsWith(start),
   );
 
+/** A station's own word, without the one that says what it is. */
+export const ownWord = (name: string): string =>
+  name.slice(0, name.indexOf(' '));
+
 /** The names of a floor's stations. */
 type Names = {
   /**
