@@ -6,9 +6,9 @@ backrooms. What was measured, drawn and decided is in
 `docs/remove-before-merging/cube-metro-network/findings.md`; the pictures are on
 the cube board, zone "A metro for floor 20".
 
-An elephant (`.claude/skills/plan/elephant.md`): one branch, one PR, and no
-pause between bites: Vova is away for now, so what would have been asked is
-settled here and listed under "Settled without Vova".
+Built, all of this run's part of it, on one branch and one PR. Vova was away for
+most of it, so what would have been asked is settled here and listed under
+"Settled without Vova".
 
 ## What holds throughout
 
@@ -23,7 +23,7 @@ settled here and listed under "Settled without Vova".
 - **No trains, no new word for "sin", floor 21 untouched, hatches left where
   they fall** (Vova).
 
-## Eaten so far
+## What is built
 
 **The lines, in the maze.** Floor 20 has its network: wide winding tunnels one
 can walk along, opening into stations, with a door where a border had an
@@ -124,8 +124,11 @@ will do for the next change, whatever it takes.
   where players last stood is the server's alone, and who left by a track is
   stood on its bed.
 
-## Rest of the elephant
+## Left for later runs
 
+- **Trains**, their lights, honks and timetables, each told from one place alone
+  as the lines are; what "sin" is to be called on the tracks; floor 21's ceiling
+  under a platform, and the toy train there. All of it is on the board.
 - **Revenants in the tunnels** (not in this run, Vova). What is held now: of a
   hundred hunts about a station none went through a wall, and 97 ended within
   six minutes. What is left: in a backroom more than 200 rooms round from where
@@ -167,6 +170,15 @@ Vova's.
   everything else, and a dead end among them is for sale like any other.
 - Between the stations where lines meet there is another as soon as there is
   room for one, so they come rather evenly.
+- The name hangs in every other room of a station and the map in one of four.
+- The map shows the crossroads three away east and west and two away north and
+  south, so that it can be read from where one stands.
+- The live rail's cover is for show: nothing happens to whoever touches it.
+- Any four by four rooms of a floor may have a portal, which needs a wall. Where
+  such a square is all tunnel or hall, one wall is left standing on its own, the
+  farthest there is from any track, with steps to it in a tunnel.
+- A change that moves any wall of floor 20 raises `METRO_LAYOUT` by hand, and
+  `maze/model/metro.test.ts` fails until it does.
 - The beings of the server walk straight off platforms and through handrails.
   They find their way on this floor slower than on others: 0.1 s at the median
   for the first look of a hunt, 2 s at worst.
