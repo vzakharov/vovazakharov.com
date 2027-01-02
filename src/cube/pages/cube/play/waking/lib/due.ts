@@ -1,16 +1,10 @@
 import { memo } from '@/dice/shared/lib/memo';
 
 import { restroomWhere, type WorldAt } from '@/cube/entities/ledger';
-import {
-  nightAt,
-  restroomPace,
-  roomAt,
-  showingAt,
-  wakingAt,
-} from '@/cube/entities/world';
+import { nightAt, roomAt, showingAt, wakingAt } from '@/cube/entities/world';
 import { CREATURES } from '@/cube/features/creatures';
 import type { Told } from '@/cube/features/link';
-import { plantedSetting } from '@/cube/features/player';
+import { plantedPace } from '@/cube/features/player';
 
 /** A creature, by its name, that there is something to see of: its drawing stirs, or it is out. */
 export type Due = { says: 'stirring' | 'out'; creature: string };
@@ -23,8 +17,7 @@ function dueOf(creature: string, { world, epochMs }: WorldAt): Due | null {
   if (!CREATURES.some(({ name }) => name === creature)) return null;
   const restroom = restroomWhere(world, creature);
   if (restroom === null) return null;
-  const room = roomAt(restroom);
-  const pace = restroomPace(room, plantedSetting(room).grain);
+  const pace = plantedPace(roomAt(restroom));
   if (epochMs < showingAt(pace, { epochMs }).stirsAt) return null;
   const isOut = wakingAt(nightAt(pace, { epochMs }), epochMs) === 'out';
   const says = isOut ? 'out' : 'stirring';

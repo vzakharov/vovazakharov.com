@@ -25,14 +25,9 @@ import path from 'node:path';
 import { z } from 'zod';
 
 import { CUBE_BACKEND } from '@/cube/shared/backend-protocol';
-import {
-  type Night,
-  nightsFrom,
-  restroomPace,
-  roomAt,
-} from '@/cube/entities/world';
+import { type Night, nightsFrom, roomAt } from '@/cube/entities/world';
 import { CREATURES, type OfCreature } from '@/cube/features/creatures';
-import { plantedSetting } from '@/cube/features/player';
+import { plantedPace } from '@/cube/features/player';
 
 import { framesIn, FROM, isSo, once, reads } from './lib/rehearsal-cues';
 import { entriesOf } from './lib/rehearsal-heard';
@@ -46,7 +41,6 @@ import {
 import { type PlayerPage, SITE } from './lib/rehearsal-page';
 import { eyeOut } from './lib/rehearsal-places';
 import { rehearsed, type Rig } from './lib/rehearsal-rig';
-import { SLOWLY } from './lib/rehearsal-stage';
 
 import { flag } from '@/kernel/scripts/lib/argv';
 import { say } from '@/kernel/scripts/lib/say';
@@ -78,8 +72,7 @@ async function nightOf(
   );
   assert.ok(hung?.about === 'drawing', `${name} hangs nowhere`);
   const { room } = hung;
-  const at = roomAt(room);
-  const pace = restroomPace(at, plantedSetting(at).grain);
+  const pace = plantedPace(roomAt(room));
   const [night] = nightsFrom(pace, { epochMs: worldNow() + INTO }, 1);
   assert.ok(night);
   return { ...night, room };
@@ -116,7 +109,7 @@ async function met(
 }
 
 async function told(rig: Rig, cast: Cast): Promise<void> {
-  const { hurry, paced, wake } = rig;
+  const { hurry, wake } = rig;
   const {
     creature: { name },
     page,
@@ -128,16 +121,16 @@ async function told(rig: Rig, cast: Cast): Promise<void> {
   const isTold = `document.body.innerText.includes('Something you drew')`;
   assert.equal(await isSo(page, isTold), false, 'it is told of by day');
 
-  await hurry(stirsAt + INTO, paced(SLOWLY));
+  await hurry(stirsAt + INTO, 1);
   await passes(page, 'is about to wake up');
   await shoot('stirring', page);
-  await hurry(outAt + INTO, paced(SLOWLY));
+  await hurry(outAt + INTO, 1);
   await passes(page, 'is up and about');
   await shoot('out', page);
 
   await met(rig, cast, room, async () => pressed(page, 'up and about'));
   await shoot('met', page);
-  await hurry(rig.worldNow(), paced(SLOWLY));
+  await hurry(rig.worldNow(), 1);
   await once(
     async () => isSo(page, `document.querySelector('output a') === null`),
     'The word of its hours never went',
@@ -213,7 +206,7 @@ async function outFor(rig: Rig, cast: Cast): Promise<string> {
   await page.standAt(HOME);
   const { room, outAt } = await nightOf(rig, cast);
   say(`${name}, in ${room}`);
-  await rig.hurry(outAt + INTO, rig.paced(SLOWLY));
+  await rig.hurry(outAt + INTO, 1);
   return room;
 }
 
@@ -265,7 +258,7 @@ const scene = z
   .parse(flag('scene'));
 
 await rehearsed(async (rig) => {
-  await rig.hurry(FROM, rig.paced(SLOWLY));
+  await rig.hurry(FROM, 1);
   const plays = scene === undefined ? Object.values(SCENES) : [SCENES[scene]];
   await timesInTurn(plays.length, async (at) => {
     const [play, creature] = [plays[at], CREATURES[at]];
