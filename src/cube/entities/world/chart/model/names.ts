@@ -102,7 +102,7 @@ const WORDS = SYLLABLES * SYLLABLES;
  * of each other begin with one syllable.
  */
 const SPREAD = 1_294_319;
-/** What undoes it: the two multiplied are one over so many times `WORDS`. */
+/** `SPREAD`'s inverse modulo `WORDS`. */
 const GATHERED = 3_915_279;
 
 /** One whole syllable: the last of a longer number's, since a small one's own may be a letter or two. */

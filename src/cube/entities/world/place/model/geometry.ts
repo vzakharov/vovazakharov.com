@@ -41,16 +41,16 @@ export const walledRooms = (view: View): Room[] => [
 /**
  * Every face the eye at `pose` sees of `view`: the walls of its floor's rooms,
  * of the rooms below them and of the room overhead, and those rooms' pillars,
- * in the shapes their `order` has; the slabs of all of them, holes cut; the shelves of
- * the holed rooms among those; and the ceiling over the topmost room it sees,
- * which on floors 1 and 2 is the lid. Every shelf holds its pill but the one
- * `taken`. Slabs come first, so a depth test that keeps the first of two equal
- * depths draws a slab, not the wall tops meeting it from below. A room that
- * `isBought` has its floor drawn `owned`. All of it is as the `slants` of each
- * floor have it. The door `opened` is drawn with no leaf, which its opener
- * draws. What of a room is under its floor's own level, as its `footingOf` has
- * it, is drawn to an eye on that floor or over it: to one under it the slab is
- * level.
+ * in the shapes their `order` has; the slabs of all of them, holes cut; the
+ * shelves of the holed rooms among those; and the ceiling over the topmost room
+ * it sees, which on floors 1 and 2 is the lid. Every shelf holds its pill but
+ * the one `taken`. Slabs come first, so a depth test that keeps the first of
+ * two equal depths draws a slab, not the wall tops meeting it from below. A
+ * room that `isBought` has its floor drawn `owned`. All of it is as the
+ * `slants` of each floor have it. The door `opened` is drawn with no leaf,
+ * which its opener draws. What of a room is under its floor's own level, as its
+ * `footingOf` has it, is drawn to an eye on that floor or over it: to one under
+ * it the slab is level.
  */
 export function faces(
   rolled: RolledMaze,
