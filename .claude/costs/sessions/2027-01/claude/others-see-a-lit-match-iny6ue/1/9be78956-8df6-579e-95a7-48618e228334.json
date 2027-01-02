@@ -1,16 +1,16 @@
 {
   "total": {
-    "inputTokens": 76671,
-    "cacheWrite5mTokens": 377574,
-    "cacheWrite1hTokens": 1739082,
-    "cacheReadTokens": 41419724,
-    "outputTokens": 304137,
-    "thinkingTokens": 91213,
-    "responses": 212,
-    "costUsd": 30.32888481999999
+    "inputTokens": 77225,
+    "cacheWrite5mTokens": 377725,
+    "cacheWrite1hTokens": 1774596,
+    "cacheReadTokens": 43018461,
+    "outputTokens": 311404,
+    "thinkingTokens": 91942,
+    "responses": 220,
+    "costUsd": 31.081508219999986
   },
   "estimate": {
-    "at": "2027-01-02T11:52:22.360Z",
+    "at": "2027-01-02T14:45:08.222Z",
     "subjectLine": "feat: other players see a lit match; rehearsal faces the mannequin",
     "parts": [
       {
@@ -23,7 +23,7 @@
         "hours": 7.0,
         "grade": "senior",
         "role": "technical-artist",
-        "comment": "a raised arm, a pinched match and a flame that read from every side and across a room, built from the holder's own"
+        "comment": "a raised arm, a pinched match and a flame that read from every side and across a room, built from the holder's own, and a room's one light that does not jump between two holders"
       },
       {
         "hours": 3.0,
@@ -32,10 +32,10 @@
         "comment": "moving the shared match and hand code down a layer under the repo's slice rules, with tests"
       },
       {
-        "hours": 2.0,
+        "hours": 1.5,
         "grade": "senior",
         "role": "qa",
-        "comment": "turning the rehearsal's second player by the walk's own geometry and judging every shot of the affected rehearsals"
+        "comment": "turning the rehearsal's second player by the walk's own geometry and judging the shots of the three rehearsals that show a match or a mannequin; the other eight are for whoever lands it"
       }
     ],
     "comment": null
@@ -66,18 +66,18 @@
   "url": "https://claude.ai/code/session_01DaohkEZjJ3PbAfj2ijZPf3",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-02T11:44:44.511Z",
-  "lastResponseAt": "2027-01-02T13:49:25.121Z",
+  "lastResponseAt": "2027-01-02T14:45:38.694Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 264,
+    "inputTokens": 279,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1739082,
-    "cacheReadTokens": 30649770,
-    "outputTokens": 189904,
-    "thinkingTokens": 69511,
-    "responses": 140,
-    "costUsd": 23.841745999999993
+    "cacheWrite1hTokens": 1774596,
+    "cacheReadTokens": 32057920,
+    "outputTokens": 197036,
+    "thinkingTokens": 70240,
+    "responses": 147,
+    "costUsd": 24.55018799999999
   },
   "subagents": {
     "inputTokens": 69,
@@ -91,14 +91,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 66635,
-      "cacheWrite5mTokens": 377574,
-      "cacheWrite1hTokens": 1739082,
-      "cacheReadTokens": 41275592,
-      "outputTokens": 299744,
-      "thinkingTokens": 91213,
-      "responses": 190,
-      "costUsd": 30.32424339999999
+      "inputTokens": 67189,
+      "cacheWrite5mTokens": 377725,
+      "cacheWrite1hTokens": 1774596,
+      "cacheReadTokens": 42874329,
+      "outputTokens": 307011,
+      "thinkingTokens": 91942,
+      "responses": 198,
+      "costUsd": 31.076866799999987
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 10036,
@@ -327,16 +327,16 @@
           "Read": 1
         },
         "estimatedTokens": 4956,
-        "estimatedUsd": 0.041630400000000005
+        "estimatedUsd": 0.0485688
       },
       "billedUsd": null
     }
   ],
   "telemetry": {
-    "events": 211,
-    "matched": 176,
-    "matchedTableUsd": 28.09689099999999,
-    "matchedEventUsd": 28.09689099999999,
+    "events": 219,
+    "matched": 183,
+    "matchedTableUsd": 28.666935199999987,
+    "matchedEventUsd": 28.666935199999987,
     "unseen": {
       "agent_classifier": {
         "inputTokens": 10036,
@@ -359,17 +359,17 @@
         "costUsd": 1.8610914
       },
       "prompt_suggestion": {
-        "inputTokens": 2695,
-        "cacheWrite5mTokens": 2393,
+        "inputTokens": 3234,
+        "cacheWrite5mTokens": 2544,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 1382545,
-        "outputTokens": 361,
+        "cacheReadTokens": 1573132,
+        "outputTokens": 496,
         "thinkingTokens": 0,
-        "responses": 5,
-        "costUsd": 0.31365299999999996
+        "responses": 6,
+        "costUsd": 0.35783439999999994
       }
     },
-    "lastAt": "2027-01-02T13:49:16.972Z"
+    "lastAt": "2027-01-02T14:45:07.881Z"
   },
   "operatorWords": {
     "chat": 318,
@@ -381,6 +381,7 @@
   "branchLines": {
     ".md": 129,
     ".ts": 525,
-    ".wgsl": 0
+    ".wgsl": 0,
+    ".json": 11
   }
 }
