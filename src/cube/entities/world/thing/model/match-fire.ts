@@ -6,6 +6,7 @@ import { MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
 
 import { CM } from '../../hand';
 import { type Gaze, type InRoomOf, plus, type Quad } from '../../room';
+import { burningAt, type MatchAt } from './match';
 
 /**
  * How a match has burnt: it caught `caughtFor` seconds ago, out or not since, 0
@@ -63,14 +64,17 @@ const DUCKS = [0, 0.3, 0.1, 0.4, 0.15, 0.35, 0] as const;
 /** How bright a flame is, 1 for a match burning. */
 export type Bright = { bright: number };
 
-/** A flame: how high over its foot it `reaches`, in room sides, and its light. */
-export type Flame = Bright & { reaches: number };
+/** What rises off a match, `over` the point it burns at. */
+type Rising = { over: Vec3 };
+
+/** A flame: how high it `reaches`, in room sides, and its light. */
+export type Flame = Bright & Rising & { reaches: number };
 
 /** How high the smoke of a match in the hand puffs: as its flame did. */
 export const PUFF = FLAME.high * CM;
 
-/** A puff of smoke as it is given off: `over` what, and how high its `plume` stands. */
-export type Puff = { over: Vec3; plume: number };
+/** A puff of smoke as it is given off: how high its `plume` stands. */
+export type Puff = Rising & { plume: number };
 
 /** What faces the eye of `facing`, in `room`. */
 type Seen = InRoomOf & { facing: Gaze };
@@ -101,11 +105,15 @@ const cutAt = (t: number): Cut =>
   CUTS[Math.floor(t * CUTS_A_SECOND) % CUTS.length] ?? CUTS[0];
 
 /**
- * The flame of a match that caught `t` seconds ago and is `burnt` of the way
- * down, in the hand of a body at `scale`: it flares, burns, and at the last
- * gutters low. Its light steps as it does.
+ * The flame of the match `at` some place, that caught `t` seconds ago and is
+ * `burnt` of the way down, in the hand of a body at `scale`: it flares, burns,
+ * and at the last gutters low. Its light steps as it does.
  */
-export function flameOf({ caughtFor: t, burnt }: Burnt, scale: number): Flame {
+export function flameOf(
+  at: MatchAt,
+  { caughtFor: t, burnt }: Burnt,
+  scale: number,
+): Flame {
   const flaring =
     FLAME.flare * (smoothstep(0, 0.08, t) - smoothstep(0.2, 0.5, t));
   const ending = smoothstep(GUTTERS_FROM, 1, burnt);
@@ -113,6 +121,7 @@ export function flameOf({ caughtFor: t, burnt }: Burnt, scale: number): Flame {
   const share =
     (1 + flaring) * (1 - (1 - FLAME.last) * ending) * (1 - duck * ending);
   return {
+    over: burningAt(at, scale, burnt),
     reaches: FLAME.high * CM * share * scale,
     bright: (0.4 + 0.6 * cutAt(t).tallBy) * share,
   };

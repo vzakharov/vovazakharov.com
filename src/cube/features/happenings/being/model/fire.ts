@@ -256,14 +256,17 @@ export const hissing = (
     index,
   })).filter(({ ago }) => ago >= 0);
 
-/** How brightly a fire `burning` so lights what is round it at `seconds`, 0 to about 1. */
-export function brightness(burning: Burning, seconds: number): number {
+/** How strongly a fire `burning` so lights what is round it at `seconds`, 0 to 1, and how it flickers about that. */
+export function brightness(burning: Burning, seconds: number) {
   const whole = TONGUES.reduce(
     (sum, { goes }, index) => sum + burning({ index, goes }),
     0,
   );
   const shape = SHAPES[0]?.[poseAt(seconds) % POSES];
-  return (whole / TONGUES.length) * (0.8 + 0.2 * (shape?.high ?? 1));
+  return {
+    shines: whole / TONGUES.length,
+    flickers: 0.8 + 0.2 * (shape?.high ?? 1),
+  };
 }
 
 /**

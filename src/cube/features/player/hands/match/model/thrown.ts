@@ -128,9 +128,13 @@ export function thrownFlame(thrown: Thrown) {
   const { match, drawnAt } = pathOf(thrown)(flight);
   const caughtFor = was.caughtFor + thrownFor;
   const left = 1 - BLOWN * overFloor(flight);
-  const { reaches, bright } = flameOf({ ...was, caughtFor }, drawnAt);
+  const { over, reaches, bright } = flameOf(
+    match,
+    { ...was, caughtFor },
+    drawnAt,
+  );
   return {
-    foot: burningAt(match, drawnAt, was.burnt),
+    over,
     reaches: reaches * left,
     bright: bright * left,
     caughtFor,
@@ -165,7 +169,7 @@ export function thrownQuads(thrown: Thrown, facing: View): Quad[] {
       : []),
     ...(flame === null
       ? []
-      : flameQuads(flame.foot, flame.reaches, flame.caughtFor, seen)),
+      : flameQuads(flame.over, flame.reaches, flame.caughtFor, seen)),
     ...smokeQuads(
       puffAt,
       smoked + thrownFor,

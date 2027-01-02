@@ -372,9 +372,11 @@ export function firelightOf(
   const { seconds, age } = timed(being, epochMs);
   const burning = fireOf(being, age);
   if (burning === null) return null;
+  const { shines, flickers } = brightness(burning, seconds);
   return {
     room,
     hangs: plus(feet, times(UP, 1.05 * GROWN * scale)),
-    shines: scale * brightness(burning, seconds),
+    shines: scale * shines,
+    flickers,
   };
 }

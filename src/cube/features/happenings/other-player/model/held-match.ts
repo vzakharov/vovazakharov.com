@@ -3,9 +3,9 @@ import type { Scaling } from '@/scene/shared/lib/plane';
 
 import { MATCH_BURNS_FOR, type Worn } from '@/cube/shared/backend-protocol';
 import {
-  burningAt,
   type Burnt,
   burntAt,
+  type Flame,
   flameOf,
   flameQuads,
   forward,
@@ -24,8 +24,16 @@ import {
 
 import { type Arm, mixed } from '../../figure';
 
-/** A fire's light: the room it is in, where it hangs in that room's frame, and how strong it is. */
-export type Firelight = InRoomOf & { hangs: Vec3; shines: number };
+/**
+ * A fire's light: the room it is in, where it hangs in that room's frame, how
+ * strong it is, and how much of that it gives at the moment, about 1, as it
+ * flickers.
+ */
+export type Firelight = InRoomOf & {
+  hangs: Vec3;
+  shines: number;
+  flickers: number;
+};
 
 /**
  * An arm holding a match high and off to its side, clear of the head and the
@@ -75,15 +83,11 @@ const AROUND = [0, 1, 2, 3].map((quarter): Gaze => {
   return { ahead: forward(yaw), right: forward(yaw + Math.PI / 2), up: UP };
 });
 
-/** The flame of `held` and the foot it stands on; null once it is out. */
-function burning(held: Held, pinched: ThingAt, holder: Holder) {
-  if (held.caughtFor >= MATCH_BURNS_FOR) return null;
-  const { scale } = holder;
-  return {
-    ...flameOf(held, scale),
-    foot: burningAt(matchIn(pinched, holder), scale, held.burnt),
-  };
-}
+/** The flame of `held`; null once it is out. */
+const burning = (held: Held, pinched: ThingAt, holder: Holder): Flame | null =>
+  held.caughtFor >= MATCH_BURNS_FOR
+    ? null
+    : flameOf(matchIn(pinched, holder), held, holder.scale);
 
 /** The match `held` where its holder has it `pinched`, and its flame. */
 export function heldQuads(
@@ -95,11 +99,11 @@ export function heldQuads(
   const flame = burning(held, pinched, holder);
   const stick = matchQuads(matchIn(pinched, holder), scale, room, held.burnt);
   if (flame === null) return stick;
-  const { foot, reaches } = flame;
+  const { over, reaches } = flame;
   return [
     ...stick,
     ...AROUND.flatMap((facing) =>
-      flameQuads(foot, reaches, held.caughtFor, { facing, room }),
+      flameQuads(over, reaches, held.caughtFor, { facing, room }),
     ),
   ];
 }
@@ -112,11 +116,12 @@ export function heldLight(
 ): Firelight | null {
   const flame = burning(held, pinched, holder);
   if (flame === null) return null;
-  const { foot, reaches, bright } = flame;
+  const { over, reaches, bright } = flame;
   const { room, scale } = holder;
   return {
     room,
-    hangs: [foot[0], foot[1] + reaches / 2, foot[2]],
-    shines: SHINES * bright * scale,
+    hangs: [over[0], over[1] + reaches / 2, over[2]],
+    shines: SHINES * scale,
+    flickers: bright,
   };
 }

@@ -1,6 +1,5 @@
 import {
   type Bright,
-  burningAt,
   type Flame,
   flameOf,
   minus,
@@ -19,15 +18,11 @@ import { thrownFlame } from './thrown';
  */
 export type Glow = Bright & { off: Vec3 };
 
-/** The flame of `player`'s match, and its foot in the frame of their room. */
-function burningOf(player: Player): (Flame & { foot: Vec3 }) | null {
+/** The flame of `player`'s match, in the frame of their room. */
+function burningOf(player: Player): Flame | null {
   const { match, thrown, pose, act } = player;
   if (match?.state === 'lit') {
-    const { match: at } = matchPlaced(pose, act, match);
-    return {
-      ...flameOf(match, pose.scale),
-      foot: burningAt(at, pose.scale, match.burnt),
-    };
+    return flameOf(matchPlaced(pose, act, match).match, match, pose.scale);
   }
   const flame = thrown?.from.n === pose.n ? thrownFlame(thrown) : null;
   if (thrown === null || flame === null) return null;
@@ -35,7 +30,7 @@ function burningOf(player: Player): (Flame & { foot: Vec3 }) | null {
   const { x, y } = thrown.from;
   return {
     ...flame,
-    foot: plus(flame.foot, [Number(x - pose.x), 0, Number(y - pose.y)]),
+    over: plus(flame.over, [Number(x - pose.x), 0, Number(y - pose.y)]),
   };
 }
 
@@ -44,6 +39,6 @@ export function glowOf(player: Player): Glow | null {
   const burning = burningOf(player);
   if (burning === null) return null;
   const { eye, up } = viewOf(player.pose);
-  const { foot, reaches, bright } = burning;
-  return { off: minus(plus(foot, times(up, reaches / 2)), eye), bright };
+  const { over, reaches, bright } = burning;
+  return { off: minus(plus(over, times(up, reaches / 2)), eye), bright };
 }

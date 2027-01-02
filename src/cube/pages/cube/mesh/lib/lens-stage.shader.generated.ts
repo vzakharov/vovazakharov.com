@@ -20,8 +20,8 @@ struct Uniforms {
   /// The state the eye is in: how far a drowsy one darkens the frame's
   /// corners, 0 not at all, and how absorbed it is, as a \`Lens\` has it.
   state: vec4f,
-  /// A burning body's fire: where it is in the eye's frame, and in \`w\` how
-  /// strong, 0 where nothing burns.
+  /// A burning body's fire, or the match in another player's hand: where it is
+  /// in the eye's frame, and in \`w\` how strong, 0 where nothing burns.
   fire: vec4f,
   /// The flame in the viewer's hand: from the eye to it, in the eye's own
   /// frame, and its strength, 0 where there is none.

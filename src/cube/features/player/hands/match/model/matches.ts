@@ -1,7 +1,6 @@
 import {
   acrossPinch,
   blended,
-  burningAt,
   CM,
   cross,
   dot,
@@ -205,7 +204,7 @@ export function matchHands(
   const { state, stateFor: since, caughtFor, burnt } = held;
   const view = viewOf(pose);
   const seen = { facing: view, room };
-  const flameFoot = burningAt(match, scale, burnt);
+  const { over, reaches } = flameOf(match, held, scale);
   const boxed =
     box === null
       ? []
@@ -226,15 +225,9 @@ export function matchHands(
     ...(drawn > 0
       ? sparkQuads(head, drawn * 2.2 * CM * scale, drawn, seen)
       : []),
-    ...(state === 'lit'
-      ? flameQuads(flameFoot, flameOf(held, scale).reaches, caughtFor, seen)
-      : []),
+    ...(state === 'lit' ? flameQuads(over, reaches, caughtFor, seen) : []),
     ...(state === 'out'
-      ? smokeQuads(
-          () => ({ over: flameFoot, plume: PUFF * scale }),
-          since,
-          seen,
-        )
+      ? smokeQuads(() => ({ over, plume: PUFF * scale }), since, seen)
       : []),
   ];
 }
