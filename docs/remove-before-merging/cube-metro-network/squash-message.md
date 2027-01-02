@@ -7,8 +7,7 @@ of the maze's region borders carry a line: two tracks on a bed a metre
 down, in a tunnel as narrow as they allow, lit by a bare bulb here and
 there. Where lines meet they touch and turn away, never crossing. Every
 station has a look of its own, a name no other has, a map, signs that
-say where its lines end, and an arch for a way in. There are no trains
-yet.
+say where its lines end, and an arched way in. There are no trains yet.
 
 All of it is worked out from the place one asks about, with no map of
 the floor kept anywhere and nothing fitted to this world's dice, so that
