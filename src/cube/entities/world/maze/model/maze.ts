@@ -3,6 +3,7 @@ import type { WithNumber } from '@/kernel/shared/typings';
 
 import { memo } from '@/dice/shared/lib/memo';
 
+import type { WithNamed } from '../../chart';
 import {
   type Arms,
   arms,
@@ -37,6 +38,7 @@ export type RolledMaze = Dice &
   Doorways &
   Told &
   Names &
+  WithNamed &
   WithWatched &
   WithNumber & {
     /** `cutKind` as if the maze had every floor to itself: the walls that regions, arms and doorways tell of. */
@@ -65,7 +67,7 @@ export function laidBy(
     ...crosses,
     ...cut,
     ...told,
-    ...pick(taken, 'watchedAt'),
+    ...pick(taken, 'stationsNamed', 'watchedAt'),
     mazeKind: (n, wall) => (n === METRO_FLOOR ? cut : told).cutKind(n, wall),
     ...names(owned),
   };

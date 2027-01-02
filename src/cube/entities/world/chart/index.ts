@@ -5,9 +5,12 @@
 
 export {
   CHARTED,
+  type Charted,
   charts,
   LINE_INKS,
   type Stop,
   type WithInk,
+  type WithNamed,
   type WithStation,
 } from './model/chart';
+export { STATION_WORDS } from './model/names';

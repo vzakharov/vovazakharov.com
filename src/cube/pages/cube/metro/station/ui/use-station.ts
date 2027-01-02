@@ -4,6 +4,7 @@ import type { WithLink } from '@/kernel/shared/typings';
 
 import {
   carriedAddress,
+  type Crossroads,
   planted,
   type WithStation,
 } from '@/cube/entities/world';
@@ -22,12 +23,20 @@ const fragmentNow = (): string => location.hash;
 const freshSeed = (): number =>
   crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
 
-/** The URL of this page at a station nobody has chosen. */
-function urlAtAnother(): string {
+/** The URL of this page at the station at `crossroads`. */
+function urlAt(crossroads: Crossroads): string {
   const url = new URL(location.href);
-  url.hash = fragmentOf(anyStation(freshSeed()).station.at);
+  url.hash = fragmentOf(crossroads);
   return url.href;
 }
+
+/** That at a station nobody has chosen. */
+const urlAtAnother = (): string => urlAt(anyStation(freshSeed()).station.at);
+
+/** Goes to the station at `crossroads`, the one before staying a step back. */
+export const goToStation = (crossroads: Crossroads): void => {
+  location.assign(urlAt(crossroads));
+};
 
 /** Goes on to another station, the one before staying a step back. */
 export const goToAnother = (): void => {

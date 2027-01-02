@@ -260,7 +260,7 @@ export function tracks({ townAt, towns, placeOf }: PlacedTowns): Tracks {
       joins: [crossroadsOf(leg, first), crossroadsOf(leg, last)],
       points,
       ways,
-      by: Uint8Array.from(stood, ({ by }) => by),
+      by: Uint8Array.from(stood, ({ standsBy }) => standsBy),
       ofJoin: Uint8Array.from(stood, ({ ofJoin }) => ofJoin),
       ends: [
         beyond({ on: leg, isOnward: false }) === null,
@@ -351,7 +351,7 @@ function easedAt(
 const rankOf = (by: number): number => (by === TRACK_BY.nothing ? 3 : by);
 
 /** What a point of a track is by, and the end of its leg that makes it so. */
-type Stood = { by: number; ofJoin: number };
+type Stood = { standsBy: number; ofJoin: number };
 
 /** What a leg's track is by, so many rooms along it, all of it being `long`. */
 function standingBy(
@@ -376,6 +376,8 @@ function standingBy(
     const [first, last] = [byEnd(0, along), byEnd(1, long - along)];
     const ranked = rankOf(last) - rankOf(first);
     const isOfLast = ranked === 0 ? 2 * along >= long : ranked > 0;
-    return isOfLast ? { by: last, ofJoin: 1 } : { by: first, ofJoin: 0 };
+    return isOfLast
+      ? { standsBy: last, ofJoin: 1 }
+      : { standsBy: first, ofJoin: 0 };
   };
 }
