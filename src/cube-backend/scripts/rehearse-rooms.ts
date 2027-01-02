@@ -185,15 +185,13 @@ async function pickedOut(
   assert.match(await page.evaluate(`${GO_THERE}.textContent`, z.string()), way);
 }
 
-<<<<<<< HEAD
 /** Goes to the room picked out. */
 const pressed = async (page: PlayerPage): Promise<unknown> =>
   page.evaluate(`${GO_THERE}.click()`, z.unknown());
-=======
+
 /** Page source for whether a line that comes and goes by itself has `what` in it. */
 const passing = (what: string): string =>
   `[...document.querySelectorAll('output')].some(({ textContent }) => textContent.includes('${what}'))`;
->>>>>>> origin/main
 
 /** Two rooms for sale on floor `n` one after the other, the second beside the first. */
 async function pairOn(n: number, across: number): Promise<[Signed, Signed]> {
@@ -316,15 +314,8 @@ await rehearsed(async ({ hurry, player }) => {
   // A trip for all they have, and one for free.
   await listed(page, LISTS);
   const had = await balanceOf(page);
-<<<<<<< HEAD
   await pickedOut(page, dear.room.n, /^Go there for .*\d/);
   await pressed(page);
-  await once(
-    async () => (await balanceOf(page)) === had - TAX,
-    'The tax was never taken',
-  );
-=======
-  await pressed(page, dear.room.n);
   await Promise.all([
     keptUp(page, `${passing('your own room')} && ${passing('−')}`),
     once(
@@ -332,7 +323,6 @@ await rehearsed(async ({ hurry, player }) => {
       'The tax was never taken',
     ),
   ]);
->>>>>>> origin/main
   say(`went to ${roomKey(dear.room)} for ${String(TAX)}`);
   await standsOn(dear.room.n);
   await shoot('arrived');
