@@ -150,9 +150,10 @@ const badgedSchema = z.object({ badge: z.string().optional() });
 export type Badged = z.infer<typeof badgedSchema>;
 
 /**
- * What a player's body has on it, besides where it is: its badge, and when it
- * `struck` the last match in its hand, burnt out since or not, in milliseconds
- * since the epoch.
+ * What a player's body has on it: its badge, and when it `struck` its last
+ * match, in milliseconds since the epoch, however long ago. One thrown away
+ * alight is seen in the hand until it would have burnt out: beings fear it for
+ * as long.
  */
 const wornSchema = badgedSchema.extend({ struck: z.number().optional() });
 

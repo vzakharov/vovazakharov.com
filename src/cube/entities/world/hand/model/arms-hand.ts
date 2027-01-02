@@ -45,8 +45,8 @@ const SHAPED = { loose: both(HAND_LOOSE), pinching: both(pinched(1)) } as const;
 /**
  * The hand an arm of another body ends in, out of a short cuff: the arm's end
  * is `at`, it reaches `along`, a unit vector, and the palm faces `palm` as
- * nearly as that lets it. Loose or `pinching`, as its body holds something or
- * not, whatever else its owner's does.
+ * nearly as that lets it. Loose, or `pinching` where its body holds something,
+ * whatever else its owner's does.
  */
 export function armsHand(
   at: Vec3,
@@ -92,7 +92,7 @@ export function armsHand(
   });
 }
 
-/** Where a thing is that an `armsHand` so held has by its middle while `pinching`, its face to the thumb. */
+/** Where a thing is that the `armsHand` given the same, `pinching`, has by its middle, its face to the thumb. */
 export function armsPinch(
   at: Vec3,
   along: Vec3,

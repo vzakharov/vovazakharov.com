@@ -135,9 +135,8 @@ function clipped(room: Room, joints: Joints) {
 const HANDED: Dress = { ...DUMMY, sleeves: 0.26 };
 
 /**
- * How a player's hand is on the end of its arm: where that is, which way the
- * fingers and the palm go, and whose it is. Thumbs are ahead and palms to the
- * thighs while the arms hang.
+ * What `armsHand` and `armsPinch` take first of a player's hand: the thumb
+ * ahead and the palm to the thigh while the arm hangs.
  */
 const handOn = ({ arms, side }: Joints, which: WhichHand) => {
   const { elbow, hand } = arms[which === 'left' ? 0 : 1];
@@ -197,8 +196,8 @@ const standing = (
 /**
  * `player` at `seconds` on the clock, a badge they wear with the blank card it
  * has from afar: a mannequin's body with the hands a player sees as their own,
- * or, `fromAfar`, with a mannequin's stumps. Whoever holds up a match has their
- * hands from afar too, where its flame is still to be seen.
+ * or, `fromAfar`, with a mannequin's stumps, unless they hold up a match, whose
+ * flame is still to be seen from there.
  */
 export function playerAt(
   player: SomePlayer,

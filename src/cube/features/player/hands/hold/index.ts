@@ -1,7 +1,7 @@
 /**
- * How a hand takes hold of a small thing, a matchbox above all: the pinch, the
- * way the hand comes to it, and how the thing travels in it. Places are given
- * as the eye has them, ahead, right and up, in room sides.
+ * How the player's hand comes to a small thing, a matchbox above all, and how
+ * the thing travels in it; the pinch itself is `world`'s. Places are given as
+ * the eye has them, ahead, right and up, in room sides.
  */
 
 export { BOX_OUT, fromEye, inHand, ON_BOX } from './model/boxed';

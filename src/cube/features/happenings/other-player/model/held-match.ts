@@ -29,8 +29,8 @@ export type Firelight = InRoomOf & { hangs: Vec3; shines: number };
 
 /**
  * An arm holding a match high and off to its side, clear of the head and the
- * trunk from all round: so far off that the flame is a few pixels, the arm
- * alone says what is held up.
+ * trunk from all round: across a room the flame is a few pixels, and it is the
+ * arm that says a match is held up.
  */
 const RAISED: Arm = { armSwing: 1.9, splayed: 0.1, elbow: 0.4 };
 
@@ -43,7 +43,7 @@ const SHINES = 0.27;
 /** A match in another player's hand, and how far that arm is up with it, 0 to 1. */
 export type Held = Burnt & { armUp: number };
 
-/** The match somebody holds who has on them what they wear, at `seconds` since the epoch; null for none. */
+/** The match in the hand of whoever wears this at `seconds` since the epoch, burnt out or not; null while that arm is down. */
 export function heldAt({ struck }: Worn, seconds: number): Held | null {
   if (struck === undefined) return null;
   const caughtFor = seconds - struck / 1000;
@@ -58,10 +58,9 @@ export function heldAt({ struck }: Worn, seconds: number): Held | null {
 export const holdingUp = (arm: Arm, { armUp }: Held): Arm =>
   mixed(arm, RAISED, armUp);
 
-/** Whose hand a match is in: the room they stand in, and their scale. */
 type Holder = InRoomOf & Scaling;
 
-/** Where a match is that runs the way a thing `pinched` in a hand does, held by its tail. */
+/** Where a match is that a hand has in its pinch, gripped near the tail rather than by the middle. */
 const matchIn = (
   { centred, lengthwise }: ThingAt,
   { scale }: Scaling,
@@ -70,7 +69,7 @@ const matchIn = (
   pointing: lengthwise,
 });
 
-/** The four ways a flame's papers are turned, so that it is one from wherever it is looked at. */
+/** The four ways a flame's papers are turned, so that it is a flame from wherever it is looked at. */
 const AROUND = [0, 1, 2, 3].map((quarter): Gaze => {
   const yaw = (quarter * Math.PI) / 2;
   return { ahead: forward(yaw), right: forward(yaw + Math.PI / 2), up: UP };
