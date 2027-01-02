@@ -1,0 +1,111 @@
+{
+  "total": {
+    "inputTokens": 29,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 139354,
+    "cacheReadTokens": 1865349,
+    "outputTokens": 9338,
+    "thinkingTokens": 1934,
+    "responses": 14,
+    "costUsd": 1.6747778000000002
+  },
+  "estimate": {
+    "at": "2027-01-02T11:26:12.301Z",
+    "subjectLine": "chore: sync the branch with main and resolve the conflicts",
+    "parts": [
+      {
+        "hours": 0.75,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "Six commits of main land on a branch that changes the ledger's types and the board: two small conflicts to settle, the auto-merged files to read for clashes no marker shows, and a full vet run to see through"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2027-01-02T11:24:22.715Z",
+    "contextTokens": 120038,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 57307,
+      "cacheReadTokens": 381246,
+      "outputTokens": 1490,
+      "thinkingTokens": 48,
+      "responses": 4,
+      "costUsd": 0.5645452
+    }
+  },
+  "sessionId": "bbf095eb-feba-5ad9-9ff9-5012d4e8628b",
+  "branch": "claude/cubon-pens-rx0zc2",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/sync-branch claude/cubon-pens-rx0zc2",
+  "prs": [
+    382
+  ],
+  "url": "https://claude.ai/code/session_01DaohkCLwZ1KMHBsWUdoViv",
+  "operator": "vzakharov",
+  "firstResponseAt": "2027-01-02T11:24:06.233Z",
+  "lastResponseAt": "2027-01-02T11:26:20.935Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 29,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 139354,
+    "cacheReadTokens": 1865349,
+    "outputTokens": 9338,
+    "thinkingTokens": 1934,
+    "responses": 14,
+    "costUsd": 1.6747778000000002
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 29,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 139354,
+      "cacheReadTokens": 1865349,
+      "outputTokens": 9338,
+      "thinkingTokens": 1934,
+      "responses": 14,
+      "costUsd": 1.6747778000000002
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 14,
+    "matched": 14,
+    "matchedTableUsd": 1.6747778000000002,
+    "matchedEventUsd": 1.6747778000000002,
+    "unseen": {},
+    "lastAt": "2027-01-02T11:26:20.941Z"
+  },
+  "operatorWords": {
+    "chat": 20,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 0,
+    ".ts": 269,
+    ".yaml": 4,
+    ".json": 21,
+    ".scss": 11,
+    ".tsx": 53
+  }
+}
