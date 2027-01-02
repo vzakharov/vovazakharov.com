@@ -4,7 +4,7 @@ import { yawBetween } from '@/cube/shared/lib/turn';
 import { blended, type Vec3 } from '@/cube/entities/world';
 
 import { facingYaw } from '../../../roam';
-import { fromSheet, offSheet, PAPER_PIXEL } from '../../../scene';
+import { fromSheet, offSheet, onPicture, PAPER_PIXEL } from '../../../scene';
 import {
   type Feet,
   FEET_PIXEL,
@@ -30,7 +30,6 @@ import {
   LANDS,
   LEAP,
   leaping,
-  onSheet,
   type Out,
   OUT_AT,
   PEELED,
@@ -76,7 +75,7 @@ export function feetOut(climb: Climb, hits: Hits): Out<Feet, FeetPart> {
   const { climbedFor: t, spot, pan, home, beats } = climb;
   const facing = facingYaw(spot);
   const swells = smoothstep(OUT_AT['right-shoe'], hits.feetOnPan - LEAP, t);
-  const lies = onSheet(climb, DRAWN_FEET.at, PEELED);
+  const lies = onPicture(spot, DRAWN_FEET.at, PEELED);
   const paper: Vec3 = [lerp(PEELED, 0.035, swells), lies[1], lies[2]];
   const perch = perchOn(climb);
   const lands: Vec3 = [LANDS, 0, 0];

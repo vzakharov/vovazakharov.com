@@ -4,6 +4,7 @@
  * that no frame waits.
  */
 
+export { bubbling } from './lib/bubbles';
 export {
   chance,
   CYCLE,

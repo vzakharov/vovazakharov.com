@@ -58,16 +58,28 @@ wrong is how the thing is built. No drawing is too poor to be made something of,
 and none is only decoration: something in it wants to get out. Then read the
 sentences in `CREATURES`, so that it is not one of those again.
 
+**A drawing of only a face, or of any other part of somebody, may be given the
+rest**: a body, limbs, whatever it takes to live there, in the pens its sheet
+has. It need not be, and whoever drew it has to know it at once either way.
+
 Its line in `CREATURES` is all that is fixed about its code. Where the code
-goes, MASD decides. What it has to be:
+goes, MASD decides. The line has a sentence for whoever makes the next one,
+which tells all, and what its card at `/cube/creatures` says, as a zoo's does of
+an animal: a `title`, which is what the drawing calls it where it does; a
+`byline`, a few words under that; and a `lede`, two or three sentences that make
+one want to go and see it, and never say what there is to see.
+
+What a creature has to be:
 
 - **It lives there**, with a whole night to spend, and is no scare that goes off
   and no picture of the drawing carried about.
 - **Everybody finds the same thing going on.** Whatever there is of it, and
   whatever it does, is a pure function of place, clock and ledger.
 - **It is out only in its restroom's night**, and may spend it anywhere it can
-  get to and back from. The restroom, the floor and the maze are not known when
-  it is written: it finds its way about whatever room it is in.
+  get to and back from. **It is rehearsed where it was pinned**, which is where
+  `pnpm creature:cube` films it and where its player will look for it, then once
+  `--elsewhere`: a world where that restroom is taken hangs it in another, and
+  the maze may change, so it finds its way about whatever room it is in.
 - **Climbing out is an act in itself**, and the sheet hangs blank until it is
   back. A part of it is never on the paper and off it at once.
 - **Hidden, it was never there.** It exists only while the ledger has its

@@ -30,6 +30,13 @@
   align-items: center;
   margin-bottom: 14px;
 
+  small {
+    display: block;
+    color: var(--dim);
+    font-size: 14px;
+    line-height: 1.2;
+  }
+
   @media (width <= 560px) {
     grid-template-columns: 1fr;
 

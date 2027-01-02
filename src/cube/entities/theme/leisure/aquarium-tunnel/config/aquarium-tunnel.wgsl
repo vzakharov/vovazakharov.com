@@ -4,7 +4,8 @@ import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEIL
 import package::gpu::shared::shader::hash::{mix32, hashOf, unitOf, valueNoise, fbm, worley};
 import package::cube::entities::theme::kit::lib::finish::carpet;
 import package::cube::entities::theme::kit::lib::stuff::stuff;
-import package::cube::entities::theme::leisure::shape::lib::shape::{inside, stroke, caustics, behind};
+import package::cube::entities::theme::leisure::shape::lib::shape::{inside, stroke, behind};
+import package::nature::shared::water::caustics::caustics;
 import package::cube::entities::theme::kit::lib::light::lampLevel;
 
 /// The fish of one layer of a shoal over `at` in the water: 0 clear, 1 a

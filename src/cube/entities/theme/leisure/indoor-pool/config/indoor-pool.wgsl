@@ -4,7 +4,7 @@ import package::cube::entities::theme::kit::lib::finish::{band, tiling, damp};
 import package::cube::entities::theme::kit::lib::stuff::stuff;
 import package::cube::entities::theme::kit::lib::light::{Lamps, lampReach, lampGlow, roomLight};
 import package::cube::entities::theme::kit::lib::grade::{haze, tonemap, through, grain, vignette};
-import package::cube::entities::theme::leisure::shape::lib::shape::caustics;
+import package::nature::shared::water::caustics::caustics;
 
 fn lamps() -> Lamps {
   return

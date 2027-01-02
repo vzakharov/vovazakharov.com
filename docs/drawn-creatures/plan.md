@@ -8,9 +8,9 @@ to follow it, by hand or on a nightly schedule, writes the creature for each new
 drawing and brings them all to one pull request, to be played on a preview and
 then merged.
 
-The clocks, the twitching and the cries are on the site, and so are the first
-three creatures: the runbook, `src/cube/features/creatures/RUNBOOK.md`, had its
-first run on the drawings of `preview`.
+The clocks, the twitching and the cries are on the site, and so are the
+creatures: the runbook, `src/cube/features/creatures/RUNBOOK.md`, was run by
+hand on the drawings of `preview`, then on those of the live site.
 
 ## The ask, verbatim
 
@@ -149,7 +149,8 @@ kill. Besides:
 - **What is drawn is in the code, and where it hangs is in the ledger**, whose
   `drawing` entry names the `creature`. The server hangs what is missing as it
   wakes, in every world: a drawing pinned in that very world stays where it is,
-  and any other goes to a restroom rolled by the creature's name, as nobody's.
+  and any other goes, as nobody's, to the restroom its code names, or where that
+  is taken to one rolled by the creature's name.
 - **A drawing is pinned under CC0**, which a screen asks for and the entry says.
   Only those may go into a public repository, so only of those is anything made.
 - **Hidden is a word in the ledger**: the `drawing` entry's `fate`. Open pages
@@ -178,10 +179,10 @@ kill. Besides:
 
 ## Eaten so far
 
-- **The first three creatures**, `pages/cube/creatures`, one sub-slice each, and
-  what they have in common: a night's rooms, in `features/creatures`; the way
-  about any room, in `roam`; what a creature's code is given of an instant and
-  answers with, in `scene`.
+- **The creatures**, `pages/cube/creatures`, one sub-slice each, and what they
+  have in common: a night's rooms, in `features/creatures`; the way about any
+  room, in `roam`; what a creature's code is given of an instant and answers
+  with, in `scene`.
 
 And everything of the above that needs no creature:
 
@@ -241,14 +242,10 @@ plan sits under `docs/plans/` again.
 
 ## Rest of the elephant
 
-1. **The first run on the live site's drawings**, once somebody has pinned one
-   there: a fresh session that has read nothing of the earlier ones, its whole
-   prompt being "Follow `src/cube/features/creatures/RUNBOOK.md`". What it gets
-   wrong is fixed in the runbook. What of its creatures reaches the live site is
-   the operator's to say at the pull request from `creatures`.
-2. **The schedule**, when such a run holds up: a scheduled task, after the
-   ledger's nightly copy at 03:23 UTC, with that line as its whole prompt and a
-   fresh session each time.
+**The schedule**, once the operator finds that a run by hand holds up: a
+scheduled task, after the ledger's nightly copy at 03:23 UTC, its whole prompt
+being "Follow `src/cube/features/creatures/RUNBOOK.md`" and a fresh session each
+time.
 
 ### Beside the elephant
 

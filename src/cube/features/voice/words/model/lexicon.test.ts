@@ -91,7 +91,7 @@ describe('sounded', () => {
   });
 
   it('falls in for a word the lexicon lacks', () => {
-    assert.equal(phonesOf('lamp'), 'l ae m p');
+    assert.equal(phonesOf('stamp'), 's t ae m p');
   });
 });
 

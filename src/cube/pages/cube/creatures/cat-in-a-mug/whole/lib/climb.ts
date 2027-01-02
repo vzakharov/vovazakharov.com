@@ -1,4 +1,5 @@
 import {
+  amid,
   clamp01,
   lerp,
   ramp,
@@ -11,10 +12,16 @@ import type { Climbing } from '@/cube/features/creatures';
 import { heading } from '@/cube/features/happenings';
 
 import { facingYaw, type Spot } from '../../../roam';
-import { fromSheet, offSheet, type OverPan, PAPER_PIXEL } from '../../../scene';
+import {
+  fromSheet,
+  JUST_OFF,
+  lineLeaves,
+  offSheet,
+  type OverPan,
+  PAPER_PIXEL,
+} from '../../../scene';
 import { idling } from '../../acts';
 import {
-  amid,
   AS_DRAWN,
   type Gesture,
   gestured,
@@ -29,10 +36,9 @@ import {
 import { type Being, stepping, waddled } from './being';
 
 /** The sheet's middle, from the soles and from the mug's own middle, as it was drawn on it. */
-const SHEET_MIDDLE = { up: 745, right: -80 };
+const MIDDLE_FROM_MUG = { up: 745, right: -80 };
 
-/** How far off its wall what has just left the paper is, and how much of its depth it has: enough for one line to be before another. */
-const JUST_OFF = 0.002;
+/** How much of its depth what has just left the paper has: enough for one line to be before another. */
 const FLAT = 0.05;
 
 /** Seconds a part takes to be as thick as it is. */
@@ -152,23 +158,20 @@ export function climbing(
   const straight = heading(yaw);
 
   // It swells about its middle, where it hangs, and only then drops.
-  const seat = lerp(hungAt - SHEET_MIDDLE.up * big, pan.highUp, drops);
+  const seat = lerp(hungAt - MIDDLE_FROM_MUG.up * big, pan.highUp, drops);
   const soles = offSheet(spot, [
     lerp(lerp(JUST_OFF, panOut, swells), down, leaps) +
       walked * (endsOut - down),
     lerp(seat, 0, leaps) + 0.17 * leaps * (1 - leaps),
     lerp(
-      -SHEET_MIDDLE.right * PAPER_PIXEL,
+      -MIDDLE_FROM_MUG.right * PAPER_PIXEL,
       panRight,
       smoothstep(SWELLS.from + 1, SWELLS.to, t),
     ) *
       (1 - leaps),
   ]);
-  const leavesAt = (part: keyof typeof LINES): number => {
-    const at = creature.leaves[LINES[part]];
-    if (at === undefined) throw new Error(`No line to climb out of: ${part}`);
-    return at;
-  };
+  const leavesAt = (part: keyof typeof LINES): number =>
+    lineLeaves(creature, LINES[part]);
   const thickOf = (part: keyof typeof LINES): number => {
     const at = leavesAt(part);
     return lerp(FLAT, 1, smoothstep(at, at + THICKENS, t));
@@ -194,8 +197,8 @@ export function climbing(
       about: root,
       sits: offSheet(spot, [
         JUST_OFF + off,
-        hungAt + (y - SHEET_MIDDLE.up) * PAPER_PIXEL,
-        (z - SHEET_MIDDLE.right) * PAPER_PIXEL,
+        hungAt + (y - MIDDLE_FROM_MUG.up) * PAPER_PIXEL,
+        (z - MIDDLE_FROM_MUG.right) * PAPER_PIXEL,
       ]),
       big: PAPER_PIXEL * grown,
       swelled: thickOf(part),

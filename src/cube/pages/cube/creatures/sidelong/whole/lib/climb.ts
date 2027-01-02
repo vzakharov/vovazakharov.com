@@ -14,6 +14,7 @@ import { about } from '@/cube/features/happenings';
 import {
   type Cried,
   offSheet,
+  onPicture,
   type OnSheet,
   PAPER_PIXEL,
 } from '../../../scene';
@@ -27,7 +28,6 @@ import {
   legEnd,
   type Part,
   type Peeling,
-  PICTURE,
   PIXEL_OUT,
   type Reach,
   turnedFrame,
@@ -93,7 +93,6 @@ function leavesAt({ leaves }: Creature, down: number): number {
 
 /** As it comes off the paper: which of its parts have, and how far each point has. */
 export function peelingBy({ spot, creature, climbedFor: t }: Climb): Peeling {
-  const [middle, down] = PICTURE.middle;
   const comeOf = ([, y]: Vec3): number => {
     const from = leavesAt(creature, y);
     return smoothstep(from, from + PEELS_IN, t);
@@ -103,12 +102,8 @@ export function peelingBy({ spot, creature, climbedFor: t }: Climb): Peeling {
     isOff: (point) => comeOf(point) > 0.02,
     comeTo: (point, out) => {
       const [x, y, z] = point;
-      const lies = offSheet(spot, [
-        ON_PAPER + 0.04 * Math.max(0, z) * PAPER_PIXEL,
-        spot.hungAt + (down - y) * PAPER_PIXEL,
-        // Its picture is as whoever faces the sheet has it.
-        (middle - x) * PAPER_PIXEL,
-      ]);
+      const off = ON_PAPER + 0.04 * Math.max(0, z) * PAPER_PIXEL;
+      const lies = offSheet(spot, onPicture(spot, [x, y], off));
       return blended(lies, out, comeOf(point));
     },
   };
@@ -133,8 +128,7 @@ function hauledOut(climb: Climb): Stood {
     bigness: lerp(lerp(drawn, 0.42, swells), 1, turned),
     solidity: lerp(0.05, 1, swells),
   };
-  const footDrawn =
-    spot.hungAt - (FOOT_OF_IT[1] - PICTURE.middle[1]) * PAPER_PIXEL;
+  const [, footDrawn] = onPicture(spot, FOOT_OF_IT, 0);
   // Clear of the tiles by how deep it is, and by the corner it turns on.
   const off =
     0.036 * grown.bigness * grown.solidity * (1 - turned) +
