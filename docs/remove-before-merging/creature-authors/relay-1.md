@@ -90,6 +90,9 @@ replies to them are condensed.
     created on preview might be a thing, so it'd be great if we had some
     reusable machinery for this" — built: `sign` and `bring`, the first of
     them tried on slot 3.
+29. "yep", to "Once #390 is merged and deployed, shall I sign Sidelong, The
+    dancing one and Refill on the live site as Foc Muqwib's?" — so the signing is
+    approved, for after the merge. Asked for the word on the merge itself.
 
 ## 3. Intent
 
@@ -193,10 +196,11 @@ Checked at 10:25 UTC.
 
 ## 8. Next step
 
-Wait for the operator. Vova was asked two things: to say "merge" once the fish
-and the signatures look right on slot 3, which goes to `/merge`, and to approve
-signing those three drawings on the live site as Foc Muqwib's once the merge has
-deployed. Each is Vova's word alone, and neither has been given.
+Wait for the operator's "merge" for #390, which goes to `/merge`; merging is
+Vova's word alone, and has not been given. Once it is merged and the live Worker
+has deployed, sign Sidelong, The dancing one and Refill on the live site as Foc
+Muqwib's, with the runs in Pointers: Vova approved that ("yep"). Then look at the
+live page.
 
 ## Last agent turn
 
@@ -205,7 +209,42 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-Slot 3 is up with the new version, in time for the fish: [preview3.vovazakharov.com/cube/creatures](https://preview3.vovazakharov.com/cube/creatures).
+Short answer: I think so. Before I promise it, I'm checking what the server does with a receipt and what Foc Muqwib's ID would mean on the live site.
 
-Sole swims there from 08:18 to 08:22 UTC, so about two minutes from now. Open its card and press "Go to where it is". If you miss it, its next night out starts at 09:49 UTC, with the first swim at 09:54 and another every five minutes or so after that.
+Both `sign` and `bring` now work in the tests, with your name gone from the code. I'm clearing the lint complaints, then I'll try it on slot 3.
+
+Fixing two untidy wraps, then the whole set of cube and backend tests that touch this, in parallel, and the commit.
+
+The one red test times each choice against a budget, and five things were running beside it. I'll rerun it alone to see whether the crowding caused it.
+
+Alone it passes, so the crowding caused it. Next: rewrap one comment in the workflow, commit, push and put it on slot 3.
+
+While slot 3 builds, I'll bring the PR's texts in line with what the code now does.
+
+While it builds, a dry run: what would be signed for each drawing, going by the two real ledgers.
+
+The slot's server is already the new one and only the pages are still building, so signing can be tried now. One drawing first.
+
+Sidelong is signed, and from a branch too. Now the other two.
+
+Slot 3 is fully up. Now a look at the actual page there, wide and phone-sized.
+
+All three are signed on slot 3. Last bit of housekeeping: bringing the session's summary file up to date, then the commit.
+
+Yes, we can, and it's built and working on slot 3. Names now come only from the receipts; yours is no longer written in the code. On [the creatures page there](https://preview3.vovazakharov.com/cube/creatures), Sidelong, The dancing one and Refill say "by Foc Muqwib" because their receipts do.
+
+One catch: the preview has no signed receipts left to copy. When those three came alive, they were re-hung there as nobody's, just as on the live site. So there are two tools, both run from the "Tend a drawing in the cube" workflow:
+
+- **`sign`** writes a player's name onto a living drawing that is nobody's, including a player from another world. I used this for the three on slot 3.
+- **`bring`** is your "later on". It hangs a drawing from one world in another, with its lines, the moment it was pinned, its licence and its player. A creature made from it later comes alive as that player's.
+
+`bring` has only run in tests so far, for want of a guinea pig. The only loose drawing anywhere is Foc Muqwib's other one on slot 1. It was pinned before we asked for a licence, so `bring` refuses it; pin it again and it can travel.
+
+**Taking the name off:** Foc Muqwib is a preview player, so "Delete my data" on the live site can't remove that name. `sign` with `nobody` can. I added a short paragraph to the privacy page saying that a drawing from a test version may hang on the real site, and to write to you to have the name removed.
+
+It's all in [#390](https://github.com/vzakharov/vovazakharov.com/pull/390), together with the busier fish. Tests for the parts I changed pass, but the full checks and rehearsals wait for your "merge". If you want to judge the fish first, Sole is out again at 11:52 UTC and swims at 11:57, 12:08 and 12:19.
+
+The three will have no name on the live site until they're signed there, which has to come after the merge.
+
+Once #390 is merged and deployed, shall I sign Sidelong, The dancing one and Refill on the live site as Foc Muqwib's?
 ```
