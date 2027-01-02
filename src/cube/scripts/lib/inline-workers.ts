@@ -9,6 +9,9 @@ const WORKER_URL = /new URL\('([\w-]+-worker\.ts)', import\.meta\.url\)/;
 
 const NAMESPACE = 'worker';
 
+/** What each worker starts with. */
+const OPAQUE = path.join(import.meta.dirname, 'opaque-worker.ts');
+
 /** Has a page that is one file start its workers from it: each bundled by `packing` and held as text. */
 export const inlineWorkers = (packing: Packing): Plugin => ({
   name: 'inline-workers',
@@ -19,7 +22,9 @@ export const inlineWorkers = (packing: Packing): Plugin => ({
     }));
     context.onLoad({ filter: /./, namespace: NAMESPACE }, async (at) => ({
       contents: await bundleEntry(
-        `import ${JSON.stringify(at.path)};`,
+        [OPAQUE, at.path]
+          .map((file) => `import ${JSON.stringify(file)};`)
+          .join('\n'),
         packing,
       ),
       loader: 'text',
