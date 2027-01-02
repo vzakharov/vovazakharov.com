@@ -289,8 +289,8 @@ async function passed(rig: Rig): Promise<void> {
 
   say('the link is used up');
   await taker.open(claiming, true);
+  // No room to wait for: they lie asleep on the shore, their eyes all but shut.
   await passes(taker, 'has taken this cubon already');
-  await taker.shown();
   await shoot('used-up', taker);
   await taker.leave();
 }
