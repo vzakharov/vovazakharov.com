@@ -120,6 +120,7 @@ export function metro({
   const laid = tracks({ ...towns, placeOf });
   const { stopAt, stationsNamed } = charts(towns, {
     wordOf: ([i, j]) => bent.station.at({ i, j }),
+    afterDie: (own, nth) => bent.after.at({ own, nth }),
     headingsAt: headings(towns, laid),
   });
   const rooms = metroRooms(lens, laid, cut);

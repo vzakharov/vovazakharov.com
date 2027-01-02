@@ -42,10 +42,10 @@ items:
     fresh: true
   - id: metro-count
     type: sticky
-    updated: [2027-01-02T10:00:12.000Z, agent:cube]
+    updated: [2027-01-02T09:54:25.000Z, agent:cube]
     box: [22484, 50, 380, yellow]
     icon: 🔢
-    text: 'No two stations share a name, in this world or any other. Nobody keeps a list. Every spot has a number, and the number is what gets spelled. So lines can be laid anew, and a station that stays put keeps its name. Fotfuk Green included'
+    text: 'No two stations share a name, in this world or any other. Nobody keeps a list: every spot has a number, and the number is what gets spelled. New lines or a new word for Park leave everyone else’s name alone, Fotfuk Green’s included. And an End is one: no line goes on from there'
     fresh: true
   - id: metro-lots
     type: sticky

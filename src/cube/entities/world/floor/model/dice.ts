@@ -70,8 +70,10 @@ const Bent = roll.struct({
     roll.key({ x: roll.int, y: roll.int }),
     roll.struct({ lines: roll.word(), west: roll.word(), north: roll.word() }),
   ),
-  // What a station of it is called and looks like, by its crossroads.
+  // What a station of it looks like, by its crossroads.
   station: roll.over(roll.key({ i: roll.int, j: roll.int }), roll.word()),
+  // Which of the stations that share an own word is called by the `nth` word of a list after it.
+  after: roll.over(roll.key({ own: roll.int, nth: roll.int }), roll.word()),
 });
 
 /** Rolled under the world's number, whichever maze is picked for it. */

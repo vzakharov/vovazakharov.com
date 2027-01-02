@@ -188,6 +188,9 @@ Vova's.
 - Bulbs are some 25 m apart, a quarter of them dead.
 - A station's name is lettered as every sign of its floor is, over a third of
   the letters in the floor's own hand.
+- A station's own word belongs to its spot; the word after it says Central,
+  Gate, an End or the like where no line goes on, and anything else elsewhere. A
+  new word joins a list at its end and renames only the stations that get it.
 - A line's colour goes from one gate of a town to the hub and changes there; a
   line has no name.
 - The maps say minutes only by a scale bar. None shows a tunnel's service doors.

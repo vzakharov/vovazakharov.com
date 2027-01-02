@@ -41,6 +41,7 @@ const wordOf = ([i, j]: Crossroads): number => (i * 7907 + j * 104_729) >>> 0;
 const chartsOf = (floor: Towns): ReturnType<typeof charts> =>
   charts(floor, {
     wordOf,
+    afterDie: (ownNumber, nth) => wordOf([ownNumber, nth]),
     headingsAt: headings(
       floor,
       tracks({ ...floor, placeOf: (x, y) => [x, y] }),
@@ -57,6 +58,11 @@ const CROSSROADS = Array.from(
 const STOPS: readonly Stop[] = CROSSROADS.flatMap((at) => stopAt(at) ?? []);
 
 const keyOf = (at: Crossroads): string => at.join('/');
+
+const isCounted = ({ name }: Stop): boolean => / (Central|Gate)$/.test(name);
+/** A station no line goes on from, as its own boards have it. */
+const isEnd = ({ platforms }: Stop): boolean =>
+  platforms.every((ways) => ways.length === 1);
 
 describe('the map at a station', () => {
   it('has the station itself in the middle, and none past its edges', () => {
@@ -151,17 +157,34 @@ describe('the map at a station', () => {
     }
   });
 
+  it('has the words of an end where no line goes on, and nowhere else', () => {
+    const plain = STOPS.filter((stop) => !isCounted(stop));
+    const [ends, others] = [true, false].map(
+      (is) =>
+        new Set(
+          plain
+            .filter((stop) => isEnd(stop) === is)
+            .map(({ name }) => name.slice(7)),
+        ),
+    );
+    assert.ok(ends !== undefined && ends.size > 5);
+    assert.ok(others !== undefined && others.size > 10);
+    assert.deepEqual([...ends.intersection(others)], []);
+  });
+
   it('calls a station what it would if every line about it ran elsewhere', () => {
     const other = chartsOf(floorBy(1));
-    const both = STOPS.flatMap(({ at, name }) => {
-      const now = other.stopAt(at)?.name;
-      const isPlain = [name, now].every(
-        (one) => one !== undefined && !/ (Central|Gate)$/.test(one),
-      );
-      return isPlain ? [[name, now]] : [];
+    const both = STOPS.flatMap((stop) => {
+      const now = other.stopAt(stop.at);
+      return now === null || isCounted(stop) || isCounted(now)
+        ? []
+        : [[stop, now] as const];
     });
     assert.ok(both.length > 50);
-    for (const [name, now] of both) assert.equal(now, name);
+    for (const [stop, now] of both) {
+      assert.equal(now.name.slice(0, 7), stop.name.slice(0, 7));
+      if (isEnd(stop) === isEnd(now)) assert.equal(now.name, stop.name);
+    }
   });
 
   it('finds every station by its own word, where it is', () => {

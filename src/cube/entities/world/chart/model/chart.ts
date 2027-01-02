@@ -16,6 +16,7 @@ import {
   isInTown,
   legBy,
   type Line,
+  type Pass,
   placeOfCorner,
   type Spot,
   stretchBetween,
@@ -25,7 +26,13 @@ import {
   type Towns,
   type WithTrack,
 } from '../../line';
-import { namesOn, type Numbered } from './names';
+import {
+  type AfterDie,
+  isSamePlace,
+  namesOn,
+  type StopKind,
+  type StopNumber,
+} from './names';
 
 /** How many colours lines are drawn in: those that go on from town to town, and a town's own. */
 const INKS = { through: 4, own: 6 } as const;
@@ -60,9 +67,10 @@ export type Stop = Charted &
 
 export type WithStation = { station: Stop };
 
-/** What a station's walls tell of it by: a word of its crossroads' own, and where its lines go on. */
+/** What a station's walls tell of it by: a word of its crossroads' own, what its name's second word falls by, and where its lines go on. */
 type StopDice = {
   wordOf: (at: Crossroads) => number;
+  afterDie: AfterDie;
   headingsAt: HeadingsAt;
 };
 
@@ -79,6 +87,15 @@ export type WithNamed = {
 
 /** The stations of the floor, each told from the towns its map goes into. */
 type Charts = WithNamed & { stopAt: (at: Crossroads) => Stop | null };
+
+const isEndOf = ({ line, nthCorner }: Pass): boolean =>
+  nthCorner === 0 || nthCorner === line.corners.length - 1;
+
+function kindOf({ town, on, passing }: Halt): StopKind {
+  if (on === town.hub) return 'hub';
+  if (!isInTown(on)) return 'gate';
+  return passing.every((pass) => isEndOf(pass)) ? 'end' : 'plain';
+}
 
 /** How many sides of a town lines cross, each at one gate. */
 const TOWN_SIDES = 4;
@@ -128,27 +145,32 @@ function ownInks({ lines }: Town): ReadonlyMap<Line, number> {
   return inks;
 }
 
-export function charts(towns: Towns, { wordOf, headingsAt }: StopDice): Charts {
+export function charts(
+  towns: Towns,
+  { wordOf, afterDie, headingsAt }: StopDice,
+): Charts {
   const inks = memo<ReadonlyMap<Line, number>>(2 ** 6);
   const stops = memo<Stop | null>(2 ** 6);
   /** How many crossroads a side of the floor has. */
   const across = towns.towns * TOWN + 1;
-  const { nameOf, numberedBy } = namesOn({
-    plain: across ** 2,
-    hub: towns.towns ** 2,
-    gate: towns.towns ** 2 * TOWN_SIDES,
-  });
+  const { nameOf, numberedBy } = namesOn(
+    {
+      plain: across ** 2,
+      hub: towns.towns ** 2,
+      gate: towns.towns ** 2 * TOWN_SIDES,
+    },
+    afterDie,
+  );
 
   /** What a station goes by: its crossroads, but for the one hub a town has, and the one gate each side of it has, wherever those are. */
-  function numberedAt(
-    { at: [tx, ty], town, on }: Halt,
-    by: Crossroads,
-  ): Numbered {
+  function numberedAt(halt: Halt, by: Crossroads): StopNumber {
+    const [tx, ty] = halt.at;
     const nthTown = ty * towns.towns + tx;
-    if (on === town.hub) return { kind: 'hub', number: nthTown };
-    if (!isInTown(on))
-      return { kind: 'gate', number: nthTown * TOWN_SIDES + sideOf(on) };
-    return { kind: 'plain', number: by[1] * across + by[0] };
+    const kind = kindOf(halt);
+    if (kind === 'hub') return { kind, number: nthTown };
+    if (kind === 'gate')
+      return { kind, number: nthTown * TOWN_SIDES + sideOf(halt.on) };
+    return { kind, number: by[1] * across + by[0] };
   }
 
   const chartedAt = (at: Crossroads): Charted | null => {
@@ -157,8 +179,9 @@ export function charts(towns: Towns, { wordOf, headingsAt }: StopDice): Charts {
   };
 
   /** Where a station of that number is, if there is one. */
-  function placeOf({ kind, number }: Numbered): Crossroads | null {
-    if (kind === 'plain') return [number % across, Math.floor(number / across)];
+  function placeOf({ kind, number }: StopNumber): Crossroads | null {
+    if (kind === 'plain' || kind === 'end')
+      return [number % across, Math.floor(number / across)];
     const nthTown = kind === 'hub' ? number : Math.floor(number / TOWN_SIDES);
     const at = [
       nthTown % towns.towns,
@@ -176,10 +199,14 @@ export function charts(towns: Towns, { wordOf, headingsAt }: StopDice): Charts {
   }
 
   /** The station of that number, null where there is none. */
-  function chartedBy(numbered: Numbered): Charted | null {
+  function chartedBy(numbered: StopNumber): Charted | null {
     const at = placeOf(numbered);
-    const charted = at && chartedAt(at);
-    return charted?.name === nameOf(numbered) ? charted : null;
+    const halt = at && haltBy(towns, at);
+    if (at === null || halt === null) return null;
+    // A hub or a gate goes by another number than its crossroads', and a gate by
+    // that of one of the two towns it is between.
+    const there = numberedAt(halt, at);
+    return isSamePlace(there, numbered) ? { at, name: nameOf(there) } : null;
   }
 
   function stretchBy(from: Crossroads, isUpright: boolean): Stretch | null {
@@ -236,7 +263,7 @@ export function charts(towns: Towns, { wordOf, headingsAt }: StopDice): Charts {
   }
 
   function* chartedOf(
-    named: readonly Numbered[],
+    named: readonly StopNumber[],
   ): Generator<Charted | null, void> {
     for (const numbered of named) yield chartedBy(numbered);
   }
