@@ -22,17 +22,17 @@ Operator: Vova Zakharov (`vzakharov`), on preview and GitHub from elsewhere.
 4. **Operator** (mid-turn): "preview 2 is vacant i think"
    - **Agent**: published to preview 2, opened PR #389, asked how often the sky should go wrong and whether the walls and ceiling should share one depth formula (recommended leaving it). After `/five-percent`: reported the straight-cut ceiling patches as a real flaw and recommended fixing them before merge; offered the odds by the shared hour; offered a frame-rate measurement on a rented card, about $0.25 at most.
 5. **Operator**: "the counter-moving ceiling is kind of distracting"
-   - **Agent**: took the wrong-way clouds and `WRONG_WAY_ONE_IN` out, checked the direction on two stills a step apart, updated the PR body and the squash proposal, republished to preview 2. Said the PR comment about the odds is settled by this and can be closed, and asked again whether to fix the ceiling patches on this branch and republish. Once the build landed, said it was live and repeated that one question (verbatim in Last agent turn).
+   - **Agent**: took the wrong-way clouds and `WRONG_WAY_ONE_IN` out, checked the direction on two stills a step apart, updated the PR body and the squash proposal, republished to preview 2. Said the PR comment about the odds is settled by this and can be closed, and asked again whether to fix the ceiling patches on this branch and republish. Once the build landed, said it was live and repeated that one question.
 6. **Operator**: "a small ride-along fix before we finalize: i realized teleporting is refused when you're low on cubles -- that should never be the case. basically once you're broke, everything comes for free"
    - **Agent**: read it as: a tax never stops anybody. Made the trip to one's own room free for whoever is short of its tax, on the server and on the button; left purchases refused when short, and asked whether "everything" was meant to cover those too.
 7. **Operator**: "Yes, rent a card and run `pnpm on:gpu rehearse:rooms` on claude/cube-floor-9-deep-sky-0gzvbu"
-   - **Agent**: ran it; it passed. Repeated the two open questions, purchases and the ceiling patches (verbatim in Last agent turn).
+   - **Agent**: ran it; it passed. Repeated the two open questions, purchases and the ceiling patches.
 8. **Operator**: "1 no of course not, this is just about teleportation 2- let's fix that after merging, I think this happens in a lot of rooms, and for floors too (textures not matching on joints); ideally I'd want full procedural painting not per-block but per-world (if that terminology makes sense), but we'll need to see the costs"
    - **Agent**: read the shaders and answered with the cause and the costs, below under Decisions.
 9. **Operator**: "ready"
    - **Agent**: started `/finalize`, no merge asked for. Quality passes and vet done, then held for the merge queue (State, Next step).
 10. **Operator**, in the dispatcher's session, asked whether #382 and #389 should merge when their turn comes: "ok let's merge in the order above"
-   - **Agent**: read it there, and keeps holding.
+   - **Agent**: read it there itself; said that #389 finishes and merges when its turn comes, and that the conflict will likely bring the last word back to them (verbatim in Last agent turn).
 
 ## Intent
 
@@ -67,14 +67,15 @@ The ride-along: being low on cubles must never stop anybody from teleporting.
 
 ## State
 
-- Branch `claude/cube-floor-9-deep-sky-0gzvbu`, clean and pushed. The ride-along is 76601e935. `origin/main` is four commits ahead (#386, #388, #391, #390), not merged in yet. It conflicts in `src/cube-backend/scripts/rehearse-rooms.ts` alone, with #391: keep this branch's `pickedOut`, `pressed` and the free second trip, and take its `page.sized`, `keptUp` round the tax line that fades, and `page.caught` for the last shot.
+- Branch `claude/cube-floor-9-deep-sky-0gzvbu`, clean and pushed. The ride-along is 76601e935. `origin/main` was six commits ahead at 13:53 UTC on 2027-01-02 (dca0c84f2, #386 #388 #391 #390 #382 #383), not merged in. It conflicts in `src/cube-backend/scripts/rehearse-rooms.ts` alone, with #391: keep this branch's `pickedOut`, `pressed` and the free second trip, and take its `page.sized`, `keptUp` round the tax line that fades, and `page.caught` for the last shot.
+- The queue at that time: #382 landed, and #383 after it though it stood outside the queue; #398 open, still a draft; the dispatcher had not called #389 yet.
 - PR https://github.com/vzakharov/vovazakharov.com/pull/389: draft, open, conflicting with main, body current. Squash proposal comment current, tracked as `squash-message.md` beside this file.
 - **Two `/five-percent` proposals open, unanswered on GitHub**:
   - critical, https://github.com/vzakharov/vovazakharov.com/pull/389#discussion_r5121395358: the ceiling's peeled patches are cut in a straight line where two rooms meet, since `bare` salts by the room. Proposed: one salt for the whole floor on the ceiling, walls as they are. Not built.
   - optional, https://github.com/vzakharov/vovazakharov.com/pull/389#discussion_r5121395362: the odds by the hour. Moot, the constant being gone.
 - Preview slot 2 holds vova built from 76601e935, the latest visible change: https://preview2.vovazakharov.com/cube?cheated_to=9. This branch republishes there after each visible change it pushes, unasked.
 - No plan file. `/polish` ran again at d6d205cd1, and `./scripts/vet.sh` is green on that head (run 53293734327); both the merge of main and its rehearsals are still to come. For the ride-along: type-check, lint of the touched files and 62 of the world's tests passed; a short throwaway browser run in software bought a room with every cuble, read "Go there for free" on the button and got home with 0 left; `rehearse:rooms`, changed to go home broke, passed on a card at c1c0a0ad9 (run 53290301847).
-- Nothing running: dev server stopped, no PR subscription, no scheduled check-in.
+- Nothing running: dev server stopped, no PR subscription, no scheduled check-in, no keepalive. The dispatcher's message, when it comes, lands in this session.
 - Estimate, whole job, left as it stands since what remains is minor: 4 h senior technical-artist (layered parallax in a procedural shader, tuned by eye against renders) + 1 h senior game-designer (what makes a painted outdoors uncanny rather than a window) + 0.5 h senior gameplay-programmer (the free trip home).
 
 ## Pointers
@@ -88,9 +89,9 @@ The ride-along: being low on cubles must never stop anybody from teleporting.
 
 ## Next step
 
-`/finalize and merge` is under way, under `.claude/skills/finalize/merge.md`'s gate, which a resolved conflict stands down, so the last yes is likely the operator's again: resume it at its step 2, the merge of `origin/main`, then vet and the affected rehearsals on the merged head (all on free runners since #391), and the rest.
+`/finalize and merge` is under way, under `.claude/skills/finalize/merge.md`'s gate, which a resolved conflict stands down, so the last yes is likely the operator's again. Resume it at its step 2, the merge of `origin/main`, then vet and the affected rehearsals on the merged head (all on free runners since #391), and the rest.
 
-It waits for its turn first. The operator made https://claude.ai/code/session_01DaohkDw1SV2PNSnq6nGoBw the merge queue's dispatcher, and that session put #389 third, behind #382 and #398: it asks that main not be merged in nor rehearsals played until it says the slot is ours, and to be told (`send_message`) when this PR has landed, stood down, or is finalized and waiting for the operator's word. #389 may be called ahead of #398, which waits for an answer of the operator's.
+It waits for its turn first; a session that picks this up asks the dispatcher where #389 stands, and says that it speaks for it now. The operator made https://claude.ai/code/session_01DaohkDw1SV2PNSnq6nGoBw the merge queue's dispatcher, and that session put #389 third, behind #382 and #398: it asks that main not be merged in nor rehearsals played until it says the slot is ours, and to be told (`send_message`) when this PR has landed, stood down, or is finalized and waiting for the operator's word. #389 may be called ahead of #398, which waits for an answer of the operator's.
 
 After the merge: the seams between rooms, on every floor that has them (see Decisions), a `/task` of its own. The critical thread on GitHub is the same point and stays open until then.
 
@@ -103,12 +104,11 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-The run-through passed on a real card (an RTX 3080 Ti). The player spent their last 10 cubles going home to floor 2, and the next room's button read "Go there for free". It took them to floor 7 with 0 cubles, and they were still there after a reload. I looked at the shots and nothing seems off in the room list either.
+This one matters more, because it's about merging. I'll check that you actually said it.
 
-The PR's checklist now says this was played. Two things are still yours to call before `/finalize`:
+You did say it: "ok let's merge in the order above". When #389's turn comes I'll finish as `and merge`. I'm noting that in the parked summary.
 
-1. **Purchases:** should they be free for the broke as well? I left them at full price, and would keep it that way.
-2. **Floor 9's ceiling:** the peeling paint still gets cut off in a straight line where two rooms meet. I'd fix that before merging.
+I've seen your go-ahead to merge, so [#389](https://github.com/vzakharov/vovazakharov.com/pull/389) will finish and merge when its turn comes. Until then it's holding, third in line behind #382 and #398.
 
-Want me to fix the ceiling patches on this branch and republish it to preview 2?
+It will probably need one more "merge" from you. It has a conflict with main to settle, and after a conflict the merge rules hand the last word back to you. You'll get the result here, with the vet run and rehearsals already done.
 ```
