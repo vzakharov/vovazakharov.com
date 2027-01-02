@@ -7,13 +7,12 @@
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { parse } from 'yaml';
 import { z } from 'zod';
 
 import { ancestors, loadGraph } from '../../eslint/masd-graph.ts';
 import { CODE, reachOf, tree } from './test-reach.ts';
 
-// test-reads: package.json src/masd.json .github/workflows/rehearsals.yml
+// test-reads: package.json src/masd.json
 
 /** What every rehearsal opens: the page, the layout around it, and the Worker as the rig runs it. */
 const PLAYED = [
@@ -88,13 +87,6 @@ export function rehearsals(): Map<string, string> {
       }),
   );
 }
-
-/** The rehearsals that need a card, as the workflow that plays the rest lists them. */
-export const needingCard = (): string[] =>
-  z
-    .object({ env: z.object({ SLOW: z.string() }) })
-    .parse(parse(readFileSync('.github/workflows/rehearsals.yml', 'utf8')))
-    .env.SLOW.split(/\s+/);
 
 /** A web worker's module, which its page names by address rather than by import. */
 const WORKER = /new URL\(\s*'([^']+)',\s*import\.meta\.url/g;
