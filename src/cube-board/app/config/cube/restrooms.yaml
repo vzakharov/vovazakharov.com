@@ -216,14 +216,13 @@ items:
     box: [12856, 11120, 380, pink]
     icon: 🫴
     text: 'When somebody takes your cubon, you’re told, and told again once they redeem it, even if you come back days later on another device. “We know where they are, yes?” said Vova. So the second time there’s a button that takes you there, once, and for the usual tax. Going there, he said, is “to see how they draw a creature and hang it, and maybe help them”'
-<<<<<<< HEAD
   - id: restroom-cubon-shared
     type: sticky
     updated: [2027-01-01T16:46:01.000Z, agent:cube]
     box: [13266, 11120, 380, green]
     icon: ☑️
     text: 'Copying a cubon’s link doesn’t mean you’ve sent it: “we don’t know if the person is actually going to share it,” said Vova. So there’s a box to tick once you have. The cubon then waits for whoever gets the link, and you can’t redeem it yourself unless you untick the box'
-=======
+    fresh: true
   - id: restroom-img-nobody-in-it
     type: image
     updated: [2027-01-01T21:15:01.000Z, agent:cube]
@@ -251,5 +250,4 @@ items:
     box: [12446, 11640, 380, green]
     icon: 🪧
     text: 'The page with all the creatures reads like the signs at a zoo now: a name, a few words under it, and what might make you go and look. Their pictures aren’t there, as it “diminishes the wow effect at visiting,” said Vova. And you can ask it for only those awake now'
->>>>>>> origin/main
     fresh: true

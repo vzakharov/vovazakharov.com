@@ -1,19 +1,7 @@
-<<<<<<< HEAD
-import type {
-  CarriedCubon,
-  CarriedPen,
-  CarriedSheet,
-  Entry,
-  Hung,
-  Ledger,
-  Matchbox,
-  Tended,
-  WithSold,
-=======
 import {
+  type CarriedCubon,
   type CarriedPen,
   type CarriedSheet,
-  type Cubon,
   type Entry,
   type Hung,
   type Ledger,
@@ -21,7 +9,6 @@ import {
   NOBODYS_ID,
   type Tended,
   type WithSold,
->>>>>>> origin/main
 } from '@/cube/shared/backend-protocol';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 
