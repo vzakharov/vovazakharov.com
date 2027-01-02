@@ -1,0 +1,90 @@
+# Relay 1: floor 9 of the cube, a deep painted sky that stays a wall
+
+## Standing constraints
+
+The operator stated no must-not-touch rule of their own in this session. What bound it came from the repo and the harness: no lint suppression without their yes, never resolve a review thread, never force-push, never put their email in anything sent outside, no model identifier in commits, PRs or code.
+
+## The conversation
+
+Operator: Vova Zakharov (`vzakharov`), on preview and GitHub from elsewhere.
+
+1. **Operator** (with two screenshots, floors 9 and 33): "trying to figure out if there's enough conceptual difference between cube's floors 9 and 33 (screenshots in case numbering's changed since it was snapshotted on the board)"
+   - **Agent**: yes: 9 is a lie (fake outdoors), 33 is an excess (one thing multiplied). They blur through shared props (the slide above all) and palette; proposed splitting props, and named 9 and 15 ("My house", the crayon drawing) as the closer pair, where dropping 9's ink outlines might help.
+2. **Operator**: "slides make sense both both 9 & 15 though. what if we make the walls in 9 parallax like they do in the airport one, to exaggerate the lie? maybe the ceiling too, if there's a way to make it uncanny rather than "oh that's just outside""
+   - **Agent**: do it, with the aquarium's flat boards at finite depths rather than the airport's endless view. Uncanny by everything else saying "wall": paint peels to plaster in front of the landscape, suns nailed to the ceiling before receding clouds, the room's lamps light the sky so a dead lamp puts it out, nothing drifts, seams stay raw. Ink outlines stay, slides stay. Offered "a nastier option", ceiling clouds sliding the wrong way, for a rare room.
+3. **Operator**: "<!-- reply 1 --> > It would be properly wrong, but over a whole floor I'd expect it to make people seasick before it made them uneasy,
+
+   let's give it a try still lol (an odds constant defaulting to 1/1 at first)
+
+   otherwise let's give it all a try"
+   - **Agent**: routed `/task` → `/go`, planless; built and rendered it.
+
+4. **Operator** (mid-turn): "preview 2 is vacant i think"
+   - **Agent**: published to preview 2, opened PR #389, asked how often the sky should go wrong and whether the walls and ceiling should share one depth formula (recommended leaving it). After `/five-percent`: reported the straight-cut ceiling patches as a real flaw and recommended fixing them before merge; offered the odds by the shared hour; offered a frame-rate measurement on a rented card, about $0.25 at most.
+5. **Operator**: "the counter-moving ceiling is kind of distracting"
+   - **Agent**: took the wrong-way clouds and `WRONG_WAY_ONE_IN` out, checked the direction on two stills a step apart, updated the PR body and the squash proposal, republished to preview 2. Said the PR comment about the odds is settled by this and can be closed, and asked again whether to fix the ceiling patches on this branch and republish. Once the build landed, said it was live and repeated that one question (verbatim in Last agent turn).
+
+## Intent
+
+Floor 9 should exaggerate its lie: an outdoors with real depth that is unmistakably a painted wall, uncanny and never simply outside, and a floor of its own beside 15 and 33. Ruled out by the operator: taking the slides off 9 (they make sense there), and the counter-moving ceiling, tried and found distracting.
+
+## Decisions
+
+- **Finite flat boards (0.25, 1, 3, 7 m) over the airport's infinite view**, which reads as a window.
+- **Scattered blooms on the near hills over a stalked flower row** along the wall's foot, which copied floor 15's.
+- **Plaster darker and browner than the clouds**, since a pale one read as more cloud.
+- **Ink outlines kept**: they trace the room's real shape across the deep landscape.
+- **The wrong-way ceiling removed outright rather than made rare.** The operator's word was "distracting", so the constant went with the effect. Rolling it by the hour was the way back in if they ever want it rare; they have not asked.
+- **`behind` and `above` left as two pieces of the same arithmetic**: sharing would edit `shape.wgsl`, which the aquarium and the ice rink use too, for one line. Raised with the operator, unanswered.
+
+## Errors and dead ends
+
+- The first POST of the PR returned "unexpected end of JSON input" and had created nothing; checked, retried, one PR exists.
+- Shooting a floor while its shader is being edited gives a blank frame.
+- A frame takes over a minute here, in software: three frames are several minutes, and say nothing of the frame rate.
+
+## State
+
+- Branch `claude/cube-floor-9-deep-sky-0gzvbu`, clean and pushed; the last commit before this file is c52f0f5eb. `origin/main` is two commits ahead (#386, #388), not merged in: that is `/finalize`'s.
+- PR https://github.com/vzakharov/vovazakharov.com/pull/389: draft, open, mergeable, body current. Squash proposal comment current, tracked as `squash-message.md` beside this file.
+- **Two `/five-percent` proposals open, unanswered on GitHub**:
+  - critical, https://github.com/vzakharov/vovazakharov.com/pull/389#discussion_r5121395358: the ceiling's peeled patches are cut in a straight line where two rooms meet, since `bare` salts by the room. Proposed: one salt for the whole floor on the ceiling, walls as they are. Not built.
+  - optional, https://github.com/vzakharov/vovazakharov.com/pull/389#discussion_r5121395362: the odds by the hour. Moot, the constant being gone.
+- Preview slot 2 holds vova built from 1a10e817c, the latest visible change: https://preview2.vovazakharov.com/cube?cheated_to=9. This branch republishes there after each visible change it pushes, unasked.
+- No plan file. `./scripts/vet.sh` has not run on this branch. `/polish` ran up to 76a8dcfc6; 1a10e817c came after it.
+- Nothing running: dev server stopped, no PR subscription, no scheduled check-in.
+- Estimate, whole job, left as it stands since what remains is minor: 4 h senior technical-artist (layered parallax in a procedural shader, tuned by eye against renders) + 1 h senior game-designer (what makes a painted outdoors uncanny rather than a window).
+
+## Pointers
+
+- `src/cube/entities/theme/leisure/painted-sky/config/painted-sky.wgsl`: the whole change; `bare` is where the patches are rolled, `sunned` the ceiling, `mural` the walls. After an edit: `pnpm exec prettier --write` on it, then `pnpm shaders:codegen` (exits 1 when it rewrote the generated module, which is committed with it).
+- `src/cube/entities/theme/leisure/shape/lib/shape.wgsl`: `behind`.
+- To look at a pose: a throwaway script over `withCubePage` and `shoot` from `src/cube/scripts/lib/cube-page.ts`, run with `scripts/in-site.sh vova tsx <script> --url <dev server>`. This session's own (`tmp/preview/shoot.ts`, `run.sh`) and its frames are gitignored and live in its container alone.
+- To republish: `gh workflow run preview.yml --ref claude/cube-floor-9-deep-sky-0gzvbu -f site=vova -f slot=2`, about nine minutes.
+- Frame rate on a real card: `pnpm on:gpu time:cube --against origin/main`; it times floors 3, 8, 20 and 35, so floor 9 has to be added first, and it spends money, so it waits for the operator's yes.
+- This session's transcript: https://claude.ai/code/session_01DaohkBbuBp79qXYfeuEahf
+
+## Next step
+
+Wait for the operator. Their last request, "the counter-moving ceiling is kind of distracting", is done and live on preview 2.
+
+Asked and not answered:
+
+1. Whether to fix the ceiling's straight-cut patches on this branch and republish to preview 2. Recommended, before the merge. On a yes: `/go` § "Planless entry", and answer the critical thread on GitHub with the commit.
+2. Whether to rent a card for the frame-rate measurement.
+
+Landing it is `/finalize`, on their word.
+
+## Last agent turn
+
+The agent's last turn before the relay, verbatim, appended by
+`scripts/relay-last-reply.py`. It includes the turn's interim messages, usually
+unneeded but harmless; the reply proper is usually its last paragraphs.
+
+```text
+The new ceiling is live on preview 2, with the clouds going the normal way: https://preview2.vovazakharov.com/cube?cheated_to=9. Reload the page if you still have the old one open.
+
+The paint patches with the straight-cut edges are still in this build.
+
+Want me to fix those on this branch and republish it to preview 2?
+```
