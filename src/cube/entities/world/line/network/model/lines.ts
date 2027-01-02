@@ -48,12 +48,14 @@ type Passing = {
   at: ReadonlyMap<Corner, readonly Pass[]>;
 };
 
-export type Town = Passing & {
-  /** The two that go on into the next towns first, the one from the west before the one from the east. */
-  lines: readonly Line[];
-  /** The corner those two meet at. */
-  hub: Corner;
-};
+/** The corner a town's two lines that go on into the next towns meet at. */
+type WithHub = { hub: Corner };
+
+export type Town = Passing &
+  WithHub & {
+    /** Those two first, the one from the west before the one from the east. */
+    lines: readonly Line[];
+  };
 
 /** Lines are laid until no corner is over this many borders from one. */
 const FARTHEST = 1;
@@ -108,9 +110,14 @@ const endAt =
 
 /**
  * The two lines that go on into the next towns: they come to the hub from west
- * and east and turn there, one north and one south. Gives the hub.
+ * and east and turn there, one north and one south. Gives the hub, or null where
+ * the first of them leaves the second no way.
  */
-function throughLines(laying: Laying, gates: Gates, random: Random): Corner {
+function throughLines(
+  laying: Laying,
+  gates: Gates,
+  random: Random,
+): Corner | null {
   const corners = {
     [WEST]: cornerAt(0, gates.west),
     [EAST]: cornerAt(TOWN, gates.east),
@@ -133,9 +140,7 @@ function throughLines(laying: Laying, gates: Gates, random: Random): Corner {
     const on =
       into &&
       laying.route(hub, endAt(corners[turn], turn), new Set(into), turn);
-    if (into === null || on === null) {
-      throw new Error('No way through a town for a line');
-    }
+    if (into === null || on === null) return null;
     laying.keep([...into, ...on.slice(1)]);
   }
   return hub;
@@ -290,11 +295,19 @@ function stopsOf(
   return stops;
 }
 
+/** A town with its two through lines alone, rolled for until there is a way for both. */
+function begun(gates: Gates, random: Random): WithHub & { laying: Laying } {
+  for (;;) {
+    const laying = new Laying(random);
+    const hub = throughLines(laying, gates, random);
+    if (hub !== null) return { laying, hub };
+  }
+}
+
 /** The town laid by the dice of `word`, its sides crossed at `gates`. */
 export function townBy(word: number, gates: Gates): Town {
   const random = mulberry32(word);
-  const laying = new Laying(random);
-  const hub = throughLines(laying, gates, random);
+  const { laying, hub } = begun(gates, random);
   for (let missed = 0; missed < MISSES; ) {
     if (laying.far().every(([, borders]) => borders <= FARTHEST)) break;
     const line = ownLine(laying, random);

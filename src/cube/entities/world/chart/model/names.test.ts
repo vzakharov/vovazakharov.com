@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { namesOn, type Ranked } from './names';
+import { TOWN } from '../../line';
+import { kindTold, namesOn, type Ranked } from './names';
 
 /** As many towns as the metro's floor has. */
 const TOWNS = 2 ** 18;
@@ -14,15 +15,18 @@ const allOf = (town: number): Ranked[] =>
       ['hub', 1],
       ['gate', 4],
       ['end', 15],
-      ['plain', 96],
+      ['plain', (TOWN - 1) ** 2],
     ] as const
   ).flatMap(([kind, most]) =>
-    Array.from({ length: most }, (_, nth): Ranked => ({ kind, town, nth })),
+    Array.from(
+      { length: most },
+      (_, inTown): Ranked => ({ kind, town, inTown }),
+    ),
   );
 
 const TELLING = { hub: 'Central', gate: 'Gate', end: 'End' } as const;
-const toldOf = ({ kind, town, nth }: Ranked): string =>
-  [kind, town, nth].join('/');
+const toldOf = ({ kind, town, inTown }: Ranked): string =>
+  [kind, town, inTown].join('/');
 
 describe('the name of a station', () => {
   it('is two syllables of three letters and a word that says what it is', () => {
@@ -35,7 +39,7 @@ describe('the name of a station', () => {
         if (ranked.kind === 'plain') plain.add(after);
         else assert.equal(after, TELLING[ranked.kind]);
       }
-    assert.equal(plain.size, 14);
+    assert.equal(plain.size, 15);
     for (const word of Object.values(TELLING)) assert.ok(!plain.has(word));
   });
 
@@ -72,6 +76,13 @@ describe('the name of a station', () => {
   it('is none where no name starts so', () => {
     for (const start of ['banana', 'rabbits', 'aa'])
       assert.deepEqual([...rankedBy(start)], []);
+  });
+
+  it('is one of no kind in a town that has more of its kind than are told of', () => {
+    assert.equal(kindTold('end', 14), 'end');
+    assert.equal(kindTold('end', 15), 'plain');
+    for (const told of [0, 96, 1000])
+      assert.equal(kindTold('plain', told), 'plain');
   });
 
   it('cannot be told apart on a floor with more towns than there are names for', () => {

@@ -19,7 +19,7 @@ import {
   type Town,
   type Towns,
 } from '../../line';
-import { namesOn, type Ranked, type StopKind } from './names';
+import { kindTold, namesOn, type Ranked, type StopKind } from './names';
 
 /** How many colours lines are drawn in: those that go on from town to town, and a town's own. */
 const INKS = { through: 4, own: 6 } as const;
@@ -135,10 +135,11 @@ export function charts(towns: Towns, { wordOf }: StopDice): Charts {
         const halt = haltBy(towns, crossroadsOf(at, corner));
         // Of the two towns a gate is between, one alone tells of it.
         if (halt?.at[0] !== tx || halt.at[1] !== ty) continue;
-        const kind = kindOf(halt);
-        const nth = counts.get(kind) ?? 0;
-        counts.set(kind, nth + 1);
-        ranked.set(corner, { kind, nth, town: ty * towns.towns + tx });
+        const own = kindOf(halt);
+        const kind = kindTold(own, counts.get(own) ?? 0);
+        const inTown = counts.get(kind) ?? 0;
+        counts.set(kind, inTown + 1);
+        ranked.set(corner, { kind, inTown, town: ty * towns.towns + tx });
       }
       return ranked;
     });
@@ -151,13 +152,13 @@ export function charts(towns: Towns, { wordOf }: StopDice): Charts {
 
   /** The station that comes there, null where its town has fewer of its kind. */
   function chartedBy(ranked: Ranked): Charted | null {
-    const { kind, town, nth } = ranked;
+    const { kind, town, inTown } = ranked;
     const at = [
       town % towns.towns,
       Math.floor(town / towns.towns),
     ] as const satisfies Spot;
     for (const [corner, one] of ranksIn(at)) {
-      if (one.kind === kind && one.nth === nth)
+      if (one.kind === kind && one.inTown === inTown)
         return { at: crossroadsOf(at, corner), name: nameOf(ranked) };
     }
     return null;
