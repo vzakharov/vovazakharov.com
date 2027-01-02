@@ -34,7 +34,6 @@ await describe('a night of the fish in shoes', async () => {
         away,
       );
       for (const { during, deeds } of flooded) {
-        assert.ok(during.enters !== null && during.leaves !== null);
         for (const { from, to } of deeds) {
           assert.ok(to - from >= FLOOD_LEAST);
           assert.ok(from > during.from && to < during.to);

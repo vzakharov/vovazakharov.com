@@ -3,7 +3,7 @@ import { lerp, ramp, smooth, smoothstep } from '@/scene/shared/lib/ease';
 import { blended, type Vec3 } from '@/cube/entities/world';
 
 import { facingYaw } from '../../../roam';
-import { fromSheet, offSheet, PAPER_PIXEL } from '../../../scene';
+import { fromSheet, offSheet, onPicture, PAPER_PIXEL } from '../../../scene';
 import {
   type Body,
   bodyOn,
@@ -23,7 +23,6 @@ import {
   LANDS,
   LEAP,
   leaping,
-  onSheet,
   type Out,
   OUT_AT,
   PEELED,
@@ -66,7 +65,7 @@ export function bodyOut(climb: Climb, hits: Hits): Out<Body, BodyPart> {
   const { climbedFor: t, spot, pan, home, beats } = climb;
   const beat = beats.at(whenIn(climb, t));
   const loosens = smoothstep(OUT_AT['left-leg'], hits.bodyOnPan - LEAP, t);
-  const lies = onSheet(climb, [STANCE_MIDDLE, SHEET_FOOT], PEELED);
+  const lies = onPicture(spot, [STANCE_MIDDLE, SHEET_FOOT], PEELED);
   const drawnSize = PAPER_PIXEL / PIXEL;
   const loose = lerp(drawnSize, 0.3, loosens);
   // It hangs by its shoulders, which stay on the sheet, and lets itself down.

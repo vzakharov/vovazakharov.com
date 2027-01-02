@@ -6,9 +6,9 @@ import type { PinSpot } from '@/cube/features/decor';
 import {
   JUST_OFF,
   offSheet,
+  onPicture,
   type OnSheet,
   PAPER_PIXEL,
-  PICTURE_MIDDLE,
 } from '../../../scene';
 import {
   ANKLES,
@@ -32,11 +32,10 @@ const FLAT = 0.07;
 const onPaper =
   (spot: PinSpot): Putting =>
   ([x, y, out]) =>
-    offSheet(spot, [
-      JUST_OFF + out * FLAT * PAPER_PIXEL,
-      spot.hungAt + (PICTURE_MIDDLE.down - y) * PAPER_PIXEL,
-      (PICTURE_MIDDLE.right - x) * PAPER_PIXEL,
-    ]);
+    offSheet(
+      spot,
+      onPicture(spot, [x, y], JUST_OFF + out * FLAT * PAPER_PIXEL),
+    );
 
 /** How high a foot goes over whatever is under the sheet, on its way from that to the floor. */
 const OVER = 0.075;

@@ -33,9 +33,9 @@ export {
   JUST_OFF,
   lineLeaves,
   offSheet,
+  onPicture,
   PAPER_PIXEL,
   PAPER_UNIT,
-  PICTURE_MIDDLE,
   SHEET_MIDDLE,
 } from './model/sheet';
 export { type Cried, secondOf, soundingAt } from './model/sounding';

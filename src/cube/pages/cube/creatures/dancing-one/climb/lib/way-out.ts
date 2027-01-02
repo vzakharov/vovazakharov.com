@@ -10,12 +10,7 @@ import type { Vec3 } from '@/cube/entities/world';
 import type { Outing } from '@/cube/features/creatures';
 import type { WithBeats } from '@/cube/widgets/jukebox';
 
-import {
-  fromSheet,
-  type OverPan,
-  PAPER_PIXEL,
-  PICTURE_MIDDLE,
-} from '../../../scene';
+import { fromSheet, type OverPan } from '../../../scene';
 import type { BodyPart, FeetPart, Grown, Held, Mark } from '../../figure';
 import type { Both } from '../../round';
 
@@ -115,20 +110,6 @@ export function inTime(climb: Climb): number {
   const eased = nth + lerp(beat - nth, smooth(beat - nth), 0.8);
   return whenIn(climb, beats.of(eased));
 }
-
-/** A point of the drawing, in its pixels. */
-type Drawn = readonly [across: number, down: number];
-
-/** A place on the sheet, `down` it and `across` in its pixels, so far `out` of it. */
-export const onSheet = (
-  { spot: { hungAt } }: Climb,
-  [across, down]: Drawn,
-  out: number,
-): Vec3 => [
-  out,
-  hungAt + (PICTURE_MIDDLE.down - down) * PAPER_PIXEL,
-  (PICTURE_MIDDLE.right - across) * PAPER_PIXEL,
-];
 
 /** Where either stands on the pan, as `offSheet` has it. */
 export const perchOn = ({ spot, pan }: Climb): Vec3 => {

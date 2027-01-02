@@ -16,7 +16,7 @@ export {
   type Reach,
   type WalkingLeg,
 } from './lib/body';
-export { DRAWN_LEGS, FOOT_OF_IT, PEN_INKS, PICTURE } from './lib/drawn';
+export { DRAWN_LEGS, FOOT_OF_IT, PEN_INKS } from './lib/drawn';
 export {
   type Frame,
   type Held,
