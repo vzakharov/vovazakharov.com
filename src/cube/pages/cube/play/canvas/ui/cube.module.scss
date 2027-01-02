@@ -16,26 +16,6 @@
   }
 }
 
-// What is told and pressed over the walk, each part of it in a place of its own;
-// hushed, none of it is there, though it all goes on.
-.over {
-  // The corner map's side, which its neighbours keep clear of: a share of the
-  // screen's height, so that zooming the page leaves it as big. In whole pixels,
-  // as the map's canvas is, which blurs over a box of a fraction more.
-  --corner-map: round(20vh, 1px);
-
-  display: contents;
-}
-
-// That share of a phone held sideways is too small to read.
-.fingered {
-  --corner-map: 168px;
-}
-
-.hush {
-  visibility: hidden;
-}
-
 // A quiet corner over the canvas, letting every pointer through to it.
 %corner {
   position: fixed;
