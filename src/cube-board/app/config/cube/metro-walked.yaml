@@ -103,6 +103,13 @@ items:
     icon: 🧗
     text: 'For later: mannequins take the edge as you do. Going down, they don’t slow or bend a knee. Coming up, one stops and looks at you as if that had beaten it. Then it puts its hands on the edge. Look away, and it’s already up'
     fresh: true
+  - id: metro-letters
+    type: sticky
+    updated: [2027-01-02T12:14:00.000Z, agent:cube]
+    box: [23714, 290, 380, green]
+    icon: 🔡
+    text: 'A metro gives you a lot to read, and on floor 20 two letters in five were written the floor’s own way. Now each one rolls for itself, so it’s one in seven, and “PERSONNEL” can have one N plain and the next odd. Vova’s idea, for every sign from floor 9 to 39'
+    fresh: true
   - id: metro-circle
     type: sticky
     updated: [2027-01-02T11:30:00.000Z, agent:cube]
@@ -123,4 +130,11 @@ items:
     box: [22894, 530, 790]
     src: images/metro-game-ring-ways.webp
     text: 'The same line’s signs: the next station either way'
+    fresh: true
+  - id: metro-img-letters
+    type: image
+    updated: [2027-01-02T12:14:00.000Z, agent:cube]
+    box: [23714, 530, 380]
+    src: images/metro-letters.webp
+    text: 'The same signs before, and now on two different boards. In the game the odd letters aren’t orange'
     fresh: true
