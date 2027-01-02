@@ -72,6 +72,8 @@ export type Track = Ended & {
   points: readonly Spot[];
   ways: readonly Spot[];
   by: Uint8Array;
+  /** Which of `joins` the platform at each is of: a short leg's may reach past its middle. */
+  ofJoin: Uint8Array;
 };
 
 /** A station: its middle, and where the tracks that meet there are, a hall going to each from there. */
@@ -252,13 +254,14 @@ export function tracks({ townAt, towns, placeOf }: PlacedTowns): Tracks {
     const alongs = points.map(
       (spot, nth) => (gone += lengthBetween(spot, points[nth - 1] ?? spot)),
     );
-    const isBy = standingBy(leg, gone);
+    const stood = alongs.map(standingBy(leg, gone));
     const [first, last] = cornersOf(leg);
     return {
       joins: [crossroadsOf(leg, first), crossroadsOf(leg, last)],
       points,
       ways,
-      by: Uint8Array.from(alongs, (along) => isBy(along)),
+      by: Uint8Array.from(stood, ({ by }) => by),
+      ofJoin: Uint8Array.from(stood, ({ ofJoin }) => ofJoin),
       ends: [
         beyond({ on: leg, isOnward: false }) === null,
         beyond({ on: leg, isOnward: true }) === null,
@@ -347,11 +350,14 @@ function easedAt(
 /** Which of two things a point is by goes first: nothing at all, then a platform. */
 const rankOf = (by: number): number => (by === TRACK_BY.nothing ? 3 : by);
 
+/** What a point of a track is by, and the end of its leg that makes it so. */
+type Stood = { by: number; ofJoin: number };
+
 /** What a leg's track is by, so many rooms along it, all of it being `long`. */
 function standingBy(
   { town, line, nthCorner: nth }: Leg,
   long: number,
-): (along: number) => number {
+): (along: number) => Stood {
   const ends = [nth, nth + 1].map((one) => {
     const corner = line.corners[one] ?? 0;
     const isEnd =
@@ -361,14 +367,15 @@ function standingBy(
     const platform = short + (isEnd ? 2 : 1) * STATION.half;
     return { short, platform: line.stops.has(one) ? platform : 0 };
   });
+  const byEnd = (end: number, away: number): number => {
+    const { short, platform } = ends[end] ?? { short: 0, platform: 0 };
+    if (away < short) return TRACK_BY.nothing;
+    return away < platform ? TRACK_BY.platform : TRACK_BY.tunnel;
+  };
   return (along) => {
-    const [by]: number[] = ends
-      .map(({ short, platform }, end) => {
-        const away = end === 0 ? along : long - along;
-        if (away < short) return TRACK_BY.nothing;
-        return away < platform ? TRACK_BY.platform : TRACK_BY.tunnel;
-      })
-      .toSorted((a, b) => rankOf(b) - rankOf(a));
-    return by ?? TRACK_BY.tunnel;
+    const [first, last] = [byEnd(0, along), byEnd(1, long - along)];
+    const ranked = rankOf(last) - rankOf(first);
+    const isOfLast = ranked === 0 ? 2 * along >= long : ranked > 0;
+    return isOfLast ? { by: last, ofJoin: 1 } : { by: first, ofJoin: 0 };
   };
 }

@@ -22,6 +22,8 @@ const WORLD = { seed: '20261114', maze: 7 };
 const ACROSS = 6 * CELL_SIDE;
 const MIDDLE: Cell = { x: 262_352n, y: 262_192n };
 const CORNERS: readonly Cell[] = [MIDDLE, { x: 0n, y: 0n }];
+/** One where a line ends a short way from its last turn, so that a platform reaches past halfway. */
+const ENDING: Cell = { x: 72_440n, y: 92_416n };
 
 const on = (cell: Cell): Room => ({ n: METRO_FLOOR, ...cell });
 
@@ -65,7 +67,19 @@ describe('the metro', () => {
       assert.deepEqual(shutIn(rolled, corner), []);
     });
 
-    it(`${name}: has every room of a station know which it is of`, () => {
+    it(`${name}: leaves each tile a wall for a portal`, () => {
+      const across = Number(PORTAL_TILE);
+      for (const tile of cellsFrom(tileOf(corner), ACROSS / across)) {
+        const walls = wallsFrom(cornerOfTile(tile), across);
+        assert.ok(
+          walls.some((wall) => rolled.cutKind(METRO_FLOOR, wall) === 'wall'),
+        );
+      }
+    });
+  }
+
+  for (const corner of [...CORNERS, ENDING]) {
+    it(`has every room of a station know which it is of, about (${corner.x}, ${corner.y})`, () => {
       const at = new Map<string, number>();
       for (const room of cellsFrom(corner, ACROSS).map((cell) => on(cell))) {
         const station = rolled.stationOf(room);
@@ -76,16 +90,6 @@ describe('the metro', () => {
       }
       // No scatter of rooms is another's: a patch has one or two stations whole.
       assert.ok(at.size > 0 && at.size <= 9);
-    });
-
-    it(`${name}: leaves each tile a wall for a portal`, () => {
-      const across = Number(PORTAL_TILE);
-      for (const tile of cellsFrom(tileOf(corner), ACROSS / across)) {
-        const walls = wallsFrom(cornerOfTile(tile), across);
-        assert.ok(
-          walls.some((wall) => rolled.cutKind(METRO_FLOOR, wall) === 'wall'),
-        );
-      }
     });
   }
 

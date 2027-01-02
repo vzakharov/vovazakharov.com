@@ -4,7 +4,7 @@ import { type Sides, sidesBy } from '@/cube/shared/lib/sides';
 
 import { middleOfSpan, type Span } from '../../line';
 import type { RolledMaze } from '../../maze';
-import { PIT_HALF, STEPS_DOWN } from '../../metro';
+import { STEPS_DOWN, TRACK_CLEAR } from '../../metro';
 import { type InRoom, type Room, roomKey, STEPS } from '../../room';
 import {
   type Corner,
@@ -128,7 +128,7 @@ type Strip = Shaped & { banks: readonly Segment[] };
 /** The stretch of a pit about `span`, in the frame of `room`. */
 function stripAbout(span: Span, room: Room): Strip {
   const { ends } = span;
-  const shape = stripAlong(span, room, [-PIT_HALF, PIT_HALF]);
+  const shape = stripAlong(span, room, [-TRACK_CLEAR, TRACK_CLEAR]);
   const isBank = [true, ends[1], true, ends[0]];
   return {
     shape,
@@ -192,7 +192,7 @@ export function footings(
 
   /** As `Footing` has it, each of the four rooms about a corner giving the one answer. */
   function clearCorners(room: Room): Sides {
-    const reach = PIT_HALF + COLUMN_CLEAR;
+    const reach = TRACK_CLEAR + COLUMN_CLEAR;
     const pits = spansBy(room).map((span) =>
       stripAlong(span, room, [-reach, reach]),
     );

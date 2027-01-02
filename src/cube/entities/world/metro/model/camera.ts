@@ -10,16 +10,16 @@ import {
   type MetroRoom,
   metroRoomAt,
   type MetroRooms,
-  PIT_HALF,
+  TRACK_CLEAR,
 } from './rooms';
 
 /** A station, and the camera over its platform: where it hangs, and which way it looks at rest. */
 export type Watched = WithStation & { camera: GroundPose };
 
 /** How far from the middle of the tracks a camera is, in rooms: well back from the edge of the platform. */
-const OFF = PIT_HALF + 2.7 * METRE;
+const OFF = TRACK_CLEAR + 2.7 * METRE;
 /** How near any other track it may be, in rooms: over a platform's floor still. */
-const OFF_OTHERS = PIT_HALF + METRE;
+const OFF_OTHERS = TRACK_CLEAR + METRE;
 /** How far to the tracks it turns from the way they go, in radians. */
 const TURNED = 0.3;
 

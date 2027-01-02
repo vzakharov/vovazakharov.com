@@ -80,10 +80,8 @@ export const dressOf = ({ isBackroom }: WithBackrooms, room: Room): number =>
 /** How far from a room's square the middle of a stretch of track may be for the square to be told of it: farther than any that reaches its rooms. In rooms. */
 const SPANS_BY = 2;
 
-/** How far to either side of the middle of a tunnel's tracks its trains need. In rooms. */
+/** How far to either side of the middle of the tracks their trains need: a platform's edge is there, and no wall is nearer. In rooms. */
 export const TRACK_CLEAR = 0.69;
-/** How far from it the edge of a platform is. */
-export const PIT_HALF = TRACK_CLEAR;
 
 /**
  * Every room this near a point of a track, a platform's track or a hall is
@@ -281,9 +279,12 @@ export function metroRooms(
           if (by === TRACK_BY.nothing) continue;
           if (isInReach(spot[0] - west) && isInReach(spot[1] - north)) {
             spots.push(spot);
-            const at = track.joins[2 * nth < track.points.length ? 0 : 1];
             if (by === TRACK_BY.platform)
-              take(spot, TRACK_TAKES_WITHIN.platform, at);
+              take(
+                spot,
+                TRACK_TAKES_WITHIN.platform,
+                track.joins[track.ofJoin[nth] === 0 ? 0 : 1],
+              );
             else take(spot, TRACK_TAKES_WITHIN.tunnel, null);
           }
         }

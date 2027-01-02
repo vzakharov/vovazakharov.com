@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import type { Span } from '../../line';
-import { PIT_HALF } from '../../metro';
+import { TRACK_CLEAR } from '../../metro';
 import type { Room } from '../../room';
 import { marksBy, stripAlong } from './brink';
 import { type Convex, convexSides, shared } from './convex';
@@ -21,7 +21,7 @@ const roomAt = (x: number, y: number): Room => ({
 const marksIn = (spans: readonly Span[], room: Room) =>
   marksBy(
     spans,
-    spans.map((span) => stripAlong(span, room, [-PIT_HALF, PIT_HALF])),
+    spans.map((span) => stripAlong(span, room, [-TRACK_CLEAR, TRACK_CLEAR])),
     room,
   );
 /** How much of a room's floor two shapes both cover. */
@@ -46,7 +46,7 @@ describe('a platform’s edge', () => {
     const [coping = [0, 0], strip = [0, 0]] = marks.map(({ shape }) =>
       across(shape),
     );
-    assert.ok(Math.abs(coping[0] - PIT_HALF) < 1e-9);
+    assert.ok(Math.abs(coping[0] - TRACK_CLEAR) < 1e-9);
     assert.ok(coping[1] < strip[0] && strip[1] < 1);
   });
 
@@ -69,7 +69,7 @@ describe('a platform’s edge', () => {
     const room = roomAt(300, 400);
     const marks = marksIn([SPAN, other], room);
     const pits = [SPAN, other].map((span) =>
-      stripAlong(span, room, [-PIT_HALF, PIT_HALF]),
+      stripAlong(span, room, [-TRACK_CLEAR, TRACK_CLEAR]),
     );
     for (const [nth, { shape }] of marks.entries()) {
       for (const taken of [

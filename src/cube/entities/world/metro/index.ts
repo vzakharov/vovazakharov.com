@@ -16,7 +16,6 @@ export {
   type Ground,
   type Grounds,
   METRO_FLOOR,
-  PIT_HALF,
   ROOM_GROUNDS,
   TRACK_CLEAR,
   type WithCameras,

@@ -1,7 +1,7 @@
 import { METRE } from '@/cube/shared/lib/room-shape';
 
 import type { Crossing, Span } from '../../line';
-import { PIT_HALF } from '../../metro';
+import { TRACK_CLEAR } from '../../metro';
 import type { InRoom, Room } from '../../room';
 import { type Convex, isInReach, shared, WHOLE_ROOM, without } from './convex';
 
@@ -55,8 +55,8 @@ export function marksBy(
     const [near, far] = LAID_ALONG[as];
     for (const span of spans) {
       for (const reach of [
-        [PIT_HALF + near, PIT_HALF + far],
-        [-PIT_HALF - far, -PIT_HALF - near],
+        [TRACK_CLEAR + near, TRACK_CLEAR + far],
+        [-TRACK_CLEAR - far, -TRACK_CLEAR - near],
       ] as const) {
         const along = stripAlong(span, room, reach);
         const whole = isInReach(along) ? shared(WHOLE_ROOM, along) : null;
