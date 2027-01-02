@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 141362,
+    "inputTokens": 141385,
     "cacheWrite5mTokens": 1220249,
-    "cacheWrite1hTokens": 1842616,
-    "cacheReadTokens": 79364885,
-    "outputTokens": 592785,
-    "thinkingTokens": 190981,
-    "responses": 388,
-    "costUsd": 49.00432048
+    "cacheWrite1hTokens": 1860903,
+    "cacheReadTokens": 82816149,
+    "outputTokens": 597865,
+    "thinkingTokens": 191810,
+    "responses": 400,
+    "costUsd": 49.94256128
   },
   "estimate": {
     "at": "2027-01-02T05:37:47.005Z",
@@ -66,18 +66,18 @@
   "url": "https://claude.ai/code/session_01DaohkBkV85aemE7qr1yj66",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-02T04:12:17.478Z",
-  "lastResponseAt": "2027-01-02T06:13:49.613Z",
+  "lastResponseAt": "2027-01-02T06:25:15.452Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 465,
+    "inputTokens": 488,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1842616,
-    "cacheReadTokens": 52974986,
-    "outputTokens": 287955,
-    "thinkingTokens": 119402,
-    "responses": 247,
-    "costUsd": 31.096885199999992
+    "cacheWrite1hTokens": 1860903,
+    "cacheReadTokens": 56426250,
+    "outputTokens": 293035,
+    "thinkingTokens": 120231,
+    "responses": 259,
+    "costUsd": 32.03512599999999
   },
   "subagents": {
     "inputTokens": 192,
@@ -91,14 +91,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 134873,
+      "inputTokens": 134896,
       "cacheWrite5mTokens": 1220249,
-      "cacheWrite1hTokens": 1842616,
-      "cacheReadTokens": 79230867,
-      "outputTokens": 588303,
-      "thinkingTokens": 190981,
-      "responses": 367,
-      "costUsd": 49.00009039999999
+      "cacheWrite1hTokens": 1860903,
+      "cacheReadTokens": 82682131,
+      "outputTokens": 593383,
+      "thinkingTokens": 191810,
+      "responses": 379,
+      "costUsd": 49.93833119999999
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 6489,
@@ -369,7 +369,7 @@
     "lastAt": "2027-01-02T05:56:05.997Z"
   },
   "operatorWords": {
-    "chat": 294,
+    "chat": 299,
     "review": 0,
     "threads": 0
   },
