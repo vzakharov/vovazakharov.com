@@ -162,7 +162,7 @@ export async function answersPinning(
   await reads(page, 'Before it goes up');
   await asked();
   await page.evaluate(
-    `[...document.querySelectorAll('dialog[aria-labelledby="pin-consent"] button')].find(({ textContent }) => textContent.startsWith(${JSON.stringify(says)})).click()`,
+    `[...document.querySelectorAll('dialog[open] button')].find(({ textContent }) => textContent.startsWith(${JSON.stringify(says)})).click()`,
     z.unknown(),
   );
 }

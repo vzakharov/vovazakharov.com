@@ -1,5 +1,8 @@
+import type { Ending } from '@/kernel/shared/typings';
+
 import type {
   CarriedSheet,
+  Command,
   Denial,
   Inked,
   Location,
@@ -15,6 +18,8 @@ import {
   maze,
   mazeBuilt,
   planted,
+  type RestroomPace,
+  restroomPace,
   type Room,
   roomAt,
   type Setting,
@@ -95,6 +100,9 @@ export type Placing = {
   carry: (account: string, pose: Location) => void;
 };
 
+/** Something to tell a browser of without a word of what: the addresses it goes to, and when it is no longer worth showing, in milliseconds since the epoch. */
+type Push = Ending & { endpoints: readonly string[] };
+
 /** The world as an order finds it, and what it may do there. */
 export type Floor = Rules &
   Stirring &
@@ -104,6 +112,8 @@ export type Floor = Rules &
   OpenLedger & {
     /** Tells every page of a player's once what is being done has held. */
     tell: (account: string, news: News) => void;
+    /** Sends a push once what is being done has held. */
+    push: (push: Push) => void;
     /** The match each account struck last: the box it came out of, and when. */
     struck: Map<string, AtEpoch & { box: string }>;
     /** What each account is to pay for where it has turned up. */
@@ -120,11 +130,21 @@ export const WIRE_S = 5;
  */
 export type WithPast = WithPlace & { was: Place | null };
 
-/** Who gives an order, from where, and when in milliseconds since the epoch. */
-export type Orderer = WithPast & AtEpoch & { account: string };
+/** A signed-in player, at a moment in milliseconds since the epoch. */
+export type Somebody = AtEpoch & { account: string };
+
+/** Who gives an order, from where, and when. */
+export type Orderer = WithPast & Somebody;
+
+/** What an order to `Do` says it is about. */
+export type About<Do extends Command['do']> = Extract<Command, { do: Do }>;
 
 /** What an order comes to: null once done, or what it had made for whoever gave it; denied, it has changed nothing. */
-export type Answered = Denial | { claim: string } | { room: string } | null;
+export type Answered =
+  | Denial
+  | { claim: string }
+  | { room: string; creature?: string }
+  | null;
 
 /**
  * An order with all that must be hashed for it known, so that checking it and
@@ -138,6 +158,10 @@ const rolledTraits = traits(planted.seed);
 
 export const settingAt = async (room: Room): Promise<Setting> =>
   settingOf(doored, rolledTraits, room, (await holesOf(planted, [room]))(room));
+
+/** How the clock of the restroom `room` runs. */
+export const paceIn = (room: Room): RestroomPace =>
+  restroomPace(room, rolledTraits.room.at(room).grain);
 
 /** Whether a body at `at` stands in `room` or one that shares a wall with it. */
 export function isBy(at: WithPlace['at'], room: Room): boolean {

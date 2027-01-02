@@ -2,15 +2,14 @@
 
 $border: 1px solid rgb(35 33 29 / 70%);
 
-// A line on the card a cubon is, inside the border one has, over the guide that
-// shows a first-time player where to drag.
+// A line on a card of its own, inside a border, over the guide that shows a
+// first-time player where to drag.
 .line {
   position: relative;
   z-index: 1;
   max-width: 400px;
   padding: 5px;
   border-radius: 2px;
-  background: rgb(241 216 117 / 100%);
   box-shadow: 0 2px 12px rgb(0 0 0 / 45%);
   color: rgb(35 33 29 / 100%);
   font:
@@ -20,20 +19,22 @@ $border: 1px solid rgb(35 33 29 / 70%);
   text-wrap: balance;
 
   // What nothing is pressed on is as wide as it is worded.
-  &:not(:has(button)) {
+  &:not(:has(button, a)) {
     padding: 13px 21px;
     outline: $border;
     outline-offset: -6px;
   }
 
-  button {
+  :is(button, a) {
     display: block;
+    box-sizing: border-box;
     width: 100%;
     padding: 12px 22px;
     border: $border;
     background: none;
     color: inherit;
     font: inherit;
+    text-decoration: none;
 
     // The copy says where its lines end.
     white-space: pre-line;
@@ -55,6 +56,16 @@ $border: 1px solid rgb(35 33 29 / 70%);
     border-color: currentcolor;
     background: none;
   }
+}
+
+// The card a cubon is.
+.cubon {
+  background: rgb(241 216 117 / 100%);
+}
+
+// The paper a player draws on.
+.paper {
+  background: rgb(244 241 232 / 100%);
 }
 
 // Long enough to be read twice, and pressed.

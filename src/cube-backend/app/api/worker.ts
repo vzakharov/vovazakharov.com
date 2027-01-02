@@ -19,6 +19,7 @@ import {
   ledgerOf,
   PREVIEW,
   resetsIn,
+  showsIn,
   tendsIn,
   worldOf,
 } from '../live/asked';
@@ -57,6 +58,7 @@ export const worker = {
       tend: tendsIn(env.LIVE, ray),
       claimable: claimableIn(env.LIVE, ray),
       grant: grantsIn(env.LIVE, ray),
+      shown: showsIn(env.LIVE, ray),
       forget: forgetsIn(env.LIVE, ray),
       reset: env.WORLD === PREVIEW ? resetsIn(env.LIVE, ray) : null,
       now: new Date(),

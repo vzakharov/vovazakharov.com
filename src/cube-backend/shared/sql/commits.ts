@@ -5,10 +5,12 @@ export type WithAfter = {
   after: (effect: () => void) => void;
 };
 
-export type Commits = WithAfter & {
+export type WithCommit = {
   /** Runs `work` whole or not at all, then what it left to be done after. */
   commit: <Answer>(work: () => Answer) => Answer;
 };
+
+export type Commits = WithAfter & WithCommit;
 
 /** The transactions of `db`, each telling of what it changed only once it has held. */
 export function commitsIn({ db }: WithDb): Commits {

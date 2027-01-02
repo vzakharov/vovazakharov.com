@@ -44,7 +44,7 @@ type Account = {
 };
 
 /** What the world answers to something asked of it: that it is done, or why it is not. */
-type Answer = Extract<News, { news: 'answer' }>;
+export type Answer = Extract<News, { news: 'answer' }>;
 
 type Settling = PromiseWithResolvers<Answer>;
 
@@ -102,6 +102,10 @@ export type World = WorldLink &
     follow: (cubon: string) => Promise<Answer>;
     /** The page has said how a cubon taken from the player stands: that is said no more, here or there. */
     takenTold: (taken: Taken) => void;
+    /** Has the world take the player, the once, to a creature that came alive out of a drawing of theirs: the one of this name, or the one they were last sent a push about; throws as `ask` does. */
+    visit: (creature?: string) => Promise<Answer>;
+    /** The page has told the player of a creature: that is told no more, here or there. */
+    wokenTold: (creature: string) => void;
     /** The player has watched their death through: it is told of no more, here or there. */
     rise: () => void;
     /** The page has said the day's gift is in. */
@@ -238,6 +242,14 @@ export function openWorld(account: Account, baked: Ledger): World {
       .catch(() => null);
   }
 
+  /**
+   * Tells the world that the page has told its player of something. Where the
+   * connection is lost under it, the next hello tells of the same again.
+   */
+  function sayTold(command: Asked): void {
+    ask(command).catch(() => null);
+  }
+
   function learn(news: News): void {
     if (news.news === 'answer') {
       asked.get(news.ask)?.resolve(news);
@@ -274,8 +286,13 @@ export function openWorld(account: Account, baked: Ledger): World {
         ...told,
         taken: told.taken.filter((each) => each.cubon !== cubon),
       });
-      // Where the connection is lost under it, the next hello tells of it again.
-      ask({ do: 'heard', cubon, isRedeemed }).catch(() => null);
+      sayTold({ do: 'heard', cubon, isRedeemed });
+    },
+    visit: async (creature) =>
+      answerTo({ do: 'visit', ...(creature !== undefined && { creature }) }),
+    wokenTold: (creature) => {
+      tell({ ...told, woken: told.woken.filter((each) => each !== creature) });
+      sayTold({ do: 'woke', creature });
     },
     onChange: (listener) => heardBy(listeners, listener),
     tend: () => {

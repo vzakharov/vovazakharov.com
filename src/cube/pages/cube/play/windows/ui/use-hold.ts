@@ -30,10 +30,12 @@ export type WithOnMenu = {
   onMenu: () => void;
 };
 
-export type WithMenu = WithOnMenu & {
+export type WithPaused = {
   /** Whether the menu is over the walk, which holds the body still. */
   paused: boolean;
 };
+
+export type WithMenu = WithOnMenu & WithPaused;
 
 /**
  * What holds the body still: the menu, the veil, a step of the account's under

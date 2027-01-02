@@ -10,6 +10,7 @@ export { type Run, runAt, type Spent } from './lib/spent';
 export { dueIn, type Owing, type Owned, type Told, toldFrom } from './lib/told';
 export { withEcho } from './model/echo';
 export {
+  type Answer,
   openWorld,
   type Seats,
   type WithTold,

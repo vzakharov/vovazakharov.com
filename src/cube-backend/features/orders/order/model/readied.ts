@@ -16,6 +16,7 @@ import { type Floor, levied, type Ready } from '../../floor';
 import { buying, going } from '../../lots';
 import { lighting, striking, taking } from '../../matches';
 import { goingBack, stayed } from '../../taxes';
+import { knowing, notifying, visiting } from '../../waking';
 
 /** What a signed-in player tells the world to do, a hello aside. */
 export type Order = Exclude<Command, { do: 'hello' }>;
@@ -28,7 +29,17 @@ async function workedOut(
   order: Exclude<
     Errand,
     {
-      do: 'back' | 'share' | 'mark' | 'claim' | 'follow' | 'heard' | 'redeem';
+      do:
+        | 'back'
+        | 'share'
+        | 'mark'
+        | 'claim'
+        | 'follow'
+        | 'heard'
+        | 'redeem'
+        | 'visit'
+        | 'woke'
+        | 'notify';
     }
   >,
   floor: Floor,
@@ -78,9 +89,9 @@ async function workedOut(
 }
 
 /**
- * What `workedOut` has of an `order` of `account`'s, the way back, and all that
- * is done with a cubon. Whoever has done anything else where they turned up has
- * `stayed` there.
+ * What `workedOut` has of an `order` of `account`'s, the way back, all that is
+ * done with a cubon, and all about a creature of theirs. Whoever has done
+ * anything else where they turned up has `stayed` there.
  */
 export async function readied(
   order: Errand,
@@ -94,6 +105,9 @@ export async function readied(
   if (order.do === 'follow') return following(order, floor);
   if (order.do === 'heard') return hearing(order, floor);
   if (order.do === 'redeem') return redeeming(order, floor);
+  if (order.do === 'visit') return visiting(order, floor, account);
+  if (order.do === 'woke') return knowing(order, floor);
+  if (order.do === 'notify') return notifying(order, floor);
   const ready = await workedOut(order, floor);
   return (orderer) => {
     const balance = (): number =>

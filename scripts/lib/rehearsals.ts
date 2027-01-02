@@ -38,7 +38,7 @@ const GROUND = [
 ];
 
 const REVENANTS = ['attack', 'cube', 'pack', 'refuge'];
-const DRAWINGS = ['cubon', 'drawing'];
+const DRAWINGS = ['cubon', 'drawing', 'waking'];
 const ARCADES = ['arcade', 'score'];
 
 /**

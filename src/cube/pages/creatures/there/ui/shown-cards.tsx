@@ -4,14 +4,10 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 import type { Titled } from '@/kernel/shared/typings';
 
+import { nightAt, nightsFrom } from '@/cube/entities/world';
+
 import { WakingCard } from '../../card';
-import {
-  ASKED_FOR,
-  type AskedFor,
-  isAmong,
-  left,
-  nightsFrom,
-} from '../../nights';
+import { ASKED_FOR, type AskedFor, isAmong, left } from '../../nights';
 import type { WakingsAt } from '../../waking';
 import { COPY } from '../../words';
 import classes from './creatures-there.module.scss';
@@ -31,9 +27,7 @@ export function ShownCards({ wakings, epochMs }: WakingsAt) {
   const [askedFor, setAskedFor] = useState<AskedFor>('all');
   const among = (who: AskedFor) =>
     wakings.filter(({ pace }) =>
-      nightsFrom(pace, { epochMs }, 1).some((night) =>
-        isAmong(who, night, epochMs),
-      ),
+      isAmong(who, nightAt(pace, { epochMs }), epochMs),
     );
   const shown = among(askedFor);
   const next = shown.length === 0 ? nextOut({ wakings, epochMs }) : undefined;
