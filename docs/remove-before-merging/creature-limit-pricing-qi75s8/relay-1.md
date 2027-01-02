@@ -220,22 +220,29 @@ This branch is the first of the four slices, the arcade.
 - "The absence has to be believable" and "but phones" were both turned down.
 - Zod looked like 147 KB of the page in a bundle made outside Next; the live
   page does not have it.
+- A tube's sound asked the dice for a number they refuse, which kept every
+  cabinet dark with the sound on. All checks were green; playing the built site
+  showed it. `tubes-heard.test.ts` now has a room of them heard.
+- Software rendering takes some 30 s a picture here; `pnpm on:gpu arcade:cube`
+  takes 8 minutes in all.
 
 ## State
 
 - Branch `claude/creature-limit-pricing-qi75s8`, level with `main` at 5b99f5537.
-  Draft PR https://github.com/vzakharov/vovazakharov.com/pull/392, with a squash
-  proposal. Nothing is built.
-- Plan: `docs/plans/creature-limit-pricing.draft.do-not-implement.md`.
-- No issues are filed: `/go` files the parent and four children the plan names
-  and replaces the `Closes #<tbd>` in the PR's body.
-- Estimate for this session: 9 h senior architect ("the limit, the download and
-  what loading later saves have to be measured across bundle, tests, coupling
-  and past runs, then cut into slices that fit an open half-rewrite of the same
-  code") and 2 h senior game-designer ("a price that rises with scarcity or with
-  the queue, and what a player sees where a piece is missing, have to fit the
-  cube's rules, cubles and public ledger"). Building is not in it.
-- Nothing else is running: no CI, no PR subscription, no scheduled check-in, no
+  Draft PR https://github.com/vzakharov/vovazakharov.com/pull/392, filled in,
+  with a squash proposal. **Slice 1 is built and polished**; its plan is
+  `docs/plans/creature-limit-pricing.completed.md`.
+- Issues: #393 the parent, #394 this slice, #395 to #397 the later ones, each a
+  PR of its own.
+- `/five-percent` left one proposal on the PR: cabinets coming on floor by
+  floor. It waits for his answer.
+- Before a merge: vet, `main` merged in, and the rehearsals, all 11 of which are
+  affected.
+- His session session_01DaohkDw1SV2PNSnq6nGoBw says it runs a merge queue for
+  him: on "merge" or "finalize", message it with the PR's number, what is
+  verified and which rehearsals it needs, and hold the merge of `main`, those
+  rehearsals and the merge until it gives the slot. His own word wins over it.
+- Nothing else is running: no PR subscription, no scheduled check-in, no
   artifact watched.
 
 ## Pointers
@@ -268,10 +275,9 @@ https://claude.ai/code/session_01DaohkFQ8NcWssRqGy1Bpib
 
 ## Next step
 
-Wait for the operator: the plan awaits his review or go-ahead. His last words,
-"for the other three & creatures let's do it", asked for the work and came
-before the plan, so they are not its go-ahead. On one, `/go` takes the plan from
-its Step 1.
+Wait for the operator: the PR awaits his look, and he has been asked whether
+cabinets should come on floor by floor. On a yes, give `powerOver` a spark for
+each floor.
 
 ## Last agent turn
 

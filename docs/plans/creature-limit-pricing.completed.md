@@ -135,9 +135,11 @@ they stand. From there on cabinets are as today for the rest of the visit.
   how far the line leans, whether it stands up (one in five), and how long the
   beam dawdles. The same each time and for everybody.
 - **A cabinet begins once it has a picture to open on**, so never onto black.
-- **The sound comes from its glass**, a thump and a rising note rolled from the
-  cabinet's number, so each has its own. It is the cabinet's, as its stick and
-  buttons are, and so the cube's: `features/sound/cues`' `tubeOn`.
+- **The sound comes from its glass**, a thump and a rising note. It is the
+  cabinet's, as its stick and buttons are, and so the cube's:
+  `features/sound/cues`' `tubeOn`. Making one takes most of a frame, so four are
+  made for all cabinets, and each plays one at the pace its own beam goes: a
+  slow starter sounds lower.
 - **For a player who asks for less motion** the picture fades in, with no dot,
   line or flash.
 - **A download that fails leaves it off**, which needs no message, and it is
@@ -260,6 +262,6 @@ on the beach, so for them the inside loads while they look at the sea.
 
 - The price of a drawing and the limit on creatures, which this branch is named
   after, are still under discussion.
-- Whether a cabinet standing alone is off whenever nobody is near it, all
-  through a visit, and not only until the first one comes on: a question for the
-  operator.
+- Whether cabinets come on once a visit, as built, or floor by floor, as
+  `/five-percent` proposed on the PR, or a lone one goes dark whenever nobody is
+  near it: a question for the operator.
