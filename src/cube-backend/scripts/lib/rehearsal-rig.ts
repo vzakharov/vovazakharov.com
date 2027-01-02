@@ -188,35 +188,19 @@ export async function rehearsed(
     const isSlow = isSoftware(await rendererOf(chromium));
     const detail = isSlow && !given('full') ? SKETCHED : 1;
     let clock: RehearsalClock = { real: 0, world: 0, rate: 1 };
-<<<<<<< HEAD
-    const tabs: Tab[] = [];
     const told = async (at: string, body: string): Promise<Response> => {
       const answer = await fetch(`${CUBE_BACKEND}${at}`, {
-=======
-    const hurry: Rig['hurry'] = async (at, rate = 0) => {
-      const next = { real: Date.now(), world: at, rate };
-      clock = next;
-      const answer = await fetch(`${CUBE_BACKEND}${REHEARSAL_PATH}`, {
->>>>>>> origin/main
         method: 'POST',
-        body: JSON.stringify(next),
+        body,
       });
       if (!answer.ok) throw new Error(await answer.text());
-<<<<<<< HEAD
       return answer;
     };
     const hurry: Rig['hurry'] = async (at, rate = 0) => {
-      clock = { real: Date.now(), world: at, rate };
-      const body = JSON.stringify(clock);
-      const answer = await told(REHEARSAL_PATH, body);
-      await Promise.all(
-        tabs.map(async (tab) =>
-          tab.evaluate(`window.hurry?.(${body})`, z.unknown()),
-        ),
-      );
-=======
+      const next = { real: Date.now(), world: at, rate };
+      clock = next;
+      const answer = await told(REHEARSAL_PATH, JSON.stringify(next));
       await Promise.all(pages.map(async (page) => page.goBy(next)));
->>>>>>> origin/main
       return z.array(lifeSchema).parse(await answer.json());
     };
     await Promise.race([

@@ -14,18 +14,9 @@ import { ledgerIn } from '@/cube-backend/entities/ledger';
 import { worker } from '@/cube-backend/app/api';
 import { LiveCube as Live } from '@/cube-backend/app/live';
 
-<<<<<<< HEAD
-import {
-  readAt,
-  REHEARSAL_PATH,
-  type RehearsalClock,
-  rehearsalClockSchema,
-} from './rehearsal-clock';
-import { rehearsedWokenSchema, WOKEN_PATH } from './rehearsal-woken';
-=======
 import { REHEARSAL_PATH, rehearsalClockSchema } from './rehearsal-clock';
+import { rehearsedWokenSchema, WOKEN_PATH } from './rehearsal-woken';
 import { toldClock } from './told-clock';
->>>>>>> origin/main
 
 const clock = toldClock();
 Date.now = clock.now;
@@ -60,17 +51,10 @@ export class LiveCube extends Live {
   }
 
   override async fetch(request: Request): Promise<Response> {
-<<<<<<< HEAD
     const { pathname } = new URL(request.url);
     if (pathname === WOKEN_PATH) return this.#wake(await request.json());
     if (pathname !== REHEARSAL_PATH) return super.fetch(request);
-    reset(rehearsalClockSchema.parse(await request.json()));
-=======
-    if (new URL(request.url).pathname !== REHEARSAL_PATH) {
-      return super.fetch(request);
-    }
     clock.tell(rehearsalClockSchema.parse(await request.json()));
->>>>>>> origin/main
     await this.alarm();
     const rows = this.#sql.exec('SELECT life FROM being').toArray();
     const lives = rowsSchema.parse(rows).map(({ life }) => life);

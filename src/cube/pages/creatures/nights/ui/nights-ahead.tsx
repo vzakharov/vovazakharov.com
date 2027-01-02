@@ -1,9 +1,5 @@
-<<<<<<< HEAD
-import { type AtEpoch, HOUR_MS } from '@/cube/shared/lib/clock';
-import { nightsFrom } from '@/cube/entities/world';
-=======
 import { HOUR_MS } from '@/cube/shared/lib/clock';
->>>>>>> origin/main
+import { nightsFrom } from '@/cube/entities/world';
 
 import type { WakingsAt } from '../../waking';
 import { COPY, Place } from '../../words';

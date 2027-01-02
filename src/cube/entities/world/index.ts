@@ -347,11 +347,7 @@ export {
   ringsFrom,
   roomBeyond,
   roomsBeside,
-<<<<<<< HEAD
-  seenFrom,
   showingAt,
-=======
->>>>>>> origin/main
   type Shut,
   shutOf,
   SIDE_MIDDLE,
@@ -369,11 +365,7 @@ export {
   type TurnOf,
   turnsIn,
   under,
-<<<<<<< HEAD
-  type View,
   wakingAt,
-=======
->>>>>>> origin/main
   type Walls,
   wallsAround,
   wayThrough,

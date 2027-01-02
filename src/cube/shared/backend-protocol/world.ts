@@ -14,29 +14,6 @@ import { bytes32Schema, numberedSchema, type Unnumbered } from './wire';
 
 /**
  * What a page asks of the world. `hello` opens every socket: the session of
-<<<<<<< HEAD
- * whoever is signed in, and the last `seq` of the ledger the page starts
- * from. `take` has a room's find. `strike` spends a match of `box`, wherever
- * the player is, and `light` puts the one still burning to the room's
- * mannequin. `pick` pockets `what` a room has for drawing: the sheet of paper
- * that is blowing through it or the pen that lies there. `pin` hangs `sheet`,
- * one of theirs, in a restroom with `strokes` on it, under the `licence` they
- * have agreed to. `share` has a claim made on a `cubon` of theirs, which its
- * answer carries, and `claim` takes the cubon of another player's claim;
- * `follow` asks which room a cubon `taken` from them and redeemed is in, as a
- * sheet or a drawing, which is told once, and `heard` says that they know how
- * one taken from them stands. `redeem` has a cubon of theirs be a sheet of
- * paper, and them in a restroom with it. `go` takes the player to a room of
- * theirs, wherever they are, and `back` to where they were before a tax still
- * `owed`. `risen` says the player has watched their death through; `free` gives
- * cubles, where the server's world is a preview. `record` puts the score of the
- * play they were last at on the machine they sit at, whether it was lost or got
- * up from. `visit` takes the player to a `creature` that came alive out of a
- * drawing of theirs, the one they were last sent a push about where it names
- * none, which is free and done once, and its answer says which that is and in
- * what room; `woke` says they know of one and are not coming. `notify` has the
- * push service's `endpoint` of their browser be told when one wakes, or no more.
-=======
  * whoever is signed in, and the last `seq` of the ledger the page starts from.
  * `take` has a room's find. `strike` spends a match of `box`, wherever the
  * player is, and `light` puts the one still burning to the room's mannequin.
@@ -53,8 +30,12 @@ import { bytes32Schema, numberedSchema, type Unnumbered } from './wire';
  * before a tax still `owed`. `risen` says the player has watched their death
  * through; `free` gives cubles, where the server's world is a preview. `record`
  * puts the score of the play they were last at on the machine they sit at,
- * whether it was lost or got up from.
->>>>>>> origin/main
+ * whether it was lost or got up from. `visit` takes the player to a `creature`
+ * that came alive out of a drawing of theirs, the one they were last sent a
+ * push about where it names none, which is free and done once, and its answer
+ * says which that is and in what room; `woke` says they know of one and are not
+ * coming. `notify` has the push service's `endpoint` of their browser be told
+ * when one wakes, or no more.
  */
 export const commandSchema = z.discriminatedUnion('do', [
   numberedSchema.extend({

@@ -290,8 +290,9 @@ export function playerPage(
     open,
     drawn: movedOn,
     shown,
-<<<<<<< HEAD
+    goBy,
     ...pick(tab, 'evaluate', 'send', 'on'),
+    sized,
     /** Has the browser let the site notify its player, as it would once they say it may. */
     letNotify: async (): Promise<void> => {
       await tab.send('Browser.grantPermissions', {
@@ -300,21 +301,10 @@ export function playerPage(
         browserContextId: tab.contextId,
       });
     },
-    /** Has the page drawn at `detail` of its pixels a side: the fewer, the faster. */
-    drawAt: async (detail: number): Promise<void> => {
-      await tab.send('Emulation.setDeviceMetricsOverride', {
-        ...VIEWPORT,
-        deviceScaleFactor: detail,
-        mobile: false,
-=======
-    goBy,
-    ...pick(tab, 'evaluate', 'send'),
-    sized,
     /** Makes the page a phone's, a small upright touch screen, or a desktop's again. */
     phoned: async (isPhone: boolean): Promise<void> => {
       await tab.send('Emulation.setTouchEmulationEnabled', {
         enabled: isPhone,
->>>>>>> origin/main
       });
       await sized(
         isPhone ? { ...PHONE, pixelRatio: 2, isMobile: true } : undefined,

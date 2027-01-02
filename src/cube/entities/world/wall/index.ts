@@ -90,14 +90,7 @@ export {
   under,
 } from './model/hole';
 export { type Joined, joinedTo } from './model/joined';
-<<<<<<< HEAD
-export {
-  alongOf,
-  OPENINGS,
-  type Way,
-  wayAcross,
-  wayWithin,
-} from './model/maze-ways';
+export { alongOf, OPENINGS, wayAcross, wayWithin } from './model/maze-ways';
 export {
   type Night,
   nightAt,
@@ -105,10 +98,6 @@ export {
   showingAt,
   wakingAt,
 } from './model/nights';
-export { pastWall, sightBeyond } from './model/past-portal';
-=======
-export { alongOf, OPENINGS, wayAcross, wayWithin } from './model/maze-ways';
->>>>>>> origin/main
 export { plant } from './model/plant';
 export { planted, plantedWord } from './model/planted';
 export {

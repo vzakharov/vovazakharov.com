@@ -29,10 +29,10 @@ async function workedOut(
   order: Exclude<
     Errand,
     {
-<<<<<<< HEAD
       do:
         | 'back'
         | 'share'
+        | 'mark'
         | 'claim'
         | 'follow'
         | 'heard'
@@ -40,9 +40,6 @@ async function workedOut(
         | 'visit'
         | 'woke'
         | 'notify';
-=======
-      do: 'back' | 'share' | 'mark' | 'claim' | 'follow' | 'heard' | 'redeem';
->>>>>>> origin/main
     }
   >,
   floor: Floor,

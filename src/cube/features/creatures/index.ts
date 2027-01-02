@@ -9,10 +9,6 @@ export { creatureInFragment, creatureLink } from './lib/creature-link';
 export { asDrawing } from './model/drawn';
 export type { Climber, Kicking, Trailing } from './model/habits';
 export { homeOf } from './model/home';
-<<<<<<< HEAD
-export { type Creature, CREATURES, type OfCreature } from './model/made';
-=======
->>>>>>> origin/main
 export {
   type Creature,
   CREATURES,
