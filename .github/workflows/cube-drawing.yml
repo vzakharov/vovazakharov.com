@@ -1,9 +1,10 @@
 name: Tend a drawing in the cube
 
-# Hides or redraws one drawing pinned in a restroom, or takes that back, with
-# no build and no deploy; src/cube-backend/scripts/tend-drawing.ts carries the
-# contract. Inputs reach it as environment variables alone, so none
-# of them is ever read by a shell.
+# Hides or redraws one drawing pinned in a restroom, or takes that back, says
+# whose it is, or hangs one from another world there, with no build and no
+# deploy; src/cube-backend/scripts/tend-drawing.ts carries the contract. Inputs
+# reach it as environment variables alone, so none of them is ever read by a
+# shell.
 
 on:
   workflow_dispatch:
@@ -20,7 +21,7 @@ on:
       ask:
         description: What to do to it
         type: choice
-        options: [hide, let-be, redraw, undo-redraw]
+        options: [hide, let-be, redraw, undo-redraw, sign, bring]
         default: hide
       pinned_at:
         description: The moment its receipt gives; empty for whichever hangs there now
@@ -28,6 +29,14 @@ on:
       strokes:
         description: The JSON of the strokes to redraw it with
         type: string
+      by:
+        description: The player to sign it by, as their badge has it (Foc Muqwib), or nobody
+        type: string
+      from:
+        description: The world to bring it from, or that player is of
+        type: choice
+        options: ['', preview, preview2, preview3, live]
+        default: ''
 
 permissions:
   contents: read
@@ -55,4 +64,6 @@ jobs:
           ASK: ${{ inputs.ask }}
           PINNED_AT: ${{ inputs.pinned_at }}
           STROKES: ${{ inputs.strokes }}
+          BY: ${{ inputs.by }}
+          FROM: ${{ inputs.from }}
         run: pnpm tend:drawing

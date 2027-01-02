@@ -5,11 +5,11 @@ import {
   entriesSchema,
   type Entry,
   LEDGER_PATH,
-  shownId,
 } from '@/cube/shared/backend-protocol';
 
 import { type Granting, signedGrant } from '@/cube-backend/shared/cubon-seals';
 
+import { playerNamed } from './player-named';
 import { sent } from './signed-request';
 
 import { told } from '@/cube/scripts/lib/told';
@@ -26,21 +26,6 @@ const askedForSchema = z.object({
 
 type AskedFor = z.input<typeof askedForSchema>;
 
-/** The public ID of the player `to` is of, among those `entries` tell of; throws where that is nobody, or several. */
-function recipientIn(entries: readonly Entry[], to: string): string {
-  const players = entries.flatMap((entry) =>
-    entry.about === 'player' ? [entry.player] : [],
-  );
-  if (players.includes(to)) return to;
-  const name = to.toLowerCase();
-  const named = players.filter((id) => shownId(id).toLowerCase() === name);
-  const [only] = named;
-  if (only === undefined) throw new Error(`No “${to}” has ever signed in`);
-  if (named.length > 1)
-    throw new Error(`Several are “${to}”; name one: ${named.join(', ')}`);
-  return only;
-}
-
 /**
  * What to sign for what is `asked`, of the players `entries` have. The cubons
  * are named after the run, so the same run done again asks for the same ones,
@@ -52,7 +37,7 @@ export function grantingFor(
 ): Granting {
   const { to, count, run } = askedForSchema.parse(asked);
   return {
-    to: recipientIn(entries, to),
+    to: playerNamed(entries, to),
     cubons: Array.from({ length: count }, (_, nth) => `${run}-${String(nth)}`),
   };
 }

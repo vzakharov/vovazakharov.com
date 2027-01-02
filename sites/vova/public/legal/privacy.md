@@ -24,6 +24,8 @@ You can make drawings and put them up across the cube. They’re there for every
 
 A creature for the cube may be made after a drawing, and then the creature and the drawing go into the repository. From then on both are part of the cube, so the drawing may also hang, without your ID, elsewhere in the cube and on test versions of this site. [The page about the creatures](/cube/creatures) shows your cube name under your drawing, until you delete your data.
 
+If you pin a drawing on a test version of this site, I may hang it here too, under the cube name you have there. Deleting your data on the test version doesn’t reach it here, so write to me if you want your name taken off.
+
 If a drawing is obscene, or gives away how to reach a real person, I may change or hide it. The server then keeps the original and shows it to nobody.
 
 ## When you talk

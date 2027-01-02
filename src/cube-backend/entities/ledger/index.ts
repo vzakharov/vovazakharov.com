@@ -16,4 +16,4 @@ export {
   type WithPlace,
   type WithWrite,
 } from './model/ledger';
-export { undoes } from './model/undoing';
+export { disowns, undoes } from './model/undoing';
