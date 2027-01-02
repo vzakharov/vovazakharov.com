@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 139709,
+    "inputTokens": 139719,
     "cacheWrite5mTokens": 1219934,
-    "cacheWrite1hTokens": 1782272,
-    "cacheReadTokens": 74384963,
-    "outputTokens": 574632,
-    "thinkingTokens": 183673,
-    "responses": 366,
-    "costUsd": 47.16803743999999
+    "cacheWrite1hTokens": 1787782,
+    "cacheReadTokens": 75256346,
+    "outputTokens": 576802,
+    "thinkingTokens": 184491,
+    "responses": 370,
+    "costUsd": 47.429834039999996
   },
   "estimate": {
     "at": "2027-01-02T05:37:47.005Z",
@@ -66,18 +66,18 @@
   "url": "https://claude.ai/code/session_01DaohkBkV85aemE7qr1yj66",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-02T04:12:17.478Z",
-  "lastResponseAt": "2027-01-02T06:03:46.683Z",
+  "lastResponseAt": "2027-01-02T06:05:18.789Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 426,
+    "inputTokens": 436,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1782272,
-    "cacheReadTokens": 48292438,
-    "outputTokens": 270361,
-    "thinkingTokens": 112094,
-    "responses": 228,
-    "costUsd": 29.32558759999999
+    "cacheWrite1hTokens": 1787782,
+    "cacheReadTokens": 49163821,
+    "outputTokens": 272531,
+    "thinkingTokens": 112912,
+    "responses": 232,
+    "costUsd": 29.587384199999992
   },
   "subagents": {
     "inputTokens": 192,
@@ -91,14 +91,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 134295,
+      "inputTokens": 134305,
       "cacheWrite5mTokens": 1219934,
-      "cacheWrite1hTokens": 1782272,
-      "cacheReadTokens": 74264189,
-      "outputTokens": 570557,
-      "thinkingTokens": 183673,
-      "responses": 347,
-      "costUsd": 47.16425079999999
+      "cacheWrite1hTokens": 1787782,
+      "cacheReadTokens": 75135572,
+      "outputTokens": 572727,
+      "thinkingTokens": 184491,
+      "responses": 351,
+      "costUsd": 47.426047399999995
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 5414,
