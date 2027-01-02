@@ -83,8 +83,7 @@ async function met(
   room: string,
   act: () => Promise<unknown>,
 ): Promise<void> {
-  await taxed(rig, page, true, async () => {
-    await act();
+  await taxed(rig, page, true, act, async () => {
     // Till then the page has the room they left, and what it says there goes with it.
     await once(
       async () => (await addressOf(page)) === room,

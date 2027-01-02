@@ -58,14 +58,16 @@ export const shootingInto =
 
 /**
  * Has `act` take `page` somewhere, and resolves once the world wants a tax for
- * it, waived or not, and the page has drawn where they are. The tag is up for
- * so long by the world's clock, which stands from then on.
+ * it, waived or not, they have `arrived`, and the page has drawn where they
+ * are. The tag is up for so long by the world's clock, which stands from the
+ * moment it is: a slow machine would see it go before anything else was done.
  */
 export async function taxed(
   { hurry, worldNow }: Clocked,
   page: PlayerPage,
   isWaived: boolean,
   act: () => Promise<unknown>,
+  arrived?: () => Promise<unknown>,
 ): Promise<void> {
   await act();
   await once(
@@ -76,5 +78,6 @@ export async function taxed(
     `No tax was ${isWaived ? 'waived' : 'owed'}`,
   );
   await hurry(worldNow(), 0);
+  await arrived?.();
   await page.shown();
 }
