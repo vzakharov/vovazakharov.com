@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 131590,
-    "cacheWrite5mTokens": 1584681,
-    "cacheWrite1hTokens": 3032122,
-    "cacheReadTokens": 144730110,
-    "outputTokens": 665260,
-    "thinkingTokens": 212157,
-    "responses": 744,
-    "costUsd": 74.12392987499993
+    "inputTokens": 131599,
+    "cacheWrite5mTokens": 1585870,
+    "cacheWrite1hTokens": 3148387,
+    "cacheReadTokens": 145722991,
+    "outputTokens": 669594,
+    "thinkingTokens": 212383,
+    "responses": 749,
+    "costUsd": 75.34528707499993
   },
   "estimate": {
     "at": "2027-01-02T11:09:22.604Z",
@@ -62,39 +62,39 @@
   "url": "https://claude.ai/code/session_01DaohkEdZyV5uQzAR3oAmR3",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-02T05:25:08.007Z",
-  "lastResponseAt": "2027-01-02T11:14:08.503Z",
+  "lastResponseAt": "2027-01-02T11:14:56.526Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 67.90030069999996,
   "ownTurns": {
-    "inputTokens": 976,
+    "inputTokens": 983,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 3032122,
-    "cacheReadTokens": 114232484,
-    "outputTokens": 398506,
-    "thinkingTokens": 139784,
-    "responses": 501,
-    "costUsd": 55.07749679999996
+    "cacheWrite1hTokens": 3148387,
+    "cacheReadTokens": 115036980,
+    "outputTokens": 401632,
+    "thinkingTokens": 139946,
+    "responses": 505,
+    "costUsd": 56.23106399999996
   },
   "subagents": {
-    "inputTokens": 244,
-    "cacheWrite5mTokens": 1571043,
+    "inputTokens": 246,
+    "cacheWrite5mTokens": 1572232,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 15418266,
-    "outputTokens": 149359,
-    "thinkingTokens": 72373,
-    "responses": 109,
-    "costUsd": 13.771754374999999
+    "cacheReadTokens": 15606651,
+    "outputTokens": 150567,
+    "thinkingTokens": 72437,
+    "responses": 110,
+    "costUsd": 13.839544374999997
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 86993,
-      "cacheWrite5mTokens": 1562824,
-      "cacheWrite1hTokens": 3032122,
-      "cacheReadTokens": 144226305,
-      "outputTokens": 639352,
-      "thinkingTokens": 210824,
-      "responses": 666,
-      "costUsd": 74.08874599999993
+      "inputTokens": 87002,
+      "cacheWrite5mTokens": 1564013,
+      "cacheWrite1hTokens": 3148387,
+      "cacheReadTokens": 145219186,
+      "outputTokens": 643686,
+      "thinkingTokens": 211050,
+      "responses": 671,
+      "costUsd": 75.31010319999993
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 44597,
@@ -477,16 +477,45 @@
           "Bash": 1
         },
         "estimatedTokens": 140,
-        "estimatedUsd": 0.001736
+        "estimatedUsd": 0.001792
       },
-      "billedUsd": 0.4105038
+      "billedUsd": 0.20715939999999997
+    },
+    {
+      "at": "2027-01-02T11:14:37.049Z",
+      "trigger": "auto",
+      "compactedFrom": 302683,
+      "summaryChars": 17967,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/cube/features/atlas/map/ui/atlas.module.scss",
+        "endedAt": "2027-01-02T11:14:44.425Z",
+        "contextTokens": 174782,
+        "spend": {
+          "inputTokens": 2,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 90497,
+          "cacheReadTokens": 66522,
+          "outputTokens": 355,
+          "thinkingTokens": 64,
+          "responses": 1,
+          "costUsd": 0.7443884
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": 0.20334439999999998
     }
   ],
   "telemetry": {
-    "events": 743,
-    "matched": 609,
-    "matchedTableUsd": 68.79148617499993,
-    "matchedEventUsd": 68.79148617499993,
+    "events": 749,
+    "matched": 615,
+    "matchedTableUsd": 70.07060837499994,
+    "matchedEventUsd": 70.07060837499994,
     "unseen": {
       "prompt_suggestion": {
         "inputTokens": 23716,
@@ -539,7 +568,7 @@
         "costUsd": 0.012163199999999999
       }
     },
-    "lastAt": "2027-01-02T11:14:01.184Z"
+    "lastAt": "2027-01-02T11:14:58.947Z"
   },
   "operatorWords": {
     "chat": 468,
@@ -555,7 +584,7 @@
   "threadPosts": {},
   "branchLines": {
     ".ts": 12,
-    ".scss": 6,
+    ".scss": 7,
     ".tsx": 0,
     ".json": 11
   }
