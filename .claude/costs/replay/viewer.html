@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Codex session · API cost scenarios</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0 auto;
+        padding: 32px 16px 70px;
+        max-width: 980px;
+        color: #163d45;
+        background: #f4f4ef;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0 0 12px;
+      }
+      h1 {
+        font:
+          500 clamp(32px, 6vw, 58px) / 1.1 Georgia,
+          serif;
+        letter-spacing: -0.03em;
+      }
+      h2 {
+        font-size: 19px;
+      }
+      p {
+        max-width: 78ch;
+      }
+      header {
+        border-top: 3px solid #046962;
+        padding-top: 12px;
+        margin-bottom: 24px;
+      }
+      header b {
+        font-size: 12px;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: #05665e;
+      }
+      section,
+      details {
+        margin-top: 24px;
+      }
+      .card {
+        background: #123a46;
+        color: white;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        padding: 24px;
+        border-radius: 8px;
+      }
+      select {
+        max-width: 100%;
+        font-size: 15px;
+        padding: 7px 10px;
+        border-radius: 4px;
+        background: white;
+        color: #163d45;
+      }
+      label,
+      select,
+      strong {
+        display: block;
+      }
+      strong {
+        font: bold 52px/1.4 Georgia;
+      }
+      .pair {
+        display: flex;
+        justify-content: space-between;
+        margin: 9px 0;
+      }
+      #bar {
+        height: 12px;
+        display: flex;
+        overflow: hidden;
+        border-radius: 4px;
+        margin: 12px 0;
+      }
+      #bar i {
+        background: #62d4ba;
+      }
+      #bar i + i {
+        background: #ffc889;
+      }
+      #bar i + i + i {
+        background: #9fbffa;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font: 14px/1.5 system-ui;
+        font-variant-numeric: tabular-nums;
+      }
+      td,
+      th {
+        padding: 7px 4px;
+        border-bottom: 1px solid #cfdbd6;
+        text-align: right;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      td.plot {
+        width: 34%;
+      }
+      td i {
+        display: block;
+        background: #14857f;
+        height: 10px;
+        border-radius: 1px;
+      }
+      tr.cold td i {
+        background: #da8540;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 640px) {
+        .card {
+          grid-template-columns: 1fr;
+          gap: 6px;
+          padding: 16px;
+        }
+        td.plot {
+          width: 14%;
+        }
+        table {
+          font-size: 12px;
+        }
+        body {
+          padding: 15px 10px 40px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b>Codex &nbsp; / &nbsp; Visible history estimate</b>
+        <h1>Session cost scenarios</h1>
+        <p id="coverage"></p>
+        <p>
+          These figures model API prices. Actual charges and weekly quota use
+          are unknown.
+        </p>
+      </header>
+      <div class="card" aria-live="polite">
+        <div>
+          <label
+            >Scenario<select id="scenario">
+              <option value="selected">Selected assumptions</option>
+              <option value="no_expiry">Ignore cache timeouts</option>
+              <option value="reuse_95_percent">95% prefix reuse</option>
+              <option value="reuse_90_percent">90% prefix reuse</option>
+              <option value="ttl_12h">12-hour cache</option>
+              <option value="split_tools">One request per tool action</option>
+            </select></label
+          ><strong id="usd"></strong><span id="split"></span>
+        </div>
+        <div>
+          <div id="bar"><i></i><i></i><i></i></div>
+          <div class="pair">Cache reads<b id="read"></b></div>
+          <div class="pair">New and rewritten input<b id="input"></b></div>
+          <div class="pair">Modeled output<b id="output"></b></div>
+        </div>
+      </div>
+      <section>
+        <h2>Main thread by turn</h2>
+        <p id="stats"></p>
+        <table>
+          <thead>
+            <tr>
+              <th>Start UTC</th>
+              <th>Gap</th>
+              <th>Requests</th>
+              <th></th>
+              <th>USD</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </section>
+      <section>
+        <h2>How to read this</h2>
+        <p>
+          Each thread has its own cache. Orange bars mark timeouts between
+          turns. A timeout prices the retained context again. A compaction
+          replaces it with the assumed summary.
+        </p>
+        <p>
+          Visible text only. Tool output may be clipped. Hidden prompts,
+          reasoning, images and audio can change actual usage. Timing within a
+          turn and the true request boundaries are unknown.
+        </p>
+        <details>
+          <summary>Inputs and coverage</summary>
+          <pre id="info"></pre>
+        </details>
+      </section>
+    </main>
+    <script>
+      const [report, views] = /*REPORT*/ null;
+      const el = (id) => document.getElementById(id);
+      const money = (n) =>
+        new Intl.NumberFormat('en-US', {
+          style: 'currency',
+          currency: 'USD',
+        }).format(n);
+      const { coverage, assumptions, models, prices_as_of } = report;
+      el('coverage').textContent =
+        coverage.turns +
+        ' completed turns across ' +
+        coverage.threads +
+        ' threads through ' +
+        coverage.through.slice(0, 19).replace('T', ' ') +
+        ' UTC. ' +
+        models.join(', ') +
+        ' · ' +
+        assumptions.tier +
+        ' rates dated ' +
+        prices_as_of +
+        '.';
+      el('info').textContent = JSON.stringify(
+        { assumptions, coverage },
+        null,
+        2,
+      );
+      function update() {
+        const { summary: s, turns } = views[el('scenario').value];
+        el('usd').textContent = money(s.total);
+        el('split').textContent =
+          money(s.main) + ' main · ' + money(s.agents) + ' agents';
+        const costs = [s.reads_usd, s.new_usd, s.outputs_usd];
+        ['read', 'input', 'output'].forEach((id, i) => {
+          el(id).textContent = money(costs[i]);
+          el('bar').children[i].style.width =
+            (s.total ? (100 * costs[i]) / s.total : 0) + '%';
+        });
+        el('stats').textContent =
+          s.requests.toLocaleString('en-US') +
+          ' modeled requests across all threads. ' +
+          s.gaps +
+          ' timeouts and ' +
+          s.compactions +
+          ' compactions.';
+        const main = turns.filter((row) => row[0] === 'main');
+        const max = main.reduce((value, row) => Math.max(value, row[5]), 0);
+        el('rows').replaceChildren();
+        for (const [, start, gap, cold, requests, usd] of main) {
+          const row = el('rows').insertRow();
+          if (cold) row.className = 'cold';
+          row.insertCell().textContent = start.slice(5, 19).replace('T', ' ');
+          row.insertCell().textContent =
+            gap === null ? '—' : Math.floor(gap / 60) + 'm ' + (gap % 60) + 's';
+          row.insertCell().textContent = requests;
+          const cell = row.insertCell();
+          cell.className = 'plot';
+          const bar = document.createElement('i');
+          bar.style.width = (max ? (100 * usd) / max : 0) + '%';
+          cell.append(bar);
+          row.insertCell().textContent = money(usd);
+        }
+      }
+      el('scenario').addEventListener('change', update);
+      update();
+    </script>
+  </body>
+</html>
