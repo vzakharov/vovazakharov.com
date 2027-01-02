@@ -12,7 +12,6 @@ import type { Centred, WithAlong } from '@/scene/shared/lib/plane';
 import { memo } from '@/dice/shared/lib/memo';
 
 import {
-  borderFrom,
   type Corner,
   cornerAt,
   type Crossroads,
@@ -25,7 +24,8 @@ import {
 } from '../../grid';
 import {
   haltBy,
-  type InTown,
+  type Leg,
+  legBy,
   type Pass,
   type Town,
   type Towns,
@@ -53,8 +53,6 @@ export const STATION = {
   short: 12,
 } as const;
 
-/** A stretch of a line from one of its corners to the next, by the town it is in. */
-type Leg = Pass & InTown;
 /** A leg gone along from its first corner on, or back. */
 type Going = { on: Leg; isOnward: boolean };
 
@@ -271,13 +269,9 @@ export function tracks({ townAt, towns, placeOf }: PlacedTowns): Tracks {
   const trackAlong = (leg: Leg): Track =>
     laid([...leg.at, ...cornersOf(leg)].join('/'), () => trackOf(leg));
 
-  const trackBy: Tracks['trackBy'] = ([i, j], isUpright) => {
-    const at = [Math.floor(i / TOWN), Math.floor(j / TOWN)] as const;
-    if (at.some((on) => on < 0 || on >= towns)) return null;
-    const town = townAt(at);
-    const corner = cornerAt(i - TOWN * at[0], j - TOWN * at[1]);
-    const pass = town.along.get(borderFrom(corner, isUpright));
-    return pass === undefined ? null : trackAlong({ at, town, ...pass });
+  const trackBy: Tracks['trackBy'] = (from, isUpright) => {
+    const leg = legBy({ townAt, towns }, from, isUpright);
+    return leg && trackAlong(leg);
   };
 
   /** Where the track of `pass`, a line at a corner, is there: its last point by anything where it ends. */

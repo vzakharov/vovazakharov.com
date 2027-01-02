@@ -4,7 +4,7 @@ import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import { METRE } from '@/cube/shared/lib/room-shape';
 
 import type { InRoom } from '../../room';
-import type { Corner } from '../../wall';
+import { type Corner, CORNERS } from '../../wall';
 import type { Convex, Segment } from './convex';
 
 /** How high the bed a track is laid on is, from its floor's own level. */
@@ -110,17 +110,15 @@ export function flightsBehind(hasDoor: readonly boolean[]): Flight[] {
   // Doors being by the north and west ends of their walls, those of the west
   // and the north wall come out at one corner.
   const isShared = hasDoor[2] === true && hasDoor[3] === true;
-  return ([0, 1, 2, 3] as const)
-    .filter((side) => hasDoor[side] === true)
-    .map((side) => {
-      const isBoth = isShared && side > 1;
-      return {
-        side,
-        at: clear,
-        landing: isBoth ? clear + wide : landing,
-        isShared: isBoth,
-      };
-    });
+  return CORNERS.filter((side) => hasDoor[side] === true).map((side) => {
+    const isBoth = isShared && side > 1;
+    return {
+      side,
+      at: clear,
+      landing: isBoth ? clear + wide : landing,
+      isShared: isBoth,
+    };
+  });
 }
 
 /** How high a flight is at `at`, from its floor's own level; null off it. */

@@ -2,7 +2,7 @@ import { memo } from '@/dice/shared/lib/memo';
 
 import { type Sides, sidesBy } from '@/cube/shared/lib/sides';
 
-import type { Span } from '../../line';
+import { middleOfSpan, type Span } from '../../line';
 import type { RolledMaze } from '../../maze';
 import {
   type InRoom,
@@ -201,11 +201,11 @@ export function footings(
       .filter(({ shape }) => isInReach(shape));
 
   const laidIn = (room: Room): Span[] =>
-    spansBy(room).filter(({ from, to }) => {
-      const [x, y] = [0, 1].map((axis) =>
-        Math.floor(((from.at[axis] ?? 0) + (to.at[axis] ?? 0)) / 2),
+    spansBy(room).filter((span) => {
+      const [x, y] = middleOfSpan(span);
+      return (
+        Math.floor(x) === Number(room.x) && Math.floor(y) === Number(room.y)
       );
-      return x === Number(room.x) && y === Number(room.y);
     });
 
   /** As `Footing` has it, each of the four rooms about a corner giving the one answer. */
@@ -271,7 +271,7 @@ export function footings(
     const isByStation = (step: Step): boolean =>
       opens(walls, room, step) && groundOf(stepped(room, step)) === 'station';
     const sides = convexSides(WHOLE_ROOM);
-    const borders = ([0, 1, 2, 3] as const).flatMap((side) => {
+    const borders = CORNERS.flatMap((side) => {
       const line = sides[SIDE_ACROSS[side]];
       if (line === undefined || !isByStation(STEPS[side])) return [];
       const lines = linesOutside([line], shapes);

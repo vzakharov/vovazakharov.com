@@ -9,6 +9,12 @@ export type Crossing = Placed<Spot> & { way: Spot };
 /** A stretch of a line from one of its points to the next, short enough to be taken for straight. */
 export type Span = Ended & { from: Crossing; to: Crossing };
 
+/** The middle of a stretch: where it counts as being, whatever rooms it goes through. */
+export const middleOfSpan = ({ from, to }: Span): Spot => [
+  (from.at[0] + to.at[0]) / 2,
+  (from.at[1] + to.at[1]) / 2,
+];
+
 /** What of the tracks there is by a square of rooms. */
 export type Tracked = { spans: readonly Span[] };
 

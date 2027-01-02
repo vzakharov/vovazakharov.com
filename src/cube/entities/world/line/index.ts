@@ -5,8 +5,6 @@
  */
 
 export {
-  borderFrom,
-  cornerAt,
   type Crossroads,
   isInTown,
   placeOfCorner,
@@ -18,6 +16,7 @@ export {
   gateBy,
   type Halt,
   haltBy,
+  legBy,
   type Line,
   type Pass,
   type Town,
@@ -26,6 +25,7 @@ export {
 } from './network';
 export {
   type Crossing,
+  middleOfSpan,
   REGION,
   type Span,
   spansOf,

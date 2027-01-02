@@ -46,7 +46,6 @@ const footingOf = footings(rolled, walls);
 const rooms: Room[] = PATCHES.flatMap((corner) =>
   cellsFrom(corner, ACROSS).map((cell) => ({ n: METRO_FLOOR, ...cell })),
 );
-const SIDE_ACROSS = [0, 1, 2, 3] as const;
 const ALONG = [0.02, 0.1, 0.23, 0.35, 0.5, 0.61, 0.77, 0.9, 0.98];
 
 function areaOf(shape: Convex): number {
@@ -98,7 +97,7 @@ describe('the footing of a room', () => {
   it('keeps every pit clear of the walls', () => {
     for (const room of rooms) {
       if (rolled.groundOf(room) !== 'station') continue;
-      for (const side of SIDE_ACROSS) {
+      for (const side of CORNERS) {
         if (opens(walls, room, STEPS[side])) continue;
         for (const along of ALONG) {
           const at = heightAt(footingOf(room), offSide(side, along, 0.1));
@@ -112,7 +111,7 @@ describe('the footing of a room', () => {
     let edges = 0;
     for (const room of rooms) {
       const footing = footingOf(room);
-      for (const side of SIDE_ACROSS) {
+      for (const side of CORNERS) {
         if (!opens(walls, room, STEPS[side])) continue;
         const beyond = footingOf(stepped(room, STEPS[side]));
         const back = ([2, 3, 0, 1] as const)[side];

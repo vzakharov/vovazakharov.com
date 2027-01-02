@@ -3,25 +3,15 @@ import { describe, it } from 'node:test';
 
 import { MATCHBOX_HOLDS } from '@/cube/shared/backend-protocol';
 import type { Furnishing } from '@/cube/shared/lib/thing';
-import { type Find, type Setting, squareWalls } from '@/cube/entities/world';
+import type { Find, Setting } from '@/cube/entities/world';
 
 import { boundsOf, INSIDE, overlap, within } from '../../place';
 import { findIn, ONE_ROOM_IN } from './find';
 import { furnished } from './furnish';
 import { boxOf } from './planted.test-kit';
+import { shut } from './shut.test-kit';
 
 const GRAINS = 40_000;
-
-const shut = (grain: number): Setting => ({
-  room: { n: 4, x: 3n, y: 5n },
-  ...squareWalls([true, true, true, true]),
-  doors: [false, false, false, false],
-  hole: null,
-  grain,
-  isRestroom: false,
-  isByTrack: false,
-  dress: 4,
-});
 
 /** Everything a matchbox is left on, one of each to a crowded room. */
 const STORES: readonly Furnishing[] = [

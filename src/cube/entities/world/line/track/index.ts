@@ -3,5 +3,11 @@
  * it, stretch by stretch. Which borders those are is `network`'s.
  */
 
-export { type Crossing, type Span, spansOf, type Tracked } from './model/spans';
+export {
+  type Crossing,
+  middleOfSpan,
+  type Span,
+  spansOf,
+  type Tracked,
+} from './model/spans';
 export { REGION, TRACK_BY, type Tracks, tracks } from './model/tracks';

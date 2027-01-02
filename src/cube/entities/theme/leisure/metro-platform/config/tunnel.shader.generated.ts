@@ -12,11 +12,16 @@ export const TUNNEL_SHADER = wgsl(
 /// How far down the bed is, in metres.
 const DEEP = 1.0;
 
+/// The tunnel's brick in its lime, as \`slabs\` tells it.
+fn bricks(uv: vec2f, salt: u32) -> vec2f {
+  return slabs(uv, vec2f(0.24, 0.078), 0.011, salt, 0.5);
+}
+
 /// Brick in lime, sooted from the crown down and damp at the foot, an iron rib
 /// every half a room, and four cables slung along it over a walker's head.
 fn sooted(s: Surf) -> Material {
   let h = s.p.y;
-  let brick = slabs(s.uv, vec2f(0.24, 0.078), 0.011, 330u, 0.5);
+  let brick = bricks(s.uv, 330u);
   let burnt = mix(vec3f(0.17, 0.085, 0.055), vec3f(0.1, 0.07, 0.055), brick.y);
   let face = burnt * (0.7 + 0.5 * valueNoise(s.uv * 60.0, 331u));
   var colour = mix(vec3f(0.12, 0.11, 0.095), face, brick.x);
@@ -78,7 +83,7 @@ fn ballast(s: Surf) -> Material {
 
 /// The crown: the same brick laid flat, all but black.
 fn crown(s: Surf) -> Material {
-  let brick = slabs(s.uv, vec2f(0.24, 0.078), 0.011, 339u, 0.5);
+  let brick = bricks(s.uv, 339u);
   let soot = fbm(s.uv * 0.9, 340u, 4);
   let colour =
     mix(vec3f(0.05, 0.046, 0.04), vec3f(0.075, 0.05, 0.038), brick.x)

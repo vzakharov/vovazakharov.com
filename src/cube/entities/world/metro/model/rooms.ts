@@ -13,6 +13,7 @@ import {
 } from '../../floor';
 import {
   type Crossroads,
+  middleOfSpan,
   REGION,
   type Span,
   spansOf,
@@ -251,12 +252,9 @@ export function metroRooms(
           }
         }
         spans.push(
-          ...spansOf(track).filter(({ from: a, to: b }) => {
-            const middle = [
-              (a.at[0] + b.at[0]) / 2 - west,
-              (a.at[1] + b.at[1]) / 2 - north,
-            ];
-            return middle.every(
+          ...spansOf(track).filter((span) => {
+            const [x, y] = middleOfSpan(span);
+            return [x - west, y - north].every(
               (on) => on > -SPANS_BY && on < CELL_SIDE + SPANS_BY,
             );
           }),

@@ -12,7 +12,6 @@ import {
   restroomsFrom,
   type Setting,
   settingOf,
-  squareWalls,
   traits,
 } from '@/cube/entities/world';
 
@@ -21,23 +20,13 @@ import { findIn } from './find';
 import { stoodIn } from './furnish';
 import { penIn } from './pen';
 import { boxOf, isUnder, spaceOf } from './planted.test-kit';
+import { shut } from './shut.test-kit';
 import { acrossFloor } from './welcome';
 
 const GRAINS = 10_000;
 
 /** Where few rooms have a pen, and furnishing one takes little. */
 const MORE_GRAINS = 4 * GRAINS;
-
-const shut = (grain: number): Setting => ({
-  room: { n: 4, x: 3n, y: 5n },
-  ...squareWalls([true, true, true, true]),
-  doors: [false, false, false, false],
-  hole: null,
-  grain,
-  isRestroom: false,
-  isByTrack: false,
-  dress: 4,
-});
 
 const LAB: Furnished = { decor: [{ thing: 'lab-bench', perRoom: 0.7 }] };
 const STORE: Furnished = {

@@ -4,5 +4,5 @@
  * `track`'s.
  */
 
-export { type Halt, haltBy, type InTown, type Towns } from './model/halts';
+export { type Halt, haltBy, type Leg, legBy, type Towns } from './model/halts';
 export { gateBy, type Line, type Pass, type Town, townBy } from './model/lines';

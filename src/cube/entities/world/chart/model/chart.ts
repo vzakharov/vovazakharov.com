@@ -5,12 +5,11 @@ import type { Placed } from '@/scene/shared/lib/plane';
 import { memo } from '@/dice/shared/lib/memo';
 
 import {
-  borderFrom,
-  cornerAt,
   type Crossroads,
   type Halt,
   haltBy,
   isInTown,
+  legBy,
   type Line,
   type Pass,
   placeOfCorner,
@@ -109,17 +108,14 @@ export function charts(towns: Towns, { wordOf }: StopDice): Charts {
     return halt && { at, name: stationName(at, kindOf(halt), wordOf(at)) };
   };
 
-  function stretchBy([i, j]: Crossroads, isUpright: boolean): Stretch | null {
-    const at = [Math.floor(i / TOWN), Math.floor(j / TOWN)] as const;
-    if (at.some((on) => on < 0 || on >= towns.towns)) return null;
-    const town = towns.townAt(at);
-    const corner = cornerAt(i - TOWN * at[0], j - TOWN * at[1]);
-    const pass = town.along.get(borderFrom(corner, isUpright));
-    if (pass === undefined) return null;
-    const { line, nthCorner } = pass;
+  function stretchBy(from: Crossroads, isUpright: boolean): Stretch | null {
+    const leg = legBy(towns, from, isUpright);
+    if (leg === null) return null;
+    const { at, town, line, nthCorner } = leg;
     const own = inks(at.join('/'), () => ownInks(town)).get(line);
+    const [i, j] = from;
     return {
-      from: [i, j],
+      from,
       to: isUpright ? [i, j + 1] : [i + 1, j],
       inkNumber:
         own === undefined
