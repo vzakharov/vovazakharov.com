@@ -213,6 +213,7 @@ Also in force:
 106. **Vova:** "how do you measure time by train btw?" A minute to a border of 320 m with the stop in it, one number everywhere. The agent offered to see how much the bends add. **Vova:** "yeah ideally I'd use proper line length calculation and a formula accounting for stop & acceleration/decceleration. Then again, we can add it later when we add trains (in another pr)". Agreed; on the board and in the plan.
 107. **Vova**, of a circle's signs: "maybe directions could indicate the next station in that case?" Built: "next …" either way on its platforms, "Circle Line" in a hall.
 108. **Vova:** "did the letter botchering become worse on floor 20? didn't notice that much of it before?" No: nothing about it changed since 26 December and the branch never touched it. Each floor from 9 down rolls its own worn letters, floor 20 lost B C E I N R Y 1 2 5 7 9, and the metro is the first thing there with much to read. Left as it is, by item 98 ("don't spoil the weirdness").
+109. The agent asked again whether each platform where two lines meet should have its own look, and whether to build the mannequins at the edge now. **Vova:** "1-not clear, 2-let's postpone for now / what I'd want is make the letters less botched. what formula do we use now per-floor?" The first had a false premise: the abrupt change of item 81 was part of a platform credited to no station, fixed the same morning, and no two stations touch (62 looked at). Its card is off the board. The formula (`shared/lettering/script.ts`): each letter and digit is an invented one with a chance of (floor − 8) / 32. Shown beside that slope to the power of 1.5 and of 2, the agent for 1.5.
 
 ## 3. Intent
 
@@ -225,7 +226,7 @@ Ruled out: lines sharing a border or crossing; square-looking track; a bent map 
 - **Vova's** are in the conversation above and in `findings.md` beside this file.
 - **A station's name is its spot's** (`chart/model/names.ts`): a pinned test fails on any change that would rename the floor. Words may be added at the end of a list, or put in another's place, and rename only the stations that get them or had them. End and its like are for a station every line stops at; where a line ends and another goes on, the station has an ordinary word.
 - **The agent's own** are in the plan under "Settled without Vova".
-- **Open to Vova, both on the board as cards:** should each platform at an interchange have its own line's look (`metro-two-looks`); build the mannequins at the edge now or later (`metro-edge`). Only on a yes, too: "WAY OUT" on an arch's station side; the next station in small letters under the terminus on the signs. Two older cards stay "Not settled": `metro-crimes`, `metro-across`.
+- **Mannequins at a platform's edge** (`metro-edge`) are put off, on Vova's word (item 109). Only on a yes, too: "WAY OUT" on an arch's station side; the next station in small letters under the terminus on the signs. Two older cards stay "Not settled": `metro-crimes`, `metro-across`.
 - **Downtowns**, more lines near a town's hub, are not wanted (item 105).
 - **Minutes from the track's own length, with the stop, the braking and the pulling away**, come with the trains, in another PR (item 106).
 - **Terms.** _Town_: 16 × 16 regions, what lines are laid by. _Hub_: the one station of a town its two through lines pass, "… Central"; a line's colour changes there, and signs count it as the line's end. _Dress_: the floor whose theme a room wears (`dressOf`). _Lost_: a bought room the world has made something else of (`isLost`). _Backroom_: a room only the tracks lead to. _Pier_: a wall left standing alone so that a square of rooms has one for a portal. _Sheet_: what hangs where rooms are not laid yet.
@@ -264,7 +265,7 @@ Ruled out: lines sharing a border or crossing; square-looking track; a bent map 
 
 ## 8. Next step
 
-Wait for the operator, who walks the preview and sends what they find. Nothing they asked for is unbuilt. Still to hear from them: the two open questions in § 4, and how the lamps' flicker, the sounds and the smoothness are on their own machine.
+Wait for the operator, who walks the preview and sends what they find. Nothing they asked for is unbuilt. Still to hear from them: how much less worn the letters should be (item 109), and how the lamps' flicker, the sounds and the smoothness are on their own machine.
 
 After that, each on Vova's word:
 

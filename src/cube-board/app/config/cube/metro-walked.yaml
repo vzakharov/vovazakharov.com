@@ -103,13 +103,6 @@ items:
     icon: 🧗
     text: 'For later: mannequins take the edge as you do. Going down, they don’t slow or bend a knee. Coming up, one stops and looks at you as if that had beaten it. Then it puts its hands on the edge. Look away, and it’s already up'
     fresh: true
-  - id: metro-two-looks
-    type: sticky
-    updated: [2027-01-02T10:00:21.000Z, agent:cube]
-    box: [23714, 290, 380, yellow]
-    icon: 🎭
-    text: 'Undecided: where two lines meet, should each platform have a look of its own? As it is, one station’s tiles may turn into another’s half way along a platform, and Vova can’t tell yet “whether it’s a good thing or a bad thing”'
-    fresh: true
   - id: metro-circle
     type: sticky
     updated: [2027-01-02T11:30:00.000Z, agent:cube]
