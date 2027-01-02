@@ -91,6 +91,7 @@ await rehearsed(async ({ hurry, paced, player, worldNow }) => {
   // At the full rate a page that takes ten seconds over a frame loses its
   // connection, and what is told meanwhile never reaches it.
   await goOn();
+  await reads(plays, 'to play');
   await plays.press('KeyE');
   await once(
     async () => (await machinesTo(watches)).some(({ seat }) => seat === 'coin'),

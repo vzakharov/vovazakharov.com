@@ -39,6 +39,7 @@ import {
   isSo,
   once,
   playedFor,
+  reads,
   SLOWED,
 } from './lib/rehearsal-cues';
 import { entriesOf } from './lib/rehearsal-heard';
@@ -219,6 +220,7 @@ await rehearsed(async ({ hurry, paced, player, worldNow }) => {
     return entry;
   };
 
+  await reads(page, 'to play');
   await page.press('KeyE');
   await once(async () => (await lastPlay(page)) !== null, 'No play ever began');
   const { text } = await recorded('cube', LOSING);
