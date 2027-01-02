@@ -5,9 +5,22 @@ import {
   type Room,
   roomKey,
 } from '../../room';
-import { areasOf, type HoleOf, openNeighbours, type Walls } from '../../wall';
-import { type Bay, baysAbout } from './bays';
-import { ANY_LINE, goOver, type Lines, linesThrough } from './sight-lines';
+import {
+  areaKey,
+  areasOf,
+  type Half,
+  HALVES,
+  type HoleOf,
+  openNeighbours,
+  type Walls,
+} from '../../wall';
+import { type Band, bandsAbout } from './bands';
+import {
+  type Lines,
+  linesOver,
+  linesWithin,
+  reachBetween,
+} from './sight-lines';
 
 /** What an eye sees on its own floor and up, which no hole decides. */
 export type Sight = {
@@ -44,38 +57,40 @@ const children = ({ n, x, y }: Room): Room[] =>
 /**
  * The rooms of `seat`'s floor some straight line from inside `seat` reaches
  * through open walls and the gaps in closed ones, none farther than `far` room
- * sides from it, `seat` the first of them.
+ * sides from it, `seat` the first of them: what some eye anywhere in the seat
+ * sees.
  *
- * Every such line crosses the seat's own wall, so it starts inside the seat;
- * the set is what some eye anywhere in the seat sees. A bay no line comes into
- * is out of sight along with everything past it.
- *
- * Every walk from bay to bay some line makes is followed, so what lies past a
- * bay is seen along each walk that reaches it, whatever order the walls are
- * tried in. A straight line enters no bay twice, so a walk never re-enters its
- * own; the far bound and the closing arcs bound the rest. Walks multiply with
- * the loops in reach, of which a hall is full, so open floor is crossed a bay at
- * a time.
+ * A straight line goes north all its way or south, band by band, so every walk
+ * over one edge after the other that some line makes is followed, with the
+ * lines that make it, and ends where there is none.
  */
 export function seenFrom(seat: Room, far: number, walls: Walls): Room[] {
-  const { bayOf, openingsOf } = baysAbout(seat, far, walls);
+  const { bandsOf, waysOf } = bandsAbout(seat, far, walls);
+  /** Enough for a line to get from one end of a band to the other between its edges. */
+  const most = 4 * (far + 2);
   const seen = new Map([[roomKey(seat), seat]]);
-  const onWalk = new Set<Bay>();
-  const walk = (bay: Bay, lines: Lines): void => {
-    onWalk.add(bay);
-    for (const { into, left, right } of openingsOf(bay)) {
-      if (onWalk.has(into)) continue;
-      const through = linesThrough(lines, left, right);
-      if (through === null) continue;
-      for (const { room, key, at } of into.rooms) {
-        if (seen.has(key)) continue;
-        if (into.rooms.length === 1 || goOver(through, at)) seen.set(key, room);
+  const walk = (band: Band, lines: Lines, edge: Half): void => {
+    for (const { into, within } of waysOf(band, edge)) {
+      const through = linesWithin(lines, band.edges[edge], within);
+      if (through.length === 0) continue;
+      const [west, east] = reachBetween(through, into.edges);
+      for (const { area, key, across } of into.pieces) {
+        if (across[0] < east && across[1] > west) seen.set(key, area.room);
       }
-      walk(into, through);
+      walk(into, through, edge);
     }
-    onWalk.delete(bay);
   };
-  for (const area of areasOf(walls, seat)) walk(bayOf(area), ANY_LINE);
+  for (const area of areasOf(walls, seat)) {
+    for (const band of bandsOf(area)) {
+      for (const { area: one, key, across } of band.pieces) {
+        seen.set(key, one.room);
+        if (areaKey(one) !== areaKey(area)) continue;
+        for (const lines of linesOver(across, band.edges, most)) {
+          for (const edge of HALVES) walk(band, lines, edge);
+        }
+      }
+    }
+  }
   return [...seen.values()];
 }
 

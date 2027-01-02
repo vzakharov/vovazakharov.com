@@ -163,6 +163,12 @@ describe('seenFrom', () => {
     for (const room of back.slice(1)) assert.ok(!seen.has(roomKey(room)));
   });
 
+  it('sees nothing round the end of a wall it can only look along', () => {
+    const turn = [at(0, 0), at(1, 0), at(1, -1), at(0, -1)];
+    const seen = seenFrom(at(0, 0), 24, pathWalls(turn));
+    assert.deepEqual(keySet(seen), keySet(turn.slice(0, 3)));
+  });
+
   it('sees past a room a loop reaches first by a bent walk', () => {
     const loop = [at(0, 0), at(0, 1), at(-1, 1), at(-1, 0), at(0, 0)];
     const north = run(at(-1, 0), at(-1, -1));
