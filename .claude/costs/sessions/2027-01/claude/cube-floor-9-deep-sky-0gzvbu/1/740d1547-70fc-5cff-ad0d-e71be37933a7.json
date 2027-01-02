@@ -1,0 +1,185 @@
+{
+  "total": {
+    "inputTokens": 9195,
+    "cacheWrite5mTokens": 364324,
+    "cacheWrite1hTokens": 356176,
+    "cacheReadTokens": 14490814,
+    "outputTokens": 102393,
+    "thinkingTokens": 42839,
+    "responses": 87,
+    "costUsd": 9.594981359999993
+  },
+  "estimate": {
+    "at": "2027-01-02T07:01:17.937Z",
+    "subjectLine": "feat: give floor 9 of the cube a deep painted sky that stays a wall",
+    "parts": [
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "layered parallax in a procedural shader: depths, silhouettes, chips and seams tuned by eye against renders, on walls, slants and ceiling alike"
+      },
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "what makes a painted outdoors uncanny rather than a window, and how the floor stays apart from its two childhood neighbours, is a design judgement"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2027-01-02T06:47:32.708Z",
+    "contextTokens": 105796,
+    "spend": {
+      "inputTokens": 4,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 43632,
+      "cacheReadTokens": 162080,
+      "outputTokens": 1143,
+      "thinkingTokens": 47,
+      "responses": 2,
+      "costUsd": 0.40434800000000004
+    }
+  },
+  "sessionId": "740d1547-70fc-5cff-ad0d-e71be37933a7",
+  "branch": "claude/cube-floor-9-deep-sky-0gzvbu",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "trying to figure out if there's enough conceptual difference between cube's floors 9 and 33 (screenshots in case numbering's changed since it was snapshotted on…",
+  "prs": [
+    389
+  ],
+  "url": "https://claude.ai/code/session_01DaohkBbuBp79qXYfeuEahf",
+  "operator": "vzakharov",
+  "firstResponseAt": "2027-01-02T06:47:16.493Z",
+  "lastResponseAt": "2027-01-02T07:54:09.505Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 79,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 356176,
+    "cacheReadTokens": 7820264,
+    "outputTokens": 48248,
+    "thinkingTokens": 18980,
+    "responses": 39,
+    "costUsd": 5.3787368
+  },
+  "subagents": {
+    "inputTokens": 68,
+    "cacheWrite5mTokens": 360969,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 5995900,
+    "outputTokens": 46876,
+    "thinkingTokens": 23859,
+    "responses": 38,
+    "costUsd": 3.941817
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 5364,
+      "cacheWrite5mTokens": 364324,
+      "cacheWrite1hTokens": 356176,
+      "cacheReadTokens": 14444848,
+      "outputTokens": 100073,
+      "thinkingTokens": 42839,
+      "responses": 80,
+      "costUsd": 9.592978599999993
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 3831,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 45966,
+      "outputTokens": 2320,
+      "thinkingTokens": 0,
+      "responses": 7,
+      "costUsd": 0.00200276
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2027-01-02T07:51:08.095Z",
+      "trigger": "auto",
+      "compactedFrom": 314745,
+      "summaryChars": 12458,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "docs/remove-before-merging/cube-floor-9-deep-sky-0gzvbu/squash-message.md",
+        "endedAt": "2027-01-02T07:51:26.720Z",
+        "contextTokens": 178881,
+        "spend": {
+          "inputTokens": 2,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 99153,
+          "cacheReadTokens": 66525,
+          "outputTokens": 1705,
+          "thinkingTokens": 179,
+          "responses": 1,
+          "costUsd": 0.8406370000000001
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": 0.1703744
+    }
+  ],
+  "telemetry": {
+    "events": 87,
+    "matched": 77,
+    "matchedTableUsd": 9.320553799999994,
+    "matchedEventUsd": 9.320553799999994,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 3831,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 45966,
+        "outputTokens": 2320,
+        "thinkingTokens": 0,
+        "responses": 7,
+        "costUsd": 0.00200276
+      },
+      "prompt_suggestion": {
+        "inputTokens": 1078,
+        "cacheWrite5mTokens": 3355,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 350992,
+        "outputTokens": 35,
+        "thinkingTokens": 0,
+        "responses": 2,
+        "costUsd": 0.10205040000000001
+      },
+      "compact": {
+        "inputTokens": 4139,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 277692,
+        "outputTokens": 4914,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.1703744
+      }
+    },
+    "lastAt": "2027-01-02T07:54:14.363Z"
+  },
+  "operatorWords": {
+    "chat": 134,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 23,
+    ".ts": 74,
+    ".wgsl": 72
+  }
+}
