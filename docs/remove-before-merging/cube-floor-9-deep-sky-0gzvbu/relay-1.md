@@ -31,6 +31,8 @@ Operator: Vova Zakharov (`vzakharov`), on preview and GitHub from elsewhere.
    - **Agent**: read the shaders and answered with the cause and the costs, below under Decisions.
 9. **Operator**: "ready"
    - **Agent**: started `/finalize`, no merge asked for. Quality passes and vet done, then held for the merge queue (State, Next step).
+10. **Operator**, in the dispatcher's session, asked whether #382 and #389 should merge when their turn comes: "ok let's merge in the order above"
+   - **Agent**: read it there, and keeps holding.
 
 ## Intent
 
@@ -86,9 +88,9 @@ The ride-along: being low on cubles must never stop anybody from teleporting.
 
 ## Next step
 
-`/finalize` is under way, without a merge: resume it at its step 2, the merge of `origin/main`, then vet and the affected rehearsals on the merged head (all on free runners since #391), and the rest.
+`/finalize and merge` is under way, under `.claude/skills/finalize/merge.md`'s gate, which a resolved conflict stands down, so the last yes is likely the operator's again: resume it at its step 2, the merge of `origin/main`, then vet and the affected rehearsals on the merged head (all on free runners since #391), and the rest.
 
-It waits for its turn first. The operator made https://claude.ai/code/session_01DaohkDw1SV2PNSnq6nGoBw the merge queue's dispatcher, and that session put #389 third, behind #382 and #398: it asks that main not be merged in nor rehearsals played until it says the slot is ours, and to be told (`send_message`) when this PR has landed, stood down, or is finalized and waiting for the operator's word. Once the operator says "merge", that means asking it where this PR stands.
+It waits for its turn first. The operator made https://claude.ai/code/session_01DaohkDw1SV2PNSnq6nGoBw the merge queue's dispatcher, and that session put #389 third, behind #382 and #398: it asks that main not be merged in nor rehearsals played until it says the slot is ours, and to be told (`send_message`) when this PR has landed, stood down, or is finalized and waiting for the operator's word. #389 may be called ahead of #398, which waits for an answer of the operator's.
 
 After the merge: the seams between rooms, on every floor that has them (see Decisions), a `/task` of its own. The critical thread on GitHub is the same point and stays open until then.
 
