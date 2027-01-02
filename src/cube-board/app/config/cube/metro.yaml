@@ -220,16 +220,18 @@ items:
     text: 'Two tracks share a tunnel, so you could just step out of a train’s way onto the other one. Now a live rail lies between them, under a yellow cover. With no trains it’s only there for show. Vova hasn’t had a say in it yet'
   - id: metro-ends
     type: sticky
-    updated: [2027-01-02T03:00:30.000Z, agent:cube]
+    updated: [2027-01-02T11:30:00.000Z, agent:cube]
     box: [19034, 2560, 380, blue]
     icon: 🛑
-    text: 'A line may end in the middle of nowhere, at a red stop. On the map above, one end in five does. Vova hasn’t had a say in it yet'
+    text: 'A line may end in the middle of nowhere, at a red stop. But where two lines end at the same station, they’re one line, on Vova’s word'
+    fresh: true
   - id: metro-minutes
     type: sticky
-    updated: [2027-01-02T10:57:00.000Z, agent:cube]
+    updated: [2027-01-02T11:30:00.000Z, agent:cube]
     box: [19444, 2560, 380, blue]
     icon: 🕰️
-    text: 'No metres or kilometres on a map, only time. In the game it’s the minutes by train from each station to the next, for the day there are trains. Vova: “using "our" distances breaks the idea that it’s all in a 5x5x5m cube”'
+    text: 'No metres or kilometres on a map, only time. In the game it’s the minutes by train from one station to the next. They’re rough until there are trains: then they’ll come from the track’s real length, with braking and pulling away. Vova: “using "our" distances breaks the idea that it’s all in a 5x5x5m cube”'
+    fresh: true
   - id: metro-backrooms
     type: sticky
     updated: [2027-01-01T18:20:21.000Z, agent:cube]
@@ -257,10 +259,10 @@ items:
     text: 'Not settled: what to call stepping on the tracks. It’s “sin” for now, which Vova finds too harsh, with “crime” a bit GTA. “No-no” came up too. What makes it hard is “atone for”: you don’t atone for being on the tracks unless a train hits you'
   - id: metro-local
     type: sticky
-    updated: [2027-01-01T19:21:02.000Z, agent:cube]
+    updated: [2027-01-02T11:30:00.000Z, agent:cube]
     box: [19854, 2560, 380, blue]
     icon: 🧭
-    text: 'Everything here has to work from one spot alone, with no map of the whole floor. Vova: “later on the same will apply to trains, timetables, etc”. So the long lines have no last stop to put on their signs: nobody knows where they end'
+    text: 'Everything here has to work from one spot alone, with no map of the whole floor. Vova: “later on the same will apply to trains, timetables, etc”. So nobody knows where a long line ends, and its signs name the next Central instead'
   - id: metro-across
     type: sticky
     updated: [2027-01-01T19:00:02.000Z, agent:cube]

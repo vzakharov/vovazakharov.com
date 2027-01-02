@@ -1,8 +1,8 @@
 items:
   - id: z-metro-walked
     type: zone
-    updated: [2027-01-02T10:00:00.000Z, agent:cube]
-    box: [21636, -680, 2486, 1290, blue]
+    updated: [2027-01-02T11:30:00.000Z, agent:cube]
+    box: [21636, -680, 2486, 1530, blue]
     icon: 🚇
     text: 'The metro, once Vova had walked it'
   - id: metro-img-arch
@@ -109,4 +109,11 @@ items:
     box: [23714, 290, 380, yellow]
     icon: 🎭
     text: 'Undecided: where two lines meet, should each platform have a look of its own? As it is, one station’s tiles may turn into another’s half way along a platform, and Vova can’t tell yet “whether it’s a good thing or a bad thing”'
+    fresh: true
+  - id: metro-circle
+    type: sticky
+    updated: [2027-01-02T11:30:00.000Z, agent:cube]
+    box: [21664, 530, 380, green]
+    icon: ⭕
+    text: 'Some lines go round in a circle, 70 to 106 minutes all the way. Four towns have to agree on it without asking anybody else, and about one foursome in sixteen does. There’s no last station, so the signs name the next one. That was Vova’s idea'
     fresh: true

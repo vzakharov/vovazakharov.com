@@ -122,8 +122,15 @@ about it.
   to some 25 by 25, its lettering smaller where the names crowd
   (`stations/lib/map-names.ts`). Between two stations of its line stand the
   minutes a train would take (Vova: "not by foot -- by to-be train"), one to a
-  border with the stop in it, which the trains to come are to keep to. A map is
-  stretched to fill its board, so no one length on it could stand for a time.
+  border with the stop in it, until there are trains. A map is stretched to fill
+  its board, so no one length on it could stand for a time.
+- **Circle lines** (`line/network/model/courses.ts`). Where the through lines of
+  the four towns about one place all turn round it, as at about one such place
+  in sixteen, they are one line with no end, told from those four towns alone.
+  It has a colour of its own, yellow or light blue with dark edges, so that two
+  that meet are told apart; its map is the whole of it, mostly 35 to 50
+  stations; its signs name the next station either way (Vova's idea), and a
+  hall's say "Circle Line".
 
 **The backrooms.** The rooms one can only come to over the tracks are the
 offices of floor 2: its carpet, its desks and finds, its sounds. Some one room
@@ -163,8 +170,11 @@ single file.
 ## Left for later runs
 
 - **Trains**, their lights, honks and timetables, each told from one place alone
-  as the lines are; what "sin" is to be called on the tracks; floor 21's ceiling
-  under a platform, and the toy train there. All of it is on the board.
+  as the lines are; the minutes on the maps told from how long the track itself
+  is, with the stop, the pulling away and the braking counted (Vova: "a formula
+  accounting for stop & acceleration/decceleration"); what "sin" is to be called
+  on the tracks; floor 21's ceiling under a platform, and the toy train there.
+  All of it is on the board.
 - **Revenants in the tunnels** (not in this run, Vova). What is held now: of a
   hundred hunts about a station none went through a wall, and 97 ended within
   six minutes. What is left: in a backroom more than 200 rooms round from where
@@ -198,10 +208,12 @@ Vova's.
 - A station's own word belongs to its spot; the word after it says Central,
   Gate, an End or the like where no line goes on, and anything else elsewhere. A
   new word joins a list at its end and renames only the stations that get it.
-- A line's colour goes from one gate of a town to the hub and changes there; a
-  line has no name.
-- The maps say minutes only by one of their squares in the key. None shows a
-  tunnel's service doors.
+- A line's colour goes from one gate of a town to the hub and changes there, but
+  on a circle line; no other line has a name.
+- Two of a town's own lines that end at one station, where none goes on, are one
+  line (Vova's yes), unless they meet elsewhere too: then one would come back to
+  itself. Some 27 stations in 400 towns are such an end of two.
+- No map shows a tunnel's service doors.
 - The yellow strip is the same in every station, whatever else differs.
 - The maze's own rooms of floor 20 look as they did, though every station by
   them has a look of its own.

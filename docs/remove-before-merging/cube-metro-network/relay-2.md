@@ -209,6 +209,10 @@ Also in force:
 
 104. **Vova:** "wow, will we have circular lines then?"
      Agent: there are some, hidden by the change of colour at each Central: of the places on long lines two in three are on a circle, one in eight on one of four towns. Offered to make those four-town ones a Circle Line in a colour of its own.
+105. The agent asked three things: join the pairs of own lines that end at each other; a Circle Line through four towns; downtowns. **Vova:** "1- yes if that doesn't break our map / 2- would be nice / 3- no need". Joined (`joined` in `line/network/model/line.ts`): over 5,733 stations of the real floor every one stayed where it was, 68 got another second word, no first word changed, 67 went from two platforms to one. 27 pairs in 400 towns stay two lines, meeting elsewhere too. Circle lines (`courses.ts`) are told from four towns; 25 in 400 towns, 34 to 51 stations, 70 to 106 minutes round.
+106. **Vova:** "how do you measure time by train btw?" A minute to a border of 320 m with the stop in it, one number everywhere. The agent offered to see how much the bends add. **Vova:** "yeah ideally I'd use proper line length calculation and a formula accounting for stop & acceleration/decceleration. Then again, we can add it later when we add trains (in another pr)". Agreed; on the board and in the plan.
+107. **Vova**, of a circle's signs: "maybe directions could indicate the next station in that case?" Built: "next …" either way on its platforms, "Circle Line" in a hall.
+108. **Vova:** "did the letter botchering become worse on floor 20? didn't notice that much of it before?" No: nothing about it changed since 26 December and the branch never touched it. Each floor from 9 down rolls its own worn letters, floor 20 lost B C E I N R Y 1 2 5 7 9, and the metro is the first thing there with much to read. Left as it is, by item 98 ("don't spoil the weirdness").
 
 ## 3. Intent
 
@@ -222,7 +226,8 @@ Ruled out: lines sharing a border or crossing; square-looking track; a bent map 
 - **A station's name is its spot's** (`chart/model/names.ts`): a pinned test fails on any change that would rename the floor. Words may be added at the end of a list, or put in another's place, and rename only the stations that get them or had them. End and its like are for a station every line stops at; where a line ends and another goes on, the station has an ordinary word.
 - **The agent's own** are in the plan under "Settled without Vova".
 - **Open to Vova, both on the board as cards:** should each platform at an interchange have its own line's look (`metro-two-looks`); build the mannequins at the edge now or later (`metro-edge`). Only on a yes, too: "WAY OUT" on an arch's station side; the next station in small letters under the terminus on the signs. Two older cards stay "Not settled": `metro-crimes`, `metro-across`.
-- **Open to Vova, in the chat alone** (items 100, 103, 104): downtowns; joining the lines that end at each other, in `townBy` after all are laid, which closes no circle, wants `METRO_LAYOUT` 4 and gives such a station an ordinary second word; a Circle Line through four towns. All three are cheaper before anybody plays on the floor.
+- **Downtowns**, more lines near a town's hub, are not wanted (item 105).
+- **Minutes from the track's own length, with the stop, the braking and the pulling away**, come with the trains, in another PR (item 106).
 - **Terms.** _Town_: 16 × 16 regions, what lines are laid by. _Hub_: the one station of a town its two through lines pass, "… Central"; a line's colour changes there, and signs count it as the line's end. _Dress_: the floor whose theme a room wears (`dressOf`). _Lost_: a bought room the world has made something else of (`isLost`). _Backroom_: a room only the tracks lead to. _Pier_: a wall left standing alone so that a square of rooms has one for a portal. _Sheet_: what hangs where rooms are not laid yet.
 
 ## 5. Errors and dead ends
@@ -235,14 +240,14 @@ Ruled out: lines sharing a border or crossing; square-looking track; a bent map 
 
 ## 6. State
 
-- Branch `cube-metro-network`, pushed; its code's head `7c8c15e60e`. Working tree clean.
+- Branch `cube-metro-network`, pushed; its code's head `77ee4f7e96`. Working tree clean.
 - Draft PR https://github.com/vzakharov/vovazakharov.com/pull/383, `feat(vova): a metro on floor 20 of the cube`, its text, QA checklist and `Proposed squash body:` comment up to date (the last from `squash-message.md` beside this file).
-- Preview slot 1 holds this branch; the last run asked for was on `7c8c15e60e`, the minutes by train on the maps.
-- The artifact, private: https://claude.ai/artifact/CJqc1nbATKAmTQHAYs4sVf, slug `5b921f57-c6ec-49aa-b25e-0bb9ff6be4be`, version `1798887697-4e9f`, up to date with `7c8c15e60e`. Rebuilt by `scripts/in-site.sh vova tsx src/cube/scripts/build-metro-artifact.ts https://preview.vovazakharov.com` into `tmp/metro-page/`. After the merge it wants the production origin.
+- Preview slot 1 holds this branch; the last run asked for was on `77ee4f7e96`, the joined lines and the circle lines.
+- The artifact, private: https://claude.ai/artifact/CJqc1nbATKAmTQHAYs4sVf, slug `5b921f57-c6ec-49aa-b25e-0bb9ff6be4be`, version `1798889444-4bb9`, up to date with `77ee4f7e96`. Rebuilt by `scripts/in-site.sh vova tsx src/cube/scripts/build-metro-artifact.ts https://preview.vovazakharov.com` into `tmp/metro-page/`. After the merge it wants the production origin.
 - Main is six commits ahead (`5b99f55374`) and conflicts in about twenty files, mostly `src/cube/features/creatures`, `features/player/body`, `features/decor/room`, `pages/cube/floor`, `pages/cube/scene` and `.claude/rules/boards.md`. Left for `/finalize`, or Vova's ask.
 - One review comment on the PR, 5118991316, is the agent's own `/five-percent` proposal to keep browsers' remembered portals under a number for the layout. `dbfcf8f42` does that; the thread has no reply.
 - The plan is `docs/plans/cube-metro-network.completed.md`.
-- Checks on `7c8c15e60e`: types, lint and format of the changed files, the tests of `entities/world` and of the metro's pages, `type-overlap`, `check:masd`, `masd:clusters`, `check:cycles`, `check:poison`, `knip`, `check:board-marks`. Not run since the slants: `lint:fsd`, the Mantine check, a static build, `test:all`, `./scripts/vet.sh`, and the quality passes (`/polish`).
+- Checks on `77ee4f7e96`: types, lint and format of the changed files, the tests of `entities/world` and of the metro's pages, `type-overlap`, `check:masd`, `masd:clusters`, `check:cycles`, `check:poison`, `knip`, `check:board-marks`. Not run since the slants: `lint:fsd`, the Mantine check, a static build, `test:all`, `./scripts/vet.sh`, and the quality passes (`/polish`).
 - The public ledger was last read on 1 January at about 23:50 UTC: nobody had bought anything a track takes. Read it again before the merge.
 - Nothing is running but the preview's build: no PR subscription, no scheduled task.
 
