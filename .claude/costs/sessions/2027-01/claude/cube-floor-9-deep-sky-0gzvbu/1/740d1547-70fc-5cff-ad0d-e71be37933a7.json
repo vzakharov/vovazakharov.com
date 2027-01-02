@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 102924,
-    "cacheWrite5mTokens": 1059963,
-    "cacheWrite1hTokens": 1981559,
-    "cacheReadTokens": 87890646,
-    "outputTokens": 428287,
-    "thinkingTokens": 132108,
-    "responses": 452,
-    "costUsd": 47.294088040000005
+    "inputTokens": 103927,
+    "cacheWrite5mTokens": 1060169,
+    "cacheWrite1hTokens": 1991963,
+    "cacheReadTokens": 89186069,
+    "outputTokens": 432128,
+    "thinkingTokens": 132485,
+    "responses": 460,
+    "costUsd": 47.70813814000001
   },
   "estimate": {
     "at": "2027-01-02T14:27:42.940Z",
@@ -67,18 +67,18 @@
   "url": "https://claude.ai/code/session_01DaohkBbuBp79qXYfeuEahf",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-02T06:47:16.493Z",
-  "lastResponseAt": "2027-01-02T16:51:05.211Z",
+  "lastResponseAt": "2027-01-02T17:07:31.294Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 22.9797944,
   "ownTurns": {
-    "inputTokens": 531,
+    "inputTokens": 541,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1981559,
-    "cacheReadTokens": 62038361,
-    "outputTokens": 227205,
-    "thinkingTokens": 74546,
-    "responses": 272,
-    "costUsd": 32.806368199999994
+    "cacheWrite1hTokens": 1991963,
+    "cacheReadTokens": 63147612,
+    "outputTokens": 230637,
+    "thinkingTokens": 74923,
+    "responses": 278,
+    "costUsd": 33.180130399999996
   },
   "subagents": {
     "inputTokens": 175,
@@ -92,24 +92,24 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 85715,
-      "cacheWrite5mTokens": 1059963,
-      "cacheWrite1hTokens": 1981559,
-      "cacheReadTokens": 87594622,
-      "outputTokens": 411360,
-      "thinkingTokens": 132108,
-      "responses": 408,
-      "costUsd": 47.28094339999999
+      "inputTokens": 86264,
+      "cacheWrite5mTokens": 1060169,
+      "cacheWrite1hTokens": 1991963,
+      "cacheReadTokens": 88883035,
+      "outputTokens": 414809,
+      "thinkingTokens": 132485,
+      "responses": 415,
+      "costUsd": 47.69468199999999
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 17209,
+      "inputTokens": 17663,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 296024,
-      "outputTokens": 16927,
+      "cacheReadTokens": 303034,
+      "outputTokens": 17319,
       "thinkingTokens": 0,
-      "responses": 44,
-      "costUsd": 0.013144639999999996
+      "responses": 45,
+      "costUsd": 0.013456139999999995
     }
   },
   "warnings": [],
@@ -365,30 +365,30 @@
     }
   ],
   "telemetry": {
-    "events": 452,
-    "matched": 366,
-    "matchedTableUsd": 43.49110580000001,
-    "matchedEventUsd": 43.491105800000014,
+    "events": 460,
+    "matched": 372,
+    "matchedTableUsd": 43.86486800000001,
+    "matchedEventUsd": 43.864868000000016,
     "unseen": {
       "agent_classifier": {
-        "inputTokens": 17209,
+        "inputTokens": 17663,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 296024,
-        "outputTokens": 16927,
+        "cacheReadTokens": 303034,
+        "outputTokens": 17319,
         "thinkingTokens": 0,
-        "responses": 44,
-        "costUsd": 0.013144639999999996
+        "responses": 45,
+        "costUsd": 0.013456139999999995
       },
       "prompt_suggestion": {
-        "inputTokens": 17248,
-        "cacheWrite5mTokens": 13224,
+        "inputTokens": 17787,
+        "cacheWrite5mTokens": 13430,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 7596018,
-        "outputTokens": 1715,
+        "cacheReadTokens": 7775180,
+        "outputTokens": 1732,
         "thinkingTokens": 0,
-        "responses": 32,
-        "costUsd": 1.7282876000000003
+        "responses": 33,
+        "costUsd": 1.7682640000000003
       },
       "compact": {
         "inputTokens": 67761,
@@ -401,7 +401,7 @@
         "costUsd": 2.0615499999999995
       }
     },
-    "lastAt": "2027-01-02T16:51:06.939Z"
+    "lastAt": "2027-01-02T17:07:33.346Z"
   },
   "operatorWords": {
     "chat": 281,
