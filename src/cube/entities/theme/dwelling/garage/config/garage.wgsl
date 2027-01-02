@@ -56,7 +56,7 @@ fn pegboard(s: Surf) -> Material {
     1.0 - 0.4 * smoothstep(
       0.5,
       0.75,
-      fbm(s.uv * vec2f(2.0, 5.0), s.seed ^ 0x112u, 3),
+      fbm(s.uv * vec2f(2.0, 5.0), s.expanse ^ 0x112u, 3),
     );
 
   let pitch = 0.025;
@@ -73,7 +73,7 @@ fn pegboard(s: Surf) -> Material {
   let kept = within(away, 0.004);
   let marker = band(away, 0.0, 0.007);
   let hook = within(length(w - vec2f(0.0, 0.31)) - 0.008, 0.003);
-  let dust = 0.8 + 0.12 * fbm(s.uv * 2.0, s.seed ^ 0x114u, 3);
+  let dust = 0.8 + 0.12 * fbm(s.uv * 2.0, s.expanse ^ 0x114u, 3);
   var board = vec3f(0.48, 0.47, 0.42) * mix(dust, 1.04, kept);
   board = mix(board, vec3f(0.03, 0.05, 0.16), marker);
   board = mix(board, vec3f(0.012), hole);
@@ -117,7 +117,7 @@ fn slab(s: Surf) -> Material {
     max(band(lane, 0.7, 0.19), band(lane, 2.15, 0.19))
       * tread
       * smoothstep(0.3, 0.6, fbm(s.uv * vec2f(2.0, 0.3), 0x11bu, 3));
-  let spot = worley(s.uv * 0.8, s.seed ^ 0x11cu);
+  let spot = worley(s.uv * 0.8, s.expanse ^ 0x11cu);
   let oil =
     within(spot.x - 0.16 - 0.1 * fbm(s.uv * 5.0, 0x11du, 3), 0.1) * step(
       0.72,
@@ -148,8 +148,8 @@ fn boarded(s: Surf) -> Material {
       abs(fract(s.uv.x / 1.2) - 0.5),
       0.13,
     );
-  let stain = smoothstep(0.5, 0.7, fbm(s.uv * 0.7, s.seed ^ 0x120u, 4));
-  let ring = band(fbm(s.uv * 0.7, s.seed ^ 0x120u, 4), 0.6, 0.012);
+  let stain = smoothstep(0.5, 0.7, fbm(s.uv * 0.7, s.expanse ^ 0x120u, 4));
+  let ring = band(fbm(s.uv * 0.7, s.expanse ^ 0x120u, 4), 0.6, 0.012);
   var paper =
     vec3f(0.3, 0.3, 0.28) * (0.9 + 0.1 * valueNoise(s.uv * 90.0, 0x121u));
   paper = mix(paper, vec3f(0.46, 0.45, 0.42), tape);

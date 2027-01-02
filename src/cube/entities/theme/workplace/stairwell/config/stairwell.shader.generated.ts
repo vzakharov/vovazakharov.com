@@ -38,7 +38,7 @@ fn boardMarked(s: Surf) -> Material {
   let tone = unitOf(cellHash(plank, 71u));
   let grain = fbm(vec2f(s.uv.x * 2.5 + tone * 9.0, h * 80.0), 72u, 3);
   let seam = smoothstep(0.0, 0.07, min(fract(board), 1.0 - fract(board)));
-  let pour = fbm(s.uv * 0.7, s.seed ^ 0x73u, 4);
+  let pour = fbm(s.uv * 0.7, s.expanse ^ 0x73u, 4);
   let raw =
     vec3f(0.2, 0.2, 0.185)
       * (0.6 + 0.2 * tone + 0.22 * grain + 0.4 * pour)
@@ -58,7 +58,10 @@ fn boardMarked(s: Surf) -> Material {
   let chipped =
     step(
       0.84,
-      fbm(s.uv * 4.0, s.seed ^ 0x75u, 3) + 0.22 * valueNoise(s.uv * 50.0, 76u),
+      fbm(s.uv * 4.0, s.expanse ^ 0x75u, 3) + 0.22 * valueNoise(
+        s.uv * 50.0,
+        76u,
+      ),
     );
   let scuffed =
     1.0 - 0.4

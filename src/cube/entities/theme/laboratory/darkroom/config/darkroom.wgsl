@@ -8,7 +8,7 @@ import package::cube::entities::theme::kit::lib::light::lampGlow;
 
 fn wetConcrete(s: Surf) -> Material {
   let grit = fbm(s.uv * 12.0, 391u, 4);
-  let dip = fbm(s.uv * 0.7, s.seed ^ 0x91u, 4);
+  let dip = fbm(s.uv * 0.7, s.expanse ^ 0x91u, 4);
   let pool = smoothstep(0.44, 0.52, dip);
   let duck = tiling(s.uv, 0.5, 0.03, 392u).x;
   let albedo = vec3f(0.1, 0.1, 0.1) * (0.7 + 0.6 * grit) * (1.0 - 0.6 * pool);
@@ -38,7 +38,7 @@ fn print(at: vec2f, word: u32) -> f32 {
 fn blackout(s: Surf) -> Material {
   let h = s.p.y;
   // Heavy cloth in folds, deeper toward the hem.
-  let sway = 0.5 * valueNoise(vec2f(s.uv.x * 1.3, h * 0.6), s.seed ^ 0x92u);
+  let sway = 0.5 * valueNoise(vec2f(s.uv.x * 1.3, h * 0.6), s.expanse ^ 0x92u);
   let fold = sin((s.uv.x + 0.07 * sway * (1.2 - h / ROOM.y)) * 26.0);
   let nap = valueNoise(s.uv * vec2f(500.0, 160.0), 393u);
   let velvet =

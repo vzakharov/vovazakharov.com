@@ -7,9 +7,10 @@
 
 import package::cube::pages::cube::mesh::lib::lens_stage::{BULBS, uniforms};
 import package::cube::pages::cube::mesh::lib::vertex::Varying;
-import package::cube::entities::theme::kit::lib::core::{GLASS, HELD, Material, OWNED, ROOM, SLANT_LONG, Surf, alongSlant, cutCorner, givenThrough, inRestroom, isByTrack, isCutAt, isGiven, isSlanted, matte, mirroring, wallOf, wayOut, wayToward};
+import package::cube::entities::theme::kit::lib::core::{CEILING, FLOOR, GLASS, HELD, Material, OWNED, ROOM, SLANT_LONG, Surf, WALL, alongSlant, cutCorner, givenThrough, inRestroom, isByTrack, isCutAt, isGiven, isSlanted, matte, mirroring, wallOf, wayOut, wayToward};
 import package::cube::entities::theme::kit::lib::restroom::{restroomLight, restroomMaterial};
 import package::cube::entities::theme::kit::lib::stuff::ownedMark;
+import package::gpu::shared::shader::hash::hashOf;
 
 @group(1) @binding(0) var board: texture_2d<f32>;
 @group(1) @binding(1) var boardSampler: sampler;
@@ -49,6 +50,37 @@ fn squareOf(s: Surf, at: vec2f) -> vec2i {
   return vec2i(0);
 }
 
+/// The word of the expanse the point is in, `wide` being where it is on its
+/// floor in metres. A line of walls has one of its own, and another on its far
+/// face: `uv` is the same on them all, and under one word a row of walls would
+/// show the same stain over and over. The floor and the ceiling are numbered
+/// after the eight a wall may have.
+fn expanseOf(s: Surf, wide: vec2f) -> u32 {
+  switch s.kind {
+    case FLOOR, OWNED: {
+      return hashOf(0u, 8u);
+    }
+    case CEILING: {
+      return hashOf(0u, 9u);
+    }
+    case WALL: {
+      let wall = wallOf(s);
+      let isEven = (wall & 1u) == 0u;
+      if (wall < 4u) {
+        return hashOf(select(s.cell.y, s.cell.x, isEven), wall);
+      }
+      // A line of slanted walls is one of squares corner to corner, half a
+      // room off the corners of the rooms.
+      let across = select(wide.x - wide.y, wide.x + wide.y, isEven);
+      let line = i32(round(across / ROOM.x - 0.5));
+      return hashOf(bitcast<u32>(line), wall);
+    }
+    default: {
+      return s.seed;
+    }
+  }
+}
+
 fn surfOf(in: Varying) -> Surf {
   var s: Surf;
   s.kind = in.kind;
@@ -70,6 +102,7 @@ fn surfOf(in: Varying) -> Surf {
     s.uv = vec2f(wide.x, s.p.y);
   }
   s.seed = in.seed;
+  s.expanse = expanseOf(s, wide);
   s.flags = in.flags;
   let paint =
     vec3f(

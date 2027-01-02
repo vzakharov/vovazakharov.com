@@ -27,7 +27,7 @@ fn brickwork(s: Surf) -> Material {
     smoothstep(
       0.42,
       0.62,
-      fbm(s.uv * vec2f(1.6, 2.4), s.seed ^ 0x132u, 4)
+      fbm(s.uv * vec2f(1.6, 2.4), s.expanse ^ 0x132u, 4)
         + 0.25 * rough
         - 0.3 * smoothstep(0.3, 2.0, y),
     );
@@ -37,7 +37,7 @@ fn brickwork(s: Surf) -> Material {
     smoothstep(
       0.6,
       0.8,
-      fbm(vec2f(s.uv.x * 0.9, y * 0.35), s.seed ^ 0x133u, 3),
+      fbm(vec2f(s.uv.x * 0.9, y * 0.35), s.expanse ^ 0x133u, 3),
     ) * smoothstep(0.6, ROOM.y, y);
   let mortar = vec3f(0.3, 0.27, 0.21) * (0.7 + 0.4 * rough);
   let albedo = mix(mortar, brick, face) * (1.0 - 0.75 * soot);

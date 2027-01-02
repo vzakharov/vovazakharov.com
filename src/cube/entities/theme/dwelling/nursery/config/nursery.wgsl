@@ -153,7 +153,7 @@ fn starPaper(s: Surf) -> Material {
       * (1.0 - 0.6 * groove)
       * (0.9 + 0.1 * fbm(s.uv * vec2f(60.0, 3.0), 0xf4u, 2));
   let scribble =
-    smoothstep(0.71, 0.73, fbm(s.uv * vec2f(5.0, 22.0), s.seed ^ 0xf5u, 4))
+    smoothstep(0.71, 0.73, fbm(s.uv * vec2f(5.0, 22.0), s.expanse ^ 0xf5u, 4))
       * step(y, 0.8)
       * step(0.3, y);
   var albedo =

@@ -26,7 +26,10 @@ fn twoTone(s: Surf) -> Material {
   let chipped =
     step(
       0.9,
-      fbm(s.uv * 5.0, s.seed ^ 0x45u, 3) + 0.25 * valueNoise(s.uv * 60.0, 46u),
+      fbm(s.uv * 5.0, s.expanse ^ 0x45u, 3) + 0.25 * valueNoise(
+        s.uv * 60.0,
+        46u,
+      ),
     );
   let low = 1.0 - smoothstep(1.35, 1.354, h);
   let lower = mix(teal, vec3f(0.36, 0.34, 0.29), chipped);
@@ -38,7 +41,7 @@ fn twoTone(s: Surf) -> Material {
 }
 
 fn peeling(s: Surf) -> Material {
-  let crack = worley(s.uv * 2.2, s.seed ^ 0x47u);
+  let crack = worley(s.uv * 2.2, s.expanse ^ 0x47u);
   let peel = smoothstep(0.03, 0.0, abs(crack.x - 0.42)) * step(0.6, crack.y);
   let white =
     plaster(s, vec3f(0.44, 0.44, 0.4))

@@ -39,7 +39,11 @@ fn unsure(s: Surf) -> Material {
   let slid = s.uv + drift(s.uv, s.time);
   let ground = recalled(s.seed);
   let hold =
-    smoothstep(0.3, 0.7, fbm(s.uv * 0.5 + s.time * 0.01, s.seed ^ 0x163u, 3));
+    smoothstep(
+      0.3,
+      0.7,
+      fbm(s.uv * 0.5 + s.time * 0.01, s.expanse ^ 0x163u, 3),
+    );
 
   let cell = halfDrop(slid, vec2f(0.36, 0.44), 0x164u);
   let r = length(cell.xy);
@@ -130,7 +134,7 @@ fn unsure(s: Surf) -> Material {
   let skirt =
     0.06 + 0.42 * fbm(
       vec2f(s.uv.x * 0.5 + s.time * 0.004, 0.3),
-      s.seed ^ 0x16fu,
+      s.expanse ^ 0x16fu,
       3,
     );
   let skirting = within(y - skirt, 0.004);

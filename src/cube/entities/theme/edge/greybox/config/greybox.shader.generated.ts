@@ -18,7 +18,7 @@ fn measured(s: Surf, tone: vec3f, mark: vec3f) -> Material {
   let corner = abs(fract(s.uv + 0.5) - 0.5);
   let cross =
     step(max(corner.x, corner.y), 0.09) * step(min(corner.x, corner.y), 0.012);
-  let dust = 0.94 + 0.12 * fbm(s.uv * 1.7, s.seed, 3);
+  let dust = 0.94 + 0.12 * fbm(s.uv * 1.7, s.expanse, 3);
   var colour = tone * squares * dust;
   colour = mix(colour, tone * 1.25, 0.5 * quarters);
   colour = mix(colour, mark, max(metres * 0.85, cross));

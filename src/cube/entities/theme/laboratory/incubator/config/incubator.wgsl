@@ -64,7 +64,7 @@ fn handprint(at: vec2f) -> f32 {
 fn coiledWall(s: Surf) -> Material {
   let h = s.p.y;
   let plasterHeat =
-    0.24 + 0.08 * fbm(s.uv * 1.3, s.seed ^ 0x50u, 3) + 0.05 * h / ROOM.y;
+    0.24 + 0.08 * fbm(s.uv * 1.3, s.expanse ^ 0x50u, 3) + 0.05 * h / ROOM.y;
   // Hot water goes in at the top run and comes back cooler along the bottom.
   let run = (h - 0.25) / 0.22;
   let coil =

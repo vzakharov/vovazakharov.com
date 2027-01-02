@@ -30,12 +30,16 @@ fn blockwork(s: Surf) -> Material {
     (1.0 - smoothstep(0.0, 0.45, y)) * smoothstep(
       0.45,
       0.75,
-      fbm(s.uv * vec2f(3.0, 6.0), s.seed ^ 0xe2u, 4),
+      fbm(s.uv * vec2f(3.0, 6.0), s.expanse ^ 0xe2u, 4),
     );
   let weep =
-    smoothstep(0.66, 0.74, fbm(vec2f(s.uv.x * 9.0, y * 0.5), s.seed ^ 0xe3u, 3))
+    smoothstep(
+      0.66,
+      0.74,
+      fbm(vec2f(s.uv.x * 9.0, y * 0.5), s.expanse ^ 0xe3u, 3),
+    )
       * smoothstep(ROOM.y, 0.3, y)
-      * step(0.5, unitOf(wallWord(s)));
+      * step(0.5, unitOf(s.expanse));
   var albedo = coat * (1.0 - 0.45 * pore) * mix(0.7, 1.0, face);
   albedo = mix(albedo, vec3f(0.5, 0.5, 0.47), 0.8 * salt);
   albedo = mix(albedo, vec3f(0.2, 0.08, 0.025), 0.6 * weep);
@@ -60,7 +64,7 @@ fn floorPaint(s: Surf) -> Material {
       fbm(s.uv * 0.25, 0xe9u + 9u, 2),
     );
   let joint = 1.0 - tiling(s.uv, 2.5, 0.012, 0xeau).x;
-  let wet = smoothstep(0.55, 0.7, fbm(s.uv * 0.8, s.seed ^ 0xebu, 3));
+  let wet = smoothstep(0.55, 0.7, fbm(s.uv * 0.8, s.expanse ^ 0xebu, 3));
   var albedo = mix(red, slab, bare);
   albedo = mix(albedo, vec3f(0.03, 0.028, 0.025), max(crack, joint));
   albedo *= 1.0 - 0.4 * wet;

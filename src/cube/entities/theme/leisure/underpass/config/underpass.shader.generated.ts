@@ -56,7 +56,7 @@ fn grimed(s: Surf) -> Material {
       vec3f(0.03, 0.12, 0.07),
       green,
     ) * (0.85 + 0.2 * tile.y);
-  let run = fbm(vec2f(s.uv.x * 3.0, h * 0.35), s.seed ^ 0x76u, 4);
+  let run = fbm(vec2f(s.uv.x * 3.0, h * 0.35), s.expanse ^ 0x76u, 4);
   let grime =
     clamp(
       smoothstep(0.35, 0.8, run) * smoothstep(0.4, 2.3, h) + 0.5 * exp(
@@ -69,25 +69,25 @@ fn grimed(s: Surf) -> Material {
     step(0.86, tile.y) * smoothstep(
       0.5,
       0.6,
-      fbm(s.uv * 0.8, s.seed ^ 0x77u, 3),
+      fbm(s.uv * 0.8, s.expanse ^ 0x77u, 3),
     );
   let sand = valueNoise(s.uv * 90.0, 276u);
   let mortar = vec3f(0.17, 0.16, 0.14) * (0.7 + 0.5 * sand);
   let spot = vec2f(s.uv.x, h);
   let area =
-    smoothstep(0.5, 0.62, fbm(spot * 0.45, s.seed ^ 0x78u, 2)) * band(
+    smoothstep(0.5, 0.62, fbm(spot * 0.45, s.expanse ^ 0x78u, 2)) * band(
       h,
       1.2,
       1.3,
     );
   let tag =
     max(
-      sprayed(spot * 1.5, s.seed ^ 0x79u),
-      sprayed(spot * 3.4 + 9.0, s.seed ^ 0x7au),
+      sprayed(spot * 1.5, s.expanse ^ 0x79u),
+      sprayed(spot * 3.4 + 9.0, s.expanse ^ 0x7au),
     ) * area;
   let can =
     oneOf(
-      unitOf(mix32(s.seed ^ 0x7bu)),
+      unitOf(mix32(s.expanse ^ 0x7bu)),
       vec3f(0.015),
       vec3f(0.4, 0.02, 0.02),
       vec3f(0.5, 0.5, 0.52),

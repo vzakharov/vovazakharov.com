@@ -22,7 +22,7 @@ fn themeMaterial(s: Surf) -> Material {
       // A band of the wall loses the picture a moment at a time.
       let frame = u32(s.time * 6.0);
       let row = u32(s.p.y * 9.0);
-      let lost = step(0.82, unitOf(hashOf(hashOf(row, s.seed), frame)));
+      let lost = step(0.82, unitOf(hashOf(hashOf(row, s.expanse), frame)));
       let combed = snow(s, vec2f(22.0, 130.0), 91u);
       let coarse = snow(s, vec2f(5.0, 130.0), 92u);
       return polished(vec3f(0.05 + 0.6 * mix(combed, coarse, lost)), 0.25);

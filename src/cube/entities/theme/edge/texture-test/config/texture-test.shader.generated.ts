@@ -32,7 +32,7 @@ fn testMap(s: Surf, size: f32, deep: f32) -> Material {
   colour = mix(colour, ink, near * max(ring, max(0.5 * cross, 0.6 * tick)));
   let seam = ruled(s.uv, size, 0.006);
   colour = mix(colour, vec3f(0.01), seam);
-  let scuff = 0.9 + 0.2 * fbm(s.uv * 3.0, s.seed, 3);
+  let scuff = 0.9 + 0.2 * fbm(s.uv * 3.0, s.expanse, 3);
   return embossed(s, polished(colour * scuff, 0.35), -seam, 0.002);
 }
 

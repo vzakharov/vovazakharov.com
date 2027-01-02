@@ -53,8 +53,13 @@ struct Surf {
   /// drawn in it has no seam at a doorway.
   uv: vec2f,
   normal: vec3f,
-  /// The room's own word: what its stains, wear and timing grow from.
+  /// The room's own word: what it is given and when it stirs grow from it.
   seed: u32,
+  /// The word of the flat expanse the point is in, through every room it runs
+  /// on into: the floor, the ceiling, or a line of walls. Stains and wear grow
+  /// from it, so they cross from room to room as \`uv\` does. Anything else has
+  /// its room's word.
+  expanse: u32,
   /// Read with litAt, inRestroom, lookOf, isInMetro and isByTrack.
   flags: u32,
   /// Where walls stand about the room, read with standsAt, halvesAt and

@@ -94,7 +94,7 @@ fn enamelled(s: Surf) -> Material {
     smoothstep(
       0.3,
       0.8,
-      fbm(vec2f(s.uv.x * 2.5, h * 0.4), s.seed ^ 0x19u, 4),
+      fbm(vec2f(s.uv.x * 2.5, h * 0.4), s.expanse ^ 0x19u, 4),
     ) * smoothstep(0.9, 2.3, h);
   var colour =
     mix(

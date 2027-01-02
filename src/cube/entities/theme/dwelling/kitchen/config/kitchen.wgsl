@@ -31,7 +31,7 @@ fn splashback(s: Surf) -> Material {
   face = mix(face, vec3f(0.3, 0.09, 0.01), dimple * picture);
   face = mix(face, vec3f(0.08, 0.2, 0.04), leaf * picture);
   face = mix(face, vec3f(0.22, 0.09, 0.025), step(7.5, row));
-  let grime = fbm(at * vec2f(9.0, 1.2), s.seed ^ 0xb1u, 3);
+  let grime = fbm(at * vec2f(9.0, 1.2), s.expanse ^ 0xb1u, 3);
   let grout = vec3f(0.13, 0.11, 0.08) * (0.5 + 0.8 * grime);
   let tiles = mix(grout, face * (0.92 + 0.1 * grime), tile.x);
   let pillow = tile.x * (1.0 - 22.0 * dot(q, q) / TILE);
@@ -41,14 +41,14 @@ fn splashback(s: Surf) -> Material {
   let grease =
     smoothstep(1.5, ROOM.y, y) * fbm(
       vec2f(s.uv.x * 2.5, y * 0.8),
-      s.seed ^ 0xb3u,
+      s.expanse ^ 0xb3u,
       4,
     );
   let run =
     smoothstep(
       0.62,
       0.7,
-      fbm(vec2f(s.uv.x * 14.0, y * 0.7), s.seed ^ 0xb4u, 3),
+      fbm(vec2f(s.uv.x * 14.0, y * 0.7), s.expanse ^ 0xb4u, 3),
     ) * grease;
   let mustard =
     plaster(s, vec3f(0.44, 0.29, 0.055))
@@ -112,7 +112,7 @@ fn foamTiles(s: Surf) -> Material {
       0.008,
     );
   let beads = worley(s.uv * 190.0, 0xbau).x;
-  let nicotine = 0.7 + 0.3 * fbm(s.uv * 1.1, s.seed ^ 0xbbu, 3);
+  let nicotine = 0.7 + 0.3 * fbm(s.uv * 1.1, s.expanse ^ 0xbbu, 3);
   let foam =
     vec3f(0.5, 0.47 * nicotine, 0.36 * nicotine * nicotine)
       * (0.9 + 0.12 * beads)

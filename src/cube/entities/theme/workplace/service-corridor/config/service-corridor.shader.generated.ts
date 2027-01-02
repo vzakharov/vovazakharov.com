@@ -18,7 +18,7 @@ fn blockwork(s: Surf) -> Material {
   let block = unitOf(cellHash(vec2i(floor(at)), 101u));
   let pores = valueNoise(s.uv * 130.0, 102u);
   let pits = smoothstep(0.78, 0.86, valueNoise(s.uv * 90.0, 103u));
-  let grime = fbm(s.uv * 0.9, s.seed ^ 0x68u, 4);
+  let grime = fbm(s.uv * 0.9, s.expanse ^ 0x68u, 4);
 
   let low = 1.0 - smoothstep(0.98, 0.984, h);
   let white = vec3f(0.5, 0.5, 0.45) * (0.8 + 0.1 * block + 0.2 * grime);

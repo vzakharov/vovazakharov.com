@@ -41,7 +41,7 @@ fn lanes(s: Surf) -> Material {
   let h = s.p.y;
   let lane = s.uv.x / 0.3;
   let across = fract(lane) - 0.5;
-  let word = hashOf(bitcast<u32>(i32(floor(lane))), s.seed ^ 0x48u);
+  let word = hashOf(bitcast<u32>(i32(floor(lane))), s.expanse ^ 0x48u);
   let inLane = 1.0 - smoothstep(0.3, 0.36, abs(across));
   // Every fifth lane is the ladder: a band at every rung.
   let ladder = (bitcast<u32>(i32(floor(lane))) % 5u) == 0u;

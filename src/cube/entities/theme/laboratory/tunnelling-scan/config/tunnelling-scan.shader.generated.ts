@@ -81,7 +81,7 @@ fn stepEdges(s: Surf) -> Material {
   // Each scan line is read a little high or low of the last.
   let row = bitcast<u32>(i32(floor(s.p.y / 0.018)));
   let line = (unitOf(hashOf(row, 0x52u)) - 0.5) * 0.05;
-  let streak = step(0.97, unitOf(hashOf(row, s.seed))) * 0.25;
+  let streak = step(0.97, unitOf(hashOf(row, s.expanse))) * 0.25;
   let height = 0.3 + 0.45 * level + atomHeight(atom, 0.16) + line + streak;
   return scanned(s, height, 0.05);
 }

@@ -92,7 +92,7 @@ fn tarmac(s: Surf) -> Material {
 fn levelWall(s: Surf) -> Material {
   let h = s.p.y;
   let along = wallAlong(s);
-  let pour = fbm(s.uv * 0.8, s.seed ^ 0xa1u, 4);
+  let pour = fbm(s.uv * 0.8, s.expanse ^ 0xa1u, 4);
   let pores = valueNoise(s.uv * 70.0, 0xa2u);
   let joint = min(abs(fract(s.uv.x / 1.25 + 0.5) - 0.5) * 1.25, abs(h - 1.2));
   let groove = 1.0 - smoothstep(0.004, 0.014, joint);
@@ -113,7 +113,7 @@ fn levelWall(s: Surf) -> Material {
   let soot = smoothstep(0.9, 2.3, h) * (0.35 + 0.4 * pour);
   let smear = fbm(vec2f(s.uv.x * 1.4, h * 26.0), 0xa4u, 3);
   let bumped = band(h, 0.52, 0.16) * smoothstep(0.45, 0.7, smear);
-  let run = fbm(vec2f(s.uv.x * 5.0, h * 0.5), s.seed ^ 0xa5u, 3);
+  let run = fbm(vec2f(s.uv.x * 5.0, h * 0.5), s.expanse ^ 0xa5u, 3);
   let salts =
     smoothstep(0.6, 0.78, run) * smoothstep(1.25, 0.2, h) * (1.0 - chevrons);
 

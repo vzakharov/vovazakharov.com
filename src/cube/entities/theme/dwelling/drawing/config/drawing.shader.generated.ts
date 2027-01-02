@@ -53,7 +53,7 @@ fn houseWall(s: Surf) -> Material {
   let roll = hashOf(wallWord(s), u32(slot) + 0x142u);
   let fits = slot < PICTURES && fitsWall(s, at.x - x, 0.37);
   let what = select(1.0, unitOf(roll), fits);
-  let lean = 0.6 + 0.5 * unitOf(mix32(s.seed));
+  let lean = 0.6 + 0.5 * unitOf(mix32(s.expanse));
   var crayon = wax(s.uv, vec3f(0.6, 0.42, 0.06), lean, 0x143u);
   var ink = 0.0;
 
@@ -114,7 +114,7 @@ fn planked(s: Surf) -> Material {
 }
 
 fn sky(s: Surf) -> Material {
-  let puff = fbm(s.uv * 0.9, s.seed ^ 0x14bu, 3) - 0.56;
+  let puff = fbm(s.uv * 0.9, s.expanse ^ 0x14bu, 3) - 0.56;
   var crayon = wax(s.uv, vec3f(0.2, 0.42, 0.7), 0.9, 0x14cu);
   crayon = mix(crayon, mix(SUGAR, vec3f(0.7), 0.6), within(-puff, 0.01));
   var ink = drawn(s.uv, puff, 0.012);

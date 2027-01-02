@@ -170,7 +170,7 @@ fn papered(s: Surf) -> Material {
   let h = s.p.y;
   let along = wallAlong(s);
   let fine = valueNoise(s.uv * 150.0, 143u);
-  let age = fbm(s.uv * 0.6, s.seed ^ 0x90u, 4);
+  let age = fbm(s.uv * 0.6, s.expanse ^ 0x90u, 4);
 
   // Paper: a satin figure on a matt ground, with the seams of its drops.
   let figure = damask(vec2f(along / 0.44, h / 0.62));
@@ -253,7 +253,7 @@ fn coffered(s: Surf) -> Material {
   let c = repeated(s.p.xz, vec2f(2.5));
   let d = max(abs(c.x), abs(c.y));
   let r = length(c);
-  let age = fbm(s.uv * 0.9, s.seed ^ 0x91u, 4);
+  let age = fbm(s.uv * 0.9, s.expanse ^ 0x91u, 4);
   // A beam between coffers, stepped down to each in two mouldings.
   let beam = smoothstep(1.0, 1.035, d);
   let step1 = smoothstep(0.84, 0.875, d);
