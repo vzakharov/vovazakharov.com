@@ -6,9 +6,9 @@ import { HASH, wgsl } from '@/gpu/shared/shader';
 import { CORE, STUFF } from '@/cube/entities/theme';
 import { SCENE_OUTPUT } from '@/cube/widgets/outdoors';
 
-import { TRAIN_PARTS } from '../../carriages';
 import { LENS_STAGE, NEAR_LIGHTS } from '../../mesh';
 import { TRAIN_LIT } from './train-lit.shader.generated';
+import { TRAIN_PARTS } from './train-parts';
 
 export const TRAIN_STAGE = wgsl(
   'cube/pages/cube/train-stage/lib/train-stage',

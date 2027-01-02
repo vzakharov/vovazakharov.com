@@ -13,7 +13,12 @@ export {
   inCarriage,
   railsAt,
 } from './model/carriage';
-export { TRAIN_KINDS, type TrainKind, TRAINS } from './model/kinds';
+export {
+  TRAIN_KINDS,
+  type TrainKind,
+  TRAINS,
+  type WithDoors,
+} from './model/kinds';
 export {
   CIRCLE_NAME,
   type Lines,

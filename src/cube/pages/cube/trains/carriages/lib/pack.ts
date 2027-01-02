@@ -2,7 +2,8 @@
 
 import { SURFACES } from '@/cube/shared/lib/surface';
 
-import { COACH_PARTS, type Plate } from './plates';
+import { COACH_PARTS } from '../../../train-stage';
+import type { Plate } from './plates';
 
 /** How many faces one cannot see through, and how many one can. */
 export type FaceCounts = { solid: number; panes: number };

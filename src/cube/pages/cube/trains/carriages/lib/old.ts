@@ -43,6 +43,7 @@ import {
 } from './parts';
 import { ball, crate, inner, outer, PANE, type Plate, tube } from './plates';
 import { hole } from './sheet';
+import { partitionAt, seatsAlong, seatSpans } from './solid';
 import { endWall, faced, partition, walled, type Walling } from './walls';
 
 const SPRING = 1.72;
@@ -51,6 +52,8 @@ const DOME = NOSE_AT - 0.7;
 const CAB = 3.22;
 const PITCH = 1.45;
 const LAMPS_HIGH = 1.98;
+/** How far from its middle its benches begin. */
+const BENCH_AT = 0.77;
 
 /** Its headlamps: how far up its face, how far right of its middle, and how wide. */
 const FRONTS: Faces = [
@@ -95,7 +98,7 @@ const benches = (
       ...crateBeside(
         side,
         seat,
-        [from, 0.36, 0.77],
+        [from, 0.36, BENCH_AT],
         [to, 0.47, SIDE_AT - 0.07],
       ),
       ...crateBeside(side, seat, [from, 0.5, 1.17], [to, 0.9, SIDE_AT - 0.07]),
@@ -235,11 +238,11 @@ export const oldStock: Fitting = (dice, doorWide) => {
     ROOF_AT - WALL_THICK,
     2.6,
   );
+  const way = doorWide / 2 + 0.07;
   return {
     half: (hasCab) => {
       const walls = walling(hasCab);
       const within = hasCab ? CAB : END_AT;
-      const way = doorWide / 2 + 0.07;
       const floorEnd = hasCab ? NOSE_AT - 0.1 - nose * 0.6 : END_AT;
       return [
         ...walled(walls),
@@ -247,10 +250,7 @@ export const oldStock: Fitting = (dice, doorWide) => {
         ...swept(cream, under, [0, within], true),
         ...underneath(floorEnd - 0.05),
         ...floorLaid(inner('rubber', 0x49_35_2e), floorEnd),
-        ...benches(dice, [
-          [0, DOORS_AT - way],
-          ...(hasCab ? [] : [[DOORS_AT + way, END_AT - 0.1] as const]),
-        ]),
+        ...benches(dice, seatSpans(way, hasCab)),
         ...LEFT_RIGHT.flatMap((side) => [
           ...tube(
             inner('metal', brass),
@@ -286,6 +286,11 @@ export const oldStock: Fitting = (dice, doorWide) => {
           : endWall(body, cream, PANE, roof, SPRING)),
       ];
     },
+    footing: 'wood',
+    solid: (hasCab) => [
+      ...seatsAlong(seatSpans(way, hasCab), BENCH_AT),
+      ...(hasCab ? [partitionAt(CAB)] : []),
+    ],
     lampRow: [PITCH, LAMPS_HIGH, 0, CAB - 0.3],
     lampGlow: lampLight(dice),
     lights: {

@@ -51,6 +51,7 @@ import {
   tube,
 } from './plates';
 import { hole, sheet } from './sheet';
+import { partitionAt } from './solid';
 import { endWall, partition, walled } from './walls';
 
 const SPRING = 1.9;
@@ -255,6 +256,14 @@ export const shopWindow: Fitting = (dice, doorWide) => {
           : endWall(white, soft, PANE, roof, SPRING)),
       ];
     },
+    footing: 'wood',
+    solid: (hasCab) => [
+      [
+        [0, -0.3],
+        [0.85, 0.3],
+      ],
+      ...(hasCab ? [partitionAt(SHOWN)] : []),
+    ],
     // Whoever drives it is on show, in as much light as the rest of it.
     lampRow: [PITCH, LAMPS_HIGH, 0, NOSE_AT],
     lampGlow: lampLight(dice),

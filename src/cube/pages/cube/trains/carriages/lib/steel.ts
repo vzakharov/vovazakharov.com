@@ -36,10 +36,14 @@ import {
   type Plate,
 } from './plates';
 import { hole } from './sheet';
+import { blockAbout, partitionAt, seatsAlong, seatSpans } from './solid';
 import { endWall, faced, partition, walled, type Walling } from './walls';
 
 const SPRING = 1.72;
 const CAB = 3.15;
+/** How far from its middle its seats begin, and how far along it the pole is that stands there. */
+const SEATS_AT = 0.84;
+const POLE_AT = 0.8;
 const TUBES = { high: 2, off: 0.62 } as const;
 
 /** Its headlamps, as the old stock's are, and as big as it pleases. */
@@ -124,7 +128,7 @@ const shells = (coat: Coat, from: number, to: number, many: number): Plate[] =>
         ...crateBeside(
           side,
           coat,
-          [at - 0.21, 0.4, 0.84],
+          [at - 0.21, 0.4, SEATS_AT],
           [at + 0.21, 0.45, 1.28],
         ),
         ...crateBeside(
@@ -193,10 +197,9 @@ export const bareSteel: Fitting = (dice, doorWide) => {
         ...swept(grey, under, [0, end - WALL_THICK], true),
         ...underneath(),
         ...floorLaid(inner('rubber', 0x58_59_5b), END_AT),
-        ...shells(inner('plastic', line), 0, DOORS_AT - way - 0.03, 3),
-        ...(hasCab
-          ? []
-          : shells(inner('plastic', line), DOORS_AT + way, 4.85, 3)),
+        ...seatSpans(way, hasCab).flatMap(([from, to]) =>
+          shells(inner('plastic', line), from, to, 3),
+        ),
         ...LEFT_RIGHT.flatMap((side) => [
           ...crateBeside(
             side,
@@ -208,7 +211,7 @@ export const bareSteel: Fitting = (dice, doorWide) => {
             pole(rail, DOORS_AT + to * (way + 0.02), side * 0.9, 2.02),
           ),
         ]),
-        ...pole(rail, 0.8, 0, 2.04),
+        ...pole(rail, POLE_AT, 0, 2.04),
         ...(hasCab
           ? [
               ...faced(walls, SIDE_AT, [
@@ -245,6 +248,12 @@ export const bareSteel: Fitting = (dice, doorWide) => {
           : endWall(plate, grey, PANE, roof, SPRING)),
       ];
     },
+    footing: 'metal',
+    solid: (hasCab) => [
+      ...seatsAlong(seatSpans(way, hasCab), SEATS_AT),
+      blockAbout(POLE_AT, 0, 0.02),
+      ...(hasCab ? [partitionAt(CAB)] : []),
+    ],
     lampRow: [1, TUBES.high, TUBES.off, CAB],
     lampGlow: lampLight(dice),
     lights: {

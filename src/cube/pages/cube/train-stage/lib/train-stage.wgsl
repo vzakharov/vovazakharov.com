@@ -6,7 +6,7 @@
 
 import package::cube::entities::theme::kit::lib::core::{Material, ROOM, Surf, glowing, matte};
 import package::cube::entities::theme::kit::lib::stuff::stuff;
-import package::cube::pages::cube::carriages::lib::train_parts::{BEAM_PART, DRIVER_PART, LAMP_PART, LEADING_PART, SIGN_PART, TRAILING_PART};
+import super::train_parts::{BEAM_PART, DRIVER_PART, LAMP_PART, LEADING_PART, SIGN_PART, TRAILING_PART};
 import package::cube::pages::cube::mesh::lib::lens_stage::uniforms;
 import package::cube::pages::cube::mesh::lib::near_lights::matchlight;
 import package::cube::widgets::outdoors::stage::lib::scene_output::Scene;

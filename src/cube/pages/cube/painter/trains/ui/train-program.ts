@@ -3,9 +3,9 @@
 import { DEPTH_FORMAT } from '@/gpu/shared/frame';
 import { compiled } from '@/gpu/shared/shader';
 
-import { COACH_LAYOUT } from '../../../carriages';
-import { type Programs, SCENE_TARGETS } from '../../programs';
 import { trainSource } from '../../../train-stage';
+import { COACH_LAYOUT } from '../../../trains';
+import { type Programs, SCENE_TARGETS } from '../../programs';
 
 /** What is told of half a carriage, each four floats: `train-stage.wgsl` says what of. */
 const HALF_VECTORS = 8;

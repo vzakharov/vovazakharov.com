@@ -12,16 +12,15 @@ import {
   type Service,
   type Spot,
   type TrainAt,
-  type TrainLook,
   trainsAt,
 } from '@/cube/entities/world';
 
-import { coachOf, type Fitted } from '../../carriages';
-import { FAR } from '../../lens';
-import { servicesNear } from '../../maze';
-import { stationLookBy } from '../../stations';
+import { FAR } from '../../../lens';
+import { servicesNear } from '../../../maze';
+import { stationLookBy } from '../../../stations';
 import { isInSight } from '../lib/sightline';
 import { type PlatformLit, type TrainSeen, trainSeen } from '../lib/train-seen';
+import { fittedOut } from './fittings';
 
 /** How many rooms off a train is drawn and lights its tunnel though it may be out of sight, and how many off one in sight is. */
 const ABOUT = FAR + 8;
@@ -29,12 +28,7 @@ const IN_SIGHT = 120;
 
 const { sideOf, stationOf } = maze(planted);
 
-const fittings = new Map<string, Fitted>();
 const platforms = new Map<string, PlatformLit>();
-
-/** A word for what a line's carriages look like: no two of one word differ. */
-export const wordOfLook = ({ kind, looksBy }: TrainLook): string =>
-  `${kind} ${String(looksBy)}`;
 
 const roomAt = ([x, y]: Spot): Room => ({
   n: METRO_FLOOR,
@@ -85,7 +79,7 @@ export function trainsNear(
         const isSeen = (toward: 1 | -1): boolean =>
           isInSight({ line, along, toward, by }, eye, IN_SIGHT);
         if (off > ABOUT && !isSeen(1) && !isSeen(-1)) return [];
-        const fitted = keptIn(fittings, wordOfLook(look), () => coachOf(look));
+        const fitted = fittedOut(look);
         const platform = platformBy(service, train);
         return [
           { off, seen: trainSeen(service, train, fitted, platform, from) },

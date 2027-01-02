@@ -40,6 +40,18 @@ const Footholds = roll.struct({
 
 const footholds = rollWith(Footholds, plantedWord);
 
+const Lurches = roll.struct({
+  lurch: roll.over(
+    roll.key({ line: roll.int, nthStretch: roll.int }),
+    roll.uniform(0, 1),
+  ),
+});
+
+const lurches = rollWith(Lurches, plantedWord);
+
+/** The share of such places the worst bend throws somebody at. */
+const LURCHES = 0.6;
+
 /**
  * What a track does to a walk and to a run: the share of its footholds a foot
  * slides off, how bad that is at the least and the most, and how bad a step
@@ -79,6 +91,20 @@ export function slipAt(
     howBad: slides ? lerp(least, most, size) : gait.uneven * size,
     slidFor: 0,
   };
+}
+
+/**
+ * What comes of a carriage riding into the `stretch` of its line with whoever
+ * stands in it thrown `howHard` to one side, from 0 to 1: a slip, or nothing
+ * where they keep their feet, the same there for everybody in it.
+ */
+export function lurchAt(
+  [line, nthStretch]: readonly [line: number, stretch: number],
+  howHard: number,
+  leansTo: Slip['leansTo'],
+): Slip | null {
+  const gives = lurches.lurch.at({ line, nthStretch }) < LURCHES * howHard;
+  return gives ? { leansTo, howBad: lerp(0.45, 1, howHard), slidFor: 0 } : null;
 }
 
 /** Seconds from a foot giving to the body being level again. */

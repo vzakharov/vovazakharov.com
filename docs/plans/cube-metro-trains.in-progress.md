@@ -62,12 +62,12 @@ Not in this run: fare, controller, the toy train, a next-train clock.
   frame, and on the server a few stretches a tick.
 - Unbent length will not do in its place: a stretch is really 0.44–2.3 times as
   long, which at a fixed time would be a train doing 20 to 115 km/h.
-- At 50 km/h a median bend pushes as a 2° tilt does, one in twenty as 10°, one
-  in a hundred as 21°.
+- Taken at 50 km/h whatever the train, a median bend pushes as a 2° tilt does,
+  one in twenty as 10°, one in a hundred as 21°.
 - Of 18,000 lines, a town's own meets 2 others at its stations, one that runs
   from town to town 9, a circle 23 (medians). That number sets the odds of a
   modern train.
-- Track middle to platform edge is 1.55 m, so a carriage 2.8 m wide clears by 15
+- Track middle to platform edge is 1.55 m, so a carriage 2.7 m wide clears by 20
   cm on the straight. A rigid 10 m carriage needs a bend of 83 m or more beside
   a platform; part 2 measures what platforms have, and narrows or shortens the
   carriage if they have less.
@@ -137,18 +137,20 @@ Each ends in a commit that stands on its own, with its tests.
   first.
 - A standing train overrides `footingOf`: its sides are rails, and at an open
   door the edge and the pit are gone. So boarding needs nothing new of the body.
-- `features/player/aboard` (new slice): aboard, the pose is the carriage's own,
-  walked with the carriage's own walls; the world's pose is worked out from it
-  and the clock each frame, for the eye, the sound and the presence.
+- `W/aboard` (new sub-slice): a carriage as a body finds it, the seat somebody
+  has in it, its sway, and the stretch of line drawn at once for who rides.
+  `PC/trains/aboard` walks a body on and off: each frame it goes along with its
+  carriage first, then walks among the walls of that.
 - `aboard` joins `locationSchema`, optional, so the movement, the last place and
   the server's copy carry it together. Others place a rider by their own clock.
-  Back after the line has moved on or changed, you stand on the nearest platform
-  and never on the bed.
+  Back where the line has no such carriage any more, you stand where you were.
 - Shake, lean and stumble as above, through `slip.ts`'s tipping of the head;
   calmed where the device asks for reduced motion.
-- At 2.8 rooms a second the picture would be rebuilt every 0.36 s. Rooms are
-  asked for ahead along the timetable, and the seat of the mesh moves several
-  rooms at a time. Checked on a whole ride: no Cubeworks sheet seen.
+- At 2.8 rooms a second the picture would be rebuilt every 0.36 s. One picture
+  serves six rooms of line instead, a stride, seen from every second room of it
+  and four past its end; the next is made meanwhile, 4 ms at a time. A stride
+  takes 1.6–1.8 s to ride through and some 70 ms to make, and has 230 rooms in
+  sight, 335 at the most.
 
 ### 6. Death on the track
 

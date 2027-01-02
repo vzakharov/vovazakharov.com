@@ -30,6 +30,7 @@ export {
   writeAwake,
   writeCheat,
   writeNowhere,
+  writeRiding,
 } from './lib/start';
 export { type Forgetting, storedIn, type Storing } from './lib/storing';
 export { isWokenLink, openWoken, WOKEN } from './lib/woken-link';

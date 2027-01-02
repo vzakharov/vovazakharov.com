@@ -67,21 +67,23 @@ function across(
   return [sheet, { ...under, printed: printedOn(frame, BLANK) }];
 }
 
-/** Whether an eye in `at` is at most a step from `seat`, as far as a mesh built for there holds all it sees. */
-const isAStepOff = (seat: Room, at: Room): boolean => {
-  const [east, south] = [at.x - seat.x, at.y - seat.y];
-  return east * east + south * south <= 1n;
-};
+/** Whether an eye in `at` is at most a step from one of `seats`, as far as a mesh built for them holds all it sees. */
+const isAStepOff = (seats: readonly Room[], at: Room): boolean =>
+  seats.some(({ x, y }) => {
+    const [east, south] = [at.x - x, at.y - y];
+    return east * east + south * south <= 1n;
+  });
 
 /**
- * What hangs at each instant where `rooms`, built for an eye at `pose`, end, as
- * seen by who is in `at`: nothing until they are farther than the view was
+ * What hangs at each instant where `rooms`, built in the frame of `pose` for an
+ * eye in any of `seats`, end, as seen by who is in `at`: nothing until they are farther than the view was
  * built for, then a sheet across every way on to a room that is not there, or
  * all round them where that is the one they are in.
  */
 export function unlaidAt(
   walls: Built,
   pose: Pose,
+  seats: readonly Room[],
   near: readonly Room[],
   rooms: Rooms,
   lookOf: (room: Room) => RoomLook,
@@ -96,14 +98,14 @@ export function unlaidAt(
         )
         .map((one) => ({ ...one, room: pose }));
     }
-    ends ??= openEnds(walls, pose, near, rooms);
+    ends ??= openEnds(walls, seats, near, rooms);
     return ends.flatMap((end, nth) => {
       const foot = isLevel(walls.footingOf(end.room)) ? 0 : BED;
       return across(end, placed(pose, end.room), foot, frameAt(nth, tick));
     });
   };
   return (at, epochMs) => {
-    if (at.n !== pose.n || isAStepOff(pose, at)) return NONE;
+    if (at.n !== pose.n || isAStepOff(seats, at)) return NONE;
     const tick = tickAt(epochMs);
     const facets = facetsOf(at, tick);
     if (facets.length === 0) return NONE;

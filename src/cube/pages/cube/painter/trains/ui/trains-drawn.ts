@@ -3,9 +3,14 @@
 import { keptIn } from '@/kernel/shared/cache';
 import type { Counted } from '@/kernel/shared/typings';
 
-import { type FaceCounts, packed } from '../../../carriages';
 import type { Texturing } from '../../../mesh';
-import { type HalfSeen, type TrainSeen, wordOfLook } from '../../../trains';
+import {
+  type FaceCounts,
+  type HalfSeen,
+  packed,
+  type TrainSeen,
+  wordOfLook,
+} from '../../../trains';
 import type { Drawable, Prepared, Programs } from '../../programs';
 import { compileTrains, HALF_FLOATS, type TrainProgram } from './train-program';
 import { trainSign } from './train-sign';

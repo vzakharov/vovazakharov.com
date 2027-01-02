@@ -5,8 +5,8 @@ import { HASH, wgsl } from '@/gpu/shared/shader';
 
 import { CORE, FALTERING } from '@/cube/entities/theme';
 
-import { TRAIN_PARTS } from '../../carriages';
 import { LENS_STAGE, NEAR_LIGHTS } from '../../mesh';
+import { TRAIN_PARTS } from './train-parts';
 
 export const TRAIN_LIT = wgsl(
   'cube/pages/cube/train-stage/lib/train-lit',

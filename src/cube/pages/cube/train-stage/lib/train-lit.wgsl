@@ -5,7 +5,7 @@
 
 import package::cube::entities::theme::kit::lib::core::{Material, ROOM, Surf};
 import package::cube::entities::theme::kit::lib::faltering::faltering;
-import package::cube::pages::cube::carriages::lib::train_parts::COACH_HALF;
+import super::train_parts::COACH_HALF;
 import package::cube::pages::cube::mesh::lib::lens_stage::uniforms;
 import package::cube::pages::cube::mesh::lib::near_lights::{bulblight, firelight};
 import package::gpu::shared::shader::hash::{hashOf, unitOf};

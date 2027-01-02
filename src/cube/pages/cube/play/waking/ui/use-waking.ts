@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 
-import { worldNow } from '@/cube/shared/lib/world-clock';
 import { useEachSecond } from '@/cube/shared/ui';
+import { worldNow } from '@/cube/shared/world-clock';
 import { useTold, world } from '@/cube/widgets/session';
 
 import {

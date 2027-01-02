@@ -13,23 +13,7 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 
-/**
- * What a face of a carriage does besides being there: `leading` and `trailing`
- * are leaves of a door, sliding ahead and back as it opens; `driver` is who
- * drives, in the cab that leads alone; the last three shine, a `beam` ahead of
- * the train and red behind it, and a `sign` shows what it is lettered with.
- */
-export const COACH_PARTS = [
-  'fixed',
-  'leading',
-  'trailing',
-  'driver',
-  'pane',
-  'lamp',
-  'beam',
-  'sign',
-] as const;
-export type CoachPart = (typeof COACH_PARTS)[number];
+import type { CoachPart } from '../../../train-stage';
 
 /** What a face is made of, and whether the carriage's own lamps light it or what is outside. */
 export type Coat = Required<Stuff> & { part: CoachPart; isInner: boolean };

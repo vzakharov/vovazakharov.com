@@ -33,6 +33,7 @@ export {
   isReady,
   isSpread,
   isStanding,
+  lurchAt,
   type MatchOrder,
   type Papered,
   plantedHoled,
@@ -50,6 +51,7 @@ export {
   takenOf,
   type Told,
   WALK_STRIDE,
+  type Ways,
   type WithPushed,
 } from './body';
 export {

@@ -60,18 +60,20 @@ const facesAt = (
   taken: InRoomOf | null = null,
   isBought: (room: Room) => boolean = nobody,
 ): Quad[] =>
-  faces(
-    rolled,
-    STRAIGHT,
-    pose,
-    withBelow(sight(pose, 24, walls), holeOf),
-    holeOf,
-    taken,
-    isBought,
-    noPillars,
-    null,
-    level,
-  );
+  [
+    ...faces(
+      rolled,
+      STRAIGHT,
+      pose,
+      withBelow(sight(pose, 24, walls), holeOf),
+      holeOf,
+      taken,
+      isBought,
+      noPillars,
+      null,
+      level,
+    ),
+  ].flat();
 
 /** The hole in the east-north quarter of floor 1's room, and nowhere else. */
 const oneHole: HoleOf = ({ n }) => (n === 1 ? { qx: 1, qy: 0 } : null);
@@ -150,18 +152,20 @@ describe('faces', () => {
       [0n, 1n, 2n, 3n].map((x) => ({ n: 3, x, y })),
     );
     const view = { near: floor, above: [], overhead: null, topmost: null };
-    const quads = faces(
-      rolled,
-      STRAIGHT,
-      pose,
-      withBelow(view, noHoles),
-      noHoles,
-      null,
-      nobody,
-      noPillars,
-      null,
-      level,
-    );
+    const quads = [
+      ...faces(
+        rolled,
+        STRAIGHT,
+        pose,
+        withBelow(view, noHoles),
+        noHoles,
+        null,
+        nobody,
+        noPillars,
+        null,
+        level,
+      ),
+    ].flat();
     const eastward = new Set(
       quads
         .filter(

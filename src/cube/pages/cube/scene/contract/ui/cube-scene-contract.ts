@@ -2,11 +2,13 @@ import type { Laddered } from '@/cube/entities/island';
 import type { WithAltered } from '@/cube/entities/ledger';
 import type {
   InRoomOf,
+  Jolted,
   Outside,
   Pose,
   Posed,
   Quad,
   Room,
+  Stride,
   Tipped,
   Whereabouts,
 } from '@/cube/entities/world';
@@ -43,15 +45,17 @@ export type Clocked = {
  * eye getting used to the doorway's light. The ladder stands at the doorway
  * until `ladderGone` is true. `door` is the one the body holds open, which the
  * eye sees through until it has swung shut, and `handLight` the flame in its
- * hand. An eye inside is level where no `roll` is given.
+ * hand. An eye inside is level where no `roll` is given, and where `pose` has it
+ * where no `jolt` is; one that rides is in a `stride` of its line.
  */
 type Frame = Posed &
   Partial<OutsideEye> &
-  Partial<Tipped> &
+  Partial<Tipped & Jolted> &
   Laddered &
   AtHand &
   Moving & {
     taken: InRoomOf | null;
+    stride?: Stride | null;
   };
 
 /**

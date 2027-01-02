@@ -79,18 +79,20 @@ function drawnRound(
     overhead: null,
     topmost: { n: n - 1, x: x / 2n, y: y / 2n },
   };
-  return faces(
-    rolled,
-    slants,
-    pose,
-    view,
-    () => null,
-    null,
-    () => false,
-    plainOrder(PILLAR),
-    null,
-    footed,
-  );
+  return [
+    ...faces(
+      rolled,
+      slants,
+      pose,
+      view,
+      () => null,
+      null,
+      () => false,
+      plainOrder(PILLAR),
+      null,
+      footed,
+    ),
+  ].flat();
 }
 
 /** How much floor a level quad covers. */

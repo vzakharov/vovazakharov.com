@@ -9,7 +9,7 @@ import type { Rooms } from '@/cube-backend/entities/presence';
  * its player's badge, under a presence id of its own.
  */
 export type Figures = {
-  /** Has `account`, who walks on no page, stand where they left, unless players do not meet there or a death waits for them. */
+  /** Has `account`, who walks on no page, stand where they left, unless players do not meet there, a death waits for them or the train they left on has gone. */
   stand: (account: string) => void;
   /** Takes the figure of `account` away, if there is one. */
   drop: (account: string) => void;
@@ -33,6 +33,7 @@ export function figuresIn(rooms: Rooms, { ledger }: WithLedger): Figures {
       if (
         place === null ||
         place.ashore ||
+        place.pose.aboard !== undefined ||
         roomAt(place.pose.room).n < FIRST_SHARED_FLOOR ||
         ledger.deathOf(account) !== null
       ) {

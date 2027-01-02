@@ -1,4 +1,10 @@
-import { type Room, roomKey, type Sight, sight } from '@/cube/entities/world';
+import {
+  distinctRooms,
+  type Room,
+  roomKey,
+  type Sight,
+  sight,
+} from '@/cube/entities/world';
 import { plantedWalls } from '@/cube/features/player';
 
 import { FAR, poseIn } from '../../lens';
@@ -23,3 +29,13 @@ export const isSeen = (seat: Room): boolean => views.has(roomKey(seat));
  */
 export const viewFrom = (seat: Room): Sight =>
   views.get(roomKey(seat), () => sight(poseIn(seat), FAR, plantedWalls));
+
+/** What an eye that goes from `seat` on through the rooms `past` it sees on the way, overhead what it does from `seat`. */
+export function viewAlong(seat: Room, past: readonly Room[]): Sight {
+  const seen = [seat, ...past].map((one) => viewFrom(one));
+  return {
+    ...viewFrom(seat),
+    near: distinctRooms(seen.flatMap(({ near }) => near)),
+    above: distinctRooms(seen.flatMap(({ above }) => above)),
+  };
+}

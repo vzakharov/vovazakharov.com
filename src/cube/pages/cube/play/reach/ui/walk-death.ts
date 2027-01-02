@@ -1,6 +1,6 @@
 import type { Death } from '@/cube/shared/backend-protocol';
 import { RUN_SPEED } from '@/cube/shared/lib/body';
-import { worldNow } from '@/cube/shared/lib/world-clock';
+import { worldNow } from '@/cube/shared/world-clock';
 import type { Altered } from '@/cube/entities/ledger';
 import {
   offTo,

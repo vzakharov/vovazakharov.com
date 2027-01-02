@@ -71,12 +71,14 @@ export {
   type Writing,
 } from './ledger';
 export {
+  type Aboard,
   type Badged,
   type Being,
   BEING_STATES,
   beingSchema,
   type Body,
   CLEANS_FOR,
+  type CoachName,
   type Filming,
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,

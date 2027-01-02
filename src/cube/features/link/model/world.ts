@@ -20,7 +20,7 @@ import {
   type Talking,
   unsounded,
 } from '@/cube/shared/backend-protocol';
-import { hearWorldClock } from '@/cube/shared/lib/world-clock';
+import { hearWorldClock } from '@/cube/shared/world-clock';
 import type { Identity } from '@/cube/entities/player';
 
 import {

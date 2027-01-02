@@ -136,6 +136,11 @@ const left = {
   scale: 0.5,
 };
 
+const shore = (ashore: 'awake' | 'asleep') => ({
+  ...carriedTo(arrivedOn(1)),
+  ashore,
+});
+
 describe('backWhere', () => {
   it('goes on from the very spot, on their feet and indoors', () => {
     const { pose, ashore, isHome } = backWhere(left);
@@ -153,16 +158,26 @@ describe('backWhere', () => {
     assert.ok(Math.abs(pose.eyeAbove - (EYE_HEIGHT - 0.2)) < 1e-9);
   });
 
+  it('keeps the seat of whoever left on a train, and has none for anyone else', () => {
+    const aboard = {
+      line: 7,
+      train: 1,
+      carriage: 2,
+      ahead: 0.4,
+      right: -0.1,
+      turned: 3,
+    } as const;
+    const ridden = { ...left, room: '20/300/400', aboard };
+    assert.deepEqual(backWhere(ridden).aboard, aboard);
+    assert.deepEqual(backFrom(shore('asleep'), ridden, false).aboard, aboard);
+    assert.equal(backWhere(left).aboard, undefined);
+  });
+
   it('goes on from the island, awake, for whoever was there', () => {
     const { pose, ashore } = backWhere(null);
     assert.equal(pose.n, 1);
     assert.equal(ashore, 'awake');
   });
-});
-
-const shore = (ashore: 'awake' | 'asleep') => ({
-  ...carriedTo(arrivedOn(1)),
-  ashore,
 });
 
 const cheatedTo = (n: number) => ({

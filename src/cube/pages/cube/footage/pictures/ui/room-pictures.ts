@@ -1,9 +1,11 @@
 import { pick } from '@/kernel/shared/lib/collections';
 import type { CanDispose, WithCanvas } from '@/kernel/shared/typings';
 
+import { finished } from '@/arcade/shared/steps';
+
 import { fitCanvas, pixelsOf } from '@/cube/shared/fit-canvas';
 import { clockAt } from '@/cube/shared/lib/clock';
-import { worldNow } from '@/cube/shared/lib/world-clock';
+import { worldNow } from '@/cube/shared/world-clock';
 import { eyeInFrame, planted } from '@/cube/entities/world';
 import { POINTS_WITHIN } from '@/cube/features/happenings';
 import type { World } from '@/cube/features/link';
@@ -110,8 +112,8 @@ export async function openRoomPictures(
     letGo();
     rooms.set(take, null);
     await readyAhead(pick(pose, 'n', 'x', 'y'));
-    const mesh = await build(pose, copy, lots(), null);
-    const scenery = mesh.faces(null, world.altered());
+    const mesh = await build(pose, { copy, lots });
+    const scenery = finished(mesh.faces(null, world.altered()));
     const floors = floorsFor(mesh, scenery, pose);
     await renderer.prepare(floors);
     if (isDisposed) return;

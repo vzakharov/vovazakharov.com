@@ -8,6 +8,8 @@ export {
   betweenSpots,
   type Convex,
   convexSides,
+  isInReach,
+  linesOutside,
   type Segment,
   without,
 } from './model/convex';
@@ -30,6 +32,7 @@ export {
   isSunk,
   LEVEL_FLOOR,
   mazeBuilt,
+  type WithFooting,
 } from './model/footing';
 export {
   groundAt,

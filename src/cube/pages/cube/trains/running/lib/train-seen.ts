@@ -1,36 +1,34 @@
 /** A train as an eye has it at an instant. Places are in rooms of the eye's frame, what is told of a carriage in metres of its own. */
 import { METRE, ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import {
-  besideAt,
   type CarriageAt,
   carriagesAt,
   COACH,
-  doorsOpen,
+  doorsAjar,
   type Service,
   type Spot,
   type TrainAt,
   type TrainLook,
   TRAINS,
   type Vec3,
+  type WithAjar,
 } from '@/cube/entities/world';
 
+import type { Shining } from '../../../lens';
 import { END_AT, type Fitted, NOSE_AT } from '../../carriages';
-import type { Shining } from '../../lens';
 import { straightAhead } from './sightline';
 
 /** The platform beside a train: from where to where it is along the line, and the light of its station's lamps. */
 export type PlatformLit = { along: readonly [number, number]; shade: Vec3 };
 
-/** Half a carriage, from its middle on the way it is turned. */
-export type HalfSeen = {
+/** Half a carriage, from its middle on the way it is turned, its doors left and right of that. */
+export type HalfSeen = WithAjar & {
   hasCab: boolean;
   /** 1 where it leads its train, -1 where it is the last of it, 0 between. */
   leads: 1 | -1 | 0;
   /** Where the carriage's middle is, and the way the half goes from there. */
   coachAt: Vec3;
   toward: Spot;
-  /** How far its doors are open, left and right of that way, from 0 to 1. */
-  ajar: readonly [left: number, right: number];
   /** How far behind the middle the carriage's lamps go. */
   lampsBehind: number;
   /** From where to where the platform beside it is, ahead of its middle. */
@@ -69,12 +67,10 @@ export function trainSeen(
   platform: PlatformLit | null,
   from: Spot,
 ): TrainSeen {
-  const { line, look: livery, signs, table } = service;
+  const { line, look: livery, signs } = service;
   const carriages = carriagesAt(service, train);
   const last = carriages.length - 1;
-  const open = doorsOpen(train);
-  const isRight = besideAt(table, train, train.along) === 1;
-  const ajar = [isRight ? 0 : open, isRight ? open : 0] as const;
+  const ajar = doorsAjar(service, train);
   const placeOf = ({ at }: CarriageAt): Vec3 => [
     at[0] - from[0],
     0,

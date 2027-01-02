@@ -31,13 +31,13 @@ export {
   pushedOpen,
   widerOf,
 } from './lib/pushed-doors';
+export { allRidden, type CarriageNow, keepTrack } from './lib/riders';
 export {
   type Body,
   bodyOn,
   type Caught,
   caught,
   footfall,
-  keepTrack,
   MOVE_MS,
   onFloor,
   seedOf,

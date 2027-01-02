@@ -28,19 +28,24 @@ import type { Clocked, Moving, OutsideEye } from '../../../scene';
 import type { Start } from '../../../start';
 import type { Way } from '../../reach';
 
-/** What the walk does about the body out of doors, as it happens there. */
-type OutsideHooks = Clocked & {
-  /** Whether the player has given the sign the sleeper wakes at. */
-  woken: () => boolean;
-  /** Hears a frame's cues, of a body whose eye is `at`. */
-  sounded: (cues: readonly Cue[], at: Outside) => void;
-  /** The body has woken on the island, the ladder still up. */
+/** What is done as a body comes in from the island. */
+export type ComingIn = {
+  /** It has woken there, the ladder still up. */
   awoke: () => void;
-  /** The body has climbed in for the first time. */
+  /** It has climbed in for the first time. */
   climbedIn: () => void;
-  /** A frame ends out of doors: what a press does, and whether the body is free. */
-  out: (way: Way | null, isFree: boolean) => void;
 };
+
+/** What the walk does about the body out of doors, as it happens there. */
+type OutsideHooks = Clocked &
+  ComingIn & {
+    /** Whether the player has given the sign the sleeper wakes at. */
+    woken: () => boolean;
+    /** Hears a frame's cues, of a body whose eye is `at`. */
+    sounded: (cues: readonly Cue[], at: Outside) => void;
+    /** A frame ends out of doors: what a press does, and whether the body is free. */
+    out: (way: Way | null, isFree: boolean) => void;
+  };
 
 /**
  * The half of a walk that is out of doors: the island and the scenes on it,

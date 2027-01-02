@@ -8,7 +8,7 @@ import {
   type TrainDice,
   woodDye,
 } from './dice';
-import type { Fitting } from './fitted';
+import type { Fitting, Solid } from './fitted';
 import {
   acrossAt,
   crateBeside,
@@ -37,6 +37,7 @@ import {
   tube,
 } from './plates';
 import { hole, rim, sheet } from './sheet';
+import { blockAbout } from './solid';
 import { endWall, faced, walled, type Walling } from './walls';
 
 const SPRING = 1.98;
@@ -114,6 +115,15 @@ const deskAt = (top: Coat, x: number, side: Side): Plate[] => [
   ...crateBeside(side, DARK, [x - 0.1, 0.735, 1.06], [x + 0.1, 0.75, 1.2]),
   ...crateBeside(side, SLAT, [x - 0.2, 0.735, 0.8], [x + 0.2, 0.755, 0.94]),
   ...chair(x + 0.1, side * 0.4, 1),
+];
+
+/** The same as whoever walks there has it: a desk, and a chair. */
+const deskSolid = (x: number, side: Side): readonly Solid[] => [
+  [
+    [x - 0.6, side * 0.62],
+    [x + 0.6, side * SIDE_AT],
+  ],
+  blockAbout(x + 0.1, side * 0.4, 0.22),
 ];
 
 /** A desk lamp on its arm, lighting the way ahead. */
@@ -300,6 +310,23 @@ export const officeRoom: Fitting = (dice, doorWide) => {
             ]),
       ];
     },
+    footing: 'carpet',
+    solid: (hasCab) => [
+      ...deskSolid(way + 0.3, 1),
+      [
+        [0.3, -SIDE_AT],
+        [0.75, -0.83],
+      ],
+      ...(hasCab
+        ? [
+            [
+              [4.28, -0.35],
+              [NOSE_AT, SIDE_AT],
+            ] as const,
+            blockAbout(3.98, 0.5, 0.24),
+          ]
+        : deskSolid(3.9, -1)),
+    ],
     lampRow: [PITCH, CEILING, 0, NOSE_AT],
     lampGlow: lampLight(dice),
     lights: {

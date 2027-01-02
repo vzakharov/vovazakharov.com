@@ -76,6 +76,7 @@ export { outOf } from './model/putting';
 export {
   heldBack,
   isSliding,
+  lurchAt,
   raised,
   slipAt,
   slipsAfter,

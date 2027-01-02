@@ -2,7 +2,7 @@ import type { Slot } from '@/arcade/entities/game';
 import { createMachines, type Machines } from '@/arcade/widgets/machine';
 
 import { machineIn, roomOfMachine } from '@/cube/shared/backend-protocol';
-import { worldNow } from '@/cube/shared/lib/world-clock';
+import { worldNow } from '@/cube/shared/world-clock';
 import type { GameAt } from '@/cube/entities/ledger';
 import { holesOf, planted, roomAt } from '@/cube/entities/world';
 

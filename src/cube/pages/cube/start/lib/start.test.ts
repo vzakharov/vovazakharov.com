@@ -22,6 +22,13 @@ describe('startOf', () => {
     assert.equal(start.pose.n, 1);
   });
 
+  it('goes on from where its player is at #train, which is no place', async () => {
+    const start = await startOf(NO_QUERY, 'train');
+    assert.equal(start?.ashore, 'asleep');
+    assert.equal(start.aboard, undefined);
+    assert.equal(startsItself(NO_QUERY, 'train'), true);
+  });
+
   it('resumes inside at an address the fragment spells', async () => {
     const at = { n: 1, x: 0n, y: 0n, u: 0.25, v: 0.75, yaw: 0, elevation: 0 };
     const fragment = await encodeAddress(planted, { hatch: null, at });

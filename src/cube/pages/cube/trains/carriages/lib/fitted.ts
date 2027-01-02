@@ -1,4 +1,7 @@
 /** What a kind of train is once a line's dice have fitted it out. */
+import type { WithFooting } from '@/cube/shared/lib/acoustics';
+import type { Spot } from '@/cube/entities/world';
+
 import type { Rgb, TrainDice } from './dice';
 import type { Plate } from './plates';
 
@@ -27,10 +30,15 @@ export type Beams = {
   shade: Rgb;
 };
 
-/** How a kind of train is fitted out for a line: how its halves are built, and what shines. */
-export type Fitted = {
+/** What nobody walks through, from one corner of it to the other: ahead of a carriage's middle, and to the right of it. */
+export type Solid = readonly [from: Spot, to: Spot];
+
+/** How a kind of train is fitted out for a line: how its halves are built, what is in the way in them, and what shines. */
+export type Fitted = WithFooting & {
   /** Half a carriage, `hasCab` at its end or not. */
   half: (hasCab: boolean) => Plate[];
+  /** What stands in that half, its cab's back wall with it. */
+  solid: (hasCab: boolean) => readonly Solid[];
   lampRow: LampRow;
   /** The light of those, as linear light. */
   lampGlow: Rgb;

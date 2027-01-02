@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import type {
   Death,
   LastPlace,
@@ -74,10 +76,10 @@ export function fallenAt(death: Death): Start {
   return { ...carriedTo(pose), pose, resumable: false };
 }
 
-/** A walk on from `left`, somebody's place in the world, on their feet. */
+/** A walk on from `left`, somebody's place in the world, on their feet, or `aboard` the train they were on. */
 function onFrom(left: Location): Start {
   const pose = onFeet(eyeOf(left));
-  return { ...carriedTo(pose), pose };
+  return { ...carriedTo(pose), pose, ...pick(left, 'aboard') };
 }
 
 /** Where whoever would rather not pay for turning up somewhere goes on: at `back`, where they were, or, null, on the island. */

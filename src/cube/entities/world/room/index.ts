@@ -69,6 +69,7 @@ export {
 } from './model/wall-frame';
 export {
   isOutside,
+  type Jolted,
   type Outside,
   type Tipped,
   type Whereabouts,

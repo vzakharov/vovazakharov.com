@@ -4,6 +4,7 @@
  * goes on by itself `happenings`', what players changed `ledger`'s.
  */
 
+export * from './aboard';
 export {
   type Chart,
   type Charted,
@@ -142,6 +143,7 @@ export {
   box,
   type Cell,
   cross,
+  distinctRooms,
   type DoorWall,
   dot,
   type Dressed,
@@ -160,6 +162,7 @@ export {
   isOutside,
   isRoom,
   isSameWall,
+  type Jolted,
   type Located,
   type Lying,
   minus,
@@ -279,15 +282,7 @@ export {
   WHOLE_SHEET,
 } from './thing';
 export { bulbAt, bulbQuads, bulbsIn, mouthsIn } from './trackside';
-export {
-  type CarriageAt,
-  carriagesAt,
-  CIRCLE_NAME,
-  COACH,
-  type Service,
-  type TrainLook,
-  TRAINS,
-} from './train';
+export * from './train';
 export {
   type Address,
   type Ajar,

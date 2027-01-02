@@ -11,6 +11,7 @@ export {
   type FloorRange,
   floorsIn,
   pack,
+  packing,
   type RoomLook,
   type Scenery,
 } from './lib/mesh';

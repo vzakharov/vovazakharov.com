@@ -58,6 +58,7 @@ export function footfall(
   source: Visitor,
   strength: number,
   key: string,
+  footing = underfootAt(source),
 ): SoundCue | null {
   const { n, u, v, scale } = source;
   const across = n !== ear.n;
@@ -81,7 +82,7 @@ export function footfall(
   return {
     kind: 'footfall',
     strength,
-    footing: underfootAt(source),
+    footing,
     scale: scale * side,
     seed: plantedWord(key),
     from: { ...from, roomsAway: distance },
@@ -210,23 +211,6 @@ export function moved(
     being,
     badge,
   };
-}
-
-/** Keeps in `tracks` the body a word of the world is about, now `at` where it says. */
-export function keepTrack(
-  tracks: Map<string, Track>,
-  { id, step, being, badge }: Presence,
-  at: Visitor,
-): void {
-  const individual = being && { ...being, seed: seedOf(id) };
-  tracks.set(
-    id,
-    moved(tracks.get(id), at, performance.now(), {
-      step,
-      badge,
-      being: individual,
-    }),
-  );
 }
 
 /** Where a player is, whoever's eye it is. */

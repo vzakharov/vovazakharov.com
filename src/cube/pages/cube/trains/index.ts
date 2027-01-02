@@ -1,8 +1,20 @@
 /**
- * The metro's trains as an eye has them at an instant: where each half of a
- * carriage is, and the light it throws. How a carriage is built is
- * `carriages`'; drawing it is `painter`'s; where trains go is the world's.
+ * The metro's trains as they are drawn and ridden: how their carriages are
+ * built and lit, which of them an eye has before it, and a walk on and off
+ * them. Drawing them is `painter`'s; where they go is the world's.
  */
 
-export type { HalfSeen, TrainSeen, WithTrains } from './lib/train-seen';
-export { trainsNear, wordOfLook } from './ui/trains-near';
+export { type WalkAboard, walkAboard } from './aboard';
+export { COACH_LAYOUT, type FaceCounts, packed } from './carriages';
+export {
+  carriageAt,
+  carriageNamed,
+  type HalfSeen,
+  type Ride,
+  rideOf,
+  type TrainSeen,
+  trainsNear,
+  underfootIn,
+  type WithTrains,
+  wordOfLook,
+} from './running';
