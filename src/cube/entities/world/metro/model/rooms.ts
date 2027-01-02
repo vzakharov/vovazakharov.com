@@ -74,10 +74,13 @@ export const dressOf = ({ isBackroom }: WithBackrooms, room: Room): number =>
 /** How far from a room's square the middle of a stretch of track may be for the square to be told of it: farther than any that reaches its rooms. In rooms. */
 const SPANS_BY = 2;
 
+/** How far to either side of the middle of a tunnel's tracks its trains need. In rooms. */
+export const TRACK_CLEAR = 0.69;
+
 /**
  * Every room this near a point of a track, a platform's track or a hall is
  * taken for it whole. In rooms. A tunnel's wall is as near its track as a train
- * lets it be: with the points half a room apart, 0.69 from its middle.
+ * lets it be: with the points half a room apart, `TRACK_CLEAR` from its middle.
  */
 export const TRACK_TAKES_WITHIN = {
   tunnel: 0.74,

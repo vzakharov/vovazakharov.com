@@ -33,6 +33,7 @@ export {
   armsHand,
   type Axes,
   BALL_AT,
+  bentHand,
   CM,
   grippingHand,
   hand,

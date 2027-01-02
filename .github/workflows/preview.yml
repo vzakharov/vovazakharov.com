@@ -32,6 +32,7 @@ concurrency:
 # As in deploy.yml.
 env:
   NEXT_PUBLIC_CUBE_SLANTS: ${{ vars.CUBE_SLANTS }}
+  NEXT_PUBLIC_CUBE_TUNNEL_SLANTS: ${{ vars.CUBE_TUNNEL_SLANTS }}
 
 jobs:
   publish:

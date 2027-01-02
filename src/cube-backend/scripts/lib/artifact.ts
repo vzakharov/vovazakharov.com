@@ -14,6 +14,9 @@ export const SERVERLESS = {
   'process.env.NEXT_PUBLIC_CUBE_SLANTS': JSON.stringify(
     process.env.NEXT_PUBLIC_CUBE_SLANTS ?? 'on',
   ),
+  'process.env.NEXT_PUBLIC_CUBE_TUNNEL_SLANTS': JSON.stringify(
+    process.env.NEXT_PUBLIC_CUBE_TUNNEL_SLANTS ?? 'on',
+  ),
 } as const;
 
 /** `page` holding `text` in place of `slot`. */

@@ -13,14 +13,15 @@ import {
   patchBy,
 } from '../../footing';
 import { STEPS_DOWN } from '../../metro';
-import { type InRoomOf, type Quad, type Room, STEPS } from '../../room';
+import type { InRoomOf, Quad, Room } from '../../room';
+import { type WallsIn, wallsIn } from '../../setting';
 import {
+  type Corner,
   CORNERS,
   doorSides,
-  HALVES,
+  halfAt,
   type Laid,
-  opens,
-  wallsAround,
+  turnedCorner,
 } from '../../wall';
 import { blockOver, type Made } from './solid';
 
@@ -45,6 +46,20 @@ const CAGE = {
 /** A bulb on a tunnel's wall: where it hangs in its room, and by which side of it. */
 type Bulb = InRoomOf & BySide & WithAlong;
 
+/** Where along the wall on `side` of a room the middle is of what a slanted wall leaves of it, null where that is nothing. */
+function middleOn(
+  [lefts, rights]: WallsIn['halves'],
+  side: Corner,
+): number | null {
+  const ends = [
+    ...(lefts[side] ? [turnedCorner(side, 3)] : []),
+    ...(rights[side] ? [side] : []),
+  ];
+  const [one, other = one] = ends.map((corner) => halfAt(side, corner));
+  if (one === undefined || other === undefined) return null;
+  return (1 + one + other) / 4;
+}
+
 /** The bulbs on the walls of `room`, standing as `footing` has it: one over each door, and one every so often with no door by. */
 export function bulbsIn(walls: Laid, footing: Footing, room: Room): Bulb[] {
   if (!isSunk(footing)) return [];
@@ -54,14 +69,11 @@ export function bulbsIn(walls: Laid, footing: Footing, room: Room): Bulb[] {
     return over.map((side) => ({ room, side, along: DOORWAY_CUT.middle }));
   // Two rows apart, so that those on the far wall come between those on the near.
   if ((room.x + 2n * room.y) % EVERY !== 0n) return [];
-  const around = wallsAround(room);
-  // Half a wall is no wall to hang one in the middle of.
-  const bare = CORNERS.find(
-    (side) =>
-      !opens(walls, room, STEPS[side]) &&
-      HALVES.every((half) => walls.slants.stands(around[side], half)),
-  );
-  return bare === undefined ? [] : [{ room, side: bare, along: 0.5 }];
+  const { halves } = wallsIn(walls, room);
+  return CORNERS.flatMap((side) => {
+    const along = middleOn(halves, side);
+    return along === null ? [] : [{ room, side, along }];
+  }).slice(0, 1);
 }
 
 /** Where in its room a bulb is. */

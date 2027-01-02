@@ -27,6 +27,11 @@ declare namespace NodeJS {
      * has them slant. The page and the Worker have to be built with the same.
      */
     NEXT_PUBLIC_CUBE_SLANTS?: string;
+    /**
+     * `off` keeps the walls of the metro's tunnels straight where the others
+     * slant; otherwise as `NEXT_PUBLIC_CUBE_SLANTS`.
+     */
+    NEXT_PUBLIC_CUBE_TUNNEL_SLANTS?: string;
     /** `1` lists hidden documents under `next dev`; see `isListed`. */
     SHOW_HIDDEN?: string;
   }

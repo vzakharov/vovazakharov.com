@@ -57,20 +57,30 @@ describe('slipAt', () => {
     }
   });
 
-  it('slides one foot in a good many, twice as many at a run', () => {
+  it('slides a foot seldom at a walk, and often at a run', () => {
     const [walking, running] = [shareSliding(false), shareSliding(true)];
-    assert.ok(Math.abs(walking - 1 / 14) < 0.02, String(walking));
+    assert.ok(Math.abs(walking - 1 / 30) < 0.01, String(walking));
     assert.ok(Math.abs(running - 1 / 7) < 0.02, String(running));
   });
 
   it('goes either way, every other step a little crooked', () => {
-    const slips = spots.map((spot) => slipAt(spot, false, []));
+    const slips = spots.map((spot) => slipAt(spot, true, []));
     const right = slips.filter(({ leansTo }) => leansTo === 1).length;
     assert.ok(Math.abs(right / slips.length - 0.5) < 0.05);
     for (const { howBad } of slips) {
       assert.ok(
         (howBad >= 0 && howBad <= 0.2) || (howBad >= 0.6 && howBad <= 1),
       );
+    }
+  });
+
+  it('is milder at a walk than at a run, wherever the foot comes down', () => {
+    for (const spot of spots) {
+      const [walked, ran] = [false, true].map(
+        (isRunning) => slipAt(spot, isRunning, []).howBad,
+      );
+      assert.ok(walked !== undefined && ran !== undefined);
+      assert.ok(walked <= 0.6 * ran + 1e-9, `${walked} to ${ran}`);
     }
   });
 

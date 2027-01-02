@@ -1,10 +1,18 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { groundAt, type Room } from '@/cube/entities/world';
+import { dot3 } from '@/gpu/shared/view';
+
+import { groundAt, minus, type Room } from '@/cube/entities/world';
 import { cellsFrom, METRO_FLOOR } from '@/cube/entities/world/index.test-only';
 
-import { CLIMB_TIME, LEAN_TIME, plantedWalls, tippedBy } from '../../body';
+import {
+  CLIMB_TIME,
+  LEAN_TIME,
+  plantedWalls,
+  tippedBy,
+  viewOf,
+} from '../../body';
 import {
   BODY_RADIUS,
   EYE_HEIGHT,
@@ -68,6 +76,24 @@ describe('play, a climb onto a platform', () => {
     const last = played.at(-1);
     assert.ok(last);
     assert.deepEqual(handsOf(last), []);
+  });
+
+  it('has both arms come from beside the eye, so that no screen shows where they end', () => {
+    const climb = walked(standingOn(0.75), ways, isUp, null, 300).filter(
+      (player) => handsOf(player).length > 0,
+    );
+    assert.ok(climb.length > 30);
+    for (const player of climb) {
+      const { eye, ahead: gaze, right } = viewOf(player.pose);
+      const sleeves = handsOf(player)
+        .filter(({ surface }) => surface === 'fabric')
+        .flatMap(({ corners }) => corners.map((corner) => minus(corner, eye)));
+      for (const side of [1, -1]) {
+        const arm = sleeves.filter((at) => dot3(at, right) * side > 0);
+        assert.ok(Math.min(...arm.map((at) => dot3(at, gaze))) <= 0);
+        assert.ok(Math.min(...arm.map((at) => Math.hypot(...at))) > 0.03);
+      }
+    }
   });
 
   it('waits for a body to lean on the edge, and for its face to be to it', () => {

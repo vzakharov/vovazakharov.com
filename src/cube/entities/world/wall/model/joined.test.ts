@@ -26,6 +26,7 @@ const NONE: Sides = [false, false, false, false];
 const slants = slantsOf(pathWalls(STAIRS), {
   hasDoor: () => false,
   isSquare: () => false,
+  tunnelCornerOf: () => null,
 });
 
 const suite =

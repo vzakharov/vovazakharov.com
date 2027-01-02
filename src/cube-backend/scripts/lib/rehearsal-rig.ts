@@ -148,6 +148,8 @@ export async function rehearsed(
         `CUBE_SECRET:${SECRET}`,
         '--define',
         `process.env.NEXT_PUBLIC_CUBE_SLANTS:'${process.env.NEXT_PUBLIC_CUBE_SLANTS ?? 'on'}'`,
+        '--define',
+        `process.env.NEXT_PUBLIC_CUBE_TUNNEL_SLANTS:'${process.env.NEXT_PUBLIC_CUBE_TUNNEL_SLANTS ?? 'on'}'`,
         '--show-interactive-dev-session=false',
       ],
       REPO_ROOT,

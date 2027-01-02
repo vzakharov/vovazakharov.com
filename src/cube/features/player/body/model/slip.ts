@@ -40,14 +40,19 @@ const Footholds = roll.struct({
 
 const footholds = rollWith(Footholds, plantedWord);
 
-/** The share of a track's footholds a foot slides off, at a walk and at a run. */
-const SLIDES = { walking: 1 / 14, running: 1 / 7 } as const;
-/** The least size of a slip that is a foot sliding, and the most of one that is only an uneven step. */
-const SLIDING = 0.6;
-const UNEVEN = 0.2;
+/**
+ * What a track does to a walk and to a run: the share of its footholds a foot
+ * slides off, how bad that is at the least and the most, and how bad a step
+ * that is only uneven can be.
+ */
+const GAITS = {
+  walking: { slides: 1 / 30, sliding: [0.35, 0.6], uneven: 0.08 },
+  running: { slides: 1 / 7, sliding: [0.6, 1], uneven: 0.2 },
+} as const;
 
 /** Whether the foot slid, and did not just come down crooked. */
-export const isSliding = ({ howBad }: Slip): boolean => howBad >= SLIDING;
+export const isSliding = ({ howBad }: Slip): boolean =>
+  howBad >= GAITS.walking.sliding[0];
 
 /**
  * What comes of a footfall on a track at `at`, the sleeper there doing the same
@@ -66,12 +71,12 @@ export function slipAt(
     east: Math.floor(u * FOOTHOLDS),
     south: Math.floor(v * FOOTHOLDS),
   });
-  const slides =
-    gives < SLIDES[isRunning ? 'running' : 'walking'] &&
-    !slips.some((slip) => isSliding(slip));
+  const gait = GAITS[isRunning ? 'running' : 'walking'];
+  const [least, most] = gait.sliding;
+  const slides = gives < gait.slides && !slips.some((slip) => isSliding(slip));
   return {
     leansTo: side === 1 ? 1 : -1,
-    howBad: slides ? lerp(SLIDING, 1, size) : UNEVEN * size,
+    howBad: slides ? lerp(least, most, size) : gait.uneven * size,
     slidFor: 0,
   };
 }

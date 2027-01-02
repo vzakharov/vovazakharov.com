@@ -29,5 +29,6 @@ export {
   lengthBetween,
   type Spot,
   squaredBetween,
+  stretchesApart,
   wayBetween,
 } from './model/spots';

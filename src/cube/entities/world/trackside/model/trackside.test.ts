@@ -16,7 +16,14 @@ import {
   roomKey,
   STEPS,
 } from '../../room';
-import { doorSides, HALVES, opens, planted, wallsAround } from '../../wall';
+import {
+  doorSides,
+  halfAt,
+  opens,
+  planted,
+  turnedCorner,
+  wallsAround,
+} from '../../wall';
 import { bulbAt, bulbQuads, bulbsIn, mouthsIn } from './bulb';
 import { ground } from './ground';
 import { tracks } from './track';
@@ -117,20 +124,29 @@ describe('what a track’s rooms are built with', () => {
 });
 
 describe('a tunnel’s lights', () => {
-  it('has a bulb over every door, and the rest on walls with nothing in them', () => {
-    let [doors, bare] = [0, 0];
+  it('has a bulb over every door, and the rest in the middle of what there is of a wall', () => {
+    let [doors, bare, halved] = [0, 0, 0];
     for (const { room, footing } of footed) {
       const hasDoor = doorSides(walls, room);
       const bulbs = bulbsIn(walls, footing, room);
       for (const bulb of bulbs) {
-        const { side } = bulb;
+        const { side, along } = bulb;
         assert.ok(!opens(walls, room, STEPS[side]) || hasDoor[side]);
         if (hasDoor[side]) doors += 1;
         else {
           bare += 1;
           const wall = wallsAround(room)[side];
-          for (const half of HALVES)
+          const cuts = new Set(
+            walls.slants.cutsOf(room).map(({ corner }) => corner),
+          );
+          for (const corner of [side, turnedCorner(side, 3)]) {
+            const half = halfAt(side, corner);
+            // Half a wall has its bulb in its middle, clear of the other half.
+            if (along !== 0.5 && half === (along > 0.5 ? 0 : 1)) continue;
             assert.ok(walls.slants.stands(wall, half), roomKey(room));
+            assert.ok(!cuts.has(corner), roomKey(room));
+          }
+          if (along !== 0.5) halved += 1;
         }
         const at = bulbAt(bulb);
         assert.ok(at[1] < CEILING_HEIGHT);
@@ -141,7 +157,7 @@ describe('a tunnel’s lights', () => {
         assert.equal(over, hasDoor.filter(Boolean).length);
       } else assert.equal(bulbs.length, 0, 'a station has lamps of its own');
     }
-    assert.ok(doors > 0 && bare > 0);
+    assert.ok(doors > 0 && bare > halved && halved > 0);
   });
 
   it('is lit by the stations at its ends', () => {

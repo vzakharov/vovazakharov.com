@@ -11,6 +11,7 @@ export {
   type Grounds,
   METRO_FLOOR,
   ROOM_GROUNDS,
+  TRACK_CLEAR,
   type WithDresses,
   type WithStations,
 } from './model/rooms';

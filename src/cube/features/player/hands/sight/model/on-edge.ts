@@ -1,7 +1,7 @@
 import {
+  bentHand,
   blended,
   CM,
-  hand,
   HAND_LOOSE,
   handAxes,
   plus,
@@ -12,7 +12,7 @@ import {
 } from '@/cube/entities/world';
 
 import { type Climbing, handsUpAt, viewOf } from '../../../body';
-import { fromEye } from '../../hold';
+import { fromEye, SHOULDER } from '../../hold';
 
 /** How far from each other the hands of a whole body go to an edge, each from the middle, in room sides. */
 const APART = 0.036;
@@ -42,9 +42,11 @@ export function handsOnEdge(
         times(right, out * APART * scale),
       ),
     );
-    return hand(
+    const [by, beside, over] = SHOULDER;
+    return bentHand(
       blended(hanging([ahead, out * aside, below]), on, up),
       handAxes(toward, [0, -1, 0], side),
+      hanging([by, out * beside, over]),
       scale,
       under,
       HAND_LOOSE,

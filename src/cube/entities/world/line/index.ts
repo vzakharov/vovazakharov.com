@@ -10,6 +10,7 @@ export {
   placeOfCorner,
   type Spot,
   squaredBetween,
+  stretchesApart,
   TOWN,
 } from './grid';
 export {

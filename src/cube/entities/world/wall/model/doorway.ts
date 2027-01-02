@@ -20,7 +20,7 @@ import { type Slanted, STRAIGHT } from './corner';
 import { doorFrame, type Facing } from './door';
 import { isPortal } from './portal';
 import { restroomIn } from './restroom';
-import { slantsOf, type WithRestrooms } from './slant';
+import { slantsOf, tunnelCorners, type WithRestrooms } from './slant';
 import { kindIn } from './wall-kinds';
 import { mazeWalls, type Walls, type WithMetro } from './walls';
 
@@ -80,7 +80,14 @@ export function mazeDoored(rolled: RolledMaze): Laid {
     slants:
       process.env.NEXT_PUBLIC_CUBE_SLANTS === 'off'
         ? STRAIGHT
-        : slantsOf(walls, { hasDoor, isSquare }),
+        : slantsOf(walls, {
+            hasDoor,
+            isSquare,
+            tunnelCornerOf:
+              process.env.NEXT_PUBLIC_CUBE_TUNNEL_SLANTS === 'off'
+                ? () => null
+                : tunnelCorners(rolled, walls, hasDoor),
+          }),
   };
 }
 

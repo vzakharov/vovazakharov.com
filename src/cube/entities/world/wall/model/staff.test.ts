@@ -35,7 +35,7 @@ const inkOn = (wall: DoorWall, leaf = SHUT): Quad[] =>
   doorLeaf(wall, leaf).filter(({ paint }) => paint === INK);
 
 describe('the words on the door of a backroom', () => {
-  it('are on every door between one and the rest of the world, and read from outside', () => {
+  it('are on every door into one from the maze, read from there, and on none from the tracks', () => {
     const outside = new Set<string>();
     for (const wall of doors) {
       const behind = staffBehind(rolled, wall);
@@ -47,10 +47,15 @@ describe('the words on the door of a backroom', () => {
         assert.equal(behind, null);
         continue;
       }
-      assert.equal(behind, isNear ? -1 : 1);
       const reader = isNear ? far : near;
       outside.add(rolled.groundOf(reader));
       const ink = inkOn(wall);
+      if (rolled.groundOf(reader) !== 'maze') {
+        assert.equal(behind, null);
+        assert.deepEqual(ink, []);
+        continue;
+      }
+      assert.equal(behind, isNear ? -1 : 1);
       assert.equal(ink.length, staffPrint(n).length);
       for (const { room } of ink) assert.deepEqual(room, reader);
     }
