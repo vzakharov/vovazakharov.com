@@ -5,5 +5,5 @@
  */
 
 export { lost, notifying, pushedBy, shownIn } from './model/pushing';
-export { untold } from './model/telling';
+export { retold, untold } from './model/telling';
 export { knowing, visiting } from './model/visiting';

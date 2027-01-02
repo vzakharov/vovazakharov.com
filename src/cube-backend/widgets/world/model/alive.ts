@@ -53,7 +53,8 @@ export function comesAlive(
     const own = hung.find((entry) => isPinnedThere(creature, entry));
     if (own !== undefined) {
       write({ ...own, reserved: 0, creature: name });
-      ledger.keepWoken(name, own.receipt.by, now);
+      const { by } = own.receipt;
+      if (by !== NOBODYS_ID) ledger.keepWoken(name, by, now);
       continue;
     }
     write({

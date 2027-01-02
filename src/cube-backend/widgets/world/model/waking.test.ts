@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { TAX_WAITS } from '@/cube/shared/backend-protocol';
+import { NOBODYS_ID, TAX_WAITS } from '@/cube/shared/backend-protocol';
 
 import { paidBy, TAX, waited } from './arriving.test-kit';
 import { ANNA, BORIS, HERE, hungIn, ONE } from './drawings.test-kit';
@@ -52,6 +52,22 @@ describe('a creature that came alive out of a player’s drawing', () => {
     assert.equal(world.tend({ room: HERE, seq, fate: 'hidden' }), null);
     assert.deepEqual(wokenOf(await world.signedIn(ANNA)), []);
     assert.equal(await anna.ask(visit), 'gone');
+  });
+
+  it('is no news to whoever’s name is taken off it, nor to whoever signs it next', async () => {
+    const { world, anna, creature } = await awoken();
+    const signs = (by: string) =>
+      world.tend({ room: HERE, seq: hungIn(world)[0]?.seq ?? -1, by });
+    assert.equal(signs(NOBODYS_ID), null);
+    assert.deepEqual(wokenOf(anna), []);
+    assert.equal(await anna.ask(visit), 'gone');
+    assert.deepEqual(world.kept('woken'), []);
+    // Under another name it comes alive again, as nobody's still.
+    world.made.creatures = [{ ...creature, name: 'other' }];
+    world.restart();
+    assert.deepEqual(world.kept('woken'), []);
+    assert.equal(signs(BORIS), null);
+    assert.deepEqual(wokenOf(await world.signedIn(BORIS)), []);
   });
 
   it('leaves nothing of a player who deletes their data', async () => {

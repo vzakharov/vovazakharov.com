@@ -19,4 +19,4 @@ export {
 export { fallsDue, type Order, readied } from './order';
 export { type Followed, followingOf, recordingOn } from './scores';
 export { arrived, isKept, owedBy } from './taxes';
-export { lost, shownIn, untold } from './waking';
+export { lost, retold, shownIn, untold } from './waking';
