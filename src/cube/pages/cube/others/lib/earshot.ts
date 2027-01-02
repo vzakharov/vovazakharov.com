@@ -1,13 +1,19 @@
 import { lerp } from '@/scene/shared/lib/ease';
 
+import type { Underfoot } from '@/cube/shared/lib/acoustics';
+import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
+import { isPuddle, themeOf } from '@/cube/entities/theme';
 import {
   type InRoom,
   type InRoomOf,
+  isOnBed,
+  isOnSleepers,
   isPast,
   opens,
   placed,
   type Pose,
   type Room,
+  type Spotted,
   type Step,
   stepped,
   STEPS,
@@ -15,7 +21,22 @@ import {
   wallAcross,
   type Walls,
 } from '@/cube/entities/world';
+import { plantedWalls } from '@/cube/features/player';
 import { bearingOf, type Bearings, type Reach } from '@/cube/features/sound';
+
+import { columnAndRow } from '../../mesh';
+
+/** What a foot comes down on at `at`: the floor of what the room is dressed as, or, on a track's bed, the water on it, a track, or the stones about them. */
+export function underfootAt(at: Spotted): Underfoot {
+  if (!isOnBed(plantedWalls, at)) {
+    return themeOf(plantedWalls.dressOf(at)).sound.footing;
+  }
+  const [column, row] = columnAndRow(at);
+  if (isPuddle((column + at.u) * ROOM_METRES, (row + at.v) * ROOM_METRES)) {
+    return 'puddle';
+  }
+  return isOnSleepers(plantedWalls, at) ? 'sleepers' : 'gravel';
+}
 
 /** A point of a room, in the room's own frame: `up` from its floor. */
 export type Spot = InRoomOf & {

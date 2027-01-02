@@ -1,15 +1,9 @@
 import { type Step, STEPS } from '@/cube/entities/world';
 
-import {
-  type Dimming,
-  dimmingOf,
-  isDark,
-  openAmong,
-  type OpenTo,
-  stepBack,
-} from './fades';
+import { type Dimming, dimmingOf, isDark, stepBack } from './fades';
 import { LIT_TO, reach } from './lit';
 import { type Box, litBehind, type LitShape, slopeAt } from './lit-shape';
+import { byKey, openAmong, type OpenTo } from './open-to';
 import { goneFrom, isLeftTo, type Shown, type Trod } from './shown';
 
 const WHOLE_SIDE = { from: 0, to: 1 };
@@ -40,7 +34,7 @@ export const squaresIn = (shown: readonly Shown[], trod: Trod): LitShape[] =>
  * half of the wall there is gone.
  */
 export function* seamsIn(shown: readonly Shown[]): Generator<Box> {
-  const openTo = openAmong(shown);
+  const openTo = openAmong(byKey(shown));
   for (const room of shown) {
     const half = SEAM / 2 / room.at.side;
     const deep = [EDGE - half, EDGE + half] as const;
@@ -77,7 +71,7 @@ function isRounded(
  * own, or the light would break off short where they meet.
  */
 export function* dimmedIn(shown: readonly Shown[]): Generator<Dimming> {
-  const openTo = openAmong(shown);
+  const openTo = openAmong(byKey(shown));
   for (const room of shown) {
     for (const [i, one] of STEPS.entries()) {
       if (isDark(room, one)) {

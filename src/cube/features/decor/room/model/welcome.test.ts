@@ -13,7 +13,7 @@ import {
   lotSign,
   type LyingPen,
   maze,
-  mazeDoored,
+  mazeBuilt,
   planted,
   type Room,
   roomKey,
@@ -87,7 +87,7 @@ describe('welcomeIn', () => {
   it('has neither in a room for sale', async () => {
     const rooms = [box.room, pen.room];
     const isEnd = endsOf(await holesOf(planted, [FIRST, ...rooms]));
-    const walls = mazeDoored(maze(planted));
+    const walls = mazeBuilt(maze(planted));
     const lots = { ...pick(UNALTERED, 'sold'), viewer: null };
     for (const room of rooms) {
       assert.equal(lotSign(walls, lots, room, isEnd), null);

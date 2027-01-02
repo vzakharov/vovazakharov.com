@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { isDeepStrictEqual } from 'node:util';
 
+import { pick } from '@/kernel/shared/lib/collections';
+
 import { maze } from '../../maze';
 import {
   cellsFrom,
@@ -38,7 +40,11 @@ const at = (east: number, south: number): Room => ({
 /** A staircase down and to the east: four bends between its two ends. */
 const STAIRS = [at(0, 0), at(0, 1), at(1, 1), at(1, 2), at(2, 2), at(2, 3)];
 
-const none = { hasDoor: () => false, isRestroom: () => false };
+const none = {
+  hasDoor: () => false,
+  isSquare: () => false,
+  tunnelCornerOf: () => null,
+};
 
 const slanted = (
   paths: Room[][],
@@ -46,6 +52,12 @@ const slanted = (
 ): Slants => slantsOf(pathWalls(...paths), { ...none, ...kept });
 
 const isOne = (room: Room) => (other: Room) => roomKey(other) === roomKey(room);
+
+/** The staircase, `rooms` of it a tunnel's that are cut across their corner 3. */
+const tunnelled = (rooms: Room[]): Slants =>
+  slanted([STAIRS], {
+    tunnelCornerOf: (room) => (rooms.some(isOne(room)) ? 3 : null),
+  });
 
 describe('slantsOf', () => {
   it('cuts each bend of a staircase across its closed corner', () => {
@@ -95,7 +107,7 @@ describe('slantsOf', () => {
 
   it('takes no corner off a restroom', () => {
     const { cutsOf, stands } = slanted([STAIRS], {
-      isRestroom: isOne(at(2, 1)),
+      isSquare: isOne(at(2, 1)),
     });
     assert.deepEqual(cutsOf(at(2, 1)), []);
     assert.equal(stands(wallAcross(at(2, 1), STEPS[1]), 0), true);
@@ -115,6 +127,33 @@ describe('slantsOf', () => {
     const behind = [at(1, -1), at(1, 0), at(2, 0), at(2, 1)];
     const { cutsOf } = slanted([STAIRS, behind]);
     assert.deepEqual(cutsOf(at(1, 1)), [{ corner: 3, beyond: at(2, 1) }]);
+  });
+
+  it('walls in the corner it takes off a tunnel, in line with another or not', () => {
+    const { cutsOf, stands } = slanted([[at(0, 0), at(0, 1), at(1, 1)]], {
+      tunnelCornerOf: (room) => (isOne(at(0, 1))(room) ? 1 : null),
+    });
+    assert.deepEqual(cutsOf(at(0, 1)), [{ corner: 1, beyond: null }]);
+    for (const half of HALVES)
+      assert.equal(stands(wallAcross(at(0, 1), STEPS[2]), half), true);
+  });
+
+  it('gives a tunnel the corner between two cuts of its own, and none between one and the maze’s', () => {
+    const upper = [at(1, 1), at(2, 2)];
+    const between = at(2, 1);
+    assert.deepEqual(tunnelled(upper).cutsOf(between), [
+      { corner: 1, beyond: at(2, 2) },
+    ]);
+    const mixed = tunnelled(upper.slice(1));
+    assert.equal(mixed.cutsOf(at(1, 1)).length, 1);
+    assert.equal(mixed.cutsOf(at(2, 2)).length, 1);
+    assert.deepEqual(mixed.cutsOf(between), []);
+    for (const side of [1, 2] as const)
+      for (const half of HALVES)
+        assert.equal(
+          mixed.stands(wallAcross(between, STEPS[side]), half),
+          true,
+        );
   });
 
   it('leaves no half wall with a free end', () => {
@@ -195,7 +234,9 @@ describe('the planted maze’s slants', () => {
         {
           hasDoor: (one) =>
             wallsAround(told(one)).some((wall) => walls.isDoor(wall)),
-          isRestroom: (one) => walls.isRestroom(told(one)),
+          isSquare: (one) =>
+            walls.groundOf(told(one)) !== 'maze' || walls.isRestroom(one),
+          ...pick(none, 'tunnelCornerOf'),
         },
       );
       for (const of of [room, ...CORNERS.map((one) => roomAcross(room, one))])

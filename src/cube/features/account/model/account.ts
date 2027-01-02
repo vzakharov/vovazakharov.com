@@ -91,6 +91,8 @@ let turnedAway: boolean | null = null;
 let store: Storage | null = null;
 let booted = false;
 const listeners = new Set<() => void>();
+/** What is done before a player who signs out is gone. */
+const partings = new Set<() => Promise<void>>();
 
 export const heldNow = (): Held => held;
 
@@ -111,6 +113,11 @@ export function onErased(hear: (player: string) => void): void {
     if (step.at === 'erased' && step.player !== null) hear(step.player);
   });
 }
+
+/** Has `part` done as a player signs out, while the page is still theirs to the world; they are signed out whether or not it fails. */
+export const onLeaving = (part: () => Promise<void>): void => {
+  partings.add(part);
+};
 
 /** Makes `next` what is held, keeps it where this browser keeps anything. */
 function hold(next: Held): void {
@@ -191,6 +198,9 @@ function leave(step: SignInStep): void {
  */
 export async function logOut(): Promise<void> {
   stepTo({ at: 'busy' });
+  await Promise.all(
+    [...partings].map(async (part) => part().catch(reportError)),
+  );
   await copy.leave().catch(reportError);
   keeping.finish();
   leave(IDLE);

@@ -5,8 +5,8 @@
  * somebody bought; `trim` is what stands proud of a wall — pillars, posts.
  * From `metal` on are the stuffs things in a room are made of, drawn alike
  * on every floor and tinted by the face's paint; `flame` is paper cut to a
- * flame's shape, alight all over in its paint, and `held` a board in the
- * player's own hands, which they can read in the dark.
+ * flame's shape, alight all over in its paint, and `held` a board that can be
+ * read in the dark, as those in the player's own hands are.
  */
 export const SURFACES = [
   'wall',

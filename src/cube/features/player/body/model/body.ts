@@ -1,20 +1,24 @@
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import { BODY_RADIUS } from '@/cube/shared/lib/body';
+import { PIER_WIDE } from '@/cube/shared/structure';
 import {
   type Ajar,
   type DoorWall,
   EXIT,
+  groundAt,
   type InRoom,
   isSameWall,
   leafLine,
   type Pose,
   type Room,
   roomBeyond,
+  type Segment,
   slantLine,
   type Slants,
   stepped,
   STEPS,
   STRAIGHT,
+  underfootOf,
 } from '@/cube/entities/world';
 
 import { isInRoom, onWall, OPEN_ANGLE, type Ways } from './door';
@@ -25,8 +29,6 @@ const PASSES = 4;
 /** The radius of a body at `scale`. */
 export const radiusAt = (scale: number): number => BODY_RADIUS * scale;
 
-type Segment = { a: InRoom; b: InRoom };
-
 /** A length of a wall, from and to, in room sides from its north or west end. */
 type Span = readonly [number, number];
 
@@ -35,6 +37,12 @@ const WHOLE: readonly Span[] = [[0, 1]];
 const FIRST: readonly Span[] = [[0, 0.5]];
 const SECOND: readonly Span[] = [[0.5, 1]];
 const NONE: readonly Span[] = [];
+
+/** What stands of a wall that is an arch: its piers. */
+const PIERS: readonly Span[] = [
+  [0, PIER_WIDE],
+  [1 - PIER_WIDE, 1],
+];
 
 /** What stands of a wall a doorway is cut in: either side of the cut. */
 const JAMBS: readonly Span[] = [
@@ -60,19 +68,21 @@ const slantedIn = (
   });
 
 /**
- * The closed walls a body in `pose`'s room can touch, as segments on the
- * lines `u = 0`, `u = 1`, `v = 0` and `v = 1` of that room's frame, and the
- * slanted ones across its corners and those of the rooms beside it. The closed
- * walls' ends are the door jambs; floor 1's wall stands either side of the
- * doorway out of the cube, and so does the wall of the door `walls` holds
- * ajar, whose leaf stands where it has turned to. One still turning into the
- * body's own room goes past the body instead, which it would pin to the wall.
+ * The closed walls a body in `pose`'s room can touch, as segments on the lines
+ * `u = 0`, `u = 1`, `v = 0` and `v = 1` of that room's frame, the piers of
+ * arches among them, and the slanted ones across its corners and those of the
+ * rooms beside it. The closed walls' ends are the door jambs; floor 1's wall
+ * stands either side of the doorway out of the cube, and so does the wall of
+ * the door `walls` holds ajar, whose leaf stands where it has turned to. One
+ * still turning into the body's own room goes past the body instead, which it
+ * would pin to the wall.
  */
 export function closedWalls(pose: Pose, walls: Ways): Segment[] {
   const { n, x, y } = pose;
   const { slants = STRAIGHT } = walls;
   const ajar = walls.ajar ?? null;
-  const standing = (wall: DoorWall): readonly Span[] => {
+  const standing = (wall: DoorWall, isOpen: boolean): readonly Span[] => {
+    if (isOpen) return walls.isArch?.(wall) === true ? PIERS : NONE;
     if (
       isSameWall(wall, EXIT.wall) ||
       (ajar !== null && isSameWall(wall, ajar))
@@ -91,22 +101,20 @@ export function closedWalls(pose: Pose, walls: Ways): Segment[] {
     for (const line of [0, 1]) {
       const edge = BigInt(line - 1);
       const east = { n, x: x + edge, y: y + big, isEast: true };
-      if (!walls.isOpenEast(n, east.x, east.y)) {
-        for (const [from, to] of standing(east)) {
-          segments.push({
-            a: { u: line, v: d + from },
-            b: { u: line, v: d + to },
-          });
-        }
+      const isEastOpen = walls.isOpenEast(n, east.x, east.y);
+      for (const [from, to] of standing(east, isEastOpen)) {
+        segments.push({
+          a: { u: line, v: d + from },
+          b: { u: line, v: d + to },
+        });
       }
       const south = { n, x: x + big, y: y + edge, isEast: false };
-      if (!walls.isOpenSouth(n, south.x, south.y)) {
-        for (const [from, to] of standing(south)) {
-          segments.push({
-            a: { u: d + from, v: line },
-            b: { u: d + to, v: line },
-          });
-        }
+      const isSouthOpen = walls.isOpenSouth(n, south.x, south.y);
+      for (const [from, to] of standing(south, isSouthOpen)) {
+        segments.push({
+          a: { u: d + from, v: line },
+          b: { u: d + to, v: line },
+        });
       }
     }
   }
@@ -119,7 +127,8 @@ function leafOf(pose: Pose, ajar: Ajar): Segment {
   return { a: onWall(pose, ajar, hinge, 0), b: onWall(pose, ajar, ...edge) };
 }
 
-function closestOn({ a, b }: Segment, p: InRoom): InRoom {
+/** The point of a segment nearest `p`. */
+export function closestOn({ a, b }: Segment, p: InRoom): InRoom {
   const du = b.u - a.u;
   const dv = b.v - a.v;
   const t = ((p.u - a.u) * du + (p.v - a.v) * dv) / (du * du + dv * dv);
@@ -127,16 +136,22 @@ function closestOn({ a, b }: Segment, p: InRoom): InRoom {
   return { u: a.u + clamped * du, v: a.v + clamped * dv };
 }
 
+/** What a body keeps off, and how far off it. */
+type Kept = { segments: readonly Segment[]; clearance: number };
+
 /** `p` pushed straight out of every segment it overlaps, which slides it. */
-function pushOut(p: InRoom, segments: Segment[], radius: number): InRoom {
+function pushOut(p: InRoom, kept: readonly Kept[]): InRoom {
+  const all = kept.flatMap(({ segments, clearance }) =>
+    segments.map((segment) => ({ segment, clearance })),
+  );
   let { u, v } = p;
   for (let pass = 0; pass < PASSES; pass += 1) {
     let moved = false;
-    for (const segment of segments) {
+    for (const { segment, clearance } of all) {
       const q = closestOn(segment, { u, v });
       const distance = Math.hypot(u - q.u, v - q.v);
-      if (distance < radius && distance > 0) {
-        const scale = radius / distance;
+      if (distance < clearance && distance > 0) {
+        const scale = clearance / distance;
         u = q.u + (u - q.u) * scale;
         v = q.v + (v - q.v) * scale;
         moved = true;
@@ -159,27 +174,40 @@ function rebase(w: number): [number, bigint] {
   return up < 1 ? [up, -1n] : [0, 0n];
 }
 
+/** How far under an edge a body's feet are for all its width to keep clear of it, in room sides. */
+export const WHOLLY_UNDER = 0.1;
+
 /**
  * `pose` moved by `(du, dv)` room sides, colliding as a body of its scale and
  * changing rooms. Each sub-step moves under half the radius, so a centre that
- * starts clear of a zero-thickness wall cannot reach its far side in one.
+ * starts clear of a zero-thickness wall cannot reach its far side in one. The
+ * edge of a platform is in the way of one whose feet are under it: `feet` is how
+ * high they are off its floor, those of one on the ground where left out.
  */
 export function walk<P extends Pose>(
   pose: P,
   du: number,
   dv: number,
   walls: Ways,
+  feet?: number,
 ): P {
   const radius = radiusAt(pose.scale);
   const steps = Math.max(1, Math.ceil(Math.hypot(du, dv) / (radius / 2)));
   let { x, y, u, v } = pose;
-  let segments = closedWalls(pose, walls);
+  const inTheWay = (room: Pose) => {
+    const { rails, ledges } = underfootOf(walls, room);
+    return { ledges, solid: [...closedWalls(room, walls), ...rails] };
+  };
+  let { solid, ledges } = inTheWay(pose);
   for (let index = 0; index < steps; index += 1) {
-    ({ u, v } = pushOut(
-      { u: u + du / steps, v: v + dv / steps },
-      segments,
-      radius,
-    ));
+    const to = { u: u + du / steps, v: v + dv / steps };
+    const kept: Kept[] = [{ segments: solid, clearance: radius }];
+    if (ledges.length > 0) {
+      const under = -(feet ?? groundAt(walls, { ...pose, x, y, u, v }));
+      const clearance = radius * Math.min(1, under / WHOLLY_UNDER);
+      if (clearance > 0) kept.push({ segments: ledges, clearance });
+    }
+    ({ u, v } = pushOut(to, kept));
     const [nu, sx] = rebase(u);
     const [nv, sy] = rebase(v);
     u = nu;
@@ -187,7 +215,7 @@ export function walk<P extends Pose>(
     if (sx !== 0n || sy !== 0n) {
       x += sx;
       y += sy;
-      segments = closedWalls({ ...pose, x, y }, walls);
+      ({ solid, ledges } = inTheWay({ ...pose, x, y }));
     }
   }
   return { ...pose, x, y, u, v };

@@ -3,9 +3,10 @@ import { useEffect, useRef } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
 
+import { nightAt, wakingAt } from '@/cube/entities/world';
 import { creatureLink } from '@/cube/features/creatures';
 
-import { hourOf, left, nightsFrom, stateOf } from '../../nights';
+import { hourOf, left } from '../../nights';
 import type { WakingAt } from '../../waking';
 import { COPY, Place } from '../../words';
 import { ClockFace } from './clock-face';
@@ -23,10 +24,9 @@ export function WakingCard({ waking, epochMs }: WakingAt) {
       cardRef.current?.scrollIntoView();
   }, [name]);
   const strayed = useStrayed(waking);
-  const [night] = nightsFrom(pace, { epochMs }, 1);
-  if (night === undefined) return null;
+  const night = nightAt(pace, { epochMs });
   const { stirsAt, outAt, backAt } = night;
-  const state = stateOf(night, epochMs);
+  const state = wakingAt(night, epochMs);
   const back = hourOf(backAt);
   const ahead = { left: left(outAt - epochMs) };
   const told = {

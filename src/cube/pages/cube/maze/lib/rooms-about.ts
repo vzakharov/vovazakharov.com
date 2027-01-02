@@ -5,6 +5,7 @@ import {
   type GridSquare,
   type HoleOf,
   holesOf,
+  isRoom,
   type Laid,
   opens,
   planted,
@@ -65,6 +66,28 @@ export function roomsNext(
     ...(hole === null ? [] : [under(room, hole)]),
   ];
 }
+
+/** How many rooms past those drawn their drawing asks about: a slanted wall is there or not by what is round it. */
+const ASKED_PAST = 2n;
+
+const ASKED_ROUND = [-ASKED_PAST, ASKED_PAST].flatMap((east) =>
+  [-ASKED_PAST, ASKED_PAST].map((south) => ({ east, south })),
+);
+
+/** The squares all that is drawn of `view` is read from. */
+export const squaresDrawn = (view: View): GridSquare[] =>
+  distinctSquares(
+    [...slabRooms(view), ...view.below]
+      .flatMap(({ n, x, y }) =>
+        ASKED_ROUND.map(({ east, south }) => ({
+          n,
+          x: x + east,
+          y: y + south,
+        })),
+      )
+      .filter(({ n, x, y }) => isRoom(n, x, y))
+      .map((room) => squareHolding(room)),
+  );
 
 /**
  * The squares a walk from any of `rooms` comes to next, the soonest first:

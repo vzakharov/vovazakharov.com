@@ -1,16 +1,27 @@
 /**
  * What stands between one room and the next, slanted or straight, and what gets
  * past it: doors, openings, portals, the holes in the floors. How floors are
- * laid out is `maze`'s; where a portal leads, `portal`'s.
+ * laid out is `floor`'s; where a portal leads, `portal`'s.
  */
 
 export {
   type Address,
+  carriedAddress,
   decodeAddress,
   encodeAddress,
   type Hatched,
 } from './model/address';
-export { type Gap, gapsOf } from './model/areas';
+export { isArch, type WithArches } from './model/arch';
+export { archedWall } from './model/arched-wall';
+export {
+  type Area,
+  areaKey,
+  areasOf,
+  type Gap,
+  gapsOf,
+  openNeighbours,
+  ringsFrom,
+} from './model/areas';
 export { boughtFirst, type TurnOf, turnsIn } from './model/bought-first';
 export { type Shut, shutOf } from './model/chart';
 export {
@@ -30,6 +41,7 @@ export {
   offSlant,
   onItsFloor,
   outOfWalls,
+  roomAround,
   roomsBeside,
   SIDE_MIDDLE,
   type Slanted,
@@ -55,13 +67,13 @@ export {
 } from './model/door';
 export {
   type Doored,
+  type DoorFaces,
   type Doors,
   doorSides,
   doorwayWall,
   EXIT,
   type Laid,
   mazeDoored,
-  type Sides,
   wallsAround,
   withOpen,
 } from './model/doorway';
@@ -78,14 +90,14 @@ export {
   under,
 } from './model/hole';
 export { type Joined, joinedTo } from './model/joined';
+export { alongOf, OPENINGS, wayAcross, wayWithin } from './model/maze-ways';
 export {
-  alongOf,
-  OPENINGS,
-  type Way,
-  wayAcross,
-  wayWithin,
-} from './model/maze-ways';
-export { pastWall, sightBeyond } from './model/past-portal';
+  type Night,
+  nightAt,
+  nightsFrom,
+  showingAt,
+  wakingAt,
+} from './model/nights';
 export { plant } from './model/plant';
 export { planted, plantedWord } from './model/planted';
 export {
@@ -93,8 +105,10 @@ export {
   beyondOf,
   carried,
   farSideOf,
+  isBeyond,
   isPortal,
   maintenanceOf,
+  pastDoorway,
   roomBeyond,
   wayThrough,
 } from './model/portal';
@@ -119,20 +133,8 @@ export {
   STIRS_BEFORE,
   whenItSays,
 } from './model/restroom-time';
-export {
-  furnishedRooms,
-  parent,
-  ringsFrom,
-  seenFrom,
-  type Sight,
-  sight,
-  slabRooms,
-  straightSteps,
-  type View,
-  withBelow,
-} from './model/rooms';
 export { SLANTS_TOLD_BY } from './model/slant';
-export { type Suite, suiteOf, suitesOf } from './model/suite';
-export { eastKind, southKind } from './model/wall-kinds';
+export { isLost, type Suite, suiteOf, suitesOf } from './model/suite';
+export { eastKind, kindIn, southKind } from './model/wall-kinds';
 export { opens, type Walls } from './model/walls';
 export { floorsOf, type World } from './model/world';

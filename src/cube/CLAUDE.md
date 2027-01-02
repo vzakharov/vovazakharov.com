@@ -6,7 +6,10 @@ catches a breach of any of them:
 - **Things will break.** The cube changes under whoever is in it, and what that
   does to them is the game: a change to the world reaches every room at once,
   bought ones included. It is the world that breaks, never the code: a page
-  loads every entry the ledger holds, however old.
+  loads every entry the ledger holds, however old. What a change takes from a
+  player the game itself explains, in the same words every time: the sign of a
+  bought room that is no more hangs where it hung, saying whose it was "until
+  things changed". `isLost` is where a change says which rooms it took.
 - **Nothing authored.** Every surface is a procedure of place and clock: no
   image is drawn by hand, shipped or stored. A map the GPU computes at run time
   from formulas — a wave field, a sky, the frame's own screen-space targets — is
@@ -40,9 +43,9 @@ catches a breach of any of them:
   for whoever comes next. Whatever is sold is a `Payable` with its base price in
   `entities/world/thing/model/price.ts`, dearer the higher the floor; what costs
   the same on every floor is a tax, on getting somewhere, never on a thing, with
-  its rate in the same file. A score is the one thing sold at one price
-  everywhere, `SCORE_PRICE`, kept beside its entry since `/cube/arcade` sells it
-  too and holds no floors.
+  its rate in the same file, and it stops nobody: whoever is short of it pays
+  none. A score is the one thing sold at one price everywhere, `SCORE_PRICE`,
+  kept beside its entry since `/cube/arcade` sells it too and holds no floors.
 
 A purchase is an `Entry` of the one ledger
 (`shared/backend-protocol/ledger.ts`), held by the server and copied to the

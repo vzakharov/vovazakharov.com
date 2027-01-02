@@ -8,11 +8,15 @@ import type { Glow } from '@/cube/features/player';
 
 import { columnAndRow } from '../../mesh';
 import type { Absorbed } from './absorption';
+import { type Bulblit, BULBS_MOST, bulbsAlight } from './bulblight';
 import type { Firelit } from './firelight';
 import type { OutsideLens } from './outside-lens';
 
-/** The floats of `lens-stage.wgsl`'s `Uniforms`: a matrix and seven vectors. */
-const UNIFORM_FLOATS = 16 + 7 * 4;
+/** Where the bulbs begin among the floats: past a matrix and seven vectors. */
+const BULBS_AT = 16 + 7 * 4;
+
+/** The floats of `lens-stage.wgsl`'s `Uniforms`. */
+const UNIFORM_FLOATS = BULBS_AT + BULBS_MOST * 4;
 
 /** The flame the viewer holds, by whose light too the frame is seen; null where there is none. */
 export type HandLit = { handLight: Glow | null };
@@ -23,8 +27,8 @@ type FlameLit = Firelit & HandLit;
 /** The lamps of a restroom in view with a drawing up, and the share of their light it has `left` them; null where there is none. */
 export type Lamplit = { lamps: (InRoomOf & { left: number }) | null };
 
-/** What a frame is seen by: the light of its flames and its lamps, and how much of it the viewer notices. */
-export type SeenBy = FlameLit & Lamplit & Absorbed;
+/** What a frame is seen by: the light of its flames, its lamps and its bulbs, and how much of it the viewer notices. */
+export type SeenBy = FlameLit & Lamplit & Bulblit & Absorbed;
 
 /**
  * What one pass's `Uniforms` hold, as `lens-stage.wgsl` lays them out; the
@@ -51,6 +55,7 @@ export function uniformsOf({
   fire,
   handLight,
   lamps,
+  bulbs,
 }: Framing): Float32Array<ArrayBuffer> {
   const data = new Float32Array(UNIFORM_FLOATS);
   data.set(viewProjection, 0);
@@ -66,6 +71,10 @@ export function uniformsOf({
     lamps === null ? [-1, -1, 1] : [...columnAndRow(lamps.room), lamps.left],
     40,
   );
+  const seen = { viewProjection, eye, seconds, hour };
+  for (const [nth, bulb] of bulbsAlight(bulbs, seen).entries()) {
+    data.set(bulb, BULBS_AT + nth * 4);
+  }
   return data;
 }
 

@@ -1,4 +1,3 @@
-import { themeOf } from '@/cube/entities/theme';
 import {
   plantedWord,
   type Pose,
@@ -11,7 +10,7 @@ import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 import { EYE_HEIGHT, plantedWalls } from '@/cube/features/player';
 import type { HeardBeing, HeardShower, Reach } from '@/cube/features/sound';
 
-import { reachOf } from './earshot';
+import { reachOf, underfootAt } from './earshot';
 import { type Body, seedOf } from './visitors';
 import { around } from './watching';
 
@@ -29,8 +28,8 @@ export function beingsHeard(ear: Pose, bodies: readonly Body[]): HeardBeing[] {
   return bodies.flatMap((body) => {
     const { id, at, being, gait } = body;
     if (being === undefined) return [];
-    const { footing } = themeOf(at.n).sound;
     const from = mouthReach(ear, body);
+    const footing = underfootAt(at);
     return [{ id, seed: seedOf(id), being, gait, footing, from }];
   });
 }

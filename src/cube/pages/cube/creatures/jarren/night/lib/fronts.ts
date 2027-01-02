@@ -222,7 +222,7 @@ export function frontsIn(
   floor: Floor,
   isReached: (at: InRoom) => boolean,
 ): Front[] {
-  const { quads, things } = equipped(setting, themeOf(setting.room.n));
+  const { quads, things } = equipped(setting, themeOf(setting.dress));
   const isOpen = (at: Stance) =>
     isAllInRoom(at) && shortOf(floor, at) === 0 && isReached(at);
   const faced = OUTWARDS.map((out) =>

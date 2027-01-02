@@ -26,11 +26,15 @@ export {
   pushCheat,
   type Start,
   startsItself,
+  type WithHome,
   writeAwake,
   writeCheat,
   writeNowhere,
 } from './lib/start';
 export { type Forgetting, storedIn, type Storing } from './lib/storing';
+export { isWokenLink, openWoken, WOKEN } from './lib/woken-link';
 export { outOfPlace } from './ui/out-of-place';
 export { lastPlaces, useHasLeft } from './ui/use-last-place';
+export { useTrip } from './ui/use-trip';
+export { useUrl } from './ui/use-url';
 export { type Gone, startOfVisit, useVisit } from './ui/use-visit';

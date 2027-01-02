@@ -22,9 +22,13 @@ concurrency:
   cancel-in-progress: false
 
 # For the cube's Worker and its page alike, which have to agree: the repo
-# variable CUBE_SLANTS set to `off` makes every wall straight at the next deploy.
+# variable CUBE_SLANTS set to `off` makes every wall straight at the next deploy,
+# CUBE_TUNNEL_SLANTS those of the metro's tunnels alone, and CUBE_STATION_ARCHES
+# gives its stations doors in place of arches.
 env:
   NEXT_PUBLIC_CUBE_SLANTS: ${{ vars.CUBE_SLANTS }}
+  NEXT_PUBLIC_CUBE_TUNNEL_SLANTS: ${{ vars.CUBE_TUNNEL_SLANTS }}
+  NEXT_PUBLIC_CUBE_STATION_ARCHES: ${{ vars.CUBE_STATION_ARCHES }}
 
 jobs:
   # Which subject publishes which site is CLAUDE.md § Deployment. The tree is

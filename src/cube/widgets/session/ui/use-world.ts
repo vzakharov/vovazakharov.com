@@ -1,8 +1,16 @@
 import { useSyncExternalStore } from 'react';
 
 import { entriesSchema, overlaid } from '@/cube/shared/backend-protocol';
-import { expire, heldNow, renew, subscribe } from '@/cube/features/account';
+import {
+  expire,
+  heldNow,
+  onErased,
+  onLeaving,
+  renew,
+  subscribe,
+} from '@/cube/features/account';
 import { openWorld, type Told, toldFrom, withEcho } from '@/cube/features/link';
+import { turnOff } from '@/cube/features/push';
 
 /**
  * The ledger as the build had it, which the server's later entries go over. A
@@ -20,6 +28,12 @@ export const world = withEcho(
     BAKED,
   ),
 );
+
+// A browser is told of its player's creatures only while they are signed in on it.
+onLeaving(async () => turnOff(world.ask));
+onErased(() => {
+  turnOff().catch(reportError);
+});
 
 const untold = toldFrom(BAKED);
 

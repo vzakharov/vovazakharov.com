@@ -16,17 +16,23 @@ Nothing public leads from that ID to your Google account, your name or your emai
 
 Your body wears your cube name on a badge, also after you leave, since the body stays where you left it. To walk about with no name on you, stay signed out.
 
-A cubon is on the list with whoever holds it, and then with the drawing it paid for, so when one is passed on, anybody can see from which ID to which. The link you share it by carries your ID too. If you take a cubon by a link, the player who shared it is told that it is taken and, once you redeem it, that it is redeemed. From then on, they can have the cube bring them once to the room you are in, or to the drawing if you have pinned it.
+A cubon is on the list with whoever holds it, and then with the drawing it paid for, so when one is passed on, anybody can see from which ID to which. The link you share it by carries your ID too, and if you tick that you’ve shared it, the list says so. If you take a cubon by a link, the player who shared it is told that it is taken and, once you redeem it, that it is redeemed. From then on, they can have the cube bring them once to the room you are in, or to the drawing if you have pinned it.
 
 ## Your drawings
 
-You can make drawings and put them up across the cube. They’re there for everybody, so don’t draw what you wouldn’t want seen. Before a drawing goes up, you are asked to give it away, under [CC0](https://creativecommons.org/publicdomain/zero/1.0/): anybody may use it for anything, without asking you and without naming you. If you tick “Don’t ask me again” there, your answer goes for everything you put up later from that browser. The public list says of each drawing that you agreed.
+You can make drawings and put them up across the cube. They’re there for everybody, so don’t draw what you wouldn’t want seen. Before a drawing goes up, you are asked to give it away, under [CC0](https://creativecommons.org/publicdomain/zero/1.0/): anybody may use it for anything, without asking you and without naming you. If you tick “Don’t ask me again” there, your answer goes for everything you put up later from that browser, and a line under the button keeps saying what you give away. The public list says of each drawing that you agreed.
 
-A creature for the cube may be made after a drawing, and then the creature and the drawing go into the repository. From then on both are part of the cube, so the drawing may also hang, without your ID, elsewhere in the cube and on test versions of this site. [The page about the creatures](/cube/creatures) shows your cube name under your drawing, until you delete your data.
+A creature for the cube may be made after a drawing, and then the creature and the drawing go into the repository. From then on both are part of the cube, so the drawing may also hang, without your ID, elsewhere in the cube and on test versions of this site. The cube tells you when the creature first wakes. [The page about the creatures](/cube/creatures) shows your cube name under your drawing, until you delete your data.
 
 If you pin a drawing on a test version of this site, I may hang it here too, under the cube name you have there. Deleting your data on the test version doesn’t reach it here, so write to me if you want your name taken off.
 
 If a drawing is obscene, or gives away how to reach a real person, I may change or hide it. The server then keeps the original and shows it to nobody.
+
+## If you ask for notifications
+
+After you pin a drawing, the cube asks whether your browser should notify you if anything comes of it. If you say yes, your browser gets an address from its maker’s push service, which is Google’s, Mozilla’s, Apple’s or Microsoft’s, and the cube’s server keeps that address with your ID, without publishing it. When a creature made after your drawing first wakes, the server sends an empty message to the address, and your browser puts the words to it. So the push service never learns what the message is about, only that this site sent one to your browser, and when. If your browser shows nothing, because it was closed, say, the server tries again at later wakings, for up to two weeks.
+
+The server deletes the address when you sign out in that browser, when you delete your data, and when the push service says the browser is no longer there. You can also take the permission back at any time in your browser’s settings.
 
 ## When you talk
 
@@ -46,7 +52,7 @@ What Google does with your sign-in is under [its own privacy policy](https://pol
 
 ## What else the cube’s server gets
 
-It keeps a little about your ID that it doesn’t publish and the game can’t do without, such as when you were last given cubles, a death you have yet to see, or a cubon of yours that somebody has taken. While you play at an arcade machine it is told what you play and press, so that others can watch and a score can be checked, and it stores none of that. A score goes on the public list only when you choose to record it, with the sentence describing the game if you typed one.
+It keeps a little about your ID that it doesn’t publish and the game can’t do without, such as when you were last given cubles, a death you have yet to see, a creature made after your drawing that you have yet to hear of, or a cubon of yours that somebody has taken. While you play at an arcade machine it is told what you play and press, so that others can watch and a score can be checked, and it stores none of that. A score goes on the public list only when you choose to record it, with the sentence describing the game if you typed one.
 
 The server runs on [Cloudflare](https://www.cloudflare.com/privacypolicy/), which logs every request to it, your IP address included, for up to 7 days, so that when something breaks I can see what happened.
 
@@ -58,7 +64,7 @@ The site itself is served by GitHub Pages, and GitHub logs the IP address of eve
 
 ## In your browser
 
-The site keeps your choice of light or dark theme in your browser. The cube and the arcade keep your map, your settings and your games there, which cubons you were told of, and whether you want to be asked before pinning a drawing, and while you’re signed in, your session and the Google token, which signing out removes. It removes your map and settings too, once your Drive has them. What’s left stays until you clear the site’s data.
+The site keeps your choice of light or dark theme in your browser. The cube and the arcade keep your map, your settings and your games there, which cubons you were told of, whether you want to be asked before pinning a drawing and, if you asked for notifications, the script that shows them. While you’re signed in, they also keep your session and the Google token, which signing out removes. It removes your map and settings too, once your Drive has them. What’s left stays until you clear the site’s data.
 
 ## Who else sees it
 

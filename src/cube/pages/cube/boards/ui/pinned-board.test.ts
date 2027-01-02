@@ -4,7 +4,7 @@ import test from 'node:test';
 import { type Pinned, UNALTERED } from '@/cube/entities/ledger';
 import {
   maze,
-  mazeDoored,
+  mazeBuilt,
   planted,
   restroomsFrom,
   roomKey,
@@ -23,7 +23,7 @@ const [found] = restroomsFrom(rolled, { n: 10, x: 40n, y: 40n }, 1);
 if (found === undefined) throw new Error('No restroom where one was');
 const { room } = found;
 const key = roomKey(room);
-const setting = settingOf(mazeDoored(rolled), traits(planted.seed), room, null);
+const setting = settingOf(mazeBuilt(rolled), traits(planted.seed), room, null);
 const [spot, clock] = [pinSpotIn(setting), restroomClockIn(setting)];
 if (spot === null || clock === null) throw new Error('Nowhere to pin one');
 const PINS = new Map([[key, spot]]);

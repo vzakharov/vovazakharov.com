@@ -1,5 +1,5 @@
 ---
-description: How a board reaches the operator, as a page of the site or as a PDF, and marking what a turn added to it as fresh
+description: How a board reaches the operator, as a page of the site and as a PNG of the section that changed, and marking what a turn added to it as fresh
 paths:
   - 'src/*-board/app/config/**'
 ---
@@ -14,9 +14,15 @@ that changes a board publishes it (`.claude/rules/deployment.md`).
 `app/config/<name>.yaml`**, and its line in `src/masd.json`: one route serves
 every such app.
 
-**`pnpm board pdf <board.yaml>` prints a board as a one-page PDF**, which is
-sent to the operator as a file; `--light` halves its size, for a look on a
-phone.
+**The operator is shown the section a turn changed, as one PNG, never the whole
+board as a PDF.** It is cut from the print, so that lines and cards of other
+zones running across the section show too:
+
+- `pnpm board pdf <board.yaml>` prints the whole board on one page;
+- `pdftotext -bbox <pdf> -` finds the section on it by the words of its title,
+  in points;
+- `pdftoppm -r 108 -x … -y … -W … -H … -png -singlefile <pdf> <name>` cuts it
+  out, the four in pixels, 1.5 to a point at that resolution.
 
 # The fresh mark on a board
 

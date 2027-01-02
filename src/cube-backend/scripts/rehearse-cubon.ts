@@ -3,8 +3,9 @@
  * machine, in three scenes:
  *
  * - `passed`: the operator grants a player two, who hears of them, looks at
- *   what they carry and at one of them, and copies a link to it; opens that link
- *   themselves, to no effect; and then somebody not signed in does, turns up in
+ *   what they carry and at one of them, copies a link to it, and marks it as
+ *   shared, so that the key brings out the other; opens that link themselves, to
+ *   no effect; and then somebody not signed in does, turns up in
  *   a restroom, signs in there, and has the cubon in their hands, the first
  *   player hearing that it is taken. They redeem it, are taken nowhere, being
  *   there, and the first player hears of that too, and follows it there, for the
@@ -22,22 +23,22 @@
  * It takes ports 3000 and 8787, as `rehearse-cube.ts` does.
  */
 import assert from 'node:assert/strict';
-import path from 'node:path';
 import { z } from 'zod';
 
 import { CUBE_BACKEND } from '@/cube/shared/backend-protocol';
-import {
-  decodeAddress,
-  maze,
-  planted,
-  roomAt,
-  roomKey,
-} from '@/cube/entities/world';
+import { maze, planted, roomAt, roomKey } from '@/cube/entities/world';
 import { restroomOf } from '@/cube/features/cubons';
 
 import { granted } from './lib/grant-cubon';
 import { framesIn, FROM, isSo, once, reads } from './lib/rehearsal-cues';
-import { entered, entriesOf, newsOf } from './lib/rehearsal-heard';
+import { entered, entriesOf } from './lib/rehearsal-heard';
+import {
+  addressOf,
+  passes,
+  pressed,
+  shootingInto,
+  taxed,
+} from './lib/rehearsal-lines';
 import { type PlayerPage, SECRET, SITE } from './lib/rehearsal-page';
 import { eyeOut } from './lib/rehearsal-places';
 import { rehearsed, type Rig } from './lib/rehearsal-rig';
@@ -53,11 +54,10 @@ import { flag } from '@/kernel/scripts/lib/argv';
 import { say } from '@/kernel/scripts/lib/say';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 
-const FRAMES = framesIn('cubon');
-
 /** Where whoever is granted a cubon stands: a room of floor 20, as good as any. */
 const HOME = roomAt('20/3/3');
 
+<<<<<<< HEAD
 /** The key of the room `page`'s address is of, null while it has none. */
 async function addressOf(page: PlayerPage): Promise<string | null> {
   const hash = await page.evaluate('location.hash', z.string());
@@ -87,6 +87,8 @@ const passes = async (page: PlayerPage, line: string): Promise<void> =>
     `Nothing said “${line}”`,
   );
 
+=======
+>>>>>>> origin/main
 /** The button that redeems the cubon in the hands, as page source; undefined there while none is out. */
 const REDEEM_BUTTON = `[...document.querySelectorAll('dialog[open] button')].find(({ textContent }) => textContent === 'Redeem')`;
 
@@ -116,10 +118,20 @@ const COPIED = `(() => {
   };
 })()`;
 
-const shoot = async (what: string, by: PlayerPage): Promise<void> => {
+const shoot = shootingInto(framesIn('cubon'), 2);
+
+/** Shoots the two cubons of `by`'s player among what they carry. */
+const shootCarried = async (what: string, by: PlayerPage): Promise<void> => {
+  await by.press('KeyI');
+  await by.click('Cubons 2');
+  await shoot(what, by);
+  await by.press('KeyI');
   await by.drawn(2);
+<<<<<<< HEAD
   await by.shoot(path.join(FRAMES, `${what}.jpg`));
   await by.evaluate(FADES_LET_GO, z.unknown());
+=======
+>>>>>>> origin/main
 };
 
 const NOBODYS = (): boolean => false;
@@ -157,29 +169,6 @@ const grant = async (
   return cubons;
 };
 
-/**
- * Has `act` take `page` somewhere, and resolves once the world wants a tax for
- * it, waived or not, and the page has drawn where they are. The tag is up for
- * so long by the world's clock, which stands from then on.
- */
-async function taxed(
-  { hurry, worldNow }: Rig,
-  page: PlayerPage,
-  isWaived: boolean,
-  act: () => Promise<unknown>,
-): Promise<void> {
-  await act();
-  await once(
-    async () => {
-      const owed = (await newsOf(page, 'owed')).at(-1)?.owed ?? null;
-      return owed !== null && (owed.isWaived ?? false) === isWaived;
-    },
-    `No tax was ${isWaived ? 'waived' : 'owed'}`,
-  );
-  await hurry(worldNow(), 0);
-  await page.shown();
-}
-
 async function passed(rig: Rig): Promise<void> {
   const { hurry, player, worldNow } = rig;
   const [giver, taker] = [await player(), await player()];
@@ -187,11 +176,7 @@ async function passed(rig: Rig): Promise<void> {
   const cubons = await grant(giver, '1', 2);
   await passes(giver, 'Somebody has sent you 2 cubons');
   await shoot('sent', giver);
-  await giver.press('KeyI');
-  await giver.click('Cubons 2');
-  await shoot('carried', giver);
-  await giver.press('KeyI');
-  await giver.drawn(2);
+  await shootCarried('carried', giver);
 
   await giver.press('KeyC');
   await isOut(giver);
@@ -205,9 +190,31 @@ async function passed(rig: Rig): Promise<void> {
   assert.ok(link.startsWith(`${SITE}/cube#cubon=`), link);
   const claiming = link.slice(SITE.length);
   const shared = cubons.at(-1) ?? '';
+
+  say('and marks it as shared');
+  await giver.evaluate(
+    `document.querySelector('dialog[open] input[type="checkbox"]').click()`,
+    z.unknown(),
+  );
+  await reads(giver, 'Kept for whoever you sent it to');
+  await entered(
+    giver,
+    (entry) =>
+      entry.about === 'player' &&
+      entry.cubons?.at(-1)?.isShared === true &&
+      entry.cubons.at(0)?.isShared === undefined,
+    'The cubon was never marked',
+  );
+  assert.ok(await isSo(giver, `${REDEEM_BUTTON}.disabled`));
+  await shoot('marked', giver);
+  await giver.press('KeyC');
+  await shootCarried('one-marked', giver);
+  await giver.press('KeyC');
+  await isOut(giver);
+  assert.ok(await isSo(giver, `!${REDEEM_BUTTON}.disabled`));
   await giver.press('KeyC');
 
-  say('the giver opens it themselves');
+  say('the giver opens the link themselves');
   await giver.open(claiming);
   await passes(giver, 'already yours');
   await giver.shown();

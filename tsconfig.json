@@ -52,7 +52,9 @@
     "sites/*/.next/dev/types/**/*.ts",
     "**/*.mts",
     "**/*.mjs",
-    "**/*.cjs"
+    "**/*.cjs",
+    // Scripts a browser fetches by address: a service worker.
+    "sites/*/public/*.js"
   ],
   // Each app's validator checks its layouts against a global `LayoutProps` its
   // own `routes.d.ts` declares, so in one program holding every app they read

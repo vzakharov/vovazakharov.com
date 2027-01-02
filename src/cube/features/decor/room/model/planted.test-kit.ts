@@ -5,7 +5,7 @@ import {
   type LyingPen,
   matchboxQuads,
   maze,
-  mazeDoored,
+  mazeBuilt,
   penQuads,
   planted,
   type Room,
@@ -22,7 +22,7 @@ import { type Bounds, boundsOf } from '../../place';
 export async function plantedSetting(room: Room): Promise<Setting> {
   const holeOf = await holesOf(planted, [room]);
   return settingOf(
-    mazeDoored(maze(planted)),
+    mazeBuilt(maze(planted)),
     traits(planted.seed),
     room,
     holeOf(room),

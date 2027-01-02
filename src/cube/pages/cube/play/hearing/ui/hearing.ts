@@ -52,7 +52,13 @@ import {
   waterIn,
 } from '../../../cast';
 import { FIRST_ROOM } from '../../../lens';
-import { beingsHeard, type Body, reachOf, showersNear } from '../../../others';
+import {
+  beingsHeard,
+  type Body,
+  reachOf,
+  showersNear,
+  underfootAt,
+} from '../../../others';
 import { cryingNear } from '../../../pinned';
 import { lastingHeard } from './lasting';
 import { telephone, type WithPhone } from './telephone';
@@ -105,8 +111,9 @@ const NO_BODIES = { beings: [], showers: [] };
 /** How the place an eye is in sounds, and the body's size in it. */
 function placeOf(at: Whereabouts): { sound: Sound; scale: number } {
   if (isOutside(at)) return { sound: BEACH, scale: 1 };
-  const { sound } = themeOf(at.n);
-  return { sound, ...pick(at, 'scale') };
+  const { sound } = themeOf(plantedWalls.dressOf(at));
+  const footing = underfootAt(at);
+  return { sound: { ...sound, footing }, ...pick(at, 'scale') };
 }
 
 /**
@@ -137,7 +144,9 @@ function soundOf(cue: Cue, place: Sound): SoundCue | null {
   if (cue.cue === 'rung') {
     return { kind: 'rung', ...pick(cue, 'limb'), ladder: LADDER_MATERIAL };
   }
-  if (cue.cue === 'splash') return { kind: 'splash', ...pick(cue, 'strength') };
+  if (cue.cue === 'splash' || cue.cue === 'slip') {
+    return { kind: cue.cue, ...pick(cue, 'strength') };
+  }
   if (cue.cue === 'landing') {
     const { speed } = cue;
     return { kind: 'landing', speed };

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { maze, type WallKind } from '../../maze';
+import type { WallKind } from '../../floor';
+import { maze } from '../../maze';
 import { firstPortal } from '../../place';
 import type { DoorWall } from '../../room';
 import { shutOf } from './chart';

@@ -13,6 +13,7 @@ import {
   ID,
   OTHER_ID,
   pinIn,
+  redeem,
   shared,
   THERE,
   THERE_KEY,
@@ -24,7 +25,6 @@ const TAKEN = { cubon: ID, isRedeemed: false };
 const OTHER_TAKEN = { cubon: OTHER_ID, isRedeemed: false };
 const REDEEMED = { cubon: ID, isRedeemed: true };
 
-const redeem = { do: 'redeem', cubon: ID } as const;
 const heard = { do: 'heard', ...TAKEN } as const;
 const heardRedeemed = { do: 'heard', ...REDEEMED } as const;
 

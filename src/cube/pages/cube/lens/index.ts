@@ -12,6 +12,7 @@ export {
   UNABSORBED,
 } from './lib/absorption';
 export { adapted, lensAdapted } from './lib/adaptation';
+export { type Bulblit, type TunnelLight } from './lib/bulblight';
 export {
   acrossOf,
   FAR,

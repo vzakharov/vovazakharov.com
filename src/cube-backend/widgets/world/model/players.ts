@@ -82,8 +82,11 @@ type Present = { players: ReadonlyMap<string, Player> };
 /** The same, told of a change once it has held. */
 export type WithPlayers = WithAfter & Present;
 
+/** Whoever is in the world: its players, and its beings. */
+export type Peopled = Present & { beings: Beings };
+
 /** What of the world knows where a player is. */
-type Finding = WithLedger & Present & { beings: Beings };
+type Finding = WithLedger & Peopled;
 
 /** What of the world has to be told where one now is. */
 type Knowing = Finding & WithClock & WithAfter;

@@ -4,15 +4,18 @@ import { describe, it } from 'node:test';
 
 import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
 
+import { CELL_SIDE, cornerOf, DEEPEST_FLOOR, fixedDiceOf } from '../../floor';
+import {
+  CELL_LEVEL,
+  diceBy,
+  FLOORS,
+  somewhere,
+} from '../../floor/index.test-only';
 import { calledAs } from '../../place';
 import { cellsFrom, type Room, roomNumber } from '../../room';
 import { planted } from '../../wall';
-import { numbered, roomsOn } from './doorways.test-kit';
 import { laidBy, maze } from './maze';
-import { DEEPEST_FLOOR, fixedDiceOf } from './maze-dice';
-import { CELL_LEVEL, CELL_SIDE } from './maze-lens';
-import { diceBy, FLOORS, somewhere } from './maze-lens.test-kit';
-import { cornerOf } from './maze-owners';
+import { numbered, roomsOn } from './maze.test-kit';
 
 /** A name's letters, and which of the rooms that share them it is. */
 function read(name: string): { letters: string; nth: number } {

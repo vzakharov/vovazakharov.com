@@ -2,10 +2,8 @@ import { pick } from '@/kernel/shared/lib/collections';
 import type { WithOnError } from '@/kernel/shared/typings';
 
 import type { Emptied } from '@/cube/entities/ledger';
-import { themeOf } from '@/cube/entities/theme';
 import {
   type Ajar,
-  boardFacets,
   boughtFirst,
   doorLeaf,
   faces,
@@ -13,7 +11,6 @@ import {
   type Facing,
   type Find,
   furnishedRooms,
-  type Hung,
   inPlace,
   type InRoomOf,
   isSameWall,
@@ -25,7 +22,7 @@ import {
   matchboxQuads,
   matchQuads,
   maze,
-  mazeDoored,
+  mazeBuilt,
   pastWall,
   penQuads,
   placed,
@@ -44,6 +41,7 @@ import {
   signPost,
   signsSeen,
   type Slanted,
+  stationBoardsSeen,
   times,
   turnsIn,
   type Vec3,
@@ -53,6 +51,7 @@ import {
 import {
   type Cctv,
   cctvsIn,
+  cctvsOverPlatforms,
   type PinSpot,
   type RestroomClock,
 } from '@/cube/features/decor';
@@ -62,22 +61,22 @@ import type { Inked } from '@/cube/features/talk';
 
 import {
   badgeBoards,
-  drawPoster,
   hintBoards,
   pinnedAt,
   type Plaques,
   plaquesAt,
-  POSTER,
+  posterBoards,
   signBoards,
   type SignCopy,
 } from '../../boards';
-import { FAR } from '../../lens';
+import { type Bulblit, FAR } from '../../lens';
 import { standingIn, type WithMachines } from '../../machines';
 import {
-  heldIn,
   plantedWelcome,
   type RoomHeld,
+  roomHeldIn,
   throughHoles,
+  viewFrom,
 } from '../../maze';
 import {
   type Boards,
@@ -89,12 +88,15 @@ import {
   type WithBoards,
 } from '../../mesh';
 import type { Rooms } from '../../others';
+import { orderOf, stationBoards } from '../../stations';
+import { unlaidAt } from '../../unlaid';
+import { bulbsNear } from '../lib/bulbs-near';
 import { roomLooks } from '../lib/room-look';
 
 type LookOf = (room: Room) => RoomLook;
 
 const rolled = maze(planted);
-const walls = mazeDoored(rolled);
+const walls = mazeBuilt(rolled);
 
 /**
  * The sign of each room on the eye's floor, null where it has none or the scene
@@ -141,11 +143,13 @@ export type Viewed = RoomsInView & Afar;
  * where the view has their rooms, the `badges` among them near enough to read,
  * what is `inked` in the air, `leaf`, the leaf of the door it was built open as
  * a frame's `door` swings it, `plaques` and `pinned`, those and the drawings
- * hanging at an instant, the settings of the rooms whose happenings it shows,
- * and the cameras and the restrooms' clocks hung and the arcade machines
- * standing in them.
+ * hanging at an instant, what hangs where the rooms end for who outran them,
+ * `unlaid`, the settings of the rooms whose happenings it shows, and the
+ * cameras and the restrooms' clocks hung and the arcade machines standing in
+ * them.
  */
 export type Mesh = Viewed &
+  Bulblit &
   WithMachines &
   KnownOfRooms &
   WithBoards & {
@@ -156,6 +160,7 @@ export type Mesh = Viewed &
     leaf: (door: Ajar | null) => Quad[];
     plaques: (epochMs: number) => Plaques;
     pinned: ReturnType<typeof pinnedAt>;
+    unlaid: ReturnType<typeof unlaidAt>;
     settings: readonly Setting[];
     cctvs: readonly Cctv[];
     clocks: readonly RestroomClock[];
@@ -170,31 +175,12 @@ export type Selling = WithLots & { copy: SignCopy };
 /** What a mesh is built by, and where a failure to build it goes. */
 export type Building = Selling & WithOnError;
 
-const pillarOf = (n: number): number => themeOf(n).pillar;
-
 /** The boards of `facets`' rooms, as paper. */
 const asPaper = (facets: readonly Facet[], lookOf: LookOf) =>
   pack(
     facets.map((facet) => ({ ...facet, surface: 'paper' as const })),
     lookOf,
   );
-
-/** The posters of `landings` in the eye's frame at `pose`, one per floor. */
-const posterBoards = (
-  pose: Pose,
-  landings: readonly Hung[],
-  lookOf: LookOf,
-): Boards[] =>
-  [...Map.groupBy(landings, ({ room }) => room.n)].map(([n, rooms]) => ({
-    id: `poster/${String(n)}`,
-    image: () => drawPoster(n),
-    scenery: asPaper(
-      rooms.flatMap(({ room, mount }) =>
-        boardFacets(mount, POSTER, room, placed(pose, room)),
-      ),
-      lookOf,
-    ),
-  }));
 
 /**
  * How many room sides from the middle of the eye's room a player's badge is
@@ -254,7 +240,10 @@ export async function build(
   through: Facing | null = null,
   elsewhere = false,
 ): Promise<Mesh> {
-  const whole = sight(pose, FAR, withOpen(walls, elsewhere ? null : opened));
+  const whole =
+    opened === null || elsewhere
+      ? viewFrom(pose)
+      : sight(pose, FAR, withOpen(walls, opened));
   const seen = through === null ? whole : sightBeyond(through, whole);
   const kept = (quads: readonly Quad[]): readonly Quad[] =>
     through === null ? quads : pastWall(through, quads);
@@ -274,7 +263,13 @@ export async function build(
   const paper = (facets: readonly Facet[]) => asPaper(facets, lookOf);
   const welcome = await plantedWelcome();
   const held = furnishedRooms(full).map((room) =>
-    heldIn(room, holeOf, welcome),
+    roomHeldIn(room, holeOf, welcome),
+  );
+  const { bulbs, quads: lit } = bulbsNear(
+    pose,
+    full.near,
+    walls,
+    plantedTraits,
   );
   const settings = held.map(({ setting }) => setting);
   const things = held.flatMap(({ setting, stood }) =>
@@ -293,6 +288,12 @@ export async function build(
     [...lying].flatMap(([key, thing]) =>
       gone.has(key) ? [] : inPlace(lyingQuads(thing), placed(pose, thing.room)),
     );
+  const rooms: Rooms = new Map(
+    [...full.near, ...full.below, ...full.above].map((room) => [
+      roomKey(room),
+      room,
+    ]),
+  );
   return {
     faces: (taken, emptied) =>
       pack(
@@ -305,9 +306,11 @@ export async function build(
             holeOf,
             taken,
             isBought,
-            pillarOf,
+            orderOf(walls),
             opened,
+            walls.footingOf,
           ),
+          ...lit,
           ...posts,
           ...things,
           ...left(finds, emptied.taken),
@@ -335,13 +338,18 @@ export async function build(
       ...signBoards(
         pose,
         signed,
-        (room) => heldIn(room, holeOf, welcome).name,
+        (room) => roomHeldIn(room, holeOf, welcome).name,
         lots,
         copy,
         paper,
       ),
-      ...posterBoards(pose, landingsSeen(walls, full, holeOf), lookOf),
+      ...posterBoards(pose, landingsSeen(walls, full, holeOf), paper),
       ...hintBoards(rolled, pose, full, paper),
+      ...stationBoards(
+        pose,
+        stationBoardsSeen(walls, full, holeOf, signed),
+        paper,
+      ),
     ],
     plaques: plaquesAt(rolled, pose, plaquesSeen(rolled, full), paper),
     pinned: pinnedAt(pose, clocks, pins, paper),
@@ -362,16 +370,16 @@ export async function build(
     pinIn: (room) => pins.get(roomKey(room)) ?? null,
     settingOf: (room) => known.get(roomKey(room)) ?? null,
     settings,
+    bulbs,
     machines: held.flatMap(({ setting, stood }) =>
       standingIn(setting, stood.cabinets, pose, lookOf),
     ),
-    cctvs: cctvsIn(walls, lots, full.near),
+    cctvs: [
+      ...cctvsIn(walls, lots, full.near),
+      ...cctvsOverPlatforms(rolled, full.near),
+    ],
     clocks,
-    rooms: new Map(
-      [...full.near, ...full.below, ...full.above].map((room) => [
-        roomKey(room),
-        room,
-      ]),
-    ),
+    rooms,
+    unlaid: unlaidAt(walls, pose, full.near, rooms, lookOf),
   };
 }

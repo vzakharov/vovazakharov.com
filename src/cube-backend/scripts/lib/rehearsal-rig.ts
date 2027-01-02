@@ -18,7 +18,9 @@ import {
   SITE,
   STARTS_IN_MS,
 } from './rehearsal-page';
+import { type RehearsedWoken, WOKEN_PATH } from './rehearsal-woken';
 
+import { BUILD_SWITCHES } from '@/cube/scripts/lib/artifact';
 import { WITH_MOUSE } from '@/cube/scripts/lib/cube-page';
 import { given } from '@/kernel/scripts/lib/argv';
 import { poll } from '@/kernel/scripts/lib/poll';
@@ -104,6 +106,8 @@ export type Rig = Clocked & {
   paced: (inSoftware: number) => number;
   /** A new player's page, signed in as nobody else. */
   player: () => Promise<PlayerPage>;
+  /** Has a creature come alive out of a player's drawing, which their next page to open hears of. */
+  wake: (woken: RehearsedWoken) => Promise<void>;
 };
 
 /**
@@ -158,8 +162,10 @@ export async function rehearsed(
         path.join(kept, 'state'),
         '--var',
         `CUBE_SECRET:${SECRET}`,
-        '--define',
-        `process.env.NEXT_PUBLIC_CUBE_SLANTS:'${process.env.NEXT_PUBLIC_CUBE_SLANTS ?? 'on'}'`,
+        ...Object.entries(BUILD_SWITCHES).flatMap(([name, value]) => [
+          '--define',
+          `${name}:${value}`,
+        ]),
         '--show-interactive-dev-session=false',
       ],
       REPO_ROOT,
@@ -182,14 +188,18 @@ export async function rehearsed(
     const isSlow = isSoftware(await rendererOf(chromium));
     const detail = isSlow && !given('full') ? SKETCHED : 1;
     let clock: RehearsalClock = { real: 0, world: 0, rate: 1 };
+    const told = async (at: string, body: string): Promise<Response> => {
+      const answer = await fetch(`${CUBE_BACKEND}${at}`, {
+        method: 'POST',
+        body,
+      });
+      if (!answer.ok) throw new Error(await answer.text());
+      return answer;
+    };
     const hurry: Rig['hurry'] = async (at, rate = 0) => {
       const next = { real: Date.now(), world: at, rate };
       clock = next;
-      const answer = await fetch(`${CUBE_BACKEND}${REHEARSAL_PATH}`, {
-        method: 'POST',
-        body: JSON.stringify(next),
-      });
-      if (!answer.ok) throw new Error(await answer.text());
+      const answer = await told(REHEARSAL_PATH, JSON.stringify(next));
       await Promise.all(pages.map(async (page) => page.goBy(next)));
       return z.array(lifeSchema).parse(await answer.json());
     };
@@ -198,6 +208,9 @@ export async function rehearsed(
         paced: (inSoftware) => (isSlow ? inSoftware : ON_A_CARD),
         worldNow: () => readAt(clock, Date.now()),
         hurry,
+        wake: async (woken) => {
+          await told(WOKEN_PATH, JSON.stringify(woken));
+        },
         player: async () => {
           const tab = await openTab(chromium, (message) => {
             failed.reject(new Error(`A page failed: ${message}`));

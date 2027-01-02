@@ -17,7 +17,7 @@ import type { Stay } from '@/cube/features/creatures';
 import { type LastingAct, type NightScene, secondOf } from '../../scene';
 
 /** A line in the voice of whoever says it. */
-type InVoice = Voiced & { line: Line };
+type InVoice = Voiced & { uttered: Line };
 
 /** The same, and the mouth that goes with it. */
 type Spoken = InVoice & { lips: Lips };
@@ -41,8 +41,8 @@ export function talker<Said>(
 
   const spokenBy = (said: Said): Spoken =>
     keptIn(known, keyOf(said), () => {
-      const { line, voice } = voiced(said);
-      return { line, voice, lips: lipsOf(line, voice) };
+      const { uttered, voice } = voiced(said);
+      return { uttered, voice, lips: lipsOf(uttered, voice) };
     });
 
   return {
@@ -68,7 +68,7 @@ export function talker<Said>(
         return says.flatMap((said) => {
           const { at } = said;
           if (since <= at - AHEAD) return [];
-          const { line, voice, lips } = spokenBy(said);
+          const { uttered, voice, lips } = spokenBy(said);
           const { seconds } = lips;
           if (since >= at + seconds) return [];
           return [
@@ -80,7 +80,7 @@ export function talker<Said>(
               loudness: SPEAKS_AT,
               sinceEpoch: secondOf(scene, at),
               seconds,
-              made: (rate: number) => uttering(line, voice, rate),
+              made: (rate: number) => uttering(uttered, voice, rate),
               muffledAt: Infinity,
             },
           ];

@@ -1,0 +1,17 @@
+{
+  "pr": 382,
+  "verdicts": [
+    {
+      "comment": 5117496941,
+      "about": "Write a cubon's pens down on its sheet when it is redeemed",
+      "verdict": 0.2,
+      "why": "Asked whether pinned drawings are affected; told that they are not, that one unpinned sheet is, and that the pens would not be written down unless asked for, the operator had the PR finalized as it was."
+    },
+    {
+      "comment": 5117913193,
+      "about": "Keep the \"I've shared it\" tick in the server's own table, off the ledger",
+      "verdict": 0.1,
+      "why": "\"Not a hazard in general\": the operator asked only whether a cubon could be stolen by what the public list shows, and on hearing that it could not, left the tick public."
+    }
+  ]
+}

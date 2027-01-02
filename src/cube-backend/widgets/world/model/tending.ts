@@ -8,7 +8,7 @@ import type {
   TendRefusal,
 } from '@/cube-backend/shared/tending';
 import { disowns } from '@/cube-backend/entities/ledger';
-import { type Floor, rolled } from '@/cube-backend/features/orders';
+import { type Floor, retold, rolled } from '@/cube-backend/features/orders';
 
 /**
  * Hangs a drawing `brought` from another world in the restroom of key `room`,
@@ -62,8 +62,11 @@ export function tends(
   if ('by' in change) {
     const { by } = change;
     if (creature === undefined) return 'unmade';
-    if (by === NOBODYS_ID) disowns(floor, hung);
-    else if (receipt.by === NOBODYS_ID)
+    if (by === NOBODYS_ID) {
+      retold(floor, { account: receipt.by, epochMs: now }, () => {
+        disowns(floor, hung);
+      });
+    } else if (receipt.by === NOBODYS_ID)
       write({ ...hung, receipt: { ...receipt, by } });
     else return 'signed';
     return null;

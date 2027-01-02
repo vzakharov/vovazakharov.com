@@ -19,6 +19,10 @@ not on the site yet, and its one pull request, a draft into `main`, is where the
 operator reads the code, plays them on a preview and merges them, or does not. A
 run lands on `creatures`, and never merges anything into `main`.
 
+**Merging one tells whoever drew it**, once, on its first waking after. The
+server knows a creature by its name in `CREATURES`, so one renamed later is told
+of anew.
+
 1. **Bring `creatures` up to `main`**, which this file is your leave to push to:
    while its pull request is open, rebase it and push with a lease, so that it
    is always `main` and plain commits on top, with no merge among them. With

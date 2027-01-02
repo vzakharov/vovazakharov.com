@@ -1,9 +1,9 @@
-import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, ROOM, Surf, Material, matte, polished, glowing, embossed, Lens};
-import package::gpu::shared::shader::hash::{valueNoise, fbm, worley};
+import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, ROOM, Surf, Material, matte, polished, glowing, embossed, spaced, Lens};
+import package::gpu::shared::shader::hash::{mix32, unitOf, cellHash, valueNoise, fbm, worley};
 import package::cube::entities::theme::kit::lib::stuff::stuff;
 import package::cube::entities::theme::kit::lib::light::{Lamps, lampLevel, roomLight};
 import package::cube::entities::theme::kit::lib::grade::{haze, tonemap, vignette};
-import package::cube::entities::theme::leisure::shape::lib::shape::{inside, stroke, oneOf};
+import package::cube::entities::theme::leisure::shape::lib::shape::{inside, stroke, oneOf, behind};
 import package::cube::entities::theme::kit::lib::scene::{sceneAt, glowAt};
 
 fn lamps() -> Lamps {
@@ -17,37 +17,96 @@ fn lamps() -> Lamps {
     );
 }
 
-/// A painter's clouds over `at`, 0 (sky) to 1 (the thick of one).
-fn paintedCloud(at: vec2f, salt: u32) -> f32 {
-  return smoothstep(0.58, 0.64, fbm(at, salt, 4));
+/// How far past its outline a board of scenery darkens what is behind it,
+/// metres.
+const SHADOW_REACH = 0.16;
+
+/// `front`, a board of scenery cut out along `d`, the signed distance in
+/// metres to its outline, stood before `back`: its cut edge shows pale, and
+/// its shadow falls on `back`.
+fn cutOut(back: vec3f, front: vec3f, d: f32) -> vec3f {
+  let shaded = back * (0.62 + 0.38 * smoothstep(0.0, SHADOW_REACH, d));
+  let edged = mix(front, vec3f(0.6, 0.55, 0.45), 0.6 * stroke(d + 0.01, 0.02));
+  return mix(shaded, edged, inside(d));
 }
 
-/// Sky from a pale horizon up, cumulus at head height, two ranges of hills
-/// with flowers on the nearer, all of it in emulsion that chips at the foot.
+/// The signed distance, near enough, to the clouds of a board, `at` being
+/// measured in clouds: the higher `clear`, the fewer there are.
+fn toCloud(at: vec2f, salt: u32, clear: f32) -> f32 {
+  return (clear - fbm(at, salt, 3)) * 1.6;
+}
+
+/// Lollipop trees in a row along a board whose ground is `ground` metres
+/// high, some of them missing: the signed distance to the nearest one's crown
+/// and to its trunk. It stops growing at SHADOW_REACH, which is as near as a
+/// crown comes to the end of its stretch of the row, so that neighbouring
+/// stretches agree where they meet.
+fn toTrees(at: vec2f, ground: f32) -> vec2f {
+  let stretch = 1.7;
+  let word = cellHash(vec2i(i32(floor(at.x / stretch)), 0), 293u);
+  let size = mix(0.16, 0.34, unitOf(word));
+  let x = spaced(at.x, stretch) - 0.7 * (unitOf(mix32(word)) - 0.5);
+  let up = at.y - ground - 0.5 - size;
+  let tree = vec2f(length(vec2f(x, up)) - size, max(abs(x) - 0.035, up));
+  let isMissing = unitOf(mix32(word ^ 0x5bu)) < 0.35;
+  return min(select(tree, vec2f(SHADOW_REACH), isMissing), vec2f(SHADOW_REACH));
+}
+
+/// 1 where the paint has come off and 0 where it holds: specks at the foot of
+/// a wall, and patches anywhere.
+fn bare(s: Surf) -> f32 {
+  let grain = fbm(s.uv * 6.0, s.seed ^ 0x93u, 3);
+  let patches = fbm(s.uv * 1.1, s.seed ^ 0x95u, 2) + 0.1 * grain;
+  return max(step(0.86, patches), step(0.9, grain + 0.22 * exp(-s.p.y / 0.35)));
+}
+
+/// `paint` brushed on plaster, `brush` being its strokes, and gone where
+/// `gone` is 1.
+fn coated(s: Surf, paint: Material, brush: f32, gone: f32) -> Material {
+  let trowel = fbm(s.uv * vec2f(3.0, 7.0), 304u, 3);
+  let plaster = vec3f(0.2, 0.17, 0.15) * (0.55 + 0.9 * trowel);
+  var coat = paint;
+  coat.albedo = mix(paint.albedo * (0.9 + 0.14 * brush), plaster, gone);
+  coat.gloss *= 1.0 - gone;
+  return embossed(s, coat, 0.5 * brush - gone, 0.002);
+}
+
+/// The painted outdoors: sky and cumulus, far hills, near ones with trees,
+/// bushes in front, each a flat board standing its own way behind the wall.
+/// It is a wall all the same: plaster shows where its paint has come off,
+/// nearer than any board, and the hills break at its corners.
 fn mural(s: Surf) -> Material {
   let h = s.p.y;
-  let x = s.uv.x;
-  let sky =
+  let back = behind(s, 7.0);
+  let far = behind(s, 3.0);
+  let near = behind(s, 1.0);
+  let front = behind(s, 0.25);
+
+  var colour =
     mix(
       vec3f(0.5, 0.62, 0.68),
       vec3f(0.08, 0.26, 0.6),
-      smoothstep(0.4, 2.3, h),
+      smoothstep(1.3, 2.3, h),
     );
-  let puff = fbm(vec2f(x * 0.8, h * 1.9), 290u, 4) - 0.45 * abs(h - 1.6);
-  let cloud = smoothstep(0.38, 0.43, puff);
+  let cloud =
+    toCloud(back * vec2f(0.36, 0.75), 290u, 0.55) + 0.1 * abs(back.y - 2.6);
   let lit =
     mix(
       vec3f(0.42, 0.44, 0.56),
       vec3f(0.74, 0.73, 0.68),
-      smoothstep(0.38, 0.62, puff + 0.25 * (h - 1.6)),
+      smoothstep(-0.05, 0.25, 0.3 * (back.y - 2.4) - cloud),
     );
-  let far = 0.72 + 0.1 * sin(x * 0.8 + 2.0) + 0.05 * sin(x * 2.3);
-  let near = 0.42 + 0.13 * sin(x * 1.3) + 0.07 * sin(x * 3.1 + 1.0);
-  let bloom = worley(vec2f(x, h) * 9.0, 291u);
-  let flower =
-    inside(bloom.x / 9.0 - 0.016)
-      * step(0.5, bloom.y)
-      * inside(h - near + 0.04);
+  colour = cutOut(colour, lit, cloud);
+
+  let ridge = 1.25 + 0.3 * sin(far.x * 0.5 + 2.0) + 0.14 * sin(far.x * 1.3);
+  colour = cutOut(colour, vec3f(0.1, 0.27, 0.22), far.y - ridge);
+
+  let brow = 0.66 + 0.16 * sin(near.x * 0.9) + 0.08 * sin(near.x * 2.1 + 1.0);
+  let trees = toTrees(near, brow);
+  colour = cutOut(colour, vec3f(0.2, 0.1, 0.04), trees.y);
+  colour = cutOut(colour, vec3f(0.05, 0.24, 0.07), trees.x);
+  let blooms = 4.5;
+  let bloom = worley(near * blooms, 291u);
   let petal =
     oneOf(
       bloom.y * 2.0 - 1.0,
@@ -56,54 +115,58 @@ fn mural(s: Surf) -> Material {
       vec3f(0.7, 0.68, 0.62),
       vec3f(0.5, 0.1, 0.4),
     );
-  var colour = mix(sky, lit, cloud);
-  colour = mix(colour, vec3f(0.1, 0.27, 0.22), inside(h - far));
-  colour =
+  let meadow =
     mix(
-      colour,
-      vec3f(0.12, 0.36, 0.06) * (0.8 + 0.4 * smoothstep(near - 0.3, near, h)),
-      inside(h - near),
+      vec3f(0.12, 0.36, 0.06),
+      petal,
+      inside(bloom.x / blooms - 0.03) * step(0.5, bloom.y),
     );
-  colour = mix(colour, petal, flower);
-  let brush = valueNoise(vec2f(x * 14.0, h * 130.0), 292u);
-  let chipped =
-    step(
-      0.9,
-      fbm(vec2f(x, h) * 6.0, s.seed ^ 0x93u, 3) + 0.22 * exp(-h / 0.35),
-    );
-  let coat =
-    mix(colour * (0.9 + 0.14 * brush), vec3f(0.36, 0.35, 0.32), chipped);
-  return
-    embossed(
-      s,
-      polished(coat, 0.14 * (1.0 - chipped)),
-      0.5 * brush - chipped,
-      0.002,
-    );
+  colour = cutOut(colour, meadow, near.y - brow);
+
+  let bush = 0.2 + 0.07 * sin(front.x * 0.8) + 0.13 * abs(sin(front.x * 3.3));
+  colour = cutOut(colour, vec3f(0.03, 0.16, 0.05), front.y - bush);
+
+  let brush = valueNoise(vec2f(s.uv.x * 14.0, h * 130.0), 292u);
+  return coated(s, polished(colour, 0.14), brush, bare(s));
 }
 
-/// More sky overhead, and round every lamp a sun with its rays painted on.
+/// The point of a sky `depth` metres above the ceiling that the eye sees
+/// through it, metres east and south.
+fn above(s: Surf, depth: f32) -> vec2f {
+  return s.uv + s.view.xz / max(s.view.y, 0.05) * depth;
+}
+
+/// More sky overhead, its clouds standing above the ceiling, and nailed flat
+/// to the ceiling before them a sun round every lamp, with its rays painted on.
 fn sunned(s: Surf) -> Material {
   let p = s.p.xz - ROOM.xz * 0.5;
   let r = length(p);
-  let disc = inside(r - 0.42);
+  let rim = r - 0.42;
+  let disc = inside(rim);
   let wave = 0.06 * sin(atan2(p.y, p.x) * 3.0 + f32(s.seed & 7u));
   let ray =
     step(0.5, fract(atan2(p.y, p.x) * 14.0 / 6.2832))
       * inside(r - 0.98 - wave)
       * (1.0 - inside(r - 0.5));
-  let cloud = paintedCloud(s.uv * 0.7, 294u);
-  let sky = mix(vec3f(0.07, 0.22, 0.55), vec3f(0.7, 0.7, 0.68), 0.9 * cloud);
-  let brush = valueNoise(s.uv * vec2f(120.0, 14.0), 295u);
-  let paint = mix(sky, vec3f(0.72, 0.52, 0.04), ray) * (0.9 + 0.14 * brush);
-  let level = lampLevel(s, vec2i(0), 0.0);
-  return
-    embossed(
-      s,
-      glowing(paint, lamps().colour * (2.2 * disc * level)),
-      0.5 * brush,
-      0.002,
+  var sky = vec3f(0.07, 0.22, 0.55);
+  sky =
+    cutOut(
+      sky,
+      vec3f(0.5, 0.53, 0.62),
+      toCloud(above(s, 2.0) * 0.3, 294u, 0.57),
     );
+  sky =
+    cutOut(
+      sky,
+      vec3f(0.72, 0.72, 0.69),
+      toCloud(above(s, 0.8) * 0.45, 303u, 0.6),
+    );
+  sky = cutOut(sky, vec3f(0.5, 0.48, 0.4), rim);
+  sky = mix(sky, vec3f(0.72, 0.52, 0.04), ray);
+  let brush = valueNoise(s.uv * vec2f(120.0, 14.0), 295u);
+  let level = lampLevel(s, vec2i(0), 0.0);
+  let sunlit = glowing(sky, lamps().colour * (2.2 * disc * level));
+  return coated(s, sunlit, brush, bare(s) * (1.0 - disc));
 }
 
 /// Poured rubber crumb: terracotta, with a blue river, green banks and

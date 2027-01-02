@@ -23,6 +23,7 @@ export {
   canTake,
   type Cue,
   EYE_HEIGHT,
+  headTipOf,
   type Holding,
   type Holed,
   type Input,

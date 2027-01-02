@@ -22,12 +22,14 @@ import {
 } from '@/cube/features/decor';
 import { plantedSetting } from '@/cube/features/player';
 
+import { lately } from './lately';
+
 /** A room of the planted world, and what stands in it. */
 type RoomEquipped = InSetting & { stood: ReturnType<typeof equipped> };
 
 export function equippedIn(room: Room, holeOf: HoleOf): RoomEquipped {
   const setting = plantedSetting(room, holeOf(room));
-  return { setting, stood: equipped(setting, themeOf(room.n)) };
+  return { setting, stood: equipped(setting, themeOf(setting.dress)) };
 }
 
 /**
@@ -43,41 +45,38 @@ export type RoomHeld = RoomEquipped &
     clock: RestroomClock | null;
   };
 
-/** How many rooms are kept, at some 20 KB each: many times what is in sight at once. */
+/** How many rooms are kept, at some 20 KB each: half as many again as the widest hall has in sight at once. */
 const KEPT_ROOMS = 2 ** 9;
 
-/** The rooms worked out here or told, the longest kept first. */
-const kept = new Map<string, RoomHeld>();
+const rooms = lately<RoomHeld>(KEPT_ROOMS);
 
 /** Keeps `held`, worked out by this very code, on whichever thread. */
-export function tellHeld(held: RoomHeld): void {
-  const key = roomKey(held.setting.room);
-  const [oldest] = kept.keys();
-  if (oldest !== undefined && kept.size >= KEPT_ROOMS) kept.delete(oldest);
-  kept.set(key, held);
-}
+export const tellHeld = (held: RoomHeld): void => {
+  rooms.tell(roomKey(held.setting.room), held);
+};
 
-/** The keys of the rooms `heldIn` answers for at no cost. */
-export const heldRooms = (): string[] => [...kept.keys()];
+/** The keys of the rooms `roomHeldIn` answers for at no cost. */
+export const heldRooms = (): string[] => rooms.keys();
 
 /**
  * What `room` holds, worked out once however many times it comes into view:
  * the planted world never moves its furniture.
  */
-export function heldIn(room: Room, holeOf: HoleOf, welcome: Welcome): RoomHeld {
-  const known = kept.get(roomKey(room));
-  if (known !== undefined) return known;
-  const { setting, stood } = equippedIn(room, holeOf);
-  const find = lyingIn(setting, welcome);
-  const held = {
-    name: calledAs(room),
-    setting,
-    stood,
-    find,
-    pen: penLyingIn(setting, find, welcome),
-    pin: pinSpotIn(setting),
-    clock: restroomClockIn(setting),
-  };
-  tellHeld(held);
-  return held;
-}
+export const roomHeldIn = (
+  room: Room,
+  holeOf: HoleOf,
+  welcome: Welcome,
+): RoomHeld =>
+  rooms.get(roomKey(room), () => {
+    const { setting, stood } = equippedIn(room, holeOf);
+    const find = lyingIn(setting, welcome);
+    return {
+      name: calledAs(room),
+      setting,
+      stood,
+      find,
+      pen: penLyingIn(setting, find, welcome),
+      pin: pinSpotIn(setting),
+      clock: restroomClockIn(setting),
+    };
+  });

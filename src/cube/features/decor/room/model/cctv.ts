@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import { clamp } from '@/scene/shared/lib/ease';
 
 import { CEILING_HEIGHT, METRE } from '@/cube/shared/lib/room-shape';
@@ -5,6 +7,8 @@ import {
   CORNER_AT,
   type Doored,
   type Gazing,
+  type GroundPose,
+  isLost,
   type Lots,
   opens,
   plus,
@@ -12,6 +16,7 @@ import {
   type Quad,
   type Room,
   roomKey,
+  type RoomSide,
   type Stationed,
   stepped,
   STEPS,
@@ -19,14 +24,14 @@ import {
   type Suite,
   suiteOf,
   type Vec3,
-  type WayOut,
   wayOut,
+  type WithCameras,
 } from '@/cube/entities/world';
 
 import { carriedQuads, type Mapping, yawed } from '../../place';
 import { toolsFor } from '../../tools';
 
-/** A camera over somebody's suite: the room it hangs in, the point it turns about there, and its gaze at rest. */
+/** A security camera: the room it hangs in, the point it turns about there, and its gaze at rest. */
 export type Cctv = Stationed & Gazing;
 
 /**
@@ -41,6 +46,9 @@ const OFF_SLANT = { across: 0.4, beside: 0.32 };
 /** How far under the ceiling it turns, in metres. */
 const UNDER = 0.25;
 const HUNG_AT = CEILING_HEIGHT - UNDER * METRE;
+
+/** How far down the one over a platform looks, in radians. */
+const DOWN_PLATFORM = 0.16;
 
 /** How far to either side it turns, in radians, and the seconds it takes there and back. */
 const TURNS = 0.3;
@@ -61,7 +69,7 @@ const LIT = 0xff_2a_18;
  * ceiling in the far corner of that, the one of the two by a wall where one
  * is. Null for a way that is shut, which no suite that sold has.
  */
-function hungBefore(walls: Doored, { room, step }: WayOut): Cctv | null {
+function hungBefore(walls: Doored, { room, step }: RoomSide): Cctv | null {
   if (!opens(walls, room, step)) return null;
   const { slants = STRAIGHT } = walls;
   const front = stepped(room, step);
@@ -105,7 +113,7 @@ export const cctvsIn = (
     STEPS.flatMap((back) => {
       const room = stepped(front, back);
       const owner = sold.get(roomKey(room))?.owner;
-      if (owner === undefined) return [];
+      if (owner === undefined || isLost(walls, room)) return [];
       const way = wayOut(
         walls,
         suiteOf(walls, room, (key) => sold.get(key)?.owner === owner),
@@ -117,6 +125,24 @@ export const cctvsIn = (
       return cctv === null ? [] : [cctv];
     }),
   );
+
+/** The camera over a platform. */
+export const cctvOverPlatform = ({ u, v, yaw, ...room }: GroundPose): Cctv => ({
+  room: pick(room, 'n', 'x', 'y'),
+  at: [u, HUNG_AT, v],
+  yaw,
+  elevation: -DOWN_PLATFORM,
+});
+
+/** The cameras hung in `rooms`, each over the platforms of a station. */
+export const cctvsOverPlatforms = (
+  { cameraIn }: WithCameras,
+  rooms: readonly Room[],
+): Cctv[] =>
+  rooms.flatMap((room) => {
+    const camera = cameraIn(room);
+    return camera === null ? [] : [cctvOverPlatform(camera)];
+  });
 
 /** Where `cctv` looks `seconds` past the epoch: at rest at 0. */
 function gazeOf({ yaw, elevation }: Cctv, seconds: number): Gazing {

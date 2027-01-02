@@ -13,6 +13,16 @@ export const cubonSchema = z.object({
 
 export type Cubon = z.infer<typeof cubonSchema>;
 
+/**
+ * A cubon a player has, and whether it `isShared` by their own word: sent to
+ * somebody who is yet to take it, and so not for them to redeem.
+ */
+export const carriedCubonSchema = cubonSchema.extend({
+  isShared: z.boolean().optional(),
+});
+
+export type CarriedCubon = z.infer<typeof carriedCubonSchema>;
+
 /** A cubon somebody has taken from the player who is told of it, by its ID, and whether it has been redeemed since. */
 export const takenSchema = z.object({
   cubon: cubonIdSchema,

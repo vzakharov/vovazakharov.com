@@ -14,7 +14,7 @@ import {
   type Seating,
   seatingSchema,
 } from '@/cube/shared/backend-protocol';
-import { encodeAddress, planted, type Pose } from '@/cube/entities/world';
+import { carriedAddress, planted, type Pose } from '@/cube/entities/world';
 
 import { sealed } from '@/cube-backend/shared/session';
 
@@ -211,8 +211,8 @@ export function playerPage(
     const identity = JSON.stringify({ id, session });
     return `localStorage.setItem('${IDENTITY_KEY}', ${JSON.stringify(identity)})`;
   };
-  /** Opens `address` of the site anew, with the player signed in or out, and waits for the world to let them in. */
-  const open = async (address: string, isGuest = false): Promise<void> => {
+  /** Loads `address` of the site anew, with the player signed in or out. */
+  const load = async (address: string, isGuest = false): Promise<void> => {
     const clock = clockNow();
     const account = isGuest
       ? `localStorage.removeItem('${IDENTITY_KEY}')`
@@ -233,6 +233,10 @@ export function playerPage(
     scripts.push(identifier);
     await tab.send('Page.navigate', { url: 'about:blank' });
     await tab.send('Page.navigate', { url: `${SITE}${address}` });
+  };
+  /** `load`s an address that starts a walk, and waits for the world to let the player in. */
+  const open = async (address: string, isGuest = false): Promise<void> => {
+    await load(address, isGuest);
     await poll(
       async () =>
         tab.evaluate(
@@ -282,12 +286,21 @@ export function playerPage(
   };
   return {
     id,
+    load,
     open,
     drawn: movedOn,
     shown,
     goBy,
-    ...pick(tab, 'evaluate', 'send'),
+    ...pick(tab, 'evaluate', 'send', 'on'),
     sized,
+    /** Has the browser let the site notify its player, as it would once they say it may. */
+    letNotify: async (): Promise<void> => {
+      await tab.send('Browser.grantPermissions', {
+        origin: SITE,
+        permissions: ['notifications'],
+        browserContextId: tab.contextId,
+      });
+    },
     /** Makes the page a phone's, a small upright touch screen, or a desktop's again. */
     phoned: async (isPhone: boolean): Promise<void> => {
       await tab.send('Emulation.setTouchEmulationEnabled', {
@@ -304,12 +317,7 @@ export function playerPage(
     },
     /** Opens the cube anew with the player at `pose`. */
     standAt: async (pose: Pose): Promise<void> => {
-      const at = await encodeAddress(planted, {
-        hatch: null,
-        fell: 1,
-        at: pose,
-      });
-      await open(`/cube#${at}`);
+      await open(`/cube#${await carriedAddress(planted, pose)}`);
       await shown();
     },
     /** Leaves the cube, as one who closes the page. */

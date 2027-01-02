@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 
 import { FIRST_SHARED_FLOOR } from '@/cube/shared/backend-protocol';
 import { installConsole } from '@/cube/shared/console';
+import { groundAt } from '@/cube/entities/world';
 import { plantedWalls } from '@/cube/features/player';
 import { world } from '@/cube/widgets/session';
 
@@ -25,7 +26,8 @@ function echo(isHere?: unknown): string | undefined {
   }
   const spot = before(at, plantedWalls.slants);
   if (spot === null) throw new Error('There is no room here for anybody else');
-  return world.echo.stand(spot);
+  const eyeAbove = spot.eyeAbove + groundAt(plantedWalls, visitorAt(spot));
+  return world.echo.stand({ ...spot, eyeAbove });
 }
 
 /**

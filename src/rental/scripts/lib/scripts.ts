@@ -42,6 +42,7 @@ export const SCRIPTS = {
   'rehearse:rooms': {},
   'rehearse:score': {},
   'rehearse:tax': {},
+  'rehearse:waking': {},
   'play:island': EXPORTED,
   'play:mushrooms': EXPORTED,
   'shoot:island': EXPORTED,

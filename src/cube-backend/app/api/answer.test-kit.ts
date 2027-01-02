@@ -5,6 +5,7 @@ import { recorder } from '@/backend/shared/log/index.test-only';
 
 import {
   base64url,
+  type Browser,
   SESSION_PATH,
   sessionSchema,
 } from '@/cube/shared/backend-protocol';
@@ -61,6 +62,10 @@ export function worker({ isPreview = false } = {}) {
     await Promise.resolve(granted.push(granting));
     return null;
   };
+  const shownIn: Browser[] = [];
+  const shown = async (browser: Browser): Promise<void> => {
+    await Promise.resolve(shownIn.push(browser));
+  };
   const resets = { times: 0 };
   const reset = async (): Promise<void> => {
     await Promise.resolve((resets.times += 1));
@@ -94,6 +99,7 @@ export function worker({ isPreview = false } = {}) {
         tend,
         claimable,
         grant,
+        shown,
         forget,
         now: NOW,
         log,
@@ -112,6 +118,7 @@ export function worker({ isPreview = false } = {}) {
     forgotten,
     tended,
     granted,
+    shownIn,
     away,
     resets,
   };

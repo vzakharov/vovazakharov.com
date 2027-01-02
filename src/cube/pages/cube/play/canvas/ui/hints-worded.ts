@@ -1,6 +1,6 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { SignKind } from '@/cube/entities/world';
+import { isSold, type SignKind } from '@/cube/entities/world';
 import type { AtlasCopy } from '@/cube/features/atlas';
 
 import type { COPY } from '../../../copy';
@@ -32,6 +32,8 @@ export type HintsCopy = {
   voices: (typeof COPY)['voices'];
   /** The lines about a cubon, and what is said round one in the hands. */
   cubon: (typeof COPY)['cubon'];
+  /** The lines about a creature that came alive out of the player's own drawing. */
+  waking: (typeof COPY)['waking'];
 };
 
 /** The hints as keys are pressed for them, or, by `touch`, as taps are. */
@@ -49,6 +51,7 @@ export function hintsWorded(
     talk,
     voices,
     cubon,
+    waking,
   }: HintsCopy,
 ) {
   const keyed = {
@@ -61,6 +64,7 @@ export function hintsWorded(
     talk,
     voices,
     cubon,
+    waking,
     /** What a question's answers are pressed by. */
     answers: { yes: 'Y', no: 'N' },
   };
@@ -76,9 +80,12 @@ export function hintsWorded(
     talk: { ...talk, notes: { ...talk.notes, ...tapped.talk } },
     voices: { ...voices, ...tapped.voices },
     cubon: { ...cubon, ...tapped.cubon },
+    waking,
     ...pick(tapped, 'answers'),
   };
 }
+
+export type WithHints = { hints: ReturnType<typeof hintsWorded> };
 
 /** What a press of the hand would do: to the sign in reach, or to a door, or by the way. */
 type Pressing = {
@@ -89,12 +96,11 @@ type Pressing = {
 
 /** The line for what a press does where no pill is in question. */
 export function pressHint(
-  { offer, door, ways }: ReturnType<typeof hintsWorded>,
+  { offer, door, ways }: WithHints['hints'],
   { inReach, atDoor, way }: Pressing,
 ): string {
   if (inReach === 'yours') return offer.hintYours;
-  if (inReach === 'theirs') return offer.hintTheirs;
-  if (inReach !== null) return offer.hint;
+  if (inReach !== null) return isSold(inReach) ? offer.hintTheirs : offer.hint;
   if (atDoor) return door.open;
   return way === null ? '' : ways[way];
 }

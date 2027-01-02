@@ -11,7 +11,13 @@ import type { WithOnClose } from '@/kernel/shared/typings';
 import type { Priced } from '@/cube/shared/backend-protocol';
 import { ROOM_HEIGHT } from '@/cube/shared/lib/room-shape';
 import { Cubles } from '@/cube/entities/cuble';
-import { calledAs, isSold, priceOf, type Signed } from '@/cube/entities/world';
+import {
+  calledAs,
+  isOfLost,
+  isSold,
+  priceOf,
+  type Signed,
+} from '@/cube/entities/world';
 
 import { formatLength } from '../../../boards';
 import type { COPY } from '../../../copy';
@@ -91,11 +97,12 @@ function Purse({
 /**
  * The offer a room's sign opens: its floor, size and price in cubles, and a
  * Buy button the player's balance allows. A room already bought shows the
- * same facts, whoever it went to.
+ * same facts, whoever it went to, and one that is lost says what became of it.
  */
 export function SaleOffer({ offer, onClose, copy, ...paying }: SaleOfferProps) {
   const floor = offer?.room.n ?? null;
   const kind = offer?.sign.kind ?? 'for-sale';
+  const isYours = kind === 'yours' || kind === 'was-yours';
   const side = floor === null ? 0 : FLOOR_ONE_SIDE / 2 ** (floor - 1);
   return (
     <MantineProvider forceColorScheme="dark">
@@ -104,7 +111,7 @@ export function SaleOffer({ offer, onClose, copy, ...paying }: SaleOfferProps) {
         {...{ onClose }}
         title={
           offer !== null &&
-          fillSlots(kind === 'yours' ? copy.titleYours : copy.title, {
+          fillSlots(isYours ? copy.titleYours : copy.title, {
             floor,
             room: calledAs(offer.room),
           })
@@ -133,6 +140,7 @@ export function SaleOffer({ offer, onClose, copy, ...paying }: SaleOfferProps) {
                 height: formatLength(side * ROOM_HEIGHT),
               })}
             </Text>
+            {isOfLost(kind) && <Text>{copy.lost}</Text>}
             {!isSold(kind) && (
               <Purse price={priceOf('room', floor)} {...{ copy }} {...paying} />
             )}

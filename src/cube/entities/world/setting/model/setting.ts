@@ -2,7 +2,9 @@ import type { Vec3 } from '@/gpu/shared/view';
 
 import { type Sides, sidesBy } from '@/cube/shared/lib/sides';
 
+import { type Built, isLevel } from '../../footing';
 import {
+  type Dressed,
   type Facet,
   type InRoomOf,
   type Room,
@@ -14,7 +16,6 @@ import {
   cutOn,
   doorSides,
   halfAt,
-  type Laid,
   opens,
   type Quarter,
   STRAIGHT,
@@ -66,17 +67,25 @@ export type AnyRoom = InRoomOf & { isRestroom: boolean };
  * `inPlace` stands them in the eye's.
  */
 export type Setting = AnyRoom &
+  Dressed &
   WallsIn & {
     /**
      * Which of its closed sides hold a door, whose doorway and the swing of
      * whose leaf stay clear.
      */
     doors: Sides;
+    /** Whether the bed of a track is in it, over which nothing stands, hangs or lies. */
+    isByTrack: boolean;
     /** The quarter of the floor the room's hole is in, null where it has none. */
     hole: Quarter | null;
     /** The word to roll what stands in the room from. */
     grain: number;
+    /** How many times likelier anything lies in it for the taking than in most rooms. */
+    plenty: number;
   };
+
+/** The `plenty` of a backroom: nobody but staff has been by to take anything. */
+const BACKROOM_PLENTY = 2;
 
 /** The setting of each room there is to be drawn, null for one too far off, or not resolved yet. */
 export type Settings = { settingOf: (room: Room) => Setting | null };
@@ -134,7 +143,7 @@ export function goneHalves({
 }
 
 export const settingOf = (
-  walls: Laid,
+  walls: Built,
   rolled: RolledTraits,
   room: Room,
   hole: Quarter | null,
@@ -142,10 +151,13 @@ export const settingOf = (
   const { grain } = rolled.room.at(room);
   return {
     room,
+    dress: walls.dressOf(room),
     ...wallsIn(walls, room),
     doors: doorSides(walls, room),
+    isByTrack: !isLevel(walls.footingOf(room)),
     hole,
     grain,
+    plenty: walls.isBackroom(room) ? BACKROOM_PLENTY : 1,
     isRestroom: walls.isRestroom(room),
   };
 };

@@ -2,9 +2,9 @@ import type { Vec3 } from '@/gpu/shared/view';
 
 import {
   boughtFirst,
-  type Laid,
+  type Built,
   maze,
-  mazeDoored,
+  mazeBuilt,
   planted,
   type RolledMaze,
   type RolledTraits,
@@ -23,7 +23,7 @@ export type ShowerIn = (
 /** What a being knows of the world it runs through: its walls and its water. */
 export type Senses = {
   rolled: RolledMaze;
-  walls: Laid;
+  walls: Built;
   looks: RolledTraits;
   showerIn: ShowerIn;
   showerFloor: number;
@@ -37,7 +37,7 @@ export function sensed(showerIn: ShowerIn, showerFloor: number): Senses {
   const rolled = maze(planted);
   return {
     rolled,
-    walls: mazeDoored(rolled),
+    walls: mazeBuilt(rolled),
     looks: traits(planted.seed),
     showerIn,
     showerFloor,

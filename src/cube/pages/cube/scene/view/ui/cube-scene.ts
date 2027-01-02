@@ -16,6 +16,7 @@ import {
   type Pose,
   type Quad,
   roomKey,
+  type Tipped,
 } from '@/cube/entities/world';
 import { POINTS_WITHIN } from '@/cube/features/happenings';
 import { worldDrawings } from '@/cube/features/paper';
@@ -39,7 +40,7 @@ import {
   standsIn,
   viewProjection,
 } from '../../../lens';
-import { furnishRound, layAhead, openPortalsNear } from '../../../maze';
+import { openPortalsNear, readyAhead, walkAhead } from '../../../maze';
 import { airAt } from '../../../mesh';
 import { widerOf } from '../../../others';
 import { createRenderer, type Renderer } from '../../../painter';
@@ -107,13 +108,10 @@ export function mountCube(
   let stagedEye: (OutsideEye & Laddered) | null = null;
   /** The rooms the last pose it set wants nothing left lying in. */
   let stagedEmptied: Emptied | null = null;
-  /**
-   * What the frame hook last gave: the outside eye, the lens for an eye on
-   * floor 1 as for one outside, and the ladder.
-   */
+  /** What the frame hook last gave: the outside eye, the lens for it or for one on floor 1, the ladder, and how an eye inside is tipped. */
   let hooked: OutsideEye | null = null;
   let through: OutsideLens | null = null;
-  let hookedState: Laddered = {};
+  let hookedState: Laddered & Partial<Tipped> = {};
   let renderer: Renderer | null = null;
   let perform: Performed | null = null;
   let hold: ReturnType<typeof heldOn> | null = null;
@@ -156,7 +154,9 @@ export function mountCube(
   const takenKey = (): string => (taken === null ? '' : roomKey(taken.room));
 
   const buildFor = createBuilds<Pose>(async (target, key) => {
-    const mesh = await build(target, copy, lots(), door, null, leadsAway());
+    const [opened, elsewhere] = [door, leadsAway()];
+    await readyAhead(target, opened);
+    const mesh = await build(target, copy, lots(), opened, null, elsewhere);
     const off = takenKey();
     const emptied = emptiedNow();
     const scenery = mesh.faces(taken, emptied);
@@ -171,9 +171,7 @@ export function mountCube(
       uploadedTaken = off;
       uploadedEmptied = emptied;
       built = { key, pose: target, mesh, lenses: new Set(floors) };
-      layAhead(mesh.rooms.values(), now()).catch(onError);
-      const own = mesh.settingOf(target);
-      if (own !== null) furnishRound(own).catch(onError);
+      walkAhead(mesh, target, now()).catch(onError);
     };
   }, onError);
 
@@ -212,6 +210,7 @@ export function mountCube(
     const { heard, lamps, flooded } = perform(built, {
       ...known,
       clock,
+      room: at,
       world: worldNow(),
       offHook: offHook(),
       among: [...moving, ...told, ...leaf, ...(staged.moving ?? [])],
@@ -228,13 +227,14 @@ export function mountCube(
         : { eye: toCube(outdoor.outside.eye), side: 1 };
     const depth = at.n - Math.log2(at.scale);
     const showsOutside = first && (outdoor !== null || at.n === 1);
+    const { roll } = outdoor?.outside ?? hookedState;
     const seen = {
       viewProjection: viewProjection(
         outdoor === null ? at : gazeInCube(outdoor.outside),
         eye,
         width / height,
         side * at.scale,
-        showsOutside ? { roll: outdoor?.outside.roll, far: OUTSIDE_FAR } : {},
+        { roll, far: showsOutside ? OUTSIDE_FAR : undefined },
       ),
       eye,
     };
@@ -255,6 +255,7 @@ export function mountCube(
         ...(walkers?.fires ?? []),
       ]),
       lamps,
+      ...pick(mesh, 'bulbs'),
       flood: floodFrom(built.pose, flooded),
       clear: airAt(depth),
       detail: quality.detail(),
@@ -300,7 +301,7 @@ export function mountCube(
     handLight = next.handLight ?? staged.handLight ?? null;
     sheet = next.sheet ?? staged.sheet ?? null;
     taken ??= staged.taken ?? null;
-    hookedState = { ladderGone };
+    hookedState = { ladderGone, ...pick(next, 'roll') };
     through = lens ?? null;
     hooked =
       outside === undefined ? null : { outside, lens: lens ?? OUTSIDE_LENS };
@@ -309,7 +310,7 @@ export function mountCube(
   });
 
   const begin = async (): Promise<void> => {
-    layAhead([inEyeRoom(start)], now()).catch(onError);
+    readyAhead(inEyeRoom(start)).catch(onError);
     const created = await createRenderer(canvas, shaderOf, onError);
     if (disposed) {
       created?.dispose();

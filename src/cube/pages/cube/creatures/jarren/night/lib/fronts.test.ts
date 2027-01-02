@@ -27,7 +27,7 @@ const rooms = Array.from({ length: 60 }, (_, nth) => {
     setting,
     floor,
     fronts: frontsIn(setting, floor, isReached),
-    ...equipped(setting, themeOf(setting.room.n)),
+    ...equipped(setting, themeOf(setting.dress)),
   };
 });
 

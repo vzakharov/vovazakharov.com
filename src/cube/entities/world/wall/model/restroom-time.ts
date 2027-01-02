@@ -2,7 +2,7 @@ import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import { type AtEpoch, HOUR_MS } from '@/cube/shared/lib/clock';
 
-import { depthOf } from '../../maze';
+import { depthOf } from '../../floor';
 import type { InRoomOf, Room } from '../../room';
 
 const Rolls = roll.struct({

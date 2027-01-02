@@ -1,0 +1,282 @@
+items:
+  - id: z-metro
+    type: zone
+    updated: [2027-01-02T03:00:00.000Z, agent:cube]
+    box: [18186, -680, 3350, 3540, blue]
+    icon: 🚇
+    text: 'A metro for floor 20, without trains so far'
+  - id: metro-img-game-tunnel
+    type: image
+    updated: [2027-01-02T10:00:00.000Z, agent:cube]
+    box: [18214, -570, 790]
+    src: images/metro-game-tunnel.webp
+    text: 'In the game. A tunnel, and far off its lamps giving up'
+    fresh: true
+  - id: metro-img-game-platform
+    type: image
+    updated: [2027-01-02T10:00:00.000Z, agent:cube]
+    box: [19034, -570, 790]
+    src: images/metro-game-platform.webp
+    text: 'A station’s platforms. The ceiling is the dice’s idea'
+  - id: metro-img-game-pillars
+    type: image
+    updated: [2027-01-02T10:00:00.000Z, agent:cube]
+    box: [19854, -570, 790]
+    src: images/metro-game-pillars.webp
+    text: 'Another one looks nothing like it'
+  - id: metro-img-game-bend
+    type: image
+    updated: [2027-01-02T03:00:04.000Z, agent:cube]
+    box: [20674, -570, 790]
+    src: images/metro-game-bend.webp
+    text: 'Nor does this one, where two lines meet'
+  - id: metro-img-game-interchange
+    type: image
+    updated: [2027-01-02T03:00:05.000Z, agent:cube]
+    box: [18214, 50, 790]
+    src: images/metro-game-interchange.webp
+    text: 'Changing lines, under a mannequin’s direction'
+  - id: metro-img-game-map
+    type: image
+    updated: [2027-01-02T10:57:00.000Z, agent:cube]
+    box: [19034, 50, 790]
+    src: images/metro-game-map.webp
+    text: 'Every platform has a map of its line, end to end, with the minutes by train between stations. Other lines are paler'
+  - id: metro-img-game-office
+    type: image
+    updated: [2027-01-02T03:00:07.000Z, agent:cube]
+    box: [19854, 50, 790]
+    src: images/metro-game-office.webp
+    text: 'A backroom: floor 2’s empty office, reached over the tracks only'
+  - id: metro-img-game-until
+    type: image
+    updated: [2027-01-02T03:00:08.000Z, agent:cube]
+    box: [20674, 50, 790]
+    src: images/metro-game-until.webp
+    text: 'A sign on a station’s wall. Somebody’s room was here'
+  - id: metro-dark
+    type: sticky
+    updated: [2027-01-02T03:00:09.000Z, agent:cube]
+    box: [18214, 680, 380, purple]
+    icon: 💡
+    text: 'The only light in a tunnel is a bulb over each door, and one now and then between. A quarter of them are dead, and nobody will be changing them'
+  - id: metro-down
+    type: sticky
+    updated: [2027-01-02T10:00:00.000Z, agent:cube]
+    box: [18624, 680, 380, green]
+    icon: 🪜
+    text: 'You can step off a platform anywhere, and the track is a metre down. To get back up, take the steps, or put your hands on the edge and climb'
+    fresh: true
+  - id: metro-crunch
+    type: sticky
+    updated: [2027-01-02T03:00:11.000Z, agent:cube]
+    box: [19034, 680, 380, gray]
+    icon: 🪨
+    text: 'The track lies in gravel, and it crunches. So you’ll hear somebody coming, and they’ll hear you'
+  - id: metro-looks
+    type: sticky
+    updated: [2027-01-02T03:00:12.000Z, agent:cube]
+    box: [19444, 680, 380, yellow]
+    icon: 🎲
+    text: 'One number dresses a whole station: tiles, colours, columns, ceiling, lamps. It can come out 414,720 ways, and nobody has looked at them all'
+  - id: metro-until
+    type: sticky
+    updated: [2027-01-02T03:00:13.000Z, agent:cube]
+    box: [19854, 680, 380, orange]
+    icon: 🪧
+    text: 'A room you bought where a track runs now is gone. Its sign still hangs there, and under your name it says “until things changed”. So far this has happened to nobody'
+  - id: metro-again
+    type: sticky
+    updated: [2027-01-02T03:00:14.000Z, agent:cube]
+    box: [20264, 680, 380, blue]
+    icon: 🔁
+    text: 'That sign can be used again. Vova asked for “a reusable and game-explained technique, because "things will change" is one of the pillars of the game’s philosophy”'
+  - id: metro-hunted
+    type: sticky
+    updated: [2027-01-02T03:00:15.000Z, agent:cube]
+    box: [20674, 680, 380, pink]
+    icon: 🏃
+    text: 'A tunnel won’t save you from a revenant. In a simulation, 97 out of 100 had their prey within six minutes'
+  - id: metro-refuge
+    type: sticky
+    updated: [2027-01-02T03:00:16.000Z, agent:cube]
+    box: [21084, 680, 380, gray]
+    icon: 🕳️
+    text: 'A backroom might save you. Some are so far round on foot that a revenant looks for a portal instead, and one of them was still looking half an hour later'
+  - id: metro-img-map
+    type: image
+    updated: [2027-01-01T18:20:01.000Z, agent:cube]
+    box: [18214, 990, 1610]
+    src: images/metro-map.webp
+    text: 'The middle of floor 20, four hours’ walk from side to side, a colour for every line. On the right, the same lines as a map on a station’s wall would show them, with the bending undone'
+  - id: metro-img-tracks
+    type: image
+    updated: [2027-01-01T18:20:02.000Z, agent:cube]
+    box: [19854, 990, 790]
+    src: images/metro-tracks.webp
+    text: 'The tracks through real rooms, ten minutes’ walk from side to side. In orange, the rooms they leave with no way in. In purple, two service passages across the rails'
+  - id: metro-img-interchange
+    type: image
+    updated: [2027-01-01T18:20:03.000Z, agent:cube]
+    box: [20674, 990, 790]
+    src: images/metro-interchange.webp
+    text: 'Changing lines. The red and the blue turn away from each other, and a hall joins their platforms'
+  - id: metro-borders
+    type: sticky
+    updated: [2027-01-01T18:20:04.000Z, agent:cube]
+    box: [19854, 1690, 380, blue]
+    icon: 🧩
+    text: 'The tracks follow the borders that already cut the maze into regions. So there’s nothing to store: your browser can work out any line from where you stand. Stations go on the corners, a few minutes’ walk apart'
+  - id: metro-smooth
+    type: sticky
+    updated: [2027-01-01T18:20:05.000Z, agent:cube]
+    box: [20264, 1690, 380, yellow]
+    icon: 📐
+    text: 'Vova: “the railway line should be truly railway-line-ish, not consisting of square-shaped cells”. So the track is a smooth curve, and every room it touches stops being part of the maze'
+  - id: metro-turn
+    type: sticky
+    updated: [2027-01-01T19:21:00.000Z, agent:cube]
+    box: [20674, 1690, 380, green]
+    icon: 🔀
+    text: 'Lines never cross. Where two meet, each turns a corner, and you change by walking the hall between them. Vova: “I liked those interchanges of yours”'
+  - id: metro-tunnel
+    type: sticky
+    updated: [2027-01-01T18:20:07.000Z, agent:cube]
+    box: [21084, 1690, 380, purple]
+    icon: 🔦
+    text: 'Vova wants “a dark, very poorly lit tunnel with the tracks”. It opens at the stations, and wherever the maze had a way through the border. Those become service passages'
+  - id: metro-ask
+    type: sticky
+    updated: [2027-01-02T03:00:30.000Z, agent:cube]
+    box: [18214, 2040, 380, yellow]
+    icon: 🚇
+    text: 'Floor 20 looked like a metro platform from the start, down to the wind from a tunnel that wasn’t there. Vova wanted the tunnel. The floor takes three weeks to walk across, and that’s in a straight line and without sleep'
+  - id: metro-now
+    type: sticky
+    updated: [2027-01-01T19:21:01.000Z, agent:cube]
+    box: [18624, 2040, 380, gray]
+    icon: 🚧
+    text: 'No trains to begin with, deadly or not. Vova says it’s “quite a bit of work without moving parts (literally)”. Any card here with a train in it is for later'
+  - id: metro-some
+    type: sticky
+    updated: [2027-01-01T18:20:10.000Z, agent:cube]
+    box: [19034, 2040, 380, purple]
+    icon: 🗺️
+    text: 'About a quarter of the borders get a line, for what Vova calls “a more real-life-like "metro schema"”. Never two lines along one border: one smooth track is hard enough to fit into square rooms'
+  - id: metro-reach
+    type: sticky
+    updated: [2027-01-01T18:20:11.000Z, agent:cube]
+    box: [19444, 2040, 380, green]
+    icon: ⏱️
+    text: 'In a simulation, half the lost players ran into a track within 20 minutes, and one in four needed more than 70'
+  - id: metro-hide
+    type: sticky
+    updated: [2027-01-02T10:00:00.000Z, agent:cube]
+    box: [19854, 2040, 380, orange]
+    icon: 🧍
+    text: 'The trains will kill you. A tunnel keeps close to its tracks, and where it bends, slanted walls cut the corners off. Whatever corners are left are yours to press into while the train goes by'
+    fresh: true
+  - id: metro-slant
+    type: sticky
+    updated: [2027-01-01T18:20:13.000Z, agent:cube]
+    box: [20264, 2040, 380, blue]
+    icon: 🧱
+    text: 'Vova guessed that the straight parts are the deadly ones. They are if they run along the rows of rooms. A track at a slant has a corner every few steps, however straight it is. As it comes into line, the steps get longer, and that’s your warning'
+  - id: metro-bare
+    type: sticky
+    updated: [2027-01-01T18:20:14.000Z, agent:cube]
+    box: [20674, 2040, 380, purple]
+    icon: 📏
+    text: 'It’s too safe as drawn. You’d run for an hour before two corners were even 7 seconds apart. One fix: wherever the track nearly follows the rows for a while, which is every 2 minutes or so, straighten it. Then there’s nowhere to hide along it'
+  - id: metro-honk
+    type: sticky
+    updated: [2027-01-01T18:20:15.000Z, agent:cube]
+    box: [21084, 2040, 380, yellow]
+    icon: 📯
+    text: 'A honk, or a light from afar, 10 to 15 seconds ahead. Then, says Vova, “managing a 7-second run becomes an interesting challenge”. Bends can hide the light until the train is 6 seconds away, so the honk comes first'
+  - id: metro-img-sketch
+    type: image
+    updated: [2027-01-01T18:20:16.000Z, agent:cube]
+    box: [18214, 2330, 380]
+    src: images/metro-sketch.webp
+    text: 'Vova’s sketch. The tracks in green, the tunnel’s walls in blue'
+  - id: metro-img-corners
+    type: image
+    updated: [2027-01-01T18:20:17.000Z, agent:cube]
+    box: [18624, 2330, 380]
+    src: images/metro-corners.webp
+    text: 'Ringed by Vova: corners to hide in'
+  - id: metro-away
+    type: sticky
+    updated: [2027-01-01T18:20:18.000Z, agent:cube]
+    box: [19034, 2330, 380, purple]
+    icon: 🏃
+    text: 'Run away from the train, not towards it. Say the next corner is 7 seconds off either way, and the train is 10 seconds off. Run away, and you have almost 5 seconds to make up your mind. Run at it, and you have 1'
+  - id: metro-rail
+    type: sticky
+    updated: [2027-01-02T03:00:30.000Z, agent:cube]
+    box: [19444, 2330, 380, blue]
+    icon: ⚡
+    text: 'Two tracks share a tunnel, so you could just step out of a train’s way onto the other one. Now a live rail lies between them, under a yellow cover. With no trains it’s only there for show. Vova hasn’t had a say in it yet'
+  - id: metro-ends
+    type: sticky
+    updated: [2027-01-02T11:30:00.000Z, agent:cube]
+    box: [19034, 2560, 380, blue]
+    icon: 🛑
+    text: 'A line may end in the middle of nowhere, at a red stop. But where two lines end at the same station, they’re one line, on Vova’s word'
+    fresh: true
+  - id: metro-minutes
+    type: sticky
+    updated: [2027-01-02T11:30:00.000Z, agent:cube]
+    box: [19444, 2560, 380, blue]
+    icon: 🕰️
+    text: 'A map tells how far in time. In the game it’s the minutes by train from one station to the next. They’re rough until there are trains: then they’ll come from the track’s real length, with braking and pulling away. Vova: “using "our" distances breaks the idea that it’s all in a 5x5x5m cube”'
+    fresh: true
+  - id: metro-backrooms
+    type: sticky
+    updated: [2027-01-01T18:20:21.000Z, agent:cube]
+    box: [19854, 2330, 380, green]
+    icon: 🏢
+    text: 'The rooms left with no way in become backrooms, furnished like the empty office on floor 2. Vova: “otherwise we’ve wasted an entire level design on a floor of 4 rooms”'
+  - id: metro-goods
+    type: sticky
+    updated: [2027-01-02T10:00:00.000Z, agent:cube]
+    box: [20264, 2330, 380, gray]
+    icon: 🎁
+    text: 'In a backroom you’re twice as likely to find anything at all. For later: what you find there is worth more too, “as players must risk their lives to get there”'
+    fresh: true
+  - id: metro-sin
+    type: sticky
+    updated: [2027-01-01T18:20:23.000Z, agent:cube]
+    box: [20674, 2330, 380, orange]
+    icon: 🔥
+    text: 'Being on the tracks will be a sin, whether you jumped off a platform or only cross by a service passage. A train is nobody’s revenant, and the rule here is that you only die for what you did. Vova used to put it as “the only monsters are the ones you create yourself”'
+  - id: metro-crimes
+    type: sticky
+    updated: [2027-01-01T20:05:01.000Z, agent:cube]
+    box: [21084, 2330, 380, gray]
+    icon: ⚖️
+    text: 'Not settled: what to call stepping on the tracks. It’s “sin” for now, which Vova finds too harsh, with “crime” a bit GTA. “No-no” came up too. What makes it hard is “atone for”: you don’t atone for being on the tracks unless a train hits you'
+  - id: metro-local
+    type: sticky
+    updated: [2027-01-02T11:30:00.000Z, agent:cube]
+    box: [19854, 2560, 380, blue]
+    icon: 🧭
+    text: 'Everything here has to work from one spot alone, with no map of the whole floor. Vova: “later on the same will apply to trains, timetables, etc”. So nobody knows where a long line ends, and its signs name the next Central instead'
+  - id: metro-across
+    type: sticky
+    updated: [2027-01-01T19:00:02.000Z, agent:cube]
+    box: [20264, 2560, 380, gray]
+    icon: 🚸
+    text: 'Not settled: there’s no innocent way across. A footbridge doesn’t fit under the ceiling, and an underpass would come out in the nursery on floor 21'
+  - id: metro-hatch
+    type: sticky
+    updated: [2027-01-01T20:05:00.000Z, agent:cube]
+    box: [20674, 2560, 380, yellow]
+    icon: 🕳️
+    text: 'A hatch may open onto the tracks, and it stays there. Vova: “jumping onto tracks is still a choice”, and not knowing it’s one until you’re falling “looks like a beautiful metaphor for life”. The hatch down to the nursery waits for the plot hole'
+  - id: l-metro-borders
+    type: line
+    updated: [2027-01-01T20:05:03.000Z, agent:cube]
+    ends: [metro-img-map, maze-img-borders]
+    text: 'these borders'

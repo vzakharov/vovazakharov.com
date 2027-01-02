@@ -93,7 +93,8 @@ function make(setting: Setting, recipe: Recipe, draw: Draw): Made {
  * What stands in `setting`'s room, in the room's frame: `perRoom` of each of
  * `decor` on average, against its closed walls and in its corners, clear of
  * each other and of `clearZones`, nothing hung where something stands; of a
- * restroom, `restroomThings` instead. The same setting gives the same room.
+ * restroom, `restroomThings` instead, and by a track nothing. The same setting
+ * gives the same room.
  */
 export const furnish = (
   setting: Setting,
@@ -137,11 +138,12 @@ export function stoodIn(
     : frontedIn(setting, decor);
 }
 
-/** The same of a room that is no restroom, and where the front of each thing is. */
+/** The same of a room that is no restroom, and where the front of each thing is: nothing by a track. */
 export function frontedIn(
   setting: Setting,
   decor: readonly Furnishing[],
 ): Array<Stood & Fronted> {
+  if (setting.isByTrack) return [];
   const rolled = rollWith(Decor, pathHash(String(setting.grain)));
   const taken: Bounds[] = [];
   const filled = filling(setting, taken);

@@ -5,7 +5,7 @@ import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import {
   DAY_HOURS,
   maze,
-  mazeDoored,
+  mazeBuilt,
   planted,
   type Quad,
   restroomsFrom,
@@ -45,7 +45,7 @@ const COUNT = 60;
 const MOST_QUADS = 2600;
 
 const rolled = maze(planted);
-const walls = mazeDoored(rolled);
+const walls = mazeBuilt(rolled);
 const found = traits(planted.seed);
 
 const restrooms: Setting[] = FLOORS.flatMap((n) =>

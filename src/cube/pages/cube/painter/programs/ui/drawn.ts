@@ -2,6 +2,8 @@
 
 import type { CanDispose } from '@/kernel/shared/typings';
 
+import type { Worn } from '@/cube/entities/world';
+
 import type { FloorRange, Scenery } from '../../../mesh';
 
 /** What holds things on the GPU and draws them in a pass that is under way. */
@@ -13,17 +15,17 @@ export type Drawable = CanDispose & {
 /** A run of a vertex buffer and the pipeline that draws it. */
 type Run = FloorRange & { pipeline: GPURenderPipeline };
 
-/** A scenery on the GPU: its vertices, and each floor's run of them. */
+/** A scenery on the GPU: its vertices, and the runs of them. */
 export type Drawn = { buffer: GPUBuffer; runs: readonly Run[] };
 
 /**
- * `scenery` on `device`, each floor's run drawn by `pipelineOf` that floor;
+ * `scenery` on `device`, each run drawn by `pipelineOf` its floor and dress;
  * null for a scenery with no vertex.
  */
 export function drawnOf(
   device: GPUDevice,
   { data, ranges }: Scenery,
-  pipelineOf: (n: number) => GPURenderPipeline,
+  pipelineOf: (worn: Worn) => GPURenderPipeline,
 ): Drawn | null {
   if (data.byteLength === 0) return null;
   const buffer = device.createBuffer({
@@ -33,7 +35,7 @@ export function drawnOf(
   device.queue.writeBuffer(buffer, 0, data);
   return {
     buffer,
-    runs: ranges.map((range) => ({ ...range, pipeline: pipelineOf(range.n) })),
+    runs: ranges.map((range) => ({ ...range, pipeline: pipelineOf(range) })),
   };
 }
 

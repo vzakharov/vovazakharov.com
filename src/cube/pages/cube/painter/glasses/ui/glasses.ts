@@ -137,7 +137,7 @@ export function createGlasses(
       id,
       lit: drawnOf(device, lit, () => glass),
       thrown: drawnOf(device, thrown, () => throwing),
-      bands: drawnOf(device, bands, (n) => programOf(n).boards),
+      bands: drawnOf(device, bands, (worn) => programOf(worn).boards),
     }));
   };
 
