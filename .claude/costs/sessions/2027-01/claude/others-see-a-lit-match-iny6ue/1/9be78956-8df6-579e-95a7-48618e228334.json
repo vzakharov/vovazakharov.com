@@ -1,15 +1,45 @@
 {
   "total": {
-    "inputTokens": 16587,
+    "inputTokens": 16860,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 457155,
-    "cacheReadTokens": 4724970,
-    "outputTokens": 53813,
-    "thinkingTokens": 20078,
-    "responses": 27,
-    "costUsd": 5.734938280000001
+    "cacheWrite1hTokens": 575967,
+    "cacheReadTokens": 5316928,
+    "outputTokens": 56661,
+    "thinkingTokens": 20549,
+    "responses": 32,
+    "costUsd": 6.857608520000001
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2027-01-02T11:52:22.360Z",
+    "subjectLine": "feat: other players see a lit match; rehearsal faces the mannequin",
+    "parts": [
+      {
+        "hours": 5.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "the strike has to travel from the server to every page that sees the body, latecomers included, without telling those who only hear it"
+      },
+      {
+        "hours": 7.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "a raised arm, a pinched match and a flame that read from every side and across a room, built from the holder's own"
+      },
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "moving the shared match and hand code down a layer under the repo's slice rules, with tests"
+      },
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "qa",
+        "comment": "turning the rehearsal's second player by the walk's own geometry and judging every shot of the affected rehearsals"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "oriented",
     "endedOn": null,
@@ -34,18 +64,18 @@
   "url": "https://claude.ai/code/session_01DaohkEZjJ3PbAfj2ijZPf3",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-02T11:44:44.511Z",
-  "lastResponseAt": "2027-01-02T11:51:32.873Z",
+  "lastResponseAt": "2027-01-02T11:52:36.217Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 43,
+    "inputTokens": 50,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 457155,
-    "cacheReadTokens": 4161957,
-    "outputTokens": 36063,
-    "thinkingTokens": 20078,
-    "responses": 23,
-    "costUsd": 5.2110634000000005
+    "cacheWrite1hTokens": 575967,
+    "cacheReadTokens": 4747681,
+    "outputTokens": 38806,
+    "thinkingTokens": 20549,
+    "responses": 27,
+    "costUsd": 6.333592200000001
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,24 +89,24 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 16035,
+      "inputTokens": 16042,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 457155,
-      "cacheReadTokens": 4712502,
-      "outputTokens": 53537,
-      "thinkingTokens": 20078,
-      "responses": 25,
-      "costUsd": 5.734620400000001
+      "cacheWrite1hTokens": 575967,
+      "cacheReadTokens": 5298226,
+      "outputTokens": 56280,
+      "thinkingTokens": 20549,
+      "responses": 29,
+      "costUsd": 6.857149200000001
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 552,
+      "inputTokens": 818,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 12468,
-      "outputTokens": 276,
+      "cacheReadTokens": 18702,
+      "outputTokens": 381,
       "thinkingTokens": 0,
-      "responses": 2,
-      "costUsd": 0.00031788
+      "responses": 3,
+      "costUsd": 0.00045932
     }
   },
   "warnings": [],
@@ -123,14 +153,14 @@
         "endedAt": null,
         "contextTokens": null,
         "spend": {
-          "inputTokens": 0,
+          "inputTokens": 7,
           "cacheWrite5mTokens": 0,
-          "cacheWrite1hTokens": 0,
-          "cacheReadTokens": 0,
-          "outputTokens": 0,
-          "thinkingTokens": 0,
-          "responses": 0,
-          "costUsd": 0.0
+          "cacheWrite1hTokens": 118812,
+          "cacheReadTokens": 585724,
+          "outputTokens": 2743,
+          "thinkingTokens": 471,
+          "responses": 4,
+          "costUsd": 1.1225287999999998
         }
       },
       "rereads": {
@@ -143,20 +173,20 @@
     }
   ],
   "telemetry": {
-    "events": 27,
-    "matched": 23,
-    "matchedTableUsd": 5.2110634000000005,
-    "matchedEventUsd": 5.211063399999999,
+    "events": 32,
+    "matched": 27,
+    "matchedTableUsd": 6.333592200000001,
+    "matchedEventUsd": 6.333592199999999,
     "unseen": {
       "agent_classifier": {
-        "inputTokens": 552,
+        "inputTokens": 818,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 12468,
-        "outputTokens": 276,
+        "cacheReadTokens": 18702,
+        "outputTokens": 381,
         "thinkingTokens": 0,
-        "responses": 2,
-        "costUsd": 0.00031788
+        "responses": 3,
+        "costUsd": 0.00045932
       },
       "compact": {
         "inputTokens": 15992,
@@ -169,7 +199,7 @@
         "costUsd": 0.523557
       }
     },
-    "lastAt": "2027-01-02T11:52:04.641Z"
+    "lastAt": "2027-01-02T11:52:37.120Z"
   },
   "operatorWords": {
     "chat": 311,
@@ -178,5 +208,7 @@
   },
   "reviewPosts": {},
   "threadPosts": {},
-  "branchLines": {}
+  "branchLines": {
+    ".md": 94
+  }
 }
