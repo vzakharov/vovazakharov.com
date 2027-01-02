@@ -182,7 +182,7 @@ Checked at 10:25 UTC.
 - The three on the live site, for `room`: 58/17949970610933402/2933603431434178
   (Sidelong), 38/71546711872/122434770197 (The dancing one) and
   21/875618/836929 (Refill), each `world=live ask=sign by='Foc Muqwib'
-  from=preview`, one after another.
+from=preview`, one after another.
 - `src/cube/features/creatures/model/stroll.ts` — how stops are chosen, and what
   `withinRooms` caps, the distance from home included.
 - `src/cube/pages/cube/creatures/fish-in-shoes/night/lib/timetable.ts` — which
