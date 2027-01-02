@@ -2,7 +2,8 @@
 
 // The corner map, bottom right, out of the way of the floor's line and the
 // hint: a press on it opens the floor. A share of the screen's height, so that
-// it is no bigger on a page zoomed in; a phone on its side is too low for that.
+// zooming the page leaves it as big; on a phone held sideways that share is too
+// small to read.
 .corner {
   container-type: inline-size;
   position: fixed;

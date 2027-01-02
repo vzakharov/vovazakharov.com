@@ -9,9 +9,9 @@ export const sizeOf = (canvas: HTMLCanvasElement | null): Sized => ({
 });
 
 /**
- * `canvas` sized to its box at the screen's density, and the size it is then
- * drawn on by: its box's in CSS pixels or, where given, `stretched`, which the
- * box is filled with whatever its own size.
+ * Sizes `canvas` to its box at the screen's density, and answers the size to
+ * draw on it by: the box's in CSS pixels or, where given, `stretched`, which
+ * has the box's proportions and is scaled to fill it.
  */
 export function fitted(canvas: HTMLCanvasElement, stretched?: Sized): Sized {
   const ratio = globalThis.devicePixelRatio;

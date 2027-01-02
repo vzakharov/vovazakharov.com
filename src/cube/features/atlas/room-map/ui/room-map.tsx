@@ -10,7 +10,7 @@ import { MapCanvas } from '../../canvas';
 import { centredOn, plantedAtlas } from '../../chart';
 import { drawingOf, onMapStyle, type Told } from '../../drawing';
 
-/** The pixels a room's side takes, on every floor: a third of the corner map's. */
+/** The pixels a room's side takes, on every floor: a third of the corner map's, before that is stretched. */
 const SIDE = 6;
 
 const MIDDLE = { u: 0.5, v: 0.5 };

@@ -128,7 +128,7 @@ function dots(
     Number(across) * view.side,
     Number(across) * view.side,
   );
-  // Whole pixels of the screen, so neighbouring rooms meet with no gap between them.
+  // Whole pixels of the screen, so neighbouring rooms meet with no gap.
   const { a: scale } = context.getTransform();
   const dot = (room: Cell, pixels: number) => {
     const { left, top } = resized(squareOf(view, size, room), pixels);
@@ -256,9 +256,9 @@ export type Told = WithLots & WithDeeds & Laying & Holding;
 /**
  * Draws a view of the map `atlas` keeps on a canvas, with the rooms bought, the
  * floor's ends and restrooms, what the player has left in rooms and, where
- * given, the players. Whether nothing is left to draw: what waits for the maze
+ * given, the players. The view is the canvas's size, or `stretched`'s and
+ * scaled to fill it. Whether nothing is left to draw: what waits for the maze
  * to be laid, and the ends and machines still looked for, want drawing again.
- * The view is the canvas's own size, or as big as `stretched` and stretched over it.
  */
 export function drawingOf(
   atlas: Atlas,

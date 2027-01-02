@@ -45,7 +45,7 @@ const SHOWS: Record<z.infer<typeof showingSchema>, boolean | null> = {
 /** The key that switches between the corner map and the whole floor. */
 const SWITCH = 'KeyM';
 
-/** The size the corner is drawn by, stretched over its share of the screen, and what a room's side takes of it. */
+/** The size the corner is drawn at before it is stretched over its box, and a room's side at that size. */
 const CORNER: Sized = { width: 168, height: 168 };
 const CORNER_SIDE = 18;
 /** The pixels a room's side takes on opening the whole floor. */
