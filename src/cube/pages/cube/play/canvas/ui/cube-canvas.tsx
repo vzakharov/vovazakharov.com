@@ -258,7 +258,13 @@ export function CubeCanvas({
       {drawn}
       {veil}
       {/* What is told over the walk gives way to paper in the hands, which is seen over it too. */}
-      <div className={cx(classes['over'], isPaperOut && classes['hush'])}>
+      <div
+        className={cx(
+          classes['over'],
+          touch && classes['fingered'],
+          isPaperOut && classes['hush'],
+        )}
+      >
         {floor !== null && (
           <p className={classes['floor']} aria-live="polite">
             {fillSlots(floorLine, { floor })}

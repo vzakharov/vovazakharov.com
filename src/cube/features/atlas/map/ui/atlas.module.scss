@@ -1,25 +1,19 @@
 @use '../../../../../../styles/unseen';
 
 // The corner map, bottom right, out of the way of the floor's line and the
-// hint: a press on it opens the floor. A share of the screen's height, so that
-// zooming the page leaves it as big, and rounded, since the canvas is sized in
-// whole pixels and blurs over a box of a fraction more; on a phone held sideways
-// that share is too small to read.
+// hint: a press on it opens the floor. The page sets its side, `--corner-map`,
+// which what stands beside it keeps clear of.
 .corner {
   container-type: inline-size;
   position: fixed;
   right: 12px;
   bottom: 12px;
-  width: round(20vh, 1px);
+  width: var(--corner-map);
   aspect-ratio: 1;
   padding: 0;
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / 45%);
   border-radius: 4px;
-
-  @media (hover: none) {
-    width: 168px;
-  }
 }
 
 // The whole corner as the one thing a press on it does.

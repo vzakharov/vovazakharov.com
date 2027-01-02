@@ -1,11 +1,17 @@
 {
-  "pr": 391,
+  "pr": 398,
   "verdicts": [
     {
-      "comment": 5121576884,
-      "about": "Retire `pnpm on:gpu`, now that no rehearsal needs a rented card",
-      "verdict": 0,
-      "why": "Turned down flat in the session: \"no, keeping\". No reason given."
+      "comment": 5122110107,
+      "about": "Write the corner map's size once and have its neighbours keep clear of that",
+      "verdict": 1,
+      "why": "Taken whole in the session: \"ok\" to fixing both of the map's faults in this PR."
+    },
+    {
+      "comment": 5122110112,
+      "about": "Go by what the player last used, not by `hover`, for a touch screen's map",
+      "verdict": 1,
+      "why": "Taken whole in the session, its cost on a laptop with a touch screen included: \"ok\" to fixing both of the map's faults in this PR."
     }
   ]
 }
