@@ -34,17 +34,13 @@ const shaped = (side: WhichHand, pose: HandPose): readonly Quad[] =>
     CUFF,
   );
 
+const both = (pose: HandPose) => ({
+  left: shaped('left', pose),
+  right: shaped('right', pose),
+});
+
 /** Shaped once: an arm carries its hand about as it is, and shaping one costs far more. */
-const SHAPED = {
-  loose: {
-    left: shaped('left', HAND_LOOSE),
-    right: shaped('right', HAND_LOOSE),
-  },
-  pinching: {
-    left: shaped('left', pinched(1)),
-    right: shaped('right', pinched(1)),
-  },
-} as const;
+const SHAPED = { loose: both(HAND_LOOSE), pinching: both(pinched(1)) } as const;
 
 /**
  * The hand an arm of another body ends in, out of a short cuff: the arm's end

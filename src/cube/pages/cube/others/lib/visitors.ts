@@ -115,6 +115,10 @@ export type Track = Worn & {
 /** What comes with a move: the footfall it made, counted, the being it is, and what it has on it. */
 type Moving = WithBeing & Worn & { step?: Presence['step'] };
 
+/** What a body has on it, and nothing else of it. */
+const wornBy = ({ badge, struck }: Worn) =>
+  ({ badge, struck }) satisfies Record<keyof Worn, unknown>;
+
 const visitorBetween = mixing(['u', 'v', 'eyeAbove', 'scale'], lerp);
 
 function between({ from, to, receivedAt }: Track, now: number): Visitor {
@@ -191,14 +195,14 @@ export function moved(
   last: Track | undefined,
   to: Visitor,
   now: number,
-  { being, badge, struck, step }: Moving = {},
+  { being, step, ...worn }: Moving = {},
 ): Track {
   const snapped = (): Track => {
     // It keeps its pace, and no foot falls for the ground it skipped.
     const count = last === undefined ? 0 : footfallsOf(last, now);
     const swiftness = last?.walked.swiftness ?? 0;
     const walked = { started: count, arrived: count, swiftness };
-    return { from: to, to, receivedAt: now, walked, being, badge, struck };
+    return { from: to, to, receivedAt: now, walked, being, ...worn };
   };
   if (last?.to.n !== to.n) return snapped();
   const prior = between(last, now);
@@ -212,24 +216,22 @@ export function moved(
     receivedAt: now,
     walked: walking(last, distance, now, step),
     being,
-    badge,
-    struck,
+    ...worn,
   };
 }
 
 /** Keeps in `tracks` the body a word of the world is about, now `at` where it says. */
 export function keepTrack(
   tracks: Map<string, Track>,
-  { id, step, being, badge, struck }: Presence,
+  { id, step, being, ...told }: Presence,
   at: Visitor,
 ): void {
   const individual = being && { ...being, seed: seedOf(id) };
   tracks.set(
     id,
     moved(tracks.get(id), at, performance.now(), {
+      ...wornBy(told),
       step,
-      badge,
-      struck,
       being: individual,
     }),
   );
@@ -295,7 +297,7 @@ export function bodyOn(
 ): Someone {
   const pose = lit(between(track, now));
   const { u, v, eyeAbove, scale, yaw } = pose;
-  const { walked, being, badge, struck, receivedAt } = track;
+  const { walked, being, receivedAt } = track;
   const elapsed = (now - receivedAt) / MOVE_MS;
   return {
     room: pose,
@@ -308,8 +310,7 @@ export function bodyOn(
       swiftness: walked.swiftness * ramp(elapsed, 4, 1.5),
     },
     being,
-    badge,
-    struck,
+    ...wornBy(track),
     watches: being === undefined ? null : watchedBy(pose, being, players),
   };
 }

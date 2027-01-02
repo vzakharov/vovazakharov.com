@@ -38,31 +38,29 @@ const middle = ([a, , c]: Quad['corners']): Vec3 => [
 const flameOf = (quads: readonly Quad[]) =>
   quads.filter(({ surface }) => surface === 'flame');
 
+const skinOf = (quads: readonly Quad[]) =>
+  quads.filter(({ surface }) => surface === 'skin');
+
 /** How high the higher of a body's hands goes. */
 const handsUp = (quads: readonly Quad[]) =>
-  Math.max(
-    ...quads
-      .filter(({ surface }) => surface === 'skin')
-      .map(({ corners }) => middle(corners)[1]),
-  );
-
-const skinOf = (fromAfar: boolean) =>
-  playerAt(player, 0, fromAfar).filter(({ surface }) => surface === 'skin');
+  Math.max(...skinOf(quads).map(({ corners }) => middle(corners)[1]));
 
 describe('a player’s hands', () => {
   it('are at the end of each arm, and from afar are left off', () => {
-    const across = skinOf(false).map(({ corners }) => middle(corners)[2]);
+    const across = skinOf(playerAt(player, 0)).map(
+      ({ corners }) => middle(corners)[2],
+    );
     assert.ok(across.some((z) => z < 0.45));
     assert.ok(across.some((z) => z > 0.55));
-    assert.equal(skinOf(true).length, 0);
+    assert.equal(skinOf(playerAt(player, 0, true)).length, 0);
   });
 
   it('hang to the thighs, clear of the floor and below the hips', () => {
     const { badge: _, ...idle } = player;
     const going = { footfalls: 0, swiftness: 0 };
-    const heights = playerAt({ ...idle, going }, 0)
-      .filter(({ surface }) => surface === 'skin')
-      .map(({ corners }) => middle(corners)[1] / 0.35);
+    const heights = skinOf(playerAt({ ...idle, going }, 0)).map(
+      ({ corners }) => middle(corners)[1] / 0.35,
+    );
     assert.ok(Math.min(...heights) > 0.33);
     assert.ok(Math.max(...heights) < 0.5);
   });

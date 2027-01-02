@@ -22,6 +22,7 @@ import {
 import {
   type Afoot,
   bodyOf,
+  type Dress,
   DUMMY,
   type Faced,
   GROWN,
@@ -131,7 +132,7 @@ function clipped(room: Room, joints: Joints) {
 }
 
 /** A mannequin's body, its arms cut short for a player's own hands. */
-const HANDED = { ...DUMMY, sleeves: 0.26 };
+const HANDED: Dress = { ...DUMMY, sleeves: 0.26 };
 
 /**
  * How a player's hand is on the end of its arm: where that is, which way the
@@ -186,7 +187,7 @@ const standing = (
   player: SomePlayer,
   seconds: number,
   held: Held | null = null,
-  dress = held === null ? DUMMY : HANDED,
+  dress = HANDED,
 ) => {
   const { room, feet, yaw, scale } = player;
   const stance = stanceOf(player, seconds, held);
