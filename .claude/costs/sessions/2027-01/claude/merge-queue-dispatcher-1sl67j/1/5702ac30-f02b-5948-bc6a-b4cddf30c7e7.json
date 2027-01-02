@@ -1,0 +1,143 @@
+{
+  "total": {
+    "inputTokens": 13149,
+    "cacheWrite5mTokens": 4941,
+    "cacheWrite1hTokens": 209281,
+    "cacheReadTokens": 11107165,
+    "outputTokens": 48969,
+    "thinkingTokens": 9916,
+    "responses": 64,
+    "costUsd": 4.818073040000001
+  },
+  "estimate": {
+    "at": "2027-01-02T13:21:04.765Z",
+    "subjectLine": "chore: dispatch the merge queue across the open cube sessions",
+    "parts": [
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "producer",
+        "comment": "Ordering several open PRs by conflicts, stage and rehearsal cost, and keeping their owners in step, takes someone who runs the team's merges"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "end_turn",
+    "endedOn": null,
+    "endedAt": "2027-01-02T11:57:45.031Z",
+    "contextTokens": 205347,
+    "spend": {
+      "inputTokens": 24,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 144746,
+      "cacheReadTokens": 2130426,
+      "outputTokens": 17212,
+      "thinkingTokens": 4260,
+      "responses": 14,
+      "costUsd": 1.9283892
+    }
+  },
+  "sessionId": "5702ac30-f02b-5948-bc6a-b4cddf30c7e7",
+  "branch": "claude/merge-queue-dispatcher-1sl67j",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "I want you to be the merge queue dispatcher here for a while. I have a few sessions here, and the fact that when they're closer to merge they need to race for w…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkDw1SV2PNSnq6nGoBw",
+  "operator": "vzakharov",
+  "firstResponseAt": "2027-01-02T11:54:35.396Z",
+  "lastResponseAt": "2027-01-02T13:21:10.350Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 78,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 209281,
+    "cacheReadTokens": 8543014,
+    "outputTokens": 37928,
+    "thinkingTokens": 9916,
+    "responses": 42,
+    "costUsd": 4.141722799999999
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 7214,
+      "cacheWrite5mTokens": 4941,
+      "cacheWrite1hTokens": 209281,
+      "cacheReadTokens": 11030831,
+      "outputTokens": 43253,
+      "thinkingTokens": 9916,
+      "responses": 53,
+      "costUsd": 4.813858199999999
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 5935,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 76334,
+      "outputTokens": 5716,
+      "thinkingTokens": 0,
+      "responses": 11,
+      "costUsd": 0.00421484
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 64,
+    "matched": 42,
+    "matchedTableUsd": 4.141722799999999,
+    "matchedEventUsd": 4.141722799999999,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 5935,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 76334,
+        "outputTokens": 5716,
+        "thinkingTokens": 0,
+        "responses": 11,
+        "costUsd": 0.00421484
+      },
+      "prompt_suggestion": {
+        "inputTokens": 5390,
+        "cacheWrite5mTokens": 4941,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 2245593,
+        "outputTokens": 935,
+        "thinkingTokens": 0,
+        "responses": 10,
+        "costUsd": 0.5289066
+      },
+      "compact": {
+        "inputTokens": 1746,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 242224,
+        "outputTokens": 4390,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.1432288
+      }
+    },
+    "lastAt": "2027-01-02T13:21:12.133Z"
+  },
+  "operatorWords": {
+    "chat": 177,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}
