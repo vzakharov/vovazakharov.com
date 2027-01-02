@@ -72,8 +72,8 @@ export type Dropping = WithSpeed & { feet: number };
  * faces `faceward`; `shrinking` where it stood when it swallowed, its gaze
  * resting at `yaw` and `elevation` under whatever the look does with it;
  * `falling` from `from` into the shaft at `to`, over ground that is `over` its
- * floor's level; `dropping` off an edge, its feet so far off its floor's level and
- * as fast as they are; or `landing`, its knees giving, on what was below.
+ * floor's level; `dropping` off an edge, its feet as far off its floor's level
+ * and as fast as it says; or `landing`, its knees giving, on what was below.
  */
 type Act = { actFor: number } & (
   | Taking

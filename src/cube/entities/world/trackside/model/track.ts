@@ -20,7 +20,7 @@ const RAIL = { across: 0.07, rises: [0.05, 0.225] } as const;
 /** A rail's middle from its track's. */
 const GAUGE_HALF = 0.7525;
 
-/** The bars of a track, in metres, `off` to the side the tunnel's middle is on. */
+/** The bars of a track, in metres, `at` counted towards the tunnel's middle. */
 const BARS: ReadonlyArray<Bar & { paint: number }> = [
   { ...RAIL, at: -GAUGE_HALF, paint: 0x8d_87_80 },
   { ...RAIL, at: GAUGE_HALF, paint: 0x8d_87_80 },

@@ -50,8 +50,8 @@ type DrawBoardParams = { lead?: Glyph; until?: string };
 
 /**
  * `room`'s sign as a canvas to upload: what it is `called`, in rows where a
- * deep floor's is long, then `title`, then `line` after its `lead`, if any, and
- * an `until`, if any, on the floor's board colour, inked as `sold` says.
+ * deep floor's is long, then `title`, `line` after any `lead`, and any `until`,
+ * on the floor's board colour, inked as `sold` says.
  */
 function drawBoard(
   room: Room,

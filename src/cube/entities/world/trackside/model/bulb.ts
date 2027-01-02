@@ -58,8 +58,8 @@ export const bulbAt = ({ side, along }: Bulb): Vec3 => {
 };
 
 /**
- * Where a station's light comes into `room`, a tunnel's, standing as `footing`
- * has it: over the steps up to it.
+ * Where the light beyond the steps of a room standing as `footing` has it
+ * comes in: over each flight that goes straight up to its door.
  */
 export const mouthsIn = (footing: Footing): Vec3[] =>
   footing.flights

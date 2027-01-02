@@ -1,7 +1,7 @@
 /**
  * What hangs in the rooms to be read, painted on a canvas: signs, posters,
- * plaques, badges, drawings. A station's boards are `stations`'; what is inked
- * on paper `paper`'s.
+ * plaques, badges, drawings. A station's boards are `stations`'; the sheets
+ * of paper and their ink, `paper`'s.
  */
 
 export { formatLength } from './lib/figures';

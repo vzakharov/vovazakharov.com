@@ -1,4 +1,4 @@
-/** A column, as all its floor's look says of its shape. */
+/** The shape of a column, which its floor's look says, or its station's. */
 export type Column = {
   /** From its middle to its side, in room sides. */
   halfWide: number;

@@ -67,7 +67,7 @@ export type Grounds = WithStations & {
 export const dressOf = ({ isBackroom }: Grounds, room: Room): number =>
   isBackroom(room) ? BACKROOM_DRESS : room.n;
 
-/** How far from a room's square the middle of a stretch of track told of is, at the most: past any its rooms have to do with. In rooms. */
+/** How far from a room's square the middle of a stretch of track may be for the square to be told of it: farther than any that reaches its rooms. In rooms. */
 const SPANS_BY = 2;
 
 /** Every room this near the middle of a track, a platform's track or a hall is taken for it whole. In rooms. */
@@ -315,7 +315,7 @@ export function metroRooms(
     return scraps(`${room}`, () => scrapGround(room));
   };
 
-  /** A scrap of a station's is the one's it is by. */
+  /** A scrap that is a station's own is of the crossroads of the station beside it. */
   function crossroadsOf(room: MetroRoom): Crossroads | null {
     const taking = stationTaking(room);
     if (taking !== null || groundAt(room) !== 'station') return taking;

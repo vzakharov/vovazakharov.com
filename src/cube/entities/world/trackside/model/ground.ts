@@ -104,8 +104,9 @@ const handrails = (flight: Flight, room: Room): Quad[] => {
 };
 
 /**
- * What is underfoot in a room that is not one plain level, in its own frame: the
- * floor, what its platforms' edges are laid with, and the bed, `hole` cut from either, the faces between the two, and the steps.
+ * What is underfoot in a room that is not one plain level, in its own frame:
+ * the floor, what its platforms' edges are laid with, and the bed, `hole` cut
+ * from either; the faces between the two; and the steps.
  */
 export const ground = (
   { raised, sunk, edges, marks, flights }: Footing,

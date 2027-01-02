@@ -10,10 +10,10 @@ import { VERTEX_LAYOUT } from '../../../mesh';
 import { MIRROR_FORMATS } from '../../reflection';
 
 /**
- * The pipelines of a floor's dress: its rooms' faces and the boards hung in them, drawn
- * as scene light and the mirrors it leaves; whoever walks among them and the
- * badges on those, drawn as what a mirror may hide; and the lens that makes
- * the frame of that.
+ * The pipelines of a floor's dress: its rooms' faces and the boards hung in
+ * them, drawn as scene light and the mirrors it leaves; whoever walks among
+ * them and the badges on those, drawn as what a mirror may hide; and the lens
+ * that makes the frame of that.
  */
 type Program = Lensed & {
   faces: GPURenderPipeline;

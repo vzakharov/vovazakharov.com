@@ -50,12 +50,12 @@ const roundOf = ({ quarterFaces }: Column): readonly Out[] =>
       });
 
 /**
- * The quarter of a pillar standing in each corner of `room`, shaped as its
- * floor's `column`: the faces of each that look into the room. Four rooms'
- * quarters make one pillar on their shared corner, each lit by its own room. A
- * corner left with no wall has none, and the middle of a wall where a slanted
- * one ends on nothing has its room's half of one. They stand from `foot` up, and
- * none in a corner that is `clear`.
+ * The quarter of a pillar standing in each corner of `room`, shaped as
+ * `column`: the faces of each that look into the room. Four rooms' quarters
+ * make one pillar on their shared corner, each lit by its own room. A corner
+ * left with no wall has none, and the middle of a wall where a slanted one ends
+ * on nothing has its room's half of one. They stand from `foot` up, and none in
+ * a corner that is `clear`.
  */
 export function pillars(
   slants: Slants,
