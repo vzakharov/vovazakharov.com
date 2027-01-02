@@ -62,19 +62,16 @@ describe('POST /drawing', () => {
     const room = '20/3/3';
     const by = keyOf(3);
     const strokes: Drawing = [{ kind: 'marker', ink: 0, points: [7, 7] }];
-    const both: Tending[] = [
-      { room, seq: 41, by },
-      { room, brought: { by, at: 5000, licence: PIN_LICENCE, strokes } },
-    ];
-    const answers = await Promise.all(
-      both.map(async (said) =>
-        call(DRAWING_PATH, { token: await signedTending(SECRET, said, NOW) }),
-      ),
-    );
-    for (const { status } of answers) assert.equal(status, 204);
+    const tend = async (said: Tending) => {
+      const token = await signedTending(SECRET, said, NOW);
+      assert.equal((await call(DRAWING_PATH, { token })).status, 204);
+    };
+    await tend({ room, seq: 41, by });
+    const at = 5000;
+    await tend({ room, brought: { by, at, licence: PIN_LICENCE, strokes } });
     assert.partialDeepStrictEqual(lines, [
       { event: 'tended', room, by },
-      { event: 'tended', room, brought: { by, at: 5000 } },
+      { event: 'tended', room, brought: { by, at } },
     ]);
     assert.ok(!JSON.stringify(lines).includes('marker'));
   });
