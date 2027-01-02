@@ -7,14 +7,14 @@ therefore start coming when they are wanted. The arcade is the first:
 some 150 KB compressed of a page of 1,070, now asked for when a cabinet
 comes into sight.
 
-Until its games are there a cabinet shows static, offers no play and
-makes no sound; then it tests itself and starts as before. Players who
-wait at one cabinet see the same static, since it is rolled by place and
-clock like everything else. A download that fails is asked for again
-every five seconds while somebody looks. PAD and LANGUAGE_VERSION move
-to arcade/shared, because through them the cube took in the games' whole
-vocabulary. check:poison now fails a page whose plain imports reach code
-that is meant to come later.
+Until its games are there every cabinet is switched off: black glass, no
+offer to play, no sound. Once they are, and the player is near enough to
+see it, the nearest comes on as an old tube does, a dot, a line, then
+its self-test, and the others follow. A download that fails leaves them
+off and is asked for again every five seconds while one is in sight. PAD
+and LANGUAGE_VERSION move to arcade/shared, because through them the
+cube took in the games' whole vocabulary. check:poison now fails a page
+whose plain imports reach code that is meant to come later.
 
 A deploy used to take a page's scripts from under every open tab, which
 code that comes later would meet far more often. The scripts of earlier

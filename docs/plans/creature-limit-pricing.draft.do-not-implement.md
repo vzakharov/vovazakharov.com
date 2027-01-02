@@ -31,8 +31,9 @@ percent or so of the live page's 1,073 KB:
 Cubeworks apologises when the player is refused something, and says nothing when
 they are about to be surprised.
 
-- **An arcade cabinet shows static**, then today's self-test, then its game. It
-  offers no play until the game is there, and makes no sound.
+- **An arcade cabinet is switched off.** Once its code is here and the player is
+  near, it comes on by itself: a dot, a line, then today's self-test and its
+  game. Off, it offers no play and makes no sound.
 - **A creature is not out.** Its drawing stays on its paper; nothing of it is
   seen, heard, wet or playing. When its code comes it is simply there, where its
   night has it by then. The pop is wanted, so nothing hides it.
@@ -111,24 +112,44 @@ docstring as `shared/language-version`. Every importer follows; nothing is
 re-exported from the old place. `version.test.ts` stays with the sentences it
 reads, and `src/arcade/CLAUDE.md` names the new home.
 
-### 4. Static on the glass
+### 4. A dead tube that comes on
 
-Drawn by the glass's own shader, `painter/glasses/lib/glass-stage.wgsl`, so that
-no picture is made or uploaded for it:
+Off, a cabinet has black glass that still mirrors the room, a dark name panel,
+and throws no light. It comes on as tubes do in films: a white dot in the middle
+of the glass, a line out of it from side to side, the line opening into the
+self-test, too bright at first and then settling. Some 0.7 seconds in all, tuned
+by eye, with a sound.
 
-- The last number of its `thrown` uniform is always 1 and read by nobody. It
-  becomes the static's salt: 1 for a picture, more for static.
-- `Glasses` gains `snow(id, salt)`, which has a glass drawn without a picture,
-  with a dim grey for the light it throws.
-- The noise is per dot of the tube, through `hash.wgsl`, and the scan lines, the
-  curve and the glass's reflections apply to it as to any picture.
-- The salt is rolled under `static/<machine id>/<tick>`, some twelve ticks a
-  second, so two players who both wait at one cabinet see the same static. For a
-  player who asks for less motion it holds still.
+**It waits to be seen.** The code is asked for when a cabinet stands in any room
+drawn, so on a fast connection it would come on two rooms away, unnoticed. All
+cabinets therefore stay off until the code is here _and_ one that faces the
+player is within 1.6 room sides (8 m) of them. Then the nearest comes on, and
+the others in sight after it, by how far off they are. From there on cabinets
+are as today for the rest of the visit.
+
+- **Off has to be drawn.** A cabinet's own face is of the kit's `screen`, which
+  is static at 24 frames a second, and `Glasses` lays a live glass over it only
+  for the 16 nearest within 17 m. While cabinets are off, the `lit` faces of
+  every one standing are drawn by the glass's shader from one blank picture, so
+  that none is seen glowing farther away.
+- **Coming on is the shader's**, `painter/glasses/lib/glass-stage.wgsl`. The
+  last number of its `thrown` uniform is always 1 and read by nobody; it becomes
+  how far on the tube is, 0 to 1. `Glasses` gains `turn(id, on)`, which writes
+  it, and `paint` writes only the other three. The light on the floor follows.
+- **A cabinet begins once it has a picture to open on**, so never onto black.
+- **The sound comes from its glass**, through an `outlet` of the player's ears
+  as its call does: a thump and a rising note. It is made by the arcade's own
+  code, which is here by then, as a new `comesOn` of `Machine`, from the
+  machine's number, since its game is not known yet. So each cabinet has its
+  own.
+- **For a player who asks for less motion** the picture fades in, with no dot,
+  line or flash.
+- **A download that fails leaves it off**, which needs no message, and it is
+  asked for again as § 1 has it.
 
 `src/cube/CLAUDE.md`'s rule that nothing depends on when the page was opened
 gains its exception: what a page has not downloaded yet is missing from that
-page alone, until it comes.
+page alone, until it comes, and cabinets come on for each page by itself.
 
 ### 5. Code that comes later stays out of the first download
 
@@ -149,8 +170,8 @@ of affected tests included. Slices 3 and 4 each add their rows.
 ### 6. Earlier deploys' scripts stay on the site
 
 Each deploy replaces the whole site, so a tab opened before it would ask for an
-arcade that is gone, and show static until it is reloaded. The cube's workers
-have this trouble already: their cabinets show "OUT OF ORDER".
+arcade that is gone, and its cabinets would stay off until it is reloaded. The
+cube's workers have this trouble already: their cabinets show "OUT OF ORDER".
 
 - `scripts/keep-scripts.ts <out> <kept>` copies into a build's `_next/static/`
   every file of earlier builds it lacks, never over one it has, drops those no
@@ -169,15 +190,17 @@ Preview sites keep one build, as now.
 ### Tests, and a look at it
 
 - **Unit**: `later` (asks once, null until here, a failure reported and asked
-  again after five seconds, `here` resolving and rejecting); the static's salt
-  (same for the same tick, never 1, still when asked); `keep-scripts` against a
-  temporary tree (copies, never overwrites, drops after three days, first run);
-  `check:poison` against a tree that reaches late code plainly and one that does
-  so by `import()`.
-- **On screen**: `pnpm arcade:cube` waits for `here()` before its first picture,
-  and gains a `static` shot with the arcade's script held back. In the built
-  site: a cabinet from static through the self-test to a game; the script
-  refused, then let through, with the cabinet coming alive unprompted.
+  again after five seconds, `here` resolving and rejecting); how far on each
+  cabinet is (off without the code, off with it and nobody near, the nearest
+  first, never off again, no line when less motion is asked for); `keep-scripts`
+  against a temporary tree (copies, never overwrites, drops after three days,
+  first run); `check:poison` against a tree that reaches late code plainly and
+  one that does so by `import()`.
+- **On screen**: `pnpm arcade:cube` waits for `here()` and takes its pictures of
+  cabinets already on. It gains an `off` shot, of one cabinet and of an arcade's
+  hall, and a strip of one coming on. In the built site: a cabinet from off
+  through the self-test to a game, heard as well as seen; the script refused,
+  then let through, with the cabinet coming on unprompted.
 - **The saving**: the live page's script sizes before and after, from a real
   build, in the PR.
 
@@ -221,9 +244,10 @@ on the beach, so for them the inside loads while they look at the sea.
   goes to `kernel` rather than beside the arcade.
 - **One `machine-code.ts` for the hall and the map**, so that the two cannot
   come to ask for different things.
-- **The static is not the arcade's `speckle`**, though it is the same kind of
-  noise: importing that would bring the arcade along. `hash.wgsl` is already
-  what the cube's shaders use.
+- **Off and coming on are drawn by the live glass's shader**, which has the
+  curve, the scan lines and the mirror already; a second one would copy them.
+- **The sound reuses the arcade's `strokes` and the cube's `outlet`**, as a
+  cabinet's call does.
 - **`PAD` and `LANGUAGE_VERSION` move**, and are not copied or re-exported: a
   re-export from the game module would bring the module back.
 - **`check:poison` grows** instead of a new checker. It has the walk, the
@@ -235,5 +259,8 @@ on the beach, so for them the inside loads while they look at the sea.
 
 ## Left out
 
-The price of a drawing and the limit on creatures, which this branch is named
-after, are still under discussion and no part of this.
+- The price of a drawing and the limit on creatures, which this branch is named
+  after, are still under discussion.
+- Whether a cabinet standing alone is off whenever nobody is near it, all
+  through a visit, and not only until the first one comes on: put to the
+  operator, not answered.
