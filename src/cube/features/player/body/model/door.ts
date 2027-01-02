@@ -26,16 +26,27 @@ import { canReach, HAND_REACH } from './press';
 /** The door somebody else has open before a body, null where nobody has. */
 export type WithPushed = { pushed: Ajar | null };
 
+/** Water on a floor: `wading` is how deep it stands over that, in room sides. */
+type WithWater = { wading: number };
+
 /**
  * Walls a body walks among: `isDoor` says which are doors, none where it is
  * absent, `ajar` is the door the body holds open, and `beyond` says where a
  * door gone through as `door` faces leads this instant, null for one that
+<<<<<<< HEAD
  * leads to the room behind it, as every door does where it is absent.
  * `footingOf` says what there is to stand on between them.
  */
 export type Ways = Walls &
   Grounded &
   Partial<Doors & WithArches & WithPushed> & {
+=======
+ * leads to the room behind it, as every door does where it is absent. `wading`
+ * is the water it stands in, none where it is absent.
+ */
+export type Ways = Walls &
+  Partial<Doors & WithPushed & WithWater> & {
+>>>>>>> origin/main
     ajar?: Ajar | null;
     beyond?: (door: Facing) => Facing | null;
   };

@@ -89,6 +89,9 @@ export const ONE: Creature = {
   leaves: { nose: 5 },
   strolls: null,
   whatItIs: 'One.',
+  title: 'One',
+  byline: 'The one',
+  lede: 'One.',
   restroom: HERE,
   pinnedAt: 5000,
 };

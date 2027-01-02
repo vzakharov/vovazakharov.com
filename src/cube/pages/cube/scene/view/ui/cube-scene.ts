@@ -27,6 +27,7 @@ import {
   acrossOf,
   FAR,
   FIRST_ROOM,
+  floodFrom,
   gazeInCube,
   type HandLit,
   inEyeRoom,
@@ -206,7 +207,7 @@ export function mountCube(
       ...pick(known, 'epochMs'),
     });
     const walkers = others?.draw(mesh, lenses, known);
-    const { heard, lamps } = perform(built, {
+    const { heard, lamps, flooded } = perform(built, {
       ...known,
       clock,
       room: at,
@@ -254,7 +255,11 @@ export function mountCube(
         ...(walkers?.fires ?? []),
       ]),
       lamps,
+<<<<<<< HEAD
       ...pick(mesh, 'bulbs'),
+=======
+      flood: floodFrom(built.pose, flooded),
+>>>>>>> origin/main
       clear: airAt(depth),
       detail: quality.detail(),
       waking: outdoor !== null,
@@ -274,9 +279,7 @@ export function mountCube(
     });
     drawn += 1;
     // Of the world as told so far, with everybody who is in it.
-    if (key === meshKey(at) && (others?.met() ?? true)) {
-      firstFrame.resolve();
-    }
+    if (key === meshKey(at) && (others?.met() ?? true)) firstFrame.resolve();
   };
 
   const resize = (): void => {

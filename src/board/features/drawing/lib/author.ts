@@ -1,9 +1,5 @@
-/** Who wrote an item, as a reader of the board would name them; `names` holds the people's, by id. */
-export function authorLabel(
-  author: string,
-  names: Readonly<Record<string, string>> = {},
-): string {
-  if (author.startsWith('agent:')) return author.slice('agent:'.length);
-  const name = names[author] ?? '';
-  return name === '' ? 'someone' : name;
-}
+const SESSION = 'agent:';
+
+/** The role of the session that wrote an item; none for a person, whose id names nobody. */
+export const authorLabel = (author: string): string | undefined =>
+  author.startsWith(SESSION) ? author.slice(SESSION.length) : undefined;

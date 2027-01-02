@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 
 import type { WithOnClose } from '@/kernel/shared/typings';
 
@@ -6,7 +6,7 @@ import type { Cubon } from '@/cube/shared/backend-protocol';
 import { pensOf } from '@/cube/features/cubons';
 
 import { useAsked } from '../../../sale';
-import { HeldPaper, PaperButton } from '../../held-paper';
+import { HeldPaper, PaperButton, PaperTick } from '../../held-paper';
 import { PenIcon } from '../../pens';
 import type { InScene } from '../../sheets';
 import { cubonPaper, ticketOf } from '../lib/ticket';
@@ -24,7 +24,8 @@ export type CubonHeld = WithCubon &
 
 /**
  * A cubon in the player's hands, over the walk, with the pens it brings: to be
- * redeemed, or shared, which leaves it theirs until somebody takes it.
+ * redeemed, or shared, which leaves it theirs until somebody takes it. A link
+ * made may never be sent, so the player marks it as shared themselves.
  */
 export function CubonInHand({
   cubon,
@@ -37,14 +38,17 @@ export function CubonInHand({
 }: InScene & CubonWorded & CubonHeld) {
   const { id } = cubon;
   const sheet = useMemo(() => cubonPaper(id), [id]);
-  const { ask, asking, refusal } = useAsked(denials);
-  const { sharing, share } = useShare(cubon);
+  const { ask, asking, refusal, forget } = useAsked(denials);
+  const { sharing, share, forget: forgetSharing } = useShare(cubon);
+  /** What they have just ticked, shown until the world answers. */
+  const [ticked, setTicked] = useState<boolean | null>(null);
+  const isShared = (asking ? ticked : null) ?? cubon.isShared === true;
 
   const said = ((): ReactNode => {
     if (refusal !== null) return refusal;
     if (sharing.at === 'refused') return denials[sharing.why];
     if (sharing.at === 'copied') return copy.copied;
-    if (sharing.at !== 'shown') return copy.good;
+    if (sharing.at !== 'shown') return isShared ? copy.marked : copy.good;
     return (
       <>
         {copy.byHand}
@@ -74,26 +78,41 @@ export function CubonInHand({
       }
       tools={null}
       more={
-        <div className={classes['choices']}>
-          <PaperButton
-            isMain
-            disabled={asking}
-            onClick={() => {
-              ask({ do: 'redeem', cubon: id }, () => {
-                onRedeemed(cubon);
-              });
+        <>
+          <div className={classes['choices']}>
+            <PaperButton
+              isMain
+              disabled={asking || isShared}
+              onClick={() => {
+                setTicked(null);
+                ask({ do: 'redeem', cubon: id }, () => {
+                  onRedeemed(cubon);
+                });
+              }}
+            >
+              {copy.redeem}
+            </PaperButton>
+            <PaperButton
+              isMain
+              disabled={sharing.at === 'asking'}
+              onClick={() => {
+                forget();
+                share();
+              }}
+            >
+              {copy.share}
+            </PaperButton>
+          </div>
+          <PaperTick
+            label={copy.mark}
+            isTicked={isShared}
+            onTick={(isTicked) => {
+              setTicked(isTicked);
+              forgetSharing();
+              ask({ do: 'mark', cubon: id, isShared: isTicked });
             }}
-          >
-            {copy.redeem}
-          </PaperButton>
-          <PaperButton
-            isMain
-            disabled={sharing.at === 'asking'}
-            onClick={share}
-          >
-            {copy.share}
-          </PaperButton>
-        </div>
+          />
+        </>
       }
       way={<PaperButton onClick={onClose}>{copy.away}</PaperButton>}
     >

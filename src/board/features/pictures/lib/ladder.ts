@@ -1,11 +1,11 @@
 import type { Sized, WithWidth } from '@/kernel/shared/typings';
 
 /**
- * The widths a picture is also served at, each double the one before: a picture
- * drawn from the smallest that covers it decodes at most four times the pixels
- * the screen shows of it.
+ * The widths a picture is also served at, each at most double the one before: a
+ * picture drawn from the smallest that covers it decodes at most four times the
+ * pixels the screen shows of it, short of the last step to its own size.
  */
-const WIDTHS = [80, 160, 320, 640] as const;
+const WIDTHS = [80, 160, 320, 640, 1280, 1920] as const;
 
 /** A picture at the size it was taken. */
 export const WHOLE = 'whole';

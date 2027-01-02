@@ -366,9 +366,8 @@ reach; `verdict.md` (the first five points, frames and poses); this section;
   world's ground and rivers through the painter's `setLand`, its belts through
   `setBelts`.
 - **Seen where**: https://preview2.vovazakharov.com/island (slot 2, republished
-  from the lead branch); the board,
-  https://claude.ai/artifact/QFnoVaZYPjYcdmodK7icdA (`claude/island-board`),
-  every card a before/after pair.
+  from the lead branch); the board, https://vovazakharov.com/island/board, every
+  card a before/after pair.
 - **Left, first**: `third-run.md`'s list; shadows; frame time on the operator's
   machine, never measured since the clouds were carried over and the trees cut.
 - **Left, per package**: tree impostors and a far forest like the near one;

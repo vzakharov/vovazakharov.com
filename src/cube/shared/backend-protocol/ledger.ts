@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { LISTED, type WithScore } from '@/arcade/shared/scores';
 
 import { base64url } from './base64url';
-import { cubonIdSchema, cubonSchema } from './cubon';
+import { carriedCubonSchema, cubonIdSchema } from './cubon';
 import { PIN_LICENCE, tendedSchema, withInkSchema } from './drawing';
 import { roomKeySchema } from './presence';
 import { machineSchema, seedSchema, sentenceSchema } from './seat';
@@ -73,7 +73,7 @@ const beatSchema = z.number().int();
  * Whose cubles made a thing what it is, how many, and when, in milliseconds
  * since the epoch: enough to undo it by.
  */
-const receiptSchema = z.object({
+export const receiptSchema = z.object({
   by: bytes32Schema,
   paid: cublesSchema,
   at: z.number().int().positive(),
@@ -117,8 +117,8 @@ export type CarriedPen = z.infer<typeof carriedPenSchema>;
  * the cubles paid for it are only `reserved`: all of them until a creature climbs
  * out of it, and none from then on. A creature's, its lines being in the code,
  * hangs as nobody's once its player's data is gone, or where no player pinned
- * it. One pinned before its player was asked for a `licence` has none. One
- * pinned for nothing has the `cubon` that paid for it.
+ * it, until its receipt is signed. One pinned before its player was asked for a
+ * `licence` has none. One pinned for nothing has the `cubon` that paid for it.
  */
 const hungDrawingSchema = ofRoomSchema.extend({
   ...tendedSchema.shape,
@@ -173,7 +173,7 @@ export const entrySchema = z.discriminatedUnion('about', [
     matchboxes: z.array(carriedBoxSchema),
     pens: z.array(carriedPenSchema).optional(),
     hauntedSheets: z.array(carriedSheetSchema).optional(),
-    cubons: z.array(cubonSchema).optional(),
+    cubons: z.array(carriedCubonSchema).optional(),
   }),
   writtenSchema.extend({
     ...scoredSchema.shape,

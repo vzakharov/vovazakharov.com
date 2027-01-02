@@ -5,8 +5,11 @@
  */
 
 export {
+  type Brought,
   signedTending,
+  TEND_REFUSALS,
   type Tending,
   tendingIn,
   tendingSchema,
+  type TendRefusal,
 } from './tending';

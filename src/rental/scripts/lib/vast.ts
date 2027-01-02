@@ -11,7 +11,14 @@ import {
   RENTERS,
 } from '@/rental/shared/lease';
 
-import { api, PublicError, type Runtime } from './runtime.ts';
+import {
+  api,
+  PublicError,
+  type Question,
+  retrying,
+  type Runtime,
+  statusOf,
+} from './runtime.ts';
 
 /** What each kind of host is rented with: its system image, and its disk in GB. */
 const targets = {
@@ -86,12 +93,14 @@ export type Offer = z.infer<typeof eligibleSchema> & { host: Host };
 /**
  * The cheapest eligible offer, one outside the UK if there is any. With
  * `traffic`, one that says what its traffic costs, and no more than that many
- * dollars a gigabyte.
+ * dollars a gigabyte. Never one of `gone`, which Vast may go on listing for a
+ * while.
  */
 export function choose(
   offers: unknown[],
   host: Host = 'vm',
   traffic?: number,
+  gone: ReadonlySet<number> = new Set(),
 ): Offer | undefined {
   const criteriaSchema = host === 'vm' ? vmCriteriaSchema : containerSchema;
   const matches = offers
@@ -102,9 +111,10 @@ export function choose(
         : [];
     })
     .filter(
-      ({ inet_up_cost: up, inet_down_cost: down }) =>
-        traffic === undefined ||
-        Math.max(up ?? Infinity, down ?? Infinity) <= traffic,
+      ({ id, inet_up_cost: up, inet_down_cost: down }) =>
+        !gone.has(id) &&
+        (traffic === undefined ||
+          Math.max(up ?? Infinity, down ?? Infinity) <= traffic),
     )
     .toSorted((a, b) => a.dph_total - b.dph_total);
   // A cheaper UK listing never displaces a preferred region.
@@ -142,6 +152,14 @@ const accountSchema = z
 export const newLabel = (renter: Renter, run: string) =>
   `${renter}-${run}-${randomBytes(12).toString('hex')}`;
 
+/** Whether `label` names a machine `renter` ordered. */
+export const isRentedBy = (renter: Renter, label: string | null) =>
+  label?.startsWith(`${renter}-`) === true;
+
+/** Whether `error` is Vast declining an order, with nothing rented: 404 or 410 where the card is gone, and now and then 400 for one still on offer. */
+export const isDeclined = (error: unknown) =>
+  [400, 404, 410].includes(statusOf(error) ?? 0);
+
 /** `key` is the Vast API key. */
 type Renting = WithKey & {
   renter: Renter;
@@ -160,40 +178,56 @@ export function vast(
 ) {
   const root = 'https://console.vast.ai/api';
 
+  /**
+   * `api` as the holder of `token`. Vast limits how often a key may ask, which
+   * runs at the same time share, and does nothing of what it turns away for
+   * that: so any such question is asked again, an order included.
+   */
+  const ask = async <T>(
+    question: Question,
+    schema: z.ZodType<T>,
+    token = key,
+  ) =>
+    retrying(io, {
+      act: async () => api({ ...question, token }, schema),
+      again: (error) => statusOf(error) === 429,
+      attempts: 12,
+    });
+
   /** What the account rents now, as whoever holds `token` sees it. */
   async function instances(token = key) {
-    const { instances: all } = await api(
+    const { instances: all } = await ask(
       {
         subject: 'The full Vast instance list',
         url: `${root}/v1/instances/`,
-        token,
       },
       listSchema,
+      token,
     );
     return all;
   }
 
-  /** Fails if the account already rents a machine for one of `renters`. */
-  async function ensureIdle(renters: readonly Renter[] = RENTERS) {
-    const isBusy = (await instances()).some(({ label }) =>
-      renters.some((one) => label?.startsWith(`${one}-`) === true),
+  /** What the account rents now for any of `RENTERS`. */
+  const rentals = async () =>
+    (await instances()).filter(({ label }) =>
+      RENTERS.some((one) => isRentedBy(one, label)),
     );
-    if (isBusy) throw new PublicError('A rental already exists');
+
+  /** Fails if the account already rents a machine for anyone. */
+  async function ensureIdle() {
+    if ((await rentals()).length > 0)
+      throw new PublicError('A rental already exists');
   }
 
   /** The dollars left on the account, which takes a key with the `user_read` permission. */
   const credit = async () =>
-    api(
-      {
-        subject: 'The Vast credit',
-        url: `${root}/v0/users/current/`,
-        token: key,
-      },
+    ask(
+      { subject: 'The Vast credit', url: `${root}/v0/users/current/` },
       accountSchema,
     );
 
-  /** The best offer of one kind of host. */
-  async function query(host: Host) {
+  /** The best offer of one kind of host, none of `gone`. */
+  async function query(host: Host, gone?: ReadonlySet<number>) {
     const { disk } = targets[host];
     const body = {
       limit: 100,
@@ -217,29 +251,28 @@ export function vast(
       dph_total: { lt: limit },
       order: [['dph_total', 'asc']],
     };
-    const { offers } = await api(
+    const { offers } = await ask(
       {
         subject: 'The Vast search',
         url: `${root}/v0/bundles/`,
-        token: key,
         method: 'POST',
         body,
       },
       foundSchema,
     );
-    return choose(offers, host, traffic);
+    return choose(offers, host, traffic, gone);
   }
 
-  /** The offer to rent now, if there is one. */
-  async function search() {
-    // Stay in the original regions ahead of a UK fallback. A selection is
-    // final once the lease is armed, even if an order times out.
-    let offer = preference === 'vm' ? undefined : await query('container');
+  /** The offer to rent now, if there is one beside those `gone`. */
+  async function search(gone?: ReadonlySet<number>) {
+    // Stay in the original regions ahead of a UK fallback.
+    let offer =
+      preference === 'vm' ? undefined : await query('container', gone);
     if (
       preference !== 'container' &&
       (!offer || country(offer.geolocation) === 'GB')
     ) {
-      const desktop = await query('vm');
+      const desktop = await query('vm', gone);
       if (!offer || (desktop && country(desktop.geolocation) !== 'GB'))
         offer = desktop;
     }
@@ -251,16 +284,24 @@ export function vast(
     return offer;
   }
 
+  /** The label `stateFile` remembers. */
+  const remembered = () =>
+    vastRentalSchema.parse(JSON.parse(readFileSync(stateFile, 'utf8'))).label;
+
   /**
-   * Rents `offer` under `label`. The label is on disk before the only PUT, so
-   * a lost response leaves something to clean up by, and is never a reason to
-   * order again.
+   * Rents `offer` under `label`, the only one this launch orders under. It is
+   * on disk before the PUT, so a lost response leaves something to clean up by.
+   * Another offer may be ordered only after a failure that `isDeclined`: after
+   * any other, the machine may exist.
    */
   async function order(offer: Offer, label: string) {
-    writeFileSync(stateFile, JSON.stringify({ label }), {
-      mode: 0o600,
-      flag: 'wx',
-    });
+    if (!existsSync(stateFile))
+      writeFileSync(stateFile, JSON.stringify({ label }), {
+        mode: 0o600,
+        flag: 'wx',
+      });
+    else if (remembered() !== label)
+      throw new PublicError('This launch has ordered under another label');
     const body = {
       ...targets[offer.host],
       ...(offer.host === 'vm'
@@ -275,11 +316,10 @@ export function vast(
       label,
       cancel_unavail: true,
     };
-    const { new_contract } = await api(
+    const { new_contract } = await ask(
       {
         subject: 'The Vast order',
         url: `${root}/v0/asks/${offer.id}/`,
-        token: key,
         method: 'PUT',
         body,
       },
@@ -294,9 +334,7 @@ export function vast(
    */
   async function cleanup(runId: string) {
     if (!existsSync(stateFile)) return;
-    const { label } = vastRentalSchema.parse(
-      JSON.parse(readFileSync(stateFile, 'utf8')),
-    );
+    const label = remembered();
     if (!isLabel(label, renter, runId))
       throw new PublicError('Invalid cleanup identity');
 
@@ -313,11 +351,10 @@ export function vast(
         else
           await Promise.all(
             matches.map(async (vm) =>
-              api(
+              ask(
                 {
                   subject: 'The Vast removal',
                   url: `${root}/v0/instances/${vm.id}/`,
-                  token: key,
                   method: 'DELETE',
                 },
                 z.unknown(),
@@ -339,17 +376,25 @@ export function vast(
 
   /** Lets the holder of `publicKey` into an instance already running. */
   async function attach(instance: number, publicKey: string) {
-    await api(
+    await ask(
       {
         subject: 'The Vast SSH key',
         url: `${root}/v0/instances/${instance}/ssh`,
-        token: key,
         method: 'POST',
         body: { ssh_key: publicKey },
       },
       doneSchema,
     );
   }
-  return { instances, ensureIdle, credit, search, order, attach, cleanup };
+  return {
+    instances,
+    rentals,
+    ensureIdle,
+    credit,
+    search,
+    order,
+    attach,
+    cleanup,
+  };
 }
 export type Vast = ReturnType<typeof vast>;

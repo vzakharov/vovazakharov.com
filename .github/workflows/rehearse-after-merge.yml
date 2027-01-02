@@ -1,0 +1,47 @@
+name: Rehearse after merge
+
+# Every one of the cube's rehearsals, on `main`, after each merge that can reach
+# any of them. Before the merge a branch plays only those it can affect, and one
+# wrongly left out shows nowhere else. The deploy does not wait for it, so a red
+# run may mean a live break; GitHub mails whoever merged.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      names: ${{ steps.affected.outputs.names }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up the toolchain
+        uses: ./.github/actions/setup-toolchain
+
+      - name: See whether the merge can reach the cube
+        id: affected
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          node scripts/rehearsals-affected.ts --base "$BEFORE"
+          names=$(node scripts/rehearsals-affected.ts --json --base "$BEFORE")
+          echo "names=$names" >> "$GITHUB_OUTPUT"
+
+  rehearse:
+    needs: pick
+    if: needs.pick.outputs.names != '[]'
+    # Of the merges that wait while one is played, the last alone is played next:
+    # it holds the others. A merge that cannot reach the cube never gets here, so
+    # it takes no other's place.
+    concurrency:
+      group: rehearse-after-merge
+      cancel-in-progress: false
+    uses: ./.github/workflows/rehearsals.yml

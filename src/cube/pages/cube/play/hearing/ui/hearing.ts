@@ -49,6 +49,7 @@ import {
   creaturesLasting,
   cryBefore,
   type Heard,
+  waterIn,
 } from '../../../cast';
 import { FIRST_ROOM } from '../../../lens';
 import {
@@ -263,6 +264,7 @@ export function hear(
     },
     outside: (at, nowMs) => {
       if (isOutside(at)) {
+        scape.submerge(false);
         phone.stop();
         lasting.stop();
         jukebox.hear(null);
@@ -301,6 +303,7 @@ export function hear(
         if (cue === 'ring' && letGo !== null) rings.set(roomKey(room), letGo);
       }
       const instant = { world, epochMs: nowMs, strolled };
+      scape.submerge(waterIn(pose, settingAt, instant) > pose.eyeAbove);
       const told = scape.isHeard()
         ? [
             ...crying(pose, world.drawings, instant),

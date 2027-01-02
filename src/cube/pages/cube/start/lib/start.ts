@@ -14,6 +14,7 @@ import {
 } from '@/cube/entities/world';
 import { EYE_HEIGHT, plantedWalls } from '@/cube/features/player';
 
+import type { Sought } from '../../seeking';
 import { type Follow, followAddress } from './fragment';
 import { PLAY_QUERY } from './play';
 
@@ -44,13 +45,15 @@ export type Ashore = {
  * that hatch was earned, so that the walk's address may be written back. One
  * that starts `ashore` first stands at `pose` once it has climbed in.
  * `isArrival` says that an address led there, no walk or trip before it, which
- * the world may tax.
+ * the world may tax. One that `seeks` a creature goes on from wherever that is by
+ * the time there is anything to see.
  */
 export type Start = Posed &
   Hatched &
   Ashore & {
     resumable: boolean;
     isArrival?: true;
+    seeks?: Sought;
   };
 
 /** `pose`, out of the corner a slanted wall has closed since somebody last stood there. */

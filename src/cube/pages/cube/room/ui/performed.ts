@@ -4,7 +4,7 @@ import type { DrawingOf, WithHung } from '@/cube/features/paper';
 import type { Inked } from '@/cube/features/talk';
 
 import type { Heard } from '../../cast';
-import type { Lamplit } from '../../lens';
+import type { Flooded, Lamplit } from '../../lens';
 import { floorsIn, type Scenery } from '../../mesh';
 import type { Stage } from '../../painter';
 import { openSheets } from '../../pinned';
@@ -37,9 +37,9 @@ export const floorsFor = (
 /**
  * Keeps on `stage` what changes by itself in the rooms uploaded to it: each
  * call puts there one instant's movers and boards, the drawings pinned up being
- * those `drawingOf` gives, and answers with its sounds and its lamps. A drawing
- * that is up is taken out of `awaited`, the player's own that no wall has shown
- * yet.
+ * those `drawingOf` gives, and answers with its sounds, its lamps and its
+ * water. A drawing that is up is taken out of `awaited`, the player's own that
+ * no wall has shown yet.
  */
 export function performedOn(
   stage: Stage,
@@ -53,6 +53,7 @@ export function performedOn(
   const sheets = openSheets();
   return (
     { mesh, lenses }: Played,
+<<<<<<< HEAD
     {
       clock,
       epochMs,
@@ -64,6 +65,10 @@ export function performedOn(
       ...bearing
     }: Instant,
   ): Lamplit & { heard: Heard[] } => {
+=======
+    { clock, epochMs, among, walkers, badges, ink, ...bearing }: Instant,
+  ): Lamplit & Flooded & { heard: Heard[] } => {
+>>>>>>> origin/main
     const { cords, ...plaques } = mesh.plaques(epochMs);
     const { world } = bearing;
     const { lamps, shownIn, ...pinned } = mesh.pinned(
@@ -82,21 +87,28 @@ export function performedOn(
       ]);
       hung = { mesh, key };
     }
-    const { quads, heard } = goingOn(mesh, { clock, epochMs }, bearing);
-    const shown = [...among, ...quads, ...cords].filter(({ room }) =>
-      lenses.has(room.n),
+    const { quads, creatures, heard, flooded } = goingOn(
+      mesh,
+      { clock, epochMs },
+      bearing,
     );
-    const moves = shown.length + walkers.length > 0;
+    const isShown = ({ room }: InRoomOf): boolean => lenses.has(room.n);
+    const shown = [...among, ...quads, ...cords].filter((quad) =>
+      isShown(quad),
+    );
+    // With the walkers, a floor goes on mirroring the room behind a creature.
+    const bodies = [...walkers, ...creatures.filter((quad) => isShown(quad))];
+    const moves = shown.length + bodies.length > 0;
     if (moves || isMoving) {
       stage.uploadMoving(
         mesh.stood(shown),
-        mesh.stood(walkers),
+        mesh.stood(bodies),
         mesh.badges(badges),
         mesh.inked(ink),
       );
       isMoving = moves;
     }
-    return { heard, lamps };
+    return { heard, lamps, flooded };
   };
 }
 

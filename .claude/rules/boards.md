@@ -1,11 +1,16 @@
 ---
+<<<<<<< HEAD
 description: How a board reaches the operator, as a PNG of the section that changed or as an artifact per claude.ai account, and marking what a turn added to it as fresh
+=======
+description: How a board reaches the operator, as a page of the site or as a PDF, and marking what a turn added to it as fresh
+>>>>>>> origin/main
 paths:
   - 'src/*-board/app/config/**'
 ---
 
 # How a board reaches the operator
 
+<<<<<<< HEAD
 **The operator is shown the section a turn changed, as one PNG, never the whole
 board as a PDF.** It is cut from the print, so that lines and cards of other
 zones running across the section show too:
@@ -15,20 +20,19 @@ zones running across the section show too:
   in points;
 - `pdftoppm -r 108 -x … -y … -W … -H … -png -singlefile <pdf> <name>` cuts it
   out, the four in pixels, 1.5 to a point at that resolution.
+=======
+**A board is a page of the site**, unlisted and read-only, at
+`vovazakharov.com/<name>/board`: `/cube/board` and `/island/board`. Every merge
+that changes a board publishes it (`.claude/rules/deployment.md`).
 
-**A board with a `served.json` beside its file is a page of the site that
-names**, unlisted and read-only. The cube board's is
-`vovazakharov.com/cube/board`, and every merge that changes the board publishes
-it (`.claude/rules/deployment.md`).
+**A new board is its app, `src/<name>-board`, with the YAML at
+`app/config/<name>.yaml`**, and its line in `src/masd.json`: one route serves
+every such app.
 
-**A board is published as an artifact only where `copies.json` sits beside its
-file**. The file maps each claude.ai account to that account's copy of the
-board. An account's key is a hash of its organization's uuid, the repo being
-public and the organizations not. `pnpm board build` prints the copy to publish
-over, or the key to add once the board is first published on this account; a new
-copy's line is committed with the work, and a board to be published for the
-first time starts with `{}`. Other accounts' copies are not this session's to
-update.
+**`pnpm board pdf <board.yaml>` prints a board as a one-page PDF**, which is
+sent to the operator as a file; `--light` halves its size, for a look on a
+phone.
+>>>>>>> origin/main
 
 # The fresh mark on a board
 

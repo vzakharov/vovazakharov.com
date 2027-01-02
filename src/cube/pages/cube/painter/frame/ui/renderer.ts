@@ -30,6 +30,7 @@ import {
   type OutsideLens,
   type SeenBy,
   uniformsOf,
+  type WithFlood,
 } from '../../../lens';
 import { boardTexturesOn } from '../../../mesh';
 import { createGlasses } from '../../glasses';
@@ -52,6 +53,7 @@ import { createUnderlay } from './underlay';
 /** What one frame is seen from and when, and what shows where nothing is. */
 type Shot = SeenAt &
   SeenBy &
+  WithFlood &
   Cleared & {
     /**
      * The lens the frame is seen through: a floor's, which must be prepared, or
@@ -203,7 +205,11 @@ export async function createRenderer(
       handLight,
       absorbed,
       lamps,
+<<<<<<< HEAD
       bulbs,
+=======
+      flood,
+>>>>>>> origin/main
       stage: rooms = own,
     }) => {
       const full = pick(canvas, 'width', 'height');
@@ -296,11 +302,13 @@ export async function createRenderer(
         layers?.over(pass);
         pass.end();
       });
+      const mirrored = { walkers: rooms.isWalked(), flood, seconds };
       const lit = encodeRepeats(repeats, (repeat) =>
         reflection.run(
           encoder,
           seen,
-          rooms.isWalked(),
+          // The rooms the water stands in are drawn later where they are apart.
+          split ? { ...mirrored, flood: null } : mirrored,
           stamps?.stamp('mirrors'),
           repeat,
         ),
@@ -317,13 +325,7 @@ export async function createRenderer(
             underlay.draw(pass, resolved, whole, full);
             rooms.draw(pass, wholeUniforms.group);
             pass.end();
-            return sharp.run(
-              encoder,
-              whole,
-              rooms.isWalked(),
-              undefined,
-              repeat,
-            );
+            return sharp.run(encoder, whole, mirrored, undefined, repeat);
           })
         : resolved;
       const glow = encodeRepeats(repeats, (repeat) =>

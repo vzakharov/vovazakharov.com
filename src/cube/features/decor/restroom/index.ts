@@ -5,7 +5,6 @@
 
 export {
   clockHandQuads,
-  type PacedRoom,
   type RestroomClock,
   restroomClockIn,
 } from './model/clock';

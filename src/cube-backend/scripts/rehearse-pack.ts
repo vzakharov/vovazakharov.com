@@ -28,7 +28,6 @@ import {
   lit,
   minuteOn,
   onToAll,
-  SLOWLY,
   stageOf,
 } from './lib/rehearsal-stage';
 
@@ -44,7 +43,7 @@ const MATCHES = 5;
 await rehearsed(async (rig) => {
   const { hurry, worldNow } = rig;
   const stage = stageOf(rig);
-  const { shoot, until } = stage;
+  const { closely, goOn, shoot, until } = stage;
   await hurry(FROM, 1);
   const { page } = await lit(stage, 0, MATCHES);
   await ignited(stage, page);
@@ -103,7 +102,7 @@ await rehearsed(async (rig) => {
         z.string(),
       );
       const address = await decodeAddress(planted, fragment);
-      const life = (await hurry(worldNow(), SLOWLY))[which];
+      const life = (await goOn())[which];
       assert.ok(address !== null && life !== undefined);
       const [east, south] = offFrom(sampled(life.plan.course, worldNow()));
       const off = shortTurn(Math.atan2(south, east) - address.at.yaw);
@@ -119,16 +118,18 @@ await rehearsed(async (rig) => {
     }, 'The player never turned to it');
 
   await onToAll(rig);
-  await minuteOn(rig, [page]);
+  await minuteOn(stage, [page]);
   const bodies = await stood();
   const shown = bodies.flatMap((body, which) => (isShown(body) ? [which] : []));
   const [nearest] = shown;
   assert.ok(nearest !== undefined);
-  await hurry(worldNow(), SLOWLY);
-  await inTurn(shown, async (which) => {
-    await faced(which);
-    await shoot(page, 'one-in-sight');
-  });
+  await goOn();
+  await closely(async () =>
+    inTurn(shown, async (which) => {
+      await faced(which);
+      await shoot(page, 'one-in-sight');
+    }),
+  );
   const hides = bodies.find((body) => !isShown(body));
   if (hides !== undefined) {
     // One alone: with no GPU, a third page is never drawn in time.
@@ -140,14 +141,14 @@ await rehearsed(async (rig) => {
 
   // The match, held up by one who does not stir.
   await heldUp(page);
-  await faced(nearest);
+  await closely(async () => faced(nearest));
   await page.press('Space');
   const struck = worldNow();
   await inTurn([900, 2500, 6000], async (after) => {
     await until(struck + after);
     await stood();
     await shoot(page, `it-backs-off-${String(after)}`);
-    await hurry(worldNow(), SLOWLY);
+    await goOn();
   });
   assert.deepEqual(await newsOf(page, 'death'), []);
 });

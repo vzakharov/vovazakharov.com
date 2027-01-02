@@ -12,7 +12,7 @@ describe('rungFor', () => {
 
   it('takes the picture whole past the widest, however much is asked', () => {
     assert.equal(rungFor({ width: 960 }, 641), WHOLE);
-    assert.equal(rungFor({ width: 960 }, Infinity), WHOLE);
+    assert.equal(rungFor({ width: 4000 }, Infinity), WHOLE);
   });
 
   it('never asks for a size wider than the picture', () => {

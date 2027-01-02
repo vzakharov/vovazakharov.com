@@ -92,6 +92,7 @@
     "shaders:codegen": "tsx scripts/shaders-codegen.ts",
     "rehearse:cubon": "scripts/in-site.sh vova tsx src/cube-backend/scripts/rehearse-cubon.ts",
     "rehearse:cube": "scripts/in-site.sh vova tsx src/cube-backend/scripts/rehearse-cube.ts",
+    "rehearsals:affected": "node scripts/rehearsals-affected.ts",
     "rehearse:arcade": "scripts/in-site.sh vova tsx src/cube-backend/scripts/rehearse-arcade.ts",
     "rehearse:attack": "scripts/in-site.sh vova tsx src/cube-backend/scripts/rehearse-attack.ts",
     "rehearse:drawing": "scripts/in-site.sh vova tsx src/cube-backend/scripts/rehearse-drawing.ts",

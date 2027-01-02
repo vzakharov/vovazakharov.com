@@ -6,7 +6,10 @@ import {
   restroomIn,
   type RestroomPace,
   restroomTime,
+<<<<<<< HEAD
   type RolledMaze,
+=======
+>>>>>>> origin/main
   type Room,
   roomAt,
 } from '@/cube/entities/world';
@@ -23,13 +26,14 @@ export type Climbing = OfCreature & { climbedFor: number };
 /** Told of the seconds since a night fell. */
 export type IntoNight = { sinceDusk: number };
 
+/** How far out it is at a second of some night. */
+export type Climbed = Climbing & OfNight & IntoNight;
+
 /** A creature's night out, as it stands at an instant. */
-export type Outing = Climbing &
-  OfNight &
-  IntoNight & {
-    /** Seconds until the night is over. */
-    untilDawn: number;
-  };
+export type Outing = Climbed & {
+  /** Seconds until the night is over. */
+  untilDawn: number;
+};
 
 /** The creature that climbs out of what is `pinned`; null while nobody has made one, and for a drawing with any `fate`. */
 export function madeOf(
@@ -39,6 +43,15 @@ export function madeOf(
   if (pinned === undefined || pinned.fate !== undefined) return null;
   return creatures.find(({ name }) => name === pinned.creature) ?? null;
 }
+
+/** Every creature that climbs out of one of `drawings`, which are told by restroom, and the room its own hangs in. */
+export const hungIn = (
+  drawings: ReadonlyMap<string, Tended>,
+): Array<readonly [Creature, Room]> =>
+  [...drawings].flatMap(([key, pinned]) => {
+    const creature = madeOf(pinned);
+    return creature === null ? [] : [[creature, roomAt(key)] as const];
+  });
 
 /**
  * Who climbs out of which of `drawings`, each under the key of the room it

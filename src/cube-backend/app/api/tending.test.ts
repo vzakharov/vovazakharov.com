@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { DRAWING_PATH } from '@/cube/shared/backend-protocol';
+import {
+  type Drawing,
+  DRAWING_PATH,
+  PIN_LICENCE,
+} from '@/cube/shared/backend-protocol';
 
 import { signed } from '@/cube-backend/shared/crypto';
 import { signedTending, type Tending } from '@/cube-backend/shared/tending';
 
-import { NOW, SECRET, worker } from './answer.test-kit';
+import { keyOf, NOW, SECRET, worker } from './answer.test-kit';
 
 const HIDE: Tending = { room: '20/3/3', seq: 41, fate: 'hidden' };
 
@@ -20,7 +24,7 @@ describe('POST /drawing', () => {
     assert.equal((await call(DRAWING_PATH, { token })).status, 204);
     assert.deepEqual(tended, [HIDE]);
     assert.partialDeepStrictEqual(lines, [
-      { event: 'tended', room: '20/3/3', isDone: true },
+      { event: 'tended', room: '20/3/3', refusal: null },
     ]);
   });
 
@@ -48,7 +52,31 @@ describe('POST /drawing', () => {
     const { call } = worker();
     const token = await signedTending(SECRET, HIDE, NOW);
     assert.equal((await call(DRAWING_PATH, { token })).status, 204);
-    assert.equal((await call(DRAWING_PATH, { token })).status, 409);
+    const again = await call(DRAWING_PATH, { token });
+    assert.equal(again.status, 409);
+    assert.match(await again.text(), /changed since/);
+  });
+
+  it('logs whose a drawing is said to be, and none of its strokes', async () => {
+    const { call, lines } = worker();
+    const room = '20/3/3';
+    const by = keyOf(3);
+    const strokes: Drawing = [{ kind: 'marker', ink: 0, points: [7, 7] }];
+    const both: Tending[] = [
+      { room, seq: 41, by },
+      { room, brought: { by, at: 5000, licence: PIN_LICENCE, strokes } },
+    ];
+    const answers = await Promise.all(
+      both.map(async (said) =>
+        call(DRAWING_PATH, { token: await signedTending(SECRET, said, NOW) }),
+      ),
+    );
+    for (const { status } of answers) assert.equal(status, 204);
+    assert.partialDeepStrictEqual(lines, [
+      { event: 'tended', room, by },
+      { event: 'tended', room, brought: { by, at: 5000 } },
+    ]);
+    assert.ok(!JSON.stringify(lines).includes('marker'));
   });
 
   it('answers 400 to strokes no player could have drawn, though signed', async () => {

@@ -76,12 +76,6 @@ jobs:
     runs-on: ubuntu-latest
     environment: island-flight
     timeout-minutes: 75
-    # The lease's Worker holds one rental's label and token at a time. By default
-    # a third run would cancel the one already waiting.
-    concurrency:
-      group: gpu-run
-      cancel-in-progress: false
-      queue: max
     outputs:
       reason: ${{ steps.rent.outputs.reason || steps.prove.outputs.reason }}
     steps:
@@ -146,7 +140,7 @@ jobs:
         if: always() && steps.prove.outputs.isProven == 'true'
         uses: actions/upload-artifact@v4
         with: &shots
-          name: gpu-run
+          name: gpu-run-${{ inputs.id }}
           path: branch/tmp/
           if-no-files-found: ignore
           retention-days: 14

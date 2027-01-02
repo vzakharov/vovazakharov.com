@@ -1,7 +1,11 @@
 import {
+  dot,
   type Quad,
   type Setting,
+  times,
+  type Vec3,
   WALL_HALF,
+  type WallMounted,
   type WithQuads,
 } from '@/cube/entities/world';
 
@@ -31,8 +35,11 @@ const TRIES = 6;
 /** How far off its wall a thing stands. */
 type OffWall = { off: number };
 
+/** A thing in its own frame, where its wall is behind it, and which way it looks there. */
+type Looking = WithQuads & { looksTo: Vec3 };
+
 /** One thing made in its own frame: as a wall behind it leaves it seen, and from all round. */
-export type Made = WithQuads & OffWall & { round: Quad[] };
+export type Made = Looking & OffWall & { round: Quad[] };
 
 /** A thing's draws of the places it is tried in. */
 type Spots = {
@@ -75,8 +82,11 @@ const TO_MIDDLE = 0.5 - WALL_HALF + ROW_GAP / 2;
 /** Half the aisle left through a room's very middle, where bodies fall and arrive. */
 const AISLE = 0.065;
 
+/** Where the front of a thing is: `facing` the way it looks, and `at` as far out that way, from the middle it was made about, as any of it reaches. */
+export type Fronted = { front: WallMounted };
+
 /** One thing where it was stood. */
-export type Berthed = Berth & WithQuads;
+export type Berthed = Berth & Fronted & WithQuads;
 
 /** Which place a thing is tried in: the last of its row's other side, or the draw's own. */
 type Try = { attempt: number; beside: { of: Berth; isAfter: boolean } | null };
@@ -91,10 +101,11 @@ const placeBeside = (
 type At = Backed & OffWall;
 
 /** Quads in their own frame, and all they take up there. */
-type Sized = WithQuads & { own: Bounds };
+type Sized = Looking & { own: Bounds };
 
-const sized = (quads: Quad[]): Sized => ({
+const sized = (quads: Quad[], looks: Vec3): Sized => ({
   quads,
+  looksTo: looks,
   own: boundsOf(quads),
 });
 
@@ -108,16 +119,22 @@ function raised(quads: readonly Quad[]): Bounds | null {
 }
 
 /** `quads` carried to where they start along `wall`, `off` it. */
-function berthed({ quads, own }: Sized, { off, ...at }: At): Berthed {
+function berthed({ quads, looksTo, own }: Sized, { off, ...at }: At): Berthed {
   const { wall, firstAt } = at;
   const { point, direction } = againstWall(
     wall,
     firstAt - own.least[0],
     WALL_HALF + off - own.least[2],
   );
+  const reaches = quads.flatMap(({ corners }) =>
+    corners.map((corner) => dot(corner, looksTo)),
+  );
+  const [u, , v] = point(times(looksTo, Math.max(...reaches)));
+  const [east, , south] = direction(looksTo);
   return {
     ...at,
     lastAt: firstAt + own.most[0] - own.least[0],
+    front: { at: { u, v }, facing: { u: east, v: south } },
     quads: carriedQuads(quads, point, direction),
   };
 }
@@ -128,7 +145,7 @@ type Standing = Sized & OffWall & { high: Bounds | null };
 /** `made` stood against one of `stretches` where `at` puts it, or null where it cannot go. */
 function stood(
   stretches: readonly Stretch[],
-  { quads, own, high, off }: Standing,
+  { quads, looksTo, own, high, off }: Standing,
   cornered: boolean,
   { spot }: Spots,
   { attempt: t, beside }: Try,
@@ -176,7 +193,7 @@ function stood(
     );
   if (start === null || !isFree) return null;
   return berthed(
-    { quads, own },
+    { quads, looksTo, own },
     { wall, off, firstAt: start, isMidway: false },
   );
 }
@@ -248,14 +265,14 @@ function* placesOf(
   last: Berth | null,
 ): Generator<Berthed | null> {
   if (last?.isMidway !== true) {
-    const { quads, off } = made;
-    const standing = { ...sized(quads), high: raised(quads), off };
+    const { quads, looksTo, off } = made;
+    const standing = { ...sized(quads, looksTo), high: raised(quads), off };
     for (const at of [...besides(last), ...DRAWN]) {
       yield stood(stretches, standing, recipe.cornered === true, draw, at);
     }
   }
   if (recipe.islanded !== true) return;
-  const round = sized(made.round);
+  const round = sized(made.round, made.looksTo);
   // One way across the room for all of its middle, by its own word.
   const across = whose.grain % 2;
   for (const wall of [across, across + 2]) {

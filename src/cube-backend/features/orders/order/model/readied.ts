@@ -3,7 +3,14 @@ import { roomAt } from '@/cube/entities/world';
 
 import { credited } from '@/cube-backend/entities/ledger';
 
-import { claiming, following, hearing, redeeming, sharing } from '../../cubons';
+import {
+  claiming,
+  following,
+  hearing,
+  marking,
+  redeeming,
+  sharing,
+} from '../../cubons';
 import { picking, pinning } from '../../drawings';
 import { type Floor, levied, type Ready } from '../../floor';
 import { buying, going } from '../../lots';
@@ -20,7 +27,9 @@ type Errand = Exclude<Order, { do: 'record' }>;
 async function workedOut(
   order: Exclude<
     Errand,
-    { do: 'back' | 'share' | 'claim' | 'follow' | 'heard' | 'redeem' }
+    {
+      do: 'back' | 'share' | 'mark' | 'claim' | 'follow' | 'heard' | 'redeem';
+    }
   >,
   floor: Floor,
 ): Promise<Ready> {
@@ -80,6 +89,7 @@ export async function readied(
 ): Promise<Ready> {
   if (order.do === 'back') return goingBack(floor);
   if (order.do === 'share') return sharing(order, floor, account);
+  if (order.do === 'mark') return marking(order, floor);
   if (order.do === 'claim') return claiming(order, floor);
   if (order.do === 'follow') return following(order, floor);
   if (order.do === 'heard') return hearing(order, floor);

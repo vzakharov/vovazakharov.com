@@ -14,7 +14,6 @@ export {
 export { NECK_ROOT } from './lib/head';
 export { PER_PIXEL, type Placing } from './lib/ink';
 export {
-  amid,
   AS_DRAWN,
   type Gesture,
   gestured,

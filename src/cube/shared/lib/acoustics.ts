@@ -45,6 +45,15 @@ export const ROOM_CUES = [
   'mew',
   'scrape',
   'patter',
+  'squeak',
+  'slap',
+  'clang',
+  'tut',
+  'huff',
+  'squelch',
+  'glug',
+  'slop',
+  'gasp',
 ] as const;
 export type RoomCue = (typeof ROOM_CUES)[number];
 

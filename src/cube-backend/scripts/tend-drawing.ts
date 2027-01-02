@@ -11,7 +11,19 @@
  * - `let-be`: it is shown again;
  * - `redraw`: `STROKES`, the JSON of a sheet's strokes, hang in place of its
  *   player's own, which nobody is shown from then on;
- * - `undo-redraw`: its player's own hang again.
+ * - `undo-redraw`: its player's own hang again;
+ * - `sign`: the receipt of a creature's drawing that names nobody, as where that
+ *   was pinned in another world, says it is `BY` a player; with `BY=nobody`, it
+ *   names nobody again;
+ * - `bring`: the drawing in that restroom of the world `FROM` hangs in
+ *   `WORLD`'s too, pinned at the same moment by the same player, or `BY`
+ *   another. The restroom and the moment are what a creature made of it knows
+ *   it by, in either world.
+ *
+ * `BY` is a player who has signed in to `WORLD` or to `FROM`, by the name they
+ * are shown by or by public ID. **One who never signed in to `WORLD` cannot take
+ * their name off there** by deleting their data, as each world has its own
+ * players: that is what `BY=nobody` is for.
  *
  * `PINNED_AT`, the `at` of its receipt in the ledger, has it refuse any other
  * drawing that hangs there by now. `CUBE_SECRET` is the server's own, so this
@@ -25,7 +37,7 @@ import { tended } from './lib/tend-drawing';
 
 import { say } from '@/kernel/scripts/lib/say';
 
-const { WORLD, CUBE_SECRET, ROOM, ASK, PINNED_AT, STROKES } = z
+const { WORLD, CUBE_SECRET, ROOM, ASK, PINNED_AT, STROKES, BY, FROM } = z
   .object({
     WORLD: z.string(),
     CUBE_SECRET: z.string().min(1),
@@ -33,13 +45,22 @@ const { WORLD, CUBE_SECRET, ROOM, ASK, PINNED_AT, STROKES } = z
     ASK: z.string(),
     PINNED_AT: z.string().optional(),
     STROKES: z.string().optional(),
+    BY: z.string().optional(),
+    FROM: z.string().optional(),
   })
   .parse(process.env);
 
 await tended(
   backendOf(WORLD),
   CUBE_SECRET,
-  { room: ROOM, ask: ASK, pinnedAt: PINNED_AT, strokes: STROKES },
+  {
+    room: ROOM,
+    ask: ASK,
+    pinnedAt: PINNED_AT,
+    strokes: STROKES,
+    by: BY,
+    from: FROM,
+  },
   new Date(),
 );
 say(`Done: ${ASK} the drawing in ${ROOM}`);

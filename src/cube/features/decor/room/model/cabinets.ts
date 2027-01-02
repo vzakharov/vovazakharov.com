@@ -28,8 +28,8 @@ export type Cabinet = InRoomOf & {
   bands: readonly [Facet, Facet];
 };
 
-/** What stands in a room, and the cabinets among it. */
-type Equipped = WithQuads & { cabinets: Cabinet[] };
+/** What stands in a room, thing by thing too, and the cabinets among it. */
+type Equipped = WithQuads & { things: readonly Stood[]; cabinets: Cabinet[] };
 
 /**
  * How many of a hundred rooms hold a cabinet on a floor that is no arcade: a
@@ -86,6 +86,7 @@ export function equipped(setting: Setting, furnished: Furnished): Equipped {
   const all = stray === null ? things : [...things, stray];
   return {
     quads: all.flatMap(({ quads }) => quads),
+    things: all,
     cabinets: all
       .filter(({ thing }) => isCabinet(thing))
       .map((stood, nth) => cabinetOf(stood, nth)),

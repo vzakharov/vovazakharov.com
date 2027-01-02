@@ -13,6 +13,51 @@
   line-height: 1.15;
 }
 
+.asking {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 28px;
+  padding: 0;
+  border: 0;
+
+  button {
+    padding: 8px 16px;
+    border: 1px solid var(--dim);
+    background: var(--wall);
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--ink);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--stirs);
+      outline-offset: 3px;
+    }
+
+    &[aria-pressed='true'] {
+      border-color: var(--paper);
+      background: var(--paper);
+      color: var(--pen);
+      font-weight: 500;
+    }
+  }
+
+  span {
+    margin-left: 4px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.7;
+  }
+}
+
+.cards {
+  display: grid;
+  gap: clamp(20px, 3vw, 32px);
+}
+
 .sheets {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));

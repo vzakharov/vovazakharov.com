@@ -1,6 +1,6 @@
 ---
 description: What vovazakharov.com and the cube keep about you, why, and how to have it deleted.
-date: 2027-01-01
+date: 2027-01-02
 author: vova
 ---
 
@@ -16,13 +16,15 @@ Nothing public leads from that ID to your Google account, your name or your emai
 
 Your body wears your cube name on a badge, also after you leave, since the body stays where you left it. To walk about with no name on you, stay signed out.
 
-A cubon is on the list with whoever holds it, and then with the drawing it paid for, so when one is passed on, anybody can see from which ID to which. The link you share it by carries your ID too. If you take a cubon by a link, the player who shared it is told that it is taken and, once you redeem it, that it is redeemed. From then on, they can have the cube bring them once to the room you are in, or to the drawing if you have pinned it.
+A cubon is on the list with whoever holds it, and then with the drawing it paid for, so when one is passed on, anybody can see from which ID to which. The link you share it by carries your ID too, and if you tick that you’ve shared it, the list says so. If you take a cubon by a link, the player who shared it is told that it is taken and, once you redeem it, that it is redeemed. From then on, they can have the cube bring them once to the room you are in, or to the drawing if you have pinned it.
 
 ## Your drawings
 
 You can make drawings and put them up across the cube. They’re there for everybody, so don’t draw what you wouldn’t want seen. Before a drawing goes up, you are asked to give it away, under [CC0](https://creativecommons.org/publicdomain/zero/1.0/): anybody may use it for anything, without asking you and without naming you. If you tick “Don’t ask me again” there, your answer goes for everything you put up later from that browser. The public list says of each drawing that you agreed.
 
-A creature for the cube may be made after a drawing, and then the creature and the drawing go into the repository. From then on both are part of the cube, so the drawing may also hang, without your ID, elsewhere in the cube and on test versions of this site.
+A creature for the cube may be made after a drawing, and then the creature and the drawing go into the repository. From then on both are part of the cube, so the drawing may also hang, without your ID, elsewhere in the cube and on test versions of this site. [The page about the creatures](/cube/creatures) shows your cube name under your drawing, until you delete your data.
+
+If you pin a drawing on a test version of this site, I may hang it here too, under the cube name you have there. Deleting your data on the test version doesn’t reach it here, so write to me if you want your name taken off.
 
 If a drawing is obscene, or gives away how to reach a real person, I may change or hide it. The server then keeps the original and shows it to nobody.
 

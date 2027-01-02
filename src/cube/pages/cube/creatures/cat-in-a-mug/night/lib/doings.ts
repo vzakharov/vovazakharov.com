@@ -1,6 +1,6 @@
-import type { Ranged } from '@/kernel/shared/typings';
-
 import { clamp, ramp } from '@/scene/shared/lib/ease';
+
+import type { DeedOf } from '../../../scene';
 
 /** How full of water the mug is, 0 to 1. */
 export type Filled = { brimful: number };
@@ -30,11 +30,7 @@ export const TAKES = {
 export type Doing = keyof typeof TAKES;
 
 /** Something it does, `from` when `to` when in seconds since dusk. */
-export type Deed = Ranged & {
-  does: Doing;
-  /** Which of all its deeds of the night it is. */
-  inOrder: number;
-};
+export type Deed = DeedOf<Doing>;
 
 /** The seconds into each deed at which what happens to the water happens. */
 export const FILLING = { opens: 7, brims: 28, over: 34, shuts: 60, still: 64 };

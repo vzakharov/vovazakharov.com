@@ -81,7 +81,8 @@
     },
     "cubon": {
       "title": "Cubons",
-      "view": "View"
+      "view": "View",
+      "shared": "shared"
     },
     "balance": "You have {balance}",
     "reserved": "Held back for what you pinned: {reserved}",
@@ -311,7 +312,9 @@
     "away": "Put away",
     "copied": "Link copied. The cubon is yours until somebody takes it.",
     "byHand": "Copy this link. The cubon is yours until somebody takes it.",
-    "link": "The link to this cubon"
+    "link": "The link to this cubon",
+    "mark": "I’ve shared it",
+    "marked": "Kept for whoever you sent it to. To redeem it yourself, untick the box."
   },
   "veil": {
     "loading": "Loading"
@@ -342,6 +345,7 @@
     "claimed": "Somebody has taken this cubon already.",
     "gone": "There’s no telling where it is now.",
     "own-cubon": "This one is already yours. Send it to somebody.",
+    "shared-cubon": "You’ve marked this cubon as shared. Untick that to redeem it.",
     "one-cubon": "You have a cubon as it is. Leave some for the others.",
     "one-sheet": "You still have a sheet to draw on from the last cubon.",
     "too-high": "A cubon is good from floor 10 down. Up here the walls cost more.",

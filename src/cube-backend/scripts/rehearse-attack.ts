@@ -25,6 +25,9 @@ import { say } from '@/kernel/scripts/lib/say';
 
 const FPS = 25;
 
+/** The share of its pixels a side a frame has where no card draws it, there being hundreds. */
+const FILMED = 0.5;
+
 /** Whether the course of a being ends by its quarry. */
 function isArriving({ plan, quarry }: Life): boolean {
   const last = plan.course.marks.at(-1);
@@ -44,8 +47,7 @@ await rehearsed(async (rig) => {
   const [, outside] = walkFrom(room, 1);
   assert.ok(outside !== undefined);
   await hurry(worldNow(), 0);
-  const spot = eyeToward(room, outside, 0.2);
-  await page.standAt(spot);
+  await page.standAt(eyeToward(room, outside, 0.2));
 
   let count = 0;
   /** Films until `isOver`, for `most` seconds at the most. */
@@ -58,7 +60,7 @@ await rehearsed(async (rig) => {
     await page.drawn(3);
     count += 1;
     const name = `film-${String(count).padStart(4, '0')}.jpg`;
-    await page.shoot(path.join(STAGE_FRAMES, name));
+    await page.shoot(path.join(STAGE_FRAMES, name), FILMED);
     await film(most - 1 / FPS, isOver);
   };
   const hasDied = async () => (await newsOf(page, 'death')).length > 0;
@@ -67,9 +69,6 @@ await rehearsed(async (rig) => {
   assert.ok(arriving);
   const { course } = arriving.plan;
   await hurry(Math.max(worldNow(), endOf(course) - 5000), 0);
-  // Opened anew: it takes each leap of the clock it draws a frame in for a dead
-  // connection, and after enough of them would open none before the film ends.
-  await page.standAt(spot);
   await film(6, hasDied);
   say(`${String(count)} frames of it coming`);
   await page.hold('KeyW');

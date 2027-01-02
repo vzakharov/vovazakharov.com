@@ -10,11 +10,10 @@ import {
   type Floor,
   freePlace,
   groundIn,
-  type PinSpot,
 } from '@/cube/features/decor';
 
 import {
-  facingYaw,
+  type AtSpot,
   gapBetween,
   mountedAs,
   movedBy,
@@ -45,12 +44,13 @@ const MOVES_OVER = 0.05;
 const TURNED = { back: 0, left: -PI / 2, face: PI } as const;
 
 /** Where a thing is done, with whatever it is done to. */
-export type Errand = { spot: Spot } & (
-  | { does: 'fill'; basin: Basin }
-  | { does: 'pour'; drain: WallMounted }
-  | { does: 'dry'; dryer: NonNullable<Fitted['dryer']> }
-  | { does: Exclude<Doing, 'fill' | 'pour' | 'dry'> }
-);
+export type Errand = AtSpot &
+  (
+    | { does: 'fill'; basin: Basin }
+    | { does: 'pour'; drain: WallMounted }
+    | { does: 'dry'; dryer: NonNullable<Fitted['dryer']> }
+    | { does: Exclude<Doing, 'fill' | 'pour' | 'dry'> }
+  );
 
 /** Where it finds a place for each of what it does on a night. */
 const placed = rollWith(
@@ -208,13 +208,3 @@ export function errandIn(
   }
   return { does, spot: about() };
 }
-
-/** Just outside its stall, with its left side to it: where its nights in the room begin and end. */
-export const besideStall = (pinned: PinSpot, stallsDeep: number): Spot => {
-  const { at } = spotBy(pinned, {
-    standsOff: stallsDeep + 0.108,
-    sidles: 0,
-    veers: 0,
-  });
-  return { at: { ...at, yaw: facingYaw(pinned) + PI / 2 }, via: at };
-};

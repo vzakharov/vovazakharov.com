@@ -21,6 +21,9 @@ const ONE: Creature = {
   leaves: {},
   strolls: null,
   whatItIs: 'One.',
+  title: 'One',
+  byline: 'The one',
+  lede: 'One.',
   restroom: '3/1/2',
   pinnedAt: 7,
 };

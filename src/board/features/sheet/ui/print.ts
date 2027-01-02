@@ -3,7 +3,8 @@
  * size the body carries as `data-sheet` for `board pdf` to print at. The
  * query says how much of its pictures to keep.
  */
-// Namespace import: `import { z }` bundles every zod locale (see the item model).
+// A namespace import, unlike `import { z }`, lets a bundler leave zod's locales
+// out of the page, about 340 KB of them.
 import * as z from 'zod';
 
 import { pick } from '@/kernel/shared/lib/collections';

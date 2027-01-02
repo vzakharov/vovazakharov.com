@@ -119,6 +119,7 @@ export {
   NIGHT,
   nightLasting,
   type OfNight,
+  type PacedRoom,
   type RestroomPace,
   restroomPace,
   restroomTime,

@@ -226,8 +226,9 @@ fn fragmentMain(in: Varying) -> Scene {
   return sceneOf(s, lightOf(s, m) + flamelit(in, s, m));
 }
 
-/// A walker leaves the room's light and distance intact behind it. The
-/// mirror target holds the walker instead, tagged by a negative distance.
+/// A walker, somebody's body or a creature's, leaves the room's light and
+/// distance intact behind it. The mirror target holds the walker instead,
+/// tagged by a negative distance.
 @fragment
 fn walkerFragment(in: Varying) -> @location(1) vec4f {
   let s = surfOf(in);
@@ -236,9 +237,13 @@ fn walkerFragment(in: Varying) -> @location(1) vec4f {
 
 /// What a walker made of `m` leaves at `s`.
 fn walkerOf(in: Varying, s: Surf, m: Material) -> vec4f {
+<<<<<<< HEAD
   let light =
     lightOf(s, m) + firelight(in, s.normal, m.albedo) + bulblit(in, s, m);
   return vec4f(light, -s.far);
+=======
+  return vec4f(lightOf(s, m) + flamelit(in, s, m), -s.far);
+>>>>>>> origin/main
 }
 
 /// What is drawn on a board, as the paper it is drawn on.

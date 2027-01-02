@@ -148,3 +148,18 @@ describe('a stray cabinet', () => {
     }
   });
 });
+
+describe('a room thing by thing', () => {
+  it('is all there is in it, in the same order, a stray cabinet last', () => {
+    for (const grain of GRAINS) {
+      const { quads, things, cabinets } = inRoom(OFFICE, grain);
+      assert.deepEqual(
+        things.flatMap((stood) => stood.quads),
+        quads,
+      );
+      if (cabinets.length > 0) {
+        assert.match(things.at(-1)?.thing ?? '', /cabinet$/);
+      }
+    }
+  });
+});

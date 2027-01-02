@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
  * so does the component.
  */
 export function usePolled<T>(
-  ask: (last: T | null) => Promise<T>,
+  ask: (last: T | null) => T | Promise<T>,
   everyMs: number,
 ): T | null {
   const [told, setTold] = useState<T | null>(null);
@@ -15,7 +15,8 @@ export function usePolled<T>(
     let isLeft = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const turn = (last: T | null): void => {
-      ask(last)
+      Promise.resolve(last)
+        .then(ask)
         .then((answer) => {
           if (isLeft) return;
           setTold(() => answer);

@@ -20,14 +20,17 @@ Verified <short-sha> (`<branch>`) against `<base>` @ <base-short-sha> "<base sub
 - `./scripts/vet.sh` — **green**
 - CI on this PR — **<green (run link) | nothing runs on a PR in this repo>**
 - CI-only buckets — **<dispatched and passed (run link) | not dispatched: the diff doesn't reach them | /test-on-gh is an unhydrated stub>**
+- Rehearsals — **<played and passed: attack (run link), pack (run link) | none: the diff can affect none>**; <skipped: the others by name, which `pnpm rehearsals:affected` says the diff cannot affect>
 
 <If the head is past the verified commit: "<head-short-sha> merges `<base>` @ <base-short-sha> on top, judged independent of this branch and not re-verified: <why>.">
 
 <If nothing runs on a PR here: "No workflow runs on a PR; this comment is the verification record.">
 ```
 
-Each list line's values are a contract: `.claude/merge-gate/` merges only on
-these exact alternatives, and its test reads them from this template.
+Each list line's values but the last's are a contract: `.claude/merge-gate/`
+merges only on these exact alternatives, and its test reads them from this
+template. The rehearsals' line is for the reader, and gives the reason for any
+played or skipped against what the lookup said.
 
 `Verified <short-sha>` is the last head step 1 ran on and the marker is the
 final head. They differ only after `@.claude/skills/finalize/base-advanced.md`
