@@ -34,9 +34,10 @@ rehearsal where the two rooms ever come to have a door between them.
    that the match has burnt out. No page sends anything new.
 3. **The page.** `Track` and `bodyOn` carry `struck` wherever they carry
    `badge`.
-4. **The body.** While the match burns, a player's right forearm is up before
-   the face, where the holder sees their own hand, the match pinched and its
-   flame on it. The arm comes up as it catches and goes down once it is out.
+4. **The body.** While the match burns, a player's right arm is up and off to
+   its side, the match pinched and its flame on it. Held before the face, where
+   the holder sees their own hand, it was lost against the head from across a
+   room. The arm comes up as it catches and goes down once it is out.
    `firelightOf` gives the match's light, as strong on a wall as the holder sees
    it. The flame's papers are turned four ways, so it is one from every side.
    Hands are left off a body seen from afar, but not off one that holds a match.

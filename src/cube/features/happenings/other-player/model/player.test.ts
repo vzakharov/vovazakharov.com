@@ -86,16 +86,19 @@ describe('a match another player holds', () => {
     assert.equal(matchlightOf(player, STRUCK), null);
   });
 
-  it('is brought up before the eyes, and the hand goes down once it is out', () => {
+  it('is held up clear of the head and the trunk, and the hand goes down once it is out', () => {
     const hanging = handsUp(playerAt(player, STRUCK));
     assert.ok(handsUp(at(1)) > hanging + 0.1);
     assert.ok(handsUp(at(MATCH_BURNS_FOR + 0.2)) > hanging + 0.1);
     for (const since of [-1, 60])
       assert.deepEqual(at(since), playerAt(player, STRUCK + since));
     const [x, up, z] = matchlightOf(holder, STRUCK + 5)?.hangs ?? [0, 0, 0];
-    assert.ok(x > 0.55, 'ahead of who faces east');
-    assert.ok(up > 0.27 && up < 0.37, `${up} up`);
-    assert.ok(Math.abs(z - 0.5) < 0.08, 'and before them');
+    const others = playerAt(player, STRUCK + 5).flatMap(
+      ({ corners }) => corners,
+    );
+    assert.ok(up > Math.max(...others.map((corner) => corner[1])), `${up} up`);
+    assert.ok(x > 0.57, 'ahead of who faces east');
+    assert.ok(z > 0.54, 'and to their right');
   });
 
   it('shows its flame on every side, by the light it gives', () => {

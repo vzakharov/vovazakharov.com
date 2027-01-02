@@ -27,8 +27,12 @@ import { type Arm, mixed } from '../../figure';
 /** A fire's light: the room it is in, where it hangs in that room's frame, and how strong it is. */
 export type Firelight = InRoomOf & { hangs: Vec3; shines: number };
 
-/** An arm holding a match up before the eyes. */
-const RAISED: Arm = { armSwing: 0.9, splayed: -0.3, elbow: 1.5 };
+/**
+ * An arm holding a match high and off to its side, clear of the head and the
+ * trunk from all round: so far off that the flame is a few pixels, the arm
+ * alone says what is held up.
+ */
+const RAISED: Arm = { armSwing: 1.9, splayed: 0.1, elbow: 0.4 };
 
 /** Seconds the arm takes to come up, how long a burnt-out match stays up, and how long it takes to go down. */
 const ARM_TAKES = { up: 0.3, stays: 0.4, down: 0.6 } as const;
