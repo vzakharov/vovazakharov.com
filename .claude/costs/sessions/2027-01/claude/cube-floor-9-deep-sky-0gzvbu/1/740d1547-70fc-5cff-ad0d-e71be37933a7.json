@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 10532,
-    "cacheWrite5mTokens": 418644,
-    "cacheWrite1hTokens": 362246,
-    "cacheReadTokens": 17746879,
-    "outputTokens": 119914,
-    "thinkingTokens": 50507,
-    "responses": 103,
-    "costUsd": 10.913062759999992
+    "inputTokens": 11355,
+    "cacheWrite5mTokens": 419485,
+    "cacheWrite1hTokens": 364778,
+    "cacheReadTokens": 18329899,
+    "outputTokens": 120790,
+    "thinkingTokens": 50546,
+    "responses": 107,
+    "costUsd": 11.068018859999992
   },
   "estimate": {
     "at": "2027-01-02T07:01:17.937Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01DaohkBbuBp79qXYfeuEahf",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-02T06:47:16.493Z",
-  "lastResponseAt": "2027-01-02T07:56:52.456Z",
+  "lastResponseAt": "2027-01-02T08:44:30.614Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 85,
+    "inputTokens": 89,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 362246,
-    "cacheReadTokens": 8381439,
-    "outputTokens": 49622,
-    "thinkingTokens": 19336,
-    "responses": 42,
-    "costUsd": 5.5670358
+    "cacheWrite1hTokens": 364778,
+    "cacheReadTokens": 8766659,
+    "outputTokens": 50123,
+    "thinkingTokens": 19375,
+    "responses": 44,
+    "costUsd": 5.6743718
   },
   "subagents": {
     "inputTokens": 87,
@@ -79,24 +79,24 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 5928,
-      "cacheWrite5mTokens": 418644,
-      "cacheWrite1hTokens": 362246,
-      "cacheReadTokens": 17693903,
-      "outputTokens": 117194,
-      "thinkingTokens": 50507,
-      "responses": 95,
-      "costUsd": 10.910712599999991
+      "inputTokens": 6471,
+      "cacheWrite5mTokens": 419485,
+      "cacheWrite1hTokens": 364778,
+      "cacheReadTokens": 18269913,
+      "outputTokens": 117710,
+      "thinkingTokens": 50546,
+      "responses": 98,
+      "costUsd": 11.065390599999992
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 4604,
+      "inputTokens": 4884,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 52976,
-      "outputTokens": 2720,
+      "cacheReadTokens": 59986,
+      "outputTokens": 3080,
       "thinkingTokens": 0,
-      "responses": 8,
-      "costUsd": 0.00235016
+      "responses": 9,
+      "costUsd": 0.00262826
     }
   },
   "warnings": [],
@@ -123,39 +123,41 @@
         }
       },
       "rereads": {
-        "calls": 0,
-        "byTool": {},
-        "estimatedTokens": 0,
-        "estimatedUsd": 0.0
+        "calls": 1,
+        "byTool": {
+          "Bash": 1
+        },
+        "estimatedTokens": 521,
+        "estimatedUsd": 0.004168
       },
       "billedUsd": 0.1703744
     }
   ],
   "telemetry": {
-    "events": 103,
-    "matched": 91,
-    "matchedTableUsd": 10.587141599999992,
-    "matchedEventUsd": 10.587141599999994,
+    "events": 107,
+    "matched": 93,
+    "matchedTableUsd": 10.694477599999992,
+    "matchedEventUsd": 10.694477599999992,
     "unseen": {
       "agent_classifier": {
-        "inputTokens": 4604,
+        "inputTokens": 4884,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 52976,
-        "outputTokens": 2720,
+        "cacheReadTokens": 59986,
+        "outputTokens": 3080,
         "thinkingTokens": 0,
-        "responses": 8,
-        "costUsd": 0.00235016
+        "responses": 9,
+        "costUsd": 0.00262826
       },
       "prompt_suggestion": {
-        "inputTokens": 1617,
-        "cacheWrite5mTokens": 4384,
+        "inputTokens": 2156,
+        "cacheWrite5mTokens": 5225,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 534683,
-        "outputTokens": 236,
+        "cacheReadTokens": 725473,
+        "outputTokens": 251,
         "thinkingTokens": 0,
-        "responses": 3,
-        "costUsd": 0.15319660000000002
+        "responses": 4,
+        "costUsd": 0.2005386
       },
       "compact": {
         "inputTokens": 4139,
@@ -168,7 +170,7 @@
         "costUsd": 0.1703744
       }
     },
-    "lastAt": "2027-01-02T07:56:54.688Z"
+    "lastAt": "2027-01-02T08:44:32.282Z"
   },
   "operatorWords": {
     "chat": 134,
