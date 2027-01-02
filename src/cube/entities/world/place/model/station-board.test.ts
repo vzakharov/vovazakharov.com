@@ -33,7 +33,7 @@ describe('the boards of the stations', () => {
     }
   });
 
-  it('tell the name and the way in every station', () => {
+  it('tell the name, the lines about and the ways on in every station', () => {
     const wholly = new Set(
       near.flatMap((room) => walls.stationOf(room)?.name ?? []),
     );
@@ -46,7 +46,7 @@ describe('the boards of the stations', () => {
       const rooms = near.filter((room) => walls.stationOf(room)?.name === name);
       // One that is mostly past what is looked at may have its boards there.
       if (rooms.length < 60) continue;
-      assert.deepEqual([...said].toSorted(), ['map', 'name'], name);
+      assert.deepEqual([...said].toSorted(), ['map', 'name', 'ways'], name);
     }
   });
 

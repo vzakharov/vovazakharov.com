@@ -43,8 +43,8 @@ type Said = {
   draw: (n: number, station: Stop) => OffscreenCanvas;
 };
 
-/** How wide the board is and where its top hangs, level with a name's plate, and how tall a row of it is, all in room sides. */
-const WAYS = { wide: 0.42, top: 0.4, row: 0.055 };
+/** How wide the board is, no more than the wall keeps clear for one, and where its top hangs, level with a name's plate, and how tall a row of it is, all in room sides. */
+const WAYS = { wide: PLATE.width, top: 0.4, row: 0.042 };
 
 /** In pixels of its texture: round the rows, a line's colour beside each, and how far in the words start and end. */
 const EDGE = 14;
