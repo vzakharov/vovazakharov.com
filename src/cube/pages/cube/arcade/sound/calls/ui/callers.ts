@@ -4,11 +4,11 @@ import type { CanDispose, Hushing } from '@/kernel/shared/typings';
 import type { Fed, Machine } from '@/arcade/widgets/machine';
 
 import type { Pose } from '@/cube/entities/world';
-import { type Ears, type Outlet, placedFrom } from '@/cube/features/sound';
+import { type Ears, placedFrom, type WithOutlet } from '@/cube/features/sound';
 
-import type { StandingMachine } from '../../../machines';
+import type { StandingMachine } from '../../../../machines';
+import { machineReach } from '../../reach';
 import { callingOf } from '../lib/calling';
-import { machineReach } from '../lib/machine-reach';
 
 export type Callers = CanDispose & {
   /**
@@ -28,7 +28,7 @@ export type Callers = CanDispose & {
 const DIES = 0.25;
 
 /** What comes out of `outlet`, a play where it is `of` one and the machine's own call where not, and what ends it. */
-type Call = Hushing & { outlet: Outlet; of: Fed | null };
+type Call = Hushing & WithOutlet & { of: Fed | null };
 
 /** `machineAt` tells the machine standing there, null while there is none to run; `playAt` what somebody else plays at one, null for nothing. */
 export function callersOf(

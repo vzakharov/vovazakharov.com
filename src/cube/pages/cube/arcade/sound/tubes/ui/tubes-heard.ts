@@ -1,4 +1,4 @@
-import type { CanDispose } from '@/kernel/shared/typings';
+import type { CanDispose, Ending } from '@/kernel/shared/typings';
 
 import { rollsOf } from '@/arcade/shared/rolls';
 
@@ -7,13 +7,13 @@ import {
   type Ears,
   LAWS,
   levelAt,
-  type Outlet,
   placedFrom,
   tubeOn,
+  type WithOutlet,
 } from '@/cube/features/sound';
 
-import type { StandingMachine } from '../../../machines';
-import { machineReach } from '../lib/machine-reach';
+import type { StandingMachine } from '../../../../machines';
+import { machineReach } from '../../reach';
 
 /** The tubes heard as they come on. */
 export type Tubes = CanDispose & {
@@ -22,7 +22,7 @@ export type Tubes = CanDispose & {
 };
 
 /** One coming on: what it sounds from, and when it is over by its outlet's clock. */
-type Tube = { standing: StandingMachine; outlet: Outlet; endsAt: number };
+type Tube = Ending & WithOutlet & { standing: StandingMachine };
 
 /** Samples a second: a tube has nothing higher than its whistle. */
 const RATE = 22_050;

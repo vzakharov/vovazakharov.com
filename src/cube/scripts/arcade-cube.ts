@@ -2,8 +2,9 @@
  * Shoots the arcade machines of `/cube` on the dev server: the arcade floor
  * from a doorway, one of its cabinets from where a body stands and from its
  * seat, on a desk's screen and a phone's, the seat again as the player is
- * absorbed, and a stray cabinet on another floor. Chromium runs WebGPU on
- * SwiftShader, so the frames say what the scene draws, not how fast.
+ * absorbed, and a stray cabinet on another floor; then the floor and the
+ * cabinet still dark, and a sheet of the cabinet coming on. Chromium runs
+ * WebGPU on SwiftShader, so the frames say what the scene draws, not how fast.
  *
  *   pnpm arcade:cube                      # every frame, to tmp/cube/arcade/
  *   pnpm arcade:cube --only seat,stand    # those
@@ -43,6 +44,9 @@ const SHOTS = {
   lone: standing(lone, 0.6, 0.4),
 } satisfies Record<string, Pose>;
 
+/** How many metres off the machines are on in each frame of the one before the eye coming on. */
+const COMING_ON = [2, 2.6, 3.2, 3.9, 4.6, 5.3, 6, 6.7, 7.4, 8.1, 9, 10.5];
+
 /** Seconds of play the fading lens is shot after. */
 const FADING = [0, 1, 2.5, 5];
 
@@ -50,7 +54,7 @@ const asked = flag('only')?.split(',');
 const isAsked = (what: string): boolean => asked?.includes(what) ?? true;
 const file = (what: string): string => path.join(FRAMES, `cube-${what}.jpg`);
 
-await withCubePage(async ({ shoot, asPhone }) => {
+await withCubePage(async ({ shoot, sheet, asPhone }) => {
   /** Shoots a view new to the eye, whose machines take a few frames to find their games and light their names. */
   const settled = async (...shot: Parameters<typeof shoot>) =>
     timesInTurn(4, async () => shoot(...shot));
@@ -58,6 +62,22 @@ await withCubePage(async ({ shoot, asPhone }) => {
     Object.entries(SHOTS).filter(([what]) => isAsked(what)),
     async ([what, pose]) => settled(file(what), pose),
   );
+  if (isAsked('off')) {
+    const dark = { liveWithin: 0 };
+    await shoot(file('off-room'), SHOTS.room, dark);
+    await shoot(file('off-stand'), SHOTS.stand, dark);
+  }
+  if (isAsked('coming-on')) {
+    await settled(file('on'), SHOTS.stand);
+    await sheet(
+      path.join(FRAMES, 'cube-coming-on.webp'),
+      COMING_ON.map((liveWithin) => ({
+        staged: [SHOTS.stand, { liveWithin }],
+        prompt: null,
+      })),
+      4,
+    );
+  }
   if (isAsked('fading')) {
     await inTurn(FADING, async (seconds) =>
       (seconds === 0 ? settled : shoot)(

@@ -1,8 +1,10 @@
+import type { Stamped } from '@/kernel/shared/typings';
+
 import type { WithEye } from '@/gpu/shared/view';
 
 import { METRE } from '@/cube/shared/lib/room-shape';
 import { minus } from '@/cube/entities/world';
-import { COMING_ON_SPEED,onAt } from '@/cube/features/decor';
+import { COMING_ON_SPEED, onAt } from '@/cube/features/decor';
 
 import type { Centred } from '../../../machines';
 
@@ -10,7 +12,7 @@ import type { Centred } from '../../../machines';
 const WAKES_WITHIN = 8;
 
 /** The first machine to come on: when, on the page's own clock, and how many metres off. */
-type Spark = { at: number; off: number };
+type Spark = Stamped & { metresAway: number };
 
 /** How many metres from the eye the middle of a machine's glass is. */
 const metresOff = ({ centredAt }: Centred, { eye }: WithEye): number =>
@@ -18,7 +20,9 @@ const metresOff = ({ centredAt }: Centred, { eye }: WithEye): number =>
 
 /** How many metres off the eye machines are on at `now`, the first of them having come on at `spark`: none before one has. */
 const spreadTo = (spark: Spark | null, now: number): number =>
-  spark === null ? 0 : spark.off + (COMING_ON_SPEED * (now - spark.at)) / 1000;
+  spark === null
+    ? 0
+    : spark.metresAway + (COMING_ON_SPEED * (now - spark.at)) / 1000;
 
 /**
  * Which machines are on for whoever looks: none until one of them has something
@@ -59,8 +63,10 @@ export function powerOver<At extends Centred>(): Power<At> {
     frame: (machines, ready, looking, now) => {
       eye = looking;
       if (spark === null) {
-        const off = Math.min(...ready.map((one) => metresOff(one, looking)));
-        if (off <= WAKES_WITHIN) spark = { at: now, off };
+        const metresAway = Math.min(
+          ...ready.map((one) => metresOff(one, looking)),
+        );
+        if (metresAway <= WAKES_WITHIN) spark = { at: now, metresAway };
       }
       within = staged ?? spreadTo(spark, now);
       const begun = machines.filter(

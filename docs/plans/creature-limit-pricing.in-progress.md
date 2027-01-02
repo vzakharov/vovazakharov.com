@@ -117,25 +117,22 @@ by eye, with a sound.
 **It waits to be seen.** The code is asked for when a cabinet stands in any room
 drawn, so on a fast connection it would come on two rooms away, unnoticed. All
 cabinets therefore stay off until the code is here _and_ one that faces the
-player is within 1.6 room sides (8 m) of them. Then the nearest comes on, and
-the others in sight after it, by how far off they are. From there on cabinets
-are as today for the rest of the visit.
+player is within 1.6 room sides (8 m) of them, with no wall between. Then the
+nearest comes on, and the rest after it at 12 metres a second, by how far off
+they stand. From there on cabinets are as today for the rest of the visit.
 
-- **Off has to be drawn.** A cabinet's own face is of the kit's `screen`, which
-  is static at 24 frames a second, and `Glasses` lays a live glass over it only
-  for the 16 nearest within 17 m. While cabinets are off, the `lit` faces of
-  every one standing are drawn by the glass's shader from one blank picture, so
-  that none is seen glowing farther away.
-- **Coming on is the shader's**, `painter/glasses/lib/glass-stage.wgsl`. The
-  last number of its `thrown` uniform is always 1 and read by nobody; it becomes
-  how far on the tube is, 0 to 1. `Glasses` gains `turn(id, on)`, which writes
-  it, and `paint` writes only the other three. The light on the floor follows.
+- **Off has to be drawn**, and a hall holds some 200 cabinets where `Glasses`
+  lays a live glass over the 16 nearest within 17 m. So the kit gains a surface,
+  `tube`, for what a cabinet lights: glass, name panel and coin slots. One
+  number in the lens's uniforms says how many metres off machines are on, and a
+  `tube` beyond it is dark glass, up to it the static of the kit's `screen`.
+- **Coming on is the glass shader's**, `painter/glasses/lib/glass-stage.wgsl`,
+  for those 16: `Glasses` gains `turn(id, on, plainly)`, and the light thrown on
+  the floor follows. What is printed on a cabinet's sides shows while it is off.
 - **A cabinet begins once it has a picture to open on**, so never onto black.
-- **The sound comes from its glass**, through an `outlet` of the player's ears
-  as its call does: a thump and a rising note. It is made by the arcade's own
-  code, which is here by then, as a new `comesOn` of `Machine`, from the
-  machine's number, since its game is not known yet. So each cabinet has its
-  own.
+- **The sound comes from its glass**, a thump and a rising note rolled from the
+  cabinet's number, so each has its own. It is the cabinet's, as its stick and
+  buttons are, and so the cube's: `features/sound/cues`' `tubeOn`.
 - **For a player who asks for less motion** the picture fades in, with no dot,
   line or flash.
 - **A download that fails leaves it off**, which needs no message, and it is
@@ -168,9 +165,10 @@ arcade that is gone, and its cabinets would stay off until it is reloaded. The
 cube's workers have this trouble already: their cabinets show "OUT OF ORDER".
 
 - `scripts/keep-scripts.ts <out> <kept>` copies into a build's `_next/static/`
-  every file of earlier builds it lacks, never over one it has, drops those no
-  deploy has made for three days, and leaves `<kept>` holding the rest for the
-  next run.
+  every file of earlier builds it lacks, never over one it has, drops those
+  lacked for three days, and leaves `<kept>` holding the rest for the next run.
+  The three days start at the first deploy without a file: until then it was
+  served, however long ago it was made.
 - `build-vova` in `.github/workflows/deploy.yml` runs it between the build and
   the upload, `<kept>` going through `actions/cache` as the last Worker bundle's
   hash already does. With nothing cached it changes nothing, and the run says
@@ -187,9 +185,9 @@ Preview sites keep one build, as now.
   again after five seconds, `here` resolving and rejecting); how far on each
   cabinet is (off without the code, off with it and nobody near, the nearest
   first, never off again, no line when less motion is asked for); `keep-scripts`
-  against a temporary tree (copies, never overwrites, drops after three days,
-  first run); `check:poison` against a tree that reaches late code plainly and
-  one that does so by `import()`.
+  against a temporary tree (copies, never overwrites, drops three days after the
+  first build without a file, first run); `check:poison` against a tree that
+  reaches late code plainly and one that does so by `import()`.
 - **On screen**: `pnpm arcade:cube` waits for `here()` and takes its pictures of
   cabinets already on. It gains an `off` shot, of one cabinet and of an arcade's
   hall, and a strip of one coming on. In the built site: a cabinet from off
@@ -240,8 +238,10 @@ on the beach, so for them the inside loads while they look at the sea.
   come to ask for different things.
 - **Off and coming on are drawn by the live glass's shader**, which has the
   curve, the scan lines and the mirror already; a second one would copy them.
-- **The sound reuses the arcade's `strokes` and the cube's `outlet`**, as a
-  cabinet's call does.
+- **The sound reuses the cube's cues and its `outlet`**, placed in the room as a
+  cabinet's call is, both by `machineReach`.
+- **How fast the cabinets come on is written once**, in `decor/cabinet`, and
+  handed to the shader as a generated piece.
 - **`PAD` and `LANGUAGE_VERSION` move**, and are not copied or re-exported: a
   re-export from the game module would bring the module back.
 - **`check:poison` grows** instead of a new checker. It has the walk, the
@@ -256,5 +256,5 @@ on the beach, so for them the inside loads while they look at the sea.
 - The price of a drawing and the limit on creatures, which this branch is named
   after, are still under discussion.
 - Whether a cabinet standing alone is off whenever nobody is near it, all
-  through a visit, and not only until the first one comes on: put to the
-  operator, not answered.
+  through a visit, and not only until the first one comes on: a question for the
+  operator.

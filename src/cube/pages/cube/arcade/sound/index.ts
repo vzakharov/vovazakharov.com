@@ -4,6 +4,6 @@
  * is heard through `seat`.
  */
 
-export { machineReach } from './lib/machine-reach';
-export { callersOf } from './ui/arcade-sound';
-export { tubesHeard } from './ui/tubes-heard';
+export { callersOf } from './calls';
+export { machineReach } from './reach';
+export { tubesHeard } from './tubes';

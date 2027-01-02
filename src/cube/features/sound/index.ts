@@ -50,4 +50,5 @@ export {
   impulse,
   type Outlet,
   ROOM_LEVELS,
+  type WithOutlet,
 } from './scape';

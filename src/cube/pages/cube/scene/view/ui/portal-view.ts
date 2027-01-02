@@ -1,3 +1,5 @@
+import type { CanSettle } from '@/kernel/shared/typings';
+
 import type { Seen } from '@/gpu/shared/view';
 
 import type { AtEpoch } from '@/cube/shared/lib/clock';
@@ -58,15 +60,14 @@ type Glance = Seen &
     frame: Pose;
   };
 
-export type PortalView = {
+/** A portal's rooms; settled once those last asked for are built and uploaded. */
+export type PortalView = CanSettle & {
   /**
    * What `glance`'s door shows, null where it is no open portal or its rooms
    * are not built yet. Builds them the first time they are asked for, and
    * again once the door leads elsewhere, showing where it led until then.
    */
   through: (glance: Glance) => (Through & RoomsInView) | null;
-  /** Resolves once the rooms last asked for are built and uploaded, or failed to be. */
-  settled: () => Promise<void>;
 };
 
 const wayKey = ({ isEast, toward, ...room }: Facing): string =>

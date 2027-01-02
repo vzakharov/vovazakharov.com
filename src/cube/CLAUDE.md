@@ -23,7 +23,9 @@ catches a breach of any of them:
 - **The same thing looks and sounds identical to two players at one point at one
   moment, on any machine.** The world's state is a pure function of place, the
   shared clock — a wave arrives for everyone at once — and the ledger, what
-  players have paid to change; nothing depends on when the page opened. How one
+  players have paid to change; nothing depends on when the page opened, save
+  what its code has yet to come for: that is missing from this page alone, and
+  an arcade cabinet, once it has come, turns on for each page by itself. How one
   player's eye presents it may carry that player's own earlier frames, as the
   drowsy eye's history does, and who they are: a phone that says a name says
   that of whoever holds the receiver.

@@ -19,6 +19,9 @@ export type Emitter = Movable<'heard'> & {
 /** A place in the room that something else plays into, on the one strand it has. */
 export type Outlet = Emitter & Speaker;
 
+/** What sounds through an outlet of its own. */
+export type WithOutlet = { outlet: Outlet };
+
 /** What a page has things heard through that sound by themselves; both null while nothing can be heard. */
 export type Ears = {
   /** Straight in the ear. */

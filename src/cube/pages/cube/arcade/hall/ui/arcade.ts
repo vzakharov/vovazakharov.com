@@ -1,4 +1,5 @@
 import { pick } from '@/kernel/shared/lib/collections';
+import type { CanSettle } from '@/kernel/shared/typings';
 
 import { smoothstep } from '@/scene/shared/lib/ease';
 
@@ -76,29 +77,29 @@ const RISES_FROM = 0.4;
 /** Milliseconds a machine still starting up is left before it is looked at again. */
 const STARTING = 120;
 
-export type Arcade = Sitter & {
-  /**
-   * Keeps the glasses of the nearest machines alive; answers with their sticks
-   * and buttons, and the hands of the player at theirs, each in its room's frame.
-   */
-  frame: (sight: Sight) => Quad[];
-  /**
-   * What the machine is to a body at `pose` that could sit down to it and looks
-   * at it `rather` than there: one to `play`, or `taken`. Null for no machine,
-   * and for one that is off.
-   */
-  offers: (pose: Pose, rather?: InRoom | null) => 'play' | 'taken' | null;
-  /** Sits a body at `pose` down to the machine it could, if one is there and free. */
-  take: (pose: Pose) => boolean;
-  /** How absorbed the player is by what they play, and how far off the machines are on. */
-  seen: () => Absorbed & Switched;
-  /** Takes the player for `absorbed` whatever they do, where that is given, and the machines for on `liveWithin` so many metres or everywhere, for good. */
-  stage: (as: { absorbed?: number | null; liveWithin?: number }) => void;
-  /** Resolves once what runs the machines has come, where any stands in the rooms drawn last. */
-  settled: () => Promise<void>;
-  /** Ends whatever is being played, the eye let go where it is. */
-  quit: () => void;
-};
+/** The arcade machines as the player meets them; settled once what runs them has come, where any stands in the rooms drawn last. */
+export type Arcade = Sitter &
+  CanSettle & {
+    /**
+     * Keeps the glasses of the nearest machines alive; answers with their sticks
+     * and buttons, and the hands of the player at theirs, each in its room's frame.
+     */
+    frame: (sight: Sight) => Quad[];
+    /**
+     * What the machine is to a body at `pose` that could sit down to it and looks
+     * at it `rather` than there: one to `play`, or `taken`. Null for no machine,
+     * and for one that is off.
+     */
+    offers: (pose: Pose, rather?: InRoom | null) => 'play' | 'taken' | null;
+    /** Sits a body at `pose` down to the machine it could, if one is there and free. */
+    take: (pose: Pose) => boolean;
+    /** How absorbed the player is by what they play, and how far off the machines are on. */
+    seen: () => Absorbed & Switched;
+    /** Takes the player for `absorbed` whatever they do, where that is given, and the machines for on `liveWithin` so many metres or everywhere, for good. */
+    stage: (as: { absorbed?: number | null; liveWithin?: number }) => void;
+    /** Ends whatever is being played, the eye let go where it is. */
+    quit: () => void;
+  };
 
 export type WithArcade = { arcade: Arcade };
 
