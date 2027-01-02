@@ -6,6 +6,7 @@
  */
 
 import { pick } from '@/kernel/shared/lib/collections';
+import type { WithLede } from '@/kernel/shared/typings';
 
 import { priceParts, type WithCopy } from '../../checker';
 import { type CardRow, offersNothing } from './share';
@@ -20,8 +21,8 @@ const MARK_U = 'M20 18v17a12 12 0 0 0 24 0V18';
 const HEART =
   'M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.5 5.5 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5';
 
-/** The words the card carries, the verdicts' and prices' from the page's catalogue. */
-export type CardText = {
+/** The words the card carries, the verdicts' and prices' from the page's catalogue; the `lede` is an all-taken card's footer, struck through. */
+export type CardText = WithLede & {
   verdict: WithCopy['copy']['verdict'];
   price: WithCopy['copy']['price'];
   site: string;
@@ -29,8 +30,6 @@ export type CardText = {
   footer: string;
   /** The footer up to the end of the word the field's arrow rises from. */
   marked: string;
-  /** An all-taken card's footer, struck through. */
-  lede: string;
   /**
    * What the hand writes: `all` over the struck lede where every domain on the
    * card is taken, `field` in the field, an arrow from the footer pointing at

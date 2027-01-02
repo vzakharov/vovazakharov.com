@@ -3,8 +3,12 @@ import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
   nightLasting,
   type OfNight,
+  restroomIn,
   type RestroomPace,
   restroomTime,
+  type RolledMaze,
+  type Room,
+  roomAt,
 } from '@/cube/entities/world';
 
 import { type Creature, CREATURES, type OfCreature } from './made';
@@ -19,13 +23,14 @@ export type Climbing = OfCreature & { climbedFor: number };
 /** Told of the seconds since a night fell. */
 export type IntoNight = { sinceDusk: number };
 
+/** How far out it is at a second of some night. */
+export type Climbed = Climbing & OfNight & IntoNight;
+
 /** A creature's night out, as it stands at an instant. */
-export type Outing = Climbing &
-  OfNight &
-  IntoNight & {
-    /** Seconds until the night is over. */
-    untilDawn: number;
-  };
+export type Outing = Climbed & {
+  /** Seconds until the night is over. */
+  untilDawn: number;
+};
 
 /** The creature that climbs out of what is `pinned`; null while nobody has made one, and for a drawing with any `fate`. */
 export function madeOf(
@@ -35,6 +40,23 @@ export function madeOf(
   if (pinned === undefined || pinned.fate !== undefined) return null;
   return creatures.find(({ name }) => name === pinned.creature) ?? null;
 }
+
+/**
+ * Who climbs out of which of `drawings`, each under the key of the room it
+ * hangs in, and that room. Nobody does where the world has since made something
+ * else of the restroom: the ledger keeps the drawing, and the creature its paper.
+ */
+export const hungIn = (
+  rolled: RolledMaze,
+  drawings: ReadonlyMap<string, Tended>,
+): Array<readonly [creature: Creature, home: Room]> =>
+  [...drawings].flatMap(([key, pinned]) => {
+    const creature = madeOf(pinned);
+    const room = roomAt(key);
+    return creature === null || restroomIn(rolled, room) === null
+      ? []
+      : [[creature, room] as const];
+  });
 
 /**
  * The night out of the creature that climbs out of what is `pinned` in a

@@ -3,12 +3,7 @@ import { describe, it } from 'node:test';
 
 import type { Sides } from '@/cube/shared/lib/sides';
 import { themeOf } from '@/cube/entities/theme';
-import {
-  type Facet,
-  type Setting,
-  squareWalls,
-  type Vec3,
-} from '@/cube/entities/world';
+import { type Facet, squareWalls, type Vec3 } from '@/cube/entities/world';
 
 import {
   boundsOf,
@@ -23,26 +18,17 @@ import { equipped } from './cabinets';
 import { findIn } from './find';
 import { furnish, furnished, MOST_QUADS } from './furnish';
 import { penIn } from './pen';
+import { shut } from './shut.test-kit';
 
 const ARCADE = 10;
 const OFFICE = 7;
 
-const SHUT: Sides = [true, true, true, true];
 const OPEN: Sides = [false, false, false, false];
-
-const shut = (n: number, grain: number): Setting => ({
-  room: { n, x: 3n, y: 5n },
-  ...squareWalls(SHUT),
-  doors: OPEN,
-  hole: null,
-  grain,
-  isRestroom: false,
-});
 
 const GRAINS = Array.from({ length: 400 }, (_, i) => 7919 * i + 3);
 
 const inRoom = (n: number, grain: number) =>
-  equipped(shut(n, grain), themeOf(n));
+  equipped(shut(grain, n), themeOf(n));
 
 const edge = (from: Vec3, to: Vec3): number =>
   Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
@@ -90,7 +76,7 @@ describe('the cabinets of an arcade', () => {
 
 describe('the cabinets of an arcade’s room with no walls', () => {
   const rooms = GRAINS.slice(0, 60).map((grain) =>
-    equipped({ ...shut(ARCADE, grain), ...squareWalls(OPEN) }, themeOf(ARCADE)),
+    equipped({ ...shut(grain, ARCADE), ...squareWalls(OPEN) }, themeOf(ARCADE)),
   );
 
   it('stand in the middle of its floor', () => {
@@ -107,7 +93,7 @@ describe('the cabinets of an arcade’s room with no walls', () => {
 });
 
 describe('a stray cabinet', () => {
-  const settings = GRAINS.map((grain) => shut(OFFICE, grain));
+  const settings = GRAINS.map((grain) => shut(grain, OFFICE));
   const { decor } = themeOf(OFFICE);
   const found = settings
     .map((setting) => ({ setting, ...equipped(setting, themeOf(OFFICE)) }))
@@ -159,6 +145,21 @@ describe('a stray cabinet', () => {
   it('is never in the front hall', () => {
     for (const grain of GRAINS) {
       assert.deepEqual(inRoom(1, grain).cabinets, []);
+    }
+  });
+});
+
+describe('a room thing by thing', () => {
+  it('is all there is in it, in the same order, a stray cabinet last', () => {
+    for (const grain of GRAINS) {
+      const { quads, things, cabinets } = inRoom(OFFICE, grain);
+      assert.deepEqual(
+        things.flatMap((stood) => stood.quads),
+        quads,
+      );
+      if (cabinets.length > 0) {
+        assert.match(things.at(-1)?.thing ?? '', /cabinet$/);
+      }
     }
   });
 });

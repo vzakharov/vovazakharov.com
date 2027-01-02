@@ -43,7 +43,7 @@ fn restroomWall(s: Surf) -> Material {
   let q = repeated(at, vec2f(COURSE));
   let course = floor(s.p.y / COURSE);
   let word = cellHash(vec2i(floor(at / COURSE)), s.seed ^ 0x702u);
-  let colours = tiledIn(schemeOf(s));
+  let colours = tiledIn(lookOf(s));
   let banded = course == BAND || course == 0.0;
   let glaze =
     select(colours.wall, colours.band, banded)
@@ -91,7 +91,7 @@ fn restroomFloor(s: Surf) -> Material {
   let shade = 0.55 + 0.3 * floor(tile.y * 3.0) + 0.1 * fract(tile.y * 17.0);
   let grain = valueNoise(s.p.xz * 260.0, 0x711u);
   let dirt = fbm(s.p.xz * 1.4, s.seed ^ 0x712u, 4);
-  let china = tiledIn(schemeOf(s)).floor * shade * (0.85 + 0.25 * grain);
+  let china = tiledIn(lookOf(s)).floor * shade * (0.85 + 0.25 * grain);
   let grout = vec3f(0.1, 0.095, 0.08) * (0.4 + 0.9 * dirt);
   let wet = smoothstep(0.56, 0.7, fbm(s.p.xz * 0.9, s.seed ^ 0x713u, 3));
   let edge =
@@ -165,7 +165,7 @@ fn restroomMirror(s: Surf) -> Material {
   let across =
     dot(abs(s.normal), select(s.p, ROOM - s.p, s.normal > vec3f(0.0)));
   let up = s.p.y + ray.y * across / max(abs(dot(ray, s.normal)), 0.2);
-  let colours = tiledIn(schemeOf(s));
+  let colours = tiledIn(lookOf(s));
   let band = 1.0 - smoothstep(0.05, 0.24, abs(up - (BAND + 0.5) * COURSE));
   var shown = mix(colours.wall, colours.band, 0.8 * band);
   shown = mix(0.45 * colours.floor, shown, smoothstep(-0.25, 0.3, up));

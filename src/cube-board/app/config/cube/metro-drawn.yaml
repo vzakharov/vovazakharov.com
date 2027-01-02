@@ -1,0 +1,121 @@
+items:
+  - id: z-metro-drawn
+    type: zone
+    updated: [2027-01-02T03:00:31.000Z, agent:cube]
+    box: [18186, 2960, 3350, 2890, blue]
+    icon: 🚇
+    text: The metro as it was drawn before it was built, and the nursery under it
+  - id: metro-img-passage
+    type: image
+    updated: [2027-01-01T19:00:04.000Z, agent:cube]
+    box: [18214, 3070, 790]
+    src: images/metro-view-passage.webp
+    text: How it might feel, drawn in a 3D program rather than in the game. A service passage, seen from the maze
+  - id: metro-img-tunnel
+    type: image
+    updated: [2027-01-01T19:00:05.000Z, agent:cube]
+    box: [19034, 3070, 790]
+    src: images/metro-view-tunnel.webp
+    text: The same passage from the tracks. Its two doors are all the light there is
+  - id: metro-img-hiding
+    type: image
+    updated: [2027-01-01T19:00:06.000Z, agent:cube]
+    box: [19854, 3070, 790]
+    src: images/metro-view-corner.webp
+    text: What you’d see from a corner when a train comes round the bend
+  - id: metro-img-backroom
+    type: image
+    updated: [2027-01-01T19:00:07.000Z, agent:cube]
+    box: [20674, 3070, 790]
+    src: images/metro-view-backroom.webp
+    text: A backroom, from a dead station. Somebody left the office lights on
+  - id: metro-own
+    type: sticky
+    updated: [2027-01-01T19:00:08.000Z, agent:cube]
+    box: [18214, 3670, 380, green]
+    icon: 🎲
+    text: 'Vova: “make every platform procedurally different”, like the marvellous stations of the Moscow metro. Each one rolls dice for its tiles, colours, columns, lamps and floor'
+  - id: metro-names
+    type: sticky
+    updated: [2027-01-01T19:00:09.000Z, agent:cube]
+    box: [18624, 3670, 380, yellow]
+    icon: 🏷️
+    text: 'A station’s name is made like the one on your badge, with a word after it that stations like: Hezcod Park, Yorbip Square. Two of those words tell you something. Two long lines meet at a Central, and one leaves town at a Gate'
+  - id: metro-img-plan
+    type: image
+    updated: [2027-01-01T19:13:00.000Z, agent:cube]
+    box: [19034, 3670, 380]
+    src: images/metro-passage.webp
+    text: 'A service passage from above. Vova: “looks good, at least for now”'
+  - id: metro-below
+    type: sticky
+    updated: [2027-01-01T19:00:10.000Z, agent:cube]
+    box: [19854, 3670, 380, blue]
+    icon: 🧸
+    text: 'Right under the metro is floor 21, a nursery, at half the size. The tracks lie a metre down, which is two metres there, so nobody could stand up under them. For now the nursery doesn’t know. Vova: “we leave it as a beautiful plot hole”'
+  - id: metro-toys
+    type: sticky
+    updated: [2027-01-01T19:00:11.000Z, agent:cube]
+    box: [20264, 3670, 380, green]
+    icon: 🚂
+    text: 'For later: a toy railway runs across the nursery right under the real line, through small holes in the walls. Its stations carry the names of the real ones overhead, so the toy tracks are a map of the metro. Vova: “this is genius”'
+  - id: metro-weird
+    type: sticky
+    updated: [2027-01-01T19:00:12.000Z, agent:cube]
+    box: [20674, 3670, 380, purple]
+    icon: 🐁
+    text: 'Or sink the tracks all the way, and floor 21 can walk out onto them too, at half your size. Vova: “this might be weirdness overload”'
+  - id: metro-depth
+    type: sticky
+    updated: [2027-01-01T19:00:13.000Z, agent:cube]
+    box: [21084, 3670, 380, green]
+    icon: 🐛
+    text: 'For later: under the real tracks the nursery’s ceiling comes down to half a metre or so, and you crawl. Vova: “could be legit”'
+  - id: metro-img-platforms
+    type: image
+    updated: [2027-01-01T19:00:14.000Z, agent:cube]
+    box: [18214, 3980, 1610]
+    src: images/metro-view-platforms.webp
+    text: The same platform six times. Floor 20 as it was then, marble, bare concrete, and three that the dice made
+  - id: metro-img-stations
+    type: image
+    updated: [2027-01-01T19:00:15.000Z, agent:cube]
+    box: [18214, 4750, 1610]
+    src: images/metro-view-stations.webp
+    text: Nine stations by dice, at the same wall
+  - id: metro-img-nursery
+    type: image
+    updated: [2027-01-01T20:05:02.000Z, agent:cube]
+    box: [19854, 3980, 790]
+    src: images/metro-view-nursery.webp
+    text: 'For later: floor 21 under a line. The toy Hezcod Park stands under the real one. The ceiling over it would hang far lower than drawn here'
+  - id: metro-img-within
+    type: image
+    updated: [2027-01-01T19:21:03.000Z, agent:cube]
+    box: [20674, 3980, 790]
+    src: images/metro-view-within.webp
+    text: Halfway through a service passage. Vova likes the stairs
+  - id: metro-img-schema
+    type: image
+    updated: [2027-01-01T19:00:18.000Z, agent:cube]
+    box: [19854, 4580, 790]
+    src: images/metro-view-map.webp
+    text: The map on a station’s wall
+  - id: metro-img-hall
+    type: image
+    updated: [2027-01-01T19:00:19.000Z, agent:cube]
+    box: [20674, 4580, 790]
+    src: images/metro-view-hall.webp
+    text: The hall between two lines
+  - id: metro-img-dead
+    type: image
+    updated: [2027-01-01T19:00:20.000Z, agent:cube]
+    box: [19854, 5180, 790]
+    src: images/metro-view-dead.webp
+    text: A station nobody has looked after
+  - id: metro-img-office
+    type: image
+    updated: [2027-01-01T19:00:21.000Z, agent:cube]
+    box: [20674, 5180, 790]
+    src: images/metro-view-office.webp
+    text: Inside a backroom

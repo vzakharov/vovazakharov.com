@@ -7,6 +7,7 @@ import {
   type CarriedPen,
   type Cubon,
   type Entry,
+  NOBODYS_ID,
   overlaid,
 } from '@/cube/shared/backend-protocol';
 
@@ -34,9 +35,10 @@ const scoresOn = (machine: string, ...players: string[]): Entry => ({
   best: players.map((player) => ({ player, score: 9, seed: 1 })),
 });
 
-/** A drawing nobody has done anything to since it was pinned. */
-const untouched = (pinnedAt: number): Pinned => ({
+/** A drawing nobody has done anything to since `by` pinned it. */
+const untouched = (pinnedAt: number, by?: string): Pinned => ({
   pinnedAt,
+  by,
   fate: undefined,
   redrawn: undefined,
   creature: undefined,
@@ -103,6 +105,14 @@ const ENTRIES: readonly Entry[] = [
   },
   scoresOn('13/4/5/2', ME, OTHER),
   scoresOn('13/4/6/0', OTHER),
+  {
+    seq: 13,
+    about: 'drawing',
+    room: '5/1/1',
+    receipt: { by: NOBODYS_ID, paid: 0, at: 11 },
+    reserved: 0,
+    creature: 'nobodys',
+  },
   scoresOn('arcade', ME),
 ];
 const LEDGER = overlaid(new Map(), ENTRIES);
@@ -122,10 +132,11 @@ describe('alteredBy', () => {
       sheets: new Map([['20/9/9', 77]]),
       pens: new Set([PEN.room]),
       drawings: new Map([
-        ['3/0/1', untouched(6)],
-        ['3/1/1', untouched(7)],
-        ['4/1/1', { ...untouched(8), fate: 'hidden', redrawn: 80 }],
-        ['4/2/1', { ...untouched(9), creature: 'somebody' }],
+        ['3/0/1', untouched(6, ME)],
+        ['3/1/1', untouched(7, OTHER)],
+        ['4/1/1', { ...untouched(8, ME), fate: 'hidden', redrawn: 80 }],
+        ['4/2/1', { ...untouched(9, ME), creature: 'somebody' }],
+        ['5/1/1', { ...untouched(11), creature: 'nobodys' }],
       ]),
     });
   });
@@ -139,6 +150,7 @@ describe('alteredBy', () => {
       'drawing/3/0/1',
       'drawing/4/1/1',
       'drawing/4/2/1',
+      'drawing/5/1/1',
       'scores/13/4/5/2/1/jump by touch',
       'scores/arcade/1/jump by touch',
       `player/${ME}`,
@@ -149,7 +161,7 @@ describe('alteredBy', () => {
       ...UNALTERED,
       sold: new Map([['9/1/3', { seq: 3, owner: OTHER }]]),
       mannequins,
-      drawings: new Map([['3/1/1', untouched(7)]]),
+      drawings: new Map([['3/1/1', untouched(7, OTHER)]]),
     });
     assert.deepEqual(purseOf(after, ME), purseOf(new Map(), ME));
   });

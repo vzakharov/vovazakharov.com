@@ -77,6 +77,18 @@ export function waived(
   owes(floor, account, { levy, climbs: false, back, isWaived: true }, now);
 }
 
+/** Has whoever gives an order stand at `pose` for nothing, free to go back for a while; whoever is in that room stays where they stand. */
+export function brought(
+  floor: Floor,
+  { account, at, epochMs }: Orderer,
+  pose: Location,
+): void {
+  const left = at ?? floor.ledger.placeOf(account);
+  if (left?.pose.room === pose.room) return;
+  floor.carry(account, pose);
+  if (left !== null) waived(floor, account, left, epochMs);
+}
+
 /** Has `account` owe nothing, and be told so. */
 function forgiven({ owed, tell }: Floor, account: string): void {
   if (owed.delete(account)) tell(account, { news: 'owed', owed: null });

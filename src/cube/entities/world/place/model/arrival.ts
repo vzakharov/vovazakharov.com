@@ -1,11 +1,10 @@
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 
 import {
-  type InRoomOf,
   type Pose,
   type Room,
   roomKey,
-  type Sided,
+  type RoomSide,
   type Step,
   stepped,
   STEPS,
@@ -47,16 +46,13 @@ function openAhead(walls: Doored, room: Room, step: Step): number {
   return rooms;
 }
 
-/** The room of a suite one goes out of it by, and the side of that room. */
-export type WayOut = InRoomOf & Sided;
-
 /**
- * The way out of `suite` that sees the most rooms on, or, with every side of
- * it shut, that has a door.
+ * The side `suite` is gone out of by that sees the most rooms on, or, with
+ * every side of it shut, that has a door.
  */
-export function wayOut(walls: Doored, suite: Suite): WayOut {
+export function wayOut(walls: Doored, suite: Suite): RoomSide {
   const own = new Set(suite.map((room) => roomKey(room)));
-  let best: WayOut = { room: suite[0], step: STEPS[0] };
+  let best: RoomSide = { room: suite[0], step: STEPS[0] };
   let most = -1;
   for (const room of suite) {
     const doors = doorSides(walls, room);

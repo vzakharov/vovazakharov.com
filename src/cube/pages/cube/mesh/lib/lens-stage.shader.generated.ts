@@ -8,6 +8,9 @@ import { CORE } from '@/cube/entities/theme';
 export const LENS_STAGE = wgsl(
   'cube/pages/cube/mesh/lib/lens-stage',
   /* wgsl */ `
+/// How many bulbs light a frame at the most.
+const BULBS = 16;
+
 struct Uniforms {
   viewProjection: mat4x4f,
   /// The eye, in its own frame.
@@ -30,6 +33,10 @@ struct Uniforms {
   /// \`Surf\` has them, both below 0 where there is none, and in \`z\` the share of
   /// their light its lamps have left.
   lamps: vec4f,
+  /// The bulbs of the tunnels near by, nearest first: where each is in the
+  /// eye's frame, and in \`w\` the share of its full light it gives, a lamp of a
+  /// station's below 0 and 0 after the last.
+  bulbs: array<vec4f, BULBS>,
 }
 
 @group(0) @binding(0) var<uniform> uniforms: Uniforms;

@@ -7,12 +7,11 @@ import {
   type Find,
   type LyingPen,
   maze,
-  mazeDoored,
+  mazeBuilt,
   planted,
   restroomsFrom,
   type Setting,
   settingOf,
-  squareWalls,
   traits,
 } from '@/cube/entities/world';
 
@@ -21,21 +20,13 @@ import { findIn } from './find';
 import { stoodIn } from './furnish';
 import { penIn } from './pen';
 import { boxOf, isUnder, spaceOf } from './planted.test-kit';
+import { shut } from './shut.test-kit';
 import { acrossFloor } from './welcome';
 
 const GRAINS = 10_000;
 
 /** Where few rooms have a pen, and furnishing one takes little. */
 const MORE_GRAINS = 4 * GRAINS;
-
-const shut = (grain: number): Setting => ({
-  room: { n: 4, x: 3n, y: 5n },
-  ...squareWalls([true, true, true, true]),
-  doors: [false, false, false, false],
-  hole: null,
-  grain,
-  isRestroom: false,
-});
 
 const LAB: Furnished = { decor: [{ thing: 'lab-bench', perRoom: 0.7 }] };
 const STORE: Furnished = {
@@ -79,7 +70,7 @@ function firstRestroom(): Setting {
   const rolled = maze(planted);
   const [found] = restroomsFrom(rolled, { n: 10, x: 0n, y: 0n }, 1);
   if (found === undefined) throw new Error('No restroom where one was');
-  return settingOf(mazeDoored(rolled), traits(planted.seed), found.room, null);
+  return settingOf(mazeBuilt(rolled), traits(planted.seed), found.room, null);
 }
 
 const RESTROOM = firstRestroom();

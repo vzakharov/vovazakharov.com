@@ -11,6 +11,7 @@ import {
   type Sounding,
   type Struck,
 } from '../../dsp';
+import { shifting } from './stones';
 
 /** The sole's scrape: noise through a band that may slide as it dies. */
 type Scuff = Struck & {
@@ -24,6 +25,8 @@ type Tread = Sounding & {
   /** The heel's weight. */
   thump: Struck;
   scuff: Scuff;
+  /** How many loose stones the scuff shifts a second, each heard by itself; left out where it is one smooth scrape. */
+  stones?: number;
   /** The hard edge of the first contact, 0 for none. */
   click: number;
 };
@@ -96,6 +99,37 @@ const TREADS: Record<Underfoot, Tread> = {
       { hz: 226, dies: 0.16, force: 0.2 },
     ],
   },
+  gravel: {
+    seconds: 0.34,
+    thump: { hz: 60, dies: 0.06, force: 0.45 },
+    scuff: { hz: 2900, dies: 0.34, force: 1.1, resonance: 0.6, sweep: -0.4 },
+    stones: 130,
+    click: 0.15,
+    modes: [],
+  },
+  // An old tie knocking on its bed, what is loose about it, and the rail it
+  // holds singing a little.
+  sleepers: {
+    seconds: 0.42,
+    thump: { hz: 92, dies: 0.07, force: 0.75 },
+    scuff: { hz: 2300, dies: 0.13, force: 0.45, resonance: 0.7, sweep: -0.3 },
+    stones: 70,
+    click: 0.3,
+    modes: [
+      { hz: 205, dies: 0.07, force: 0.4 },
+      { hz: 388, dies: 0.045, force: 0.2 },
+      { hz: 1460, dies: 0.34, force: 0.03 },
+    ],
+  },
+  // Water thrown off stones, and its drops coming down about the foot.
+  puddle: {
+    seconds: 0.5,
+    thump: { hz: 66, dies: 0.05, force: 0.35 },
+    scuff: { hz: 1300, dies: 0.34, force: 1, resonance: 1.1, sweep: 0.9 },
+    stones: 60,
+    click: 0.08,
+    modes: [],
+  },
   sand: {
     seconds: 0.3,
     thump: { hz: 46, dies: 0.07, force: 0.4 },
@@ -143,13 +177,15 @@ export function footstep(
   seed: number,
   rate: number,
 ): Float32Array<ArrayBuffer> {
-  const { seconds, thump, scuff, click, modes } = TREADS[footing];
+  const { seconds, thump, scuff, stones = 0, click, modes } = TREADS[footing];
   const noise = noiseOf(seed);
   const tune = 1 + 0.08 * noise();
   const tunes = modes.map(() => tune * (1 + 0.02 * noise()));
   const push = 0.3 + 0.7 * clamp01(strength);
   const band = filterOf('band', rate);
+  const shifted = stones > 0 ? shifting(stones, noise, rate) : () => 1;
   return sampled(seconds, rate, (t) => {
+    const loose = shifted();
     const scraped =
       band(
         noise(),
@@ -158,6 +194,7 @@ export function footstep(
       ) *
       Math.min(1, t / CLICK_RISES) *
       dying(t, scuff.dies) *
+      loose *
       scuff.force;
     const rung = modes.reduce(
       (sum, mode, index) => sum + ringing(mode, t, tunes[index]),

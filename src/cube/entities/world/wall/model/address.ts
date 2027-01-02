@@ -222,6 +222,12 @@ export async function encodeAddress(
   return toBase64Url(concat(clear, xor(place, mask)));
 }
 
+/** The address of `at` for a walk that fell down no hole: as a portal carries one there from floor 1. */
+export const carriedAddress = async (
+  world: World,
+  at: Standing,
+): Promise<string> => encodeAddress(world, { hatch: null, fell: 1, at });
+
 /**
  * The address `fragment` spells in `world`, or null when it leads nowhere:
  * malformed, its checksum failing, or its hatch not the room the hole above

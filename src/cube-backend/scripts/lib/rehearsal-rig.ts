@@ -18,21 +18,26 @@ import {
   SITE,
   STARTS_IN_MS,
 } from './rehearsal-page';
+import { type RehearsedWoken, WOKEN_PATH } from './rehearsal-woken';
 
+import { BUILD_SWITCHES } from '@/cube/scripts/lib/artifact';
 import { WITH_MOUSE } from '@/cube/scripts/lib/cube-page';
+import { given } from '@/kernel/scripts/lib/argv';
 import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
-import {
-  launch,
-  openTab,
-  type Tab,
-  WEBGPU_FLAGS,
-} from '@/scene/scripts/lib/cdp';
+import { launch, openTab, WEBGPU_FLAGS } from '@/scene/scripts/lib/cdp';
 import type { Browser } from '@/scene/scripts/lib/chromium-process';
 import { isSoftware, rendererOf } from '@/scene/scripts/lib/renderer';
 
 /** How fast the clock goes in a scene that a card draws, against the machine's. */
 const ON_A_CARD = 1;
+
+/**
+ * The share of its pixels a side a page is drawn at where no card draws it, but
+ * for its shots: it draws some thirty times as many frames a second so. `--full`
+ * has it drawn at every pixel throughout.
+ */
+const SKETCHED = 0.1;
 
 /** Runs `command` as a process group of its own, saying what it said in `log`. */
 function started(command: string, args: string[], cwd: string, log: string) {
@@ -101,6 +106,8 @@ export type Rig = Clocked & {
   paced: (inSoftware: number) => number;
   /** A new player's page, signed in as nobody else. */
   player: () => Promise<PlayerPage>;
+  /** Has a creature come alive out of a player's drawing, which their next page to open hears of. */
+  wake: (woken: RehearsedWoken) => Promise<void>;
 };
 
 /**
@@ -155,8 +162,10 @@ export async function rehearsed(
         path.join(kept, 'state'),
         '--var',
         `CUBE_SECRET:${SECRET}`,
-        '--define',
-        `process.env.NEXT_PUBLIC_CUBE_SLANTS:'${process.env.NEXT_PUBLIC_CUBE_SLANTS ?? 'on'}'`,
+        ...Object.entries(BUILD_SWITCHES).flatMap(([name, value]) => [
+          '--define',
+          `${name}:${value}`,
+        ]),
         '--show-interactive-dev-session=false',
       ],
       REPO_ROOT,
@@ -177,21 +186,21 @@ export async function rehearsed(
     const chromium = await launch([...WEBGPU_FLAGS, WITH_MOUSE, ...flags]);
     browser = chromium;
     const isSlow = isSoftware(await rendererOf(chromium));
+    const detail = isSlow && !given('full') ? SKETCHED : 1;
     let clock: RehearsalClock = { real: 0, world: 0, rate: 1 };
-    const tabs: Tab[] = [];
-    const hurry: Rig['hurry'] = async (at, rate = 0) => {
-      clock = { real: Date.now(), world: at, rate };
-      const body = JSON.stringify(clock);
-      const answer = await fetch(`${CUBE_BACKEND}${REHEARSAL_PATH}`, {
+    const told = async (at: string, body: string): Promise<Response> => {
+      const answer = await fetch(`${CUBE_BACKEND}${at}`, {
         method: 'POST',
         body,
       });
       if (!answer.ok) throw new Error(await answer.text());
-      await Promise.all(
-        tabs.map(async (tab) =>
-          tab.evaluate(`window.hurry?.(${body})`, z.unknown()),
-        ),
-      );
+      return answer;
+    };
+    const hurry: Rig['hurry'] = async (at, rate = 0) => {
+      const next = { real: Date.now(), world: at, rate };
+      clock = next;
+      const answer = await told(REHEARSAL_PATH, JSON.stringify(next));
+      await Promise.all(pages.map(async (page) => page.goBy(next)));
       return z.array(lifeSchema).parse(await answer.json());
     };
     await Promise.race([
@@ -199,15 +208,16 @@ export async function rehearsed(
         paced: (inSoftware) => (isSlow ? inSoftware : ON_A_CARD),
         worldNow: () => readAt(clock, Date.now()),
         hurry,
+        wake: async (woken) => {
+          await told(WOKEN_PATH, JSON.stringify(woken));
+        },
         player: async () => {
           const tab = await openTab(chromium, (message) => {
             failed.reject(new Error(`A page failed: ${message}`));
           });
-          tabs.push(tab);
-          const id = anyId();
-          const page = playerPage(tab, id, () => clock);
+          const page = playerPage(tab, anyId(), () => clock);
           pages.push(page);
-          await page.drawAt(1);
+          await page.drawAt(detail);
           return page;
         },
       }),
@@ -216,7 +226,7 @@ export async function rehearsed(
   } catch (error) {
     await Promise.allSettled(
       pages.map(async (page, at) =>
-        page.shoot(path.join(REPO_ROOT, `tmp/cube/failed-${String(at)}.jpg`)),
+        page.caught(path.join(REPO_ROOT, `tmp/cube/failed-${String(at)}.jpg`)),
       ),
     );
     const said = fs.existsSync(workerLog)

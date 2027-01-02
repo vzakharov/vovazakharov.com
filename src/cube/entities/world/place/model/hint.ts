@@ -1,10 +1,11 @@
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 
-import { PORTALS, type RolledMaze } from '../../maze';
+import { PORTALS } from '../../floor';
+import type { RolledMaze } from '../../maze';
 import { type Portal, portalNumbered } from '../../portal';
 import { type DoorWall, type Facet, type InRoom, roomKey } from '../../room';
 import type { Placed } from '../../setting';
-import type { View } from '../../wall';
+import type { View } from '../../sight';
 import { walledRooms } from './geometry';
 import { boardFacets, type BoardShape, type Hung } from './mount';
 

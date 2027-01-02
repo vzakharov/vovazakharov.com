@@ -1,1 +1,1 @@
-export { settingAt, WIRE_S } from './floor';
+export { paceIn, settingAt, WIRE_S } from './floor';

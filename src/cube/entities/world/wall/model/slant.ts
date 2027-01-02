@@ -1,5 +1,8 @@
 import { memo } from '@/dice/shared/lib/memo';
 
+import { type Span, type Spot, stretchesApart } from '../../line';
+import type { RolledMaze } from '../../maze';
+import { TRACK_CLEAR } from '../../metro';
 import {
   type DoorWall,
   isRoom,
@@ -17,6 +20,7 @@ import {
   type Half,
   roomAcross,
   roomAround,
+  slantLine,
   type Slants,
   turnedCorner,
 } from './corner';
@@ -26,10 +30,58 @@ import { opens, type Walls } from './walls';
 export type WithRestrooms = { isRestroom: (room: Room) => boolean };
 
 /** What a floor's slanted walls are worked out from, besides its walls. */
-type Kept = WithRestrooms & {
+type Kept = {
   /** Whether a door is in one of `room`'s walls, which then stays as it is. */
   hasDoor: (room: Room) => boolean;
+  /** Whether `room` keeps its four corners, whatever is round it, but one that `tunnelCornerOf` has cut. */
+  isSquare: (room: Room) => boolean;
+  /** The corner that a room of a tunnel is cut across whatever is round it, null where there is none: no other room has it. */
+  tunnelCornerOf: (room: Room) => Corner | null;
 };
+
+/**
+ * The corner a slanted wall takes off a room of a tunnel, which has the tunnel
+ * bend with its tracks and not by whole rooms: one between two closed sides,
+ * so far from the tracks that a train goes by, and of two such the farther.
+ * Null where there is none, for a room with a door, and for any not a tunnel's.
+ */
+export function tunnelCorners(
+  { groundOf, spansBy }: RolledMaze,
+  walls: Walls,
+  hasDoor: (room: Room) => boolean,
+): Kept['tunnelCornerOf'] {
+  const kept = memo<Corner | null>();
+
+  function clearBy(room: Room, corner: Corner, spans: readonly Span[]): number {
+    const [from, to] = slantLine(corner).map(
+      ({ u, v }): Spot => [Number(room.x) + u, Number(room.y) + v],
+    );
+    if (from === undefined || to === undefined) return 0;
+    return Math.min(
+      ...spans.map((span) =>
+        stretchesApart([from, to], [span.from.at, span.to.at]),
+      ),
+    );
+  }
+
+  return (room) => {
+    if (groundOf(room) !== 'tunnel') return null;
+    return kept(roomKey(room), () => {
+      const closed = CORNERS.filter((corner) =>
+        [corner, turnedCorner(corner, 1)].every(
+          (side) => !opens(walls, room, STEPS[side]),
+        ),
+      );
+      if (closed.length === 0 || hasDoor(room)) return null;
+      const spans = spansBy(room);
+      const [farthest] = closed
+        .map((corner) => ({ corner, clear: clearBy(room, corner, spans) }))
+        .filter(({ clear }) => clear >= TRACK_CLEAR)
+        .toSorted((a, b) => b.clear - a.clear);
+      return farthest?.corner ?? null;
+    });
+  };
+}
 
 /**
  * How many rooms each way from a room what `Slants` say of it is told by: of
@@ -68,8 +120,16 @@ const placeAt = ({ isEast }: DoorWall, half: Half): Corner => {
  * What becomes of a point is decided by the four rooms that meet there, and of
  * those rooms by the rooms round them, so a floor of any size is asked about
  * one room at a time.
+ *
+ * A corner cut off a tunnel is walled in and no one's. Where two such cuts are
+ * in line, the room between them gives the tunnel its corner, as in any run;
+ * between a tunnel's cut and a room's of the maze it gives none, which would
+ * open the one to the other.
  */
-export function slantsOf(walls: Walls, { hasDoor, isRestroom }: Kept): Slants {
+export function slantsOf(
+  walls: Walls,
+  { hasDoor, isSquare, tunnelCornerOf }: Kept,
+): Slants {
   const bends = memo<Corner | null>();
   const cutCorners = memo<Corner | null>();
   const points = memo<Met>();
@@ -90,7 +150,7 @@ export function slantsOf(walls: Walls, { hasDoor, isRestroom }: Kept): Slants {
           !isShut(room, turnedCorner(one, 2)) &&
           !isShut(room, turnedCorner(one, 3)),
       );
-      return corner === undefined || hasDoor(room) || isRestroom(room)
+      return corner === undefined || hasDoor(room) || isSquare(room)
         ? null
         : corner;
     });
@@ -98,6 +158,9 @@ export function slantsOf(walls: Walls, { hasDoor, isRestroom }: Kept): Slants {
   /** The corner a room is cut across, between its closed sides; null for a room not cut. */
   const cutCornerOf = (room: Room): Corner | null =>
     cutCorners(roomKey(room), () => {
+      if (!isRoom(room.n, room.x, room.y)) return null;
+      const inTunnel = tunnelCornerOf(room);
+      if (inTunnel !== null) return inTunnel;
       const corner = bendOf(room);
       if (corner === null) return null;
       const isInLine = [1, 3].some(
@@ -131,24 +194,31 @@ export function slantsOf(walls: Walls, { hasDoor, isRestroom }: Kept): Slants {
 
   const metAt = (point: Room): Met =>
     points(roomKey(point), () => {
-      const cutHere = CORNERS.map((corner) =>
-        cutCornerOf(roomAround(point, corner)),
-      );
+      const around = CORNERS.map((corner) => {
+        const room = roomAround(point, corner);
+        const cut = cutCornerOf(room);
+        return { cut, isTunnels: cut !== null && tunnelCornerOf(room) === cut };
+      });
       const cuts = new Map<Corner, Cut>();
       const gone = new Set<Corner>();
       for (const corner of CORNERS) {
         const room = roomAround(point, corner);
+        const own = around[corner];
+        const [next, last] = [1, 3].map(
+          (quarters) => around[turnedCorner(corner, quarters)],
+        );
         const isCrossed =
-          [1, 3].every(
-            (quarters) =>
-              cutHere[turnedCorner(corner, quarters)] ===
-              turnedCorner(corner, 2),
-          ) && !isRestroom(room);
-        const isCut = cutHere[corner] === corner;
+          [next, last].every(
+            (beside) => beside?.cut === turnedCorner(corner, 2),
+          ) &&
+          next?.isTunnels === last?.isTunnels &&
+          !isSquare(room);
+        const isCut = own?.cut === corner;
         if (!isCrossed && !isCut) continue;
         const changesHands =
           isCrossed ||
-          [1, 2].every((on) => !isWalled(point, turnedCorner(corner, on)));
+          (own?.isTunnels === false &&
+            [1, 2].every((on) => !isWalled(point, turnedCorner(corner, on))));
         cuts.set(corner, {
           corner,
           beyond: changesHands ? takerAt(point, corner) : null,

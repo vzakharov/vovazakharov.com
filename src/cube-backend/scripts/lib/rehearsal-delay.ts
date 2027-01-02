@@ -13,12 +13,15 @@ import type { PlayerPage } from './rehearsal-page';
  * second in one.
  */
 const SPOKEN = `(() => {
+  const begin = () => {
+    window.spoken = [];
+    window.sent = {};
+  };
+  // What is left of the press before may still be sent.
+  begin();
   const post = Worker.prototype.postMessage;
   Worker.prototype.postMessage = function (said, ...rest) {
-    if (said?.part === 'begin') {
-      window.spoken = [];
-      window.sent = {};
-    }
+    if (said?.part === 'begin') begin();
     if (said?.part === 'sound') window.spoken.push(Date.now());
     return post.call(this, said, ...rest);
   };

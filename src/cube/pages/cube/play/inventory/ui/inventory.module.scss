@@ -55,16 +55,24 @@
   align-items: center;
 }
 
+.key,
+.mark {
+  margin-left: 8px;
+  font:
+    600 12px / 20px system-ui,
+    sans-serif;
+}
+
+.mark {
+  color: var(--mantine-color-dimmed);
+}
+
 .key {
   min-width: 22px;
-  margin-left: 8px;
   padding: 0 6px;
   border: 1px solid rgb(255 255 255 / 45%);
   border-radius: 4px;
   text-align: center;
-  font:
-    600 12px / 20px system-ui,
-    sans-serif;
 
   // A phone has no keys to press.
   @media (hover: none) {

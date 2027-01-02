@@ -1,5 +1,4 @@
-import { clamp01, smooth } from '@/scene/shared/lib/ease';
-import { mixing } from '@/scene/shared/lib/mixing';
+import { type Layer, layered, mixing } from '@/scene/shared/lib/mixing';
 
 import { blended, type Vec3 } from '@/cube/entities/world';
 
@@ -61,24 +60,10 @@ export type Gesture = Partial<Stance>;
 /** `pose` with each of `gestures` laid over it in turn, by its share: 0 not at all, 1 wholly. */
 export function gestured(
   pose: Stance,
-  ...gestures: ReadonlyArray<readonly [share: number, gesture: Gesture]>
+  ...gestures: ReadonlyArray<Layer<Stance>>
 ): Stance {
-  let now = pose;
-  for (const [share, gesture] of gestures) {
-    if (share <= 0) continue;
-    now = stanceBetween(now, { ...now, ...gesture }, share);
-  }
-  return now;
+  return layered(pose, gestures, stanceBetween);
 }
-
-/** From 0 to 1 over `takes` seconds from `from` on, and back to 0 by `to`. */
-export const amid = (
-  t: number,
-  from: number,
-  to: number,
-  takes = 1.2,
-): number =>
-  smooth(clamp01((t - from) / takes)) * smooth(clamp01((to - t) / takes));
 
 /** The paw over the mug's rim, holding on. */
 export const HOLDING_ON: Gesture = {

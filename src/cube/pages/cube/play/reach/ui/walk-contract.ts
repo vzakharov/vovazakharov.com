@@ -53,6 +53,12 @@ export type Walk = CubeScene &
 /** What must know whether a dialog stops the walk at this moment. */
 export type WithHold = { isHeld: () => boolean };
 
+/** For what opens over the walk, which has the body keep still meanwhile. */
+export type WithHolding = {
+  /** Holds the body still, or lets it go. */
+  hold: (still: boolean) => void;
+};
+
 export type WithFree = {
   /** Whether the body answers the controls, with nothing over the walk. */
   isFree: boolean;

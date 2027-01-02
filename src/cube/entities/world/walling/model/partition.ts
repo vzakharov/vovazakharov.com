@@ -34,18 +34,22 @@ import {
   waysAt,
 } from './joint';
 
+/** How high the lowest of a room's own floor is, in its sides, from 0 down: where its walls stand. */
+type WithFoot = { footOf: (room: Room) => number };
+
 /** The square of a floor a room fills but for its cut corners, where it is in the eye's frame, and the floor's slants. */
-export type Square = InRoomOf & Slanted & { placed: Placed };
+export type Square = InRoomOf & Slanted & WithFoot & { placed: Placed };
 
 /** An end of a wall's face: the point the wall ends on, and how far from it the face does. */
 type End = { at: InRoom; heldBack: number };
 
 /**
  * The face of a wall `half` thick either side of the line between `from` and
- * `to` that is on the right hand of whoever walks it, seen in the room `into`.
+ * `to` that is on the right hand of whoever walks it, seen in the room `into`
+ * and standing where that one's walls do.
  */
 function sheet(
-  { placed: { origin, roomSide } }: Square,
+  { placed: { origin, roomSide }, footOf }: Square,
   from: End,
   to: End,
   half: number,
@@ -55,16 +59,17 @@ function sheet(
   const [du, dv] = [to.at.u - from.at.u, to.at.v - from.at.v];
   const long = Math.hypot(du, dv);
   const [east, south] = [du / long, dv / long];
+  const foot = footOf(into);
   const along = ({ at }: End, on: number): Vec3 => [
     origin[0] + (at.u + east * on - south * half) * roomSide,
-    origin[1],
+    origin[1] + foot * roomSide,
     origin[2] + (at.v + south * on + east * half) * roomSide,
   ];
   const [start, end] = [along(from, from.heldBack), along(to, -to.heldBack)];
   return face(
     start,
     [end[0] - start[0], 0, end[2] - start[2]],
-    [0, CEILING_HEIGHT * roomSide, 0],
+    [0, (CEILING_HEIGHT - foot) * roomSide, 0],
     into,
     surface,
   );

@@ -19,10 +19,6 @@ there, the run's summary page and the script's own log all name it. With no card
 to be had, the script runs in software and the reason is given. A run never
 changes renderer halfway: a card lost midway fails it.
 
-**`rehearse-after-merge.yml` rents through the same workflow, by itself**: one
-card for each rehearsal that needs one, after every merge to `main` that can
-reach the cube. Where there is no card it fails rather than draw in software.
-
 ## What it spends
 
 The credit on the Vast account is the only limit across runs, and an agent may

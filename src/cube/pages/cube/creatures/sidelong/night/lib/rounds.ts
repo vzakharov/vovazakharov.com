@@ -6,7 +6,7 @@ import { begunBy, type Climber } from '@/cube/features/creatures';
 import { type Fitted, fittedIn, pinSpotIn } from '@/cube/features/decor';
 
 import type { Wanting } from '../../../roam';
-import { type During, eachNight } from '../../../scene';
+import { type During, eachNight, outOfPaper } from '../../../scene';
 import {
   type Bared,
   baredIn,
@@ -152,9 +152,7 @@ const SKIMPED = 0.3;
 
 function roundIn(setting: Setting, params: StayParams): Round {
   const { during, climbTakes, ...of } = params;
-  const { enters, leaves } = during;
-  const from = during.from + (enters === null ? climbTakes : 0);
-  const to = during.to - (leaves === null ? climbTakes : 0);
+  const { from, to } = outOfPaper(during, { climbTakes });
   const lasts = to - from;
   const legs = legsIn(setting, params, lasts);
   const { onTheWay, toDo } = wantedBy(legs);

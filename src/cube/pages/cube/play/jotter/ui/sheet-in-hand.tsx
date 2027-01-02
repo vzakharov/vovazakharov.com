@@ -9,7 +9,7 @@ import { pensFor, pinPriceOf } from '@/cube/features/cubons';
 import { useTold } from '@/cube/widgets/session';
 
 import { TaxToo, type WithAndTax, type WithDenials } from '../../../sale';
-import { agreement, PinConsent } from '../../consent';
+import { agreement, Licence, PinConsent } from '../../consent';
 import { PaperButton } from '../../held-paper';
 import type { WithJotterCopy } from '../../pens';
 import {
@@ -121,6 +121,13 @@ export function SheetInHand({
           >
             {fillSlots(copy.pin, { price: shown })}
           </PaperButton>
+        )}
+        {price !== null && agreement.holds() && (
+          <p className={classes['why']}>
+            {fillSlots(copy.given, {
+              licence: <Licence>{copy.consent.licence}</Licence>,
+            })}
+          </p>
         )}
       </Jotter>
       {price !== null && asked === out && (

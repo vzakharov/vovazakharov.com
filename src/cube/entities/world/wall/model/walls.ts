@@ -1,6 +1,7 @@
 import { memo } from '@/dice/shared/lib/memo';
 
 import type { RolledMaze } from '../../maze';
+import type { Grounded } from '../../metro';
 import { isRoom, type Room, roomKey, type Step } from '../../room';
 import type { Slanted } from './corner';
 import { isPassableEast, isPassableSouth } from './wall-kinds';
@@ -9,14 +10,15 @@ import { isPassableEast, isPassableSouth } from './wall-kinds';
  * A floor's walls, asked one wall at a time. A wall touching a room outside
  * floor `n` — the floor's outer boundary, or anything past it — is closed, so
  * callers ask about any neighbour without bounds checks. A floor whose walls
- * are all straight may leave its `slants` out.
+ * are all straight may leave its `slants` out, and one with no metro on it its
+ * `groundOf`.
  */
 export type Walls = {
   /** The wall between `(x, y)` and `(x + 1, y)`. */
   isOpenEast: (n: number, x: bigint, y: bigint) => boolean;
   /** The wall between `(x, y)` and `(x, y + 1)`. */
   isOpenSouth: (n: number, x: bigint, y: bigint) => boolean;
-} & Partial<Slanted>;
+} & Partial<Slanted & Grounded>;
 
 type Predicate = typeof isPassableEast;
 type Wall = Walls['isOpenEast'];

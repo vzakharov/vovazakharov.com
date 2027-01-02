@@ -38,17 +38,23 @@ export {
 export {
   type Cell,
   cellsFrom,
+  distinctRooms,
+  type Dressed,
   type Floored,
   type InRoomOf,
   isRoom,
   isSameCell,
+  parent,
   type Room,
   roomAt,
   roomKey,
+  type RoomSide,
   type Sided,
   type Step,
   stepped,
   STEPS,
+  straightSteps,
+  type Worn,
 } from './model/room';
 export { roomNumber } from './model/room-number';
 export {
@@ -61,4 +67,9 @@ export {
   wallAcross,
   wallFrame,
 } from './model/wall-frame';
-export { isOutside, type Outside, type Whereabouts } from './model/whereabouts';
+export {
+  isOutside,
+  type Outside,
+  type Tipped,
+  type Whereabouts,
+} from './model/whereabouts';

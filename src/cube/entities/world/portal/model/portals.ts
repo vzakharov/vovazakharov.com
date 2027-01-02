@@ -1,7 +1,6 @@
 import { type Memo, memo } from '@/dice/shared/lib/memo';
 
 import {
-  distinctSquares,
   drawBelow,
   type GridSquare,
   hasPortals,
@@ -13,8 +12,10 @@ import {
   type Numbered,
   portalCount,
   PORTALS,
-  type RolledMaze,
-} from '../../maze';
+  tileOf,
+} from '../../floor';
+import { distinctSquares, type RolledMaze } from '../../maze';
+import { METRO_LAYOUT } from '../../metro';
 import {
   type Cell,
   type DoorWall,
@@ -27,7 +28,6 @@ import {
   numberOf,
   squareOfTile,
   tileNumbered,
-  tileOf,
   tilesOf,
   wallOfTile,
 } from './portal-tiles';
@@ -97,16 +97,20 @@ const LAW_FLOORS = 2;
 
 /**
  * Where the law stands `rolled`'s portals, as text: the walls of its
- * shallowest floors' portals, which any change to that law moves. An answer
+ * shallowest floors' portals, which any change to that law moves, and the
+ * number of the layout that moves some of the metro's floor alone. An answer
  * about a portal's place kept across page loads keys on it.
  */
 export const portalLaw = (rolled: RolledMaze): string =>
-  Array.from({ length: LAW_FLOORS }, (_, at) => PORTALS.first + at)
-    .flatMap((n) => portalsOf(rolled, n))
-    .map(
-      ({ wall: { n, x, y, isEast } }) => `${n}/${x}/${y}${isEast ? 'E' : 'S'}`,
-    )
-    .join(',');
+  [
+    ...Array.from({ length: LAW_FLOORS }, (_, at) => PORTALS.first + at)
+      .flatMap((n) => portalsOf(rolled, n))
+      .map(
+        ({ wall: { n, x, y, isEast } }) =>
+          `${n}/${x}/${y}${isEast ? 'E' : 'S'}`,
+      ),
+    `metro ${METRO_LAYOUT}`,
+  ].join(',');
 
 /** `portal` by its floor and number. */
 const listed = ({ wall: { n }, number }: Portal): Listed => ({ n, number });

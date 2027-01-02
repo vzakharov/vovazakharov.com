@@ -2,17 +2,19 @@ import { encode } from 'dahnencode';
 
 import { memo } from '@/dice/shared/lib/memo';
 
-import { type Room, roomKey, roomNumber } from '../../room';
-import { MOST_STRETCH } from './maze-lens';
 import {
+  isOneRegion,
   isOnFloor,
+  MOST_STRETCH,
   type Owners,
   type Plot,
   plotCellOf,
   roomBy,
+  spotIn,
+  spotsApart,
   STEPS_ROUND,
-} from './maze-owners';
-import { isOneRegion, spotIn, spotsApart } from './maze-regions';
+} from '../../floor';
+import { type Room, roomKey, roomNumber } from '../../room';
 
 /**
  * Every place in a room lands within this many rooms of where its middle does,

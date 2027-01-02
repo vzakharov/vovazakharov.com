@@ -9,6 +9,7 @@ export {
   CORE,
   type Counter,
   type Exposed,
+  faltering,
   floorSource,
   type Furnished,
   GRADE,
@@ -23,3 +24,10 @@ export {
   type WallWords,
   wallWords,
 } from './kit';
+export {
+  isPuddle,
+  stationArch,
+  stationColumn,
+  stationDyes,
+  stationLook,
+} from './station';

@@ -28,21 +28,12 @@ import {
 } from '../../place';
 import { RECIPES } from '../../things';
 import { toolsFor } from '../../tools';
-import { furnish, furnished, MOST_QUADS } from './furnish';
+import { frontedIn, furnish, furnished, MOST_QUADS } from './furnish';
+import { shut } from './shut.test-kit';
 
 const room: Room = { n: 4, x: 3n, y: 5n };
 
 const NO_DOORS: Sides = [false, false, false, false];
-
-/** A room of four walls and no hole, under `grain`. */
-const shut = (grain: number): Setting => ({
-  room,
-  ...squareWalls([true, true, true, true]),
-  doors: NO_DOORS,
-  hole: null,
-  grain,
-  isRestroom: false,
-});
 
 /** Every way a room's four sides can be open or closed. */
 const WALLINGS: readonly Sides[] = Array.from({ length: 16 }, (_, bits) => [
@@ -67,12 +58,10 @@ const HOLES: ReadonlyArray<Quarter | null> = [
 const SQUARE: readonly Setting[] = WALLINGS.flatMap((closed, walling) =>
   HOLES.flatMap((hole, holed) =>
     [0, 1, 2].map((again) => ({
-      room,
+      ...shut(1000 + walling * 97 + holed * 13 + again),
       ...squareWalls(closed),
       doors: again === 2 ? closed : NO_DOORS,
       hole,
-      grain: 1000 + walling * 97 + holed * 13 + again,
-      isRestroom: false,
     })),
   ),
 );
@@ -200,6 +189,21 @@ describe('furnish', () => {
       for (const { normal } of quads) {
         const [x, y, z] = normal.map((part) => Math.abs(part));
         assert.ok(y === 1 || Math.abs((x ?? 0) - (z ?? 0)) < 1e-9);
+      }
+    }
+  });
+
+  it('tells where the front of each thing is, with all of that behind it', () => {
+    for (const setting of SETTINGS) {
+      for (const { thing, front, quads } of frontedIn(setting, CROWD)) {
+        const { at, facing } = front;
+        assert.ok(Math.abs(Math.hypot(facing.u, facing.v) - 1) < 1e-9);
+        const before = quads.flatMap(({ corners }) =>
+          corners.map(
+            ([u, , v]) => (u - at.u) * facing.u + (v - at.v) * facing.v,
+          ),
+        );
+        assert.ok(Math.abs(Math.max(...before)) < 1e-9, thing);
       }
     }
   });

@@ -14,7 +14,7 @@ export function groundIn(setting: Setting, { tall }: WithTall): Floor {
   known.set(setting, floors);
   const found = floors.get(tall);
   if (found !== undefined) return found;
-  const { quads } = equipped(setting, themeOf(setting.room.n));
+  const { quads } = equipped(setting, themeOf(setting.dress));
   const floor = floorOf({ setting, quads, tall });
   floors.set(tall, floor);
   return floor;

@@ -8,9 +8,9 @@ to follow it, by hand or on a nightly schedule, writes the creature for each new
 drawing and brings them all to one pull request, to be played on a preview and
 then merged.
 
-The clocks, the twitching and the cries are on the site, and so are the first
-three creatures: the runbook, `src/cube/features/creatures/RUNBOOK.md`, had its
-first run on the drawings of `preview`.
+The clocks, the twitching and the cries are on the site, and so are the
+creatures: the runbook, `src/cube/features/creatures/RUNBOOK.md`, was run by
+hand on the drawings of `preview`, then on those of the live site.
 
 ## The ask, verbatim
 
@@ -149,7 +149,11 @@ kill. Besides:
 - **What is drawn is in the code, and where it hangs is in the ledger**, whose
   `drawing` entry names the `creature`. The server hangs what is missing as it
   wakes, in every world: a drawing pinned in that very world stays where it is,
-  and any other goes to a restroom rolled by the creature's name, as nobody's.
+  and any other goes, as nobody's, to the restroom its code names, or where that
+  is taken to one rolled by the creature's name. Whose it is, its receipt says:
+  `ASK=sign pnpm tend:drawing` writes a player onto one that is nobody's, and
+  `ASK=bring` hangs a drawing of one world in another as its player's, so that a
+  creature made of it bears their name there.
 - **A drawing is pinned under CC0**, which a screen asks for and the entry says.
   Only those may go into a public repository, so only of those is anything made.
 - **Hidden is a word in the ledger**: the `drawing` entry's `fate`. Open pages
@@ -161,10 +165,10 @@ kill. Besides:
   has it do and show in a test. **Nothing outside the creature holds it to that,
   nor to whom it may kill**: instructions are tried first, and code waits for
   one that broke them.
-- **A living drawing outlives its player's data.** Once that is deleted, the
-  drawing stays on the wall as nobody's, as its creature stays in the code:
-  neither says whose it was. One no creature climbs out of goes with everything
-  else.
+- **A living drawing outlives its player's data.** Once that is deleted in the
+  world it hangs in, the drawing stays on the wall as nobody's, as its creature
+  stays in the code: neither says whose it was. One no creature climbs out of
+  goes with everything else.
 - **A creature that ruins the game is worked on until it does not, and retired
   only where that fails**, still to come: nothing in the ledger says `retired`
   yet, and the first creature retired brings the word with it. Its drawing
@@ -178,10 +182,10 @@ kill. Besides:
 
 ## Eaten so far
 
-- **The first three creatures**, `pages/cube/creatures`, one sub-slice each, and
-  what they have in common: a night's rooms, in `features/creatures`; the way
-  about any room, in `roam`; what a creature's code is given of an instant and
-  answers with, in `scene`.
+- **The creatures**, `pages/cube/creatures`, one sub-slice each, and what they
+  have in common: a night's rooms, in `features/creatures`; the way about any
+  room, in `roam`; what a creature's code is given of an instant and answers
+  with, in `scene`.
 
 And everything of the above that needs no creature:
 
@@ -212,9 +216,10 @@ And everything of the above that needs no creature:
 - **The note**, `awayNote` in `features/paper`: “gon out, backson”, each
   drawing's in a hand and a pen of its own. It hangs still and makes no sound.
 - **The switch**: `POST /drawing`, signed and bound to the entry's `seq`, so
-  that one request changes it once; `pnpm tend:drawing` sends it to a world by
-  name, and the workflow `cube-drawing.yml` runs that, from the default branch
-  only. A full sheet of 4,000 points fits in what a workflow can be given.
+  that one request changes it once; one that brings a drawing has no `seq`, and
+  is refused where that drawing hangs already. `pnpm tend:drawing` sends it to a
+  world by name, and the workflow `cube-drawing.yml` runs that. A full sheet of
+  4,000 points fits in what a workflow can be given.
 - **The coming alive**, `widgets/world/model/alive.ts` on the server: the drawing
   of each of `CREATURES` hangs, and what is reserved for one goes to 0. The
   ledger's `undoing.ts` keeps such a drawing when its player's data goes.
@@ -241,14 +246,10 @@ plan sits under `docs/plans/` again.
 
 ## Rest of the elephant
 
-1. **The first run on the live site's drawings**, once somebody has pinned one
-   there: a fresh session that has read nothing of the earlier ones, its whole
-   prompt being "Follow `src/cube/features/creatures/RUNBOOK.md`". What it gets
-   wrong is fixed in the runbook. What of its creatures reaches the live site is
-   the operator's to say at the pull request from `creatures`.
-2. **The schedule**, when such a run holds up: a scheduled task, after the
-   ledger's nightly copy at 03:23 UTC, with that line as its whole prompt and a
-   fresh session each time.
+**The schedule**, once the operator finds that a run by hand holds up: a
+scheduled task, after the ledger's nightly copy at 03:23 UTC, its whole prompt
+being "Follow `src/cube/features/creatures/RUNBOOK.md`" and a fresh session each
+time.
 
 ### Beside the elephant
 

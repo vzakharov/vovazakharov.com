@@ -9,11 +9,13 @@ import { z } from 'zod';
 import { rayHeaders } from '@/backend/shared/log';
 
 import {
+  type Browser,
   bytes32Schema,
   claimPathOf,
   drawingPathOf,
   LEDGER_PATH,
   RESET_PATH,
+  SHOWN_PATH,
 } from '@/cube/shared/backend-protocol';
 
 import {
@@ -21,7 +23,11 @@ import {
   type Granting,
   type GrantRefusal,
 } from '@/cube-backend/shared/cubon-seals';
-import type { Tending } from '@/cube-backend/shared/tending';
+import {
+  TEND_REFUSALS,
+  type Tending,
+  type TendRefusal,
+} from '@/cube-backend/shared/tending';
 
 /** What the Worker's `WORLD` is where the world is one to try things in. */
 export const PREVIEW = 'preview';
@@ -29,7 +35,7 @@ export const PREVIEW = 'preview';
 /** Where the world's object is told of a player who deleted their data. */
 export const FORGOTTEN_PATH = '/forgotten';
 
-/** Where it is told a `Tending` whose signature is good, and answers whether it did it. */
+/** Where it is told a `Tending` whose signature is good, and answers why it did not do it, null where it did. */
 export const TENDED_PATH = '/tended';
 
 /** Where it is told a `Granting` whose signature is good, and answers why it did not do it, null where it did. */
@@ -89,12 +95,15 @@ export const drawnIn =
   async (room: string): Promise<string> =>
     (await asked(namespace, ray, drawingPathOf(room))).text();
 
-/** Has the world of `namespace` do something to a drawing, as `World.tend` does. */
+/** Has the world of `namespace` do something to a drawing, or says why not, as `World.tend` does. */
 export const tendsIn =
   (namespace: DurableObjectNamespace, ray: string | null) =>
-  async (tending: Tending): Promise<boolean> => {
+  async (tending: Tending): Promise<TendRefusal | null> => {
     const answer = await told(namespace, ray, TENDED_PATH, tending);
-    return z.boolean().parse(await answer.json());
+    return z
+      .enum(TEND_REFUSALS)
+      .nullable()
+      .parse(await answer.json());
   };
 
 /** Whether a claim on a cubon of the world of `namespace` gets anybody it, by the claim's text, as the JSON `claimableSchema` reads. */
@@ -119,6 +128,13 @@ export const forgetsIn =
   (namespace: DurableObjectNamespace, ray: string | null) =>
   async (forgotten: Forgotten): Promise<void> => {
     await told(namespace, ray, FORGOTTEN_PATH, forgotten);
+  };
+
+/** Tells the world of `namespace` that a browser has shown what it was pushed, as `World.shown` hears it. */
+export const showsIn =
+  (namespace: DurableObjectNamespace, ray: string | null) =>
+  async (browser: Browser): Promise<void> => {
+    await told(namespace, ray, SHOWN_PATH, browser);
   };
 
 /** Empties the world of `namespace`, a preview's. */

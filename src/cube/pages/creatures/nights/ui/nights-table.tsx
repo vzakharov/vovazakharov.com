@@ -1,15 +1,17 @@
 import { Fragment } from 'react';
 
+import { nightsFrom } from '@/cube/entities/world';
+
 import type { WakingAt } from '../../waking';
 import { COPY, Place } from '../../words';
-import { nightsFrom } from '../lib/nights';
 import { dayOf, hourOf } from '../lib/times';
 import classes from './nights-table.module.scss';
 
 const NIGHTS = 8;
 
 /** The nights of a creature from an instant on, under the days they fall on. */
-export function NightsTable({ waking: { pace, room }, epochMs }: WakingAt) {
+export function NightsTable({ waking, epochMs }: WakingAt) {
+  const { title, pace, room } = waking;
   const days = Map.groupBy(
     nightsFrom(pace, { epochMs }, NIGHTS),
     ({ stirsAt }) => dayOf(stirsAt),
@@ -17,7 +19,10 @@ export function NightsTable({ waking: { pace, room }, epochMs }: WakingAt) {
   return (
     <table className={classes['table']}>
       <caption>
-        <Place {...{ room }} />
+        {title}
+        <small>
+          <Place {...{ room }} />
+        </small>
       </caption>
       <thead>
         <tr>

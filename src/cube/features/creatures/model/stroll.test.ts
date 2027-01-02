@@ -2,15 +2,19 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  isLevel,
   maze,
-  mazeDoored,
+  mazeBuilt,
+  METRO_FLOOR,
   opens,
   planted,
+  restroomIn,
   restroomSomewhere,
   type Room,
   roomBefore,
   roomBeyond,
   roomKey,
+  roomsTo,
   stepped,
   STEPS,
 } from '@/cube/entities/world';
@@ -18,7 +22,7 @@ import {
 import { type StrollAsked, strolledBy, strollIn } from './stroll';
 
 const rolled = maze(planted);
-const walls = mazeDoored(rolled);
+const walls = mazeBuilt(rolled);
 const NONE: ReadonlySet<string> = new Set();
 
 const homeOn = (n: number): Room => {
@@ -49,6 +53,18 @@ const errandsIn = (night: StrollAsked): string =>
     .filter(({ isErrand }) => isErrand)
     .map(({ room }) => roomKey(room))
     .join(' ');
+
+/** The most rooms `night` goes through to get to an errand, that one counted. */
+function mostThrough(night: StrollAsked): number {
+  let [most, through] = [0, 0];
+  for (const { isErrand } of strolledBy(rolled, night, NONE)) {
+    through += 1;
+    if (!isErrand) continue;
+    most = Math.max(most, through);
+    through = 0;
+  }
+  return most;
+}
 
 describe('a stroll', () => {
   const nights = [12, 40].flatMap((n) =>
@@ -110,6 +126,27 @@ describe('a stroll', () => {
     // Home has one way out, so with that barred there is nowhere to go.
     const shut = new Set([roomKey(first.room)]);
     assert.deepEqual(strolledBy(rolled, night, shut), []);
+  });
+
+  it('keeps off the tracks, and still goes out near them', () => {
+    const hangsIn = { n: METRO_FLOOR, x: 276_786n, y: 197_204n };
+    assert.ok(restroomIn(rolled, hangsIn));
+    const tunnel = { ...hangsIn, x: 276_787n, y: 197_202n };
+    assert.ok(roomsTo(rolled, hangsIn, tunnel, 3) <= 3);
+    assert.ok(!isLevel(walls.footingOf(tunnel)));
+    for (const night of Array.from({ length: 4 }).keys()) {
+      const near = { ...asked(METRO_FLOOR, 0.2, night), hangsIn };
+      const visits = strolledBy(rolled, near, NONE);
+      assert.ok(visits.length > 1, 'it never left');
+      assert.ok(visits.every(({ room }) => isLevel(walls.footingOf(room))));
+    }
+  });
+
+  it('goes through no more rooms to the next errand than it says', () => {
+    const far = { ...asked(20, 0.2, 3), outFor: 2400 };
+    assert.ok(mostThrough(far) > 3);
+    const near = mostThrough({ ...far, withinRooms: 3 });
+    assert.ok(near > 0 && near <= 3);
   });
 
   it('is home all night where there is no time to go anywhere', () => {

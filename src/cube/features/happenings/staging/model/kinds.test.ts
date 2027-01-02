@@ -46,6 +46,14 @@ describe('the kinds', () => {
     );
     assert.ok(KIND_NAMES.every((kind) => fitsIn(kind, settingOf(1, MIXED))));
   });
+
+  it('has nothing but sounds by a track', () => {
+    const byTrack = { ...settingOf(1, MIXED), isByTrack: true };
+    assert.deepEqual(
+      KIND_NAMES.filter((kind) => fitsIn(kind, byTrack)),
+      ['knock', 'footsteps'],
+    );
+  });
 });
 
 describe('kindAt', () => {

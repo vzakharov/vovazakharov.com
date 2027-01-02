@@ -1,7 +1,7 @@
 /**
- * Films a night of a creature of `CREATURES` out of the restroom of `/cube` it
- * hangs in where nobody has pinned it, on the dev server: a strip of frames,
- * read left to right and top to bottom, or each a picture of its own.
+ * Films a night of a creature of `CREATURES` out of the restroom of `/cube` its
+ * player pinned it in, on the dev server: a strip of frames, read left to right
+ * and top to bottom, or each a picture of its own.
  *
  * An instant is a number of seconds after its night falls, or before it ends
  * where it is negative, or a share of that night, as `50%`. An eye is in the
@@ -16,6 +16,7 @@
  *   pnpm creature:cube <name> --each                  # full pictures, one an instant
  *   pnpm creature:cube <name> --sketch                # in seconds, with no page: flat, and seen through what stands before it
  *   pnpm creature:cube <name> --hidden                # with its drawing hidden
+ *   pnpm creature:cube <name> --elsewhere             # out of a restroom rolled by its name, on another floor
  *   pnpm creature:cube <name> --out <dir> --wide 640  # frames there, of that width
  *   pnpm creature:cube <name> --url http://localhost:3000  # against `pnpm dev vova`, already up
  */
@@ -54,9 +55,10 @@ const INSTANTS = (
 ).split(',');
 
 const isHidden = process.argv.includes('--hidden');
+const isElsewhere = process.argv.includes('--elsewhere');
 const { restroom, pinned, lasts, instantAt, caughtAt } = await firstNight(
   creature,
-  isHidden,
+  { asHidden: isHidden, isElsewhere },
 );
 
 /** The instant `told` stands for, in ms since the epoch. */
@@ -125,7 +127,11 @@ function eyeOn(caught: Caught): Pose {
 
 const staged = { pinned };
 
-const view = `${from.replaceAll(',', '_')}${isHidden ? '-hidden' : ''}`;
+const view = [
+  from.replaceAll(',', '_'),
+  ...(isHidden ? ['hidden'] : []),
+  ...(isElsewhere ? ['elsewhere'] : []),
+].join('-');
 
 /** Sketches the instants side by side. */
 async function sketch(): Promise<void> {
@@ -133,7 +139,7 @@ async function sketch(): Promise<void> {
   const svgs = INSTANTS.map((told) => {
     const caught = caughtAt(instantOf(told));
     const { within, quads: moving } = caught;
-    const { quads: still } = equipped(within, themeOf(within.room.n));
+    const { quads: still } = equipped(within, themeOf(within.dress));
     return sketched(eyeOn(caught), { still, moving }, size);
   });
   const browser = await launch([]);

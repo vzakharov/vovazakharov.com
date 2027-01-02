@@ -18,9 +18,6 @@ export const PEN_INKS = {
 /** How wide a pen's line is. */
 export const PEN_LINE = 10;
 
-/** The picture's height, and where its middle is. */
-export const PICTURE = { tall: 1600, middle: [560, 800] } as const;
-
 /** Under the middle of the body, on the ground its longest legs reach. */
 export const FOOT_OF_IT = [545, 1420] as const satisfies Dot;
 

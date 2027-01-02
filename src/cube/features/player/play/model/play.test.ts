@@ -23,7 +23,7 @@ import {
   STILL,
   takenOf,
 } from '../../body/index.test-only';
-import { LAND_AT, LAND_SPEED, LANDING_TIME } from './fall';
+import { landAt, LANDING_TIME, landSpeed } from './fall';
 import { play } from './play';
 import {
   ahead,
@@ -272,7 +272,7 @@ describe('play, the hole', () => {
         assert.ok(Math.abs(pose.v - 0.25) <= clear);
       }
     }
-    assert.ok(Math.abs(falling.length * FRAME - LAND_AT) < 2 * FRAME);
+    assert.ok(Math.abs(falling.length * FRAME - landAt(0)) < 2 * FRAME);
   });
 
   it('lands a whole body of the floor below, straight under the shaft', () => {
@@ -288,7 +288,7 @@ describe('play, the hole', () => {
     assert.equal(landed.pose.eyeAbove, EYE_HEIGHT);
     assert.equal(takenOf(landed), null);
     assert.deepEqual(landed.cues, [
-      { cue: 'landing', speed: LAND_SPEED / SMALL },
+      { cue: 'landing', speed: landSpeed(0) / SMALL },
       { cue: 'say', moment: 'landing' },
     ]);
     // The eye lands under where it fell, on the same line down.

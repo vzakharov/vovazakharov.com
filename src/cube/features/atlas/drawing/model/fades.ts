@@ -4,7 +4,8 @@ import { type Step, STEPS } from '@/cube/entities/world';
 
 import { LIT_TO, litWithin, reach } from './lit';
 import type { Box, LitShape } from './lit-shape';
-import { lesserOf, type Shown, type Way, type WithTrod } from './shown';
+import { byKey, isOpenWide, openAmong, type OpenTo, wayOn } from './open-to';
+import { lesserOf, type Shown, type WithTrod } from './shown';
 
 /** Where light goes out: a point where it is still `whole` and the nearest where it is `gone`, and whether it goes out all round that one, rather than along the line. */
 export type Dimming = Box &
@@ -44,13 +45,6 @@ const [EAST, SOUTH, WEST, NORTH] = STEPS;
 export const stepBack = ([dx, dy]: Step): Step =>
   dx === 0 ? (dy > 0 ? NORTH : SOUTH) : dx > 0 ? WEST : EAST;
 
-const wayOn = ({ ways }: Shown, [dx, dy]: Step): Way | undefined =>
-  ways.find(({ step: [x, y] }) => x === dx && y === dy);
-
-/** Whether a side looked at has nothing standing at it, not even an open door. */
-const isOpenWide = ({ passing, drawn }: Way): boolean =>
-  passing === 'open' && drawn === null;
-
 /**
  * Whether the map knows nothing past the side of `room` on `step`: nobody has
  * looked at it, or it opens on a room the map does not have, as it may where an
@@ -60,19 +54,6 @@ export function isDark(room: Shown, step: Step): boolean {
   const way = wayOn(room, step);
   if (way === undefined) return false;
   return way.passing === 'unlooked' || (isOpenWide(way) && way.beyond === null);
-}
-
-/** Finds the room beside another on a step, where nothing stands between them. */
-export type OpenTo = (room: Shown, step: Step) => Shown | undefined;
-
-export function openAmong(shown: readonly Shown[]): OpenTo {
-  const rooms = new Map(shown.map((room) => [room.key, room]));
-  return (room, step) => {
-    const way = wayOn(room, step);
-    return way !== undefined && isOpenWide(way)
-      ? rooms.get(way.next)
-      : undefined;
-  };
 }
 
 /** How the dark edge of `room` on `step` ends on the way `on` along it, and how well the light there is known. */
@@ -102,7 +83,7 @@ function runOf(openTo: OpenTo, first: Shown, step: Step, on: Step): Shown[] {
 
 /** Where the light of the rooms `shown` goes out when only the paths through them are lit: along the dark edge of a row of rooms open to each other, all together. */
 export function* fadesIn(shown: readonly Shown[]): Generator<Fade> {
-  const openTo = openAmong(shown);
+  const openTo = openAmong(byKey(shown));
   for (const first of shown) {
     for (const { step } of first.ways) {
       if (!isDark(first, step)) continue;

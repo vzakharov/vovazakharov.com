@@ -1,9 +1,10 @@
 import type { Square } from '@/scene/shared/lib/plane';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
-import type { Step } from '@/cube/entities/world';
+import { type Step, STEPS } from '@/cube/entities/world';
 
 import { type Box, litBehind, type LitShape, slopeAt } from './lit-shape';
+import { byKey, openAmong, type OpenTo } from './open-to';
 import {
   goneFrom,
   isLeftTo,
@@ -82,23 +83,45 @@ const BY_HALF = [
 export const litWithin = ({ less }: Shown): LitShape['within'] =>
   less.map((cut) => slopeAt(cut, LIT_OFF));
 
+const [EAST, SOUTH] = STEPS;
+
+/** How well the ground round the south-east corner of `room` is known, as the worst known of the four rooms there; null unless each is open to the next. */
+function groundBy(openTo: OpenTo, room: Shown): Trod | null {
+  const east = openTo(room, EAST);
+  const south = openTo(room, SOUTH);
+  if (east === undefined || south === undefined) return null;
+  const across = openTo(east, SOUTH);
+  if (across === undefined || openTo(south, EAST) !== across) return null;
+  return lesserOf(
+    lesserOf(room.trod, east.trod),
+    lesserOf(south.trod, across.trod),
+  );
+}
+
 /**
  * What of the rooms `shown` stood in, or only seen, is lit when only the paths
  * through them are: the middle of each, the corners slanted walls add to it,
- * and the way between the middles of two open to each other, narrower through a
- * door or past half a wall.
+ * the way between the middles of two open to each other, narrower through a
+ * door or past half a wall, and all the ground between the middles of four
+ * round a corner no wall comes to, each open to the next.
  */
 export function* litIn(
   shown: readonly Shown[],
   trod: Trod,
 ): Generator<LitShape> {
-  const rooms = new Map(shown.map((room) => [room.key, room]));
+  const rooms = byKey(shown);
+  const openTo = openAmong(rooms);
   for (const room of shown) {
     const { at, trod: known, ways, more } = room;
     const within = litWithin(room);
     if (known === trod) {
       yield { ...reach(at, [1, 0], [-LIT_TO, LIT_TO]), within };
       for (const cut of more) yield litBehind(cut, LIT_OFF);
+    }
+    if (groundBy(openTo, room) === trod) {
+      // To the middle of the room across the corner; a slanted wall joins two others, so none comes near.
+      const across = { from: 1 / 2, to: 3 / 2 };
+      yield { ...reach(at, EAST, [0, 1], { across }), within: [] };
     }
     for (const way of ways) {
       const { step: on, beyond: past } = way;

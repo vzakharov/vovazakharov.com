@@ -82,6 +82,34 @@ const CASES: Record<string, Case> = {
     },
     picks: [],
   },
+  'passes over a change to types alone': {
+    branch: {
+      'src/app/leaf.ts':
+        'export const leaf = 1 as Leaf;\nexport type Leaf = 1 | 2;\n',
+      'src/app/index.ts':
+        "import type { Leaf } from './leaf';\nexport { leaf } from './leaf';\nexport type Two = [Leaf, Leaf];\n",
+      'src/globals.d.ts': 'declare const two: 2;\n',
+    },
+    more: {
+      'src/globals.d.ts': 'declare const one: 1;\n',
+      'src/globals.test.ts': "import './globals.d.ts';\n",
+    },
+    picks: [],
+  },
+  'picks by an `import type` that comes to load its module': {
+    branch: { [TYPED]: "import { type Leaf } from './app/leaf';\n" },
+    picks: [TYPED],
+  },
+  'picks the importer a new file of types takes an import from': {
+    branch: { 'src/app.ts': 'export type Leaf = 1;\n' },
+    picks: [FAR],
+  },
+  'picks by a declared script, its types included': {
+    branch: {
+      'scripts/check.ts': "import './lib/rules.ts';\nexport type Rule = 1;\n",
+    },
+    picks: [SPAWNING],
+  },
   'picks a changed test, and an untracked one': {
     branch: { [ALONE]: 'export const a = 1;\n', 'src/new.test.ts': '' },
     picks: [ALONE, 'src/new.test.ts'],

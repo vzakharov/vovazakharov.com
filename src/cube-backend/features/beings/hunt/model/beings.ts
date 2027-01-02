@@ -1,7 +1,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Death, Location, Presence } from '@/cube/shared/backend-protocol';
-import { type Room, roomAt } from '@/cube/entities/world';
+import { groundAt, type Room, roomAt } from '@/cube/entities/world';
 
 import {
   type Course,
@@ -160,10 +160,11 @@ export function beingsOf({
     }
     shown.add(id);
     const prey = preyOf(life, pose);
+    const ground = groundAt(senses.walls, { ...roomAt(pose.room), ...pose });
     const doors = doorsAt(plan, senses.walls, now);
     show({
       id,
-      pose,
+      pose: { ...pose, eyeAbove: pose.eyeAbove + ground },
       being: {
         ...being,
         ...(prey !== null && { prey }),

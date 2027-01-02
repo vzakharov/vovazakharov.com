@@ -16,6 +16,7 @@ import {
   type Step,
   stepped,
   STEPS,
+  wallAcross,
   type WallMounted,
 } from '../../room';
 import { type Placed, wallsIn } from '../../setting';
@@ -26,6 +27,7 @@ import {
   opens,
   STRAIGHT,
   turnedCorner,
+  type WithArches,
 } from '../../wall';
 import { besideOpening, sideAfter, WAYS_ROUND } from './wayside';
 
@@ -44,8 +46,11 @@ export type Hung = InRoomOf & Mounted;
 /** Hung flat, its middle `hungAt` room sides over the slab. */
 export type HungFlat = { hungAt: number };
 
-/** A board's size and height, in room sides: a post under it is as tall as it hangs high. */
-export type BoardShape = Sized & HungFlat;
+/**
+ * A board's size and height, in room sides: a post under it is as tall as it
+ * hangs high. It hangs on its wall's face, or `proud` of the wall's line.
+ */
+export type BoardShape = Sized & HungFlat & { proud?: number };
 
 /**
  * One side of a room: a wall, a wall with a door, an opening onto a bought
@@ -94,6 +99,22 @@ function mountedOn([dx, dy]: Step, onPost: boolean): SignMount {
     onPost,
   };
 }
+
+/** Where a board hangs over each arch out of `room`, and the side it is on. */
+export const archMounts = (
+  { isArch }: WithArches,
+  room: Room,
+): Array<Mounted & { step: Step }> =>
+  STEPS.filter((step) => isArch(wallAcross(room, step))).map((step) => ({
+    step,
+    mount: mountedOn(step, false),
+  }));
+
+/** Where a board hangs on each of `room`'s walls that are whole and hold no door. */
+export const wholeWallMounts = (walls: Doored, room: Room): SignMount[] =>
+  sidesOf(walls, room).flatMap(({ step, is, stands }) =>
+    is === 'wall' && !stands.includes(false) ? [mountedOn(step, false)] : [],
+  );
 
 /**
  * Where a board hangs just inside `room`, on the wall to one side of its
@@ -223,7 +244,8 @@ export function boardFacets(
   place: Placed,
 ): Facet[] {
   if (!onPost) {
-    return [board(at, facing, WALL_HALF + BOARD_OFF, shape, room, place)];
+    const { proud = WALL_HALF } = shape;
+    return [board(at, facing, proud + BOARD_OFF, shape, room, place)];
   }
   const off = POST_HALF + BOARD_OFF;
   return [

@@ -6,7 +6,10 @@ catches a breach of any of them:
 - **Things will break.** The cube changes under whoever is in it, and what that
   does to them is the game: a change to the world reaches every room at once,
   bought ones included. It is the world that breaks, never the code: a page
-  loads every entry the ledger holds, however old.
+  loads every entry the ledger holds, however old. What a change takes from a
+  player the game itself explains, in the same words every time: the sign of a
+  bought room that is no more hangs where it hung, saying whose it was "until
+  things changed". `isLost` is where a change says which rooms it took.
 - **Nothing authored.** Every surface is a procedure of place and clock: no
   image is drawn by hand, shipped or stored. A map the GPU computes at run time
   from formulas — a wave field, a sky, the frame's own screen-space targets — is

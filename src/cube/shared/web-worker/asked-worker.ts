@@ -6,13 +6,24 @@ export type Exchange = { question: unknown; answer: object };
 /** What a worker posts in place of the answer it could not work out. */
 export type Unanswered = { failed: string };
 
+/** Whether an answer is waited for, and so is to come before those that are not. */
+type Urgent = { isUrgent: boolean };
+
+/** A question as it is put to a worker. */
+export type Put<Question> = Urgent & { question: Question };
+
 /** What a page's thread asks of a worker, which may fail it. */
 type Asking<Question> = {
   /**
-   * Asks the question of `key`, once until it is answered; resolves then, or
-   * as soon as there is no worker.
+   * Asks the question of `key`, once until it is answered, or once more if it
+   * turns `isUrgent` meanwhile; resolves when it is, or as soon as there is no
+   * worker.
    */
-  ask: (key: string, question: () => Question) => Promise<void>;
+  ask: (
+    key: string,
+    question: () => Question,
+    isUrgent?: boolean,
+  ) => Promise<void>;
   /** Whether the worker is given up, the page then doing its work itself. */
   isGone: () => boolean;
 };
@@ -31,7 +42,7 @@ export function openAsking<Asked extends Exchange>(
   /** Null once it has failed. */
   let worker: Worker | null | undefined;
   /** What is asked for and not answered yet, by its key, each with what waits for it. */
-  const awaited = new Map<string, PromiseWithResolvers<void>>();
+  const awaited = new Map<string, Urgent & PromiseWithResolvers<void>>();
 
   const giveUp = (why: string): void => {
     reportError(new Error(`${what}: ${why}`));
@@ -62,14 +73,17 @@ export function openAsking<Asked extends Exchange>(
   };
 
   return {
-    ask: async (key, question) => {
+    ask: async (key, question, isUrgent = false) => {
       if (worker === null) return;
       const asked = awaited.get(key);
-      if (asked !== undefined) return asked.promise;
-      const wanted = Promise.withResolvers<void>();
-      awaited.set(key, wanted);
+      if (asked !== undefined && (asked.isUrgent || !isUrgent)) {
+        return asked.promise;
+      }
+      const wanted = asked ?? Promise.withResolvers<void>();
+      awaited.set(key, { ...wanted, isUrgent });
       worker ??= begun();
-      worker.postMessage(question(), []);
+      const put: Put<Asked['question']> = { question: question(), isUrgent };
+      worker.postMessage(put, []);
       return wanted.promise;
     },
     isGone: () => worker === null,

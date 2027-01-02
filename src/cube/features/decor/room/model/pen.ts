@@ -20,6 +20,7 @@ import {
 import {
   floorUnder,
   isBareFloor,
+  isThere,
   laidOn,
   LEFT_ON,
   pointOn,
@@ -162,9 +163,9 @@ export function penIn(
       kinds: LEFT_ON.has(thing) ? lost : [],
       oneIn: ANYWHERE,
     };
-    return pen.here * oneIn < 1 ? kinds : [];
+    return isThere(pen.here, oneIn, setting) ? kinds : [];
   };
-  const isLost = pen.here * ANYWHERE < 1;
+  const isLost = isThere(pen.here, ANYWHERE, setting);
   // Standing a room's things is most of the work, and few rooms have any need of it.
   const named: ReadonlyArray<Stood['thing']> = setting.isRestroom
     ? ['sinks']

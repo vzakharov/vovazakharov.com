@@ -22,7 +22,7 @@ import {
   roomBeyond,
   wayThrough,
 } from './portal';
-import { eastKind, southKind } from './wall-kinds';
+import { kindIn } from './wall-kinds';
 
 const MINUTE = 60_000;
 const { middle } = DOORWAY_CUT;
@@ -52,8 +52,7 @@ describe('the planted world\u2019s first portal', () => {
     const ends = [head, farAt(open)];
     for (const end of ends) {
       assert.ok(end !== null);
-      const { n, x, y, isEast } = end;
-      assert.equal((isEast ? eastKind : southKind)(rolled, n, x, y), 'wall');
+      assert.equal(kindIn(rolled, end), 'wall');
       assert.ok(isPortal(end));
       assert.ok(mazeDoored(rolled).isDoor(end));
     }

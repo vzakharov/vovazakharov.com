@@ -81,7 +81,8 @@
     },
     "cubon": {
       "title": "Cubons",
-      "view": "View"
+      "view": "View",
+      "shared": "shared"
     },
     "balance": "You have {balance}",
     "reserved": "Held back for what you pinned: {reserved}",
@@ -213,6 +214,7 @@
     },
     "called": "Room {room}",
     "owned": "Property of",
+    "until": "Until things changed",
     "cubles": "cubles",
     "andTax": "+ tax {tax}",
     "hint": "Press {E} to see the offer",
@@ -222,6 +224,7 @@
     "titleYours": "Your room {room} on floor {floor}",
     "price": "Price: {price}",
     "paid": "Bought for {price}",
+    "lost": "It was a room until things changed. They do that here.",
     "size": "{side} m a side, {height} m to the ceiling",
     "buy": "Buy",
     "held": "You hold {balance}",
@@ -281,6 +284,7 @@
     "turn": "Flip",
     "pin": "Pin it here for good: {price}",
     "free": "free",
+    "given": "Pinning gives it away under {licence}.",
     "consent": {
       "title": "Before it goes up",
       "hangs": "This drawing will hang here for everybody to see and, as much as we hate spoilers, might turn into something else too. Once pinned, it becomes part of the game and, eventually, of its public source code.",
@@ -310,7 +314,24 @@
     "away": "Put away",
     "copied": "Link copied. The cubon is yours until somebody takes it.",
     "byHand": "Copy this link. The cubon is yours until somebody takes it.",
-    "link": "The link to this cubon"
+    "link": "The link to this cubon",
+    "mark": "I’ve shared it",
+    "marked": "Kept for whoever you sent it to. To redeem it yourself, untick the box."
+  },
+  "waking": {
+    "stirring": "Something you drew is about to wake up.\n{follow}",
+    "out": "Something you drew is up and about.\n{follow}",
+    "follow": "Take me there",
+    "met": "It keeps its own hours.\n{timetable}",
+    "timetable": "See its timetable"
+  },
+  "notify": {
+    "title": "Want to hear if anything comes of it?",
+    "can": "This browser can tell you, even with the cube closed.",
+    "agree": "Notify me",
+    "decline": "Not now",
+    "blocked": "Your browser says no to that.",
+    "close": "Close"
   },
   "veil": {
     "loading": "Loading"
@@ -341,9 +362,11 @@
     "claimed": "Somebody has taken this cubon already.",
     "gone": "There’s no telling where it is now.",
     "own-cubon": "This one is already yours. Send it to somebody.",
+    "shared-cubon": "You’ve marked this cubon as shared. Untick that to redeem it.",
     "one-cubon": "You have a cubon as it is. Leave some for the others.",
     "one-sheet": "You still have a sheet to draw on from the last cubon.",
     "too-high": "A cubon is good from floor 10 down. Up here the walls cost more.",
+    "no-push-service": "The cube has no way to reach this browser.",
     "away": "The world is out of reach. Try again in a moment."
   }
 }

@@ -41,6 +41,8 @@ type KindTraits = {
   /** The least and the most seconds it lasts. */
   lastsFor: readonly [number, number];
   needs?: keyof typeof NEEDS;
+  /** Whether it is heard and not seen, which is all there is by a track. */
+  isHeard?: true;
 };
 
 /** The bathroom, and so the one floor with showers. */
@@ -59,6 +61,7 @@ export const HAPPENING_KINDS = {
     weight: [2, 4],
     lastsFor: [5, 5],
     needs: 'wall',
+    isHeard: true,
   },
   footsteps: {
     pace: 'brief',
@@ -66,6 +69,7 @@ export const HAPPENING_KINDS = {
     weight: [3, 3],
     lastsFor: [6, 6],
     needs: 'opening',
+    isHeard: true,
   },
   door: {
     pace: 'brief',
@@ -146,8 +150,11 @@ export function weightOf(kind: HappeningKind, n: number): number {
 
 /** Whether `setting`'s room has what `kind` needs. */
 export function fitsIn(kind: HappeningKind, setting: Setting): boolean {
-  const { needs } = traitsOf(kind);
-  return needs === undefined || NEEDS[needs](setting);
+  const { needs, isHeard = false } = traitsOf(kind);
+  return (
+    (isHeard || !setting.isByTrack) &&
+    (needs === undefined || NEEDS[needs](setting))
+  );
 }
 
 /**

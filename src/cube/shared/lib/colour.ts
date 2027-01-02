@@ -58,6 +58,36 @@ export function luminance(rgb: Rgb): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+/**
+ * How a colour looks, equal steps looking equal: how light it is, black 0 and
+ * white 1, then how far off grey toward red, or green below 0, and toward
+ * yellow, or blue below 0.
+ */
+export type Look = readonly [light: number, red: number, yellow: number];
+
+/** How a colour as a screen shows it looks, by OKLab. */
+export function oklab(rgb: Rgb): Look {
+  const [r, g, b] = linear(rgb);
+  const l = Math.cbrt(
+    0.412_221_470_8 * r + 0.536_332_536_3 * g + 0.051_445_992_9 * b,
+  );
+  const m = Math.cbrt(
+    0.211_903_498_2 * r + 0.680_699_545_1 * g + 0.107_396_956_6 * b,
+  );
+  const s = Math.cbrt(
+    0.088_302_461_9 * r + 0.281_718_837_6 * g + 0.629_978_700_5 * b,
+  );
+  return [
+    0.210_454_255_3 * l + 0.793_617_785 * m - 0.004_072_046_8 * s,
+    1.977_998_495_1 * l - 2.428_592_205 * m + 0.450_593_709_9 * s,
+    0.025_904_037_1 * l + 0.782_771_766_2 * m - 0.808_675_766 * s,
+  ];
+}
+
+/** How far apart `a` and `b` look, black and white being 1 apart. */
+export const lookGap = (a: Look, b: Look): number =>
+  Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
 /** `0xRRGGBB` as a CSS colour. */
 export const cssHex = (rgb: number): string =>
   `#${rgb.toString(16).padStart(6, '0')}`;

@@ -41,18 +41,22 @@ import {
 
 import { SESSION_MS } from '@/cube-backend/shared/session';
 
+import { notifiedIn } from './notified';
 import {
   drawn,
   entry,
   gift,
   granted,
+  notified,
   place,
   retired,
   taken,
   taxed,
   waiting,
+  woken,
 } from './table';
 import { takenIn } from './taken';
+import { wokenIn } from './woken';
 
 /** The most gifts a player is given in any `GIFT_DAYS` days; null for no limit but one a day. */
 const GIFTS: number | null = null;
@@ -120,6 +124,10 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
     return hung?.about === 'drawing' ? hung : null;
   };
 
+  /** What is kept of the strokes drawn in the restroom of key `room`. */
+  const keptOf = (room: string) =>
+    db.select().from(drawn).where(eq(drawn.room, room)).get();
+
   /** The pocket of `account`, null for one who has never had anything. */
   const pocketHeld = (account: string): Pocket | null => {
     const own = standing(thingOf(emptyPocket(account)));
@@ -169,6 +177,8 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
     },
 
     ...takenIn(db),
+    ...wokenIn(db),
+    ...notifiedIn(db),
 
     /** The best scores recorded in the game a machine holds, best first. */
     bestAt: (at: ScoredAt): readonly Recorded[] => {
@@ -199,7 +209,8 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
 
     /** Drops all that is kept of `account` beside the ledger's entries. */
     drop: (account: string): void => {
-      for (const table of [gift, taxed, place, waiting, taken])
+      const own = [gift, taxed, place, waiting, taken, woken, notified];
+      for (const table of own)
         db.delete(table).where(eq(table.account, account)).run();
     },
 
@@ -234,10 +245,13 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
 
     /** What is drawn in the restroom of key `room` for anybody to see, null where nothing is. */
     drawnIn: (room: string): Drawing | null => {
-      const row = db.select().from(drawn).where(eq(drawn.room, room)).get();
+      const row = keptOf(room);
       if (row === undefined || pinnedIn(room)?.fate === 'hidden') return null;
       return strokesSchema.parse(row.redrawn ?? row.strokes);
     },
+
+    /** Whether the strokes of the drawing in the restroom of key `room` are kept here, be it hidden or not. */
+    hasDrawn: (room: string): boolean => keptOf(room) !== undefined,
 
     /** Drops the drawing in the restroom of key `room`. */
     dropDrawn: (room: string): void => {

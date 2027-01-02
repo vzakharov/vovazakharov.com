@@ -33,6 +33,18 @@ describe('suitesOf', () => {
     assert.deepEqual(suites(...pair.toReversed()), [pair]);
   });
 
+  it('keeps a room the world has taken apart from those that are still there', () => {
+    const rooms = ['9/4/4', '9/5/4', '9/6/4'].map((key) => roomAt(key));
+    const taken = {
+      ...walls,
+      groundOf: ({ x }: Room) => (x > 4n ? 'tunnel' : 'station'),
+    } as const;
+    assert.deepEqual(
+      suitesOf(taken, rooms).map((suite) => keysOf(suite)),
+      [['9/4/4'], ['9/5/4', '9/6/4']],
+    );
+  });
+
   it('keeps floors apart, and finds none among none', () => {
     assert.deepEqual(suites('9/4/4', '10/4/4'), [['9/4/4'], ['10/4/4']]);
     assert.deepEqual(suites(), []);

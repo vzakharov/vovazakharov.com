@@ -7,6 +7,7 @@
 export { backendOf, CUBE_BACKEND, PAGE_WORLD } from './backend';
 export { base64url, base64urlBytes, digest, random32 } from './base64url';
 export {
+  type CarriedCubon,
   type Claim,
   type Claimable,
   claimableSchema,
@@ -56,6 +57,7 @@ export {
   POCKET_PREFIX,
   pocketOwnerOf,
   type Receipt,
+  receiptSchema,
   type Recorded,
   SCORE_PRICE,
   type ScoredAt,
@@ -129,6 +131,13 @@ export {
   unsounded,
   type Written,
 } from './talk';
+export {
+  type Browser,
+  browserSchema,
+  creatureNameSchema,
+  pushKeySchema,
+  SHOWN_PATH,
+} from './waking';
 export {
   bytes32Schema,
   type Erasure,

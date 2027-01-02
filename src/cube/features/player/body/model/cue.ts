@@ -9,11 +9,12 @@ import type { ShrinkMoment } from './look';
  * `pill` is the pill leaving its shelf or coming back to it; a `landing`'s
  * `speed` is in the room sides a second of the floor landed on; a `rung` is a
  * `limb` coming down on the ladder; a `splash` is the body entering or moving
- * through water, its `strength` from 0 (a hand trailed) to 1 (falling in);
- * `matchbox` is one slid open, `cap` a pen's pulled off it, `sheet` one of paper
- * brought up; a `match` comes up from where it lay, rasps along the striker,
- * flares, burns down to its end, or goes out before that, and, thrown, lands;
- * `say` is a moment the body has something to say about.
+ * through water, its `strength` from 0 (a hand trailed) to 1 (falling in); a
+ * `slip` is the foot of the step beside it sliding away, its `strength` up to
+ * the worst there is; `matchbox` is one slid open, `cap` a pen's pulled off it,
+ * `sheet` one of paper brought up; a `match` comes up from where it lay, rasps
+ * along the striker, flares, burns down to its end, or goes out before that,
+ * and, thrown, lands; `say` is a moment the body has something to say about.
  */
 export type Cue =
   | { cue: 'step'; strength: number; ground?: Ground }
@@ -33,7 +34,7 @@ export type Cue =
     }
   | { cue: 'swallow' }
   | { cue: 'rung'; limb: Limb }
-  | { cue: 'splash'; strength: number }
+  | { cue: 'splash' | 'slip'; strength: number }
   | { cue: 'shrink' }
   | { cue: 'jump' }
   | { cue: 'landing'; speed: number }

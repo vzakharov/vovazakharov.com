@@ -34,6 +34,7 @@ export {
   turned,
 } from './solid';
 export {
+  type Flooding,
   type FromRoom,
   type Happening,
   type Lasting,
@@ -56,4 +57,5 @@ export {
   shown,
   type SoundedFor,
   standingOf,
+  type Waterlined,
 } from './staging';

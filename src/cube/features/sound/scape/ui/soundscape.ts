@@ -30,6 +30,8 @@ type Soundscape = CanDispose &
      * free, so a frame may call this.
      */
     setPlace: (sound: Sound, scale: number) => void;
+    /** Whether the ear is under water, where all of it is dull; free where nothing changes. */
+    submerge: (isUnder: boolean) => void;
     /** Whether a cue played now is heard. */
     isHeard: () => boolean;
     /**
@@ -51,6 +53,10 @@ type Soundscape = CanDispose &
 /** Seconds the room tone takes to close most of the way to a hush. */
 const HUSH_EASE = 0.3;
 
+/** The pitch over which nothing comes to an ear, in air and under water, and the seconds it takes to go most of the way from one to the other. */
+const HEARS_TO = { air: 20_000, water: 620 };
+const SUBMERGES_IN = 0.07;
+
 /** Seconds a change of place takes. */
 const CROSSFADE = 1;
 
@@ -66,6 +72,8 @@ type Place = {
 
 type Rig = WithContext & {
   master: GainNode;
+  /** What all of it goes through on its way to the ear. */
+  ear: BiquadFilterNode;
   /** What goes from here goes through the reverb of whichever place is on. */
   sends: GainNode;
   /** The share of the room tone left sounding. */
@@ -177,6 +185,7 @@ export function createSoundscape(): Soundscape {
   let rig: Rig | undefined;
   let here: Sound | undefined;
   let size = 1;
+  let isSubmerged = false;
   let cues = 0;
   const works = piecework();
   let beds: Beds | undefined;
@@ -271,8 +280,14 @@ export function createSoundscape(): Soundscape {
         if (typeof AudioContext === 'undefined') return;
         const context = new AudioContext();
         const master = new GainNode(context, { gain: ROOM_LEVELS.mix });
+        const ear = new BiquadFilterNode(context, {
+          type: 'lowpass',
+          frequency: isSubmerged ? HEARS_TO.water : HEARS_TO.air,
+          Q: -3,
+        });
         // A landing over a ring over the hum stays under full scale.
         master
+          .connect(ear)
           .connect(
             new DynamicsCompressorNode(context, {
               threshold: -14,
@@ -286,6 +301,7 @@ export function createSoundscape(): Soundscape {
         rig = {
           context,
           master,
+          ear,
           sends: new GainNode(context),
           toneLeft: 1,
           place: undefined,
@@ -303,6 +319,14 @@ export function createSoundscape(): Soundscape {
       const moved = here === undefined || !sameTone(here, sound);
       here = sound;
       if (moved) settle();
+    },
+    submerge(isUnder) {
+      if (isSubmerged === isUnder) return;
+      isSubmerged = isUnder;
+      if (rig === undefined) return;
+      const { context, ear } = rig;
+      const to = isUnder ? HEARS_TO.water : HEARS_TO.air;
+      ear.frequency.setTargetAtTime(to, context.currentTime, SUBMERGES_IN);
     },
     cue(cue, into = 0) {
       if (rig?.context.state !== 'running' || here === undefined) return null;

@@ -8,6 +8,7 @@ import type { Holdings, Purse } from '@/cube/entities/ledger';
 import {
   arrivedHome,
   arrivedOn,
+  isLost,
   lotMount,
   type Room,
   roomAt,
@@ -15,10 +16,10 @@ import {
   suiteOf,
   wayOut,
 } from '@/cube/entities/world';
-import { EYE_HEIGHT, plantedWalls } from '@/cube/features/player';
+import { plantedWalls } from '@/cube/features/player';
 
 import { eyeOf } from '../../others';
-import { type Start, walkable } from './start';
+import { onFeet, type Start, walkable } from './start';
 
 /** The rooms along either axis an address written as somebody left may be off from where they did. */
 const LAGS = 1n;
@@ -75,7 +76,7 @@ export function fallenAt(death: Death): Start {
 
 /** A walk on from `left`, somebody's place in the world, on their feet. */
 function onFrom(left: Location): Start {
-  const pose = walkable({ ...eyeOf(left), eyeAbove: EYE_HEIGHT, scale: 1 });
+  const pose = onFeet(eyeOf(left));
   return { ...carriedTo(pose), pose };
 }
 
@@ -119,12 +120,12 @@ export function backFrom(
 export function backIn(suite: Suite, lots: WithSold): Start {
   const { room } = wayOut(plantedWalls, suite);
   const board = lotMount(plantedWalls, lots, room);
-  return { ...carriedTo(room), pose: arrivedHome(room, board) };
+  return { ...carriedTo(room), pose: arrivedHome(room, board), isHome: true };
 }
 
 /**
  * Where whoever has `purse` and died in `room` comes back: the suite of theirs
- * whose room is nearest, or the shore, asleep.
+ * whose room is nearest, or the shore, asleep. One that `isLost` is nobody's home.
  */
 export function risenFrom(
   room: Room,
@@ -133,7 +134,9 @@ export function risenFrom(
 ): Start {
   const own: Holdings = purse?.holdings ?? new Set();
   const nearest = nearestRoom(
-    [...own].map((key) => roomAt(key)),
+    [...own]
+      .map((key) => roomAt(key))
+      .filter((bought) => !isLost(plantedWalls, bought)),
     room,
   );
   if (nearest === null) {

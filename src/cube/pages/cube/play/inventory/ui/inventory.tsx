@@ -14,7 +14,7 @@ import { sheetKey } from '@/cube/entities/world';
 
 import type { COPY } from '../../../copy';
 import { matchesIn, type WithBoxOut } from '../../../matches';
-import { CUBON_KEY } from '../../cubons';
+import { CUBON_KEY, unshared } from '../../cubons';
 import { PenIcon } from '../../pens';
 import type { Carried } from '../../reach';
 import { type Jotting, SHEET_KEY, SheetPile, useJotted } from '../../sheets';
@@ -118,8 +118,11 @@ const ownedKinds = (
               }}
             >
               {copy.cubon.view}
-              {cubon === cubons.at(-1) && (
+              {cubon === unshared(cubons).at(-1) && (
                 <kbd className={classes['key']}>{CUBON_KEY}</kbd>
+              )}
+              {cubon.isShared === true && (
+                <span className={classes['mark']}>{copy.cubon.shared}</span>
               )}
             </Button>
           </div>

@@ -1,0 +1,11 @@
+{
+  "pr": 381,
+  "verdicts": [
+    {
+      "comment": 5118339435,
+      "about": "Push only within two hours of the time of day a player was last in the cube",
+      "verdict": 0.1,
+      "why": "Turned down. The operator asked whether push does not only work with an open browser, which takes most of the problem away on computers, and said no, at least for now, to a smaller version that kept pushes out of the night."
+    }
+  ]
+}

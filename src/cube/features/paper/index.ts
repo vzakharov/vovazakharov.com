@@ -17,6 +17,7 @@ export { placesOf } from './lib/ink-line';
 export { drawInkedSheet } from './lib/inked-sheet';
 export {
   added,
+  bends,
   isOnSheet,
   leaving,
   lifted,

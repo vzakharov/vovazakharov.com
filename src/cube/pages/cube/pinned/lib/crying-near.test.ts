@@ -6,7 +6,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 import type { Pinned } from '@/cube/entities/ledger';
 import {
   maze,
-  mazeDoored,
+  mazeBuilt,
   planted,
   restroomsFrom,
   type Room,
@@ -21,7 +21,7 @@ import { cryOf } from '@/cube/features/voice';
 import { cryingNear } from './crying-near';
 
 const rolled = maze(planted);
-const walls = mazeDoored(rolled);
+const walls = mazeBuilt(rolled);
 const settingAt = (room: Room) =>
   settingOf(walls, traits(planted.seed), room, null);
 const cryBefore = () => cryOf(null);

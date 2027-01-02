@@ -4,15 +4,9 @@
  * its furniture is `setting`'s, and the furniture `decor`'s.
  */
 
-export {
-  arrivedHome,
-  arrivedOn,
-  lookingOut,
-  type WayOut,
-  wayOut,
-} from './model/arrival';
+export { arrivedHome, arrivedOn, lookingOut, wayOut } from './model/arrival';
 export { calledAs } from './model/called-as';
-export { faces } from './model/geometry';
+export { faces, type Order } from './model/geometry';
 export { firstPortal, hintFacets, hintsSeen } from './model/hint';
 export { isLanding, landingsSeen } from './model/landing';
 export {
@@ -24,6 +18,7 @@ export {
 export { type Plaque, plaqueQuads, plaquesSeen } from './model/plaque';
 export {
   endsOf,
+  isOfLost,
   isSold,
   isViewers,
   lotMount,
@@ -39,4 +34,6 @@ export {
 } from './model/sale';
 export { pillOn, type Shelf, shelfOf } from './model/shelf';
 export { HOLE_SIDE } from './model/slab';
+export { type StationBoard, stationBoardsSeen } from './model/station-board';
+export { nearestPlatform, type WayOn } from './model/station-ways';
 export { pastGaps } from './model/wayside';

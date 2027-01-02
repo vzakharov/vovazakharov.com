@@ -23,3 +23,12 @@ export const lerp = (a: number, b: number, share: number): number =>
 /** WGSL's `smoothstep`, its arguments in WGSL's order. */
 export const smoothstep = (from: number, to: number, x: number): number =>
   smooth(ramp(x, from, to));
+
+/** From 0 to 1 over `takes` seconds from `from` on, and back to 0 by `to`. */
+export const amid = (
+  t: number,
+  from: number,
+  to: number,
+  takes = 1.2,
+): number =>
+  smooth(clamp01((t - from) / takes)) * smooth(clamp01((to - t) / takes));
