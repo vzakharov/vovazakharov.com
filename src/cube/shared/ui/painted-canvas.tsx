@@ -6,7 +6,7 @@ import type {
   WithOptionalClassName,
 } from '@/kernel/shared/typings';
 
-import { contextOf, fitCanvas } from '../fit-canvas';
+import { contextOf, fitCanvas, onRefit } from '../fit-canvas';
 
 type PaintedCanvasProps = WithOptionalClassName &
   Partial<Labeled> & {
@@ -21,13 +21,12 @@ export function PaintedCanvas({ paint, className, label }: PaintedCanvasProps) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (canvas === null) return;
-    const observer = new ResizeObserver(() => {
+    const refits = onRefit(canvas, () => {
       fitCanvas(canvas);
       paint(contextOf(canvas), canvas);
     });
-    observer.observe(canvas);
     return () => {
-      observer.disconnect();
+      refits.dispose();
     };
   }, [paint]);
 
