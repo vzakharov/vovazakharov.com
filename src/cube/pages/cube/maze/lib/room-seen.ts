@@ -14,9 +14,12 @@ export const tellSeen = (seat: Room, seen: Sight): void => {
   views.tell(roomKey(seat), seen);
 };
 
+/** Whether `viewFrom` answers for `seat` at no cost. */
+export const isSeen = (seat: Room): boolean => views.has(roomKey(seat));
+
 /**
  * What an eye in `seat` sees of the planted world, every door shut. In a long
- * hall it takes several frames to work out, so it is worked out once.
+ * hall it takes a frame to work out, so it is worked out once.
  */
 export const viewFrom = (seat: Room): Sight =>
   views.get(roomKey(seat), () => sight(poseIn(seat), FAR, plantedWalls));

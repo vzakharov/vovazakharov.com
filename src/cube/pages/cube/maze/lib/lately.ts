@@ -19,6 +19,7 @@ export function lately<T extends object>(size: number) {
       tell(key, thing);
       return thing;
     },
+    has: (key: string): boolean => kept.has(key),
     keys: (): string[] => [...kept.keys()],
   };
 }

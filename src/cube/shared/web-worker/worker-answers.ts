@@ -1,13 +1,13 @@
 import { asError } from '@/kernel/shared/lib/error-class';
 
-import type { Exchange, Unanswered } from './asked-worker';
+import type { Exchange, Put, Unanswered } from './asked-worker';
 
 /** An answer, and what of it leaves this thread with it. */
 type Answered<Answer> = { answer: Answer; transfer: Transferable[] };
 
 /**
- * Has this worker answer every question `openAsking` puts to it, in the order
- * asked, as `work` works it out.
+ * Has this worker answer every question `openAsking` puts to it, as `work` works
+ * it out: one at a time, the urgent ones first, else in the order asked.
  */
 export function answerWith<Asked extends Exchange>(
   work: (
@@ -16,6 +16,25 @@ export function answerWith<Asked extends Exchange>(
 ): void {
   /** Resolves once everything asked before is answered. */
   let answered = Promise.resolve();
+  const waiting: Array<Put<Asked['question']>> = [];
+  const turns = new MessageChannel();
+  turns.port1.start();
+  /**
+   * Resolves once the worker has heard what was asked while it worked, which it
+   * does between tasks alone.
+   */
+  const heard = async (): Promise<void> => {
+    const { promise, resolve } = Promise.withResolvers<void>();
+    turns.port1.addEventListener(
+      'message',
+      () => {
+        resolve();
+      },
+      { once: true },
+    );
+    turns.port2.postMessage(null, []);
+    return promise;
+  };
   const reply = async (question: Asked['question']): Promise<void> => {
     try {
       const { answer, transfer } = await work(question);
@@ -26,7 +45,18 @@ export function answerWith<Asked extends Exchange>(
       postMessage(failed);
     }
   };
-  addEventListener('message', ({ data }: MessageEvent<Asked['question']>) => {
-    answered = answered.then(async () => reply(data));
-  });
+  const answerNext = async (): Promise<void> => {
+    const urgent = waiting.findIndex(({ isUrgent }) => isUrgent);
+    const [next] = waiting.splice(Math.max(urgent, 0), 1);
+    if (next === undefined) return;
+    await reply(next.question);
+    await heard();
+  };
+  addEventListener(
+    'message',
+    ({ data }: MessageEvent<Put<Asked['question']>>) => {
+      waiting.push(data);
+      answered = answered.then(answerNext);
+    },
+  );
 }

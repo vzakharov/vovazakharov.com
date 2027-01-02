@@ -1,7 +1,7 @@
 /**
- * Works out what the page is about to show off the page's own thread, in the
- * order asked: the kinds of a square of rooms' walls, or which rooms are seen
- * from one and what they hold.
+ * Works out what the page is about to show off the page's own thread: the kinds
+ * of a square of rooms' walls, or which rooms are seen from one and what they
+ * hold.
  */
 import { answerWith } from '@/cube/shared/web-worker';
 import {

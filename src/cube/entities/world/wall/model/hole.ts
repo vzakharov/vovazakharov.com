@@ -1,3 +1,5 @@
+import { type Memo, memo } from '@/dice/shared/lib/memo';
+
 import { maze } from '../../maze';
 import { type InRoom, type Room, roomKey } from '../../room';
 import { type Corner, CORNER_AT, cutOn, turnedCorner } from './corner';
@@ -82,6 +84,18 @@ export async function holeQuarter(
   return corner === undefined ? null : clearOf(world, { n, x, y }, corner);
 }
 
+/** The holes of each world asked about lately: one takes four hashes to find, and a view down a long hall has hundreds of rooms. */
+const found = new WeakMap<World, Memo<Promise<Quarter | null>>>();
+
+/** `holeQuarter` of `room`, worked out once for as long as it is remembered. */
+async function foundIn(world: World, room: Room): Promise<Quarter | null> {
+  const quarterOf = found.get(world) ?? memo();
+  found.set(world, quarterOf);
+  return quarterOf(roomKey(room), async () =>
+    holeQuarter(world, room.n, room.x, room.y),
+  );
+}
+
 /** A hole lookup over the rooms it was resolved for; any other room throws. */
 export type HoleOf = (room: Room) => Quarter | null;
 
@@ -93,11 +107,7 @@ export async function holesOf(
   const quarters = new Map(
     await Promise.all(
       rooms.map(
-        async (room) =>
-          [
-            roomKey(room),
-            await holeQuarter(world, room.n, room.x, room.y),
-          ] as const,
+        async (room) => [roomKey(room), await foundIn(world, room)] as const,
       ),
     ),
   );

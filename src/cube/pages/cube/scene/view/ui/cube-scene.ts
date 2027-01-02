@@ -39,7 +39,7 @@ import {
   standsIn,
   viewProjection,
 } from '../../../lens';
-import { furnishRound, layAhead, openPortalsNear } from '../../../maze';
+import { openPortalsNear, readyAhead, walkAhead } from '../../../maze';
 import { airAt } from '../../../mesh';
 import { widerOf } from '../../../others';
 import { createRenderer, type Renderer } from '../../../painter';
@@ -153,7 +153,9 @@ export function mountCube(
   const takenKey = (): string => (taken === null ? '' : roomKey(taken.room));
 
   const buildFor = createBuilds<Pose>(async (target, key) => {
-    const mesh = await build(target, copy, lots(), door, null, leadsAway());
+    const [opened, elsewhere] = [door, leadsAway()];
+    await readyAhead(target, opened);
+    const mesh = await build(target, copy, lots(), opened, null, elsewhere);
     const off = takenKey();
     const emptied = emptiedNow();
     const scenery = mesh.faces(taken, emptied);
@@ -168,9 +170,7 @@ export function mountCube(
       uploadedTaken = off;
       uploadedEmptied = emptied;
       built = { key, pose: target, mesh, lenses: new Set(floors) };
-      layAhead(mesh.rooms.values(), now()).catch(onError);
-      const own = mesh.settingOf(target);
-      if (own !== null) furnishRound(own).catch(onError);
+      walkAhead(mesh, target, now()).catch(onError);
     };
   }, onError);
 
@@ -309,7 +309,7 @@ export function mountCube(
   });
 
   const begin = async (): Promise<void> => {
-    layAhead([inEyeRoom(start)], now()).catch(onError);
+    readyAhead(inEyeRoom(start)).catch(onError);
     const created = await createRenderer(canvas, shaderOf, onError);
     if (disposed) {
       created?.dispose();

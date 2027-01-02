@@ -2,21 +2,29 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { openAsking } from '@/cube/shared/web-worker';
 import {
+  type DoorWall,
   type GridSquare,
   maze,
   planted,
   type Room,
+  roomBeyond,
   roomKey,
-  type Setting,
+  type Settings,
   squareHolding,
   squareKey,
   squaresLedTo,
+  wayThrough,
 } from '@/cube/entities/world';
 import { plantedWalls } from '@/cube/features/player';
 
 import { heldRooms, tellHeld } from '../lib/room-held';
-import { tellSeen } from '../lib/room-seen';
-import { roomsNext, squaresAbout } from '../lib/rooms-about';
+import { isSeen, tellSeen, viewFrom } from '../lib/room-seen';
+import {
+  roomsNext,
+  squaresAbout,
+  squaresDrawn,
+  throughHoles,
+} from '../lib/rooms-about';
 import type { MazeAhead } from './maze-ahead-protocol';
 
 const rolled = maze(planted);
@@ -43,13 +51,17 @@ const layer = openAsking<MazeAhead>(
 );
 
 /** What resolves once `square` is laid, having it laid; null where it is, or is left to the page. */
-const laying = (square: GridSquare): Promise<void> | null =>
+const laying = (square: GridSquare, isUrgent = false): Promise<void> | null =>
   layer.isGone() || rolled.isTold(square)
     ? null
-    : layer.ask(squareKey(square), () => ({
-        ...pick(square, 'n', 'at'),
-        ...pick(planted, 'seed', 'maze'),
-      }));
+    : layer.ask(
+        squareKey(square),
+        () => ({
+          ...pick(square, 'n', 'at'),
+          ...pick(planted, 'seed', 'maze'),
+        }),
+        isUrgent,
+      );
 
 /**
  * Has the planted maze laid about `rooms`, and past their portals as they lead
@@ -67,24 +79,51 @@ export async function layAhead(
   await Promise.all(squares.map(async (square) => laying(square)));
 }
 
-/**
- * Has the rooms an eye in `seat` sees told and furnished in the worker, after
- * all that is asked of it already. Resolves once they are; what is drawn before
- * then is worked out on the spot, at the cost of frames, and is the same.
- */
-const furnishAhead = async (seat: Room): Promise<void> =>
-  layer.ask(viewKey(seat), () => ({ seat, known: heldRooms() }));
+/** Has the rooms an eye in `seat` sees told and furnished in the worker. Resolves once they are. */
+const furnishAhead = async (seat: Room, isUrgent = false): Promise<void> =>
+  isSeen(seat)
+    ? undefined
+    : layer.ask(viewKey(seat), () => ({ seat, known: heldRooms() }), isUrgent);
 
-/** `layAhead` about `seat`, then `furnishAhead` from it: what building the view from there takes. */
-export async function readyAhead(seat: Room, epochMs: number): Promise<void> {
-  await layAhead([seat], epochMs);
-  await furnishAhead(seat);
+/** `furnishAhead` from `seat`, then all laid that its view is drawn from. */
+async function readyFrom(seat: Room): Promise<void> {
+  await furnishAhead(seat, true);
+  const { view } = await throughHoles(viewFrom(seat), seat.n);
+  await Promise.all(
+    squaresDrawn(view).map(async (square) => laying(square, true)),
+  );
 }
 
-/** `furnishAhead` from each room a body in `room`, its hole in `hole`, may be in next. */
-export async function furnishRound({ room, hole }: Setting): Promise<void> {
-  const seats = roomsNext(plantedWalls, room, hole);
-  await Promise.all(seats.map(async (seat) => furnishAhead(seat)));
+/**
+ * Has ready in the worker, before all else asked of it, whatever building the
+ * view from `seat` takes, through the door `opened` too if one is. Resolves once
+ * it is: built then, the view costs the page's thread none of the working out.
+ */
+export async function readyAhead(
+  seat: Room,
+  opened: DoorWall | null = null,
+): Promise<void> {
+  const seats =
+    opened === null ? [seat] : [seat, roomBeyond(wayThrough(opened, seat))];
+  await Promise.all(seats.map(async (one) => readyFrom(one)));
+}
+
+/**
+ * Has ready what a walk out of `seat` comes to past the `rooms` drawn from
+ * there, as their portals lead at `epochMs`: first the views from where a body
+ * may be next, then the squares about.
+ */
+export async function walkAhead(
+  { rooms, settingOf }: Settings & { rooms: ReadonlyMap<string, Room> },
+  seat: Room,
+  epochMs: number,
+): Promise<void> {
+  const hole = settingOf(seat)?.hole ?? null;
+  const next = roomsNext(plantedWalls, seat, hole);
+  await Promise.all([
+    ...next.map(async (one) => furnishAhead(one)),
+    layAhead(rooms.values(), epochMs),
+  ]);
 }
 
 /** Whether the walls about `room` cost nothing to ask for. Has them laid if not. */

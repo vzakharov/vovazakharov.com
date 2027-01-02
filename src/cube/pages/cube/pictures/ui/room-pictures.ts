@@ -107,7 +107,7 @@ export async function openRoomPictures(
     const { pose } = take;
     letGo();
     rooms.set(take, null);
-    await readyAhead(pick(pose, 'n', 'x', 'y'), Date.now());
+    await readyAhead(pick(pose, 'n', 'x', 'y'));
     const mesh = await build(pose, copy, lots(), null);
     const scenery = mesh.faces(null, world.altered());
     const floors = floorsFor(mesh, scenery, pose);
