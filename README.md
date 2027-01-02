@@ -145,4 +145,17 @@ in the first place.
 
 ## License
 
-© Vova Zakharov. All rights reserved.
+© Vova Zakharov. All rights reserved, except for the two papers on arXiv,
+[Fire and Forget](https://arxiv.org/abs/2612.45097) (`research/spiking-swarm/`)
+and [There's Something Inside Me](https://arxiv.org/abs/2612.45098)
+(`research/spiking-race/`):
+
+- **Text, figures and data** —
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), here and in the
+  copies the site serves. The data is each paper's `generated/` and the `.jsonl`
+  results in its `code/`.
+- **Code** — the [MIT License](https://opensource.org/license/mit), © 2026 Vova
+  Zakharov. That is everything else in each paper's `code/`, and all of
+  `research/shared/`.
+
+Neither license covers the conversations in each paper's `transcripts/`.
