@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 12666,
-    "cacheWrite5mTokens": 419595,
-    "cacheWrite1hTokens": 389390,
-    "cacheReadTokens": 20634324,
-    "outputTokens": 128719,
+    "inputTokens": 13416,
+    "cacheWrite5mTokens": 419964,
+    "cacheWrite1hTokens": 391340,
+    "cacheReadTokens": 21300480,
+    "outputTokens": 129321,
     "thinkingTokens": 52124,
-    "responses": 120,
-    "costUsd": 11.874200999999996
+    "responses": 124,
+    "costUsd": 12.031747999999995
   },
   "estimate": {
     "at": "2027-01-02T07:01:17.937Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01DaohkBbuBp79qXYfeuEahf",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-02T06:47:16.493Z",
-  "lastResponseAt": "2027-01-02T09:31:30.957Z",
+  "lastResponseAt": "2027-01-02T09:35:38.482Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 106,
+    "inputTokens": 110,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 389390,
-    "cacheReadTokens": 10863677,
-    "outputTokens": 57481,
+    "cacheWrite1hTokens": 391340,
+    "cacheReadTokens": 11303938,
+    "outputTokens": 57700,
     "thinkingTokens": 20953,
-    "responses": 54,
-    "costUsd": 6.4378994
+    "responses": 56,
+    "costUsd": 6.5459476
   },
   "subagents": {
     "inputTokens": 87,
@@ -79,24 +79,24 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 7027,
-      "cacheWrite5mTokens": 419595,
-      "cacheWrite1hTokens": 389390,
-      "cacheReadTokens": 20561094,
-      "outputTokens": 125083,
+      "inputTokens": 7570,
+      "cacheWrite5mTokens": 419964,
+      "cacheWrite1hTokens": 391340,
+      "cacheReadTokens": 21220240,
+      "outputTokens": 125319,
       "thinkingTokens": 52124,
-      "responses": 109,
-      "costUsd": 11.871086799999995
+      "responses": 112,
+      "costUsd": 12.028359999999994
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 5639,
+      "inputTokens": 5846,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 73230,
-      "outputTokens": 3636,
+      "cacheReadTokens": 80240,
+      "outputTokens": 4002,
       "thinkingTokens": 0,
-      "responses": 11,
-      "costUsd": 0.0031141999999999997
+      "responses": 12,
+      "costUsd": 0.0033879999999999995
     }
   },
   "warnings": [],
@@ -128,36 +128,36 @@
           "Bash": 1
         },
         "estimatedTokens": 521,
-        "estimatedUsd": 0.00521
+        "estimatedUsd": 0.0054184
       },
       "billedUsd": 0.1703744
     }
   ],
   "telemetry": {
-    "events": 120,
-    "matched": 103,
-    "matchedTableUsd": 11.458005199999995,
-    "matchedEventUsd": 11.458005199999995,
+    "events": 124,
+    "matched": 105,
+    "matchedTableUsd": 11.566053399999994,
+    "matchedEventUsd": 11.566053399999996,
     "unseen": {
       "agent_classifier": {
-        "inputTokens": 5639,
+        "inputTokens": 5846,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 73230,
-        "outputTokens": 3636,
+        "cacheReadTokens": 80240,
+        "outputTokens": 4002,
         "thinkingTokens": 0,
-        "responses": 11,
-        "costUsd": 0.0031141999999999997
+        "responses": 12,
+        "costUsd": 0.0033879999999999995
       },
       "prompt_suggestion": {
-        "inputTokens": 2695,
-        "cacheWrite5mTokens": 5335,
+        "inputTokens": 3234,
+        "cacheWrite5mTokens": 5704,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 919636,
-        "outputTokens": 266,
+        "cacheReadTokens": 1138521,
+        "outputTokens": 283,
         "thinkingTokens": 0,
-        "responses": 5,
-        "costUsd": 0.2427072
+        "responses": 6,
+        "costUsd": 0.29193220000000003
       },
       "compact": {
         "inputTokens": 4139,
@@ -170,7 +170,7 @@
         "costUsd": 0.1703744
       }
     },
-    "lastAt": "2027-01-02T09:31:33.125Z"
+    "lastAt": "2027-01-02T09:35:40.469Z"
   },
   "operatorWords": {
     "chat": 142,
