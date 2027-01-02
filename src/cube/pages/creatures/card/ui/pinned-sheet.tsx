@@ -11,7 +11,7 @@ import { drawInkedSheet } from '@/cube/features/paper';
 import type { WithWaking } from '../../waking';
 import { COPY } from '../../words';
 
-/** A picture of the drawing a creature climbs out of, as the wall has it but for the pin, and under it who drew it. */
+/** A picture of the drawing a creature climbs out of, as the wall has it but for the pin, captioned with who drew it. */
 export function PinnedSheet({ waking: { restroom, lines, by } }: WithWaking) {
   const paint = useCallback(
     (context: CanvasRenderingContext2D, sized: Sized): void => {

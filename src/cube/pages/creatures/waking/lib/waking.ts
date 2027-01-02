@@ -16,7 +16,7 @@ export type WakingAt = AtEpoch & WithWaking;
 
 export type WakingsAt = AtEpoch & { wakings: readonly Waking[] };
 
-/** `creature` with its drawing hanging in the restroom `room`, where `by` pinned it. */
+/** `creature` with its drawing hanging in the restroom `room`. */
 export function wakingOf(
   creature: Creature,
   room: Room,
