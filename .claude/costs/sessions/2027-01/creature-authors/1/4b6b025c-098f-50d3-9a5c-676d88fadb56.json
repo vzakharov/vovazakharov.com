@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 141731,
+    "inputTokens": 141744,
     "cacheWrite5mTokens": 1904060,
-    "cacheWrite1hTokens": 2512670,
-    "cacheReadTokens": 120141930,
-    "outputTokens": 747089,
-    "thinkingTokens": 239777,
-    "responses": 578,
-    "costUsd": 69.02677248
+    "cacheWrite1hTokens": 2538774,
+    "cacheReadTokens": 121787701,
+    "outputTokens": 754300,
+    "thinkingTokens": 241482,
+    "responses": 584,
+    "costUsd": 69.70903068
   },
   "estimate": {
     "at": "2027-01-02T07:53:48.415Z",
@@ -67,23 +67,24 @@
   "cwd": "/home/user/vovazakharov.com/.claude/worktrees/agent-a6d16efd0b2f812bd",
   "openingPrompt": "/relay take creatures — the three creatures are on slot 3, and the draft pull request into main is open",
   "prs": [
-    386
+    386,
+    390
   ],
   "url": "https://claude.ai/code/session_01DaohkBkV85aemE7qr1yj66",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-02T04:12:17.478Z",
-  "lastResponseAt": "2027-01-02T07:59:51.697Z",
+  "lastResponseAt": "2027-01-02T08:01:56.500Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 731,
+    "inputTokens": 744,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 2512670,
-    "cacheReadTokens": 85038520,
-    "outputTokens": 381018,
-    "thinkingTokens": 145054,
-    "responses": 383,
-    "costUsd": 44.73234799999999
+    "cacheWrite1hTokens": 2538774,
+    "cacheReadTokens": 86684291,
+    "outputTokens": 388229,
+    "thinkingTokens": 146759,
+    "responses": 389,
+    "costUsd": 45.414606199999994
   },
   "subagents": {
     "inputTokens": 295,
@@ -97,14 +98,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 135242,
+      "inputTokens": 135255,
       "cacheWrite5mTokens": 1904060,
-      "cacheWrite1hTokens": 2512670,
-      "cacheReadTokens": 120007912,
-      "outputTokens": 742607,
-      "thinkingTokens": 239777,
-      "responses": 557,
-      "costUsd": 69.02254239999999
+      "cacheWrite1hTokens": 2538774,
+      "cacheReadTokens": 121653683,
+      "outputTokens": 749818,
+      "thinkingTokens": 241482,
+      "responses": 563,
+      "costUsd": 69.7048006
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 6489,
@@ -422,8 +423,8 @@
         "byTool": {
           "Read": 1
         },
-        "estimatedTokens": 0,
-        "estimatedUsd": 0.0
+        "estimatedTokens": 10161,
+        "estimatedUsd": 0.091449
       },
       "billedUsd": null
     }
@@ -468,13 +469,14 @@
     "lastAt": "2027-01-02T05:56:05.997Z"
   },
   "operatorWords": {
-    "chat": 472,
+    "chat": 503,
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
+    ".md": 22,
     ".ts": 30,
     ".tsx": 9,
     ".scss": 10,
