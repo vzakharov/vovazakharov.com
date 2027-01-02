@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 3376,
-    "cacheWrite5mTokens": 2380,
-    "cacheWrite1hTokens": 236836,
-    "cacheReadTokens": 10071570,
-    "outputTokens": 33564,
-    "thinkingTokens": 11645,
-    "responses": 55,
-    "costUsd": 4.5919577600000006
+    "inputTokens": 20794,
+    "cacheWrite5mTokens": 152747,
+    "cacheWrite1hTokens": 237730,
+    "cacheReadTokens": 11443818,
+    "outputTokens": 51437,
+    "thinkingTokens": 15555,
+    "responses": 66,
+    "costUsd": 5.95737806
   },
   "estimate": {
     "at": "2027-01-02T05:25:41.302Z",
@@ -42,62 +42,64 @@
   "branch": "claude/after-merge-keys-efc719",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/relay take claude/after-merge-keys-efc719",
-  "prs": [],
+  "prs": [
+    384
+  ],
   "url": "https://claude.ai/code/session_01DaohkEdZyV5uQzAR3oAmR3",
   "operator": null,
   "firstResponseAt": "2027-01-02T05:25:08.007Z",
-  "lastResponseAt": "2027-01-02T05:55:42.233Z",
+  "lastResponseAt": "2027-01-02T05:57:23.123Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 94,
+    "inputTokens": 96,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 236836,
-    "cacheReadTokens": 9359309,
-    "outputTokens": 32887,
+    "cacheWrite1hTokens": 237730,
+    "cacheReadTokens": 9659063,
+    "outputTokens": 33455,
     "thinkingTokens": 11645,
-    "responses": 47,
-    "costUsd": 4.4246658000000005
+    "responses": 48,
+    "costUsd": 4.5031366
   },
   "subagents": {
-    "inputTokens": 0,
-    "cacheWrite5mTokens": 0,
+    "inputTokens": 20,
+    "cacheWrite5mTokens": 150181,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 0,
-    "outputTokens": 0,
-    "thinkingTokens": 0,
-    "responses": 0,
-    "costUsd": 0.0
+    "cacheReadTokens": 800540,
+    "outputTokens": 7845,
+    "thinkingTokens": 3910,
+    "responses": 8,
+    "costUsd": 1.067993
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 2250,
-      "cacheWrite5mTokens": 2380,
-      "cacheWrite1hTokens": 236836,
-      "cacheReadTokens": 10046634,
-      "outputTokens": 32962,
-      "thinkingTokens": 11645,
-      "responses": 51,
-      "costUsd": 4.5912948
+      "inputTokens": 12746,
+      "cacheWrite5mTokens": 152747,
+      "cacheWrite1hTokens": 237730,
+      "cacheReadTokens": 11418882,
+      "outputTokens": 47340,
+      "thinkingTokens": 15555,
+      "responses": 61,
+      "costUsd": 5.954275399999999
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 1126,
+      "inputTokens": 8048,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
       "cacheReadTokens": 24936,
-      "outputTokens": 602,
+      "outputTokens": 4097,
       "thinkingTokens": 0,
-      "responses": 4,
-      "costUsd": 0.00066296
+      "responses": 5,
+      "costUsd": 0.00310266
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": {
-    "events": 54,
-    "matched": 46,
-    "matchedTableUsd": 4.331171800000001,
-    "matchedEventUsd": 4.331171800000001,
+    "events": 66,
+    "matched": 56,
+    "matchedTableUsd": 5.5711296,
+    "matchedEventUsd": 5.571129600000001,
     "unseen": {
       "prompt_suggestion": {
         "inputTokens": 2156,
@@ -118,9 +120,29 @@
         "thinkingTokens": 0,
         "responses": 4,
         "costUsd": 0.00066296
+      },
+      "compact": {
+        "inputTokens": 10474,
+        "cacheWrite5mTokens": 186,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 271954,
+        "outputTokens": 5965,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.21651679999999998
+      },
+      "web_fetch_apply": {
+        "inputTokens": 6922,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 0,
+        "outputTokens": 3495,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.0024397
       }
     },
-    "lastAt": "2027-01-02T05:55:36.855Z"
+    "lastAt": "2027-01-02T05:57:23.134Z"
   },
   "operatorWords": {
     "chat": 211,
@@ -131,6 +153,6 @@
   "threadPosts": {},
   "branchLines": {
     ".yml": 3,
-    ".md": 79
+    ".md": 97
   }
 }
