@@ -132,7 +132,7 @@ they stand. From there on cabinets are as today for the rest of the visit.
   it is off.
 - **Each tube wakes in a way of its own**, his ask: `machines/lib/waking.ts`
   rolls from the cabinet's number where the dot strikes, its size and its white,
-  how far the line leans, whether it stands up (one in six), and how long the
+  how far the line leans, whether it stands up (one in five), and how long the
   beam dawdles. The same each time and for everybody.
 - **A cabinet begins once it has a picture to open on**, so never onto black.
 - **The sound comes from its glass**, a thump and a rising note rolled from the

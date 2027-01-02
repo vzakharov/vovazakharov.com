@@ -20,7 +20,7 @@ export type Waking = {
 export type WithWaking = { waking: () => Waking };
 
 /** One tube in this many draws its line up and down. */
-const DRAWN_UPRIGHT = 6;
+const DRAWN_UPRIGHT = 5;
 
 /** How the tube of the machine in `slot` comes on. */
 export function wakingOf({ number }: Slot): Waking {
@@ -29,10 +29,10 @@ export function wakingOf({ number }: Slot): Waking {
   const astray = (name: string): number =>
     rolls.share(`${name}/one`) + rolls.share(`${name}/other`) - 1;
   return {
-    struckAt: [0.4 * astray('across'), 0.35 * astray('up')],
-    dotSize: 0.6 + 1.2 * rolls.share('size') ** 2,
-    lineTilt: 0.1 * astray('lineTilt'),
-    dawdle: 0.8 + 0.5 * rolls.share('dawdle'),
+    struckAt: [0.6 * astray('across'), 0.5 * astray('up')],
+    dotSize: 0.5 + 2 * rolls.share('size') ** 2,
+    lineTilt: 0.18 * astray('lineTilt'),
+    dawdle: 0.7 + 0.7 * rolls.share('dawdle'),
     warmth: rolls.share('warmth'),
     isUpright: rolls.happens('upright', 1 / DRAWN_UPRIGHT),
   };

@@ -22,7 +22,7 @@ describe('wakingOf', () => {
 
   it('strikes the glass well inside its rim', () => {
     for (const { struckAt } of ALL) {
-      for (const off of struckAt) assert.ok(Math.abs(off) <= 0.4);
+      for (const off of struckAt) assert.ok(Math.abs(off) <= 0.6);
     }
   });
 

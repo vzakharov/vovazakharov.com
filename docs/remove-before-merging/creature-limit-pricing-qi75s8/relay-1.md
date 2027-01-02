@@ -7,8 +7,6 @@ in `.claude/voice/operators/vzakharov.md`; the two that bear on this thread: a
 design discussion stays open for as long as he keeps it going, with no summing
 up of "the design" and no "should I write this up?"; and the stop-words.
 
-**No source is edited until he gives a go-ahead**: the plan is a draft.
-
 ## The conversation
 
 1. > so imagine cube gets popular, and everyone starts drawing creatures. how
@@ -153,12 +151,44 @@ up of "the design" and no "should I write this up?"; and the stop-words.
     **Agent**: routed through `/task` as his first ask for a change; wrote the
     plan, opened its draft PR and stopped for his look.
 
+18. > what about #383? I'm imagining it weighs a ton
+
+    **Agent**: about 41 KB compressed on the game, little of which could load
+    later; its `/cube/metro` page is the heavy bit, some 400 KB to show one
+    station.
+
+19. > is there a way to have some test (or script) that judges, for every future
+    > pr, if the stuff it adds increases the download size too much, and suggests
+    > using dynamic imports (overridable)?
+
+    **Agent**: yes: bundle the game before and after, speak up over 20 KB, name
+    the import most of it hangs on, let a line in the code override it. Four of
+    the last 38 merges made 84% of the growth. He has not asked for it to be
+    built, and it is not in the plan.
+
+20. > actually let's have just turned-off cabinet instead of static, then coming
+    > into life from blank screen via a "bwoop" circle/line appearing in the
+    > middle, you know what I mean? i think this will be wonderfully eerie
+
+    **Agent**: rewrote the plan to it.
+
+21. > then let's start implementing
+
+    **Agent**: flipped the plan, filed the issues and built slice 1.
+
+22. > let's have the turn-on dots a bit procedurally random so it doesn't all look
+    > the same
+
+    **Agent**: every tube now wakes in a way rolled from its cabinet's number.
+    (verbatim in Last agent turn)
+
 ## Intent
 
 Hundreds of creatures at least, about a thousand a year at three a day, with
 code he can manage; that comes first, download size second, API cost not at all.
 Phones are out of the argument. He wants the arcade, floors' looks, the outdoors
 and the creatures loaded when wanted, and mannequins and revenants left alone.
+This branch is the first of the four slices, the arcade.
 
 ## Decisions
 
@@ -168,13 +198,20 @@ and the creatures loaded when wanted, and mannequins and revenants left alone.
 - **A creature that pops into being where you stand is wanted**: no hiding it
   and no "while you look the other way".
 - **An absence may be owned up to**, in Cubeworks' words, his idea.
-- **Cabinets show static while loading**, his idea.
-- **Four slices, arcade first**, the agent's and not yet seen by him. Creatures
+- **Cabinets are switched off while loading**, then come on by a dot and a line,
+  each in a way of its own: his idea, in place of static, which was his too.
+- **Four slices, arcade first**, the agent's; his go-ahead covers it. Creatures
   first was the alternative, being what he cares about most, but
   vzakharov/vovazakharov.com#390 edits that code, and the arcade brings the
   loading, the check and the kept scripts that slice 3 needs.
+- **The agent's own, told to him in the reply**: one number in the lens's
+  uniforms darkens the far cabinets, and only the 16 nearest have the glass that
+  opens from a dot; all stay off until the code is here and one is seen within
+  8 m through no wall; earlier deploys' scripts are kept three days from the
+  first deploy that lacks them, not from when they were made.
 - **Not answered by him**: the price by queue wait, not calling it a discount,
-  creatures going live after automatic checks alone.
+  creatures going live after automatic checks alone, and whether a lone cabinet
+  should go dark again whenever nobody is near.
 
 ## Errors and dead ends
 
