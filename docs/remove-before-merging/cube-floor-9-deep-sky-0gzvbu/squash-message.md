@@ -12,9 +12,6 @@ sun stays nailed flat to the ceiling round every lamp. The paint comes
 off in patches that show plaster in the middle of the sky, a dead lamp
 puts the countryside out, and the hills break at the corners.
 
-The ceiling's clouds slide the wrong way as the player walks, in one
-room in WRONG_WAY_ONE_IN. It is 1, every room, to judge the effect by.
-
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
 
