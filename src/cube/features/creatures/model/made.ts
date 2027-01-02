@@ -105,7 +105,7 @@ export const CREATURES: readonly Creature[] = [
     restroom: '14/5438/4282',
     pinnedAt: 1_798_729_515_742,
     whatItIs:
-      'A furious woman with no body between her neck and her trousers, who has been kept waiting: she turns about on two huge trainers that point apart like a pair of compasses, taps a toe at one thing after another until her patience runs out, kicks it, and leaves her tick on it.',
+      'A furious woman with no body between her neck and her trousers, who has been kept waiting and says so all night, every word of it going up like a question: she turns about on two huge trainers that point apart like a pair of compasses, taps a toe at one thing after another until her patience runs out, kicks it, and leaves her tick on it.',
     title: 'Karen',
     byline: 'Has been waiting long enough',
     lede: 'A furious face, two enormous trainers and no body to speak of in between. She gives everything a fair chance to hurry up.',
