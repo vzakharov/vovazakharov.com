@@ -2,9 +2,10 @@
 // hushed, none of it is there, though it all goes on.
 .over {
   // The corner map's side, which its neighbours keep clear of: a share of the
-  // screen's height, so that zooming the page leaves it as big. In whole pixels,
-  // as the map's canvas is, which blurs over a box of a fraction more.
-  --corner-map: round(20vh, 1px);
+  // screen, so that zooming the page leaves it as big, and of its shorter side,
+  // or a tall screen's map would reach under the hint. In whole pixels, as the
+  // map's canvas is, which blurs over a box of a fraction more.
+  --corner-map: round(20vmin, 1px);
 
   display: contents;
 }

@@ -12,6 +12,12 @@
       "about": "Go by what the player last used, not by `hover`, for a touch screen's map",
       "verdict": 1,
       "why": "Taken whole in the session, its cost on a laptop with a touch screen included: \"ok\" to fixing both of the map's faults in this PR."
+    },
+    {
+      "comment": 5122254037,
+      "about": "Size the corner map by the screen's shorter side, clear of a tall screen's hint",
+      "verdict": 0.6,
+      "why": "Left to the agent in the session, \"your call\", after it had recommended the change twice. Taken whole, with no opinion of the operator's own on it."
     }
   ]
 }

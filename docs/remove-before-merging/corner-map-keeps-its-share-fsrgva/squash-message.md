@@ -5,12 +5,12 @@ Zooming the page in made the cube's corner map cover more and more of
 the view, since its size was fixed in page pixels: at 300% it took three
 times its share of each side, which limited how far a player could zoom.
 
-It now takes a fifth of the screen's height at any zoom, about what it
-was on a laptop and more on a big monitor. It is one picture stretched
-over that share, so it shows the same rooms, marks and players at every
-size, and the player's own line of talk keeps clear of it. A page worked
-by fingers keeps the fixed size, as a fifth of a phone held sideways is
-too small to read.
+It now takes a fifth of the screen's shorter side at any zoom, about
+what it was on a laptop and more on a big monitor. It is one picture
+stretched over that share, so it shows the same rooms, marks and players
+at every size, and the player's own line of talk keeps clear of it. A
+page worked by fingers keeps the fixed size, as a fifth of a phone held
+sideways is too small to read.
 
 The small pictures of sheets and cubons, and the map round a room, are
 now drawn anew on every zoom. They watched their boxes alone, which a
