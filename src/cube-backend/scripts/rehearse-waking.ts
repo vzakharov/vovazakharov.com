@@ -242,7 +242,8 @@ async function linked(rig: Rig, cast: Cast): Promise<void> {
   await once(async () => isSo(page, MENU_UP), 'No start menu came up');
   await reads(page, 'Sign in to talk');
   assert.equal(await page.evaluate('location.hash', z.string()), '#woken');
-  await page.shoot(path.join(FRAMES, 'signed-out.jpg'));
+  // The menu stands still: it draws no frame for a shot to wait for.
+  await page.caught(path.join(FRAMES, 'signed-out.jpg'));
   await met(rig, cast, room, async () => page.open('/cube#woken'));
   await shoot('opened', page);
   await page.leave();
