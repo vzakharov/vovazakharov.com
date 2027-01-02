@@ -50,9 +50,19 @@
     grid-area: name;
   }
 
+  figure {
+    grid-area: drawing;
+    margin: 0;
+  }
+
+  figcaption {
+    margin-top: 8px;
+    color: var(--faint);
+    text-align: center;
+  }
+
   canvas {
     display: block;
-    grid-area: drawing;
     width: 100%;
 
     // The sheet's own proportions, `JOTTED_ON`'s, which Sass cannot read.

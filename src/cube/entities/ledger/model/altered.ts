@@ -1,13 +1,14 @@
-import type {
-  CarriedPen,
-  CarriedSheet,
-  Cubon,
-  Entry,
-  Hung,
-  Ledger,
-  Matchbox,
-  Tended,
-  WithSold,
+import {
+  type CarriedPen,
+  type CarriedSheet,
+  type Cubon,
+  type Entry,
+  type Hung,
+  type Ledger,
+  type Matchbox,
+  NOBODYS_ID,
+  type Tended,
+  type WithSold,
 } from '@/cube/shared/backend-protocol';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 
@@ -47,8 +48,11 @@ export const isPinnedThere = (
   { room, receipt }: Hung,
 ): boolean => restroom === room && pinnedAt === receipt.at;
 
-/** A drawing on a restroom's wall: when it was pinned, and what has become of it since. */
-export type Pinned = Tended & PinnedThen;
+/** Who pinned a drawing, by public ID; none for one that hangs as nobody's. */
+export type PinnedBy = { by?: string | undefined };
+
+/** A drawing on a restroom's wall: when it was pinned and by whom, and what has become of it since. */
+export type Pinned = Tended & PinnedThen & PinnedBy;
 
 /** When what is drawn on it was last changed, which no two drawings of one restroom share. */
 export const drawnWhen = ({ pinnedAt, redrawn }: Pinned): number =>
@@ -122,7 +126,13 @@ export function alteredBy(ledger: Ledger): Altered {
         .filter(isAbout('drawing'))
         .map(({ room, receipt, fate, redrawn, creature }) => [
           room,
-          { pinnedAt: receipt.at, fate, redrawn, creature },
+          {
+            pinnedAt: receipt.at,
+            by: receipt.by === NOBODYS_ID ? undefined : receipt.by,
+            fate,
+            redrawn,
+            creature,
+          },
         ]),
     ),
   };
