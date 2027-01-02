@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
-      affected: ${{ steps.affected.outputs.affected }}
+      names: ${{ steps.affected.outputs.names }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,12 +33,12 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           node scripts/rehearsals-affected.ts --base "$BEFORE"
-          affected=$(node scripts/rehearsals-affected.ts --json --base "$BEFORE")
-          echo "affected=$affected" >> "$GITHUB_OUTPUT"
+          names=$(node scripts/rehearsals-affected.ts --json --base "$BEFORE")
+          echo "names=$names" >> "$GITHUB_OUTPUT"
 
   rehearse:
     needs: pick
-    if: needs.pick.outputs.affected != '[]'
+    if: needs.pick.outputs.names != '[]'
     # Of the merges that wait while one is played, the last alone is played next:
     # it holds the others. A merge that cannot reach the cube never gets here, so
     # it takes no other's place.

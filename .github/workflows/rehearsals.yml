@@ -9,18 +9,13 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: Rehearsals to play, separated by commas or spaces, as "drawing, pack"; empty plays all but the slow ones, which need a card
+        description: Rehearsals to play, separated by commas or spaces, as "drawing, pack"; empty plays them all
         type: string
         default: ''
   workflow_call:
 
 permissions:
   contents: read
-
-env:
-  # Too slow to draw without a card: `pnpm on:gpu rehearse:<name>` plays them.
-  # .claude/rules/rehearsals.md says when one joins.
-  SLOW: ''
 
 jobs:
   pick:
@@ -37,21 +32,14 @@ jobs:
           ONLY: ${{ inputs.only }}
         run: |
           names=$(jq -c --arg only "$ONLY" '
-            def names: [splits("[,\\s]+") | select(. != "")];
             [.scripts | keys[] | select(startswith("rehearse:")) | ltrimstr("rehearse:")] as $all
-            | (env.SLOW | names) as $slow
-            | ($only | names) as $asked
-            | ($asked + $slow - $all) as $unknown
-            | ($asked - ($asked - $slow)) as $too_slow
+            | ($only | [splits("[,\\s]+") | select(. != "")] | unique) as $asked
+            | ($asked - $all) as $unknown
             | if $unknown != [] then error("no such rehearsal: \($unknown | join(", "))")
-              elif $too_slow != [] then error("too slow without a card, so play each with pnpm on:gpu rehearse:<name>: \($too_slow | join(", "))")
-              elif $asked != [] then $asked | unique
-              else $all - $slow end
+              elif $asked != [] then $asked
+              else $all end
           ' package.json)
           echo "names=$names" >> "$GITHUB_OUTPUT"
-          if [ -z "$ONLY" ]; then
-            echo "::notice title=Not played for being too slow without a card::$SLOW. Play each with pnpm on:gpu rehearse:<name>"
-          fi
 
   rehearse:
     needs: pick
