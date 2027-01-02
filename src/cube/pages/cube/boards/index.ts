@@ -10,5 +10,5 @@ export { BOARD_WIDE, letteredBoard } from './ui/board-canvas';
 export { hintBoards } from './ui/hint-board';
 export { pinnedAt } from './ui/pinned-board';
 export { type Plaques, plaquesAt } from './ui/plaque-board';
-export { drawPoster, POSTER } from './ui/poster-board';
+export { posterBoards } from './ui/poster-board';
 export { signBoards, type SignCopy } from './ui/sign-board';

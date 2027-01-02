@@ -44,6 +44,8 @@ export const STEPS = [
 export type Step = (typeof STEPS)[number];
 /** Something on one side of a room. */
 export type Sided = { step: Step };
+/** One side of one room. */
+export type RoomSide = InRoomOf & Sided;
 
 /** The room one step from `room` towards `[dx, dy]`. */
 export const stepped = ({ n, x, y }: Room, [dx, dy]: Step): Room => ({

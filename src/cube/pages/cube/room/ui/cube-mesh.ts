@@ -4,7 +4,6 @@ import type { WithOnError } from '@/kernel/shared/typings';
 import type { Emptied } from '@/cube/entities/ledger';
 import {
   type Ajar,
-  boardFacets,
   boughtFirst,
   doorLeaf,
   faces,
@@ -12,7 +11,6 @@ import {
   type Facing,
   type Find,
   furnishedRooms,
-  type Hung,
   inPlace,
   type InRoomOf,
   isSameWall,
@@ -63,12 +61,11 @@ import type { Inked } from '@/cube/features/talk';
 
 import {
   badgeBoards,
-  drawPoster,
   hintBoards,
   pinnedAt,
   type Plaques,
   plaquesAt,
-  POSTER,
+  posterBoards,
   signBoards,
   type SignCopy,
 } from '../../boards';
@@ -92,6 +89,7 @@ import {
 } from '../../mesh';
 import type { Rooms } from '../../others';
 import { orderOf, stationBoards } from '../../stations';
+import { unlaidAt } from '../../unlaid';
 import { bulbsNear } from '../lib/bulbs-near';
 import { roomLooks } from '../lib/room-look';
 
@@ -145,7 +143,8 @@ export type Viewed = RoomsInView & Afar;
  * where the view has their rooms, the `badges` among them near enough to read,
  * what is `inked` in the air, `leaf`, the leaf of the door it was built open as
  * a frame's `door` swings it, `plaques` and `pinned`, those and the drawings
- * hanging at an instant, the settings of the rooms whose happenings it shows,
+ * hanging at an instant, what hangs where the rooms end for who outran them,
+ * `unlaid`, the settings of the rooms whose happenings it shows,
  * and the cameras and the restrooms' clocks hung and the arcade machines
  * standing in them.
  */
@@ -161,6 +160,7 @@ export type Mesh = Viewed &
     leaf: (door: Ajar | null) => Quad[];
     plaques: (epochMs: number) => Plaques;
     pinned: ReturnType<typeof pinnedAt>;
+    unlaid: ReturnType<typeof unlaidAt>;
     settings: readonly Setting[];
     cctvs: readonly Cctv[];
     clocks: readonly RestroomClock[];
@@ -181,23 +181,6 @@ const asPaper = (facets: readonly Facet[], lookOf: LookOf) =>
     facets.map((facet) => ({ ...facet, surface: 'paper' as const })),
     lookOf,
   );
-
-/** The posters of `landings` in the eye's frame at `pose`, one per floor. */
-const posterBoards = (
-  pose: Pose,
-  landings: readonly Hung[],
-  lookOf: LookOf,
-): Boards[] =>
-  [...Map.groupBy(landings, ({ room }) => room.n)].map(([n, rooms]) => ({
-    id: `poster/${String(n)}`,
-    image: () => drawPoster(n),
-    scenery: asPaper(
-      rooms.flatMap(({ room, mount }) =>
-        boardFacets(mount, POSTER, room, placed(pose, room)),
-      ),
-      lookOf,
-    ),
-  }));
 
 /**
  * How many room sides from the middle of the eye's room a player's badge is
@@ -305,6 +288,12 @@ export async function build(
     [...lying].flatMap(([key, thing]) =>
       gone.has(key) ? [] : inPlace(lyingQuads(thing), placed(pose, thing.room)),
     );
+  const rooms: Rooms = new Map(
+    [...full.near, ...full.below, ...full.above].map((room) => [
+      roomKey(room),
+      room,
+    ]),
+  );
   return {
     faces: (taken, emptied) =>
       pack(
@@ -354,7 +343,7 @@ export async function build(
         copy,
         paper,
       ),
-      ...posterBoards(pose, landingsSeen(walls, full, holeOf), lookOf),
+      ...posterBoards(pose, landingsSeen(walls, full, holeOf), paper),
       ...hintBoards(rolled, pose, full, paper),
       ...stationBoards(
         pose,
@@ -390,11 +379,7 @@ export async function build(
       ...cctvsOverPlatforms(rolled, full.near),
     ],
     clocks,
-    rooms: new Map(
-      [...full.near, ...full.below, ...full.above].map((room) => [
-        roomKey(room),
-        room,
-      ]),
-    ),
+    rooms,
+    unlaid: unlaidAt(walls, pose, full.near, rooms, lookOf),
   };
 }

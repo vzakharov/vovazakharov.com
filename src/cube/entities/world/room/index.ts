@@ -48,6 +48,7 @@ export {
   type Room,
   roomAt,
   roomKey,
+  type RoomSide,
   type Sided,
   type Step,
   stepped,

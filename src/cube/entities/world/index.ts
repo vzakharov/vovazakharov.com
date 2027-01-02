@@ -23,6 +23,7 @@ export {
   type Sown,
 } from './floor';
 export {
+  BED,
   type Built,
   type Footing,
   groundAt,
@@ -115,7 +116,6 @@ export {
   signsSeen,
   type StationBoard,
   stationBoardsSeen,
-  type WayOut,
   wayOut,
   type WithLots,
 } from './place';
@@ -154,6 +154,7 @@ export {
   roomAt,
   roomKey,
   roomNumber,
+  type RoomSide,
   type Sided,
   type Spotted,
   squared,

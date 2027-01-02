@@ -209,6 +209,7 @@ export function mountCube(
     const { heard, lamps } = perform(built, {
       ...known,
       clock,
+      room: at,
       world: worldNow(),
       offHook: offHook(),
       among: [...moving, ...told, ...leaf, ...(staged.moving ?? [])],

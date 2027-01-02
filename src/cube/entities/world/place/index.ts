@@ -4,13 +4,7 @@
  * its furniture is `setting`'s, and the furniture `decor`'s.
  */
 
-export {
-  arrivedHome,
-  arrivedOn,
-  lookingOut,
-  type WayOut,
-  wayOut,
-} from './model/arrival';
+export { arrivedHome, arrivedOn, lookingOut, wayOut } from './model/arrival';
 export { calledAs } from './model/called-as';
 export { faces, type Order } from './model/geometry';
 export { firstPortal, hintFacets, hintsSeen } from './model/hint';

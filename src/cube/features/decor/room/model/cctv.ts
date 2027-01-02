@@ -16,6 +16,7 @@ import {
   type Quad,
   type Room,
   roomKey,
+  type RoomSide,
   type Stationed,
   stepped,
   STEPS,
@@ -23,7 +24,6 @@ import {
   type Suite,
   suiteOf,
   type Vec3,
-  type WayOut,
   wayOut,
   type WithCameras,
 } from '@/cube/entities/world';
@@ -69,7 +69,7 @@ const LIT = 0xff_2a_18;
  * ceiling in the far corner of that, the one of the two by a wall where one
  * is. Null for a way that is shut, which no suite that sold has.
  */
-function hungBefore(walls: Doored, { room, step }: WayOut): Cctv | null {
+function hungBefore(walls: Doored, { room, step }: RoomSide): Cctv | null {
   if (!opens(walls, room, step)) return null;
   const { slants = STRAIGHT } = walls;
   const front = stepped(room, step);

@@ -8,7 +8,14 @@ const FLOORS = 7;
 /** How wide the line between two floors is, of the cube's side, and at most of the floor over it. */
 const LINE = { side: 0.026, floor: 0.3 };
 
-/** The mark's parts, each in an ink of its own. */
+/** The cube's own black, grey and light. */
+export const MARK_INKS = {
+  side: 0x0c_0f_15,
+  floors: 0x34_3a_45,
+  lines: 0x9a_d8_ff,
+} as const;
+
+/** The mark's parts, each in the ink of its name. */
 type Mark = {
   /** The whole side, which the floors that are black leave showing. */
   side: Shape;
