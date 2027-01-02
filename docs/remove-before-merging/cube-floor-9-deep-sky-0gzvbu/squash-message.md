@@ -12,6 +12,10 @@ sun stays nailed flat to the ceiling round every lamp. The paint comes
 off in patches that show plaster in the middle of the sky, a dead lamp
 puts the countryside out, and the hills break at the corners.
 
+Going to a room of one's own is no longer refused to whoever is short of
+its tax: like every other tax, it lets the broke off, and the button
+under "Your rooms" tells them so.
+
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
 
