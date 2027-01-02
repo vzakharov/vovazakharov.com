@@ -22,6 +22,18 @@ const bright = (footing: Underfoot) =>
 const late = (footing: Underfoot) =>
   loudness(footstep(footing, 0.7, 9, TEST_RATE).subarray(0.12 * TEST_RATE));
 
+/** How unevenly a step dies: the steepest rise from one hundredth of a second to the next. */
+const uneven = (footing: Underfoot): number => {
+  const samples = footstep(footing, 0.7, 9, TEST_RATE);
+  const hundredth = TEST_RATE / 100;
+  const loud = Array.from({ length: 20 }, (_, nth) =>
+    loudness(samples.subarray(nth * hundredth, (nth + 1) * hundredth)),
+  );
+  return Math.max(
+    ...loud.slice(3).map((level, nth) => level / (loud[nth + 2] ?? 1)),
+  );
+};
+
 describe('footstep', () => {
   it('is finite, inside ±1 and as long as its footing lasts, at any rate', () => {
     for (const footing of UNDERFOOT) {
@@ -75,6 +87,11 @@ describe('footstep', () => {
     assert.ok(bright('concrete') > bright('soft'));
     assert.ok(late('metal') > 4 * late('wood'));
     assert.ok(stepSeconds('metal') > stepSeconds('tile'));
+  });
+
+  it('crunches on gravel, stone by stone where sand is one scrape', () => {
+    assert.ok(uneven('gravel') > 2 * uneven('sand'));
+    assert.ok(bright('gravel') > bright('concrete'));
   });
 
   it('gives on dry sand, packs when wet, and sloshes in the shallows', () => {

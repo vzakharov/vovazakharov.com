@@ -43,7 +43,7 @@ const CUES: ReadonlyArray<readonly [string, SoundCue]> = [
   ['blow-out', { kind: 'blow-out' }],
   ['gift', { kind: 'gift' }],
   ['kill', { kind: 'kill' }],
-  ...GROUNDS.flatMap((footing) =>
+  ...[...GROUNDS, 'gravel' as const].flatMap((footing) =>
     [0.4, 1].map(
       (strength) =>
         [

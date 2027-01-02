@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { type Pose, STRAIGHT, type Walls } from '@/cube/entities/world';
 
-import { heardAt, reachOf, wallsBetween } from './earshot';
+import { heardAt, reachOf, underfootAt, wallsBetween } from './earshot';
 
 const EAR: Pose = {
   n: 13,
@@ -102,5 +102,13 @@ describe('reachOf', () => {
       at: [0.5, 0.1, 0.5],
     });
     assert.equal(walls, 1);
+  });
+});
+
+describe('underfootAt', () => {
+  it("is a track's bed on floor 20, and its platforms' tiles beside it", () => {
+    const station = { n: 20, x: 264_345n, y: 261_290n, v: 0.5 };
+    assert.equal(underfootAt({ ...station, u: 0.05 }), 'tile');
+    assert.equal(underfootAt({ ...station, u: 0.95 }), 'gravel');
   });
 });

@@ -3,7 +3,9 @@ import { clamp01 } from '@/scene/shared/lib/ease';
 import type { Underfoot } from '@/cube/shared/lib/acoustics';
 
 import {
+  chance,
   dying,
+  dyingEach,
   filterOf,
   noiseOf,
   ringing,
@@ -24,6 +26,8 @@ type Tread = Sounding & {
   /** The heel's weight. */
   thump: Struck;
   scuff: Scuff;
+  /** How many loose stones the scuff shifts a second, each heard by itself; left out where it is one smooth scrape. */
+  stones?: number;
   /** The hard edge of the first contact, 0 for none. */
   click: number;
 };
@@ -96,6 +100,14 @@ const TREADS: Record<Underfoot, Tread> = {
       { hz: 226, dies: 0.16, force: 0.2 },
     ],
   },
+  gravel: {
+    seconds: 0.34,
+    thump: { hz: 60, dies: 0.06, force: 0.45 },
+    scuff: { hz: 2900, dies: 0.34, force: 1.1, resonance: 0.6, sweep: -0.4 },
+    stones: 130,
+    click: 0.15,
+    modes: [],
+  },
   sand: {
     seconds: 0.3,
     thump: { hz: 46, dies: 0.07, force: 0.4 },
@@ -123,6 +135,9 @@ const TREADS: Record<Underfoot, Tread> = {
 export const stepSeconds = (footing: Underfoot): number =>
   TREADS[footing].seconds;
 
+/** Seconds one loose stone is heard shifting. */
+const STONE_DIES = 0.02;
+
 /** Seconds the first contact's click lasts. */
 const CLICK_DIES = 0.004;
 
@@ -143,13 +158,19 @@ export function footstep(
   seed: number,
   rate: number,
 ): Float32Array<ArrayBuffer> {
-  const { seconds, thump, scuff, click, modes } = TREADS[footing];
+  const { seconds, thump, scuff, stones = 0, click, modes } = TREADS[footing];
   const noise = noiseOf(seed);
   const tune = 1 + 0.08 * noise();
   const tunes = modes.map(() => tune * (1 + 0.02 * noise()));
   const push = 0.3 + 0.7 * clamp01(strength);
   const band = filterOf('band', rate);
+  const settling = stones > 0 ? dyingEach(STONE_DIES, rate) : 1;
+  let shifting = 1;
   return sampled(seconds, rate, (t) => {
+    shifting *= settling;
+    if (stones > 0 && chance(noise) < stones / rate) {
+      shifting = 0.25 + 0.75 * chance(noise);
+    }
     const scraped =
       band(
         noise(),
@@ -158,6 +179,7 @@ export function footstep(
       ) *
       Math.min(1, t / CLICK_RISES) *
       dying(t, scuff.dies) *
+      shifting *
       scuff.force;
     const rung = modes.reduce(
       (sum, mode, index) => sum + ringing(mode, t, tunes[index]),

@@ -21,6 +21,7 @@ export {
   groundAt,
   type Grounded,
   isLevel,
+  isOnBed,
   isSunk,
   LEVEL_FLOOR,
   mazeBuilt,

@@ -70,6 +70,8 @@ steps off a platform onto it, and comes back up by the steps.
   sixteen nearest to the eye, a quarter of them dead for good. Its walls are
   bare concrete and soot with cables along them, with no furniture, finds or
   mannequins; a column never stands on the bed or over its edge.
+- **Its gravel crunches** under whoever walks on it, the player, another or a
+  hunter (`underfootAt`), where a platform sounds of its tiles.
 - **A step off an edge is a fall**, faster and faster, with a landing; a hole
   over a track drops one all the way to the bed.
 

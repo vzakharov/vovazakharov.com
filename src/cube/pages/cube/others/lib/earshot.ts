@@ -1,13 +1,17 @@
 import { lerp } from '@/scene/shared/lib/ease';
 
+import type { Underfoot } from '@/cube/shared/lib/acoustics';
+import { themeOf } from '@/cube/entities/theme';
 import {
   type InRoom,
   type InRoomOf,
+  isOnBed,
   isPast,
   opens,
   placed,
   type Pose,
   type Room,
+  type Spotted,
   type Step,
   stepped,
   STEPS,
@@ -15,7 +19,14 @@ import {
   wallAcross,
   type Walls,
 } from '@/cube/entities/world';
+import { plantedWalls } from '@/cube/features/player';
 import { bearingOf, type Bearings, type Reach } from '@/cube/features/sound';
+
+/** What a foot comes down on at `at`: the floor of what the room is dressed as, or a track's bed. */
+export const underfootAt = (at: Spotted): Underfoot =>
+  isOnBed(plantedWalls, at)
+    ? 'gravel'
+    : themeOf(plantedWalls.dressOf(at)).sound.footing;
 
 /** A point of a room, in the room's own frame: `up` from its floor. */
 export type Spot = InRoomOf & {

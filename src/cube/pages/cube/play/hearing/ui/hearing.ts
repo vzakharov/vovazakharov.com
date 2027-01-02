@@ -51,7 +51,13 @@ import {
   type Heard,
 } from '../../../cast';
 import { FIRST_ROOM } from '../../../lens';
-import { beingsHeard, type Body, reachOf, showersNear } from '../../../others';
+import {
+  beingsHeard,
+  type Body,
+  reachOf,
+  showersNear,
+  underfootAt,
+} from '../../../others';
 import { cryingNear } from '../../../pinned';
 import { lastingHeard } from './lasting';
 import { telephone, type WithPhone } from './telephone';
@@ -105,7 +111,8 @@ const NO_BODIES = { beings: [], showers: [] };
 function placeOf(at: Whereabouts): { sound: Sound; scale: number } {
   if (isOutside(at)) return { sound: BEACH, scale: 1 };
   const { sound } = themeOf(plantedWalls.dressOf(at));
-  return { sound, ...pick(at, 'scale') };
+  const footing = underfootAt(at);
+  return { sound: { ...sound, footing }, ...pick(at, 'scale') };
 }
 
 /**

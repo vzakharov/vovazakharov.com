@@ -1,5 +1,6 @@
 import type { Pose, Room, Spotted } from '../../room';
 import type { Segment } from './convex';
+import { BED } from './flight';
 import {
   type Footing,
   heightAt,
@@ -13,6 +14,10 @@ export type Grounded = Partial<WithFooting>;
 /** How high the ground is at a place among some walls, from its floor's own level: 0, or less where a track runs. */
 export const groundAt = ({ footingOf }: Grounded, at: Spotted): number =>
   footingOf === undefined ? 0 : heightAt(footingOf(at), at);
+
+/** Whether one at a place among some walls stands on a track's bed. */
+export const isOnBed = (walls: Grounded, at: Spotted): boolean =>
+  groundAt(walls, at) === BED;
 
 /** What is in the way of a body by its feet: always, and of one who stands lower than it. */
 type Underfoot = { rails: Segment[]; ledges: Segment[] };

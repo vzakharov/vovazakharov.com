@@ -34,4 +34,9 @@ export {
   LEVEL_FLOOR,
   mazeBuilt,
 } from './model/footing';
-export { groundAt, type Grounded, underfootOf } from './model/underfoot';
+export {
+  groundAt,
+  type Grounded,
+  isOnBed,
+  underfootOf,
+} from './model/underfoot';

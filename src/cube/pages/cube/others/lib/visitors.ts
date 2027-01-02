@@ -13,7 +13,6 @@ import {
 } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
 import { yawBetween } from '@/cube/shared/lib/turn';
-import { themeOf } from '@/cube/entities/theme';
 import {
   type EyeRaised,
   type GroundPose,
@@ -37,7 +36,7 @@ import type {
 import { plantedWalls, WALK_STRIDE } from '@/cube/features/player';
 import type { Gaited, Living, SoundCue } from '@/cube/features/sound';
 
-import { heardAt } from './earshot';
+import { heardAt, underfootAt } from './earshot';
 import { EARSHOT } from './watching';
 
 /** Interpolate over one send interval. Steps and room changes go out immediately. */
@@ -79,11 +78,10 @@ export function footfall(
   });
   const distance = across ? sidesOff : from.roomsAway;
   if (distance >= EARSHOT) return null;
-  const { footing } = themeOf(plantedWalls.dressOf(source)).sound;
   return {
     kind: 'footfall',
     strength,
-    footing,
+    footing: underfootAt(source),
     scale: scale * side,
     seed: plantedWord(key),
     from: { ...from, roomsAway: distance },
