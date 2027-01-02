@@ -161,7 +161,7 @@ describe('the metro', () => {
         rolled.cutKind(METRO_FLOOR, wall),
       ),
     );
-    assert.deepEqual([METRO_LAYOUT, digest(kinds.join(','))], [3, 'f75f538f']);
+    assert.deepEqual([METRO_LAYOUT, digest(kinds.join(','))], [4, 'f75f538f']);
   });
 
   it('runs on its own floor alone', () => {

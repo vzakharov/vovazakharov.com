@@ -30,13 +30,7 @@ import {
   WEST,
 } from '../../grid';
 import { type IsEnd, Laying, NO_CORNERS } from './laying';
-
-/** A line of a town's: its corners in turn, each a border from the last. */
-export type Line = {
-  corners: readonly Corner[];
-  /** Which of them, by their places in `corners`, have a station. */
-  stops: ReadonlySet<number>;
-};
+import { joined, type Line, stopsOf } from './line';
 
 /** A line at one of its corners, `nthCorner` of them. */
 export type Pass = { line: Line; nthCorner: number };
@@ -81,9 +75,6 @@ const OWN = {
 const HUB = [6, 10] as const;
 /** How far from the ends of a town's side a line may cross it. */
 const GATE = [3, TOWN - 3] as const;
-/** How many borders apart stations are at the least, but where lines meet. */
-const APART = 2;
-
 const drawnFrom = (
   random: Random,
   [least, most]: readonly [number, number],
@@ -274,30 +265,6 @@ function passing(lines: readonly Line[]): Passing {
   return { along, at };
 }
 
-/**
- * Where a line has stations: at its ends, a town's side among them, where it
- * meets another, and between those no nearer than `APART` borders to the next.
- */
-function stopsOf(
-  corners: readonly Corner[],
-  isShared: (corner: Corner) => boolean,
-): Set<number> {
-  const stops = new Set(
-    [...corners.keys()].filter(
-      (nth) =>
-        nth === 0 || nth === corners.length - 1 || isShared(corners[nth] ?? -1),
-    ),
-  );
-  for (const nth of corners.keys()) {
-    const around = Array.from(
-      { length: 2 * APART - 1 },
-      (_, by) => nth + by - APART + 1,
-    );
-    if (!around.some((one) => stops.has(one))) stops.add(nth);
-  }
-  return stops;
-}
-
 /** A town with its two through lines alone, rolled for until there is a way for both. */
 function begun(gates: Gates, random: Random): WithHub & { laying: Laying } {
   for (;;) {
@@ -322,9 +289,11 @@ export function townBy(word: number, gates: Gates): Town {
   for (const corner of laying.lines.flat()) {
     (seen.has(corner) ? shared : seen).add(corner);
   }
-  const lines = laying.lines.map((corners) => ({
-    corners,
-    stops: stopsOf(corners, (corner) => shared.has(corner)),
-  }));
+  const lines = joined(
+    laying.lines.map((corners) => ({
+      corners,
+      stops: stopsOf(corners, (corner) => shared.has(corner)),
+    })),
+  );
   return { lines, hub, ...passing(lines) };
 }

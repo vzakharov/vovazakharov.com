@@ -61,6 +61,13 @@ describe('the lines of a town', () => {
     }
   });
 
+  it('go past no corner twice', () => {
+    for (const { lines } of TOWNS) {
+      for (const { corners } of lines)
+        assert.equal(new Set(corners).size, corners.length);
+    }
+  });
+
   it('are all one network', () => {
     for (const { lines, at } of TOWNS) {
       const met = new Set<Corner>(lines[0]?.corners);

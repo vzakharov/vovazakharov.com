@@ -10,7 +10,7 @@ import {
   type Spot,
   TOWN,
 } from '../../grid';
-import { type Pass, THROUGH_LINES, type Town } from './lines';
+import type { Pass, Town } from './lines';
 
 /** All the towns of the metro's floor. */
 export type Towns = {
@@ -94,56 +94,3 @@ export function haltBy(
     passing?.some(({ line, nthCorner }) => line.stops.has(nthCorner)) ?? false;
   return passing !== undefined && isHalt ? { at, town, on, passing } : null;
 }
-
-/** What goes as far as a crossroads. */
-export type Bound = { to: Crossroads };
-
-/** A way a line goes on from a station to the one it ends at, `by` the first crossroads on it and `past` every one, both of those among them. */
-export type Course = Bound & { by: Crossroads; past: readonly Crossroads[] };
-
-/**
- * The crossroads a line goes by from a corner of its town, by `step` along its
- * corners, as far as the station it ends at. Those that go on from town to town
- * mostly come back round to where they began, be it thousands of towns later,
- * and the rest end at the floor's edge: so each is taken to end at the next hub,
- * where its colour does.
- */
-function pastBy(
-  towns: Towns,
-  { at, town, line, nthCorner }: Leg,
-  step: -1 | 1,
-): Crossroads[] {
-  const { corners } = line;
-  const { hub, lines } = town;
-  const isHubAhead =
-    lines.indexOf(line) < THROUGH_LINES &&
-    (corners.indexOf(hub) - nthCorner) * step > 0;
-  const onward =
-    step === 1
-      ? corners.slice(nthCorner + 1)
-      : corners.slice(0, nthCorner).toReversed();
-  const inTown = isHubAhead ? onward.slice(0, onward.indexOf(hub) + 1) : onward;
-  const past = inTown.map((corner) => crossroadsIn(at, corner));
-  if (isHubAhead) return past;
-  const last = onward.at(-1) ?? corners[nthCorner];
-  const beyond = last === undefined ? null : passBeyond(towns, at, last);
-  return beyond === null
-    ? past
-    : [...past, ...pastBy(towns, beyond, beyond.nthCorner === 0 ? 1 : -1)];
-}
-
-/**
- * The ways each line at a station goes on from there, line by line as `passing`
- * has them: two, or one from where a line ends.
- */
-export const coursesFrom = (
-  towns: Towns,
-  { at, town, passing }: Halt,
-): ReadonlyArray<readonly Course[]> =>
-  passing.map((pass) =>
-    ([-1, 1] as const).flatMap((step) => {
-      const past = pastBy(towns, { at, town, ...pass }, step);
-      const [by, to] = [past[0], past.at(-1)];
-      return by === undefined || to === undefined ? [] : [{ by, to, past }];
-    }),
-  );

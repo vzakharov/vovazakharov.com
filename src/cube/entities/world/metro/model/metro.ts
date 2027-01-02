@@ -55,7 +55,7 @@ import {
  * `metro.test.ts` saying when: an answer kept across page loads, which holds
  * for the walls it was found among, is kept under it.
  */
-export const METRO_LAYOUT = 3;
+export const METRO_LAYOUT = 4;
 
 /**
  * Whether the doors between a station and the maze are openings as wide as the

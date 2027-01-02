@@ -91,6 +91,19 @@ describe('the names on a map', () => {
     assert.ok(first !== undefined && first.x < 500);
   });
 
+  it('make way for one that could go nowhere else', () => {
+    // So low a sheet that a name goes beside its mark alone, the second's on the left.
+    const dots = [dot('Hezcod', 100, 18), dot('Yorbip', 210, 18)];
+    const names = mapNames({
+      sheet: [0, 0, 240, 36],
+      dots,
+      lines: [],
+      lineThick: 10,
+      measure,
+    });
+    assert.deepEqual(new Set(textsOf(names)), new Set(['Hezcod', 'Yorbip']));
+  });
+
   it('leave out another line’s where there is no clear room for one', () => {
     const own = dot('Hezcod Park', 500, 300);
     const apart = { ...dot('Duknem End', 800, 300), isOfLine: false };

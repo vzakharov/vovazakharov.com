@@ -9,7 +9,12 @@ import {
 } from '@/cube/shared/lettering';
 import { colourBetween, cssHex, hex, toHex } from '@/cube/shared/lib/colour';
 import { stationDyes, stationLook } from '@/cube/entities/theme';
-import { type Chart, LINE_INKS, type Stop } from '@/cube/entities/world';
+import {
+  type Chart,
+  isCircleInk,
+  LINE_INKS,
+  type Stop,
+} from '@/cube/entities/world';
 
 import { mapNames } from '../lib/map-names';
 import {
@@ -35,11 +40,11 @@ const SHEET = {
 
 const PAPER = 0xe4_de_cc;
 const RULED = 0xcf_c8_b3;
-const INK = 0x1d_1b_18;
-/** The lines' colours, `LINE_INKS` of them: those from town to town first. */
+export const MAP_INK = 0x1d_1b_18;
+/** The lines' colours, `LINE_INKS` of them: those from town to town first, and circle lines' last. */
 export const LINE_DYES = [
   0xb3_26_2b, 0x1f_4f_a0, 0x2a_7a_3f, 0xd0_78_1a, 0x6c_3a_8c, 0x1b_8a_90,
-  0x7a_4a_2b, 0xc0_57_8e, 0x85_86_1e, 0x66_6a_72,
+  0x7a_4a_2b, 0xc0_57_8e, 0x85_86_1e, 0x66_6a_72, 0xf2_bd_1d, 0x86_cb_ea,
 ] as const;
 if (LINE_DYES.length !== LINE_INKS)
   throw new RangeError('Not a colour to a line');
@@ -49,6 +54,8 @@ const PALE = 0.36;
 
 /** How thick a line is drawn, how far from a corner it starts to turn, and how big the marks on it are, where a square of the map is `ROOMY` pixels or more; on a smaller one they shrink with it, down to `SMALLEST` of that. */
 const LINE = 11;
+/** How much of a circle line's thickness is its dark edges, and how much thicker than any other that makes it. */
+const EDGED = 5;
 const TURN = 22;
 const MARK = { plain: 8, change: 12, rim: 5 } as const;
 const ROOMY = 64;
@@ -136,7 +143,7 @@ export function drawStationMap(
       y: at.y + cap / 2,
     };
     write(text, cap, PAPER, start, BOARD_NIB + HALO);
-    write(text, cap, INK, start);
+    write(text, cap, MAP_INK, start);
   };
   const line = (
     points: readonly Point[],
@@ -163,7 +170,7 @@ export function drawStationMap(
     context.fillStyle = cssHex(isHere ? LINE_DYES[0] : PAPER);
     context.fill();
     context.lineWidth = scale * MARK.rim;
-    context.strokeStyle = cssHex(shade(INK, isOfLine));
+    context.strokeStyle = cssHex(shade(MAP_INK, isOfLine));
     context.stroke();
     if (!isHere) return;
     disc(at, radius + scale * 9);
@@ -217,18 +224,24 @@ export function drawStationMap(
       RULED,
     );
   }
-  for (const bend of bends) {
-    const { inkNumber, isOfLine } = bend;
-    const { start, turn, corner, after, end } = turned(bend);
-    context.lineWidth = scale * LINE;
+  const bent = (way: Way, thick: number, colour: number): void => {
+    const { start, turn, corner, after, end } = turned(way);
+    context.lineWidth = scale * thick;
     context.lineCap = 'round';
-    context.strokeStyle = cssHex(shade(LINE_DYES[inkNumber] ?? INK, isOfLine));
+    context.strokeStyle = cssHex(colour);
     context.beginPath();
     context.moveTo(start.x, start.y);
     context.lineTo(turn.x, turn.y);
     context.quadraticCurveTo(corner.x, corner.y, after.x, after.y);
     context.lineTo(end.x, end.y);
     context.stroke();
+  };
+  for (const along of Map.groupBy(bends, (bend) => bend.isOfLine).values()) {
+    for (const { inkNumber, isOfLine, ...way } of along)
+      if (isCircleInk(inkNumber))
+        bent(way, LINE + EDGED, shade(MAP_INK, isOfLine));
+    for (const { inkNumber, isOfLine, ...way } of along)
+      bent(way, LINE, shade(LINE_DYES[inkNumber] ?? MAP_INK, isOfLine));
   }
   const rideCap = Math.max(CAPS.leastRide, scale * CAPS.ride);
   const timed = rides.map(({ minutes, ...way }) => {
@@ -279,7 +292,7 @@ export function drawStationMap(
   for (const { isOfLine, capital, written } of names) {
     for (const row of written) {
       write(row.text, capital, PAPER, row, BOARD_NIB + HALO);
-      write(row.text, capital, shade(INK, isOfLine), row);
+      write(row.text, capital, shade(MAP_INK, isOfLine), row);
     }
   }
   context.restore();
@@ -287,18 +300,19 @@ export function drawStationMap(
   const key = TALL - FRAME - (FOOT - FRAME) / 2;
   const baseline = key + CAPS.key / 2;
   mark({ x: 60, y: key }, { isHere: true, isChange: false, isOfLine: true });
-  write('YOU ARE HERE', CAPS.key, INK, { x: 92, y: baseline });
+  write('YOU ARE HERE', CAPS.key, MAP_INK, { x: 92, y: baseline });
   // A ride as the map has it, between two stations.
   const [from, to] = [WIDE / 2 - 20, WIDE / 2 + 90].map((x) => ({ x, y: key }));
   const ownInk = bends.find(({ isOfLine }) => isOfLine)?.inkNumber ?? 0;
   if (from === undefined || to === undefined) return canvas;
-  line([from, to], LINE, LINE_DYES[ownInk] ?? INK);
+  if (isCircleInk(ownInk)) line([from, to], LINE + EDGED, MAP_INK);
+  line([from, to], LINE, LINE_DYES[ownInk] ?? MAP_INK);
   writeRide(rides[0]?.minutes ?? 1, CAPS.key, {
     x: (from.x + to.x) / 2,
     y: key,
   });
   for (const at of [from, to])
     mark(at, { isHere: false, isChange: false, isOfLine: true });
-  write('MIN BY TRAIN', CAPS.key, INK, { x: to.x + 28, y: baseline });
+  write('MIN BY TRAIN', CAPS.key, MAP_INK, { x: to.x + 28, y: baseline });
   return canvas;
 }

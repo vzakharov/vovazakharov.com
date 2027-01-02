@@ -6,6 +6,7 @@ import {
   boardFacets,
   type BoardShape,
   type Facet,
+  isCircleInk,
   ownWord,
   placed,
   type Platform,
@@ -17,7 +18,7 @@ import {
 
 import { BOARD_WIDE, letteredBoard } from '../../boards';
 import type { Boards, Scenery } from '../../mesh';
-import { drawStationMap, LINE_DYES } from './station-map-canvas';
+import { drawStationMap, LINE_DYES, MAP_INK } from './station-map-canvas';
 
 /** The plate with a station's name: 1.6 m by 35 cm on floor 1, over everyone's heads. */
 const PLATE: BoardShape = { width: 0.32, height: 0.07, hungAt: 0.365 };
@@ -48,9 +49,9 @@ type Said = {
 /** How wide the board is, no more than the wall keeps clear for one, and where its top hangs, level with a name's plate, and how tall a row of it is, all in room sides. */
 const WAYS = { wide: PLATE.width, top: 0.4, row: 0.042 };
 
-/** In pixels of its texture: round the rows, a line's colour beside each, and how far in the words start and end. */
+/** In pixels of its texture: round the rows, a line's colour beside each, a circle line's with an edge, and how far in the words start and end. */
 const EDGE = 14;
-const STRIPE = { from: 30, wide: 16, short: 12 };
+const STRIPE = { from: 30, wide: 16, short: 12, edge: 4 };
 const WORDS = [62, BOARD_WIDE - 34] as const;
 
 /** What goes before and after a line: an arrow on the side it points to. */
@@ -61,9 +62,12 @@ const ABOUT = {
   right: ['', ' →'],
 } as const satisfies Record<WayOn['pointed'], readonly [string, string]>;
 
-/** What a line is called: by where it goes, or, both ways at once, by what it runs between, which fits a row without the words that say what either is. */
-const called = ({ ends: [one = '', other] }: WayOn): string =>
-  other === undefined ? `to ${one}` : `${ownWord(one)} – ${ownWord(other)}`;
+/** What a line is called: by where it goes, or, both ways at once, by what it runs between, which fits a row without the words that say what either is; a circle line, which goes nowhere, by its next station, or as one. */
+function called({ inkNumber, ends: [one = '', other] }: WayOn): string {
+  const isOneWay = other === undefined;
+  if (isCircleInk(inkNumber)) return isOneWay ? `next ${one}` : 'Circle Line';
+  return isOneWay ? `to ${one}` : `${ownWord(one)} – ${ownWord(other)}`;
+}
 
 /** The board that tells the `ways` on from a station, a row to each: dark on bright, where a name's plate is bright on dark. */
 function waysBoard(ways: readonly WayOn[]): Said {
@@ -86,13 +90,19 @@ function waysBoard(ways: readonly WayOn[]): Said {
     );
     for (const [nth, way] of ways.entries()) {
       const top = EDGE + nth * row;
-      block(
-        hex(LINE_DYES[way.inkNumber] ?? dark),
-        STRIPE.from,
-        top + STRIPE.short,
-        STRIPE.wide,
-        row - 2 * STRIPE.short,
-      );
+      const line = [LINE_DYES[way.inkNumber] ?? dark, 0] as const;
+      const stripes = isCircleInk(way.inkNumber)
+        ? [[MAP_INK, STRIPE.edge] as const, line]
+        : [line];
+      for (const [colour, about] of stripes) {
+        block(
+          hex(colour),
+          STRIPE.from - about,
+          top + STRIPE.short - about,
+          STRIPE.wide + 2 * about,
+          row - 2 * STRIPE.short + 2 * about,
+        );
+      }
       const [before, after] = ABOUT[way.pointed];
       write(
         `${before}${called(way)}${after}`,
@@ -135,7 +145,9 @@ const boardId = (board: StationBoard): string =>
       ? board.ways.map((way) => `${way.pointed} ${called(way)}`)
       : []),
     ...(board.says === 'map'
-      ? board.platform.onward.map(({ name }) => name)
+      ? board.platform.onward.map(
+          ({ name, inkNumber }) => `${name} ${String(inkNumber)}`,
+        )
       : []),
   ].join('/');
 

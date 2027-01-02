@@ -2,6 +2,8 @@ import type { Named, WithText } from '@/kernel/shared/typings';
 
 import type { Point } from '@/scene/shared/lib/plane';
 
+import { memo } from '@/dice/shared/lib/memo';
+
 import type { Costed } from '@/cube/shared/lib/cheapest-first';
 import type { OfLine } from '@/cube/entities/world';
 
@@ -39,6 +41,8 @@ export type Lettered = InCapitals & OfLine & { written: readonly Row[] };
 const CAPS = [23, 20, 18, 16, 14, 12] as const;
 /** How high the others' are by that, and the least they are. */
 const OTHERS = { share: 0.7, least: 11 } as const;
+/** How many times more names are laid out at the smallest size, while some have no place. */
+const ANEW = 4;
 /** From one row's baseline to the next, and from a mark to its name, in capitals. */
 const ROW_STEP = 1.35;
 const OFF = 0.4;
@@ -83,6 +87,17 @@ const aboutSpot = ({ x, y }: Point, by: number): Box => [
   x + by,
   y + by,
 ];
+
+/** The least box round all of `boxes`, which whatever meets one of them meets. */
+const boxRound = (boxes: readonly Box[]): Box => {
+  const sides = (at: 0 | 1 | 2 | 3): number[] => boxes.map((box) => box[at]);
+  return [
+    Math.min(...sides(0)),
+    Math.min(...sides(1)),
+    Math.max(...sides(2)),
+    Math.max(...sides(3)),
+  ];
+};
 
 /** What a stretch takes up. */
 const stretched = ({ between: [a, b] }: Ruled, thick: number): Box => [
@@ -150,8 +165,8 @@ const isWithin = (
 /** Names of one size with a place on a sheet. */
 type Laid = InCapitals & { placed: readonly Placed[] };
 
-/** Those of a map's own line, and how ill they fit. */
-type Tried = Laid & { ill: number };
+/** Those of a map's own line, how ill they fit, and the stations whose names found no place. */
+type Tried = Laid & { ill: number; leftOut: readonly Dot[] };
 
 /** What another name of that line had better keep off: every line, every other mark, and the names there already. */
 type Near = Laid & {
@@ -178,20 +193,34 @@ function illAt(box: Box, { capital, stretches, others, placed }: Near): number {
   );
 }
 
-/** The names a map has in capitals `capital` high: each station's of its own line in the best place left for it. */
-function ownNames(
+/** The names a map has in capitals `capital` high: each station's of its own line in the best place left for it, `first` before the rest. */
+function namesAfter(
+  first: readonly Dot[],
   capital: number,
   { sheet, dots, lines, lineThick, measure }: Around,
 ): Tried {
   const placed: Placed[] = [];
+  const leftOut: Dot[] = [];
   const stretches = lines.map((stretch) => ({
     ...stretch,
     covers: stretched(stretch, lineThick),
   }));
   let ill = 0;
-  for (const dot of dots.filter((one) => one.isNamed && one.isOfLine)) {
-    const others = dots.filter((other) => other !== dot);
-    const [best] = waysToWrite(dot, capital, measure)
+  const own = dots.filter((one) => one.isNamed && one.isOfLine);
+  for (const dot of new Set([...first, ...own])) {
+    const ways = waysToWrite(dot, capital, measure);
+    const reach = boxRound(ways.map(({ covers }) => covers));
+    const near = {
+      capital,
+      placed,
+      stretches: stretches.filter(({ covers }) => meet(covers, reach)),
+      others: dots.filter(
+        (other) =>
+          other !== dot &&
+          meet(aboutSpot(other, other.radius + NEAR * capital), reach),
+      ),
+    };
+    const [best] = ways
       .filter(
         ({ covers }) =>
           isWithin(covers, sheet) &&
@@ -199,13 +228,26 @@ function ownNames(
       )
       .map((way) => ({
         way,
-        bad: illAt(way.covers, { capital, stretches, others, placed }),
+        bad: illAt(way.covers, near),
       }))
       .toSorted((a, b) => a.way.cost + a.bad - b.way.cost - b.bad);
     ill += best?.bad ?? ILL.nowhere;
-    if (best !== undefined) placed.push(best.way);
+    if (best === undefined) leftOut.push(dot);
+    else placed.push(best.way);
   }
-  return { capital, placed, ill };
+  return { capital, placed, ill, leftOut };
+}
+
+/** `tried` laid out anew while any names find no place, each time with those before the rest; the best of all those. */
+function anew(tried: Tried, around: Around): Tried {
+  let first: readonly Dot[] = [];
+  let [best, last] = [tried, tried];
+  for (let nth = 0; nth < ANEW && last.leftOut.length > 0; nth += 1) {
+    first = [...new Set([...last.leftOut, ...first])];
+    last = namesAfter(first, tried.capital, around);
+    if (last.ill < best.ill) best = last;
+  }
+  return best;
 }
 
 /** Those of the other lines' stations whose names have a place clear of every line and name after `own`, and not near another's mark; in smaller letters. */
@@ -220,13 +262,15 @@ function otherNames(
   ];
   const placed: Placed[] = [];
   for (const dot of dots.filter((one) => one.isNamed && !one.isOfLine)) {
+    const ways = waysToWrite(dot, capital, measure);
+    const reach = boxRound(ways.map(({ covers }) => covers));
     const marks = dots
       .filter((other) => other !== dot)
       .map((other) => aboutSpot(other, other.radius + NEAR * capital));
-    const way = waysToWrite(dot, capital, measure).find(
+    const near = [...taken, ...marks].filter((other) => meet(other, reach));
+    const way = ways.find(
       ({ covers }) =>
-        isWithin(covers, sheet) &&
-        [...taken, ...marks].every((other) => !meet(other, covers)),
+        isWithin(covers, sheet) && near.every((other) => !meet(other, covers)),
     );
     if (way === undefined) continue;
     taken.push(roomFor(way.covers, capital));
@@ -236,14 +280,25 @@ function otherNames(
 }
 
 /** The names on a map: all those of its own line, and smaller any other there is clear room for. */
-export function mapNames(around: Around): readonly Lettered[] {
+export function mapNames(on: Around): readonly Lettered[] {
+  // A width is in capitals, so one is measured once for every size that is tried.
+  const wides = memo<number>();
+  const around: Around = {
+    ...on,
+    measure: (text) => wides(text, () => on.measure(text)),
+  };
   const [first, ...smaller] = CAPS;
-  let best = ownNames(first, around);
+  let best = namesAfter([], first, around);
+  let smallest = best;
   for (const [nth, capital] of smaller.entries()) {
     const ill = (nth + 1) * ILL.smaller;
     if (best.ill <= ill) break;
-    const tried = ownNames(capital, around);
-    if (tried.ill + ill < best.ill) best = { ...tried, ill: tried.ill + ill };
+    smallest = namesAfter([], capital, around);
+    if (smallest.ill + ill < best.ill)
+      best = { ...smallest, ill: smallest.ill + ill };
   }
-  return [...otherNames(best, around), ...best.placed];
+  // None of the sizes had room for all: the smallest is the likeliest to.
+  const again = best.leftOut.length === 0 ? best : anew(smallest, around);
+  const own = again.leftOut.length < best.leftOut.length ? again : best;
+  return [...otherNames(own, around), ...own.placed];
 }

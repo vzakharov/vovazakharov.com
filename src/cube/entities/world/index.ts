@@ -7,6 +7,7 @@
 export {
   type Chart,
   type Charted,
+  isCircleInk,
   LINE_INKS,
   type OfLine,
   ownWord,

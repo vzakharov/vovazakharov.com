@@ -6,8 +6,11 @@
 
 export {
   type Bound,
+  circledBy,
   type Course,
   coursesFrom,
+} from './model/courses';
+export {
   crossroadsIn,
   type Halt,
   haltBy,
@@ -16,9 +19,9 @@ export {
   passBeyond,
   type Towns,
 } from './model/halts';
+export type { Line } from './model/line';
 export {
   gateBy,
-  type Line,
   type Pass,
   THROUGH_LINES,
   type Town,

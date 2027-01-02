@@ -11,7 +11,14 @@ import {
   type Towns,
   tracks,
 } from '../../line';
-import { type Chart, charts, LINE_INKS, type Stop } from './chart';
+import {
+  type Chart,
+  charts,
+  isCircleInk,
+  LINE_INKS,
+  type Platform,
+  type Stop,
+} from './chart';
 
 /** A floor of four towns by four laid by the dice of `seed`, each gate told alike from both its sides. */
 function floorBy(seed: number): Towns {
@@ -64,6 +71,17 @@ const isCounted = ({ name }: Stop): boolean => / (Central|Gate)$/.test(name);
 const isEnd = ({ platforms }: Stop): boolean =>
   platforms.every(({ onward }) => onward.length === 1);
 
+/** Whether a platform is a circle line's. */
+const isOnCircle = ({ onward }: Platform): boolean =>
+  onward.some(({ inkNumber }) => isCircleInk(inkNumber));
+
+/** Whether the line a map is of is a circle line. */
+const isOfCircle = ({ legs }: Chart): boolean =>
+  legs.some(({ isOfLine, inkNumber }) => isOfLine && isCircleInk(inkNumber));
+
+/** How many more stations, or crossroads, than ways between them the line a map is of has: one, but on a circle. */
+const extraOf = (chart: Chart): number => (isOfCircle(chart) ? 0 : 1);
+
 const CHARTS: readonly Chart[] = STOPS.flatMap(({ platforms }) =>
   platforms.map(({ chart }) => chart),
 );
@@ -83,7 +101,7 @@ describe('the map at a station', () => {
         } of own) {
           assert.ok(x > from[0] && x < to[0] && y > from[1] && y < to[1]);
         }
-        // In one piece from the station on, as many crossroads as stretches and one.
+        // In one piece from the station on, with a crossroads more than stretches but on a circle.
         const ownLegs = legs.filter(({ isOfLine }) => isOfLine);
         const reached = new Set([keyOf(at)]);
         for (let grown = 0; grown < reached.size; ) {
@@ -94,16 +112,17 @@ describe('the map at a station', () => {
             for (const end of ends) reached.add(end);
           }
         }
-        assert.equal(reached.size, ownLegs.length + 1);
+        assert.equal(reached.size, ownLegs.length + extraOf(chart));
         assert.ok(own.every((stop) => reached.has(keyOf(stop.at))));
       }
     }
   });
 
   it('has a ride from each station of its line to the next, as long as its way', () => {
-    for (const { rides, legs, stops } of CHARTS) {
+    for (const chart of CHARTS) {
+      const { rides, legs, stops } = chart;
       const own = stops.filter(({ isOfLine }) => isOfLine);
-      assert.equal(rides.length, own.length - 1);
+      assert.equal(rides.length, own.length - extraOf(chart));
       const long = rides.reduce((sum, { minutes }) => sum + minutes, 0);
       assert.equal(long, legs.filter(({ isOfLine }) => isOfLine).length);
       const middles = new Set(
@@ -177,8 +196,10 @@ describe('the map at a station', () => {
     const named = new Map(STOPS.map((stop) => [stop.name, stop]));
     for (const { name, platforms } of STOPS) {
       assert.ok(platforms.length > 0 && platforms.length <= 3);
-      for (const { onward } of platforms) {
+      for (const platform of platforms) {
+        const { onward } = platform;
         assert.ok(onward.length === 1 || onward.length === 2);
+        if (isOnCircle(platform)) continue;
         for (const [inkNumber, along] of Map.groupBy(
           onward,
           (way) => way.inkNumber,
@@ -207,11 +228,43 @@ describe('the map at a station', () => {
     );
     assert.ok(gates.length > 10);
     for (const { platforms } of gates) {
-      const ends = platforms.flatMap(({ onward }) =>
-        onward.map(({ name }) => name),
-      );
-      assert.equal(ends.length, 2);
+      const ends = platforms
+        .filter((platform) => !isOnCircle(platform))
+        .flatMap(({ onward }) => onward.map(({ name }) => name));
       assert.ok(ends.every((end) => end.endsWith(' Central')));
+    }
+  });
+
+  it('tells of a circle line by the next station either way, all round it', () => {
+    const next = new Map(
+      STOPS.flatMap(({ name, platforms }) =>
+        platforms
+          .filter((platform) => isOnCircle(platform))
+          .map(({ onward, chart }) => [
+            name,
+            { ways: onward.map((way) => way.name), chart },
+          ]),
+      ),
+    );
+    assert.ok(next.size > 20);
+    for (const [name, { ways, chart }] of next) {
+      const [one, other] = ways;
+      assert.ok(one !== undefined && other !== undefined && one !== other);
+      assert.ok(
+        ways.every((way) => next.get(way)?.ways.includes(name) === true),
+      );
+      const round = [other, name];
+      while (round.at(-1) !== other) {
+        const [before, at] = round.slice(-2);
+        const on = next.get(at ?? name)?.ways.find((way) => way !== before);
+        assert.ok(on !== undefined && round.length <= next.size);
+        round.push(on);
+      }
+      const own = chart.stops.filter(({ isOfLine }) => isOfLine);
+      assert.deepEqual(new Set(round), new Set(own.map((stop) => stop.name)));
+      assert.equal(round.length, own.length + 1);
+      const central = own.filter((stop) => stop.name.endsWith(' Central'));
+      assert.equal(central.length, 4);
     }
   });
 

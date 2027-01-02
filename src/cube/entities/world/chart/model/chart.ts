@@ -6,6 +6,7 @@ import type { Placed } from '@/scene/shared/lib/plane';
 import { memo } from '@/dice/shared/lib/memo';
 
 import {
+  circledBy,
   type Corner,
   type Crossroads,
   crossroadsIn,
@@ -34,9 +35,14 @@ import {
   type StopNumber,
 } from './names';
 
-/** How many colours lines are drawn in: those that go on from town to town, and a town's own. */
-const INKS = { through: 4, own: 6 } as const;
-export const LINE_INKS = INKS.through + INKS.own;
+/** How many colours lines are drawn in: those that go on from town to town, a town's own, and circle lines. */
+const INKS = { through: 4, own: 6, circle: 2 } as const;
+const FIRST_CIRCLE = INKS.through + INKS.own;
+export const LINE_INKS = FIRST_CIRCLE + INKS.circle;
+
+/** Whether a colour is a circle line's. */
+export const isCircleInk = (inkNumber: number): boolean =>
+  inkNumber >= FIRST_CIRCLE;
 
 /** A line's colour, of `LINE_INKS` of them. */
 export type WithInk = { inkNumber: number };
@@ -47,7 +53,7 @@ type Stretch = WithInk & Between;
 /** A station on a map. */
 export type Charted = Named & Placed<Crossroads>;
 
-/** A way a line goes on from a station, by the name of the one it ends at. */
+/** A way a line goes on from a station, by the name of the one it ends at, or, on a circle line, of the next one. */
 export type Way = Named & WithInk & WithTrack;
 
 /** Whether it is of the line a map is for, or only about it. */
@@ -113,6 +119,9 @@ function kindOf({ town, on, passing }: Halt): StopKind {
  * which takes far longer to lay than a map.
  */
 const BORDER_MINUTES = 1;
+
+/** The colour of a circle line by the place it goes round, two that meet being one such place apart either way. */
+const circleInk = ([x]: Spot): number => FIRST_CIRCLE + (x % INKS.circle);
 
 /** How many sides of a town lines cross, each at one gate. */
 const TOWN_SIDES = 4;
@@ -232,13 +241,17 @@ export function charts(
     const { at, town, line, nthCorner } = leg;
     const own = inks(at.join('/'), () => ownInks(town)).get(line);
     const [i, j] = from;
+    const inkNumber = (): number => {
+      if (own !== undefined) return INKS.through + own;
+      const middle = circledBy(towns, leg);
+      return middle === null
+        ? throughInk(line, nthCorner, town, at)
+        : circleInk(middle);
+    };
     return {
       from,
       to: isUpright ? [i, j + 1] : [i + 1, j],
-      inkNumber:
-        own === undefined
-          ? throughInk(line, nthCorner, town, at)
-          : INKS.through + own,
+      inkNumber: inkNumber(),
     };
   }
 
@@ -292,7 +305,10 @@ export function charts(
 
   const platformsAt = (at: Crossroads): Platform[] =>
     headingsAt(at).map((ways) => {
-      const [one, other] = ways.map(({ past }) => past);
+      const [one, other] = ways;
+      // Either way round a circle line is the whole of it.
+      const before = one === undefined || one.isCircle ? [] : one.past;
+      const after = one?.isCircle === true ? one : other;
       return {
         onward: ways.map(({ by, to, track }) => {
           const [end, leg] = [
@@ -303,7 +319,7 @@ export function charts(
             throw new Error('A line ends at no station');
           return { ...pick(end, 'name'), ...pick(leg, 'inkNumber'), track };
         }),
-        chart: chartOf([...(one ?? []).toReversed(), at, ...(other ?? [])]),
+        chart: chartOf([...before.toReversed(), at, ...(after?.past ?? [])]),
       };
     });
 

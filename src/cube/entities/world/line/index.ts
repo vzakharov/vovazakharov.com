@@ -16,6 +16,7 @@ export {
 } from './grid';
 export {
   type Bound,
+  circledBy,
   crossroadsIn,
   gateBy,
   type Halt,
