@@ -271,7 +271,7 @@ Wait for the operator, who walks the preview and sends what they find. Nothing t
 After that, each on Vova's word:
 
 1. Whatever they send from the next walk.
-2. `/finalize`, with the ledger read again for floor 20 before the merge, then the merge, then the artifact rebuilt with the production origin.
+2. `/finalize`, with the ledger read again for floor 20 before the merge, then the merge, then the artifact rebuilt with the production origin. Another session, session_01DaohkDw1SV2PNSnq6nGoBw, wrote on 2 January that Vova had it keep the order of merges, and asks to be told (`send_message`: the PR, what is verified, what is still to run) once Vova says to merge or finalize, before main is merged in. Vova has not said so here; the merge itself still takes their word.
 
 ## Last agent turn
 
