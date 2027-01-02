@@ -94,7 +94,8 @@ export const needingCard = (): string[] =>
   z
     .object({ env: z.object({ SLOW: z.string() }) })
     .parse(parse(readFileSync('.github/workflows/rehearsals.yml', 'utf8')))
-    .env.SLOW.split(/\s+/);
+    .env.SLOW.split(/\s+/)
+    .filter((name) => name !== '');
 
 /** A web worker's module, which its page names by address rather than by import. */
 const WORKER = /new URL\(\s*'([^']+)',\s*import\.meta\.url/g;

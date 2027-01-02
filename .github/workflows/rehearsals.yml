@@ -18,7 +18,7 @@ permissions:
 env:
   # Too slow to draw without a card: `pnpm on:gpu rehearse:<name>` plays them.
   # .claude/rules/rehearsals.md says when one joins.
-  SLOW: attack cube refuge rooms score
+  SLOW: ''
 
 jobs:
   pick:
