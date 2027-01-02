@@ -25,7 +25,7 @@ import path from 'node:path';
 import { z } from 'zod';
 
 import { CUBE_BACKEND } from '@/cube/shared/backend-protocol';
-import { type Night, nightsFrom, roomAt } from '@/cube/entities/world';
+import { type Night, nightAt, roomAt } from '@/cube/entities/world';
 import { CREATURES, type OfCreature } from '@/cube/features/creatures';
 import { plantedPace } from '@/cube/features/player';
 
@@ -73,9 +73,7 @@ async function nightOf(
   assert.ok(hung?.about === 'drawing', `${name} hangs nowhere`);
   const { room } = hung;
   const pace = plantedPace(roomAt(room));
-  const [night] = nightsFrom(pace, { epochMs: worldNow() + INTO }, 1);
-  assert.ok(night);
-  return { ...night, room };
+  return { ...nightAt(pace, { epochMs: worldNow() + INTO }), room };
 }
 
 /** Has `act` take a player to their creature for nothing, and tell them there where its hours are. */

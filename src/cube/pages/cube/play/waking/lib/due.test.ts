@@ -2,25 +2,21 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
 import { type Pinned, UNALTERED } from '@/cube/entities/ledger';
-import {
-  nightsFrom,
-  restroomPace,
-  roomKey,
-  showingAt,
-} from '@/cube/entities/world';
+import { nightAt, roomKey, showingAt } from '@/cube/entities/world';
 import { CREATURES, homeOf } from '@/cube/features/creatures';
+import { plantedPace } from '@/cube/features/player';
 
-import { inside, rolled } from '../../../creatures/index.test-only';
+import { rolled } from '../../../creatures/index.test-only';
 import { wakingDue } from './due';
 
 const [creature] = CREATURES;
 if (creature === undefined) throw new Error('No creature');
 const { name, pinnedAt } = creature;
 const room = homeOf(rolled, creature, () => false);
-const pace = restroomPace(room, inside(room).grain);
-const [night] = nightsFrom(pace, { epochMs: Date.UTC(2027, 0, 1) }, 1);
-if (night === undefined) throw new Error('No night');
-const { stirsAt, outAt, backAt } = night;
+const pace = plantedPace(room);
+const { stirsAt, outAt, backAt } = nightAt(pace, {
+  epochMs: Date.UTC(2027, 0, 1),
+});
 const { endsAt } = showingAt(pace, { epochMs: stirsAt });
 
 /** What is due at `epochMs` of those `woken`, with the creature's drawing hung as `pinned` says. */
