@@ -2,7 +2,7 @@ items:
   - id: z-metro-walked
     type: zone
     updated: [2027-01-02T11:30:00.000Z, agent:cube]
-    box: [21636, -680, 2486, 1530, blue]
+    box: [21636, -680, 2486, 1790, blue]
     icon: 🚇
     text: 'The metro, once Vova had walked it'
   - id: metro-img-arch
@@ -116,4 +116,18 @@ items:
     box: [21664, 530, 380, green]
     icon: ⭕
     text: 'Some lines go round in a circle, 70 to 106 minutes all the way. Four towns have to agree on it without asking anybody else, and about one foursome in sixteen does. There’s no last station, so the signs name the next one. That was Vova’s idea'
+    fresh: true
+  - id: metro-img-ring
+    type: image
+    updated: [2027-01-02T11:38:00.000Z, agent:cube]
+    box: [22074, 530, 790]
+    src: images/metro-game-ring.webp
+    text: 'A circle line’s map. The yellow goes all the way round'
+    fresh: true
+  - id: metro-img-ring-ways
+    type: image
+    updated: [2027-01-02T11:38:00.000Z, agent:cube]
+    box: [22894, 530, 790]
+    src: images/metro-game-ring-ways.webp
+    text: 'The same line’s signs: the next station either way'
     fresh: true
