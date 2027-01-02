@@ -48,6 +48,7 @@ import {
   sheetIsUp,
 } from './lib/rehearsal-strokes';
 
+import { FADES_LET_GO, fadesHeldAt } from '@/cube/scripts/lib/fading';
 import { flag } from '@/kernel/scripts/lib/argv';
 import { say } from '@/kernel/scripts/lib/say';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
@@ -79,10 +80,7 @@ const passes = async (page: PlayerPage, line: string): Promise<void> =>
         page,
         `(() => {
           if (!document.body.innerText.includes(${JSON.stringify(line)})) return false;
-          for (const told of document.getAnimations()) {
-            told.pause();
-            told.currentTime = 3000;
-          }
+          ${fadesHeldAt(3000)}
           return true;
         })()`,
       ),
@@ -121,10 +119,7 @@ const COPIED = `(() => {
 const shoot = async (what: string, by: PlayerPage): Promise<void> => {
   await by.drawn(2);
   await by.shoot(path.join(FRAMES, `${what}.jpg`));
-  await by.evaluate(
-    'for (const told of document.getAnimations()) told.play();',
-    z.unknown(),
-  );
+  await by.evaluate(FADES_LET_GO, z.unknown());
 };
 
 const NOBODYS = (): boolean => false;

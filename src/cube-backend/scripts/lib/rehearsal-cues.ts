@@ -6,6 +6,7 @@ import { SLOW_FRAME_MS } from './rehearsal-clock';
 import type { PlayerPage } from './rehearsal-page';
 import type { Clocked } from './rehearsal-rig';
 
+import { fadesHeldAt } from '@/cube/scripts/lib/fading';
 import { flag } from '@/kernel/scripts/lib/argv';
 import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
@@ -61,9 +62,7 @@ export const isSo = async (
 
 /**
  * Stops whatever comes and goes by itself on `page` once `isUp`, page source,
- * holds: that goes by the machine's own clock, and a slow machine takes its
- * picture long after. Ask before it can have gone: what has is waited for
- * forever.
+ * holds. Ask before it can have gone: what has is waited for forever.
  */
 export const keptUp = async (
   page: PlayerPage,
@@ -73,10 +72,7 @@ export const keptUp = async (
     `new Promise((done) => {
       const look = () => {
         if (!(${isUp})) return requestAnimationFrame(look);
-        for (const each of document.getAnimations()) {
-          each.pause();
-          each.currentTime = 700;
-        }
+        ${fadesHeldAt(700)}
         done();
       };
       look();

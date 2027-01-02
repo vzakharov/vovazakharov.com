@@ -1,0 +1,11 @@
+{
+  "pr": 391,
+  "verdicts": [
+    {
+      "comment": 5121576884,
+      "about": "Retire `pnpm on:gpu`, now that no rehearsal needs a rented card",
+      "verdict": 0,
+      "why": "Turned down flat in the session: \"no, keeping\". No reason given."
+    }
+  ]
+}

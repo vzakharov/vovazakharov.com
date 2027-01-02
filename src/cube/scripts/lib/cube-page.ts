@@ -12,6 +12,8 @@ import {
   PLAY_QUERY,
 } from '@/cube/pages/cube/index.node-safe';
 
+import { fadesHeldAt } from './fading';
+
 import { flag } from '@/kernel/scripts/lib/argv';
 import { withPageServer } from '@/kernel/scripts/lib/page-server';
 import { poll } from '@/kernel/scripts/lib/poll';
@@ -260,10 +262,7 @@ export async function withCubePage(
       openInventory: async (held) => run(call('openInventory', source(held))),
       carry: async (carried) => {
         await run(call('carry', source(carried)));
-        // The row fades on the page's clock, which a slow frame outlasts.
-        await run(
-          "for (const told of document.getAnimations()) if (told.animationName?.includes('row-told')) { told.pause(); told.currentTime = 500; }",
-        );
+        await run(fadesHeldAt(500, 'row-told'));
       },
       asPhone: async () => phoned(tab.send),
       setClock,
