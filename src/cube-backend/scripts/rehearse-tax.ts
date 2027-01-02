@@ -37,7 +37,6 @@ import {
 } from './lib/rehearsal-places';
 import { rehearsed } from './lib/rehearsal-rig';
 
-import { phoned } from '@/cube/scripts/lib/cube-page';
 import { say } from '@/kernel/scripts/lib/say';
 
 const FRAMES = framesIn('tax');
@@ -367,7 +366,7 @@ await rehearsed(async (rig) => {
   );
   await taxedFor(page, HOME, 1, 4);
 
-  await phoned(page.send);
+  await page.phoned(true);
   await turnedUp(FAR);
   await shootOwed('owed-on-a-phone');
   await tappedBack(page);

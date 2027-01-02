@@ -41,7 +41,8 @@ const THERE_MS = SOCKET_LIMITS.silence / 6;
  * have read, they wait for it. Its display refreshes by `clock` too, or by the
  * machine's while that stands still, so the cube draws at every refresh.
  * `window.drawn` counts the frames handed out, one for each loop that asked:
- * the scene's and the map's alike. The page keeps what it hears from the world
+ * the scene's and the map's alike. Given a number, `window.drawOnly` has it
+ * hand out frames at that many refreshes more and then none. The page keeps what it hears from the world
  * in `window.told` and what it says of arcade machines in `window.sat`. It
  * tells the world it is there by the machine's time, as the world waits for
  * that: by its own, it would say nothing while its clock stands still, and be
@@ -71,15 +72,19 @@ export const pageOnClock = (clock: RehearsalClock): string => `(() => {
   window.drawn = 0;
   const asked = new Map();
   let asks = 0;
+  let left = Infinity;
+  window.drawOnly = (refreshes) => { left = refreshes; };
   let refreshed = -Infinity;
   let seen = -Infinity;
   const refresh = () => {
     frame(refresh);
+    if (left <= 0 || asked.size === 0) return;
     const time = performance.now();
     const isStill = time === seen;
     seen = time;
     if (!isStill && time < refreshed + ${String(REFRESH_MS)}) return;
     refreshed = time;
+    left -= 1;
     for (const [id, call] of [...asked]) {
       if (!asked.delete(id)) continue;
       window.drawn += 1;

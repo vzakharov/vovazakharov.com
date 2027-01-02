@@ -49,7 +49,6 @@ import {
   sheetIsUp,
 } from './lib/rehearsal-strokes';
 
-import { phoned } from '@/cube/scripts/lib/cube-page';
 import { flag } from '@/kernel/scripts/lib/argv';
 import { say } from '@/kernel/scripts/lib/say';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
@@ -332,7 +331,7 @@ async function redeemed(rig: Rig): Promise<void> {
 
 async function tapped({ player }: Rig): Promise<void> {
   const page = await player();
-  await phoned(page.send);
+  await page.phoned(true);
   await page.standAt(eyeOut(HOME));
   await grant(page, '3', 1);
   await passes(page, 'Somebody has sent you a cubon');

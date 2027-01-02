@@ -29,6 +29,7 @@ function pageAt(rate: number, everyMs: number) {
   const page = {
     drawn: 0,
     hurry: (next: RehearsalClock): unknown => next,
+    drawOnly: (refreshes: number): unknown => refreshes,
     Date: { now: () => Math.floor(real) },
     performance: {},
     WebSocket: Line,
@@ -105,6 +106,22 @@ describe('pageOnClock', () => {
     }
     assert.equal(drawn(), page.drawn);
   });
+
+  for (const rate of [1, 0])
+    it(`draws as often as it is told and no more, on a clock at ${String(rate)}`, () => {
+      const { page, refresh } = pageAt(rate, 1000 / 60);
+      const drawn = looped(page);
+      const over = (refreshes: number): number => {
+        const before = drawn();
+        for (let at = 0; at < refreshes; at += 1) refresh();
+        return drawn() - before;
+      };
+      over(10);
+      page.drawOnly(4);
+      assert.equal(over(20), 4);
+      page.drawOnly(Infinity);
+      assert.equal(over(20), 20);
+    });
 
   it('has the world answer at every clock it is given, and no other socket', () => {
     const { page, goAt } = pageAt(1, 1000 / 60);
