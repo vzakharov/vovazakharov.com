@@ -1,0 +1,102 @@
+{
+  "total": {
+    "inputTokens": 16,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 105516,
+    "cacheReadTokens": 792556,
+    "outputTokens": 6072,
+    "thinkingTokens": 2054,
+    "responses": 7,
+    "costUsd": 1.1241432
+  },
+  "estimate": {
+    "at": "2027-01-02T06:48:00.458Z",
+    "subjectLine": "docs: judged whether cube floors 9 and 33 are distinct enough",
+    "parts": [
+      {
+        "hours": 0.5,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "comparing two floors' premise, look, props and sound against their chapter siblings needs a designer's judgement of what a player would remember"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2027-01-02T06:47:32.708Z",
+    "contextTokens": 105796,
+    "spend": {
+      "inputTokens": 4,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 43632,
+      "cacheReadTokens": 162080,
+      "outputTokens": 1143,
+      "thinkingTokens": 47,
+      "responses": 2,
+      "costUsd": 0.40434800000000004
+    }
+  },
+  "sessionId": "740d1547-70fc-5cff-ad0d-e71be37933a7",
+  "branch": "claude/stoic-ramanujan-0gzvbu",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "trying to figure out if there's enough conceptual difference between cube's floors 9 and 33 (screenshots in case numbering's changed since it was snapshotted on…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkBbuBp79qXYfeuEahf",
+  "operator": "vzakharov",
+  "firstResponseAt": "2027-01-02T06:47:16.493Z",
+  "lastResponseAt": "2027-01-02T06:48:17.206Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 16,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 105516,
+    "cacheReadTokens": 792556,
+    "outputTokens": 6072,
+    "thinkingTokens": 2054,
+    "responses": 7,
+    "costUsd": 1.1241432
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 16,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 105516,
+      "cacheReadTokens": 792556,
+      "outputTokens": 6072,
+      "thinkingTokens": 2054,
+      "responses": 7,
+      "costUsd": 1.1241432
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 7,
+    "matched": 7,
+    "matchedTableUsd": 1.1241432,
+    "matchedEventUsd": 1.1241432000000002,
+    "unseen": {},
+    "lastAt": "2027-01-02T06:48:17.217Z"
+  },
+  "operatorWords": {
+    "chat": 30,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}
