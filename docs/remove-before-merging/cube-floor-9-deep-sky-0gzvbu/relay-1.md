@@ -1,4 +1,4 @@
-# Relay 1: floor 9 of the cube, a deep painted sky that stays a wall
+# Relay 1: floor 9 of the cube, a deep painted sky that stays a wall, and a free trip home for the broke
 
 ## Standing constraints
 
@@ -23,10 +23,14 @@ Operator: Vova Zakharov (`vzakharov`), on preview and GitHub from elsewhere.
    - **Agent**: published to preview 2, opened PR #389, asked how often the sky should go wrong and whether the walls and ceiling should share one depth formula (recommended leaving it). After `/five-percent`: reported the straight-cut ceiling patches as a real flaw and recommended fixing them before merge; offered the odds by the shared hour; offered a frame-rate measurement on a rented card, about $0.25 at most.
 5. **Operator**: "the counter-moving ceiling is kind of distracting"
    - **Agent**: took the wrong-way clouds and `WRONG_WAY_ONE_IN` out, checked the direction on two stills a step apart, updated the PR body and the squash proposal, republished to preview 2. Said the PR comment about the odds is settled by this and can be closed, and asked again whether to fix the ceiling patches on this branch and republish. Once the build landed, said it was live and repeated that one question (verbatim in Last agent turn).
+6. **Operator**: "a small ride-along fix before we finalize: i realized teleporting is refused when you're low on cubles -- that should never be the case. basically once you're broke, everything comes for free"
+   - **Agent**: read it as: a tax never stops anybody. Made the trip to one's own room free for whoever is short of its tax, on the server and on the button; left purchases refused when short, and asked whether "everything" was meant to cover those too.
 
 ## Intent
 
 Floor 9 should exaggerate its lie: an outdoors with real depth that is unmistakably a painted wall, uncanny and never simply outside, and a floor of its own beside 15 and 33. Ruled out by the operator: taking the slides off 9 (they make sense there), and the counter-moving ceiling, tried and found distracting.
+
+The ride-along: being low on cubles must never stop anybody from teleporting.
 
 ## Decisions
 
@@ -37,23 +41,27 @@ Floor 9 should exaggerate its lie: an outdoors with real depth that is unmistaka
 - **The wrong-way ceiling removed outright rather than made rare.** The operator's word was "distracting", so the constant went with the effect. Rolling it by the hour was the way back in if they ever want it rare; they have not asked.
 - **`behind` and `above` left as two pieces of the same arithmetic**: sharing would edit `shape.wgsl`, which the aquarium and the ice rink use too, for one line. Raised with the operator, unanswered.
 
+- **The ride-along covers taxes, not purchases.** Every other tax already let the broke off, so the trip home was the odd one out; free matches, pens and rooms would turn the cube's economy inside out, so that reading waits for the operator's word.
+- **`going` calls `charged` and ignores a shortfall, rather than `levied`**, which would also put a "tax paid" tag on the screen that a trip home has never shown.
+
 ## Errors and dead ends
 
 - The first POST of the PR returned "unexpected end of JSON input" and had created nothing; checked, retried, one PR exists.
 - Shooting a floor while its shader is being edited gives a blank frame.
 - A frame takes over a minute here, in software: three frames are several minutes, and say nothing of the frame rate.
+- Renting a card for `pnpm on:gpu rehearse:rooms` was blocked by auto mode, and not retried.
 
 ## State
 
-- Branch `claude/cube-floor-9-deep-sky-0gzvbu`, clean and pushed; the last commit before this file is c52f0f5eb. `origin/main` is two commits ahead (#386, #388), not merged in: that is `/finalize`'s.
+- Branch `claude/cube-floor-9-deep-sky-0gzvbu`, clean and pushed. The ride-along is 76601e935. `origin/main` is a few commits ahead (#386, #388, #391), not merged in: that is `/finalize`'s.
 - PR https://github.com/vzakharov/vovazakharov.com/pull/389: draft, open, mergeable, body current. Squash proposal comment current, tracked as `squash-message.md` beside this file.
 - **Two `/five-percent` proposals open, unanswered on GitHub**:
   - critical, https://github.com/vzakharov/vovazakharov.com/pull/389#discussion_r5121395358: the ceiling's peeled patches are cut in a straight line where two rooms meet, since `bare` salts by the room. Proposed: one salt for the whole floor on the ceiling, walls as they are. Not built.
   - optional, https://github.com/vzakharov/vovazakharov.com/pull/389#discussion_r5121395362: the odds by the hour. Moot, the constant being gone.
-- Preview slot 2 holds vova built from 1a10e817c, the latest visible change: https://preview2.vovazakharov.com/cube?cheated_to=9. This branch republishes there after each visible change it pushes, unasked.
-- No plan file. `./scripts/vet.sh` has not run on this branch. `/polish` ran up to 76a8dcfc6; 1a10e817c came after it.
+- Preview slot 2 holds vova built from 76601e935, the latest visible change: https://preview2.vovazakharov.com/cube?cheated_to=9. This branch republishes there after each visible change it pushes, unasked.
+- No plan file. `./scripts/vet.sh` has not run on this branch. `/polish` ran up to 76a8dcfc6; 1a10e817c and 76601e935 came after it. For the ride-along: type-check, lint of the touched files and 62 of the world's tests passed; a short throwaway browser run in software bought a room with every cuble, read "Go there for free" on the button and got home with 0 left; `rehearse:rooms`, changed to go home broke, has not been played.
 - Nothing running: dev server stopped, no PR subscription, no scheduled check-in.
-- Estimate, whole job, left as it stands since what remains is minor: 4 h senior technical-artist (layered parallax in a procedural shader, tuned by eye against renders) + 1 h senior game-designer (what makes a painted outdoors uncanny rather than a window).
+- Estimate, whole job, left as it stands since what remains is minor: 4 h senior technical-artist (layered parallax in a procedural shader, tuned by eye against renders) + 1 h senior game-designer (what makes a painted outdoors uncanny rather than a window) + 0.5 h senior gameplay-programmer (the free trip home).
 
 ## Pointers
 
@@ -66,12 +74,13 @@ Floor 9 should exaggerate its lie: an outdoors with real depth that is unmistaka
 
 ## Next step
 
-Wait for the operator. Their last request, "the counter-moving ceiling is kind of distracting", is done and live on preview 2.
+Wait for the operator. Their last request, the free trip home, is done.
 
 Asked and not answered:
 
 1. Whether to fix the ceiling's straight-cut patches on this branch and republish to preview 2. Recommended, before the merge. On a yes: `/go` § "Planless entry", and answer the critical thread on GitHub with the commit.
-2. Whether to rent a card for the frame-rate measurement.
+2. Whether to rent a card for the frame-rate measurement of floor 9, and to play `pnpm on:gpu rehearse:rooms`.
+3. Whether "everything comes for free" was meant to cover purchases as well.
 
 Landing it is `/finalize`, on their word.
 
