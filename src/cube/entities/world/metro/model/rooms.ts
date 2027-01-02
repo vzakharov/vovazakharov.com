@@ -69,10 +69,12 @@ export type Grounded = {
   groundOf: (room: Room) => Ground;
 };
 
-export type Grounds = WithStations &
+/** What ground each room is, and of what station. */
+export type StationGrounds = Grounded & WithStations;
+
+export type Grounds = StationGrounds &
   WithBackrooms &
-  WithCameras &
-  Grounded & {
+  WithCameras & {
     /** The stretches of track no further than `SPANS_BY` rooms from the square of `CELL_SIDE` rooms a room is in, none on any other floor. */
     spansBy: (room: Room) => readonly Span[];
   };

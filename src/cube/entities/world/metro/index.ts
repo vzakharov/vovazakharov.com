@@ -18,6 +18,7 @@ export {
   type Grounds,
   METRO_FLOOR,
   ROOM_GROUNDS,
+  type StationGrounds,
   TRACK_CLEAR,
   type WithCameras,
   type WithDresses,

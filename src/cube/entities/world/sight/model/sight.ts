@@ -74,7 +74,7 @@ export function seenFrom(seat: Room, far: number, walls: Walls): Room[] {
       const through = linesWithin(lines, band.edges[edge], within);
       if (through.length === 0) continue;
       const [west, east] = reachBetween(through, into.edges);
-      for (const { area, key, across } of into.pieces) {
+      for (const { area, key, across } of into.parts) {
         if (across[0] < east && across[1] > west) seen.set(key, area.room);
       }
       walk(into, through, edge);
@@ -82,7 +82,7 @@ export function seenFrom(seat: Room, far: number, walls: Walls): Room[] {
   };
   for (const area of areasOf(walls, seat)) {
     for (const band of bandsOf(area)) {
-      for (const { area: one, key, across } of band.pieces) {
+      for (const { area: one, key, across } of band.parts) {
         seen.set(key, one.room);
         if (areaKey(one) !== areaKey(area)) continue;
         for (const lines of linesOver(across, band.edges, most)) {

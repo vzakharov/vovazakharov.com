@@ -3,12 +3,7 @@ import { CEILING_HEIGHT, WALL_HALF } from '@/cube/shared/lib/room-shape';
 import type { Sides } from '@/cube/shared/lib/sides';
 
 import type { RolledMaze } from '../../maze';
-import {
-  dressOf,
-  type Grounded,
-  type WithDresses,
-  type WithStations,
-} from '../../metro';
+import { dressOf, type StationGrounds, type WithDresses } from '../../metro';
 import {
   type DoorWall,
   isInnerWall,
@@ -38,8 +33,7 @@ export type Doored = Walls & Doors;
 export type Laid = Doored &
   WithArches &
   WithRestrooms &
-  Grounded &
-  WithStations &
+  StationGrounds &
   WithDresses &
   Slanted;
 

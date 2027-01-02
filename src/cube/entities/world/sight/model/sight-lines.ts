@@ -1,8 +1,10 @@
+import type { Sloped } from '@/scene/shared/lib/plane';
+
 /** What lies between two places of one axis, in room sides from the north-west corner of the eye's room. */
 export type Stretch = readonly [from: number, to: number];
 
-/** A straight line that is no row's: `at` east where it crosses the eye's room's north side, and `slope` farther for each room side south. */
-type Line = { at: number; slope: number };
+/** A straight line that is no row's: `crossing` is how far east it crosses the eye's room's north side, and `slope` how much farther it is for each room side south. */
+type Line = Sloped & { crossing: number };
 
 /** Some of the lines there are: those inside the convex figure with these corners, each line being a point of it. */
 export type Lines = readonly Line[];
@@ -10,8 +12,8 @@ export type Lines = readonly Line[];
 /** What a line has to clear an edge by, in room sides, touching it being no way past. */
 const GRAZE = 1e-9;
 
-const eastAt = ({ at, slope }: Line, south: number): number =>
-  at + slope * south;
+const eastAt = ({ crossing, slope }: Line, south: number): number =>
+  crossing + slope * south;
 
 /** Those of `lines` that `clears` has more than `GRAZE` for, it growing evenly over the figure. */
 const clearing = (lines: Lines, clears: (line: Line) => number): Lines =>
@@ -24,7 +26,7 @@ const clearing = (lines: Lines, clears: (line: Line) => number): Lines =>
     return [
       ...kept,
       {
-        at: line.at + (next.at - line.at) * on,
+        crossing: line.crossing + (next.crossing - line.crossing) * on,
         slope: line.slope + (next.slope - line.slope) * on,
       },
     ];
@@ -51,19 +53,19 @@ export const linesOver = (
   most: number,
 ): [Lines, Lines] => {
   const upright = [
-    { at: west, slope: 0 },
-    { at: east, slope: 0 },
+    { crossing: west, slope: 0 },
+    { crossing: east, slope: 0 },
   ];
   return [
     [
       ...upright,
-      { at: east - most * north, slope: most },
-      { at: west - most * south, slope: most },
+      { crossing: east - most * north, slope: most },
+      { crossing: west - most * south, slope: most },
     ],
     [
       ...upright,
-      { at: east + most * south, slope: -most },
-      { at: west + most * north, slope: -most },
+      { crossing: east + most * south, slope: -most },
+      { crossing: west + most * north, slope: -most },
     ],
   ];
 };

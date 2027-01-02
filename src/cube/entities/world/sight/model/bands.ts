@@ -1,3 +1,5 @@
+import type { WithKey } from '@/kernel/shared/typings';
+
 import { memo } from '@/dice/shared/lib/memo';
 
 import { type Room, roomKey } from '../../room';
@@ -13,7 +15,7 @@ import {
 import type { Stretch } from './sight-lines';
 
 /** What a band has of one area of floor, and how far west and east that goes. */
-type Piece = { area: Area; key: string; across: Stretch };
+type Piece = WithKey & { area: Area; across: Stretch };
 
 /**
  * The north or the south half of a row of rooms, from one thing that stands
@@ -26,7 +28,7 @@ export type Band = {
   /** Where its north edge is, and its south one. */
   edges: Stretch;
   /** From west to east. */
-  pieces: readonly Piece[];
+  parts: readonly Piece[];
 };
 
 /** A way out of a band over its north or south edge, and between where on that. */
@@ -107,7 +109,7 @@ export function bandsAbout(seat: Room, far: number, walls: Walls): Bands {
     const band: Band = {
       half,
       edges: [south + half / 2, south + (half + 1) / 2],
-      pieces: areas.map((one) => {
+      parts: areas.map((one) => {
         const [east] = placeOf(one.room);
         const [from, to] = widthOf(one);
         return {
@@ -141,9 +143,9 @@ export function bandsAbout(seat: Room, far: number, walls: Walls): Bands {
       });
   }
 
-  function waysOver({ half, pieces }: Band, edge: Half): Way[] {
+  function waysOver({ half, parts }: Band, edge: Half): Way[] {
     const found: Way[] = [];
-    for (const way of pieces
+    for (const way of parts
       .flatMap((piece) => waysFrom(piece, half, edge))
       .toSorted((a, b) => a.within[0] - b.within[0])) {
       const last = found.at(-1);
@@ -162,7 +164,7 @@ export function bandsAbout(seat: Room, far: number, walls: Walls): Bands {
         : [bandOf(area, only)];
     },
     waysOf: (band, edge) => {
-      const [first] = band.pieces;
+      const [first] = band.parts;
       return first === undefined
         ? []
         : ways(`${pieceKey(first.area, band.half)}/${edge}`, () =>
