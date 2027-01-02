@@ -235,14 +235,14 @@ Ruled out: lines sharing a border or crossing; square-looking track; a bent map 
 
 ## 6. State
 
-- Branch `cube-metro-network`, pushed; its code's head `190d1ecaff`. Working tree clean.
+- Branch `cube-metro-network`, pushed; its code's head `7c8c15e60e`. Working tree clean.
 - Draft PR https://github.com/vzakharov/vovazakharov.com/pull/383, `feat(vova): a metro on floor 20 of the cube`, its text, QA checklist and `Proposed squash body:` comment up to date (the last from `squash-message.md` beside this file).
-- Preview slot 1 holds this branch; the last run asked for was on `190d1ecaff`, a line's whole map.
-- The artifact, private: https://claude.ai/artifact/CJqc1nbATKAmTQHAYs4sVf, slug `5b921f57-c6ec-49aa-b25e-0bb9ff6be4be`, version `1798885948-ba79`, up to date with `190d1ecaff`. Rebuilt by `scripts/in-site.sh vova tsx src/cube/scripts/build-metro-artifact.ts https://preview.vovazakharov.com` into `tmp/metro-page/`. After the merge it wants the production origin.
+- Preview slot 1 holds this branch; the last run asked for was on `7c8c15e60e`, the minutes by train on the maps.
+- The artifact, private: https://claude.ai/artifact/CJqc1nbATKAmTQHAYs4sVf, slug `5b921f57-c6ec-49aa-b25e-0bb9ff6be4be`, version `1798887697-4e9f`, up to date with `7c8c15e60e`. Rebuilt by `scripts/in-site.sh vova tsx src/cube/scripts/build-metro-artifact.ts https://preview.vovazakharov.com` into `tmp/metro-page/`. After the merge it wants the production origin.
 - Main is six commits ahead (`5b99f55374`) and conflicts in about twenty files, mostly `src/cube/features/creatures`, `features/player/body`, `features/decor/room`, `pages/cube/floor`, `pages/cube/scene` and `.claude/rules/boards.md`. Left for `/finalize`, or Vova's ask.
 - One review comment on the PR, 5118991316, is the agent's own `/five-percent` proposal to keep browsers' remembered portals under a number for the layout. `dbfcf8f42` does that; the thread has no reply.
 - The plan is `docs/plans/cube-metro-network.completed.md`.
-- Checks on `190d1ecaff`: types, lint and format of the changed files, the tests of `entities/world` and of the metro's pages, `type-overlap`, `check:masd`, `masd:clusters`, `check:cycles`, `check:poison`, `knip`, `check:board-marks`. Not run since the slants: `lint:fsd`, the Mantine check, a static build, `test:all`, `./scripts/vet.sh`, and the quality passes (`/polish`).
+- Checks on `7c8c15e60e`: types, lint and format of the changed files, the tests of `entities/world` and of the metro's pages, `type-overlap`, `check:masd`, `masd:clusters`, `check:cycles`, `check:poison`, `knip`, `check:board-marks`. Not run since the slants: `lint:fsd`, the Mantine check, a static build, `test:all`, `./scripts/vet.sh`, and the quality passes (`/polish`).
 - The public ledger was last read on 1 January at about 23:50 UTC: nobody had bought anything a track takes. Read it again before the merge.
 - Nothing is running but the preview's build: no PR subscription, no scheduled task.
 
