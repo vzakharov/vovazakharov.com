@@ -6,7 +6,6 @@ import type { Placed } from '@/scene/shared/lib/plane';
 import { memo } from '@/dice/shared/lib/memo';
 
 import {
-  type Bound,
   type Corner,
   type Crossroads,
   crossroadsIn,
@@ -26,6 +25,7 @@ import {
   type Towns,
   type WithTrack,
 } from '../../line';
+import { type Between, crossroadsOf, frameOf } from './frame';
 import {
   type AfterDie,
   isSamePlace,
@@ -38,14 +38,11 @@ import {
 const INKS = { through: 4, own: 6 } as const;
 export const LINE_INKS = INKS.through + INKS.own;
 
-/** How far a station's map goes, in crossroads to either side of it. */
-export const CHARTED = { east: 3, south: 2 } as const;
-
 /** A line's colour, of `LINE_INKS` of them. */
 export type WithInk = { inkNumber: number };
 
 /** A region's border a line runs along. */
-type Stretch = WithInk & Bound & { from: Crossroads };
+type Stretch = WithInk & Between;
 
 /** A station on a map. */
 export type Charted = Named & Placed<Crossroads>;
@@ -53,17 +50,23 @@ export type Charted = Named & Placed<Crossroads>;
 /** A way a line goes on from a station, by the name of the one it ends at. */
 export type Way = Named & WithInk & WithTrack;
 
+/** Whether it is of the line a map is for, or only about it. */
+export type OfLine = { isOfLine: boolean };
+
+/** What the map at a platform shows, from its one corner to the other: its own line from end to end, and what there is of others about that. */
+export type Chart = Between & {
+  legs: ReadonlyArray<Stretch & OfLine>;
+  stops: ReadonlyArray<Charted & OfLine>;
+};
+
+/** Where one line stops at a station: the ways it goes on, and the map of it. */
+export type Platform = { onward: readonly Way[]; chart: Chart };
+
 /**
  * A station as its own walls tell of it: its name, the word its look is rolled
- * from, the lines and stations about it, its own among them, and the ways on
- * from each of its platforms, a line having one.
+ * from, and its platforms, a line having one.
  */
-export type Stop = Charted &
-  Seeded & {
-    legs: readonly Stretch[];
-    stops: readonly Charted[];
-    platforms: ReadonlyArray<readonly Way[]>;
-  };
+export type Stop = Charted & Seeded & { platforms: readonly Platform[] };
 
 export type WithStation = { station: Stop };
 
@@ -225,41 +228,56 @@ export function charts(
     };
   }
 
-  const platformsAt = (at: Crossroads): Stop['platforms'] =>
-    headingsAt(at).map((ways) =>
-      ways.map(({ by, to, track }) => {
-        const [end, leg] = [
-          chartedAt(to),
-          stretchBy(...stretchBetween(at, by)),
-        ];
-        if (end === null || leg === null)
-          throw new Error('A line ends at no station');
-        return { ...pick(end, 'name'), ...pick(leg, 'inkNumber'), track };
+  /** The map of the line that goes by `along`, one crossroads after another. */
+  function chartOf(along: readonly Crossroads[]): Chart {
+    const own = new Set(along.map((at) => at.join('/')));
+    const ownLegs = new Set(
+      along.flatMap((at, nth) => {
+        const next = along[nth + 1];
+        return next === undefined ? [] : [stretchBetween(at, next).join('/')];
       }),
     );
+    const frame = frameOf(along);
+    const about = crossroadsOf(frame, across);
+    return {
+      ...frame,
+      legs: about.flatMap((from) =>
+        [false, true].flatMap((isUpright) => {
+          const leg = stretchBy(from, isUpright);
+          const isOfLine = ownLegs.has([from, isUpright].join('/'));
+          return leg === null ? [] : [{ ...leg, isOfLine }];
+        }),
+      ),
+      stops: about.flatMap((at) => {
+        const stop = chartedAt(at);
+        return stop === null
+          ? []
+          : [{ ...stop, isOfLine: own.has(at.join('/')) }];
+      }),
+    };
+  }
+
+  const platformsAt = (at: Crossroads): Platform[] =>
+    headingsAt(at).map((ways) => {
+      const [one, other] = ways.map(({ past }) => past);
+      return {
+        onward: ways.map(({ by, to, track }) => {
+          const [end, leg] = [
+            chartedAt(to),
+            stretchBy(...stretchBetween(at, by)),
+          ];
+          if (end === null || leg === null)
+            throw new Error('A line ends at no station');
+          return { ...pick(end, 'name'), ...pick(leg, 'inkNumber'), track };
+        }),
+        chart: chartOf([...(one ?? []).toReversed(), at, ...(other ?? [])]),
+      };
+    });
 
   function stopBy(at: Crossroads): Stop | null {
     const own = chartedAt(at);
     if (own === null) return null;
-    const [i, j] = at;
-    const about = Array.from({ length: 2 * CHARTED.south + 2 }, (_, south) =>
-      Array.from(
-        { length: 2 * CHARTED.east + 2 },
-        (_east, east): Crossroads => [
-          i + east - CHARTED.east - 1,
-          j + south - CHARTED.south - 1,
-        ],
-      ),
-    ).flat();
-    return {
-      ...own,
-      seed: wordOf(at),
-      legs: about.flatMap((from) =>
-        [false, true].flatMap((isUpright) => stretchBy(from, isUpright) ?? []),
-      ),
-      stops: about.flatMap((to) => chartedAt(to) ?? []),
-      platforms: platformsAt(at),
-    };
+    return { ...own, seed: wordOf(at), platforms: platformsAt(at) };
   }
 
   function* chartedOf(

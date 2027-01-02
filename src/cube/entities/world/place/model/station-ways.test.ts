@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { Stop, Way } from '../../chart';
+import type { Platform, Stop, Way } from '../../chart';
 import type { Room, WallMounted } from '../../room';
-import { type WayOn, waysOn } from './station-ways';
+import { nearestPlatform, type WayOn, waysOn } from './station-ways';
 
 /** A way on along a row of spots two rooms apart, `by` a room at a time. */
 const way = (
@@ -17,19 +17,23 @@ const way = (
   track: [0, 2, 4, 6].map((on) => [x + by[0] * on, y + by[1] * on] as const),
 });
 
+/** A platform those go on from, its map being nobody's business here. */
+const platform = (...onward: readonly Way[]): Platform => ({
+  onward,
+  chart: { from: [0, 0], to: [7, 5], legs: [], stops: [] },
+});
+
 /** One line going east and west through (20, 20), and another that ends at (20, 40) from the south. */
 const STATION: Stop = {
   name: 'Hezcod Central',
   at: [1, 1],
   seed: 7,
-  legs: [],
-  stops: [],
   platforms: [
-    [
+    platform(
       way('Yorbip Square', 1, [20, 20], [-1, 0]),
       way('Duknem End', 1, [20, 20], [1, 0]),
-    ],
-    [way('Wegvus Hill', 4, [20, 40], [0, 1])],
+    ),
+    platform(way('Wegvus Hill', 4, [20, 40], [0, 1])),
   ],
 };
 
@@ -74,5 +78,14 @@ describe('the ways on that a board tells', () => {
       'left Wegvus Hill',
       'right Duknem End – Yorbip Square',
     ]);
+  });
+});
+
+describe('the platform a map that hangs in a room is of', () => {
+  it('is the one it is nearest to, in a hall between two as well', () => {
+    const [across, down] = STATION.platforms;
+    assert.equal(nearestPlatform(STATION, roomAt(21n, 21n)), across);
+    assert.equal(nearestPlatform(STATION, roomAt(20n, 27n)), across);
+    assert.equal(nearestPlatform(STATION, roomAt(20n, 34n)), down);
   });
 });

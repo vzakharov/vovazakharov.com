@@ -14,7 +14,7 @@ import { takeBy, type Taken } from '../../../pictures';
 import { anyStation, fragmentOf, stationIn } from '../lib/any-station';
 
 /** A station as the page shows it, and where in the cube one stands on its platform, where the camera looks from. */
-type Shown = Taken & WithLink & WithStation;
+export type Shown = Taken & WithLink & WithStation;
 
 /** What the page's URL ends in now. */
 const fragmentNow = (): string => location.hash;

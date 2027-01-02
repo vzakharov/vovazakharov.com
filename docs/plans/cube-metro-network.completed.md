@@ -114,9 +114,13 @@ about it.
   on a platform the stations its line ends at either way, in a hall every line
   by its two ends, an arrow to each platform (`place/model/station-ways.ts`). A
   line that goes on from town to town ends at each Central, where its colour
-  does. The map has the crossroads three east and west and two north and south,
-  each line in a colour, the two at a station touching and parting, and its
-  scale in minutes on foot.
+  does. A map is that of the nearest platform (`nearestPlatform`): its line in
+  full, every station of it named, and whatever other lines run about it, paler,
+  named where there is room. At a Central, where the colour changes, that is the
+  line either way. It is as large as the line needs (`chart/model/frame.ts`),
+  from 7 squares by 5 to some 25 by 25, its lettering smaller where the names
+  crowd (`stations/lib/map-names.ts`), and a square of it is so many minutes on
+  foot.
 
 **The backrooms.** The rooms one can only come to over the tracks are the
 offices of floor 2: its carpet, its desks and finds, its sounds. Some one room
@@ -193,7 +197,8 @@ Vova's.
   new word joins a list at its end and renames only the stations that get it.
 - A line's colour goes from one gate of a town to the hub and changes there; a
   line has no name.
-- The maps say minutes only by a scale bar. None shows a tunnel's service doors.
+- The maps say minutes only by one of their squares in the key. None shows a
+  tunnel's service doors.
 - The yellow strip is the same in every station, whatever else differs.
 - The maze's own rooms of floor 20 look as they did, though every station by
   them has a look of its own.
@@ -205,8 +210,8 @@ Vova's.
   room for one, so they come rather evenly.
 - The name hangs in every other room of a station, the map in one of four and
   the ways on in one of four.
-- The map shows the crossroads three away east and west and two away north and
-  south, so that it can be read from where one stands.
+- A map is always north up, whichever wall it hangs on. Of other lines' stations
+  it names those that leave its own line's names clear, about four in five.
 - The live rail's cover is for show: nothing happens to whoever touches it.
 - Any four by four rooms of a floor may have a portal, which needs a wall. Where
   such a square is all tunnel or hall, one wall is left standing on its own, the

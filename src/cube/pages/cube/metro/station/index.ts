@@ -3,4 +3,9 @@
  * to another: any, or a given one. How one is shown is `page`'s.
  */
 
-export { goToAnother, goToStation, useStation } from './ui/use-station';
+export {
+  goToAnother,
+  goToStation,
+  type Shown,
+  useStation,
+} from './ui/use-station';

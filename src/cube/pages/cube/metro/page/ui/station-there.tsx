@@ -80,7 +80,7 @@ export function StationThere({ origin }: Required<WithOrigin>) {
             <FootageMarks {...pick(COPY, 'rec')} />
           </div>
         )}
-        <WallMap label={COPY.map.replace('{station}', name)} {...{ station }} />
+        <WallMap label={COPY.map.replace('{station}', name)} {...{ shown }} />
       </div>
     </main>
   );

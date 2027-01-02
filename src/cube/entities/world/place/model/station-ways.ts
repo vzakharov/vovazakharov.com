@@ -1,6 +1,6 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { Stop, Way, WithInk } from '../../chart';
+import type { Platform, Stop, Way, WithInk } from '../../chart';
 import type { Room, WallMounted } from '../../room';
 
 /** Which way whoever reads a board on a wall is to go, in the order a board has them. */
@@ -22,14 +22,14 @@ const between = ([ax, ay]: Flat, [bx, by]: Flat): Flat => [bx - ax, by - ay];
 
 const opposite = ([east, south]: Flat): Flat => [-east, -south];
 
-/** The nearest place to `at` on the track of a platform's `ways`: how far that is and toward where, and which way the track goes on there by which of them. */
-function nearestOf(ways: readonly Way[], at: Flat) {
-  const places = ways.flatMap((way) =>
+/** The nearest place to `at` on the track of a platform: how far that is and toward where, and which way the track goes on there by which of its ways. */
+function nearestOf(platform: Platform, at: Flat) {
+  const places = platform.onward.flatMap((way) =>
     way.track.map((spot, nth) => {
       const toward = between(at, spot);
       const [before, after] = [way.track[nth - 1], way.track[nth + 1]];
       return {
-        ways,
+        platform,
         way,
         toward,
         away: Math.hypot(...toward),
@@ -39,6 +39,18 @@ function nearestOf(ways: readonly Way[], at: Flat) {
   );
   return places.toSorted((a, b) => a.away - b.away)[0];
 }
+
+/** The platforms of a station, each by its nearest place to the middle of `room`, the nearest first. */
+function platformsBy({ platforms }: Stop, room: Room) {
+  const at: Flat = [Number(room.x) + 0.5, Number(room.y) + 0.5];
+  return platforms
+    .flatMap((platform) => nearestOf(platform, at) ?? [])
+    .toSorted((a, b) => a.away - b.away);
+}
+
+/** The platform nearest to a room of its station, which a map that hangs there is of. */
+export const nearestPlatform = (station: Stop, room: Room): Platform | null =>
+  platformsBy(station, room)[0]?.platform ?? null;
 
 /** The lines along a platform, by its `ways` on: each by where it ends, in one order at every station it has. */
 const linesOf = (ways: readonly Way[]): Line[] =>
@@ -55,14 +67,11 @@ const linesOf = (ways: readonly Way[]): Line[] =>
  * any, in a hall, which lines there are, each toward its platform.
  */
 export function waysOn(
-  { platforms }: Stop,
+  station: Stop,
   room: Room,
   { facing }: WallMounted,
 ): WayOn[] {
-  const at: Flat = [Number(room.x) + 0.5, Number(room.y) + 0.5];
-  const near = platforms
-    .flatMap((ways) => nearestOf(ways, at) ?? [])
-    .toSorted((a, b) => a.away - b.away);
+  const near = platformsBy(station, room);
   const pointedTo = ([east, south]: Flat): Pointed => {
     // A reader faces the wall, the board facing them.
     const right = east * facing.v - south * facing.u;
@@ -73,15 +82,15 @@ export function waysOn(
   const [own] = near;
   const told =
     own !== undefined && own.away < PLATFORM_WITHIN
-      ? own.ways.map((way) => ({
+      ? own.platform.onward.map((way) => ({
           ends: [way.name],
           ...pick(way, 'inkNumber'),
           pointed: pointedTo(
             way === own.way ? own.onward : opposite(own.onward),
           ),
         }))
-      : near.flatMap(({ ways, toward }) =>
-          linesOf(ways).map((line) => ({
+      : near.flatMap(({ platform, toward }) =>
+          linesOf(platform.onward).map((line) => ({
             ...line,
             pointed: pointedTo(toward),
           })),

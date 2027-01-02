@@ -4,10 +4,12 @@
  */
 
 export {
-  CHARTED,
+  type Chart,
   type Charted,
   charts,
   LINE_INKS,
+  type OfLine,
+  type Platform,
   type Stop,
   type Way,
   type WithInk,

@@ -35,5 +35,5 @@ export {
 export { pillOn, type Shelf, shelfOf } from './model/shelf';
 export { HOLE_SIDE } from './model/slab';
 export { type StationBoard, stationBoardsSeen } from './model/station-board';
-export type { WayOn } from './model/station-ways';
+export { nearestPlatform, type WayOn } from './model/station-ways';
 export { pastGaps } from './model/wayside';

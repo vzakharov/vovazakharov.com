@@ -1,4 +1,4 @@
-import type { WithStation } from '../../chart';
+import type { Platform, WithStation } from '../../chart';
 import { type Room, roomKey, stepped } from '../../room';
 import type { View } from '../../sight';
 import type { HoleOf, Laid } from '../../wall';
@@ -6,11 +6,12 @@ import { walledRooms } from './geometry';
 import { isLanding } from './landing';
 import { archMounts, type Hung, wholeWallMounts } from './mount';
 import type { Signed } from './sale';
-import { type WayOn, waysOn } from './station-ways';
+import { nearestPlatform, type WayOn, waysOn } from './station-ways';
 
-/** What a board of a station says: its name, a map of the lines about it, the ways on from it, or over either face of an arch into it, its name again. */
+/** What a board of a station says: its name, the map of a platform's line, the ways on from it, or over either face of an arch into it, its name again. */
 type Saying =
-  | { says: 'name' | 'map' | 'arch' }
+  | { says: 'name' | 'arch' }
+  | { says: 'map'; platform: Platform }
   | { says: 'ways'; ways: readonly WayOn[] };
 
 /** A board that hangs on a wall of a station's, or over an arch into it. */
@@ -39,16 +40,18 @@ const wallBoards = (
     if (station === null || says === undefined || isLanding(room, holeOf))
       return [];
     const sign = signs.get(roomKey(room));
+    const saying = (mount: Hung['mount']): Saying | null => {
+      if (says === 'name') return { says };
+      if (says === 'ways') return { says, ways: waysOn(station, room, mount) };
+      const platform = nearestPlatform(station, room);
+      return platform && { says, platform };
+    };
     return wholeWallMounts(walls, room)
       .filter(({ at }) => at.u !== sign?.u || at.v !== sign.v)
-      .map((mount) => ({
-        room,
-        mount,
-        station,
-        ...(says === 'ways'
-          ? { says, ways: waysOn(station, room, mount) }
-          : { says }),
-      }));
+      .flatMap((mount) => {
+        const said = saying(mount);
+        return said === null ? [] : [{ room, mount, station, ...said }];
+      });
   });
 };
 

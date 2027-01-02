@@ -11,7 +11,7 @@ import {
   type Towns,
   tracks,
 } from '../../line';
-import { CHARTED, charts, LINE_INKS, type Stop } from './chart';
+import { type Chart, charts, LINE_INKS, type Stop } from './chart';
 
 /** A floor of four towns by four laid by the dice of `seed`, each gate told alike from both its sides. */
 function floorBy(seed: number): Towns {
@@ -62,26 +62,74 @@ const keyOf = (at: Crossroads): string => at.join('/');
 const isCounted = ({ name }: Stop): boolean => / (Central|Gate)$/.test(name);
 /** A station no line goes on from, as its own boards have it. */
 const isEnd = ({ platforms }: Stop): boolean =>
-  platforms.every((ways) => ways.length === 1);
+  platforms.every(({ onward }) => onward.length === 1);
+
+const CHARTS: readonly Chart[] = STOPS.flatMap(({ platforms }) =>
+  platforms.map(({ chart }) => chart),
+);
 
 describe('the map at a station', () => {
-  it('has the station itself in the middle, and none past its edges', () => {
+  it('has its line from end to end, all of it clear of the edges', () => {
     assert.ok(STOPS.length > 100);
-    for (const { at, name, stops } of STOPS) {
-      assert.deepEqual(
-        stops.filter((one) => keyOf(one.at) === keyOf(at)),
-        [{ at, name }],
-      );
-      for (const one of stops) {
-        assert.ok(Math.abs(one.at[0] - at[0]) <= CHARTED.east + 1);
-        assert.ok(Math.abs(one.at[1] - at[1]) <= CHARTED.south + 1);
+    for (const { at, name, platforms } of STOPS) {
+      for (const { onward, chart } of platforms) {
+        const { from, to, legs, stops } = chart;
+        const own = stops.filter(({ isOfLine }) => isOfLine);
+        const names = new Set(own.map((stop) => stop.name));
+        assert.ok(names.has(name));
+        assert.ok(onward.every((way) => names.has(way.name)));
+        for (const {
+          at: [x, y],
+        } of own) {
+          assert.ok(x > from[0] && x < to[0] && y > from[1] && y < to[1]);
+        }
+        // In one piece from the station on, as many crossroads as stretches and one.
+        const ownLegs = legs.filter(({ isOfLine }) => isOfLine);
+        const reached = new Set([keyOf(at)]);
+        for (let grown = 0; grown < reached.size; ) {
+          grown = reached.size;
+          for (const leg of ownLegs) {
+            const ends = [keyOf(leg.from), keyOf(leg.to)];
+            if (!ends.some((end) => reached.has(end))) continue;
+            for (const end of ends) reached.add(end);
+          }
+        }
+        assert.equal(reached.size, ownLegs.length + 1);
+        assert.ok(own.every((stop) => reached.has(keyOf(stop.at))));
       }
+    }
+  });
+
+  it('shows one line as its own, or the two that meet at a central station', () => {
+    for (const { name, platforms } of STOPS) {
+      for (const { onward, chart } of platforms) {
+        const inks = new Set(
+          chart.legs
+            .filter(({ isOfLine }) => isOfLine)
+            .map(({ inkNumber }) => inkNumber),
+        );
+        assert.deepEqual(
+          inks,
+          new Set(onward.map(({ inkNumber }) => inkNumber)),
+        );
+        assert.ok(inks.size === 1 || name.endsWith(' Central'));
+      }
+    }
+  });
+
+  it('is never taller than wide, nor shows what is off the floor', () => {
+    for (const { from, to, legs, stops } of CHARTS) {
+      const [wide, tall] = [to[0] - from[0], to[1] - from[1]];
+      assert.ok(tall <= wide && wide <= 2 * tall && wide >= 7 && tall >= 5);
+      const all = [...stops.map(({ at }) => at), ...legs.map((leg) => leg.to)];
+      assert.ok(all.flat().every((on) => on >= 0 && on <= ACROSS));
+      assert.equal(new Set(stops.map(({ name }) => name)).size, stops.length);
     }
   });
 
   it('tells a stretch of line the same at every station that shows it', () => {
     const inks = new Map<string, number>();
-    for (const { legs } of STOPS) {
+    for (const { legs } of CHARTS) {
       for (const { from, to, inkNumber } of legs) {
         const key = `${keyOf(from)}-${keyOf(to)}`;
         assert.equal(inks.get(key) ?? inkNumber, inkNumber);
@@ -94,11 +142,11 @@ describe('the map at a station', () => {
   it('goes on past a side of a town in the colour it came in', () => {
     const gates = STOPS.filter(({ name }) => name.endsWith(' Gate'));
     assert.ok(gates.length > 10);
-    for (const { at, legs } of gates) {
-      const through = legs.filter(({ from, to }) =>
-        [from, to].some((end) => keyOf(end) === keyOf(at)),
+    for (const { platforms } of gates) {
+      const inks = platforms.flatMap(({ onward }) =>
+        onward.map(({ inkNumber }) => inkNumber),
       );
-      assert.ok(new Set(through.map(({ inkNumber }) => inkNumber)).size === 1);
+      assert.equal(new Set(inks).size, 1);
     }
   });
 
@@ -106,10 +154,10 @@ describe('the map at a station', () => {
     const named = new Map(STOPS.map((stop) => [stop.name, stop]));
     for (const { name, platforms } of STOPS) {
       assert.ok(platforms.length > 0 && platforms.length <= 3);
-      for (const ways of platforms) {
-        assert.ok(ways.length === 1 || ways.length === 2);
+      for (const { onward } of platforms) {
+        assert.ok(onward.length === 1 || onward.length === 2);
         for (const [inkNumber, along] of Map.groupBy(
-          ways,
+          onward,
           (way) => way.inkNumber,
         )) {
           // Where a line goes one way alone, it ends here.
@@ -119,7 +167,7 @@ describe('the map at a station', () => {
             [other, one],
           ] as const) {
             const from = (named.get(end)?.platforms ?? [])
-              .flat()
+              .flatMap(({ onward: others }) => others)
               .filter((way) => way.inkNumber === inkNumber)
               .map((way) => way.name);
             assert.deepEqual(from, [back]);
@@ -136,7 +184,9 @@ describe('the map at a station', () => {
     );
     assert.ok(gates.length > 10);
     for (const { platforms } of gates) {
-      const ends = platforms.flat().map(({ name }) => name);
+      const ends = platforms.flatMap(({ onward }) =>
+        onward.map(({ name }) => name),
+      );
       assert.equal(ends.length, 2);
       assert.ok(ends.every((end) => end.endsWith(' Central')));
     }
@@ -144,7 +194,9 @@ describe('the map at a station', () => {
 
   it('has a platform go on from its middle out, its two ways on apart', () => {
     for (const { platforms } of STOPS) {
-      for (const [{ track = [] } = {}, other] of platforms) {
+      for (const {
+        onward: [{ track = [] } = {}, other],
+      } of platforms) {
         const [from, to] = [track[0], track.at(-1)];
         const beyond = other?.track.at(-1);
         assert.ok(from !== undefined && to !== undefined);

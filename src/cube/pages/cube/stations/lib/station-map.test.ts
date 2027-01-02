@@ -1,51 +1,89 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { Stop } from '@/cube/entities/world';
+import type { Chart, Stop } from '@/cube/entities/world';
 
 import { stationMap } from './station-map';
 
-/** Two lines that touch at the station and part, and one that goes past the map's side. */
+/** A line that turns south at the station, and another that touches it there and goes on east, past the map's side. */
+const CHART: Chart = {
+  from: [97, 198],
+  to: [104, 203],
+  legs: [
+    { from: [99, 200], to: [100, 200], inkNumber: 1, isOfLine: true },
+    { from: [100, 200], to: [100, 201], inkNumber: 1, isOfLine: true },
+    { from: [100, 199], to: [100, 200], inkNumber: 4, isOfLine: false },
+    { from: [100, 200], to: [101, 200], inkNumber: 4, isOfLine: false },
+  ],
+  stops: [
+    { name: 'Hezcod Park', at: [100, 200], isOfLine: true },
+    { name: 'Yorbip Square', at: [101, 200], isOfLine: false },
+    { name: 'Duknem End', at: [104, 200], isOfLine: false },
+  ],
+};
 const STATION: Stop = {
   name: 'Hezcod Park',
   at: [100, 200],
   seed: 7,
-  legs: [
-    { from: [99, 200], to: [100, 200], inkNumber: 1 },
-    { from: [100, 200], to: [100, 201], inkNumber: 1 },
-    { from: [100, 199], to: [100, 200], inkNumber: 4 },
-    { from: [100, 200], to: [101, 200], inkNumber: 4 },
-  ],
-  stops: [
-    { name: 'Hezcod Park', at: [100, 200] },
-    { name: 'Yorbip Square', at: [101, 200] },
-    { name: 'Duknem End', at: [109, 200] },
-  ],
-  platforms: [],
+  platforms: [{ onward: [], chart: CHART }],
 };
 
 describe('a station’s map', () => {
-  const { bends, stations } = stationMap(STATION);
+  const { squares, bends, stations } = stationMap(STATION, CHART);
 
-  it('has each line turn at its own side of where two meet', () => {
-    const here = bends.filter(({ via }) => via.every((by) => by === 0));
+  it('is as many squares as its chart has', () => {
+    assert.deepEqual(squares, { wide: 7, tall: 5 });
+  });
+
+  it('has each line turn at its own side of where two meet, its own on top', () => {
+    const here = bends.filter(({ via: [x, y] }) => x === 3 && y === 2);
     assert.deepEqual(here, [
-      { inkNumber: 1, from: [-0.5, 0], via: [0, 0], to: [0, 0.5] },
-      { inkNumber: 4, from: [0, -0.5], via: [0, 0], to: [0.5, 0] },
+      {
+        inkNumber: 4,
+        isOfLine: false,
+        from: [3, 1.5],
+        via: [3, 2],
+        to: [3.5, 2],
+      },
+      {
+        inkNumber: 1,
+        isOfLine: true,
+        from: [2.5, 2],
+        via: [3, 2],
+        to: [3, 2.5],
+      },
     ]);
   });
 
   it('ends a line where it goes no farther', () => {
-    const east = bends.filter(({ via: [by] }) => by === 1);
+    const east = bends.filter(({ via: [x] }) => x === 4);
     assert.deepEqual(east, [
-      { inkNumber: 4, from: [0.5, 0], via: [1, 0], to: [1, 0] },
+      {
+        inkNumber: 4,
+        isOfLine: false,
+        from: [3.5, 2],
+        via: [4, 2],
+        to: [4, 2],
+      },
     ]);
   });
 
-  it('marks the stations on it, this one, and where to change', () => {
+  it('marks the stations on it, this one, and where to change, none on its edge', () => {
     assert.deepEqual(stations, [
-      { name: 'Hezcod Park', on: [0, 0], isHere: true, isChange: true },
-      { name: 'Yorbip Square', on: [1, 0], isHere: false, isChange: false },
+      {
+        name: 'Yorbip Square',
+        isOfLine: false,
+        on: [4, 2],
+        isHere: false,
+        isChange: false,
+      },
+      {
+        name: 'Hezcod Park',
+        isOfLine: true,
+        on: [3, 2],
+        isHere: true,
+        isChange: true,
+      },
     ]);
   });
 });

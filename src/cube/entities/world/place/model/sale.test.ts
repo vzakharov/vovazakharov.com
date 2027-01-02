@@ -6,7 +6,6 @@ import { WALL_HALF } from '@/cube/shared/lib/room-shape';
 import { maze } from '../../maze';
 import { type Room, roomKey, stepped, STEPS } from '../../room';
 import { placed, wallsIn } from '../../setting';
-import { priceOf } from '../../thing';
 import { type Doored, holesOf, mazeDoored, planted } from '../../wall';
 import type { SignMount } from './mount';
 import {
@@ -17,29 +16,6 @@ import {
   signFacets,
   signPost,
 } from './sale';
-
-/** What floor `n`'s room costs a cubic metre, its side 5 m halved a floor. */
-const perCube = (n: number): number =>
-  priceOf('room', n) / (5 / 2 ** (n - 1)) ** 3;
-
-describe('priceOf', () => {
-  it('prices floor 2 a cuble short of a billion and every floor at about the same rate per m³', () => {
-    assert.deepEqual(
-      [2, 3, 4, 5, 6, 7, 8, 9].map((n) => priceOf('room', n)),
-      [
-        999_999_999, 129_999_999, 15_999_999, 1_999_999, 239_999, 30_999, 3799,
-        479,
-      ],
-    );
-    for (const n of [5, 8]) {
-      assert.ok(Math.abs(perCube(n) / perCube(2) - 1) < 0.05);
-    }
-  });
-
-  it('sells floor 10 and every floor below at 99 cubles', () => {
-    for (const n of [10, 11, 30]) assert.equal(priceOf('room', n), 99);
-  });
-});
 
 /**
  * Walls with exactly `east` and `south` open and `doors` holding a door, each

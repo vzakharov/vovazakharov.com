@@ -1,0 +1,233 @@
+import type { Named, WithText } from '@/kernel/shared/typings';
+
+import type { Point } from '@/scene/shared/lib/plane';
+
+import type { Costed } from '@/cube/shared/lib/cheapest-first';
+import type { OfLine } from '@/cube/entities/world';
+
+/** A rectangle of a sheet, by its sides in pixels, y down. */
+type Box = readonly [left: number, top: number, right: number, bottom: number];
+
+/** A station's mark as it is drawn: a disc. */
+export type Dot = Named & OfLine & Point & { radius: number };
+
+/** A straight stretch of a line, along either axis of the map. */
+export type Ruled = OfLine & { between: readonly [Point, Point] };
+
+/** What names are to be written on, and round what. */
+type Around = {
+  sheet: Box;
+  /** Those to be named, the one that matters most first. */
+  dots: readonly Dot[];
+  lines: readonly Ruled[];
+  /** How thick those are drawn. */
+  lineThick: number;
+  /** How wide a text is, in heights of its capitals. */
+  measure: (text: string) => number;
+};
+
+/** A row of a name, from where its first letter stands. */
+type Row = Point & WithText;
+
+/** A station's name where it goes. */
+export type Lettered = OfLine & { written: readonly Row[] };
+
+/** The heights of capitals a map is lettered in: the first, unless the names of its line fit better smaller. */
+const CAPS = [23, 20, 18, 16, 14, 12] as const;
+/** From one row's baseline to the next, and from a mark to its name, in capitals. */
+const ROW_STEP = 1.35;
+const OFF = 0.4;
+
+/** Where a name goes by its mark, in the order that is tried: over how much of its width and its height it is to the left of and above it. */
+const NAME_SIDES = [
+  [0, 0],
+  [0, 0.5],
+  [0, 1],
+  [0.5, 0],
+  [0.5, 1],
+  [1, 0.5],
+  [1, 0],
+  [1, 1],
+] as const;
+
+/** How much worse than the next side it is for a name to touch another, to lie across its own line or over another's mark, or so near one as to seem its name; and how much worse to have nowhere to go, and for all the names to be a size smaller. */
+const ILL = {
+  byName: 30,
+  acrossLine: 20,
+  overMark: 12,
+  byMark: 9,
+  nowhere: 1000,
+  smaller: 6,
+} as const;
+/** How near that is, in capitals. */
+const NEAR = 0.9;
+
+const meet = (
+  [left, top, right, bottom]: Box,
+  [otherLeft, otherTop, otherRight, otherBottom]: Box,
+): boolean =>
+  left < otherRight &&
+  otherLeft < right &&
+  top < otherBottom &&
+  otherTop < bottom;
+
+const aboutSpot = ({ x, y }: Point, by: number): Box => [
+  x - by,
+  y - by,
+  x + by,
+  y + by,
+];
+
+/** What a stretch takes up. */
+const stretched = ({ between: [a, b] }: Ruled, thick: number): Box => [
+  Math.min(a.x, b.x) - thick / 2,
+  Math.min(a.y, b.y) - thick / 2,
+  Math.max(a.x, b.x) + thick / 2,
+  Math.max(a.y, b.y) + thick / 2,
+];
+
+type Placed = Lettered & Costed & { covers: Box };
+
+/** Every way to write the name of `dot` beside it in capitals `capital` high, in a row or in two. */
+function waysToWrite(
+  { name, isOfLine, x, y, radius }: Dot,
+  capital: number,
+  measure: Around['measure'],
+): Placed[] {
+  const off = radius + OFF * capital;
+  return [name.split(' '), [name]].flatMap((texts, nthForm) => {
+    const wides = texts.map((text) => measure(text) * capital);
+    const wide = Math.max(...wides);
+    const tall = capital * (1 + ROW_STEP * (texts.length - 1));
+    return NAME_SIDES.map(([over, above], nthSide): Placed => {
+      const [side, rise] = [1 - 2 * over, 1 - 2 * above];
+      // Beside its mark a name keeps off it along one axis, and at a corner along both, by less.
+      const isCorner = side !== 0 && rise !== 0;
+      const by = isCorner ? off * Math.SQRT1_2 : off;
+      const left = x + side * by - over * wide;
+      const top = y + rise * by - above * tall;
+      return {
+        isOfLine,
+        cost: nthSide + nthForm / 2,
+        covers: [left, top, left + wide, top + tall],
+        written: texts.map((text, nth) => ({
+          text,
+          x: left + over * (wide - (wides[nth] ?? 0)),
+          y: top + capital * (1 + ROW_STEP * nth),
+        })),
+      };
+    });
+  });
+}
+
+/** `box` with the room about it no other name comes into. */
+const roomFor = ([left, top, right, bottom]: Box, capital: number): Box => [
+  left - OFF * capital,
+  top - (OFF * capital) / 2,
+  right + OFF * capital,
+  bottom + (OFF * capital) / 2,
+];
+
+const isWithin = (
+  [left, top, right, bottom]: Box,
+  [sheetLeft, sheetTop, sheetRight, sheetBottom]: Box,
+): boolean =>
+  left >= sheetLeft &&
+  top >= sheetTop &&
+  right <= sheetRight &&
+  bottom <= sheetBottom;
+
+/** Names with a place on a sheet, and how high the capitals of them all are. */
+type Laid = { capital: number; placed: readonly Placed[] };
+
+/** Those of a map's own line, and how ill they fit. */
+type Tried = Laid & { ill: number };
+
+/** What another name of that line had better keep off: the line itself, every other mark, and the names there already. */
+type Near = Laid & { own: readonly Box[]; others: readonly Dot[] };
+
+/** How ill a name fits in `box`. */
+function illAt(box: Box, { capital, own, others, placed }: Near): number {
+  const byMarks = others.map((other) => {
+    if (meet(aboutSpot(other, other.radius), box)) return ILL.overMark;
+    const isBy = meet(aboutSpot(other, other.radius + NEAR * capital), box);
+    return other.isOfLine && isBy ? ILL.byMark : 0;
+  });
+  const across = own.filter((stretch) => meet(stretch, box)).length;
+  const touching = placed.filter((other) =>
+    meet(roomFor(other.covers, capital), box),
+  ).length;
+  return byMarks.reduce(
+    (a, b) => a + b,
+    across * ILL.acrossLine + touching * ILL.byName,
+  );
+}
+
+/** The names a map has in capitals `capital` high: each station's of its own line in the best place left for it. */
+function ownNames(
+  capital: number,
+  { sheet, dots, lines, lineThick, measure }: Around,
+): Tried {
+  const placed: Placed[] = [];
+  const own = lines
+    .filter(({ isOfLine }) => isOfLine)
+    .map((stretch) => stretched(stretch, lineThick));
+  let ill = 0;
+  for (const dot of dots.filter(({ isOfLine }) => isOfLine)) {
+    const others = dots.filter((other) => other !== dot);
+    const [best] = waysToWrite(dot, capital, measure)
+      .filter(
+        ({ covers }) =>
+          isWithin(covers, sheet) &&
+          placed.every((other) => !meet(other.covers, covers)),
+      )
+      .map((way) => ({
+        way,
+        bad: illAt(way.covers, { capital, own, others, placed }),
+      }))
+      .toSorted((a, b) => a.way.cost + a.bad - b.way.cost - b.bad);
+    ill += best?.bad ?? ILL.nowhere;
+    if (best !== undefined) placed.push(best.way);
+  }
+  return { capital, placed, ill };
+}
+
+/** Those of the other lines' stations whose names have a place clear of every line, mark and name, after `own`. */
+function otherNames(
+  { capital, placed: own }: Laid,
+  { sheet, dots, lines, lineThick, measure }: Around,
+): Placed[] {
+  const taken = [
+    ...lines.map((stretch) => stretched(stretch, lineThick)),
+    ...dots.map((dot) => aboutSpot(dot, dot.radius)),
+    ...own.map(({ covers }) => roomFor(covers, capital)),
+  ];
+  const placed: Placed[] = [];
+  for (const dot of dots.filter(({ isOfLine }) => !isOfLine)) {
+    const way = waysToWrite(dot, capital, measure).find(
+      ({ covers }) =>
+        isWithin(covers, sheet) && taken.every((other) => !meet(other, covers)),
+    );
+    if (way === undefined) continue;
+    taken.push(roomFor(way.covers, capital));
+    placed.push(way);
+  }
+  return placed;
+}
+
+/** The names on a map, all those of its own line and any other there is clear room for, and how high their capitals are. */
+export function mapNames(around: Around): {
+  capital: number;
+  names: readonly Lettered[];
+} {
+  const [first, ...smaller] = CAPS;
+  let best = ownNames(first, around);
+  for (const [nth, capital] of smaller.entries()) {
+    const ill = (nth + 1) * ILL.smaller;
+    if (best.ill <= ill) break;
+    const tried = ownNames(capital, around);
+    if (tried.ill + ill < best.ill) best = { ...tried, ill: tried.ill + ill };
+  }
+  const { capital, placed } = best;
+  return { capital, names: [...otherNames(best, around), ...placed] };
+}

@@ -8,6 +8,7 @@ import {
   type Facet,
   ownWord,
   placed,
+  type Platform,
   type Pose,
   type StationBoard,
   type Stop,
@@ -111,14 +112,18 @@ function waysBoard(ways: readonly WayOn[]): Said {
 const SAID = {
   name: { shape: PLATE, draw: plateOf(PLATE) },
   arch: { shape: ARCH_BOARD, draw: plateOf(ARCH_BOARD) },
-  map: {
-    shape: SHEET,
-    draw: (n, station) => drawStationMap(scriptOf(n), station),
-  },
 } as const satisfies Record<string, Said>;
 
-const saidBy = (board: StationBoard): Said =>
-  board.says === 'ways' ? waysBoard(board.ways) : SAID[board.says];
+/** The map of a platform's line. */
+const mapBoard = ({ chart }: Platform): Said => ({
+  shape: SHEET,
+  draw: (n, station) => drawStationMap(scriptOf(n), station, chart),
+});
+
+function saidBy(board: StationBoard): Said {
+  if (board.says === 'ways') return waysBoard(board.ways);
+  return board.says === 'map' ? mapBoard(board.platform) : SAID[board.says];
+}
 
 /** A texture of its own for every board that is not another over again. */
 const boardId = (board: StationBoard): string =>
@@ -128,6 +133,9 @@ const boardId = (board: StationBoard): string =>
     ...board.station.at,
     ...(board.says === 'ways'
       ? board.ways.map((way) => `${way.pointed} ${called(way)}`)
+      : []),
+    ...(board.says === 'map'
+      ? board.platform.onward.map(({ name }) => name)
       : []),
   ].join('/');
 

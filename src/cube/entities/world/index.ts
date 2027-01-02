@@ -5,10 +5,12 @@
  */
 
 export {
-  CHARTED,
+  type Chart,
   type Charted,
   LINE_INKS,
+  type OfLine,
   ownWord,
+  type Platform,
   type Stop,
   type WithInk,
   type WithStation,
@@ -101,6 +103,7 @@ export {
   lotMount,
   type Lots,
   lotSign,
+  nearestPlatform,
   type Order,
   pastGaps,
   pillOn,
