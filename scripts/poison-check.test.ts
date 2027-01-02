@@ -34,6 +34,14 @@ const BASE: Tree = {
   'src/app/shared/config/index.ts': 'export const config = 1;',
   'src/app/shared/config/index.server-only.ts': "export * from './year';",
   'src/app/shared/config/year.ts': SERVER_ONLY,
+  'src/cube/pages/cube/index.ts': "export * from './machines';",
+  'src/cube/pages/cube/machines.ts':
+    "export const code = () => import('@/arcade/widgets/machine');",
+  'src/arcade/widgets/machine/index.ts':
+    "export * from '@/arcade/entities/game';",
+  'src/arcade/entities/game/index.ts': 'export const game = 1;',
+  'src/arcade/features/picture/index.ts': 'export const picture = 1;',
+  'src/arcade/features/sound/index.ts': 'export const sound = 1;',
 };
 
 function run(tree: Tree): { status: number; stderr: string } {
@@ -185,6 +193,47 @@ describe('poison-check', () => {
         run({ 'scripts/tool.ts': "import '../src/app/shared/config/year';" })
           .status,
         1,
+      );
+    });
+  });
+
+  describe('page roots', () => {
+    it('flags what a page may only load later, however far down it is imported', () => {
+      const { status, stderr } = run({
+        'src/cube/pages/cube/map.ts':
+          "export { game } from '@/arcade/entities/game';",
+        'src/cube/pages/cube/index.ts':
+          "export * from './machines';\nexport * from './map';",
+      });
+      assert.equal(status, 1);
+      assert.equal(
+        stderr,
+        'poison: page root src/cube/pages/cube/index.ts → src/cube/pages/cube/map.ts → src/arcade/entities/game/index.ts\n',
+      );
+    });
+
+    it('flags an import that a later one of the same module stands beside', () => {
+      assert.equal(
+        run({
+          'src/cube/pages/cube/machines.ts': [
+            "import { game } from '@/arcade/widgets/machine';",
+            "export const code = () => import('@/arcade/widgets/machine');",
+            'export const held = game;',
+          ].join('\n'),
+        }).status,
+        1,
+      );
+    });
+
+    it('spares a type', () => {
+      assert.equal(
+        run({
+          'src/cube/pages/cube/map.ts':
+            "import type { game } from '@/arcade/entities/game';\nexport type Game = typeof game;",
+          'src/cube/pages/cube/index.ts':
+            "export * from './machines';\nexport * from './map';",
+        }).status,
+        0,
       );
     });
   });
