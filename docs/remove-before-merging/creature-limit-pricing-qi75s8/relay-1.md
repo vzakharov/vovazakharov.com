@@ -142,8 +142,7 @@ up of "the design" and no "should I write this up?"; and the stop-words.
 
     **Agent**: he was right about the strays. Static while the code downloads,
     then today's self-test, then the game, asked for when a cabinet is seen.
-    Also floated, as a joke, a revenant that turns up unloaded. (verbatim in
-    Last agent turn)
+    Also floated, as a joke, a revenant that turns up unloaded.
 
 17. > well for 5 kb not worth it probably, but for the other three & creatures
     > let's do it
@@ -183,7 +182,8 @@ up of "the design" and no "should I write this up?"; and the stop-words.
     one in five standing up, and sounds lower the slower it is. Told him slice 1
     is done: 1,040 KB down to 883, played on a real build. Asked whether cabinets
     should come on floor by floor, recommending it, since a lone one met on the
-    way has the arcade's hall on before he gets there.
+    way has the arcade's hall on before he gets there. Then told him the arcade
+    rehearsal had passed. (verbatim in Last agent turn)
 
 ## Intent
 
@@ -213,8 +213,10 @@ This branch is the first of the four slices, the arcade.
   8 m through no wall; earlier deploys' scripts are kept three days from the
   first deploy that lacks them, not from when they were made.
 - **Not answered by him**: the price by queue wait, not calling it a discount,
-  creatures going live after automatic checks alone, and whether a lone cabinet
-  should go dark again whenever nobody is near.
+  creatures going live after automatic checks alone, and when cabinets come on:
+  once a visit, as built; floor by floor, which the agent recommended to him; or
+  a lone one dark whenever nobody is near, which the plan keeps and he has not
+  been asked in chat.
 
 ## Errors and dead ends
 
@@ -231,7 +233,8 @@ This branch is the first of the four slices, the arcade.
 
 ## State
 
-- Branch `claude/creature-limit-pricing-qi75s8`, level with `main` at 5b99f5537.
+- Branch `claude/creature-limit-pricing-qi75s8`, based on `main` at 5b99f5537
+  and 4 commits behind it at the park; all of it is pushed.
   Draft PR https://github.com/vzakharov/vovazakharov.com/pull/392, filled in,
   with a squash proposal. **Slice 1 is built and polished**; its plan is
   `docs/plans/creature-limit-pricing.completed.md`.
@@ -240,7 +243,10 @@ This branch is the first of the four slices, the arcade.
 - `/five-percent` left one proposal on the PR: cabinets coming on floor by
   floor. It waits for his answer.
 - Before a merge: vet, `main` merged in, and the rehearsals, all 11 of which are
-  affected.
+  affected. The arcade's passed at 960e5b89d
+  (https://github.com/vzakharov/vovazakharov.com/actions/runs/53295686382),
+  before the last sound changes and `/polish`, so it is to be played again too.
+  How a tube sounds has been listened to by nobody.
 - His session session_01DaohkDw1SV2PNSnq6nGoBw says it runs a merge queue for
   him: on "merge" or "finalize", message it with the PR's number, what is
   verified and which rehearsals it needs, and hold the merge of `main`, those
@@ -252,7 +258,9 @@ This branch is the first of the four slices, the arcade.
 
 Measured here and nowhere in the tree:
 
-- Script sizes, compressed: the live cube page 1,073 KB; a creature 22 KB on
+- Script sizes, compressed: the live cube page 1,073 KB
+  when first counted, and 1,040 by the later count the PR goes by, which puts
+  this branch's build at 883; a creature 22 KB on
   average (behaviour and cry 18.9, facts 3.6); the arcade's machines 128 KB and
   another 26 KB held in by `PAD` and `LANGUAGE_VERSION`; floors' looks ~110 KB;
   outdoors ~60 KB; mannequins and revenants 4–5 KB.
@@ -289,9 +297,7 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-The passes came back clean, with one good question for you, which I'll put in the report. They touched the glass shader without looking at it, so I'll shoot the strip on the card again while the site rebuilds here.
+The arcade rehearsal passed. One player sat down at a cabinet, the other watched the same game on the same screen, and then they swapped. It ran on the version from just before the last sound changes and tidying, so the arcade still needs playing once more before a merge, along with the other ten.
 
-The card's run has its own copy of the code by now, so I can mark the plan done and push.
-
-The site is still rebuilding and the card is still shooting. Once both are done I'll play it through one last time and fill in the PR.
+Nothing is running now. The one open question is whether cabinets should come on floor by floor.
 ```
