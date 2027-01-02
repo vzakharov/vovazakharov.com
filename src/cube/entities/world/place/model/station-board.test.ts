@@ -3,10 +3,10 @@ import { describe, it } from 'node:test';
 
 import { maze } from '../../maze';
 import { METRO_FLOOR } from '../../metro';
-import { cellsFrom, isSameCell, type Room } from '../../room';
+import { cellsFrom, isSameCell, type Room, stepped } from '../../room';
 import { mazeDoored } from '../../wall';
 import { sidesOf } from './mount';
-import { stationBoardsSeen } from './station-board';
+import { type StationBoard, stationBoardsSeen } from './station-board';
 
 const walls = mazeDoored(maze({ seed: '20261114', maze: 7 }));
 /** Two regions either way, with the stations at their corners. */
@@ -17,11 +17,14 @@ const near: Room[] = cellsFrom({ x: 262_340n, y: 262_180n }, ACROSS).map(
 const view = { near, below: [], above: [], overhead: null, topmost: null };
 const nobodys = (): boolean => false;
 const boards = stationBoardsSeen(walls, view, () => null, nobodys);
+const isOverArch = ({ says }: StationBoard): boolean => says === 'arch';
+/** Those on the walls of the stations themselves. */
+const hung = boards.filter((board) => !isOverArch(board));
 
 describe('the boards of the stations', () => {
   it('hang only in a station, on a wall with no door in it, and say that station', () => {
-    assert.ok(boards.length > 0);
-    for (const { room, mount, station } of boards) {
+    assert.ok(hung.length > 0);
+    for (const { room, mount, station } of hung) {
       assert.equal(walls.stationOf(room), station);
       const { u, v } = mount.facing;
       const side = sidesOf(walls, room).find(
@@ -37,7 +40,7 @@ describe('the boards of the stations', () => {
     );
     for (const name of wholly) {
       const said = new Set(
-        boards
+        hung
           .filter(({ station }) => station.name === name)
           .map(({ says }) => says),
       );
@@ -46,6 +49,25 @@ describe('the boards of the stations', () => {
       if (rooms.length < 60) continue;
       assert.deepEqual([...said].toSorted(), ['map', 'name'], name);
     }
+  });
+
+  it('hang over either face of every arch, with the name of the station it is into', () => {
+    const over = boards.filter((board) => isOverArch(board));
+    assert.ok(over.length > 0);
+    for (const { room, mount, station } of over) {
+      const { u, v } = mount.facing;
+      const beyond = stepped(
+        room,
+        u === 0 ? [0, v < 0 ? 1 : -1] : [u < 0 ? 1 : -1, 0],
+      );
+      const sides = new Set([walls.stationOf(room), walls.stationOf(beyond)]);
+      assert.ok(sides.has(station) && sides.has(null));
+    }
+    // Each arch has both its rooms among those looked at, but for a few at the edge.
+    const inside = over.filter(
+      ({ room }) => walls.stationOf(room) !== null,
+    ).length;
+    assert.ok(Math.abs(2 * inside - over.length) < over.length / 10);
   });
 
   it('leave the wall of a landing to its poster', () => {

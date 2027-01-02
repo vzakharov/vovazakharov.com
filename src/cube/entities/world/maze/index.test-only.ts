@@ -1,4 +1,4 @@
-export { laidBy } from './model/maze';
+export { laidBy, mazeAfresh } from './model/maze';
 export {
   adjacency,
   type Kinded,

@@ -6,7 +6,7 @@
 
 export { formatLength } from './lib/figures';
 export { badgeBoards } from './ui/badge-board';
-export { letteredBoard } from './ui/board-canvas';
+export { BOARD_WIDE, letteredBoard } from './ui/board-canvas';
 export { hintBoards } from './ui/hint-board';
 export { pinnedAt } from './ui/pinned-board';
 export { type Plaques, plaquesAt } from './ui/plaque-board';

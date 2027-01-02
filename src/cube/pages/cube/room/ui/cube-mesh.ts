@@ -91,7 +91,7 @@ import {
   type WithBoards,
 } from '../../mesh';
 import type { Rooms } from '../../others';
-import { columnOf, stationBoards } from '../../stations';
+import { orderOf, stationBoards } from '../../stations';
 import { bulbsNear } from '../lib/bulbs-near';
 import { roomLooks } from '../lib/room-look';
 
@@ -317,7 +317,7 @@ export async function build(
             holeOf,
             taken,
             isBought,
-            (room) => columnOf(walls, room),
+            orderOf(walls),
             opened,
             walls.footingOf,
           ),

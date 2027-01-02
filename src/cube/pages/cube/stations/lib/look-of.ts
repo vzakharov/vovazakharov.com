@@ -1,6 +1,12 @@
 import type { Column } from '@/cube/shared/lib/column';
-import { stationColumn, stationLook, themeOf } from '@/cube/entities/theme';
 import {
+  stationArch,
+  stationColumn,
+  stationLook,
+  themeOf,
+} from '@/cube/entities/theme';
+import {
+  type Order,
   type Room,
   stepped,
   STEPS,
@@ -31,10 +37,7 @@ export function stationLookBy(walls: WithStations, room: Room): number {
 }
 
 /** The pillars of `room`: its station's, or those of what it is dressed as. */
-export function columnOf(
-  walls: WithStations & WithDresses,
-  room: Room,
-): Column {
+function columnOf(walls: WithStations & WithDresses, room: Room): Column {
   const look = lookIn(walls, room);
   return look === null
     ? {
@@ -44,3 +47,9 @@ export function columnOf(
       }
     : stationColumn(look);
 }
+
+/** What `walls`' rooms are built in: their pillars, and the arches of their stations. */
+export const orderOf = (walls: WithStations & WithDresses): Order => ({
+  pillarOf: (room) => columnOf(walls, room),
+  archOf: ({ seed }) => stationArch(seed),
+});

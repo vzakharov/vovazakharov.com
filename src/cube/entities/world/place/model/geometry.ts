@@ -1,6 +1,8 @@
+import type { Arch } from '@/cube/shared/lib/arch';
 import type { Column } from '@/cube/shared/lib/column';
 import { SLAB_THICK } from '@/cube/shared/lib/room-shape';
 
+import type { Stop } from '../../chart';
 import { BED, type Footing, isLevel, LEVEL_FLOOR } from '../../footing';
 import type { RolledMaze } from '../../maze';
 import type { DoorWall, InRoomOf, Pose, Quad, Room } from '../../room';
@@ -23,6 +25,12 @@ const isBy = (eye: Room, room: Room): boolean => {
   return Math.abs(east) <= TOLD_WITHIN && Math.abs(south) <= TOLD_WITHIN;
 };
 
+/** The shapes a room is built in: its pillars', and, in a station, its arches'. */
+export type Order = {
+  pillarOf: (room: Room) => Column;
+  archOf: (station: Stop) => Arch;
+};
+
 /** The rooms of `view` whose walls the eye sees: near, below and overhead. */
 export const walledRooms = (view: View): Room[] => [
   ...view.near,
@@ -33,7 +41,7 @@ export const walledRooms = (view: View): Room[] => [
 /**
  * Every face the eye at `pose` sees of `view`: the walls of its floor's rooms,
  * of the rooms below them and of the room overhead, and those rooms' pillars,
- * `pillarOf` their shape; the slabs of all of them, holes cut; the shelves of
+ * in the shapes their `order` has; the slabs of all of them, holes cut; the shelves of
  * the holed rooms among those; and the ceiling over the topmost room it sees,
  * which on floors 1 and 2 is the lid. Every shelf holds its pill but the one
  * `taken`. Slabs come first, so a depth test that keeps the first of two equal
@@ -52,7 +60,7 @@ export function faces(
   holeOf: HoleOf,
   taken: InRoomOf | null,
   isBought: (room: Room) => boolean,
-  pillarOf: (room: Room) => Column,
+  { pillarOf, archOf }: Order,
   opened: DoorWall | null,
   footingOf: (room: Room) => Footing,
 ): Quad[] {
@@ -86,11 +94,11 @@ export function faces(
       slabOf(room),
     ),
     ...lid,
-    ...walls(rolled, slants, pose, view.near, opened, footOf),
-    ...walls(rolled, slants, pose, view.below, opened, footOf),
+    ...walls(rolled, slants, pose, view.near, opened, archOf, footOf),
+    ...walls(rolled, slants, pose, view.below, opened, archOf, footOf),
     ...(view.overhead === null
       ? []
-      : walls(rolled, slants, pose, [view.overhead], opened, footOf)),
+      : walls(rolled, slants, pose, [view.overhead], opened, archOf, footOf)),
     ...walled.flatMap((room) =>
       pillars(
         slants,

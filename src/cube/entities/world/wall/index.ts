@@ -11,6 +11,7 @@ export {
   encodeAddress,
   type Hatched,
 } from './model/address';
+export { isArch, type WithArches } from './model/arch';
 export {
   type Area,
   areaKey,

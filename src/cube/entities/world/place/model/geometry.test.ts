@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { Column } from '@/cube/shared/lib/column';
 import {
   CEILING_HEIGHT,
   SLAB_THICK,
@@ -22,6 +21,7 @@ import { sight, withBelow } from '../../sight';
 import { type HoleOf, STRAIGHT } from '../../wall';
 import { isPassableEast, mazeWalls } from '../../wall/index.test-only';
 import { faces } from './geometry';
+import { plainOrder } from './geometry.test-kit';
 import { HOLE_SIDE } from './slab';
 
 const rolled = maze({ seed: '8675309', maze: 0 });
@@ -49,7 +49,7 @@ const holedTo =
     n < last ? { qx: 0, qy: 0 } : null;
 
 const nobody = (): boolean => false;
-const noPillars = (): Column => ({ halfWide: 0, quarterFaces: 0, flares: 0 });
+const noPillars = plainOrder(0);
 const level = (): Footing => LEVEL_FLOOR;
 const bought = (room: Room): boolean => roomKey(room) === '2/1/0';
 

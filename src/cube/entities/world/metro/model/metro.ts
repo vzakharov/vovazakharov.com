@@ -54,7 +54,14 @@ import {
  * `metro.test.ts` saying when: an answer kept across page loads, which holds
  * for the walls it was found among, is kept under it.
  */
-export const METRO_LAYOUT = 2;
+export const METRO_LAYOUT = 3;
+
+/**
+ * Whether the doors between a station and the maze are openings as wide as the
+ * room instead, which its arches stand in.
+ */
+const isArched = (): boolean =>
+  process.env.NEXT_PUBLIC_CUBE_STATION_ARCHES !== 'off';
 
 /** The floors with nothing of the metro's yet in them, and what they are laid from. */
 type Land = {
@@ -199,6 +206,15 @@ export function metro({
     return kind === 'wall' ? 'passage' : kind;
   }
 
+  /** The kind of a wall between `inMaze`, a room left to the maze, and `inMetro`, one that is not: a backroom keeps its door. */
+  function kindBetween(wall: Wall, inMaze: Cell, inMetro: Cell): WallKind {
+    if (!isDoorOf(inMaze, wall)) return 'wall';
+    const isPublic =
+      rooms.groundAt(metroRoomAt(inMetro)) === 'station' &&
+      !isBackroom({ n: METRO_FLOOR, ...inMaze });
+    return isPublic && isArched() ? 'passage' : 'door';
+  }
+
   return {
     groundOf,
     stationOf,
@@ -213,8 +229,8 @@ export function metro({
       const far = farRoom(wall);
       const [isNear, isFar] = [isMaze(wall), isMaze(far)];
       if (isNear && isFar) return kindLeft(wall);
-      if (isNear || isFar)
-        return isDoorOf(isNear ? wall : far, wall) ? 'door' : 'wall';
+      if (isNear) return kindBetween(wall, wall, far);
+      if (isFar) return kindBetween(wall, far, wall);
       return isPassage(wall) ? 'passage' : 'wall';
     },
   };

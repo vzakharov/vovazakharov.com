@@ -25,6 +25,7 @@ import {
   standing,
 } from '../../wall/index.test-only';
 import { faces } from './geometry';
+import { plainOrder } from './geometry.test-kit';
 
 const rolled = maze(planted);
 const { slants, footingOf, ...straight } = mazeBuilt(rolled);
@@ -86,7 +87,7 @@ function drawnRound(
     () => null,
     null,
     () => false,
-    () => ({ halfWide: PILLAR, quarterFaces: 0, flares: 0 }),
+    plainOrder(PILLAR),
     null,
     footed,
   );

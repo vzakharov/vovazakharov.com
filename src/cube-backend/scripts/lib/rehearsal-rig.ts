@@ -150,6 +150,8 @@ export async function rehearsed(
         `process.env.NEXT_PUBLIC_CUBE_SLANTS:'${process.env.NEXT_PUBLIC_CUBE_SLANTS ?? 'on'}'`,
         '--define',
         `process.env.NEXT_PUBLIC_CUBE_TUNNEL_SLANTS:'${process.env.NEXT_PUBLIC_CUBE_TUNNEL_SLANTS ?? 'on'}'`,
+        '--define',
+        `process.env.NEXT_PUBLIC_CUBE_STATION_ARCHES:'${process.env.NEXT_PUBLIC_CUBE_STATION_ARCHES ?? 'on'}'`,
         '--show-interactive-dev-session=false',
       ],
       REPO_ROOT,

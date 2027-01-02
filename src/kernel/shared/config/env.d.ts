@@ -32,6 +32,11 @@ declare namespace NodeJS {
      * slant; otherwise as `NEXT_PUBLIC_CUBE_SLANTS`.
      */
     NEXT_PUBLIC_CUBE_TUNNEL_SLANTS?: string;
+    /**
+     * `off` keeps doors between the metro's stations and the maze where arches
+     * as wide as the room stand otherwise; the page and the Worker alike here too.
+     */
+    NEXT_PUBLIC_CUBE_STATION_ARCHES?: string;
     /** `1` lists hidden documents under `next dev`; see `isListed`. */
     SHOW_HIDDEN?: string;
   }

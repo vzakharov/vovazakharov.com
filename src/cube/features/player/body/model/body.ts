@@ -1,4 +1,5 @@
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
+import { PIER_WIDE } from '@/cube/shared/lib/arch';
 import { BODY_RADIUS } from '@/cube/shared/lib/body';
 import {
   type Ajar,
@@ -37,6 +38,12 @@ const FIRST: readonly Span[] = [[0, 0.5]];
 const SECOND: readonly Span[] = [[0.5, 1]];
 const NONE: readonly Span[] = [];
 
+/** What stands of a wall that is an arch: its piers. */
+const PIERS: readonly Span[] = [
+  [0, PIER_WIDE],
+  [1 - PIER_WIDE, 1],
+];
+
 /** What stands of a wall a doorway is cut in: either side of the cut. */
 const JAMBS: readonly Span[] = [
   [0, DOORWAY_CUT.from],
@@ -62,8 +69,9 @@ const slantedIn = (
 
 /**
  * The closed walls a body in `pose`'s room can touch, as segments on the
- * lines `u = 0`, `u = 1`, `v = 0` and `v = 1` of that room's frame, and the
- * slanted ones across its corners and those of the rooms beside it. The closed
+ * lines `u = 0`, `u = 1`, `v = 0` and `v = 1` of that room's frame, the piers of
+ * arches among them, and the slanted ones across its corners and those of the
+ * rooms beside it. The closed
  * walls' ends are the door jambs; floor 1's wall stands either side of the
  * doorway out of the cube, and so does the wall of the door `walls` holds
  * ajar, whose leaf stands where it has turned to. One still turning into the
@@ -73,7 +81,8 @@ export function closedWalls(pose: Pose, walls: Ways): Segment[] {
   const { n, x, y } = pose;
   const { slants = STRAIGHT } = walls;
   const ajar = walls.ajar ?? null;
-  const standing = (wall: DoorWall): readonly Span[] => {
+  const standing = (wall: DoorWall, isOpen: boolean): readonly Span[] => {
+    if (isOpen) return walls.isArch?.(wall) === true ? PIERS : NONE;
     if (
       isSameWall(wall, EXIT.wall) ||
       (ajar !== null && isSameWall(wall, ajar))
@@ -92,22 +101,20 @@ export function closedWalls(pose: Pose, walls: Ways): Segment[] {
     for (const line of [0, 1]) {
       const edge = BigInt(line - 1);
       const east = { n, x: x + edge, y: y + big, isEast: true };
-      if (!walls.isOpenEast(n, east.x, east.y)) {
-        for (const [from, to] of standing(east)) {
-          segments.push({
-            a: { u: line, v: d + from },
-            b: { u: line, v: d + to },
-          });
-        }
+      const isEastOpen = walls.isOpenEast(n, east.x, east.y);
+      for (const [from, to] of standing(east, isEastOpen)) {
+        segments.push({
+          a: { u: line, v: d + from },
+          b: { u: line, v: d + to },
+        });
       }
       const south = { n, x: x + big, y: y + edge, isEast: false };
-      if (!walls.isOpenSouth(n, south.x, south.y)) {
-        for (const [from, to] of standing(south)) {
-          segments.push({
-            a: { u: d + from, v: line },
-            b: { u: d + to, v: line },
-          });
-        }
+      const isSouthOpen = walls.isOpenSouth(n, south.x, south.y);
+      for (const [from, to] of standing(south, isSouthOpen)) {
+        segments.push({
+          a: { u: d + from, v: line },
+          b: { u: d + to, v: line },
+        });
       }
     }
   }

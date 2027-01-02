@@ -1,3 +1,4 @@
+import { ARCH_BOARD } from '@/cube/shared/lib/arch';
 import { hex } from '@/cube/shared/lib/colour';
 import { stationDyes, stationLook } from '@/cube/entities/theme';
 import {
@@ -10,7 +11,7 @@ import {
   type Stop,
 } from '@/cube/entities/world';
 
-import { letteredBoard } from '../../boards';
+import { BOARD_WIDE, letteredBoard } from '../../boards';
 import type { Boards, Scenery } from '../../mesh';
 import { drawStationMap } from './station-map-canvas';
 
@@ -19,24 +20,24 @@ const PLATE: BoardShape = { width: 0.32, height: 0.07, hungAt: 0.365 };
 /** The map, as high as an eye. */
 const SHEET: BoardShape = { width: 0.32, height: 0.24, hungAt: 0.3 };
 
-/** The plate's texture's height in pixels, 512 wide. */
-const PLATE_TALL = 112;
-
-/** `station`'s name on floor `n` as a canvas to upload, in the colours the station is done in. */
-function drawPlate(n: number, { name, seed }: Stop): OffscreenCanvas {
-  const [, dark, bright] = stationDyes(stationLook(seed));
-  const { canvas, write } = letteredBoard(
-    n,
-    hex(dark),
-    hex(bright),
-    PLATE_TALL,
-  );
-  write(name, 42, hex(bright), 0.5);
-  return canvas;
-}
+/** What draws a station's name on floor `n` on a canvas of `shape` to upload, in the colours the station is done in. */
+const plateOf =
+  ({ width, height }: BoardShape) =>
+  (n: number, { name, seed }: Stop): OffscreenCanvas => {
+    const [, dark, bright] = stationDyes(stationLook(seed));
+    const { canvas, write } = letteredBoard(
+      n,
+      hex(dark),
+      hex(bright),
+      Math.round((BOARD_WIDE * height) / width),
+    );
+    write(name, 42, hex(bright), 0.5);
+    return canvas;
+  };
 
 const SAID = {
-  name: { shape: PLATE, draw: drawPlate },
+  name: { shape: PLATE, draw: plateOf(PLATE) },
+  arch: { shape: ARCH_BOARD, draw: plateOf(ARCH_BOARD) },
   map: { shape: SHEET, draw: drawStationMap },
 } as const;
 

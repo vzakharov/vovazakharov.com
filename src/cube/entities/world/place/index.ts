@@ -12,7 +12,7 @@ export {
   wayOut,
 } from './model/arrival';
 export { calledAs } from './model/called-as';
-export { faces } from './model/geometry';
+export { faces, type Order } from './model/geometry';
 export { firstPortal, hintFacets, hintsSeen } from './model/hint';
 export { isLanding, landingsSeen } from './model/landing';
 export {

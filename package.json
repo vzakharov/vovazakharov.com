@@ -72,7 +72,7 @@
     "masd:clusters": "tsx scripts/masd-clusters.ts",
     "check:poison": "tsx scripts/poison-check.ts",
     "check:shaders": "tsx src/vova/scripts/check-shaders.ts",
-    "worker:cube": "wrangler deploy --config backends/cube/wrangler.jsonc --define \"process.env.NEXT_PUBLIC_CUBE_SLANTS:'${NEXT_PUBLIC_CUBE_SLANTS:-on}'\" --define \"process.env.NEXT_PUBLIC_CUBE_TUNNEL_SLANTS:'${NEXT_PUBLIC_CUBE_TUNNEL_SLANTS:-on}'\"",
+    "worker:cube": "wrangler deploy --config backends/cube/wrangler.jsonc --define \"process.env.NEXT_PUBLIC_CUBE_SLANTS:'${NEXT_PUBLIC_CUBE_SLANTS:-on}'\" --define \"process.env.NEXT_PUBLIC_CUBE_TUNNEL_SLANTS:'${NEXT_PUBLIC_CUBE_TUNNEL_SLANTS:-on}'\" --define \"process.env.NEXT_PUBLIC_CUBE_STATION_ARCHES:'${NEXT_PUBLIC_CUBE_STATION_ARCHES:-on}'\"",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "content:mermaid": "scripts/in-site.sh vova tsx src/blog/scripts/render-mermaid.ts",

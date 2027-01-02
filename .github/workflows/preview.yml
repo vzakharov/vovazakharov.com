@@ -33,6 +33,7 @@ concurrency:
 env:
   NEXT_PUBLIC_CUBE_SLANTS: ${{ vars.CUBE_SLANTS }}
   NEXT_PUBLIC_CUBE_TUNNEL_SLANTS: ${{ vars.CUBE_TUNNEL_SLANTS }}
+  NEXT_PUBLIC_CUBE_STATION_ARCHES: ${{ vars.CUBE_STATION_ARCHES }}
 
 jobs:
   publish:

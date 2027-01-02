@@ -1,11 +1,13 @@
 import type { Vec3 } from '@/gpu/shared/view';
 
+import type { Arch } from '@/cube/shared/lib/arch';
 import {
   CEILING_HEIGHT,
   roomsAcross,
   WALL_HALF,
 } from '@/cube/shared/lib/room-shape';
 
+import type { Stop } from '../../chart';
 import { isPassable } from '../../floor';
 import type { RolledMaze } from '../../maze';
 import {
@@ -24,10 +26,13 @@ import {
   doorLeaf,
   doorwayWall,
   EXIT,
+  isArch,
   isPortal,
   kindIn,
+  roomBeyond,
   type Slants,
 } from '../../wall';
+import { archedWall } from './arch';
 import { halvesOn, slantsIn } from './partition';
 
 /**
@@ -88,13 +93,29 @@ function doorSeen(
   ].flatMap((quad) => inPlace([quad], placed(eye, quad.room)));
 }
 
+/** The arch in `opening` as the eye at `eye` sees it, as the station it leads into has them. */
+function archSeen(
+  rolled: RolledMaze,
+  eye: Room,
+  opening: DoorWall,
+  archOf: (station: Stop) => Arch,
+  footOf: (room: Room) => number,
+): Quad[] {
+  return ([-1, 1] as const)
+    .flatMap(
+      (toward) => rolled.stationOf(roomBeyond({ ...opening, toward })) ?? [],
+    )
+    .flatMap((station) => archedWall(opening, archOf(station), footOf))
+    .flatMap((quad) => inPlace([quad], placed(eye, quad.room)));
+}
+
 /**
  * The walls of a set of rooms on one floor: each room's east and south walls,
  * and its west and north ones where no room of the set stands beyond them.
- * The cube's outer walls are always closed; an open wall is drawn as nothing,
- * a door as its doorway, its leaf shut unless it is `opened`, and of a wall that
- * gave way to a slanted one what of it stands, beside the slanted one itself.
- * `footOf` is how high the lowest of a room's floor is, from 0 down.
+ * The cube's outer walls are always closed; an open wall is drawn as nothing but
+ * the arch it may be, one of its station's by `archOf`, a door as its doorway,
+ * its leaf shut unless it is `opened`, and of a wall that gave way to a slanted
+ * one what of it stands, beside the slanted one itself. `footOf` is how high the lowest of a room's floor is, from 0 down.
  */
 export function walls(
   rolled: RolledMaze,
@@ -102,12 +123,13 @@ export function walls(
   eye: Room,
   rooms: readonly Room[],
   opened: DoorWall | null,
+  archOf: (station: Stop) => Arch,
   footOf: (room: Room) => number,
 ): Quad[] {
   const keys = new Set(rooms.map((room) => roomKey(room)));
   const absent = (room: Room) => !keys.has(roomKey(room));
   return rooms.flatMap((room) => [
-    ...roomWalls(rolled, slants, eye, room, absent, opened, footOf),
+    ...roomWalls(rolled, slants, eye, room, absent, opened, archOf, footOf),
     ...slantsIn({ room, placed: placed(eye, room), slants, footOf }),
   ]);
 }
@@ -120,6 +142,7 @@ function roomWalls(
   room: Room,
   absent: (room: Room) => boolean,
   opened: DoorWall | null,
+  archOf: (station: Stop) => Arch,
   footOf: (room: Room) => number,
 ): Quad[] {
   const { n, x, y } = room;
@@ -143,7 +166,10 @@ function roomWalls(
     if (kind === 'door' || (kind === 'wall' && isPortal(door, rolled))) {
       return doorSeen(eye, door, BOTH, opened, footOf);
     }
-    return isPassable(kind) ? [] : (halvesOn(square, on) ?? whole());
+    if (!isPassable(kind)) return halvesOn(square, on) ?? whole();
+    return isArch(rolled, door)
+      ? archSeen(rolled, eye, door, archOf, footOf)
+      : [];
   };
   const westWall = { n, x: x - 1n, y, isEast: true };
   const northWall = { n, x, y: y - 1n, isEast: false };

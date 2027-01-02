@@ -7,4 +7,5 @@
 export { PUDDLES } from './config/puddles';
 export { STATION_PARTS } from './config/station-parts';
 export { isPuddle } from './model/puddle';
+export { stationArch } from './model/station-arch';
 export { stationColumn, stationDyes, stationLook } from './model/station-look';

@@ -23,4 +23,10 @@ export {
   type WallWords,
   wallWords,
 } from './kit';
-export { isPuddle, stationColumn, stationDyes, stationLook } from './station';
+export {
+  isPuddle,
+  stationArch,
+  stationColumn,
+  stationDyes,
+  stationLook,
+} from './station';

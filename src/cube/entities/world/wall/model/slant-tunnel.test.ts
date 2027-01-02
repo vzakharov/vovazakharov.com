@@ -3,7 +3,14 @@ import { describe, it } from 'node:test';
 
 import { maze } from '../../maze';
 import { METRO_FLOOR, TRACK_CLEAR } from '../../metro';
-import { cellsFrom, type Room, STEPS, wallAcross } from '../../room';
+import {
+  cellsFrom,
+  isSameCell,
+  type Room,
+  stepped,
+  STEPS,
+  wallAcross,
+} from '../../room';
 import { type Area, areasOf, gapsOf } from './areas';
 import { CORNERS, halfAt, slantLine, turnedCorner } from './corner';
 import { mazeDoored, wallsAround } from './doorway';
@@ -79,13 +86,20 @@ describe('the slanted walls of a tunnel', () => {
     assert.ok(given.length > 10, `${given.length} corners`);
   });
 
-  it('leave no way but the doors between the tracks and the maze', () => {
+  it('leave no way but the doors and the arches between the tracks and the maze', () => {
     for (const area of rooms.flatMap((room) => areasOf(walls, room)))
-      for (const { into } of gapsOf(walls, area))
-        assert.equal(
-          groundOf(ownerOf(into)) === 'maze',
-          groundOf(ownerOf(area)) === 'maze',
+      for (const { into } of gapsOf(walls, area)) {
+        const grounds = new Set(
+          [area, into].map((one) => groundOf(ownerOf(one))),
         );
+        if (!grounds.has('maze')) continue;
+        assert.ok(!grounds.has('tunnel'));
+        if (!grounds.has('station')) continue;
+        const step = STEPS.find((one) =>
+          isSameCell(stepped(area.room, one), into.room),
+        );
+        assert.ok(step && walls.isArch(wallAcross(area.room, step)));
+      }
   });
 
   it('are none in a build that has them off, which leaves the maze its own', () => {

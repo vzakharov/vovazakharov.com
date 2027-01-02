@@ -17,6 +17,7 @@ import {
   roomBeyond,
   type Walls,
   wallsAround,
+  type WithArches,
 } from '@/cube/entities/world';
 
 import { rise } from './ease';
@@ -34,7 +35,7 @@ export type WithPushed = { pushed: Ajar | null };
  */
 export type Ways = Walls &
   Grounded &
-  Partial<Doors & WithPushed> & {
+  Partial<Doors & WithArches & WithPushed> & {
     ajar?: Ajar | null;
     beyond?: (door: Facing) => Facing | null;
   };

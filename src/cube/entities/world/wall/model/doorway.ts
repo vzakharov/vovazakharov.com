@@ -16,6 +16,7 @@ import {
   wallAcross,
   wallFrame,
 } from '../../room';
+import { isArch, type WithArches } from './arch';
 import { type Slanted, STRAIGHT } from './corner';
 import { doorFrame, type Facing } from './door';
 import { isPortal } from './portal';
@@ -28,8 +29,9 @@ export type Doors = { isDoor: (wall: DoorWall) => boolean };
 
 export type Doored = Walls & Doors;
 
-/** A floor's walls and doors, which of its rooms are restrooms or the metro's and of what station, what each is dressed as, and where its walls slant. */
+/** A floor's walls, doors and arches, which of its rooms are restrooms or the metro's and of what station, what each is dressed as, and where its walls slant. */
 export type Laid = Doored &
+  WithArches &
   WithRestrooms &
   WithMetro &
   WithStations &
@@ -67,11 +69,21 @@ export function mazeDoored(rolled: RolledMaze): Laid {
     restroomIn(rolled, room) !== null;
   const isMetro: Laid['isMetro'] = (room) => rolled.groundOf(room) !== 'maze';
   const isSquare = (room: Room): boolean => isMetro(room) || isRestroom(room);
+  // An arch stands in its wall as a door does in its own: no wall by either slants.
+  const isCut = (wall: DoorWall): boolean =>
+    isDoor(wall) || isArch(rolled, wall);
   const hasDoor = (room: Room): boolean =>
-    doorSides({ isDoor }, room).includes(true);
+    doorSides({ isDoor: isCut }, room).includes(true);
+  const standing: Walls = {
+    isOpenEast: (n, x, y) =>
+      walls.isOpenEast(n, x, y) && !isArch(rolled, { n, x, y, isEast: true }),
+    isOpenSouth: (n, x, y) =>
+      walls.isOpenSouth(n, x, y) && !isArch(rolled, { n, x, y, isEast: false }),
+  };
   return {
     ...walls,
     isDoor,
+    isArch: (wall) => isArch(rolled, wall),
     isRestroom,
     isMetro,
     stationOf: (room) => rolled.stationOf(room),
@@ -80,13 +92,13 @@ export function mazeDoored(rolled: RolledMaze): Laid {
     slants:
       process.env.NEXT_PUBLIC_CUBE_SLANTS === 'off'
         ? STRAIGHT
-        : slantsOf(walls, {
+        : slantsOf(standing, {
             hasDoor,
             isSquare,
             tunnelCornerOf:
               process.env.NEXT_PUBLIC_CUBE_TUNNEL_SLANTS === 'off'
                 ? () => null
-                : tunnelCorners(rolled, walls, hasDoor),
+                : tunnelCorners(rolled, standing, hasDoor),
           }),
   };
 }
