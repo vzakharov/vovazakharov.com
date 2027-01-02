@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 19,
+    "inputTokens": 20,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 83845,
-    "cacheReadTokens": 860097,
-    "outputTokens": 4204,
-    "thinkingTokens": 388,
-    "responses": 8,
-    "costUsd": 0.9269354000000001
+    "cacheWrite1hTokens": 92885,
+    "cacheReadTokens": 1002943,
+    "outputTokens": 5931,
+    "thinkingTokens": 778,
+    "responses": 9,
+    "costUsd": 1.0623686
   },
   "estimate": null,
   "orientation": {
@@ -34,18 +34,18 @@
   "url": "https://claude.ai/code/session_01DaohkCLwZ1KMHBsWUdoViv",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-02T11:24:06.233Z",
-  "lastResponseAt": "2027-01-02T11:24:45.909Z",
+  "lastResponseAt": "2027-01-02T11:25:01.882Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 19,
+    "inputTokens": 20,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 83845,
-    "cacheReadTokens": 860097,
-    "outputTokens": 4204,
-    "thinkingTokens": 388,
-    "responses": 8,
-    "costUsd": 0.9269354000000001
+    "cacheWrite1hTokens": 92885,
+    "cacheReadTokens": 1002943,
+    "outputTokens": 5931,
+    "thinkingTokens": 778,
+    "responses": 9,
+    "costUsd": 1.0623686
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,25 +59,25 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 19,
+      "inputTokens": 20,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 83845,
-      "cacheReadTokens": 860097,
-      "outputTokens": 4204,
-      "thinkingTokens": 388,
-      "responses": 8,
-      "costUsd": 0.9269354000000001
+      "cacheWrite1hTokens": 92885,
+      "cacheReadTokens": 1002943,
+      "outputTokens": 5931,
+      "thinkingTokens": 778,
+      "responses": 9,
+      "costUsd": 1.0623686
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": {
-    "events": 8,
-    "matched": 8,
-    "matchedTableUsd": 0.9269354000000001,
-    "matchedEventUsd": 0.9269354000000001,
+    "events": 9,
+    "matched": 9,
+    "matchedTableUsd": 1.0623686,
+    "matchedEventUsd": 1.0623686,
     "unseen": {},
-    "lastAt": "2027-01-02T11:24:45.922Z"
+    "lastAt": "2027-01-02T11:25:01.891Z"
   },
   "operatorWords": {
     "chat": 20,
@@ -88,8 +88,8 @@
   "threadPosts": {},
   "branchLines": {
     ".md": 0,
-    ".ts": 282,
-    ".yaml": 10,
+    ".ts": 269,
+    ".yaml": 8,
     ".json": 21,
     ".scss": 11,
     ".tsx": 53
