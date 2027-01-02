@@ -49,7 +49,7 @@ describe('a creature that came alive out of a player’s drawing', () => {
   it('is not told of while its drawing is hidden', async () => {
     const { world, anna } = await awoken();
     const seq = hungIn(world)[0]?.seq ?? -1;
-    assert.ok(world.tend({ room: HERE, seq, fate: 'hidden' }));
+    assert.equal(world.tend({ room: HERE, seq, fate: 'hidden' }), null);
     assert.deepEqual(wokenOf(await world.signedIn(ANNA)), []);
     assert.equal(await anna.ask(visit), 'gone');
   });
