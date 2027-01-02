@@ -188,20 +188,22 @@ Also in force:
 96. **Vova:** "so you chose the terminus for the sign, is this conventional?"
     Agent: yes, as in Paris, Berlin and Madrid. Offered the next station under it in smaller letters; no answer yet.
 97. **Vova:** "btw let's have every map show the current line in full (I'm assuming they can't be unmanageably long can they?), and other lines a bit paler"
-    Agent: built and published. They can't: a map is never more than about 25 squares wide. (verbatim in Last agent turn)
+    Agent: built and published. They can't: a map is never more than about 25 squares wide.
+98. **Vova:** (to "At a Central: the line changes colour there") "why, and how exactly do you mean?", and (to clean letters on maps and signs) "nono, don't spoil the weirdness"
+    Agent: a long line never ends, so it is told by its stretches from Central to Central, each a colour; the track runs on unbroken. The worn lettering stays everywhere.
 
 ## 3. Intent
 
 An actual metro on floor 20 that players walk about in: dark, poorly lit tunnels, stations each unlike the other, backrooms one risks something for. Vova walks it on the preview and sends what strikes them, several messages at a time; each gets fixed, pushed and republished to slot 1 unasked. This run is the place without trains. Trains that kill, better finds in the backrooms, mannequins at the edge, a toy train on floor 21 and another word for "sin" come later, and the layout is meant to carry them.
 
-Ruled out: lines sharing a border or crossing; square-looking track; a bent map on the walls; metres on the maps; a track that dips at stations; a 25 cm platform; moving or looking for hatches; any list of names; filtering names.
+Ruled out: lines sharing a border or crossing; square-looking track; a bent map on the walls; metres on the maps; a track that dips at stations; a 25 cm platform; moving or looking for hatches; any list of names; filtering names; clean lettering on floor 20's maps and signs ("don't spoil the weirdness").
 
 ## 4. Decisions
 
 - **Vova's** are in the conversation above and in `findings.md` beside this file.
 - **A station's name is its spot's** (`chart/model/names.ts`): a pinned test fails on any change that would rename the floor. Words may be added at the end of a list, or put in another's place, and rename only the stations that get them or had them. End and its like are for a station every line stops at; where a line ends and another goes on, the station has an ordinary word.
 - **The agent's own** are in the plan under "Settled without Vova".
-- **Open to Vova, both on the board as cards:** should each platform at an interchange have its own line's look (`metro-two-looks`); build the mannequins at the edge now or later (`metro-edge`). Only on a yes, too: "WAY OUT" on an arch's station side; the next station in small letters under the terminus on the signs; station names spared floor 20's worn lettering on signs and maps. Two older cards stay "Not settled": `metro-crimes`, `metro-across`.
+- **Open to Vova, both on the board as cards:** should each platform at an interchange have its own line's look (`metro-two-looks`); build the mannequins at the edge now or later (`metro-edge`). Only on a yes, too: "WAY OUT" on an arch's station side; the next station in small letters under the terminus on the signs. Two older cards stay "Not settled": `metro-crimes`, `metro-across`.
 - **Terms.** _Town_: 16 × 16 regions, what lines are laid by. _Hub_: the one station of a town its two through lines pass, "… Central"; a line's colour changes there, and signs count it as the line's end. _Dress_: the floor whose theme a room wears (`dressOf`). _Lost_: a bought room the world has made something else of (`isLost`). _Backroom_: a room only the tracks lead to. _Pier_: a wall left standing alone so that a square of rooms has one for a portal. _Sheet_: what hangs where rooms are not laid yet.
 
 ## 5. Errors and dead ends
