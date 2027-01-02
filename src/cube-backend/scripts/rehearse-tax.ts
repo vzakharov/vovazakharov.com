@@ -271,6 +271,8 @@ await rehearsed(async (rig) => {
       ),
     'The page never loaded again',
   );
+  // It came back on the clock it was opened with, which stood still.
+  await hurry(worldNow(), 1);
   await page.shown();
   await settled();
   assert.deepEqual(await taxes(page), [], 'loading the page again is free');

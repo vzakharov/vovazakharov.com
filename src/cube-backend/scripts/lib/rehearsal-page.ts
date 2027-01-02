@@ -70,29 +70,41 @@ const IDENTITY_KEY = 'cube.player';
 const satSchema = z.array(seatingSchema);
 
 /**
- * Page source that has whatever is told of an element's size told of its pixels
- * too: a canvas is drawn anew for a shot, though its box is as it was.
+ * Page source that has whatever watches an element's size told of it again once
+ * the page has more or fewer pixels to it, which no browser tells of by itself:
+ * a canvas is drawn anew for a shot, though its box is as it was.
  */
 const TOLD_OF_PIXELS = `(() => {
+  const frame = requestAnimationFrame.bind(globalThis);
+  const watching = new Map();
   const Sizes = ResizeObserver;
   globalThis.ResizeObserver = class extends Sizes {
-    constructor(call) {
-      super(call);
-      this.pixels = new Sizes(call);
-    }
     observe(element, options) {
       super.observe(element, options);
-      this.pixels.observe(element, { box: 'device-pixel-content-box' });
+      const watched = watching.get(this) ?? new Map();
+      watching.set(this, watched.set(element, options));
     }
     unobserve(element) {
       super.unobserve(element);
-      this.pixels.unobserve(element);
+      watching.get(this)?.delete(element);
     }
     disconnect() {
       super.disconnect();
-      this.pixels.disconnect();
+      watching.delete(this);
     }
   };
+  let density = devicePixelRatio;
+  const look = () => {
+    frame(look);
+    if (devicePixelRatio === density) return;
+    density = devicePixelRatio;
+    for (const [sizes, watched] of watching)
+      for (const [element, options] of [...watched]) {
+        sizes.unobserve(element);
+        sizes.observe(element, options);
+      }
+  };
+  frame(look);
 })()`;
 
 /** A page's width and height, and how many pixels it has to each of theirs: one, unless told. */
@@ -216,8 +228,8 @@ export function playerPage(
     }
     const { identifier } = z.object({ identifier: z.string() }).parse(
       await tab.send('Page.addScriptToEvaluateOnNewDocument', {
-        source: `${pageOnClock(clock)};
-          ${TOLD_OF_PIXELS};
+        source: `${TOLD_OF_PIXELS};
+          ${pageOnClock(clock)};
           if (location.origin === '${SITE}') ${account};`,
       }),
     );
