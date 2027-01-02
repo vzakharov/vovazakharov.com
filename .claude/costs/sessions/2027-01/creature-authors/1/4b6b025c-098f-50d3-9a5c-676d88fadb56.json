@@ -1,16 +1,16 @@
 {
   "total": {
-    "inputTokens": 141740,
+    "inputTokens": 141773,
     "cacheWrite5mTokens": 1904060,
-    "cacheWrite1hTokens": 2533394,
-    "cacheReadTokens": 121227461,
-    "outputTokens": 751007,
-    "thinkingTokens": 240581,
-    "responses": 582,
-    "costUsd": 69.48806668
+    "cacheWrite1hTokens": 2694712,
+    "cacheReadTokens": 124799896,
+    "outputTokens": 770054,
+    "thinkingTokens": 245347,
+    "responses": 599,
+    "costUsd": 71.87416968000001
   },
   "estimate": {
-    "at": "2027-01-02T07:53:48.415Z",
+    "at": "2027-01-02T08:06:46.638Z",
     "subjectLine": "feat: creatures one can follow, a talking Jarren, a fish that swims",
     "parts": [
       {
@@ -32,16 +32,16 @@
         "comment": "A valley girl accent for a voice synthesised from formants: vowels moved, phrases going up, creak at the end and all through, every line generated, and every other voice kept the same to the last bit."
       },
       {
-        "hours": 0.5,
+        "hours": 1.0,
         "grade": "senior",
         "role": "game-designer",
-        "comment": "How often the fish finds a room it can swim in, measured over two dozen nights and set anew, with the words on its card to match."
+        "comment": "How often the fish swims and how long one waits for it, measured over two dozen nights and set anew twice: first which stops it can swim at, then how far apart those stops may be."
       },
       {
-        "hours": 0.5,
+        "hours": 0.7,
         "grade": "middle",
         "role": "developer",
-        "comment": "Who drew each creature, taken from the ledger's receipts through to a line on its card, with nobody named where the ledger names nobody."
+        "comment": "Who drew each creature, taken from the ledger's receipts or, for those pinned in another world, from the code, through to a line on its card, with nobody named where neither says."
       }
     ],
     "comment": null
@@ -73,18 +73,18 @@
   "url": "https://claude.ai/code/session_01DaohkBkV85aemE7qr1yj66",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-02T04:12:17.478Z",
-  "lastResponseAt": "2027-01-02T08:00:32.895Z",
+  "lastResponseAt": "2027-01-02T08:07:23.021Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 740,
+    "inputTokens": 773,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 2533394,
-    "cacheReadTokens": 86124051,
-    "outputTokens": 384936,
-    "thinkingTokens": 145858,
-    "responses": 387,
-    "costUsd": 45.193642199999985
+    "cacheWrite1hTokens": 2694712,
+    "cacheReadTokens": 89696486,
+    "outputTokens": 403983,
+    "thinkingTokens": 150624,
+    "responses": 404,
+    "costUsd": 47.5797452
   },
   "subagents": {
     "inputTokens": 295,
@@ -98,14 +98,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 135251,
+      "inputTokens": 135284,
       "cacheWrite5mTokens": 1904060,
-      "cacheWrite1hTokens": 2533394,
-      "cacheReadTokens": 121093443,
-      "outputTokens": 746525,
-      "thinkingTokens": 240581,
-      "responses": 561,
-      "costUsd": 69.48383659999999
+      "cacheWrite1hTokens": 2694712,
+      "cacheReadTokens": 124665878,
+      "outputTokens": 765572,
+      "thinkingTokens": 245347,
+      "responses": 578,
+      "costUsd": 71.86993960000001
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 6489,
@@ -424,7 +424,39 @@
           "Read": 1
         },
         "estimatedTokens": 10161,
-        "estimatedUsd": 0.08738459999999999
+        "estimatedUsd": 0.0975456
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2027-01-02T08:02:51.579Z",
+      "trigger": "auto",
+      "compactedFrom": 309931,
+      "summaryChars": 17789,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2027-01-02T08:07:23.019Z",
+        "contextTokens": 205004,
+        "spend": {
+          "inputTokens": 22,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 137550,
+          "cacheReadTokens": 1933549,
+          "outputTokens": 12413,
+          "thinkingTokens": 3132,
+          "responses": 11,
+          "costUsd": 1.7354577999999998
+        }
+      },
+      "rereads": {
+        "calls": 3,
+        "byTool": {
+          "Bash": 1,
+          "Read": 2
+        },
+        "estimatedTokens": 265,
+        "estimatedUsd": 0.002332
       },
       "billedUsd": null
     }
@@ -469,16 +501,16 @@
     "lastAt": "2027-01-02T05:56:05.997Z"
   },
   "operatorWords": {
-    "chat": 472,
+    "chat": 503,
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 22,
-    ".ts": 30,
-    ".tsx": 9,
+    ".md": 26,
+    ".ts": 67,
+    ".tsx": 10,
     ".scss": 10,
     ".json": 1
   },
