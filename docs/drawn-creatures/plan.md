@@ -150,7 +150,10 @@ kill. Besides:
   `drawing` entry names the `creature`. The server hangs what is missing as it
   wakes, in every world: a drawing pinned in that very world stays where it is,
   and any other goes, as nobody's, to the restroom its code names, or where that
-  is taken to one rolled by the creature's name.
+  is taken to one rolled by the creature's name. Whose it is, its receipt says:
+  `ASK=sign pnpm tend:drawing` writes a player onto one that is nobody's, and
+  `ASK=bring` hangs a drawing of one world in another as its player's, so that a
+  creature made of it bears their name there.
 - **A drawing is pinned under CC0**, which a screen asks for and the entry says.
   Only those may go into a public repository, so only of those is anything made.
 - **Hidden is a word in the ledger**: the `drawing` entry's `fate`. Open pages
@@ -162,10 +165,10 @@ kill. Besides:
   has it do and show in a test. **Nothing outside the creature holds it to that,
   nor to whom it may kill**: instructions are tried first, and code waits for
   one that broke them.
-- **A living drawing outlives its player's data.** Once that is deleted, the
-  drawing stays on the wall as nobody's, as its creature stays in the code:
-  neither says whose it was. One no creature climbs out of goes with everything
-  else.
+- **A living drawing outlives its player's data.** Once that is deleted in the
+  world it hangs in, the drawing stays on the wall as nobody's, as its creature
+  stays in the code: neither says whose it was. One no creature climbs out of
+  goes with everything else.
 - **A creature that ruins the game is worked on until it does not, and retired
   only where that fails**, still to come: nothing in the ledger says `retired`
   yet, and the first creature retired brings the word with it. Its drawing
@@ -213,9 +216,10 @@ And everything of the above that needs no creature:
 - **The note**, `awayNote` in `features/paper`: “gon out, backson”, each
   drawing's in a hand and a pen of its own. It hangs still and makes no sound.
 - **The switch**: `POST /drawing`, signed and bound to the entry's `seq`, so
-  that one request changes it once; `pnpm tend:drawing` sends it to a world by
-  name, and the workflow `cube-drawing.yml` runs that, from the default branch
-  only. A full sheet of 4,000 points fits in what a workflow can be given.
+  that one request changes it once; one that brings a drawing has no `seq`, and
+  is refused where that drawing hangs already. `pnpm tend:drawing` sends it to a
+  world by name, and the workflow `cube-drawing.yml` runs that. A full sheet of
+  4,000 points fits in what a workflow can be given.
 - **The coming alive**, `widgets/world/model/alive.ts` on the server: the drawing
   of each of `CREATURES` hangs, and what is reserved for one goes to 0. The
   ledger's `undoing.ts` keeps such a drawing when its player's data goes.

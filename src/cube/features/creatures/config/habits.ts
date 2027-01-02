@@ -261,6 +261,7 @@ export const FISH_IN_SHOES_HABITS = {
     speed: 0.04,
     trails: 0.14,
     stays: { from: 180, to: 280 },
+    withinRooms: 3,
     before: 150,
     after: 105,
   },

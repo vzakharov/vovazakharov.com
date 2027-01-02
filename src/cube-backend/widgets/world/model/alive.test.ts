@@ -42,6 +42,15 @@ async function alive() {
   return { world, receipt, ...its };
 }
 
+/** A world with `ONE`'s drawing in it, and how to have that said to be `by` somebody. */
+function unsigned() {
+  const world = awake(ONE);
+  const hung = () => hungIn(world)[0];
+  const signs = (by: string) =>
+    world.tend({ room: HOME, seq: hung()?.seq ?? -1, by });
+  return { world, hung, signs };
+}
+
 describe('the drawing of a creature nobody pinned here', () => {
   it('hangs at its home as nobody’s, once, its lines from the code', () => {
     const world = awake(ONE);
@@ -85,13 +94,59 @@ describe('the drawing of a creature nobody pinned here', () => {
   it('hides like any other, and takes no strokes but the code’s', () => {
     const world = awake(ONE);
     const asItIs = () => ({ room: HOME, seq: hungIn(world)[0]?.seq ?? -1 });
-    assert.equal(world.tend({ ...asItIs(), strokes: DOT }), false);
-    assert.ok(world.tend({ ...asItIs(), fate: 'hidden' }));
+    assert.equal(world.tend({ ...asItIs(), strokes: DOT }), 'living');
+    assert.equal(world.tend({ ...asItIs(), fate: 'hidden' }), null);
     assert.equal(world.drawnIn(HOME), null);
     world.restart();
     assert.equal(hungIn(world).length, 1);
-    assert.ok(world.tend({ ...asItIs(), fate: null }));
+    assert.equal(world.tend({ ...asItIs(), fate: null }), null);
     assert.deepEqual(world.drawnIn(HOME), asDrawing(ONE.lines));
+  });
+});
+
+describe('signing the drawing of a creature nobody pinned here', () => {
+  it('says whose it is from then on, to open pages too, and takes that back', async () => {
+    const { world, hung, signs } = unsigned();
+    const boris = await world.signedIn(BORIS);
+    const before = hung();
+    assert.equal(signs(ANNA), null);
+    const receipt = { ...before?.receipt, by: ANNA };
+    assert.deepEqual(hung(), { ...before, receipt, seq: hung()?.seq });
+    assert.partialDeepStrictEqual(boris.news('entries').at(-1)?.entries, [
+      { about: 'drawing', room: HOME, receipt: { by: ANNA } },
+    ]);
+    world.restart();
+    assert.equal(hung()?.receipt.by, ANNA);
+    assert.deepEqual(world.drawnIn(HOME), asDrawing(ONE.lines));
+    assert.equal(signs(NOBODYS_ID), null);
+    assert.deepEqual(hung()?.receipt, before?.receipt);
+  });
+
+  it('takes it from no player for another', () => {
+    const { hung, signs } = unsigned();
+    assert.equal(signs(ANNA), null);
+    assert.equal(signs(BORIS), 'signed');
+    assert.equal(hung()?.receipt.by, ANNA);
+  });
+
+  it('lasts as long as their data does, and the creature', async () => {
+    const { world, hung, signs } = unsigned();
+    await world.signedIn(ANNA);
+    assert.equal(signs(ANNA), null);
+    world.forget(ANNA);
+    assert.equal(hung()?.receipt.by, NOBODYS_ID);
+    assert.equal(signs(BORIS), null);
+    world.made.creatures = [];
+    world.restart();
+    assert.deepEqual(hungIn(world), []);
+  });
+
+  it('is for no drawing nothing climbs out of', async () => {
+    const { world, hung, asItIs } = await pinned();
+    const before = hung();
+    for (const by of [BORIS, NOBODYS_ID])
+      assert.equal(world.tend({ ...asItIs(), by }), 'unmade');
+    assert.deepEqual(hung(), before);
   });
 });
 

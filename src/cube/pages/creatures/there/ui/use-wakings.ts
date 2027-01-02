@@ -1,3 +1,4 @@
+import { roomKey } from '@/cube/entities/world';
 import { CREATURES, hungIn } from '@/cube/features/creatures';
 import { drawingsNow } from '@/cube/features/link';
 
@@ -14,7 +15,8 @@ async function wakingNow(): Promise<Waking[] | null> {
   const homes = new Map(hungIn(drawings));
   return CREATURES.flatMap((creature) => {
     const room = homes.get(creature);
-    return room === undefined ? [] : [wakingOf(creature, room)];
+    if (room === undefined) return [];
+    return [wakingOf(creature, room, drawings.get(roomKey(room)))];
   });
 }
 
