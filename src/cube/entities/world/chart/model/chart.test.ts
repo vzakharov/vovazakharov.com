@@ -13,11 +13,11 @@ import {
 } from '../../line';
 import { CHARTED, charts, LINE_INKS, type Stop } from './chart';
 
-/** A floor of four towns by four, each gate told alike from both its sides. */
-const FLOOR: Towns = (() => {
+/** A floor of four towns by four laid by the dice of `seed`, each gate told alike from both its sides. */
+function floorBy(seed: number): Towns {
   const towns = 4;
   const gate = (x: number, y: number, salt: number): number =>
-    gateBy(7919 * (x * 31 + y * 17 + salt));
+    gateBy(7919 * (x * 31 + y * 17 + salt + seed));
   const laid = new Map<string, Town>();
   return {
     towns,
@@ -25,7 +25,7 @@ const FLOOR: Towns = (() => {
       const key = `${x}/${y}`;
       const town =
         laid.get(key) ??
-        townBy(6271 * (x + towns * y) + 5, {
+        townBy(6271 * (x + towns * y + 101 * seed) + 5, {
           west: gate(x, y, 1),
           east: gate(x + 1, y, 1),
           north: gate(x, y, 2),
@@ -35,20 +35,26 @@ const FLOOR: Towns = (() => {
       return town;
     },
   };
-})();
+}
 
 const wordOf = ([i, j]: Crossroads): number => (i * 7907 + j * 104_729) >>> 0;
-const LAID = tracks({ ...FLOOR, placeOf: (x, y) => [x, y] });
-const { stopAt } = charts(FLOOR, {
-  wordOf,
-  headingsAt: headings(FLOOR, LAID),
-});
+const chartsOf = (floor: Towns): ReturnType<typeof charts> =>
+  charts(floor, {
+    wordOf,
+    headingsAt: headings(
+      floor,
+      tracks({ ...floor, placeOf: (x, y) => [x, y] }),
+    ),
+  });
+const FLOOR = floorBy(0);
+const { stopAt, stationsNamed } = chartsOf(FLOOR);
 
 const ACROSS = FLOOR.towns * TOWN;
-const STOPS: readonly Stop[] = Array.from(
+const CROSSROADS = Array.from(
   { length: (ACROSS + 1) ** 2 },
   (_, nth): Crossroads => [nth % (ACROSS + 1), Math.floor(nth / (ACROSS + 1))],
-).flatMap((at) => stopAt(at) ?? []);
+);
+const STOPS: readonly Stop[] = CROSSROADS.flatMap((at) => stopAt(at) ?? []);
 
 const keyOf = (at: Crossroads): string => at.join('/');
 
@@ -142,6 +148,28 @@ describe('the map at a station', () => {
         const apart = Math.hypot(beyond[0] - to[0], beyond[1] - to[1]);
         assert.ok(apart > long);
       }
+    }
+  });
+
+  it('calls a station what it would if every line about it ran elsewhere', () => {
+    const other = chartsOf(floorBy(1));
+    const both = STOPS.flatMap(({ at, name }) => {
+      const now = other.stopAt(at)?.name;
+      const isPlain = [name, now].every(
+        (one) => one !== undefined && !/ (Central|Gate)$/.test(one),
+      );
+      return isPlain ? [[name, now]] : [];
+    });
+    assert.ok(both.length > 50);
+    for (const [name, now] of both) assert.equal(now, name);
+  });
+
+  it('finds every station by its own word, where it is', () => {
+    for (const { at, name } of STOPS.filter((_, nth) => nth % 7 === 0)) {
+      const own = name.slice(0, 6).toLowerCase();
+      const found = [...stationsNamed(own)].flatMap((named) => [...named]);
+      assert.ok(found.some((one) => one?.name === name));
+      assert.deepEqual(found.find((one) => one?.name === name)?.at, at);
     }
   });
 

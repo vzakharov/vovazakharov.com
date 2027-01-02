@@ -40,7 +40,7 @@ items:
     updated: [2027-01-01T19:00:09.000Z, agent:cube]
     box: [18624, 3670, 380, yellow]
     icon: 🏷️
-    text: 'A station’s name is made like the one on your badge, with a word after it that stations like: Hezcod Park, Yorbip Square. Three of those words tell you something. Two long lines meet at a Central, a line leaves town at a Gate, and stops for good at an End'
+    text: 'A station’s name is made like the one on your badge, with a word after it that stations like: Hezcod Park, Yorbip Square. Two of those words tell you something. Two long lines meet at a Central, and one leaves town at a Gate'
   - id: metro-img-plan
     type: image
     updated: [2027-01-01T19:13:00.000Z, agent:cube]

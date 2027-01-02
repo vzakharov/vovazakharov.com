@@ -22,7 +22,6 @@ export {
   haltBy,
   legBy,
   type Line,
-  type Pass,
   THROUGH_LINES,
   type Town,
   townBy,

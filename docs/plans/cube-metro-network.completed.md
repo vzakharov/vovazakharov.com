@@ -94,9 +94,10 @@ about it.
 
 - **Its name** (`world/chart`): six letters of Dahnencode, of where it stands,
   and a second word that is true where it can be: Central at a town's hub, Gate
-  at its gates, End where a line ends. No two stations of a floor share a name,
-  whatever the world's seed: each kind is counted along the floor, and the count
-  is what is lettered.
+  at its gates. The number of its crossroads is what is lettered, a hub's or a
+  gate's the number of its town. So no two stations of a floor share a name,
+  whatever the world's seed, and a change to where lines run renames none that
+  stays where it was; `names.test.ts` pins a few.
 - **Its look** (`theme/station`): one number picks colours, a wall pattern, a
   dado, a frieze, a floor, a ceiling, lamps, their warmth and a column, out of
   414,720. The shader draws all of it from that number
