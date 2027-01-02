@@ -151,8 +151,9 @@ fn boarded(s: Surf) -> Material {
       abs(fract(s.uv.x / 1.2) - 0.5),
       0.13,
     );
-  let stain = smoothstep(0.5, 0.7, fbm(s.uv * 0.7, s.expanse ^ 0x120u, 4));
-  let ring = band(fbm(s.uv * 0.7, s.expanse ^ 0x120u, 4), 0.6, 0.012);
+  let blot = fbm(s.uv * 0.7, s.expanse ^ 0x120u, 4);
+  let stain = smoothstep(0.5, 0.7, blot);
+  let ring = band(blot, 0.6, 0.012);
   var paper =
     vec3f(0.3, 0.3, 0.28) * (0.9 + 0.1 * valueNoise(s.uv * 90.0, 0x121u));
   paper = mix(paper, vec3f(0.46, 0.45, 0.42), tape);
