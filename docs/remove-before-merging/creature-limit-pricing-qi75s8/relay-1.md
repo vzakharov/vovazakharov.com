@@ -179,8 +179,11 @@ up of "the design" and no "should I write this up?"; and the stop-words.
 22. > let's have the turn-on dots a bit procedurally random so it doesn't all look
     > the same
 
-    **Agent**: every tube now wakes in a way rolled from its cabinet's number.
-    (verbatim in Last agent turn)
+    **Agent**: every tube now wakes in a way rolled from its cabinet's number,
+    one in five standing up, and sounds lower the slower it is. Told him slice 1
+    is done: 1,040 KB down to 883, played on a real build. Asked whether cabinets
+    should come on floor by floor, recommending it, since a lone one met on the
+    way has the arcade's hall on before he gets there.
 
 ## Intent
 
@@ -286,19 +289,9 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-You're right, and I was wrong: I only counted the floors that are furnished with them. Everywhere else, a stray cabinet stands in about 1 room in 40, except on floor 1 and in restrooms.
+The passes came back clean, with one good question for you, which I'll put in the report. They touched the glass shader without looking at it, so I'll shoot the strip on the card again while the site rebuilds here.
 
-That changes what we'd gain. With my "load what's three rooms away" rule, there'd be a stray within reach about 70% of the time, so nearly everyone would download the arcade soon after they start walking. It would make the start lighter by about 140 KB, but it would rarely save the download itself.
+The card's run has its own copy of the code by now, so I can mark the plan done and push.
 
-**Your screen idea fixes most of that.** If the screen covers the wait, there's no need to load ahead: the game can start loading when you actually see the cabinet. It also beats my note from Cubeworks, because a machine starting up explains itself.
-
-Most of it exists already. While a machine is finding its game, it shows garbage letters, then a test grid, then a self-test of its parts with a progress bar. If it fails, it says "OUT OF ORDER". So the order could be:
-
-1. **Static** while the arcade's code downloads.
-2. **The self-test we have now** while the machine finds its game.
-3. **The game.**
-
-Static has to come first because the self-test is drawn by the arcade's own code, which is the very thing we'd be waiting for. Static is only noise, so it takes almost no code and can always be there. It also suits an old screen warming up: most players would never guess that the first step is a download and the second isn't.
-
-If the download fails, the machine could just stay on static. In this building, nobody would think to report it.
+The site is still rebuilding and the card is still shooting. Once both are done I'll play it through one last time and fill in the PR.
 ```
