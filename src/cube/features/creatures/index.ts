@@ -10,6 +10,7 @@ export { homeOf } from './model/home';
 export { type Creature, CREATURES } from './model/made';
 export {
   type Climbing,
+  homesAmong,
   type IntoNight,
   madeOf,
   type Outing,

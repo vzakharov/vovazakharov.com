@@ -105,6 +105,14 @@ describe('risenFrom', () => {
     assert.equal(near('9/210/200').x, 200n);
   });
 
+  it('is never in a room of theirs that a railway runs through', () => {
+    const [lost, still] = ['20/300/400', '9/40/40'];
+    const risen = (...rooms: string[]) =>
+      risenFrom(roomAt(lost), purse(...rooms), soldIn(...rooms));
+    assert.equal(risen(lost, still).pose.n, 9);
+    assert.equal(risen(lost).ashore, 'asleep');
+  });
+
   it('has an address a page can start from', async () => {
     const { pose, hatch, fell } = carriedTo(roomAt('8/3/4'));
     const at = { ...pose };

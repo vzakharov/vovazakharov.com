@@ -7,6 +7,7 @@ import { METRE } from '@/cube/shared/lib/room-shape';
 import { themeOf } from '@/cube/entities/theme';
 import {
   holesOf,
+  isLost,
   type Lots,
   maze,
   mazeBuilt,
@@ -36,7 +37,9 @@ const roomsOf = (n: number): Room[] =>
     y: BigInt(100 + Math.floor(at / 10)),
   })).filter((room) => STEPS.some((step) => opens(walls, room, step)));
 
-const OPEN: readonly Room[] = [9, 20, 40].flatMap((n) => roomsOf(n));
+const OPEN: readonly Room[] = [9, 20, 40]
+  .flatMap((n) => roomsOf(n))
+  .filter((room) => !isLost(walls, room));
 
 const soldTo = (owned: ReadonlyArray<readonly [string, Room]>): Lots => ({
   sold: new Map(
@@ -137,6 +140,15 @@ describe('cctvsIn', () => {
         expected === null ? [] : [expected],
       );
     }
+  });
+
+  it('has none over a room the world has taken', () => {
+    const [room] = OPEN;
+    assert.ok(room !== undefined);
+    const lots = soldTo([['anna', room]]);
+    assert.equal(cctvsIn(walls, lots, around(room)).length, 1);
+    const taken = { ...walls, isMetro: () => true };
+    assert.deepEqual(cctvsIn(taken, lots, around(room)), []);
   });
 
   it('hangs those over two owners apart in the one room between', () => {

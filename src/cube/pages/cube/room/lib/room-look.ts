@@ -11,6 +11,7 @@ import {
   type DoorWall,
   type Half,
   isLevel,
+  isLost,
   isRoom,
   isSunk,
   isViewers,
@@ -89,16 +90,17 @@ const OWN_BIT = 1 << 12;
 
 /**
  * How the suite of `room`, those of its buyer that adjoin, goes on around it,
- * and whether it is the viewer's: nothing for a room nobody bought.
+ * and whether it is the viewer's: nothing for a room nobody bought, or one that
+ * `isLost`.
  */
-function boughtBits(room: Room, { slants }: Laid, lots: Lots): number {
+function boughtBits(room: Room, walls: Laid, lots: Lots): number {
   const key = roomKey(room);
   const lot = lots.sold.get(key);
-  if (lot === undefined) return 0;
+  if (lot === undefined || isLost(walls, room)) return 0;
   const isTheirs = (beside: string): boolean =>
     lots.sold.get(beside)?.owner === lot.owner;
   return (
-    joinedBits(joinedTo(room, slants, isTheirs)) |
+    joinedBits(joinedTo(room, walls.slants, isTheirs)) |
     (isViewers(lots, key) ? OWN_BIT : 0)
   );
 }

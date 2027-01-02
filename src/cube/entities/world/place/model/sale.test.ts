@@ -188,6 +188,24 @@ describe('lotSign, rooms bought', () => {
     assert.equal(sign?.kind, 'theirs');
   });
 
+  it('says whose a room was that the world has taken since', () => {
+    const taken = { ...tee, isMetro: () => true };
+    const kindFor = (lots: Lots) =>
+      lotSign(taken, lots, room(3, 0, 0), asked)?.kind;
+    assert.equal(kindFor(owned(room(3, 0, 0))), 'was-yours');
+    assert.equal(kindFor(soldTo('another', room(3, 0, 0))), 'was-theirs');
+    assert.equal(kindFor(NOTHING), undefined);
+  });
+
+  it('has a sign for what is left of a suite and another for what was taken', () => {
+    const suite = [room(3, 0, 0), room(3, 1, 0)];
+    const halved = { ...tee, isMetro: ({ x }: Room) => x === 1n };
+    assert.deepEqual(
+      suite.map((r) => lotSign(halved, owned(...suite), r, asked)?.kind),
+      ['yours', 'was-yours'],
+    );
+  });
+
   it('hangs the sign inside the way in that nobody has bought', () => {
     const bought = owned(room(3, 0, 0), room(3, 2, 0), room(3, 1, 0));
     // (1, 1) opens north, onto a room bought, and south.

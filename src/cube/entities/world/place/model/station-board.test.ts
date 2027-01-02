@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { maze } from '../../maze';
 import { METRO_FLOOR } from '../../metro';
-import { cellsFrom, type Room } from '../../room';
+import { cellsFrom, isSameCell, type Room } from '../../room';
 import { mazeDoored } from '../../wall';
 import { sidesOf } from './mount';
 import { stationBoardsSeen } from './station-board';
@@ -15,7 +15,8 @@ const near: Room[] = cellsFrom({ x: 262_340n, y: 262_180n }, ACROSS).map(
   (cell) => ({ n: METRO_FLOOR, ...cell }),
 );
 const view = { near, below: [], above: [], overhead: null, topmost: null };
-const boards = stationBoardsSeen(walls, view, () => null);
+const nobodys = (): boolean => false;
+const boards = stationBoardsSeen(walls, view, () => null, nobodys);
 
 describe('the boards of the stations', () => {
   it('hang only in a station, on a wall with no door in it, and say that station', () => {
@@ -51,12 +52,26 @@ describe('the boards of the stations', () => {
     const [first] = boards;
     assert.ok(first);
     const { n, x, y } = first.room;
-    const holed = stationBoardsSeen(walls, view, (room) =>
-      room.n === n - 1 && room.x === x / 2n && room.y === y / 2n
-        ? { qx: x % 2n === 0n ? 0 : 1, qy: y % 2n === 0n ? 0 : 1 }
-        : null,
+    const holed = stationBoardsSeen(
+      walls,
+      view,
+      (room) =>
+        room.n === n - 1 && room.x === x / 2n && room.y === y / 2n
+          ? { qx: x % 2n === 0n ? 0 : 1, qy: y % 2n === 0n ? 0 : 1 }
+          : null,
+      nobodys,
     );
     assert.ok(holed.every(({ room }) => room.x !== x || room.y !== y));
     assert.ok(holed.length < boards.length);
+  });
+
+  it('leave the walls of a room somebody had bought to its sign', () => {
+    const [first] = boards;
+    assert.ok(first);
+    const isBought = (room: Room): boolean => isSameCell(room, first.room);
+    assert.deepEqual(
+      stationBoardsSeen(walls, view, () => null, isBought),
+      boards.filter(({ room }) => !isBought(room)),
+    );
   });
 });

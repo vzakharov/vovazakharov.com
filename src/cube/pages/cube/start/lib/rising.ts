@@ -8,6 +8,7 @@ import type { Holdings, Purse } from '@/cube/entities/ledger';
 import {
   arrivedHome,
   arrivedOn,
+  isLost,
   lotMount,
   type Room,
   roomAt,
@@ -124,7 +125,7 @@ export function backIn(suite: Suite, lots: WithSold): Start {
 
 /**
  * Where whoever has `purse` and died in `room` comes back: the suite of theirs
- * whose room is nearest, or the shore, asleep.
+ * whose room is nearest, or the shore, asleep. One that `isLost` is nobody's home.
  */
 export function risenFrom(
   room: Room,
@@ -133,7 +134,9 @@ export function risenFrom(
 ): Start {
   const own: Holdings = purse?.holdings ?? new Set();
   const nearest = nearestRoom(
-    [...own].map((key) => roomAt(key)),
+    [...own]
+      .map((key) => roomAt(key))
+      .filter((bought) => !isLost(plantedWalls, bought)),
     room,
   );
   if (nearest === null) {

@@ -5,6 +5,7 @@ import {
   CORNER_AT,
   type Doored,
   type Gazing,
+  isLost,
   type Lots,
   opens,
   plus,
@@ -105,7 +106,7 @@ export const cctvsIn = (
     STEPS.flatMap((back) => {
       const room = stepped(front, back);
       const owner = sold.get(roomKey(room))?.owner;
-      if (owner === undefined) return [];
+      if (owner === undefined || isLost(walls, room)) return [];
       const way = wayOut(
         walls,
         suiteOf(walls, room, (key) => sold.get(key)?.owner === owner),

@@ -15,17 +15,19 @@ const HUNG_BY = ['name', 'map', 'name', null] as const;
 /**
  * The boards of the stations among the rooms whose walls `view` draws, one on
  * every whole wall of a room that has any, but for the landing, whose wall is
- * its poster's.
+ * its poster's, and a room somebody had bought, whose sign says so.
  */
 export const stationBoardsSeen = (
   walls: Laid,
   view: View,
   holeOf: HoleOf,
+  isBought: (room: Room) => boolean,
 ): StationBoard[] =>
   walledRooms(view).flatMap((room: Room): StationBoard[] => {
     const station = walls.stationOf(room);
     const says = HUNG_BY[Number((room.x + room.y) % BigInt(HUNG_BY.length))];
-    if (station === null || !says || isLanding(room, holeOf)) return [];
+    if (station === null || !says) return [];
+    if (isLanding(room, holeOf) || isBought(room)) return [];
     return wholeWallMounts(walls, room).map((mount) => ({
       room,
       mount,

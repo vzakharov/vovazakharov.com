@@ -24,6 +24,7 @@ export {
 export { type Plaque, plaqueQuads, plaquesSeen } from './model/plaque';
 export {
   endsOf,
+  isOfLost,
   isSold,
   isViewers,
   lotMount,

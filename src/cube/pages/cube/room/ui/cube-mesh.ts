@@ -355,7 +355,11 @@ export async function build(
       ),
       ...posterBoards(pose, landingsSeen(walls, full, holeOf), lookOf),
       ...hintBoards(rolled, pose, full, paper),
-      ...stationBoards(pose, stationBoardsSeen(walls, full, holeOf), paper),
+      ...stationBoards(
+        pose,
+        stationBoardsSeen(walls, full, holeOf, isBought),
+        paper,
+      ),
     ],
     plaques: plaquesAt(rolled, pose, plaquesSeen(rolled, full), paper),
     pinned: pinnedAt(pose, clocks, pins, paper),

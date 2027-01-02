@@ -6,6 +6,7 @@ import {
 } from '@/cube/entities/cuble/index.node-safe';
 import {
   type Facet,
+  isOfLost,
   isSold,
   type Lots,
   placed,
@@ -45,10 +46,12 @@ export function rowsOf(text: string): string[] {
   return rows;
 }
 
+type DrawBoardParams = { lead?: Glyph; until?: string };
+
 /**
  * `room`'s sign as a canvas to upload: what it is `called`, in rows where a
- * deep floor's is long, then `title`, then `line` after its `lead`, if any, on
- * the floor's board colour, inked as `sold` says.
+ * deep floor's is long, then `title`, then `line` after its `lead`, if any, and
+ * an `until`, if any, on the floor's board colour, inked as `sold` says.
  */
 function drawBoard(
   room: Room,
@@ -56,20 +59,23 @@ function drawBoard(
   called: string,
   title: string,
   line: string,
-  lead?: Glyph,
+  { lead, until }: DrawBoardParams,
 ): OffscreenCanvas {
   const { board, ink, price } = signOf(room.n, sold);
   const { canvas, write } = letteredBoard(room.n, board, ink);
   const names = rowsOf(called);
-  const rows = names.length + 2;
+  const rows = names.length + (until === undefined ? 2 : 3);
   const leading = Math.min(ROW_LEADING, LETTERED / rows);
   const cap = canvas.height * leading * CAP;
   const heightOf = (row: number) => 0.5 + (row - (rows - 1) / 2) * leading;
   for (const [row, text] of names.entries()) {
     write(text, cap, price, heightOf(row));
   }
-  write(title.toUpperCase(), cap, ink, heightOf(rows - 2));
-  write(line, cap, price, heightOf(rows - 1), { lead });
+  const after = names.length;
+  write(title.toUpperCase(), cap, ink, heightOf(after));
+  write(line, cap, price, heightOf(after + 1), { lead });
+  if (until !== undefined)
+    write(until.toUpperCase(), cap, price, heightOf(after + 2));
   return canvas;
 }
 
@@ -82,7 +88,7 @@ export const signBoards = (
   signed: readonly Signed[],
   nameOf: (room: Room) => string,
   { sold }: Lots,
-  { signs, owned, called }: SignCopy,
+  { signs, owned, until, called }: SignCopy,
   paper: (facets: readonly Facet[]) => Scenery,
 ): Boards[] =>
   signed.map(({ room, sign }) => {
@@ -93,7 +99,15 @@ export const signBoards = (
     return {
       id: `sign/${key}/${isSold(kind) ? owner : kind}`,
       image: isSold(kind)
-        ? () => drawBoard(room, true, says, owned, shownId(owner))
+        ? () =>
+            drawBoard(
+              room,
+              true,
+              says,
+              owned,
+              shownId(owner),
+              isOfLost(kind) ? { until } : {},
+            )
         : () =>
             drawBoard(
               room,
@@ -101,7 +115,7 @@ export const signBoards = (
               says,
               signs[kind],
               formatCubles(priceOf('room', room.n)),
-              CUBLES_MARK,
+              { lead: CUBLES_MARK },
             ),
       scenery: paper(signFacets(sign, room, placed(pose, room))),
     };

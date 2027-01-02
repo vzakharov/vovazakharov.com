@@ -5,7 +5,9 @@ import {
   overlaid,
 } from '@/cube/shared/backend-protocol';
 import { alteredBy } from '@/cube/entities/ledger';
-import { CREATURES, madeOf } from '@/cube/features/creatures';
+import { roomKey } from '@/cube/entities/world';
+import { CREATURES, homesAmong } from '@/cube/features/creatures';
+import { plantedMaze } from '@/cube/features/player';
 
 import { usePolled } from '../../polling';
 import { type Waking, wakingOf } from '../../waking';
@@ -18,10 +20,11 @@ async function wakingNow(): Promise<Waking[] | null> {
   const answer = await fetch(`${CUBE_BACKEND}${LEDGER_PATH}`).catch(() => null);
   if (answer?.ok !== true) return null;
   const entries = entriesSchema.parse(await answer.json());
-  const hung = [...alteredBy(overlaid(new Map(), entries)).drawings];
+  const { drawings } = alteredBy(overlaid(new Map(), entries));
+  const homes = homesAmong(plantedMaze, drawings);
   const there = CREATURES.flatMap((creature) => {
-    const own = hung.find(([, pinned]) => madeOf(pinned) === creature);
-    return own === undefined ? [] : [wakingOf(creature, own[0])];
+    const own = homes.find(([made]) => made === creature);
+    return own === undefined ? [] : [wakingOf(creature, roomKey(own[1]))];
   });
   return Promise.all(there);
 }

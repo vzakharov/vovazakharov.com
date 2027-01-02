@@ -103,16 +103,25 @@ has 93.
   dress; its air, its lens, its prices and its lettering stay floor 20's. Any
   floor can have rooms dressed as another by this.
 
+**What was there before.** A room somebody bought where the metro runs now is
+gone, and the game says so where it stood: the sign still hangs, at the height
+it had, and below whose room it was it says "until things changed". The same
+will do for the next change, whatever it takes.
+
+- **One place says which bought rooms are gone** (`isLost`). Such a room has its
+  sign and no more: no camera over it, no walls in its owner's colours, no place
+  in a suite, and nobody wakes up at home on the tracks. Nothing moves in the
+  ledger, and nothing has to be moved by hand.
+- **A drawing keeps its place in the ledger** when its restroom is gone, unseen,
+  and a creature stays in its paper (`homesAmong`). Without that one such
+  drawing stopped the game for everybody, every night.
+- **Who it concerns**: nobody yet. On 1 January the public ledger had one entry
+  for floor 20, a sheet since carried off. To be read again before the merge;
+  where players last stood is the server's alone, and who left by a track is
+  stood on its bed.
+
 ## Rest of the elephant
 
-- **What was there before.** Rooms bought, things left and creatures living
-  where a tunnel now runs. Wanted: one technique that serves the next change as
-  well, and that the game explains in its own words, since "things will change"
-  is one of its pillars. The public ledger held one entry for floor 20 on 1
-  January, a sheet since carried off; where players last stood is the server's
-  alone. Read it again before the merge. Changes before this one moved bought
-  rooms by a list made by hand (`0010_moved-rooms.sql`), or let them change
-  where they stood (slanted walls), and told the player nothing.
 - **Revenants in the tunnels** (not in this run, Vova). One works its walk out
   from blocks and gates, so along a tunnel even a walker would outpace it: it
   has to know the lines as roads. A portal it comes out of ten rooms off is in
@@ -153,3 +162,10 @@ Vova's.
 - The beings of the server walk straight off platforms and through handrails.
   They find their way on this floor slower than on others: 0.12 s at the median
   against 0.07, 1.6 s at worst.
+- A room that is gone is not paid back for, and its owner can still go to it
+  from the list of their rooms: what they find there is a tunnel and their sign.
+- The sign's words: "Until things changed", and when it is read, "It was a room
+  until things changed. They do that here."
+- A drawing whose restroom is gone is told of nowhere but on the map. The change
+  that first takes one should hang it in another restroom, found as a new
+  creature's home is (`homeOf`), not by a list made by hand.

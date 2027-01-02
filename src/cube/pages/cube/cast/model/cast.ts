@@ -8,7 +8,6 @@ import {
   type Quad,
   restroomPace,
   type Room,
-  roomAt,
   roomBeyond,
   roomKey,
   type Setting,
@@ -16,7 +15,7 @@ import {
 } from '@/cube/entities/world';
 import {
   type Creature,
-  madeOf,
+  homesAmong,
   type NightOut,
   outingOf,
   type Stay,
@@ -25,7 +24,7 @@ import {
   type Strolled,
 } from '@/cube/features/creatures';
 import type { RoomSound } from '@/cube/features/happenings';
-import { plantedTraits } from '@/cube/features/player';
+import { plantedMaze, plantedTraits } from '@/cube/features/player';
 import { LAWS } from '@/cube/features/sound';
 import { cryOf, type ShutIn } from '@/cube/features/voice';
 import type { Song, Tuned } from '@/cube/widgets/jukebox';
@@ -82,15 +81,12 @@ export type Heard = RoomSound & InRoomOf;
 type Now = WorldAt & { strolled: Strolled };
 
 /** The restrooms creatures climb out of in a world, by the drawings it was told with. */
-const homes = new WeakMap<object, ReadonlyArray<readonly [Creature, Room]>>();
+const homes = new WeakMap<object, ReturnType<typeof homesAmong>>();
 
 function homesIn({ world: { drawings } }: InWorld) {
   const known = homes.get(drawings);
   if (known !== undefined) return known;
-  const found = [...drawings].flatMap(([key, pinned]) => {
-    const creature = madeOf(pinned);
-    return creature === null ? [] : [[creature, roomAt(key)] as const];
-  });
+  const found = homesAmong(plantedMaze, drawings);
   homes.set(drawings, found);
   return found;
 }
