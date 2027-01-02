@@ -156,6 +156,17 @@ describe('the figure of a player who is away', () => {
     assert.equal(looked, figure);
   });
 
+  it('is none of whoever left on a train, which has gone', async () => {
+    const { world, anna, boris } = await watching();
+    const seat = { line: 7, train: 0, carriage: 1, ahead: 0, right: 0 };
+    const pose = { ...within(DEEP), aboard: { ...seat, turned: 1 } };
+    await anna.hear(JSON.stringify({ pose }));
+    assert.equal(inSight(boris).size, 1);
+    anna.close();
+    assert.equal(inSight(boris).size, 0);
+    assert.deepEqual(leftOf(await world.signedIn(ANNA)), pose);
+  });
+
   it('is none of the dead’s', async () => {
     const { world, anna, boris } = await watching();
     world.being(({ kill }) => {

@@ -3,7 +3,6 @@ import { pick } from '@/kernel/shared/lib/collections';
 import type { Seen } from '@/gpu/shared/view';
 
 import type { AtEpoch } from '@/cube/shared/lib/clock';
-import type { Emptied } from '@/cube/entities/ledger';
 import {
   type Ajar,
   beyondOf,
@@ -21,29 +20,17 @@ import type { NearPortals } from '@/cube/features/happenings';
 import { litFrom, poseIn } from '../../../lens';
 import { readyAhead } from '../../../maze';
 import { floorsIn } from '../../../mesh';
-import {
-  doorwayOpening,
-  type Renderer,
-  seenBeyond,
-  type Through,
-} from '../../../painter';
+import { doorwayOpening, seenBeyond, type Through } from '../../../painter';
 import {
   build,
-  type Building,
   type Mesh,
   type Meshed,
   type RoomsInView,
   turningIn,
 } from '../../../room';
+import { trainsNear } from '../../../trains';
 import type { WithVisitors } from '../../contract';
-
-/** What the rooms through a portal door are built by and uploaded to. */
-type Showing = Building & {
-  /** The renderer, null before it is made and once it is disposed. */
-  renderer: () => Renderer | null;
-  /** Read whenever rooms are built. */
-  emptied: () => Emptied;
-};
+import { inTurns, type Uploading } from '../../meshes';
 
 /** One frame's door and the eye that may see through it, at the frame's instant. */
 type Glance = Seen &
@@ -80,7 +67,7 @@ export function createPortalView({
   emptied,
   onError,
   renderer,
-}: Showing): PortalView {
+}: Uploading): PortalView {
   /** The rooms uploaded: the way into them, and the way out they are built past. */
   let shown: {
     key: string;
@@ -97,8 +84,8 @@ export function createPortalView({
     const frame = poseIn(beyond);
     await readyAhead(beyond);
     if (building !== key) return;
-    const mesh = await build(frame, copy, lots(), null, far);
-    const rooms = mesh.faces(null, emptied());
+    const mesh = await build(frame, { copy, lots }, { through: far });
+    const rooms = await inTurns(mesh.faces(null, emptied()));
     // The far floor's own shader too, which the eye sees through on arrival.
     const floors = floorsIn([rooms]);
     await Promise.all([
@@ -125,6 +112,7 @@ export function createPortalView({
       if (shown === null || wayKey(shown.way) !== wayKey(way)) return null;
       const placing = beyondOf(frame, way, shown.far);
       const { mesh: view, floors } = shown;
+      const beyond = roomBeyond(shown.far);
       const { rooms } = view;
       const people = others?.draw(view, floors, { epochMs, portalNear });
       const moving = [
@@ -138,10 +126,11 @@ export function createPortalView({
         ink: view.inked(people?.ink ?? []),
         seen: {
           ...seenBeyond(placing, seen),
-          fire: litFrom(roomBeyond(shown.far), people?.fires ?? []),
+          fire: litFrom(beyond, people?.fires ?? []),
           // No drawing hangs in the rooms beyond a portal.
           lamps: null,
           ...pick(view, 'bulbs'),
+          trains: trainsNear(beyond, poseIn(beyond), epochMs),
         },
         opening: doorwayOpening(placing.to, way),
         door: mesh.stood([...doorFrame(door), ...leaf]),

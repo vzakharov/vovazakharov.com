@@ -1,6 +1,8 @@
 import { pick } from '@/kernel/shared/lib/collections';
 import type { WithOnError } from '@/kernel/shared/typings';
 
+import type { Stepped } from '@/arcade/shared/steps';
+
 import type { Emptied } from '@/cube/entities/ledger';
 import {
   type Ajar,
@@ -15,16 +17,10 @@ import {
   type InRoomOf,
   isSameWall,
   landingsSeen,
-  type Lots,
-  lyingAt,
   type LyingPen,
-  matchAt,
-  matchboxQuads,
-  matchQuads,
   maze,
   mazeBuilt,
   pastWall,
-  penQuads,
   placed,
   planted,
   plaquesSeen,
@@ -44,7 +40,6 @@ import {
   stationBoardsSeen,
   times,
   turnsIn,
-  type Vec3,
   type WithLots,
   withOpen,
 } from '@/cube/entities/world';
@@ -56,7 +51,7 @@ import {
   type RestroomClock,
 } from '@/cube/features/decor';
 import type { Badge, NearPortals, StoodIn } from '@/cube/features/happenings';
-import { labelOf, plantedTraits } from '@/cube/features/player';
+import { plantedTraits } from '@/cube/features/player';
 import type { Inked } from '@/cube/features/talk';
 
 import {
@@ -76,12 +71,13 @@ import {
   type RoomHeld,
   roomHeldIn,
   throughHoles,
-  viewFrom,
+  viewAlong,
 } from '../../maze';
 import {
   type Boards,
   type Ink,
   pack,
+  packing,
   packInk,
   type RoomLook,
   type Scenery,
@@ -91,7 +87,9 @@ import type { Rooms } from '../../others';
 import { orderOf, stationBoards } from '../../stations';
 import { unlaidAt } from '../../unlaid';
 import { bulbsNear } from '../lib/bulbs-near';
+import { leftLying } from '../lib/lying';
 import { roomLooks } from '../lib/room-look';
+import { pastTelling } from '../lib/telling';
 
 type LookOf = (room: Room) => RoomLook;
 
@@ -139,7 +137,7 @@ export type Viewed = RoomsInView & Afar;
 
 /**
  * One room's view: its faces, the pill taken left off its shelf and what lies
- * in the rooms not `emptied` of it, its boards, `stood`, a frame's moving quads
+ * in the rooms not `emptied` of it, packed a little at a time, its boards, `stood`, a frame's moving quads
  * where the view has their rooms, the `badges` among them near enough to read,
  * what is `inked` in the air, `leaf`, the leaf of the door it was built open as
  * a frame's `door` swings it, `plaques` and `pinned`, those and the drawings
@@ -153,7 +151,7 @@ export type Mesh = Viewed &
   WithMachines &
   KnownOfRooms &
   WithBoards & {
-    faces: (taken: InRoomOf | null, emptied: Emptied) => Scenery;
+    faces: (taken: InRoomOf | null, emptied: Emptied) => Stepped<Scenery>;
     stood: (moving: readonly Quad[]) => Scenery;
     badges: (worn: readonly Badge[]) => Boards[];
     inked: (ink: readonly Inked[]) => Ink;
@@ -182,34 +180,6 @@ const asPaper = (facets: readonly Facet[], lookOf: LookOf) =>
     lookOf,
   );
 
-/**
- * How many room sides from the middle of the eye's room a player's badge is
- * lettered and their hands are drawn: past it nobody could tell.
- */
-const TOLD_WITHIN = 1.5;
-
-/** Whether a point of `pose`'s frame is too far off to tell a letter or a finger. */
-const isPastTelling = ([east, up, south]: Vec3): boolean =>
-  Math.hypot(east - 0.5, up, south - 0.5) >= TOLD_WITHIN;
-
-/** The badges of `worn` that an eye at `pose` may read, each in its frame. */
-const readable = (pose: Pose, worn: readonly Badge[]): Badge[] =>
-  worn.flatMap(({ says, face }) => {
-    const { room } = face;
-    const [near] = inPlace([face], placed(pose, room));
-    if (near === undefined) return [];
-    return isPastTelling(near.corners[0]) ? [] : [{ says, face: near }];
-  });
-
-/** What lies for the taking, where it lies. */
-const lyingQuads = (thing: Find | LyingPen): Quad[] => {
-  const [at, { room }] = [lyingAt(thing), thing];
-  if (thing.as === 'pen') return penQuads(at, 1, room, thing);
-  return thing.as === 'matchbox'
-    ? matchboxQuads(at, 1, room, labelOf(roomKey(room)))
-    : matchQuads(matchAt(at, 1), 1, room);
-};
-
 /** What each room of `held` has by `thingOf`, by `roomKey`, those that have none left out. */
 const byRoom = <T>(
   held: readonly RoomHeld[],
@@ -222,11 +192,20 @@ const byRoom = <T>(
     }),
   );
 
+/** What a mesh shows, past the view from where it is built for. */
+type Showing = Partial<{
+  /** The door the eye sees open, as its opener alone does. */
+  opened: Ajar | null;
+  /** Whether that leads to another floor, and not into the room behind it. */
+  leadsAway: boolean;
+  /** A portal's far side, past whose wall alone anything is shown: the mesh must be built for the room there. */
+  through: Facing | null;
+  /** The rooms the eye goes on to with this mesh, no door open. */
+  past: readonly Room[];
+}>;
+
 /**
- * The mesh for an eye at `pose`, seeing through the door `opened` as its
- * opener alone does, into the room behind it unless it leads `elsewhere`;
- * given `through`, a portal's far side, only what lies past that wall, and
- * `pose` must be in the room past it. Its floor's holes are resolved first,
+ * The mesh for an eye at `pose`, as `Showing` has it. Its floor's holes are resolved first,
  * since they decide which rooms of the floor below it sees, and only then those
  * rooms' own; which rooms sell is read off the same answers. What it awaits is
  * resolved once per room, so a pill taken re-packs the faces without resolving
@@ -234,15 +213,13 @@ const byRoom = <T>(
  */
 export async function build(
   pose: Pose,
-  copy: SignCopy,
-  lots: Lots,
-  opened: Ajar | null,
-  through: Facing | null = null,
-  elsewhere = false,
+  { copy, lots: lotsNow }: Selling,
+  { opened = null, leadsAway = false, through = null, past = [] }: Showing = {},
 ): Promise<Mesh> {
+  const lots = lotsNow();
   const whole =
-    opened === null || elsewhere
-      ? viewFrom(pose)
+    opened === null || leadsAway
+      ? viewAlong(pose, past)
       : sight(pose, FAR, withOpen(walls, opened));
   const seen = through === null ? whole : sightBeyond(through, whole);
   const kept = (quads: readonly Quad[]): readonly Quad[] =>
@@ -259,6 +236,7 @@ export async function build(
     signPost(sign, room, placed(pose, room)),
   );
   const slants = boughtFirst(walls.slants, turnsIn(lots));
+  const isPastTelling = pastTelling(pose, [pose, ...past]);
   const lookOf = roomLooks(pose, { ...walls, slants }, plantedTraits, lots);
   const paper = (facets: readonly Facet[]) => asPaper(facets, lookOf);
   const welcome = await plantedWelcome();
@@ -280,14 +258,6 @@ export async function build(
   const known = byRoom(held, ({ setting }) => setting);
   const pins = byRoom(held, ({ pin }) => pin);
   const clocks = held.flatMap(({ clock }) => clock ?? []);
-  /** The quads of what is `lying` in each room, but in those it is `gone` from. */
-  const left = (
-    lying: ReadonlyMap<string, Find | LyingPen>,
-    gone: ReadonlySet<string>,
-  ): Quad[] =>
-    [...lying].flatMap(([key, thing]) =>
-      gone.has(key) ? [] : inPlace(lyingQuads(thing), placed(pose, thing.room)),
-    );
   const rooms: Rooms = new Map(
     [...full.near, ...full.below, ...full.above].map((room) => [
       roomKey(room),
@@ -295,29 +265,32 @@ export async function build(
     ]),
   );
   return {
-    faces: (taken, emptied) =>
-      pack(
-        kept([
-          ...faces(
-            rolled,
-            slants,
-            pose,
-            full,
-            holeOf,
-            taken,
-            isBought,
-            orderOf(walls),
-            opened,
-            walls.footingOf,
-          ),
-          ...lit,
-          ...posts,
-          ...things,
-          ...left(finds, emptied.taken),
-          ...left(pens, emptied.pens),
-        ]),
-        lookOf,
-      ),
+    *faces(taken, emptied) {
+      const quads = [
+        ...lit,
+        ...posts,
+        ...things,
+        ...leftLying(pose, finds, emptied.taken),
+        ...leftLying(pose, pens, emptied.pens),
+      ];
+      const built: Array<readonly Quad[]> = [];
+      for (const some of faces(
+        rolled,
+        slants,
+        pose,
+        full,
+        holeOf,
+        taken,
+        isBought,
+        orderOf(walls),
+        opened,
+        walls.footingOf,
+      )) {
+        built.push(some);
+        yield;
+      }
+      return yield* packing(kept([...built.flat(), ...quads]), lookOf);
+    },
     stood: (moving) =>
       pack(
         [...Map.groupBy(moving, ({ room }) => roomKey(room)).values()].flatMap(
@@ -332,7 +305,15 @@ export async function build(
       const { origin, roomSide } = placed(pose, room);
       return isPastTelling(plus(origin, times(feet, roomSide)));
     },
-    badges: (worn) => badgeBoards(readable(pose, worn), paper),
+    badges: (worn) =>
+      badgeBoards(
+        worn.flatMap(({ says, face }): Badge[] =>
+          inPlace([face], placed(pose, face.room)).flatMap((near) =>
+            isPastTelling(near.corners[0]) ? [] : [{ says, face: near }],
+          ),
+        ),
+        paper,
+      ),
     inked: (ink) => packInk(ink, (room) => placed(pose, room)),
     boards: [
       ...signBoards(
@@ -380,6 +361,6 @@ export async function build(
     ],
     clocks,
     rooms,
-    unlaid: unlaidAt(walls, pose, full.near, rooms, lookOf),
+    unlaid: unlaidAt(walls, pose, [pose, ...past], full.near, rooms, lookOf),
   };
 }

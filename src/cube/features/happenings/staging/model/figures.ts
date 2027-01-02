@@ -2,6 +2,7 @@ import { lerp } from '@/scene/shared/lib/ease';
 
 import type { Location } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
+import { WALL_HALF } from '@/cube/shared/lib/room-shape';
 import {
   type DoorWall,
   doorwayMiddle,
@@ -11,7 +12,6 @@ import {
   roomKey,
   type Setting,
   type Vec3,
-  WALL_HALF,
 } from '@/cube/entities/world';
 
 import {

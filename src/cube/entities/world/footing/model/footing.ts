@@ -2,7 +2,7 @@ import { memo } from '@/dice/shared/lib/memo';
 
 import { type Sides, sidesBy } from '@/cube/shared/lib/sides';
 
-import { middleOfSpan, type Span } from '../../line';
+import { middleOfSpan, type Span, TRACK } from '../../line';
 import type { RolledMaze } from '../../maze';
 import { STEPS_DOWN, TRACK_CLEAR } from '../../metro';
 import { type InRoom, type Room, roomKey, STEPS } from '../../room';
@@ -18,7 +18,7 @@ import {
   roomAround,
   turnedCorner,
 } from '../../wall';
-import { type Mark, marksBy, type Shaped, stripAlong, TRACK } from './brink';
+import { type Mark, marksBy, type Shaped, stripAlong } from './brink';
 import {
   type Convex,
   convexSides,

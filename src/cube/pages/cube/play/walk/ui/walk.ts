@@ -2,14 +2,12 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { shownId } from '@/cube/shared/backend-protocol';
 import { keeping } from '@/cube/shared/keeping';
+import { worldNow } from '@/cube/shared/world-clock';
 import { type Facing, farSideOf } from '@/cube/entities/world';
 import { NOBODY_SIGNED_IN, type World } from '@/cube/features/link';
 import {
   bindInput,
   boxOut,
-  glowOf,
-  handsOf,
-  headTipOf,
   isCarried,
   isStanding,
   onSill,
@@ -19,27 +17,16 @@ import {
   type Player,
   standingAt,
   STILL,
-  swingingOf,
-  takenOf,
   targetOf,
 } from '@/cube/features/player';
 import { strolled } from '@/cube/widgets/strolls';
 
 import { openArcade } from '../../../arcade';
-import { halfAcrossOf } from '../../../lens';
 import type { Selling } from '../../../room';
 import { mountCube, visitors } from '../../../scene';
-import { stillAsked } from '../../../screen';
 import { keepingUp } from '../../../seeking';
-import {
-  type Follow,
-  followPlanted,
-  outOfPlace,
-  pushCheat,
-  type Start,
-  writeAwake,
-  writeCheat,
-} from '../../../start';
+import { outOfPlace, type Start } from '../../../start';
+import { walkAboard } from '../../../trains';
 import { worldHand } from '../../hand';
 import { hear, NO_PHONE, voicesHeard } from '../../hearing';
 import {
@@ -53,7 +40,9 @@ import {
 } from '../../reach';
 import { walkSheet } from '../../sheets/index.node-safe';
 import { NOBODYS_LOTS } from '../lib/nobodys-lots';
+import { walkAddress } from './address';
 import { atHand } from './at-hand';
+import { bodyShown } from './body-shown';
 import { runTold } from './run-told';
 import { scripted } from './scripted';
 import { sleeper } from './sleeper';
@@ -67,7 +56,7 @@ import { walkOutside } from './walk-outside';
  */
 export function walk(
   canvas: HTMLCanvasElement,
-  { pose: start, resumable, isArrival, seeks, ...begun }: Start,
+  begun: Start,
   play: boolean,
   { copy, lots }: Selling,
   world: World,
@@ -100,7 +89,7 @@ export function walk(
     ...deathly
   }: Hooks,
 ): Walk {
-  const { ashore, isUntold, ...fallen } = begun;
+  const { pose: start, ashore, isUntold, isArrival, seeks, rides } = begun;
   const input = play ? null : bindInput(canvas, setFailure, offering);
   const nameOf = (): string | null => {
     const { player } = world.told();
@@ -130,11 +119,10 @@ export function walk(
     },
     jot,
   });
-  /** Whether the walk's address may still be written back. */
-  let earned = input !== null && resumable;
-  const following = (): Follow => followPlanted(start.n, fallen, setFailure);
-  // A walk that starts on the shore has no address until it climbs in.
-  let follow: Follow | null = earned && ashore === null ? following() : null;
+  const address = walkAddress(
+    input === null ? { ...begun, resumable: false } : begun,
+    setFailure,
+  );
   const asleep = input !== null && ashore === 'asleep' ? sleeper(canvas) : null;
   const island = outOfPlace({ ashore, isUntold }, world.told, deathly.rise);
   // The pose is the scene's; the rest of the player rides along with it.
@@ -148,8 +136,9 @@ export function walk(
     freePointer,
   );
   const script = scripted({ reach, unreach, offer });
-  /** The instant a frame is drawn at: a script's stopped clock, or the time. */
-  const now = (): number => (input === null ? script.now() : Date.now());
+  let drawnAt = worldNow();
+  /** The instant a frame is drawn at, one for all of it: a script's stopped clock, or the time it began. */
+  const now = (): number => (input === null ? script.now() : drawnAt);
   /**
    * The walls at the frame's instant: an open portal leads where it does, and
    * a shut one, a door all the same, into the room behind it.
@@ -167,11 +156,9 @@ export function walk(
     },
     awoke: () => {
       island.awoke();
-      if (earned) writeAwake();
+      address.awoke();
     },
-    climbedIn: () => {
-      if (earned) follow ??= following();
-    },
+    ...pick(address, 'climbedIn'),
     out: (way, isFree) => {
       unreach();
       // Nobody has anything in their hands out there, whatever they died with.
@@ -185,6 +172,8 @@ export function walk(
     },
   });
 
+  const train = walkAboard(rides ?? null, now);
+
   const death = walkDeath(world, {
     ...deathly,
     taken: (at) => others?.without(at) ?? null,
@@ -192,34 +181,14 @@ export function walk(
   });
 
   const aspect = (): number => canvas.clientWidth / canvas.clientHeight;
-  /** A frame of the body indoors, `dt` seconds on, all but its hands. */
-  const bodyAt = (inside: Player, dt: number) => {
-    const { pose, door } = inside;
-    others?.move(inside);
-    const lens = abroad.lensIn(pose, dt);
-    const shown = {
-      pose,
-      ladderGone: abroad.ladderGone(),
-      taken: takenOf(inside),
-      door: swingingOf(door),
-      handLight: glowOf(inside),
-    };
-    return pose.n === 1 ? { ...shown, lens } : shown;
-  };
-  const still = stillAsked();
-  /** The same with its hands, what is in them, and how its feet have its head. */
-  const indoorsAt = (inside: Player, dt: number) => {
-    const across = halfAcrossOf(aspect());
-    return {
-      ...bodyAt(inside, dt),
-      roll: still.matches ? 0 : headTipOf(inside),
-      moving: handsOf(inside, across),
-      sheet: sheet.inHands(inside, across),
-    };
-  };
+  const body = { others, abroad, train, sheet, aspect };
+  const { bodyAt, indoorsAt } = bodyShown(body);
 
   const arcade = openArcade(hearing?.ears ?? null, hearing && world);
-  const { aroundAt, isFree, aimAt } = atHand({ hand, phone, arcade }, now);
+  const { aroundAt, isFree, aimAt } = atHand(
+    { hand, phone, arcade, isRiding: () => train.seat() !== null },
+    now,
+  );
   const scene = mountCube(canvas, {
     arcade,
     others,
@@ -233,7 +202,8 @@ export function walk(
       input === null
         ? script.onFrame
         : (left, seconds, known) => {
-            const pose = trail.from(left, now());
+            drawnAt = worldNow();
+            const pose = train.gone(trail.from(left, now()));
             const dying = death.frame(pose, seconds, known);
             if (dying !== null) {
               arcade.quit();
@@ -263,10 +233,9 @@ export function walk(
               // Both hands are at the machine, whatever the page lays out.
               sheet.rest();
               eye = seated;
-              const body = bodyAt(player, seconds);
-              return { ...body, pose: seated, moving: [] };
+              return { ...bodyAt(player, seconds), pose: seated, moving: [] };
             }
-            const here = holedHere(pose);
+            const here = train.seat() === null ? holedHere(pose) : null;
             const was = { ...player, pose };
             const around = aroundAt(was, known);
             const faced = aimAt(was, here, around);
@@ -296,22 +265,21 @@ export function walk(
                 ...sheet.heard(was, known),
               },
               seconds,
-              { ...ways, ...pick(known, 'pushed'), wading: deepAt(pose) },
+              train.among(
+                { ...ways, ...pick(known, 'pushed'), wading: deepAt(pose) },
+                pose,
+              ),
               here,
               around,
             );
             const carried = isCarried(pose, player);
-            // A walk with no address to keep gets its floor's entry.
-            if (carried && follow === null) pushCheat(player.pose.n);
-            player = abroad.held(player, controls);
+            player = train.after(abroad.held(player, controls), seconds);
             const { pose: moved, cues, match, found } = player;
             eye = moved;
-            hearing?.body(cues, moved, now());
+            hearing?.body(cues, moved, now(), train.underfoot());
             const standing = isStanding(player);
             if (controls.goTo === moved.n && moved.n !== pose.n) {
-              earned = false;
-              follow = null;
-              writeCheat(moved.n);
+              address.cheated(moved.n);
               others?.arrive(moved);
             }
             const next = aroundAt(player, known);
@@ -331,7 +299,9 @@ export function walk(
                 (isFree(player, aim) ? arcade.offers(moved) : null) ??
                 (tellsRun ? 'run' : null),
             );
-            follow?.(moved, standing, seconds, carried);
+            if (train.seat() === null)
+              address.follow(moved, standing, seconds, carried);
+            else address.rides();
             return indoorsAt(player, seconds);
           },
     onHeard: (heard, at) => {

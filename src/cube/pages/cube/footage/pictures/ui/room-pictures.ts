@@ -1,8 +1,11 @@
 import { pick } from '@/kernel/shared/lib/collections';
 import type { CanDispose, WithCanvas } from '@/kernel/shared/typings';
 
+import { finished } from '@/arcade/shared/steps';
+
 import { fitCanvas, pixelsOf } from '@/cube/shared/fit-canvas';
 import { clockAt } from '@/cube/shared/lib/clock';
+import { worldNow } from '@/cube/shared/world-clock';
 import { eyeInFrame, planted } from '@/cube/entities/world';
 import { POINTS_WITHIN } from '@/cube/features/happenings';
 import type { World } from '@/cube/features/link';
@@ -23,6 +26,7 @@ import {
   type Played,
 } from '../../../room';
 import { stillAsked } from '../../../screen';
+import { trainsNear } from '../../../trains';
 import type { Take, Taken } from '../lib/room-take';
 import { filmed } from './filmed';
 import { CCTV_FOV, FOOTAGE_DETAIL, FOOTAGE_EVERY, tear } from './footage';
@@ -108,8 +112,8 @@ export async function openRoomPictures(
     letGo();
     rooms.set(take, null);
     await readyAhead(pick(pose, 'n', 'x', 'y'));
-    const mesh = await build(pose, copy, lots(), null);
-    const scenery = mesh.faces(null, world.altered());
+    const mesh = await build(pose, { copy, lots });
+    const scenery = finished(mesh.faces(null, world.altered()));
     const floors = floorsFor(mesh, scenery, pose);
     await renderer.prepare(floors);
     if (isDisposed) return;
@@ -141,7 +145,7 @@ export async function openRoomPictures(
     const { pose } = take;
     const context = canvas.getContext('2d');
     if (context === null) return;
-    const epochMs = Date.now();
+    const epochMs = worldNow();
     const clock = clockAt(epochMs);
     const { mesh, lenses, stage, perform } = staged;
     const known = { epochMs, portalNear: search.near };
@@ -178,6 +182,7 @@ export async function openRoomPictures(
       fire: litFrom(pose, fires),
       lamps,
       ...pick(mesh, 'bulbs'),
+      trains: trainsNear(pose, at, epochMs),
       flood: floodFrom(pose, flooded),
       clear: airAt(pose.n),
       detail: 1,
@@ -204,7 +209,7 @@ export async function openRoomPictures(
     if (canvas.width !== pixelsOf(canvas).width) return true;
     if (isLive) {
       const every = still.matches ? STILL_EVERY : FOOTAGE_EVERY;
-      return Date.now() - shotAt >= every;
+      return worldNow() - shotAt >= every;
     }
     return drawn === 'early' && search.near(take.pose) !== undefined;
   };

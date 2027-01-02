@@ -1,7 +1,11 @@
 import { pick } from '@/kernel/shared/lib/collections';
 import type { CanDispose } from '@/kernel/shared/typings';
 
-import { LADDER_MATERIAL, type Sound } from '@/cube/shared/lib/acoustics';
+import {
+  LADDER_MATERIAL,
+  type Sound,
+  type Underfoot,
+} from '@/cube/shared/lib/acoustics';
 import { clockAt } from '@/cube/shared/lib/clock';
 import type { Altered } from '@/cube/entities/ledger';
 import { themeOf } from '@/cube/entities/theme';
@@ -71,8 +75,13 @@ export type Hearing = CanDispose &
     footfall: (cue: SoundCue) => void;
     /** Told every frame whether the page says a gift is in, which chimes once. */
     gift: (isSaid: boolean) => void;
-    /** A frame's cues, of the body now at `at`, at `nowMs` since the epoch. */
-    body: (cues: readonly Cue[], at: Whereabouts, nowMs: number) => void;
+    /** A frame's cues, of the body now at `at`, on the `floor` of a train where it is in one, at `nowMs` since the epoch. */
+    body: (
+      cues: readonly Cue[],
+      at: Whereabouts,
+      nowMs: number,
+      floor?: Underfoot | null,
+    ) => void;
     /** A frame's share of the outside, for an eye at `at` at `nowMs` since the epoch. */
     outside: (at: Whereabouts, nowMs: number) => void;
     /**
@@ -108,11 +117,14 @@ const UNRINGS_IN = 0.02;
 /** The rooms are out of earshot of the island. */
 const NO_BODIES = { beings: [], showers: [] };
 
-/** How the place an eye is in sounds, and the body's size in it. */
-function placeOf(at: Whereabouts): { sound: Sound; scale: number } {
+/** How the place an eye is in sounds, and the body's size in it, with `floor` underfoot where that is not the place's own. */
+function placeOf(
+  at: Whereabouts,
+  floor: Underfoot | null,
+): { sound: Sound; scale: number } {
   if (isOutside(at)) return { sound: BEACH, scale: 1 };
   const { sound } = themeOf(plantedWalls.dressOf(at));
-  const footing = underfootAt(at);
+  const footing = floor ?? underfootAt(at);
   return { sound: { ...sound, footing }, ...pick(at, 'scale') };
 }
 
@@ -243,8 +255,8 @@ export function hear(
         scape.cue({ kind: 'gift' });
       }
     },
-    body: (cues, at, nowMs) => {
-      const { sound: place, scale } = placeOf(at);
+    body: (cues, at, nowMs, floor = null) => {
+      const { sound: place, scale } = placeOf(at, floor);
       scape.setPlace(place, scale);
       for (const cue of cues) {
         const sound = soundOf(cue, place);

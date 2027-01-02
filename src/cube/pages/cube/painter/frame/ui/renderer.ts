@@ -23,6 +23,7 @@ import { CONSOLE_NAME, installConsole } from '@/cube/shared/console';
 import { SUN_DIR } from '@/cube/shared/cube-boundary';
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import type { Laddered } from '@/cube/entities/island';
+import { METRO_FLOOR } from '@/cube/entities/world';
 import { SKY_METRES } from '@/cube/widgets/outdoors';
 
 import {
@@ -33,6 +34,7 @@ import {
   type WithFlood,
 } from '../../../lens';
 import { boardTexturesOn } from '../../../mesh';
+import type { WithTrains } from '../../../trains';
 import { createGlasses } from '../../glasses';
 import { inkingOn } from '../../ink';
 import {
@@ -43,6 +45,7 @@ import {
   type SourceOf,
 } from '../../programs';
 import { createReflection } from '../../reflection';
+import { trainingOn } from '../../trains';
 import { watchLoss } from './device-loss';
 import { FRAME_STAGES, type FrameStage } from './frame-stages';
 import { outsideOnce } from './outside';
@@ -54,6 +57,7 @@ import { createUnderlay } from './underlay';
 type Shot = SeenAt &
   SeenBy &
   WithFlood &
+  WithTrains &
   Cleared & {
     /**
      * The lens the frame is seen through: a floor's, which must be prepared, or
@@ -149,6 +153,7 @@ export async function createRenderer(
   });
   const texturing = boardTexturesOn(device, layouts.board);
   const inking = inkingOn(device, layouts.uniform, onLost);
+  const training = trainingOn(device, layouts, texturing);
   const stage = (): Stage =>
     createStage(
       device,
@@ -156,6 +161,7 @@ export async function createRenderer(
       texturing,
       createGlasses(device, programs, sampler, onLost),
       inking(),
+      training.open(),
     );
   const own = stage();
   const bloom = createBloom(device);
@@ -171,6 +177,7 @@ export async function createRenderer(
     programOf,
     texturing,
     inking(),
+    training.open(),
   );
   const drowsy = createTemporalResolve<Drowsing>(device, {
     unitMetres: ROOM_METRES,
@@ -185,7 +192,12 @@ export async function createRenderer(
 
   return {
     adapter: `${adapter.info.vendor} ${adapter.info.architecture}`.trim(),
-    prepare,
+    prepare: async (floors, air) => {
+      await Promise.all([
+        prepare(floors, air),
+        floors.includes(METRO_FLOOR) ? training.prepare() : null,
+      ]);
+    },
     own,
     stage,
     uploadBeyond: portal.upload,
@@ -206,6 +218,7 @@ export async function createRenderer(
       absorbed,
       lamps,
       bulbs,
+      trains,
       flood,
       stage: rooms = own,
     }) => {
@@ -228,6 +241,7 @@ export async function createRenderer(
         absorbed,
         lamps,
         bulbs,
+        trains,
         outside: lensOutside,
       };
       const framing = { ...clock, ...state };
@@ -250,6 +264,7 @@ export async function createRenderer(
           uniformsOf({ ...framing, ...low, ...seen, vignette: 0 }),
         );
       }
+      rooms.uploadTrains(trains);
       const sceneGroup = (low === null ? wholeUniforms : lowUniforms).group;
       const repeats = drowsy.repeats();
       const stamps = timer?.stamping() === true ? timer : null;
@@ -367,6 +382,7 @@ export async function createRenderer(
       sharp.dispose();
       underlay.dispose();
       portal.dispose();
+      training.dispose();
       drowsy.dispose();
       commit.dispose();
       bloom.dispose();

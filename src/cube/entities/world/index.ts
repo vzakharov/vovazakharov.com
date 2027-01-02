@@ -4,6 +4,7 @@
  * goes on by itself `happenings`', what players changed `ledger`'s.
  */
 
+export * from './aboard';
 export {
   type Chart,
   type Charted,
@@ -64,6 +65,15 @@ export {
   turnedAbout,
   type WhichHand,
 } from './hand';
+export {
+  besideAt,
+  crossingAt,
+  doorsOpen,
+  platformAlong,
+  type Spot,
+  type TrainAt,
+  trainsAt,
+} from './line';
 export {
   distinctSquares,
   maze,
@@ -132,7 +142,10 @@ export {
   blended,
   box,
   type Cell,
+  cross,
+  distinctRooms,
   type DoorWall,
+  dot,
   type Dressed,
   type EastOrSouth,
   type EyeRaised,
@@ -149,6 +162,7 @@ export {
   isOutside,
   isRoom,
   isSameWall,
+  type Jolted,
   type Located,
   type Lying,
   minus,
@@ -174,7 +188,9 @@ export {
   straightSteps,
   type Stuff,
   type ThingAt,
+  times,
   type Tipped,
+  unit,
   UP,
   wallAcross,
   type WallMounted,
@@ -266,6 +282,7 @@ export {
   WHOLE_SHEET,
 } from './thing';
 export { bulbAt, bulbQuads, bulbsIn, mouthsIn } from './trackside';
+export * from './train';
 export {
   type Address,
   type Ajar,
@@ -375,11 +392,4 @@ export {
   withOpen,
   type World,
 } from './wall';
-export { WALL_HALF } from '@/cube/shared/lib/room-shape';
 export type { Vec3 } from '@/gpu/shared/view';
-export {
-  cross3 as cross,
-  dot3 as dot,
-  scaled as times,
-  unit3 as unit,
-} from '@/gpu/shared/view';

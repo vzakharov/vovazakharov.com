@@ -37,6 +37,13 @@ const COLUMNS = [
   { halfWide: 0.14 * METRE, quarterFaces: 0, flares: 0 },
 ] as const satisfies readonly Column[];
 
+/** The light a station's lamps may give, as linear light: a tube's, a cold one's or a bulb's. */
+export const STATION_LAMPS = [
+  [1.25, 1.42, 1.15],
+  [1.1, 1.38, 1.5],
+  [1.45, 0.98, 0.52],
+] as const;
+
 /** What a station's look is put together of, and how many of each there are to pick from. */
 export const LOOK_PARTS = [
   ['dyes', STATION_DYES.length],
@@ -46,7 +53,7 @@ export const LOOK_PARTS = [
   ['paving', 4],
   ['soffit', 3],
   ['lamp', 5],
-  ['light', 3],
+  ['light', STATION_LAMPS.length],
   ['column', COLUMNS.length],
 ] as const;
 
@@ -79,3 +86,7 @@ export const stationColumn = (look: number): Column =>
 /** The colours of a look, as `STATION_DYES` has them. */
 export const stationDyes = (look: number): (typeof STATION_DYES)[number] =>
   STATION_DYES[partOf(look, 'dyes')] ?? STATION_DYES[0];
+
+/** The light of a look's lamps, as `STATION_LAMPS` has it. */
+export const stationLamps = (look: number): (typeof STATION_LAMPS)[number] =>
+  STATION_LAMPS[partOf(look, 'light')] ?? STATION_LAMPS[0];

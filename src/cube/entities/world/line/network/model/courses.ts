@@ -27,19 +27,22 @@ import { THROUGH_LINES } from './lines';
 /** What goes as far as a crossroads. */
 export type Bound = { to: Crossroads };
 
+/** Whether a line goes round and round, or has two ends. */
+export type Circling = { isCircle: boolean };
+
+/** The crossroads a line goes by, in turn. */
+export type Gone = Circling & { past: readonly Crossroads[] };
+
 /**
  * A way a line goes on from a station to the one it ends at, `by` the first
  * crossroads on it and `past` every one, both of those among them. On a circle
  * line, which has no end, it is the next station it goes to, and `past` is all
  * the way round to the station itself.
  */
-export type Course = Bound & {
-  by: Crossroads;
-  past: readonly Crossroads[];
-  isCircle: boolean;
-};
+export type Course = Bound & Gone & { by: Crossroads };
 
-const isThrough = ({ town, line }: Leg): boolean =>
+/** Whether a leg is of a line that goes on from town to town. */
+export const isThrough = ({ town, line }: Leg): boolean =>
   town.lines.indexOf(line) < THROUGH_LINES;
 
 /** The place towns meet at that a through line of the town at `at` turns about, in towns from the floor's first: it comes in over the west or east side, and goes out over the north or south one. */
@@ -83,7 +86,7 @@ export function circledBy(towns: Towns, leg: Leg): Spot | null {
 type Told = { home: Crossroads | null };
 
 /** The crossroads a line goes by from a corner of its town, by `step` along its corners, as far as it is told. */
-function pastBy(
+export function pastBy(
   towns: Towns,
   leg: Leg,
   step: -1 | 1,
@@ -111,6 +114,23 @@ function pastBy(
         ...past,
         ...pastBy(towns, beyond, beyond.nthCorner === 0 ? 1 : -1, told),
       ];
+}
+
+/** Whether a leg's line ends at its first corner, and at its last: a line of a hub's does there, its track going on as another's. */
+export function endsOf(
+  towns: Towns,
+  leg: Leg,
+): readonly [first: boolean, last: boolean] {
+  if (circledBy(towns, leg) !== null) return [false, false];
+  const { at, town, line, nthCorner } = leg;
+  const isEnd = (nth: number): boolean => {
+    const corner = line.corners[nth];
+    if (corner === undefined) return false;
+    if (isThrough(leg) && corner === town.hub) return true;
+    const isLast = nth === 0 || nth === line.corners.length - 1;
+    return isLast && passBeyond(towns, at, corner) === null;
+  };
+  return [isEnd(nthCorner), isEnd(nthCorner + 1)];
 }
 
 /**

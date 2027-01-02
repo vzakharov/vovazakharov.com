@@ -74,6 +74,21 @@ const Bent = roll.struct({
   station: roll.over(roll.key({ i: roll.int, j: roll.int }), roll.word()),
   // Which of the stations that share an own word is called by the `nth` word of a list after it.
   after: roll.over(roll.key({ own: roll.int, nth: roll.int }), roll.word()),
+  // What trains a line of it has, by its number, and how far into their way they are as the clock begins.
+  train: roll.over(
+    roll.key({ line: roll.int }),
+    roll.struct({
+      kind: roll.uniform(0, 1),
+      look: roll.word(),
+      there: roll.uniform(0, 1),
+      back: roll.uniform(0, 1),
+    }),
+  ),
+  // Which of an end's two tracks the `nth` train to come there has.
+  siding: roll.over(
+    roll.key({ line: roll.int, end: roll.int, nth: roll.int }),
+    roll.word(),
+  ),
 });
 
 /** Rolled under the world's number, whichever maze is picked for it. */
@@ -124,7 +139,9 @@ export type Leveled = Parameters<Rolled<typeof Bent>['node']['at']>[0];
 /** How a bend pushes the rooms about a node, east and south: from -1 to 1 of the most it may. */
 export type Push = (node: Leveled) => readonly [east: number, south: number];
 
-export type Dice = { bent: Rolled<typeof Bent>; push: Push };
+export type WithBent = { bent: Rolled<typeof Bent> };
+
+export type Dice = WithBent & { push: Push };
 
 export function diceOf(sown: Sown): Dice {
   const bent = rollWith(Bent, pathHash(mazeNumber(sown)));

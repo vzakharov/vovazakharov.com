@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
+import { WALL_HALF } from '@/cube/shared/lib/room-shape';
 import { themeOf } from '@/cube/entities/theme';
-import {
-  type InRoom,
-  type InRoomOf,
-  type Quad,
-  type Setting,
-  type Vec3,
-  WALL_HALF,
+import type {
+  InRoom,
+  InRoomOf,
+  Quad,
+  Setting,
+  Vec3,
 } from '@/cube/entities/world';
 import { equipped, groundIn } from '@/cube/features/decor';
 

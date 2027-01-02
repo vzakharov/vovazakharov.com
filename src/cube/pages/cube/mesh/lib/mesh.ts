@@ -1,5 +1,7 @@
 import type { Counted, Seeded } from '@/kernel/shared/typings';
 
+import { finished, type Stepped } from '@/arcade/shared/steps';
+
 import { SURFACES } from '@/cube/shared/lib/surface';
 import type { WallWords } from '@/cube/entities/theme';
 import type { Dressed, Placed, Quad, Room, Worn } from '@/cube/entities/world';
@@ -59,27 +61,36 @@ const AT = {
   cell: offsetOf('cell'),
 };
 
+/** How many quads are packed between two places the packing may be left at, and how many have their rooms looked up, each room being most of a tenth of a millisecond the first time. */
+const PACKED_AT_ONCE = 2 ** 8;
+const LOOKED_AT_ONCE = 2 ** 4;
+
 /**
  * The vertex buffer for `quads`, two triangles each, floor by floor from the
  * top and dress by dress: each dress is drawn by its own shader, so its quads
  * are one run, in the order they were given. The one place the world's doubles
  * narrow to float32.
  */
-export function pack(
+export function* packing(
   quads: readonly Quad[],
   lookOf: (room: Room) => RoomLook,
-): Scenery {
-  const sorted = quads
-    .map((quad) => ({ quad, look: lookOf(quad.room) }))
-    .toSorted(
-      (a, b) => a.quad.room.n - b.quad.room.n || a.look.dress - b.look.dress,
-    );
+): Stepped<Scenery> {
+  const looked: Array<{ quad: Quad; look: RoomLook }> = [];
+  for (const [nth, quad] of quads.entries()) {
+    if (nth % LOOKED_AT_ONCE === LOOKED_AT_ONCE - 1) yield;
+    looked.push({ quad, look: lookOf(quad.room) });
+  }
+  const sorted = looked.toSorted(
+    (a, b) => a.quad.room.n - b.quad.room.n || a.look.dress - b.look.dress,
+  );
+  yield;
   const data = new ArrayBuffer(sorted.length * FAN.length * VERTEX_WORDS * 4);
   const floats = new Float32Array(data);
   const words = new Uint32Array(data);
   const ranges: FloorRange[] = [];
   let at = 0;
-  for (const { quad, look } of sorted) {
+  for (const [nth, { quad, look }] of sorted.entries()) {
+    if (nth % PACKED_AT_ONCE === PACKED_AT_ONCE - 1) yield;
     const { corners, normal, normals, printed, room, surface, paint } = quad;
     const {
       origin,
@@ -128,3 +139,9 @@ export function pack(
   }
   return { data, ranges };
 }
+
+/** All of `packing` at once. */
+export const pack = (
+  quads: readonly Quad[],
+  lookOf: (room: Room) => RoomLook,
+): Scenery => finished(packing(quads, lookOf));

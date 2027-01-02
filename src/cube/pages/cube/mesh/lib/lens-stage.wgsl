@@ -7,6 +7,35 @@ import package::cube::entities::theme::kit::lib::core::Lens;
 /// How many bulbs light a frame at the most.
 const BULBS = 16;
 
+/// How many trains light a frame at the most, and how many carriages one has.
+const TRAINS = 2;
+const COACHES = 5;
+
+/// The light a train throws. What is told of a carriage is in metres of its
+/// own, ahead from its middle, up from a platform's top and to its right.
+struct TrainLight {
+  /// What falls out through its windows, and how many carriages it has, 0
+  /// where there is no train.
+  glow: vec4f,
+  /// Its windows: from where to where the two in half a carriage are, the
+  /// other half having the same.
+  spans: vec4f,
+  /// How high they begin and end, and how far its doors are open, left and
+  /// right of the way its line goes, from 0 to 1.
+  band: vec4f,
+  /// How far its side is from its middle, how high its lamps hang, where its
+  /// doorways are, and half of how wide.
+  measures: vec4f,
+  /// Where its headlamps are, in the eye's frame, and how strong.
+  beam: vec4f,
+  /// Which way they shine, and how many metres of tunnel they see down.
+  beamWay: vec4f,
+  beamLight: vec4f,
+  /// Its carriages in the eye's frame: where the middle of each is, and the
+  /// way the line goes there, east and south.
+  coaches: array<vec4f, COACHES>,
+}
+
 struct Uniforms {
   viewProjection: mat4x4f,
   /// The eye, in its own frame.
@@ -33,6 +62,8 @@ struct Uniforms {
   /// eye's frame, and in `w` the share of its full light it gives, a lamp of a
   /// station's below 0 and 0 after the last.
   bulbs: array<vec4f, BULBS>,
+  /// The trains near by.
+  trains: array<TrainLight, TRAINS>,
 }
 
 @group(0) @binding(0) var<uniform> uniforms: Uniforms;

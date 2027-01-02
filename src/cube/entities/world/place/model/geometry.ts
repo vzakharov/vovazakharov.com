@@ -38,7 +38,8 @@ export const walledRooms = (view: View): Room[] => [
 ];
 
 /**
- * Every face the eye at `pose` sees of `view`: the walls of its floor's rooms,
+ * Every face the eye at `pose` sees of `view`, a part at a time, for whoever
+ * has no time for all of them at once: the walls of its floor's rooms,
  * of the rooms below them and of the room overhead, and those rooms' pillars,
  * in the shapes their `order` has; the slabs of all of them, holes cut; the
  * shelves of the holed rooms among those; and the ceiling over the topmost room
@@ -51,7 +52,7 @@ export const walledRooms = (view: View): Room[] => [
  * `footingOf` has it, is drawn to an eye on that floor or over it: to one under
  * it the slab is level.
  */
-export function faces(
+export function* faces(
   rolled: RolledMaze,
   slants: Slants,
   pose: Pose,
@@ -62,7 +63,7 @@ export function faces(
   { pillarOf, archOf }: Order,
   opened: DoorWall | null,
   footingOf: (room: Room) => Footing,
-): Quad[] {
+): Generator<readonly Quad[], void> {
   const stood = (room: Room): Footing =>
     room.n < pose.n ? LEVEL_FLOOR : footingOf(room);
   const footOf = (room: Room): number => (isLevel(stood(room)) ? 0 : BED);
@@ -90,36 +91,33 @@ export function faces(
   const wallsOf = (rooms: readonly Room[]): Quad[] =>
     walls(rolled, slants, pose, rooms, opened, archOf, footOf);
   const walled = walledRooms(view);
-  return [
-    ...[...view.near, ...view.below, ...view.above].flatMap((room) =>
-      slabOf(room),
+  yield view.near.flatMap((room) => slabOf(room));
+  yield [...view.below, ...view.above].flatMap((room) => slabOf(room));
+  yield lid;
+  yield wallsOf(view.near);
+  yield wallsOf(view.below);
+  if (view.overhead !== null) yield wallsOf([view.overhead]);
+  yield walled.flatMap((room) =>
+    pillars(
+      slants,
+      pose,
+      room,
+      pillarOf(room),
+      footOf(room),
+      footingOf(room).clear,
     ),
-    ...lid,
-    ...wallsOf(view.near),
-    ...wallsOf(view.below),
-    ...(view.overhead === null ? [] : wallsOf([view.overhead])),
-    ...walled.flatMap((room) =>
-      pillars(
-        slants,
-        pose,
-        room,
-        pillarOf(room),
-        footOf(room),
-        footingOf(room).clear,
-      ),
-    ),
-    ...[...view.near, ...view.below].flatMap((room) => {
-      const { laid } = stood(room);
-      if (laid.length === 0) return [];
-      const place = placed(pose, room);
-      const isNear = isBy(pose, room);
-      return inPlace(
-        laid.flatMap((span) => tracks(span, room, isNear)),
-        place,
-      );
-    }),
-    ...walled.flatMap((room) =>
-      shelfSeen(rolled, slants, pose, room, holeOf(room), taken),
-    ),
-  ];
+  );
+  yield [...view.near, ...view.below].flatMap((room) => {
+    const { laid } = stood(room);
+    if (laid.length === 0) return [];
+    const place = placed(pose, room);
+    const isNear = isBy(pose, room);
+    return inPlace(
+      laid.flatMap((span) => tracks(span, room, isNear)),
+      place,
+    );
+  });
+  yield walled.flatMap((room) =>
+    shelfSeen(rolled, slants, pose, room, holeOf(room), taken),
+  );
 }

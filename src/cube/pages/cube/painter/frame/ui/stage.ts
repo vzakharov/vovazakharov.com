@@ -1,6 +1,7 @@
 /// <reference types="@webgpu/types" />
 
 import type { Boards, Ink, Scenery, Texturing } from '../../../mesh';
+import type { TrainSeen } from '../../../trains';
 import type { Glasses, WithGlasses } from '../../glasses';
 import type { InkDrawn } from '../../ink';
 import {
@@ -12,6 +13,7 @@ import {
   drawRuns,
   type Programs,
 } from '../../programs';
+import type { TrainsDrawn } from '../../trains';
 
 /**
  * The rooms of one place on the GPU: what they are made of, what moves in them
@@ -32,6 +34,8 @@ export type Stage = Drawable &
     uploadBoards: (boards: readonly Boards[]) => void;
     /** Replaces the boards in the player's own hands, drawn after those. */
     uploadHeld: (boards: readonly Boards[]) => void;
+    /** Replaces the trains. */
+    uploadTrains: (trains: readonly TrainSeen[]) => void;
     /** Whether anybody walks among the rooms. */
     isWalked: () => boolean;
   };
@@ -39,7 +43,7 @@ export type Stage = Drawable &
 /**
  * An empty stage on `device`, the textures of its boards, of those in the
  * player's hands and of its badges each in a store `texturing` makes; it
- * disposes of `glasses` and `ink` with itself.
+ * disposes of `glasses`, `ink` and `trains` with itself.
  */
 export function createStage(
   device: GPUDevice,
@@ -47,6 +51,7 @@ export function createStage(
   texturing: Texturing,
   glasses: Glasses,
   ink: InkDrawn,
+  trains: TrainsDrawn,
 ): Stage {
   const drawn = (scenery: Scenery, kind: 'faces' | 'walkers'): Drawn | null =>
     drawnOf(device, scenery, (worn) => programOf(worn)[kind]);
@@ -77,18 +82,21 @@ export function createStage(
     },
     uploadBoards: boards.upload,
     uploadHeld: held.upload,
+    uploadTrains: trains.upload,
     glasses,
     isWalked: () => walkers !== null,
     draw: (pass, group) => {
       pass.setBindGroup(0, group);
       if (rooms !== null) drawRuns(pass, rooms);
       if (moving !== null) drawRuns(pass, moving);
+      trains.draw(pass, group);
       boards.draw(pass);
       glasses.draw(pass, group);
       held.draw(pass);
       if (walkers !== null) drawRuns(pass, walkers);
       badges.draw(pass);
       ink.draw(pass, group);
+      trains.drawPanes(pass, group);
     },
     dispose: () => {
       rooms?.buffer.destroy();
@@ -99,6 +107,7 @@ export function createStage(
       badges.dispose();
       glasses.dispose();
       ink.dispose();
+      trains.dispose();
     },
   };
 }

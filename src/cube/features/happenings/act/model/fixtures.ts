@@ -1,6 +1,6 @@
 import { ramp, smooth } from '@/scene/shared/lib/ease';
 
-import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
+import { CEILING_HEIGHT, WALL_HALF } from '@/cube/shared/lib/room-shape';
 import {
   box,
   cross,
@@ -14,7 +14,6 @@ import {
   unit,
   UP,
   type Vec3,
-  WALL_HALF,
 } from '@/cube/entities/world';
 
 import {

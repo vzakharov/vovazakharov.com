@@ -295,7 +295,7 @@ export class World {
     answers(
       guest,
       ask,
-      session !== undefined && account === null ? 'signed-out' : null,
+      session !== undefined && account === null ? 'signed-out' : { now: at },
     );
   }
 

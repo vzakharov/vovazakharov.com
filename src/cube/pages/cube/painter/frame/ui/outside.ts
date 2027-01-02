@@ -1,20 +1,16 @@
 /// <reference types="@webgpu/types" />
 
-import type { CanDispose } from '@/kernel/shared/typings';
-
 import { DEPTH_FORMAT } from '@/gpu/shared/frame';
 
 import { createOutdoors, type Outdoors } from '@/cube/widgets/outdoors';
 
-import { type Lensed, SCENE_TARGETS } from '../../programs';
+import { type Lensed, type Prepared, SCENE_TARGETS } from '../../programs';
 
 /** The outside's layers, and the lens it is seen through. */
 type Outside = Lensed & { layers: Outdoors };
 
 /** The outside, made the first time it is prepared and kept from then. */
-export type OutsideOnce = CanDispose & {
-  /** Resolves once the outside is made: the same promise on every call. */
-  prepare: () => Promise<void>;
+export type OutsideOnce = Prepared & {
   /** The outside made; throws where `prepare` has not resolved yet. */
   made: () => Outside;
 };

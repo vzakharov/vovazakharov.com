@@ -20,26 +20,34 @@ import { signFrom } from '../../reach';
 const { isDoor, slants } = plantedWalls;
 
 type AtHandOptions = WithArcade &
-  WithPhone & { hand: ReturnType<typeof worldHand> };
+  WithPhone & {
+    hand: ReturnType<typeof worldHand>;
+    /** Whether the player is on a train, where nothing of the rooms it goes through is at hand. */
+    isRiding: () => boolean;
+  };
 
 /** What there is for a player's hand to go to from where they stand, and which of it the hand answers. */
 export function atHand(
-  { hand, phone, arcade }: AtHandOptions,
+  { hand, phone, arcade, isRiding }: AtHandOptions,
   now: Clocked['now'],
 ) {
   /** What the room of `whose` offers the hand besides its pill and doors. */
-  const aroundAt = (whose: Player, known: Known): Around => ({
-    ...(isAcross(slants, whose.pose)
+  const aroundAt = (whose: Player, known: Known): Around =>
+    isRiding()
       ? NONE_AROUND
       : {
-          ...hand.around(whose, known, now() / 1000),
-          phone: phone.ringing(whose.pose, now()),
-        }),
-    sign: signFrom(whose.pose, known),
-  });
+          ...(isAcross(slants, whose.pose)
+            ? NONE_AROUND
+            : {
+                ...hand.around(whose, known, now() / 1000),
+                phone: phone.ringing(whose.pose, now()),
+              }),
+          sign: signFrom(whose.pose, known),
+        };
   /** Whether `whose` hands could take a machine's stick: empty, and at nothing else. */
   const isFree = (whose: Player, aim: Aim | null): boolean =>
     aim === null &&
+    !isRiding() &&
     !isAcross(slants, whose.pose) &&
     phone.offHook() === null &&
     isStanding(whose) &&
@@ -51,7 +59,7 @@ export function atHand(
     here: Holed | null,
     around: Around,
   ): Aim | null => {
-    if (phone.offHook() !== null) return null;
+    if (phone.offHook() !== null || isRiding()) return null;
     const shelf = here?.shelf ?? null;
     const aim = aimFor(whose, { ...around, shelf, isDoor });
     const isPlay =

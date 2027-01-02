@@ -1,4 +1,4 @@
-import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
+import { ROOM_METRES, WALL_HALF } from '@/cube/shared/lib/room-shape';
 import { restroomScheme } from '@/cube/entities/theme';
 import {
   arrivedOn,
@@ -12,7 +12,6 @@ import {
   type Room,
   type Setting,
   SHEET_SIZE,
-  WALL_HALF,
   type WallMounted,
   type WithQuads,
 } from '@/cube/entities/world';

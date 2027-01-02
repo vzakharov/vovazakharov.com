@@ -11,16 +11,18 @@ import type { Centred, WithAlong } from '@/scene/shared/lib/plane';
 
 import { memo } from '@/dice/shared/lib/memo';
 
+import { METRE } from '@/cube/shared/lib/room-shape';
+
 import {
   type Corner,
   type Crossroads,
-  isInTown,
   lengthBetween,
   type Spot,
   wayBetween,
 } from '../../grid';
 import {
   crossroadsIn,
+  endsOf,
   haltBy,
   type Leg,
   legBy,
@@ -29,6 +31,7 @@ import {
   type Town,
   type Towns,
 } from '../../network';
+import { platformMiddle, standingBy, TRACK_BY } from './standing';
 
 /** How many rooms across a region with lines about it is, were nothing bent. */
 export const REGION = 64;
@@ -44,19 +47,11 @@ const TURNS = 60;
 /** About how many rooms apart a track's points are. */
 const APART = 0.5;
 
-/** In rooms along a track. */
-const STATION = {
-  /** Half a platform's length. */
-  half: 7,
-  /** How far short of another line one that ends at it stops: the hall between them. */
-  short: 12,
-} as const;
-
 /** A leg gone along from its first corner on, or back. */
 type Going = { on: Leg; isOnward: boolean };
 
-/** What a point of a track is by. */
-export const TRACK_BY = { nothing: 0, tunnel: 1, platform: 2 } as const;
+/** Where a tunnel's two tracks are: how far the middle of either is from the tunnel's, and how far its sleepers reach each way from that. */
+export const TRACK = { off: 1.9 * METRE, half: 1.2 * METRE } as const;
 
 /** What is laid along a line, and whether the line ends at its first point, and at its last. */
 export type Ended = { ends: readonly [boolean, boolean] };
@@ -73,6 +68,10 @@ export type Track = Ended & {
   by: Uint8Array;
   /** Which of `joins` the platform at each is of: a short leg's may reach past its middle. */
   ofJoin: Uint8Array;
+  /** How far each point is from the first, in rooms along the track. */
+  alongs: readonly number[];
+  /** Where the middle of a train is that stands at its line's end, as `alongs` are told: at the first point's end of the track, and at the last one's; null where the line goes on. */
+  stands: readonly [number | null, number | null];
 };
 
 /** A station: its middle, and where the tracks that meet there are, a hall going to each from there. */
@@ -239,16 +238,22 @@ export function tracks({ townAt, towns, placeOf }: PlacedTowns): Tracks {
     );
     const stood = alongs.map(standingBy(leg, gone));
     const [first, last] = cornersOf(leg);
+    const isEnd = [
+      beyond({ on: leg, isOnward: false }) === null,
+      beyond({ on: leg, isOnward: true }) === null,
+    ] as const;
+    const [endsFirst, endsLast] = endsOf({ townAt, towns }, leg);
+    const standAt = (end: 0 | 1): number =>
+      isEnd[end] ? platformMiddle(alongs, stood, end) : end * gone;
     return {
       joins: [crossroadsIn(leg.at, first), crossroadsIn(leg.at, last)],
       points,
       ways,
       by: Uint8Array.from(stood, ({ standsBy }) => standsBy),
       ofJoin: Uint8Array.from(stood, ({ ofJoin }) => ofJoin),
-      ends: [
-        beyond({ on: leg, isOnward: false }) === null,
-        beyond({ on: leg, isOnward: true }) === null,
-      ],
+      ends: isEnd,
+      alongs,
+      stands: [endsFirst ? standAt(0) : null, endsLast ? standAt(1) : null],
     };
   }
 
@@ -328,39 +333,4 @@ function easedAt(
     sum += weight;
   }
   return [x / sum, y / sum];
-}
-
-/** Which of two things a point is by goes first: nothing at all, then a platform. */
-const rankOf = (by: number): number => (by === TRACK_BY.nothing ? 3 : by);
-
-/** What a point of a track is by, and the end of its leg that makes it so. */
-type Stood = { standsBy: number; ofJoin: number };
-
-/** What a leg's track is by, so many rooms along it, all of it being `long`. */
-function standingBy(
-  { town, line, nthCorner: nth }: Leg,
-  long: number,
-): (along: number) => Stood {
-  const ends = [nth, nth + 1].map((one) => {
-    const corner = line.corners[one] ?? 0;
-    const isEnd =
-      isInTown(corner) && (one === 0 || one === line.corners.length - 1);
-    const isShared = (town.at.get(corner)?.length ?? 0) > 1;
-    const short = isEnd && isShared ? STATION.short : 0;
-    const platform = short + (isEnd ? 2 : 1) * STATION.half;
-    return { short, platform: line.stops.has(one) ? platform : 0 };
-  });
-  const byEnd = (end: number, away: number): number => {
-    const { short, platform } = ends[end] ?? { short: 0, platform: 0 };
-    if (away < short) return TRACK_BY.nothing;
-    return away < platform ? TRACK_BY.platform : TRACK_BY.tunnel;
-  };
-  return (along) => {
-    const [first, last] = [byEnd(0, along), byEnd(1, long - along)];
-    const ranked = rankOf(last) - rankOf(first);
-    const isOfLast = ranked === 0 ? 2 * along >= long : ranked > 0;
-    return isOfLast
-      ? { standsBy: last, ofJoin: 1 }
-      : { standsBy: first, ofJoin: 0 };
-  };
 }

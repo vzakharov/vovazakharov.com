@@ -5,9 +5,11 @@
 // from the texture drawn on it. They write scene light, how far off the point
 // is, and the mirror the light left, which the frame fills before the lens.
 
+import package::cube::widgets::outdoors::stage::lib::scene_output::Scene;
 import package::cube::pages::cube::mesh::lib::lens_stage::{BULBS, uniforms};
+import package::cube::pages::cube::mesh::lib::near_lights::{bulblight, firelight, matchlight, trainlight};
 import package::cube::pages::cube::mesh::lib::vertex::Varying;
-import package::cube::entities::theme::kit::lib::core::{GLASS, HELD, Material, OWNED, ROOM, SLANT_LONG, Surf, alongSlant, cutCorner, givenThrough, inRestroom, isByTrack, isCutAt, isGiven, isSlanted, matte, mirroring, wallOf, wayOut, wayToward};
+import package::cube::entities::theme::kit::lib::core::{GLASS, HELD, Material, OWNED, ROOM, SLANT_LONG, Surf, alongSlant, cutCorner, givenThrough, inRestroom, isByTrack, isCutAt, isGiven, isInMetro, isSlanted, matte, mirroring, wallOf, wayOut, wayToward};
 import package::cube::entities::theme::kit::lib::restroom::{restroomLight, restroomMaterial};
 import package::cube::entities::theme::kit::lib::stuff::ownedMark;
 
@@ -102,42 +104,6 @@ fn lightOf(s: Surf, m: Material) -> vec3f {
   return themeLight(s, m);
 }
 
-/// What a burning body's fire adds to a point of `albedo`. Nothing shades it,
-/// so past a wall it still reaches what faces it, and it dies out a little
-/// over a room away.
-fn firelight(in: Varying, normal: vec3f, albedo: vec3f) -> vec3f {
-  let to = (uniforms.fire.xyz - in.position) * ROOM.x;
-  let d2 = dot(to, to);
-  let span = max(1.0 - d2 / (1.7 * ROOM.x * ROOM.x), 0.0);
-  let facing = max(dot(normal, to) / sqrt(d2 + 1e-6), 0.0);
-  return
-    albedo
-      * vec3f(2.6, 1.02, 0.2)
-      * (uniforms.fire.w * facing * span * span / (0.6 + 0.35 * d2));
-}
-
-/// A match's light on something white a metre off, facing it.
-const MATCHLIGHT = vec3f(1.0, 0.5, 0.18);
-
-/// What `m` gives back at `s` of the light of the flame in the viewer's hand:
-/// next to the eye, so whatever the eye sees it lights, with no shadow to be
-/// seen.
-fn matchlit(s: Surf, m: Material) -> vec3f {
-  if (uniforms.glow.w <= 0.0) {
-    return vec3f(0.0);
-  }
-  let to = uniforms.glow.xyz * ROOM.x - s.view * s.far;
-  let d2 = dot(to, to);
-  let facing = max(dot(normalize(s.normal + m.relief), to / sqrt(d2)), 0.0);
-  // The hands that hold it are too close for the law that lights a room.
-  return m.albedo * MATCHLIGHT * (uniforms.glow.w * facing / (0.35 + d2));
-}
-
-/// How strong a tunnel's bulb is that gives its full light, and a station's
-/// lamps at the mouth of it.
-const BULB_LIGHT = 16.0;
-const MOUTH_LIGHT = 14.0;
-
 /// How far the glass of a bulb reaches from its middle, in metres, with some
 /// to spare.
 const BULB_REACH = 0.3;
@@ -163,46 +129,19 @@ fn bulbGlass(in: Varying, s: Surf, m: Material) -> Material {
   return glass;
 }
 
-/// What the bulbs along a tunnel and the lamps at its mouths add to `m` at `s`,
-/// down by the track alone. Nothing shades them either.
-fn bulblit(in: Varying, s: Surf, m: Material) -> vec3f {
-  if (!isByTrack(s)) {
-    return vec3f(0.0);
-  }
-  let normal = normalize(s.normal + m.relief);
-  var sum = vec3f(0.0);
-  for (var nth = 0; nth < BULBS; nth++) {
-    let bulb = uniforms.bulbs[nth];
-    if (bulb.w == 0.0) {
-      break;
-    }
-    let to = (bulb.xyz - in.position) * ROOM.x;
-    let d2 = dot(to, to);
-    let facing = max(dot(normal, to) / sqrt(d2 + 1e-6), 0.0);
-    let falls = facing / (0.5 + d2);
-    let light =
-      select(
-        MOUTH_LIGHT * vec3f(0.88, 1.0, 0.81),
-        BULB_LIGHT * vec3f(1.0, 0.56, 0.22),
-        bulb.w > 0.0,
-      );
-    sum += light * (abs(bulb.w) * falls);
-  }
-  return m.albedo * sum;
-}
-
-/// What the flames and the bulbs near by and the match in hand add to `m` at `s`.
+/// What the flames near by and the match in hand add to `m` at `s`, and, in the
+/// metro, its trains, and its bulbs down by the track.
 fn flamelit(in: Varying, s: Surf, m: Material) -> vec3f {
-  return firelight(in, s.normal, m.albedo) + matchlit(s, m) + bulblit(in, s, m);
-}
-
-/// A point as the scene pass writes it: its light and how far off it is,
-/// and its mirror, the share it shows and what the lamps would put there,
-/// then the plane it reflects off and how fast the reflection blurs.
-struct Scene {
-  @location(0) light: vec4f,
-  @location(1) mirror: vec4f,
-  @location(2) plane: vec4f,
+  let normal = normalize(s.normal + m.relief);
+  var light =
+    firelight(in.position, s.normal) + matchlight(in.position, normal);
+  if (isByTrack(s)) {
+    light += bulblight(in.position, normal);
+  }
+  if (isInMetro(s)) {
+    light += trainlight(in.position, normal);
+  }
+  return m.albedo * light;
 }
 
 /// `light`, `lightOf`'s for `s`, with the mirror it left.

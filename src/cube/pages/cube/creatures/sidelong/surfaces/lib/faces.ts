@@ -1,4 +1,4 @@
-import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
+import { CEILING_HEIGHT, WALL_HALF } from '@/cube/shared/lib/room-shape';
 import {
   type Corner,
   dot,
@@ -9,7 +9,6 @@ import {
   times,
   UP,
   type Vec3,
-  WALL_HALF,
 } from '@/cube/entities/world';
 
 /** The walls along a room's sides, in the order those are told in. */

@@ -1,12 +1,7 @@
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
+import { WALL_HALF } from '@/cube/shared/lib/room-shape';
 import { themeOf } from '@/cube/entities/theme';
-import {
-  type InRoom,
-  type Quad,
-  type Setting,
-  type Vec3,
-  WALL_HALF,
-} from '@/cube/entities/world';
+import type { InRoom, Quad, Setting, Vec3 } from '@/cube/entities/world';
 import { equipped, type Floor } from '@/cube/features/decor';
 
 import { gapBetween, movedBy, outFromWall } from '../../../roam';

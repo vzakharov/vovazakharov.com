@@ -1,7 +1,7 @@
 import type { Ranged } from '@/kernel/shared/typings';
 
-import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
-import { type Quad, WALL_HALF } from '@/cube/entities/world';
+import { ROOM_METRES, WALL_HALF } from '@/cube/shared/lib/room-shape';
+import type { Quad } from '@/cube/entities/world';
 
 import {
   againstWall,

@@ -23,6 +23,7 @@ import {
   fromSide,
   lowIn,
   offSide,
+  patchBy,
   shapeOf,
 } from './flight';
 
@@ -44,7 +45,8 @@ export function platformEnds(
   bordersOf: (room: Room) => Border[];
   /**
    * One flight to an end of a platform: in the room the pit beside it goes
-   * into, or, where that has no room for one, in the next along the end.
+   * into, or, where that has no room for one, in the first along the end that
+   * has.
    */
   flightsUp: (room: Room) => Flight[];
 } {
@@ -82,20 +84,30 @@ export function platformEnds(
       : { room: across, side: turnedCorner(on, 2) };
   }
 
-  /** Whether the platform's end over `side` of `room` is a pit's side of it, with no room for steps. */
-  function isShort({ room, side }: BySide & { room: Room }): boolean {
+  /** Whether from the platform's end over `side` of `room` on, the `quarter` way along it, there is no room for steps as far as the pit that cuts it. */
+  function isShort(
+    { room, side }: BySide & { room: Room },
+    quarter: 1 | -1,
+  ): boolean {
     const border = borderOn(room, side);
-    return (
-      border !== null &&
-      !border.isWhole &&
-      flightOver(room, border).length === 0
-    );
+    if (border === null || flightOver(room, border).length > 0) return false;
+    return !border.isWhole || isShortPast(room, side, quarter);
   }
 
-  /** The steps up over a border of `room`, as far from the tracks as there is room for them; none where there is not. */
+  /** The same of what goes on from there. */
+  function isShortPast(room: Room, side: Corner, quarter: 1 | -1): boolean {
+    return isShort(goneOn(room, side, turnedCorner(side, quarter)), quarter);
+  }
+
+  /** The steps up over a border of `room`, as far from the tracks as there is room for them and for who comes up; none where there is not. */
   function flightOver(room: Room, { side, lines }: Border): Flight[] {
-    const { clear, wide } = STEPS_DOWN;
+    const { clear, wide, landing } = STEPS_DOWN;
     const taken = takenBy(room).behind.map((one) => shapeOf(one, clear / 2));
+    const { pits } = takenBy(stepped(room, STEPS[side]));
+    const isLandedOn = ({ at }: Flight): boolean => {
+      const top = patchBy(turnedCorner(side, 2), [at, at + wide], [0, landing]);
+      return pits.every(({ shape }) => shared(top, shape) === null);
+    };
     const middles = rolled.spansBy(room).map((span) => middleOfSpan(span));
     const fromTracks = ({ at }: Flight): number => {
       const { u, v } = offSide(side, at + wide / 2, 0);
@@ -112,7 +124,10 @@ export function platformEnds(
       .map((at): Flight => ({ side, at, landing: 0, isShared: false }))
       .filter((flight) => {
         const shape = shapeOf(flight);
-        return taken.every((other) => shared(shape, other) === null);
+        return (
+          isLandedOn(flight) &&
+          taken.every((other) => shared(shape, other) === null)
+        );
       })
       .toSorted((a, b) => fromTracks(b) - fromTracks(a))
       .slice(0, 1);
@@ -129,7 +144,7 @@ export function platformEnds(
           ({ side, isWhole }) =>
             !isWhole ||
             ([1, -1] as const).some((quarter) =>
-              isShort(goneOn(room, side, turnedCorner(side, quarter))),
+              isShortPast(room, side, quarter),
             ),
         )
         .flatMap((border) => flightOver(room, border)),

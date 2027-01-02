@@ -2,6 +2,7 @@ import type { WithTall } from '@/kernel/shared/typings';
 
 import { clamp, lerp } from '@/scene/shared/lib/ease';
 
+import { WALL_HALF } from '@/cube/shared/lib/room-shape';
 import type { Sides } from '@/cube/shared/lib/sides';
 import {
   beforeSlant,
@@ -9,7 +10,6 @@ import {
   type InRoom,
   type InSetting,
   type Vec3,
-  WALL_HALF,
   type WithQuads,
 } from '@/cube/entities/world';
 

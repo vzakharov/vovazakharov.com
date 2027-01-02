@@ -3,14 +3,12 @@ import { describe, it } from 'node:test';
 
 import {
   type Crossroads,
-  gateBy,
   headings,
   TOWN,
-  type Town,
-  townBy,
   type Towns,
   tracks,
 } from '../../line';
+import { crossroadsOn, floorBy } from '../../line/index.test-only';
 import {
   type Chart,
   charts,
@@ -19,30 +17,6 @@ import {
   type Platform,
   type Stop,
 } from './chart';
-
-/** A floor of four towns by four laid by the dice of `seed`, each gate told alike from both its sides. */
-function floorBy(seed: number): Towns {
-  const towns = 4;
-  const gate = (x: number, y: number, salt: number): number =>
-    gateBy(7919 * (x * 31 + y * 17 + salt + seed));
-  const laid = new Map<string, Town>();
-  return {
-    towns,
-    townAt: ([x, y]) => {
-      const key = `${x}/${y}`;
-      const town =
-        laid.get(key) ??
-        townBy(6271 * (x + towns * y + 101 * seed) + 5, {
-          west: gate(x, y, 1),
-          east: gate(x + 1, y, 1),
-          north: gate(x, y, 2),
-          south: gate(x, y + 1, 2),
-        });
-      laid.set(key, town);
-      return town;
-    },
-  };
-}
 
 const wordOf = ([i, j]: Crossroads): number => (i * 7907 + j * 104_729) >>> 0;
 const chartsOf = (floor: Towns): ReturnType<typeof charts> =>
@@ -58,10 +32,7 @@ const FLOOR = floorBy(0);
 const { stopAt, stationsNamed } = chartsOf(FLOOR);
 
 const ACROSS = FLOOR.towns * TOWN;
-const CROSSROADS = Array.from(
-  { length: (ACROSS + 1) ** 2 },
-  (_, nth): Crossroads => [nth % (ACROSS + 1), Math.floor(nth / (ACROSS + 1))],
-);
+const CROSSROADS = crossroadsOn(FLOOR);
 const STOPS: readonly Stop[] = CROSSROADS.flatMap((at) => stopAt(at) ?? []);
 
 const keyOf = (at: Crossroads): string => at.join('/');

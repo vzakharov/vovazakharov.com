@@ -63,7 +63,7 @@ function saidOver({
   for (let now = 0; now < 1000 * seconds; now += FRAME_MS) {
     pass(FRAME_MS);
     player = playFrame(player, input, FRAME_MS / 1000, allOpen, null);
-    others.move(player);
+    others.move(player, null);
     goOn(1, 32);
     wire.tell(play);
     while (saidAt.length < sent.length) saidAt.push(now);
@@ -122,6 +122,39 @@ describe('what a page says over its socket', () => {
       isPlaying: true,
     });
     assert.ok(busiest(saidAt, 0) <= most);
+  });
+
+  it('asks about the rooms in sight of a rider once, and not at every room their train goes through', () => {
+    const pass = clockHeld();
+    const { world, server } = stoodUp(null);
+    const { sent, said } = server();
+    server().open();
+    const others = visitors(world, nothing);
+    const aboard = {
+      line: 7,
+      train: 0,
+      carriage: 1,
+      ahead: 0.5,
+      right: 0.1,
+      turned: 0,
+    } as const;
+    const saidAt = sent.map(() => 0);
+    for (let now = 0; now < 40_000; now += FRAME_MS) {
+      pass(FRAME_MS);
+      // As fast as any train goes, in rooms a second.
+      const x = (4 * now) / 1000;
+      const pose = {
+        ...START,
+        n: 20,
+        x: BigInt(Math.floor(x)),
+        u: x % 1,
+      };
+      others.move(standingAt(pose), aboard);
+      while (saidAt.length < sent.length) saidAt.push(now);
+    }
+    assert.ok(busiest(saidAt, 0) <= most);
+    assert.ok(saidAt.length > 100, 'every room is told of');
+    assert.equal(said.filter((message) => 'watch' in message).length, 1);
   });
 
   it('comes before the server gives up on whoever stands still', () => {

@@ -2,7 +2,7 @@ import type { Ranged } from '@/kernel/shared/typings';
 
 import type { Scaling } from '@/scene/shared/lib/plane';
 
-import { CEILING_HEIGHT, METRE } from '@/cube/shared/lib/room-shape';
+import { CEILING_HEIGHT, METRE, WALL_HALF } from '@/cube/shared/lib/room-shape';
 import { themeOf } from '@/cube/entities/theme';
 import {
   face,
@@ -10,7 +10,6 @@ import {
   type Setting,
   STEPS,
   type Vec3,
-  WALL_HALF,
   type WallMounted,
   type WithQuads,
 } from '@/cube/entities/world';

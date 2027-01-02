@@ -73,7 +73,9 @@ describe('saying hello', () => {
       'signed-out',
     );
     const { session } = welcome;
-    assert.equal(await page().ask({ do: 'hello', since: 0, session }), null);
+    const next = page();
+    assert.equal(await next.ask({ do: 'hello', since: 0, session }), null);
+    assert.equal(next.news('answer').at(-1)?.now, clock.now);
   });
 
   it('welcomes nobody by a session it did not seal', async () => {

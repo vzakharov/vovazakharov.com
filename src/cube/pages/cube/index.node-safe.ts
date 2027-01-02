@@ -27,3 +27,4 @@ export {
   PLAY_INSTANT,
   PLAY_QUERY,
 } from './start';
+export { trainSource } from './train-stage';

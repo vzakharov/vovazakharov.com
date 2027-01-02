@@ -11,26 +11,11 @@ import { STATION_WALLS_SHADER } from './station-walls.shader.generated';
 export const STATION_SHADER = wgsl(
   'cube/entities/theme/leisure/metro-station/config/station',
   /* wgsl */ `
-/// The light a look's lamps give: a tube's, a cold one or a bulb's.
-fn shadeOfLamps(look: Look) -> vec3f {
-  switch look.light {
-    case 0u: {
-      return vec3f(1.25, 1.42, 1.15);
-    }
-    case 1u: {
-      return vec3f(1.1, 1.38, 1.5);
-    }
-    default: {
-      return vec3f(1.45, 0.98, 0.52);
-    }
-  }
-}
-
 /// A station's lamps. Each kind is counted as the panel that gives off as much
 /// as it does, whatever shape the ceiling draws it in.
 fn stationLamps(s: Surf) -> Lamps {
   let look = lookBy(lookOf(s));
-  let colour = shadeOfLamps(look);
+  let colour = shadeOfLamps(look.light);
   let ambient = 0.016 * colour;
   switch look.lamp {
     case 0u: {

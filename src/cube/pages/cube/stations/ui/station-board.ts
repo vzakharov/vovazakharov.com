@@ -5,6 +5,7 @@ import { stationDyes, stationLook } from '@/cube/entities/theme';
 import {
   boardFacets,
   type BoardShape,
+  CIRCLE_NAME,
   type Facet,
   isCircleInk,
   ownWord,
@@ -66,7 +67,7 @@ const ABOUT = {
 /** What a line is called: by where it goes, or, both ways at once, by what it runs between, which fits a row without the words that say what either is; a circle line, which goes nowhere, by its next station, or as one. */
 function called({ inkNumber, ends: [one = '', other] }: WayOn): string {
   const isOneWay = other === undefined;
-  if (isCircleInk(inkNumber)) return isOneWay ? `next ${one}` : 'Circle Line';
+  if (isCircleInk(inkNumber)) return isOneWay ? `next ${one}` : CIRCLE_NAME;
   return isOneWay ? `to ${one}` : `${ownWord(one)} – ${ownWord(other)}`;
 }
 

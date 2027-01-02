@@ -24,18 +24,20 @@ export const allRound = (room: Room): RoomSide[] =>
   STEPS.map((step) => ({ room, step }));
 
 /**
- * The open sides of `near`, as seen from `seat`, past which no room of `rooms`
- * is. None is in sight from the rooms `near` is the view of: only who has gone
- * farther can see one.
+ * The open sides of `near`, as seen from any of `seats`, past which no room of
+ * `rooms` is. None is in sight from those, which `near` is the view of: only who
+ * has gone farther can see one.
  */
 export const openEnds = (
   walls: Walls,
-  seat: Room,
+  seats: readonly Room[],
   near: readonly Room[],
   rooms: Rooms,
 ): RoomSide[] =>
   near
-    .filter(({ x, y }) => isNear(x, seat.x) && isNear(y, seat.y))
+    .filter(({ x, y }) =>
+      seats.some((seat) => isNear(x, seat.x) && isNear(y, seat.y)),
+    )
     .flatMap((room) => allRound(room))
     .filter(
       ({ room, step }) =>

@@ -1,5 +1,9 @@
 import { ROOM_DOORWAY, type WallSide } from '@/cube/shared/cube-boundary';
-import { CEILING_HEIGHT, ROOM_METRES } from '@/cube/shared/lib/room-shape';
+import {
+  CEILING_HEIGHT,
+  ROOM_METRES,
+  WALL_HALF,
+} from '@/cube/shared/lib/room-shape';
 import type { Sides } from '@/cube/shared/lib/sides';
 import {
   box,
@@ -9,7 +13,6 @@ import {
   pastGaps,
   type Room,
   type Setting,
-  WALL_HALF,
   type WallMounted,
 } from '@/cube/entities/world';
 

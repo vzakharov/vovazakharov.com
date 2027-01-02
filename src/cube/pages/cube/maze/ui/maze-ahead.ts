@@ -96,34 +96,44 @@ async function readyFrom(seat: Room): Promise<void> {
 
 /**
  * Has ready in the worker, before all else asked of it, whatever building the
- * view from `seat` takes, through the door `opened` too if one is. Resolves once
- * it is: built then, the view costs the page's thread none of the working out.
+ * view from `seat` takes, from the rooms `past` it and through the door
+ * `opened` too if one is. Resolves once it is: built then, the view costs the
+ * page's thread none of the working out.
  */
 export async function readyAhead(
   seat: Room,
   opened: DoorWall | null = null,
+  past: readonly Room[] = [],
 ): Promise<void> {
-  const seats =
-    opened === null ? [seat] : [seat, roomBeyond(wayThrough(opened, seat))];
+  const behind = opened === null ? [] : [roomBeyond(wayThrough(opened, seat))];
+  const seats = [seat, ...behind, ...past];
   await Promise.all(seats.map(async (one) => readyFrom(one)));
 }
 
 /**
- * Has ready what a walk out of `seat` comes to past the `rooms` drawn from
- * there, as their portals lead at `epochMs`: first the views from where a body
- * may be next, then the squares about.
+ * Has ready, once nothing is asked for before it, the views from where an eye
+ * may be `next`, then the squares about the `rooms` it sees by now, as their
+ * portals lead at `epochMs`.
  */
+export async function viewsAhead(
+  rooms: ReadonlyMap<string, Room>,
+  next: readonly Room[],
+  epochMs: number,
+): Promise<void> {
+  await Promise.all([
+    ...next.map(async (one) => furnishAhead(one)),
+    layAhead(rooms.values(), epochMs),
+  ]);
+}
+
+/** `viewsAhead` for a walk out of `seat`, past the `rooms` drawn from there. */
 export async function walkAhead(
   { rooms, settingOf }: Settings & { rooms: ReadonlyMap<string, Room> },
   seat: Room,
   epochMs: number,
 ): Promise<void> {
   const hole = settingOf(seat)?.hole ?? null;
-  const next = roomsNext(plantedWalls, seat, hole);
-  await Promise.all([
-    ...next.map(async (one) => furnishAhead(one)),
-    layAhead(rooms.values(), epochMs),
-  ]);
+  await viewsAhead(rooms, roomsNext(plantedWalls, seat, hole), epochMs);
 }
 
 /** Whether the walls about `room` cost nothing to ask for. Has them laid if not. */

@@ -9,11 +9,8 @@ import type { Scenery } from '../lib/mesh';
 /** Faces of one floor sharing one picture: `scenery` holds them. */
 export type Pictured = WithId & { scenery: Scenery };
 
-/**
- * `Pictured` faces with their picture: `image` is drawn once per `id`, the
- * first time the id is uploaded since an upload without it.
- */
-export type Boards = Pictured & {
+/** A picture drawn once per `id`, the first time the id is uploaded since an upload without it. */
+export type Painted = WithId & {
   /** The picture for a `level` of the texture's mips, each half the size of the last, the whole being 0. */
   image: (
     level: number,
@@ -22,6 +19,9 @@ export type Boards = Pictured & {
   drawnTo?: number;
 };
 
+/** `Pictured` faces with their picture. */
+export type Boards = Pictured & Painted;
+
 export type WithBoards = { boards: readonly Boards[] };
 
 /** The boards that hang at one instant; `key` differs whenever they do, so a frame re-uploads them only then. */
@@ -29,8 +29,8 @@ export type HungBoards = WithKey & WithBoards;
 
 /** The boards' textures, each painted once and kept while it is shown. */
 export type BoardTextures = CanDispose & {
-  /** The bind group sampling `boards`' texture, painted if it is not held. */
-  groupOf: (boards: Boards) => GPUBindGroup;
+  /** The bind group sampling a picture's texture, painted if it is not held. */
+  groupOf: (picture: Painted) => GPUBindGroup;
   /**
    * Lets go of every texture whose id `kept` lacks, so a long walk holds
    * only the floors in view; one back in view is painted again.
@@ -61,7 +61,7 @@ export function boardTexturesOn(
     maxAnisotropy: 8,
   });
 
-  const painted = ({ image, drawnTo = 0 }: Boards): GPUTexture => {
+  const painted = ({ image, drawnTo = 0 }: Painted): GPUTexture => {
     const source = image(0);
     const { width, height } = source;
     const texture = device.createTexture({
@@ -74,7 +74,7 @@ export function boardTexturesOn(
         GPUTextureUsage.RENDER_ATTACHMENT,
     });
     const upload = (
-      level: ReturnType<Boards['image']>,
+      level: ReturnType<Painted['image']>,
       mipLevel: number,
     ): void => {
       device.queue.copyExternalImageToTexture(
@@ -99,11 +99,11 @@ export function boardTexturesOn(
       { texture: GPUTexture; group: GPUBindGroup }
     >();
     return {
-      groupOf: (boards) => {
-        const { id } = boards;
+      groupOf: (picture) => {
+        const { id } = picture;
         const known = textures.get(id);
         if (known !== undefined) return known.group;
-        const texture = painted(boards);
+        const texture = painted(picture);
         const group = device.createBindGroup({
           layout,
           entries: [

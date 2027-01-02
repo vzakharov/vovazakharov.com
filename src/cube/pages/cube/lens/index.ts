@@ -34,6 +34,7 @@ export {
   type OutsideLens,
   outsideLensSource,
 } from './lib/outside-lens';
+export type { Shining, TrainLight, Trainlit } from './lib/trainlight';
 export {
   createUniforms,
   type HandLit,

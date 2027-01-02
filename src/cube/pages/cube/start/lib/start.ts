@@ -1,3 +1,4 @@
+import type { Aboard } from '@/cube/shared/backend-protocol';
 import { BODY_RADIUS } from '@/cube/shared/lib/body';
 import {
   arrivedOn,
@@ -15,6 +16,7 @@ import {
 import { EYE_HEIGHT, plantedWalls } from '@/cube/features/player';
 
 import type { Sought } from '../../seeking';
+import type { Ride } from '../../trains';
 import { type Follow, followAddress } from './fragment';
 import { PLAY_QUERY } from './play';
 import { WOKEN } from './woken-link';
@@ -30,6 +32,12 @@ const CHEAT_QUERY = 'cheated_to';
  * base64url address's, so it never reaches `decodeAddress`.
  */
 const AWAKE = 'awake';
+
+/**
+ * The fragment of a walk that is on a train, which no address keeps up with:
+ * it goes on from where its player is, and is no address's length either.
+ */
+const RIDING = 'train';
 
 /**
  * Whether a walk starts on the island's shore, `'asleep'` with the waking
@@ -52,7 +60,8 @@ export type WithHome = {
  * that starts `ashore` first stands at `pose` once it has climbed in.
  * `isArrival` says that an address led there, no walk or trip before it, which
  * the world may tax. One that `seeks` a creature goes on from wherever that is by
- * the time there is anything to see.
+ * the time there is anything to see. One whose player left `aboard` a train
+ * `rides` in it, wherever that is by then, once the line is laid.
  */
 export type Start = Posed &
   Hatched &
@@ -61,6 +70,8 @@ export type Start = Posed &
     resumable: boolean;
     isArrival?: true;
     seeks?: Sought;
+    aboard?: Aboard;
+    rides?: Ride;
   };
 
 /** `pose`, out of the corner a slanted wall has closed since somebody last stood there. */
@@ -96,8 +107,8 @@ export const startsItself = (
  * planted world lacks throws, so the route's error boundary names it.
  * Otherwise `#awake` starts the walk awake on the shore, and any other
  * fragment resumes the address it spells, standing at a person's height, or
- * yields null when it leads nowhere; with neither, or a push's, the walk starts
- * asleep outside the cube, floor 1 ahead of it.
+ * yields null when it leads nowhere; with neither, a push's or a train's, the
+ * walk starts asleep outside the cube, floor 1 ahead of it.
  */
 export async function startOf(
   query: URLSearchParams,
@@ -114,7 +125,7 @@ export async function startOf(
     }
     return { pose: arrivedOn(n), hatch: null, resumable: false, ashore: null };
   }
-  if (['', AWAKE, WOKEN].includes(fragment)) {
+  if (['', AWAKE, WOKEN, RIDING].includes(fragment)) {
     return {
       pose: arrivedOn(1),
       hatch: null,
@@ -178,6 +189,11 @@ export const writeNowhere = (): void => {
 /** Makes the URL say the walk is past its waking. */
 export const writeAwake = (): void => {
   writeFragment(AWAKE);
+};
+
+/** Makes the URL say the walk is on a train, where it does not yet. */
+export const writeRiding = (): void => {
+  if (globalThis.location.hash !== `#${RIDING}`) writeFragment(RIDING);
 };
 
 /** The URL of a walk that cheated its way to floor `n`. */

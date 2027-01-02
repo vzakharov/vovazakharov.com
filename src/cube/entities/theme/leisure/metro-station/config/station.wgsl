@@ -2,7 +2,7 @@
 // all its rooms' flags hold, so that it is one place from end to end and like no
 // other for a long way round.
 
-import package::cube::entities::theme::station::config::station_parts::{Dyes, Look, dyesOf, lookBy};
+import package::cube::entities::theme::station::config::station_parts::{Dyes, Look, dyesOf, lookBy, shadeOfLamps};
 import super::station_walls::{lined, marble};
 import package::cube::entities::theme::kit::lib::core::{CEILING, FLOOR, Material, OWNED, ROOM, Surf, TRIM, WALL, embossed, glowing, lookOf, polished, repeated};
 import package::cube::entities::theme::kit::lib::finish::band;
@@ -11,26 +11,11 @@ import package::cube::entities::theme::kit::lib::stuff::stuff;
 import package::cube::entities::theme::leisure::shape::lib::shape::{inside, slabs, stroke};
 import package::gpu::shared::shader::hash::{fbm, hashOf, valueNoise, worley};
 
-/// The light a look's lamps give: a tube's, a cold one or a bulb's.
-fn shadeOfLamps(look: Look) -> vec3f {
-  switch look.light {
-    case 0u: {
-      return vec3f(1.25, 1.42, 1.15);
-    }
-    case 1u: {
-      return vec3f(1.1, 1.38, 1.5);
-    }
-    default: {
-      return vec3f(1.45, 0.98, 0.52);
-    }
-  }
-}
-
 /// A station's lamps. Each kind is counted as the panel that gives off as much
 /// as it does, whatever shape the ceiling draws it in.
 fn stationLamps(s: Surf) -> Lamps {
   let look = lookBy(lookOf(s));
-  let colour = shadeOfLamps(look);
+  let colour = shadeOfLamps(look.light);
   let ambient = 0.016 * colour;
   switch look.lamp {
     case 0u: {

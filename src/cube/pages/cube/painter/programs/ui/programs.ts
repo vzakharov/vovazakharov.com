@@ -1,5 +1,7 @@
 /// <reference types="@webgpu/types" />
 
+import type { CanDispose } from '@/kernel/shared/typings';
+
 import { DEPTH_FORMAT, SCENE_FORMAT } from '@/gpu/shared/frame';
 import { compiled } from '@/gpu/shared/shader';
 
@@ -33,6 +35,15 @@ type Layouts = {
   board: GPUBindGroupLayout;
   /** Group 1 of a lens's: the scene, its glow and a sampler. */
   lens: GPUBindGroupLayout;
+};
+
+/** What is made ready before it first draws. */
+export type Prepared = CanDispose & {
+  /**
+   * Resolves once it is, the same promise on every call; rejects with the
+   * compiler's words on a shader that does not compile.
+   */
+  prepare: () => Promise<void>;
 };
 
 /** Compiles floors' shaders ahead of their being drawn. */

@@ -1,4 +1,4 @@
-// What every outdoor fragment of the cube's scene pass writes.
+// What every fragment of the cube's scene pass writes.
 
 /// The scene pass's three targets.
 struct Scene {

@@ -245,6 +245,8 @@ export const newsSchema = z.discriminatedUnion('news', [
     news: z.literal('answer'),
     ask: z.number(),
     denied: z.enum(DENIALS).optional(),
+    /** What the world's clock read as it heard a `hello`, in milliseconds since the epoch. */
+    now: z.number().optional(),
     /** The `claimText` a `share` asked for. */
     claim: z.string().optional(),
     /** The room a `follow` asked for, or a `visit` led to. */

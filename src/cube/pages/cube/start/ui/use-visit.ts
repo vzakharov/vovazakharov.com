@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { claimIn } from '@/cube/shared/backend-protocol';
+import { worldNow } from '@/cube/shared/world-clock';
 import { isTakenIn } from '@/cube/entities/ledger';
+import { carriedBy } from '@/cube/entities/world';
 import { playerNow } from '@/cube/features/account';
 import { creatureInFragment, hungIn } from '@/cube/features/creatures';
 import { restroomOf } from '@/cube/features/cubons';
 import { drawingsNow } from '@/cube/features/link';
-import { plantedMaze, plantedPace } from '@/cube/features/player';
+import { EYE_HEIGHT, plantedMaze, plantedPace } from '@/cube/features/player';
 import { world } from '@/cube/widgets/session';
 import { strolled, strollsFound } from '@/cube/widgets/strolls';
 
 import { seeing } from '../../seeking';
+import { carriageAt, rideOf } from '../../trains';
 import { claimInFragment, isClaimable } from '../lib/cubon-link';
 import { inStall } from '../lib/in-stall';
 import { backFrom, carriedTo, fallenAt } from '../lib/rising';
@@ -58,18 +61,35 @@ async function besideCreature(name: string): Promise<Start | null> {
   const seeks = { creature, room, pace: plantedPace(room) };
   const standsAt = seeing(seeks, strolled);
   // The first look only asks for the stroll.
-  standsAt(Date.now());
+  standsAt(worldNow());
   await strollsFound();
-  const pose = standsAt(Date.now());
+  const pose = standsAt(worldNow());
   return { ...carriedTo(pose), pose, seeks, isArrival: true };
 }
 
-/** Where `visit` starts: null for a URL that leads nowhere. */
-export async function startOfVisit(
-  { start: given, opens }: Visit,
+/**
+ * `start`, in the train its player left on, wherever that has got to, which no
+ * one is taxed for; on foot where they were if the world has no such train any
+ * more.
+ */
+async function onTheirTrain(start: Start): Promise<Start> {
+  const { aboard, pose } = start;
+  const rides = aboard ? await rideOf(aboard, pose) : null;
+  if (rides === null) return start;
+  const carried = carriedBy(carriageAt(rides, worldNow()), rides.aboard, pose);
+  return {
+    ...start,
+    pose: { ...carried, eyeAbove: EYE_HEIGHT },
+    isArrival: undefined,
+    rides,
+  };
+}
+
+/** Where a page's URL, and the place its player left, have a walk start: null for a URL that leads nowhere. */
+async function startByUrl(
+  opens: boolean,
   query: URLSearchParams,
 ): Promise<Start | null> {
-  if (given !== null) return given;
   const { death, isHunted } = world.told();
   if (death !== null) return fallenAt(death);
   const fragment = fragmentNow();
@@ -87,6 +107,15 @@ export async function startOfVisit(
   // Loaded again, the page goes straight on with a walk past its waking.
   if (from.ashore === 'awake') writeAwake();
   return opens && isReloaded() ? from : { ...from, isArrival: true };
+}
+
+/** Where `visit` starts: null for a URL that leads nowhere. */
+export async function startOfVisit(
+  { start: given, opens }: Visit,
+  query: URLSearchParams,
+): Promise<Start | null> {
+  const start = given ?? (await startByUrl(opens, query));
+  return start && onTheirTrain(start);
 }
 
 /** The walk under way, and the way to start another; each new `gone` starts one there. */

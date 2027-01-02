@@ -1,6 +1,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import {
+  type Aboard,
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
   type Location,
@@ -10,6 +11,7 @@ import {
 } from '@/cube/shared/backend-protocol';
 import { keeping } from '@/cube/shared/keeping';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
+import { worldNow } from '@/cube/shared/world-clock';
 import {
   type Ajar,
   offTo,
@@ -26,9 +28,11 @@ import { type Talk, talkAfter } from '@/cube/features/talk';
 
 import { inEyeRoom } from '../../../lens';
 import {
+  allRidden,
   type Body,
   type Bubble,
   bubblesUp,
+  type CarriageNow,
   type Caught,
   caught,
   doorsKept,
@@ -47,24 +51,40 @@ import {
 } from '../../../others';
 import { bodiesDrawn, type InView } from '../../../room';
 import { lastPlaces } from '../../../start';
+import { carriageNamed, underfootIn } from '../../../trains';
 
 const EMPTY: Rooms = new Map();
+
+/** How little a seat's place has to change for nobody to see it has. */
+const UNSEEN = 1e-4;
+
+const isSameSeat = (was: Aboard, now: Aboard): boolean =>
+  (['ahead', 'right', 'turned'] as const).every(
+    (way) => Math.abs(was[way] - now[way]) < UNSEEN,
+  );
 
 /** How long after the rooms are first seen the world is given to tell who is in them, in milliseconds. */
 const MET_WITHIN = 3000;
 
 /** What `pose` tells the world of a body. */
-const locationOf = (pose: Pose): Location => {
+const locationOf = (pose: Pose, seat: Aboard | null = null): Location => {
   const { u, v, yaw, eyeAbove, scale } = pose;
-  return { room: roomKey(pose), u, v, yaw, eyeAbove, scale };
+  const at = { room: roomKey(pose), u, v, yaw, eyeAbove, scale };
+  return seat === null ? at : { ...at, aboard: seat };
 };
 
-const isStill = (was: Location, now: Location): boolean =>
-  was.u === now.u &&
-  was.v === now.v &&
-  was.yaw === now.yaw &&
-  was.eyeAbove === now.eyeAbove &&
-  was.scale === now.scale;
+/** Whether a body is as it was, a rider's in the train that takes it along. */
+function isStill(was: Location, now: Location): boolean {
+  const [from, to] = [was.aboard, now.aboard];
+  const isAtPlace =
+    from && to
+      ? isSameSeat(from, to)
+      : from === to &&
+        was.u === now.u &&
+        was.v === now.v &&
+        was.yaw === now.yaw;
+  return isAtPlace && was.eyeAbove === now.eyeAbove && was.scale === now.scale;
+}
 
 /**
  * Tells `world`, and this browser for the next visit, where this page's body
@@ -118,10 +138,19 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
 
   /** Keeps the doors of the being `id`, told of with `pushed`. */
   const swing = (id: string, pushed: readonly Pushed[]): void => {
-    const kept = doorsKept(doors.get(id) ?? [], pushed, Date.now());
+    const kept = doorsKept(doors.get(id) ?? [], pushed, worldNow());
     if (kept.length === 0) doors.delete(id);
     else doors.set(id, kept);
   };
+
+  /** Where the page's trains are at `epochMs`. */
+  const trainsAt =
+    (epochMs: number): CarriageNow =>
+    (of) =>
+      ear === null ? null : carriageNamed(of, ear, epochMs);
+  /** The bodies followed, those on trains where they are by now. */
+  const gone = (epochMs = worldNow()): ReadonlyMap<string, Track> =>
+    allRidden(tracks, trainsAt(epochMs));
 
   const follow = (presence: Presence): void => {
     const { id, pose, step, being } = presence;
@@ -133,17 +162,16 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
     }
     const at = visitorAt(pose);
     if (isTracked(ear, at, being !== undefined)) {
-      keepTrack(tracks, presence, at);
+      keepTrack(tracks, presence, at, trainsAt(worldNow()));
     } else {
       tracks.delete(id);
     }
     if (step !== undefined) {
-      const cue = footfall(
-        ear,
-        at,
-        step.strength,
-        `${id}/${String(step.count)}`,
-      );
+      const key = `${id}/${String(step.count)}`;
+      const footing = pose.aboard && underfootIn(pose.aboard, ear);
+      // One on a train is where that is by now.
+      const from = tracks.get(id)?.to ?? at;
+      const cue = footfall(ear, from, step.strength, key, footing ?? undefined);
       if (cue !== null) hear(cue);
     }
   };
@@ -200,7 +228,8 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
       isOut ||
       world.death() !== null ||
       (sawAt !== null && performance.now() - sawAt > MET_WITHIN),
-    move: (player: Player) => {
+    /** The body is `player`'s, in the `seat` of a train or in none. */
+    move: (player: Player, seat: Aboard | null) => {
       tend();
       const pose = inEyeRoom(player.pose);
       ear = pose;
@@ -208,21 +237,25 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
       // The dead have no body until they rise.
       if (world.death() !== null) return;
       const { n } = pose;
-      const at = locationOf(pose);
+      const at = locationOf(pose, seat);
       keep(at, performance.now());
       const step =
         n < FIRST_AUDIBLE_FLOOR
           ? undefined
           : player.cues.find((cue) => cue.cue === 'step')?.strength;
+      const isNewRoom = at.room !== sent?.pose.room;
+      // A train goes through rooms too fast to ask about each: a rider asks
+      // about all those of a stride at once.
       const watch =
         changed ||
         sent === null ||
         sent.ashore === true ||
-        at.room !== sent.pose.room;
+        (isNewRoom && seat === null);
       // A signed-in player is followed on every floor, by what hunts them.
       const followed = n >= FIRST_SHARED_FLOOR || world.purse() !== null;
       if (
         !watch &&
+        !isNewRoom &&
         step === undefined &&
         (!followed ||
           performance.now() - last < MOVE_MS ||
@@ -266,10 +299,10 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
         ? null
         : pushedOpen([...doors.values()].flat(), ear, seen, epochMs),
     /** Everybody in the rooms watched, where they are drawn. */
-    bodies: (): Body[] => [...standing(tracks, performance.now())],
+    bodies: (): Body[] => [...standing(gone(), performance.now())],
     /** The bubbles of whoever of them talks. */
-    bubbles: (): Bubble[] => bubblesUp(tracks, talks, performance.now()),
-    positions: (n: number) => onFloor(tracks.values(), n, performance.now()),
+    bubbles: (): Bubble[] => bubblesUp(gone(), talks, performance.now()),
+    positions: (n: number) => onFloor(gone().values(), n, performance.now()),
     /** The other bodies in `rooms` on prepared `floors` at `epochMs`, and their fires. */
     draw: (
       view: InView,
@@ -277,7 +310,7 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
       instant: AtEpoch & NearPortals,
     ) =>
       bodiesDrawn(
-        tracks,
+        gone(instant.epochMs),
         {
           own: ear && { id: world.told().body ?? '', at: ear },
           shows: (track) => !isElsewhere(track),

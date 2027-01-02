@@ -20,7 +20,7 @@ const about = (far: number): Map<string, Room> => {
 describe('where the rooms drawn end', () => {
   it('is at every way on to one that is not among them, and at no other side', () => {
     const rooms = about(3);
-    const ends = openEnds(plantedWalls, SEAT, [...rooms.values()], rooms);
+    const ends = openEnds(plantedWalls, [SEAT], [...rooms.values()], rooms);
     assert.ok(ends.length > 3);
     for (const { room, step } of ends) {
       assert.ok(opens(plantedWalls, room, step));
@@ -32,6 +32,6 @@ describe('where the rooms drawn end', () => {
   it('is left to the dark as far off as an eye sees', () => {
     const rooms = about(23);
     const near = [...rooms.values()];
-    assert.deepEqual(openEnds(plantedWalls, SEAT, near, rooms), []);
+    assert.deepEqual(openEnds(plantedWalls, [SEAT], near, rooms), []);
   });
 });

@@ -1,3 +1,4 @@
+import { pick } from '@/kernel/shared/lib/collections';
 import type { Seeded } from '@/kernel/shared/typings';
 
 import { lerp, ramp, smooth } from '@/scene/shared/lib/ease';
@@ -115,7 +116,7 @@ export const clearedFor = (world: Altered, room: Room): Altered => ({
 /** The eye of whoever stands at `at`, looking level the way they face. */
 export const eyeOf = ({ room, ...at }: Location): Pose => ({
   ...roomAt(room),
-  ...at,
+  ...pick(at, 'u', 'v', 'yaw', 'eyeAbove', 'scale'),
   elevation: 0,
 });
 

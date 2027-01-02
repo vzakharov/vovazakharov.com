@@ -46,6 +46,31 @@ export const roomKeySchema = z.string().refine((key) => {
 /** The floor of the room whose `roomKeySchema` key is `key`. */
 export const floorOfRoom = (key: string): number => Number.parseInt(key, 10);
 
+/**
+ * Which carriage of the metro's trains: its line by number, which of that
+ * line's two trains, and its place in that, counted the way the line is told.
+ */
+const coachNameSchema = z.object({
+  line: z.number().int(),
+  train: z.union([z.literal(0), z.literal(1)]),
+  carriage: z.number().int().min(0).max(15),
+});
+
+export type CoachName = z.infer<typeof coachNameSchema>;
+
+/**
+ * Where a body is in a carriage that takes it along: how far ahead of its
+ * middle and to the right of it, in room sides, and radians it is turned from
+ * the way the line goes there.
+ */
+const aboardSchema = coachNameSchema.extend({
+  ahead: z.number().min(-2).max(2),
+  right: z.number().min(-1).max(1),
+  turned: z.number(),
+});
+
+export type Aboard = z.infer<typeof aboardSchema>;
+
 const axisSchema = z.number().gte(0).lt(1);
 export const locationSchema = z.object({
   room: roomKeySchema,
@@ -54,6 +79,8 @@ export const locationSchema = z.object({
   eyeAbove: z.number().min(-0.25).max(0.5),
   scale: z.number().min(0.5).max(1),
   yaw: z.number(),
+  /** Of one who rides a train: the rest is where that was as this was said. */
+  aboard: aboardSchema.optional(),
 });
 
 export type Location = z.infer<typeof locationSchema>;

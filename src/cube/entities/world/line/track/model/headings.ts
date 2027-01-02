@@ -1,6 +1,13 @@
 import { type Crossroads, isSameSpot, type Spot } from '../../grid';
-import { type Course, coursesFrom, haltBy, type Towns } from '../../network';
-import { TRACK_BY, type Tracks } from './tracks';
+import {
+  type Course,
+  coursesFrom,
+  haltBy,
+  stretchBetween,
+  type Towns,
+} from '../../network';
+import { TRACK_BY } from './standing';
+import type { Tracks } from './tracks';
 
 /** A line's track along its platform at a station, from the platform's middle out, the way it goes on. */
 export type WithTrack = { track: readonly Spot[] };
@@ -10,15 +17,6 @@ type Heading = Course & WithTrack;
 
 /** What tells the ways on from a station, line by line; none where there is no station. */
 export type HeadingsAt = (at: Crossroads) => ReadonlyArray<readonly Heading[]>;
-
-/** The border between two crossroads next to each other, as `trackBy` has it. */
-export const stretchBetween = (
-  a: Crossroads,
-  b: Crossroads,
-): [from: Crossroads, isUpright: boolean] => [
-  [Math.min(a[0], b[0]), Math.min(a[1], b[1])],
-  a[0] === b[0],
-];
 
 /** A platform's track is told by one in so many of its points. */
 const TOLD = 4;

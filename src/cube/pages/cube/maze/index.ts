@@ -5,8 +5,15 @@
  */
 
 export { equippedIn, type RoomHeld, roomHeldIn } from './lib/room-held';
-export { viewFrom } from './lib/room-seen';
+export { viewAlong } from './lib/room-seen';
 export { throughHoles } from './lib/rooms-about';
 export { plantedWelcome } from './lib/welcome';
-export { isLaid, layAhead, readyAhead, walkAhead } from './ui/maze-ahead';
+export { linesLaid, servicesNear } from './ui/lines-ahead';
+export {
+  isLaid,
+  layAhead,
+  readyAhead,
+  viewsAhead,
+  walkAhead,
+} from './ui/maze-ahead';
 export { openPortalsNear } from './ui/portals-near';

@@ -5,6 +5,7 @@
 
 export type { Crossroads } from '../line';
 export { type Watched } from './model/camera';
+export type { WithLines } from './model/lines';
 export {
   CROSSROADS_ACROSS,
   metro,
