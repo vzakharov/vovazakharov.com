@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 42149,
-    "cacheWrite5mTokens": 467915,
-    "cacheWrite1hTokens": 916910,
-    "cacheReadTokens": 43655004,
-    "outputTokens": 203116,
+    "inputTokens": 42842,
+    "cacheWrite5mTokens": 468252,
+    "cacheWrite1hTokens": 918583,
+    "cacheReadTokens": 44214731,
+    "outputTokens": 203778,
     "thinkingTokens": 65956,
-    "responses": 232,
-    "costUsd": 22.419917160000004
+    "responses": 235,
+    "costUsd": 22.551714360000002
   },
   "estimate": {
     "at": "2027-01-02T07:04:37.880Z",
@@ -55,18 +55,18 @@
   "url": "https://claude.ai/code/session_01DaohkEdZyV5uQzAR3oAmR3",
   "operator": null,
   "firstResponseAt": "2027-01-02T05:25:08.007Z",
-  "lastResponseAt": "2027-01-02T07:11:10.855Z",
+  "lastResponseAt": "2027-01-02T07:11:36.673Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 308,
+    "inputTokens": 310,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 916910,
-    "cacheReadTokens": 33888266,
-    "outputTokens": 132832,
+    "cacheWrite1hTokens": 918583,
+    "cacheReadTokens": 34164793,
+    "outputTokens": 132877,
     "thinkingTokens": 45623,
-    "responses": 154,
-    "costUsd": 16.770805200000005
+    "responses": 155,
+    "costUsd": 16.840402600000004
   },
   "subagents": {
     "inputTokens": 95,
@@ -80,24 +80,24 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 29118,
-      "cacheWrite5mTokens": 467915,
-      "cacheWrite1hTokens": 916910,
-      "cacheReadTokens": 43535808,
-      "outputTokens": 195005,
+      "inputTokens": 29659,
+      "cacheWrite5mTokens": 468252,
+      "cacheWrite1hTokens": 918583,
+      "cacheReadTokens": 44088525,
+      "outputTokens": 195138,
       "thinkingTokens": 65956,
-      "responses": 213,
-      "costUsd": 22.413366600000007
+      "responses": 215,
+      "costUsd": 22.544814000000006
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 13031,
+      "inputTokens": 13183,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 119196,
-      "outputTokens": 8111,
+      "cacheReadTokens": 126206,
+      "outputTokens": 8640,
       "thinkingTokens": 0,
-      "responses": 19,
-      "costUsd": 0.00655056
+      "responses": 20,
+      "costUsd": 0.00690036
     }
   },
   "warnings": [],
@@ -191,36 +191,36 @@
           "Read": 3
         },
         "estimatedTokens": 8118,
-        "estimatedUsd": 0.11079280000000002
+        "estimatedUsd": 0.1124164
       },
       "billedUsd": 0.20002000000000003
     }
   ],
   "telemetry": {
-    "events": 232,
-    "matched": 194,
-    "matchedTableUsd": 21.01228900000001,
-    "matchedEventUsd": 21.01228900000001,
+    "events": 235,
+    "matched": 195,
+    "matchedTableUsd": 21.08188640000001,
+    "matchedEventUsd": 21.08188640000001,
     "unseen": {
       "prompt_suggestion": {
-        "inputTokens": 8624,
-        "cacheWrite5mTokens": 4926,
+        "inputTokens": 9163,
+        "cacheWrite5mTokens": 5263,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 3607101,
-        "outputTokens": 876,
+        "cacheReadTokens": 3883291,
+        "outputTokens": 964,
         "thinkingTokens": 0,
-        "responses": 16,
-        "costUsd": 0.8128441999999999
+        "responses": 17,
+        "costUsd": 0.8746941999999999
       },
       "agent_classifier": {
-        "inputTokens": 6109,
+        "inputTokens": 6261,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 119196,
-        "outputTokens": 4616,
+        "cacheReadTokens": 126206,
+        "outputTokens": 5145,
         "thinkingTokens": 0,
-        "responses": 18,
-        "costUsd": 0.00411086
+        "responses": 19,
+        "costUsd": 0.00446066
       },
       "compact": {
         "inputTokens": 20091,
@@ -243,7 +243,7 @@
         "costUsd": 0.0024397
       }
     },
-    "lastAt": "2027-01-02T07:11:12.994Z"
+    "lastAt": "2027-01-02T07:11:39.555Z"
   },
   "operatorWords": {
     "chat": 293,
