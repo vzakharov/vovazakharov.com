@@ -29,22 +29,26 @@
     - **Agent**: asked the operator to say "merge" there, and offered one line to paste into #381 and #389: "merge once the dispatcher gives you the slot, resolved conflicts included".
 13. _(#383 landed, the operator having given the word in its session. The slot went to #381.)_ Agent's reply: the metro is on `main` and deploying; #381 has the slot and will probably want the operator's "merge" in its own session.
 14. _(Last keepalive wake: #381's waking rehearsal found red and reported to its session; second park, reported to the operator with the queue and the word #389 still needs.)_
-15. _(#381's session: the rehearsal script was at fault, not the feature.)_ Agent's reply: that, and that it needs nothing from the operator. (verbatim in Last agent turn)
-16. _(#381 landed. The slot went to #389.)_
+15. _(#381's session: the rehearsal script was at fault, not the feature.)_ Agent's reply: that, and that it needs nothing from the operator.
+16. _(#381 landed. The slot went to #389.)_ Agent's reply: each of #389 and #398 has one conflict and will stop for the operator's yes once it is resolved; offered a line to paste into both, "if everything passes, merge when the dispatcher gives you the slot, resolved conflicts included". (verbatim in Last agent turn)
+17. **Operator**: "you know it doesn't have to be them the ones merging, you can do it yourself"
+    - **Agent**: from now on the sessions prepare a PR up to its attestation and the dispatcher merges it. Read the message as covering the resolved conflicts of #389 and #398 when everything passes, and said so; told #389's session.
 
 ## 3. Intent
 
-Sessions near their merge stop racing: one at a time merges main in and pays for the rehearsals. Bigger and more valuable PRs go first. The operator did not want to review the metro's conflict resolutions, and told #381's session much the same; #389 has no such word yet.
+Sessions near their merge stop racing: one at a time merges main in and pays for the rehearsals. Bigger and more valuable PRs go first. The operator does not want to review conflict resolutions, nor to go round the sessions saying "merge".
 
 ## 4. Decisions
 
 - **The slot** — the right to merge main in, play the pre-merge rehearsals and land. One PR holds it at a time. Everything that survives main moving (quality passes, vet on one's own head) is done while waiting.
 - **Order by size and value, not arrival** — the operator's rule (message 6). Lines added at 14:48 UTC: #392 2,724; #399 1,535; #398 990; #389 683. #389 is ahead of #398 as a feature over a fix.
+- **The dispatcher merges** — message 17. A session does everything up to the attestation and reports the attested head, how it resolved a conflict, and what it had to change or decide; the dispatcher walks `.claude/skills/finalize/merge.md` § "Step 8 — the gate" over that and GitHub's state, merges by § "Merging" (through `gh api -X PUT repos/…/pulls/<n>/merge`, since `gh pr` is refused here), or takes to the operator what their word does not cover.
 - **Merge words given**:
-  - #389 — "ok let's merge in the order above" (message 3), which its session read and took as `and merge`. Conflicts not covered: its summary expects to come back to the operator for a last yes.
-  - #398 — in its own session, "let's finalize yes", then "your call" to a question that named the map-size proposal, the file split and the merge. Anything new, a conflict or a red rehearsal needing a change, goes back to the operator.
+  - #389 — "ok let's merge in the order above" (message 3), and message 17, conflict included.
+  - #398 — in its own session, "let's finalize yes", then "your call" to a question that named the map-size proposal, the file split and the merge; and message 17, conflict included.
+  - Both hold only if everything passes. A `critical` proposal, or a fix that changes what the game does, goes back to the operator.
   - #392, #399 — none.
-- **A session may refuse a relayed go-ahead to merge**, since a merge is a deploy; the metro did. So the operator is asked to say it in the session itself, and a message from here quotes their words without claiming to replace them.
+- **A session may refuse a relayed go-ahead to merge**, since a merge is a deploy; the metro did. The dispatcher merging removes the case.
 - **"Relay take creatures" was not messaged**: its PR #390 had landed.
 
 ## 5. Errors and dead ends
@@ -55,11 +59,11 @@ Sessions near their merge stop racing: one at a time merges main in and pays for
 
 ## 6. State
 
-Checked 2027-01-02 15:27–15:30 UTC.
+Checked 2027-01-02 15:38 UTC.
 
 - Branch `claude/merge-queue-dispatcher-1sl67j`, no PR, holding this file and the session's cost row alone. No source change was asked for.
-- `main` at bbff900c9 (#381, landed 15:27): deploy 53317463688, suite 53317463643 and after-merge rehearsals 53317463808 all running. #381's session watches the deploy and writes only if it fails.
-- **#389 floor 9 holds the slot** since 15:30: head fb9c5f827 (its parked summary), vet green on d6d205cd1, one conflict with `main`, in `src/cube-backend/scripts/rehearse-rooms.ts`. Told to look for the operator's word on the conflict in its own session and otherwise to stop just before the merge and ask there. Its session has also built flat joints on another branch, `claude/cube-paint-across-rooms-0gzvbu`, and asks the operator whether to push it and open a draft PR; that one is not in the queue.
+- `main` at bbff900c9 (#381, landed 15:27): suite green; deploy 53317463688 and after-merge rehearsals 53317463808 not finished. #381's session watches the deploy and writes only if it fails.
+- **#389 floor 9 holds the slot**: `main` merged in, head 010717bc0, draft, clean. Vet 53317680884 and all rehearsals 53317678767 playing on it. Its session is to message the dispatcher once attested, and not merge. It has also built flat joints on another branch, `claude/cube-paint-across-rooms-0gzvbu`, and asks the operator whether to push it and open a draft PR; that one is not in the queue.
 - **#398 corner map**: head c7678e8b1 (its parked summary), vet green on 8aceebca0. Holding. Since #381 it has one conflict with `main`, in `src/cube-backend/scripts/rehearse-cubon.ts`, which its session has not been told of.
 - **#392 arcade**: conflicts with `main`; its session waits for the operator on whether cabinets come on floor by floor.
 - **#399 lit match**: conflicts with `main`; its session waits for the operator on whether a second light goes into this PR.
@@ -89,9 +93,10 @@ None.
 
 Go on dispatching, by the operator's "I want you to be the merge queue dispatcher here for a while": read where each PR in § 6 stands on GitHub, then
 
-1. once #389 has landed, stood down or is only waiting for the operator's word, give the slot to #398 by a message to its session, naming its conflict and quoting the operator's words for it;
-2. place any PR newly approved by its size: #392 ahead of #398, #399 after #392;
-3. keep asking the operator what is still open: whether #389 may merge over its conflict without another yes, which they would say in its own session; whether they want the `/merge` hook taught about the queue.
+1. when #389's session reports it attested, walk the gate and merge it, then confirm the commit on `main` and its deploy;
+2. then give the slot to #398 by a message to its session, naming its conflict and asking it to stop at the attestation and report, and merge it the same way;
+3. place any PR newly approved by its size: #392 ahead of #398, #399 after #392;
+4. still unanswered by the operator: whether they want the `/merge` hook taught about the queue.
 
 A session taking this over from another one first tells every session in § 7 with an open PR its own id, since they report to this one's.
 
@@ -101,6 +106,16 @@ The agent's last turn before the relay, verbatim, appended by
 `scripts/relay-last-reply.py`. It includes the turn's interim messages, usually
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
-```text
-The red rehearsal on [#381 creature notifications](https://github.com/vzakharov/vovazakharov.com/pull/381) is a fault in the rehearsal script, not in the feature, [its session](https://claude.ai/code/session_01DaohkEVHu1oka3iu774qYb) says. A tag that lasts ten seconds had expired before the script got round to looking for it. The session is trying out a fix now. Once the rehearsal and vet pass on the new code it will land, and it doesn't need anything from you.
+````text
+The slot has moved on, so the parked summary's next step is out of date. I'll bring it in line.
+
+**Creature notifications are on `main`.** [#381](https://github.com/vzakharov/vovazakharov.com/pull/381) ([session](https://claude.ai/code/session_01DaohkEVHu1oka3iu774qYb)) landed at 15:27 UTC and is [deploying now](https://github.com/vzakharov/vovazakharov.com/actions/runs/53317463688).
+
+The slot has gone to floor 9, [#389](https://github.com/vzakharov/vovazakharov.com/pull/389) ([session](https://claude.ai/code/session_01DaohkBbuBp79qXYfeuEahf)). After that comes the corner map, [#398](https://github.com/vzakharov/vovazakharov.com/pull/398) ([session](https://claude.ai/code/session_01DaohkEdZyV5uQzAR3oAmR3)), which #381 has just given a conflict of its own.
+
+Each now has one conflict, in a rehearsal script rather than in the game, and each will stop for your yes once it's resolved. To skip both stops, paste this into the two sessions:
+
 ```
+if everything passes, merge when the dispatcher gives you the slot, resolved conflicts included
+```
+````
