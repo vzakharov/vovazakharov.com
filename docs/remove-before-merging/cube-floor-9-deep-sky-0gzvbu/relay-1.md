@@ -25,6 +25,10 @@ Operator: Vova Zakharov (`vzakharov`), on preview and GitHub from elsewhere.
    - **Agent**: took the wrong-way clouds and `WRONG_WAY_ONE_IN` out, checked the direction on two stills a step apart, updated the PR body and the squash proposal, republished to preview 2. Said the PR comment about the odds is settled by this and can be closed, and asked again whether to fix the ceiling patches on this branch and republish. Once the build landed, said it was live and repeated that one question (verbatim in Last agent turn).
 6. **Operator**: "a small ride-along fix before we finalize: i realized teleporting is refused when you're low on cubles -- that should never be the case. basically once you're broke, everything comes for free"
    - **Agent**: read it as: a tax never stops anybody. Made the trip to one's own room free for whoever is short of its tax, on the server and on the button; left purchases refused when short, and asked whether "everything" was meant to cover those too.
+7. **Operator**: "Yes, rent a card and run `pnpm on:gpu rehearse:rooms` on claude/cube-floor-9-deep-sky-0gzvbu"
+   - **Agent**: ran it; it passed. Repeated the two open questions, purchases and the ceiling patches (verbatim in Last agent turn).
+8. **Operator**: "1 no of course not, this is just about teleportation 2- let's fix that after merging, I think this happens in a lot of rooms, and for floors too (textures not matching on joints); ideally I'd want full procedural painting not per-block but per-world (if that terminology makes sense), but we'll need to see the costs"
+   - **Agent**: read the shaders and answered with the cause and the costs, below under Decisions.
 
 ## Intent
 
@@ -43,6 +47,12 @@ The ride-along: being low on cubles must never stop anybody from teleporting.
 
 - **The ride-along covers taxes, not purchases.** Every other tax already let the broke off, so the trip home was the odd one out; free matches, pens and rooms would turn the cube's economy inside out, so that reading waits for the operator's word.
 - **`going` calls `charged` and ignores a shortfall, rather than `levied`**, which would also put a "tax paid" tag on the screen that a trip home has never shown.
+
+- **The seams between rooms are a piece of work of their own, after the merge**, on the operator's word. What was read for it:
+  - `s.uv` already runs across the whole floor (`wide` in `floor-stage.wgsl`); what cuts the paint at a joint is the salt, `s.seed`, which each room has its own of. 42 of the 66 themes salt continuous noise with it, 26 of them through the kit's `plaster` and `damp`.
+  - Floors, ceilings and straight walls: a fixed salt in its place joins them up for no more work a pixel. Posters, racks and a room's choice of wallpaper are picked by `s.seed` on purpose and keep it.
+  - Corners, slanted walls and where a wall meets the ceiling need noise over all three axes, since `s.uv` runs differently on each face. `pointHash` takes 8 rounds of the mixer for the 8 corners where `valueNoise` takes 16 for its 4, so it may cost nothing; unmeasured, and `pnpm on:gpu time:cube` is how to tell.
+  - `s.cell` wraps every 64 rooms, so a fixed salt still leaves one seam there unless the noise repeats with it.
 
 ## Errors and dead ends
 
@@ -74,15 +84,11 @@ The ride-along: being low on cubles must never stop anybody from teleporting.
 
 ## Next step
 
-Wait for the operator. Their last request, the free trip home, is done.
+Wait for the operator's `/finalize`. Nothing is left to build on this branch.
 
-Asked and not answered:
+After the merge: the seams between rooms, on every floor that has them (see Decisions), a `/task` of its own. The critical thread on GitHub is the same point and stays open until then.
 
-1. Whether to fix the ceiling's straight-cut patches on this branch and republish to preview 2. Recommended, before the merge. On a yes: `/go` § "Planless entry", and answer the critical thread on GitHub with the commit.
-2. Whether to rent a card for the frame-rate measurement of floor 9.
-3. Whether "everything comes for free" was meant to cover purchases as well.
-
-Landing it is `/finalize`, on their word.
+Asked and not answered: whether to rent a card for the frame-rate measurement of floor 9.
 
 ## Last agent turn
 
@@ -91,9 +97,12 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-The new ceiling is live on preview 2, with the clouds going the normal way: https://preview2.vovazakharov.com/cube?cheated_to=9. Reload the page if you still have the old one open.
+The run-through passed on a real card (an RTX 3080 Ti). The player spent their last 10 cubles going home to floor 2, and the next room's button read "Go there for free". It took them to floor 7 with 0 cubles, and they were still there after a reload. I looked at the shots and nothing seems off in the room list either.
 
-The paint patches with the straight-cut edges are still in this build.
+The PR's checklist now says this was played. Two things are still yours to call before `/finalize`:
 
-Want me to fix those on this branch and republish it to preview 2?
+1. **Purchases:** should they be free for the broke as well? I left them at full price, and would keep it that way.
+2. **Floor 9's ceiling:** the peeling paint still gets cut off in a straight line where two rooms meet. I'd fix that before merging.
+
+Want me to fix the ceiling patches on this branch and republish it to preview 2?
 ```
