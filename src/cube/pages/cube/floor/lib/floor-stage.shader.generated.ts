@@ -48,13 +48,13 @@ fn squareOf(s: Surf, at: vec2f) -> vec2i {
   return vec2i(0);
 }
 
-/// The word of the expanse the point is in, \`wide\` being where it is on its
-/// floor in metres. A line of walls has one of its own, and another on its far
-/// face: \`uv\` is the same on them all, and under one word a row of walls would
-/// show the same stain over and over. The floor and the ceiling are numbered
-/// after the eight a wall may have.
+/// The word of the expanse the point is on, \`wide\` being where on its floor it
+/// is, in metres. Parallel walls share their \`uv\`, so each line of them has a
+/// word of its own, and another on its far face: under one word they would all
+/// show the same stain.
 fn expanseOf(s: Surf, wide: vec2f) -> u32 {
   switch s.kind {
+    // 8 and 9 are past the eight numbers \`wallOf\` gives.
     case FLOOR, OWNED: {
       return hashOf(0u, 8u);
     }
@@ -67,8 +67,9 @@ fn expanseOf(s: Surf, wide: vec2f) -> u32 {
       if (wall < 4u) {
         return hashOf(select(s.cell.y, s.cell.x, isEven), wall);
       }
-      // A line of slanted walls is one of squares corner to corner, half a
-      // room off the corners of the rooms.
+      // A slanted wall joins the middles of two sides, so along a line of them
+      // east plus south, or east less south, is a whole number of rooms and a
+      // half.
       let across = select(wide.x - wide.y, wide.x + wide.y, isEven);
       let line = i32(round(across / ROOM.x - 0.5));
       return hashOf(bitcast<u32>(line), wall);

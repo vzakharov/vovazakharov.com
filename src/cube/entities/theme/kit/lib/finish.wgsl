@@ -1,8 +1,7 @@
 // What walls, floors and ceilings are finished in. Each takes the point and a
 // colour and gives the colour back as that finish wears it; lengths are
-// metres. A finish over `s.uv` runs on through doorways, under a fixed salt or
-// one made of `s.expanse`; under one made of `s.seed` it breaks where two
-// rooms join.
+// metres. A finish over `s.uv` runs on through doorways if its salt is fixed
+// or made of `s.expanse`; `s.seed` breaks it where two rooms join.
 
 import super::core::{Surf, ROOM};
 import package::gpu::shared::shader::hash::{fbm, valueNoise, cellHash, unitOf};

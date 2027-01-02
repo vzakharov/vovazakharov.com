@@ -4,7 +4,7 @@ const Traits = roll.struct({
   room: roll.over(
     roll.key({ n: roll.int, x: roll.big, y: roll.big }),
     roll.struct({
-      /** The word a room's surfaces grow their own stains and wear from. */
+      /** The word all that a room has to itself grows from. */
       grain: roll.word(),
       /** Where the room's lamps fall among its floor's: low is the first to fail. */
       lamp: roll.uniform(0, 1),
