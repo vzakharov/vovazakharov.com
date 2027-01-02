@@ -149,7 +149,8 @@ kill. Besides:
 - **What is drawn is in the code, and where it hangs is in the ledger**, whose
   `drawing` entry names the `creature`. The server hangs what is missing as it
   wakes, in every world: a drawing pinned in that very world stays where it is,
-  and any other goes to a restroom rolled by the creature's name, as nobody's.
+  and any other goes, as nobody's, to the restroom its code names, or where that
+  is taken to one rolled by the creature's name.
 - **A drawing is pinned under CC0**, which a screen asks for and the entry says.
   Only those may go into a public repository, so only of those is anything made.
 - **Hidden is a word in the ledger**: the `drawing` entry's `fate`. Open pages
@@ -178,10 +179,10 @@ kill. Besides:
 
 ## Eaten so far
 
-- **The first three creatures**, `pages/cube/creatures`, one sub-slice each, and
-  what they have in common: a night's rooms, in `features/creatures`; the way
-  about any room, in `roam`; what a creature's code is given of an instant and
-  answers with, in `scene`.
+- **The creatures**, `pages/cube/creatures`, one sub-slice each, and what they
+  have in common: a night's rooms, in `features/creatures`; the way about any
+  room, in `roam`; what a creature's code is given of an instant and answers
+  with, in `scene`.
 
 And everything of the above that needs no creature:
 

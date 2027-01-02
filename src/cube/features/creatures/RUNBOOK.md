@@ -67,8 +67,9 @@ goes, MASD decides. The line has a sentence for whoever makes the next one,
 which tells all, and what its card at `/cube/creatures` says, as a zoo's does of
 an animal: a `title`, which is what the drawing calls it where it does; a
 `byline`, a few words under that; and a `lede`, two or three sentences that make
-one want to go and see it, and never say what there is to see. What it has to
-be:
+one want to go and see it, and never say what there is to see.
+
+What a creature has to be:
 
 - **It lives there**, with a whole night to spend, and is no scare that goes off
   and no picture of the drawing carried about.

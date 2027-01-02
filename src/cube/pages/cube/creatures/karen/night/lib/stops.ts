@@ -27,7 +27,6 @@ export type Aim = { front: Front; hitsAt: number };
 /** What or whom she waits for: what she stands before, somebody who never turns up, or the night to be over. */
 export type Awaited = Keeper | 'door' | 'somebody' | 'dawn';
 
-/** Told of what that is. */
 export type WithAwaited = { awaits: Awaited };
 
 /** Where she stops in a room, `least` seconds at least and once she has gone her `rings` on the spot, for nothing or to kick something in the end. */

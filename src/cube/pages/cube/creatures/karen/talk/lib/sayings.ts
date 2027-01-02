@@ -196,7 +196,6 @@ function saidOver(room: Room, waited: Waited): void {
   goesOn(room, waited, { from, to });
 }
 
-/** All she says in a room, as she goes about it. */
 function saidIn(round: Round): Saying[] {
   const worded = wording();
   const room = silentRoom(round);

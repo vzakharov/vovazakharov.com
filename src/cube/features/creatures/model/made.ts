@@ -23,10 +23,10 @@ import type { Homed } from './home';
 
 /**
  * A creature: the `name` its code goes by, in kebab-case, the drawing it climbs
- * out of, the restroom a player pinned that in and when, where it hangs
- * elsewhere if not there, its habits, and what the creature is, in a sentence,
- * for whoever makes the next one. Its card has the rest: what it is called, a few
- * words under that, and a lede, which gives away nothing worth going to see.
+ * out of, the restroom a player pinned that in and when, its habits, and what the
+ * creature is, in a sentence, for whoever makes the next one. Its card has the
+ * rest: what it is called, a few words under that, and a lede, which gives away
+ * nothing worth going to see.
  */
 export type Creature = Named &
   Titled &
