@@ -67,6 +67,13 @@ describe('tubesHeard', () => {
       assert.equal(lasts.length, 1);
       assert.ok(loud.every((level) => level > 0));
     }
+    assert.ok(new Set(told.map(({ lasts }) => lasts[0])).size > 1);
+  });
+
+  it('has nothing heard of one too far to be missed', () => {
+    const { told, tubes } = listening();
+    tubes.hear(MACHINES, { ...EAR, x: EAR.x + 3n });
+    assert.equal(told.length, 0);
   });
 
   it('follows one for as long as it sounds, and then lets it go', () => {

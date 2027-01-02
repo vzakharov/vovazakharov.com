@@ -1,3 +1,4 @@
+import { keptIn } from '@/kernel/shared/cache';
 import type { CanDispose } from '@/kernel/shared/typings';
 
 import { rollsOf } from '@/arcade/shared/rolls';
@@ -26,6 +27,12 @@ type Tube = Sounding & { standing: StandingMachine };
 /** Samples a second: a tube has nothing higher than its whistle. */
 const RATE = 22_050;
 
+/** How many tubes are made for all there are to play, each at a pace of its own: making one takes most of a frame, and a hall comes on by the dozen. */
+const MADE = 4;
+
+/** The level under which one is too faint to be missed. */
+const MISSED_FROM = 0.03;
+
 /** Seconds after the last of it that the room still answers. */
 const RINGS = 1;
 
@@ -40,17 +47,22 @@ const placing = (standing: StandingMachine, ear: Pose) => {
 
 export function tubesHeard({ outlet }: Mouthpieces): Tubes {
   let sounding: readonly Tube[] = [];
+  const made = new Map<number, ReturnType<typeof tubeOn>>();
 
   const begin = (standing: StandingMachine, ear: Pose): Tube[] => {
     const placed = placing(standing, ear);
-    const from = placed.levels.heard > 0 ? outlet() : null;
+    const from = placed.levels.heard < MISSED_FROM ? null : outlet();
     if (from === null) return [];
     const { currentTime: at } = from.context;
     const rolls = rollsOf(standing.slot.number).under('tube');
-    const samples = tubeOn(rolls.whole('seed', 0, 999_999), RATE);
+    const samples = keptIn(made, rolls.whole('made', 1, MADE), (seed) =>
+      tubeOn(seed, RATE),
+    );
+    // One whose beam dawdles is drawn out, and the lower for it.
+    const rate = RATE / standing.waking().dawdle;
     from.place(placed);
-    from.sound({ samples, rate: RATE }, at);
-    const endsAt = at + samples.length / RATE + RINGS;
+    from.sound({ samples, rate }, at);
+    const endsAt = at + samples.length / rate + RINGS;
     return [{ standing, outlet: from, endsAt }];
   };
 
