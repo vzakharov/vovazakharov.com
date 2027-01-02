@@ -49,7 +49,7 @@ The ride-along: being low on cubles must never stop anybody from teleporting.
 - The first POST of the PR returned "unexpected end of JSON input" and had created nothing; checked, retried, one PR exists.
 - Shooting a floor while its shader is being edited gives a blank frame.
 - A frame takes over a minute here, in software: three frames are several minutes, and say nothing of the frame rate.
-- Renting a card for `pnpm on:gpu rehearse:rooms` was blocked by auto mode, and not retried.
+- Renting a card for `pnpm on:gpu rehearse:rooms` was blocked by auto mode until the operator sent the command back as an approval; that is the way past it for the other card rehearsals too.
 
 ## State
 
@@ -59,7 +59,7 @@ The ride-along: being low on cubles must never stop anybody from teleporting.
   - critical, https://github.com/vzakharov/vovazakharov.com/pull/389#discussion_r5121395358: the ceiling's peeled patches are cut in a straight line where two rooms meet, since `bare` salts by the room. Proposed: one salt for the whole floor on the ceiling, walls as they are. Not built.
   - optional, https://github.com/vzakharov/vovazakharov.com/pull/389#discussion_r5121395362: the odds by the hour. Moot, the constant being gone.
 - Preview slot 2 holds vova built from 76601e935, the latest visible change: https://preview2.vovazakharov.com/cube?cheated_to=9. This branch republishes there after each visible change it pushes, unasked.
-- No plan file. `./scripts/vet.sh` has not run on this branch. `/polish` ran up to 76a8dcfc6; 1a10e817c and 76601e935 came after it. For the ride-along: type-check, lint of the touched files and 62 of the world's tests passed; a short throwaway browser run in software bought a room with every cuble, read "Go there for free" on the button and got home with 0 left; `rehearse:rooms`, changed to go home broke, has not been played.
+- No plan file. `./scripts/vet.sh` has not run on this branch. `/polish` ran up to 76a8dcfc6; 1a10e817c and 76601e935 came after it. For the ride-along: type-check, lint of the touched files and 62 of the world's tests passed; a short throwaway browser run in software bought a room with every cuble, read "Go there for free" on the button and got home with 0 left; `rehearse:rooms`, changed to go home broke, passed on a card at c1c0a0ad9 (run 53290301847).
 - Nothing running: dev server stopped, no PR subscription, no scheduled check-in.
 - Estimate, whole job, left as it stands since what remains is minor: 4 h senior technical-artist (layered parallax in a procedural shader, tuned by eye against renders) + 1 h senior game-designer (what makes a painted outdoors uncanny rather than a window) + 0.5 h senior gameplay-programmer (the free trip home).
 
@@ -79,7 +79,7 @@ Wait for the operator. Their last request, the free trip home, is done.
 Asked and not answered:
 
 1. Whether to fix the ceiling's straight-cut patches on this branch and republish to preview 2. Recommended, before the merge. On a yes: `/go` § "Planless entry", and answer the critical thread on GitHub with the commit.
-2. Whether to rent a card for the frame-rate measurement of floor 9, and to play `pnpm on:gpu rehearse:rooms`.
+2. Whether to rent a card for the frame-rate measurement of floor 9.
 3. Whether "everything comes for free" was meant to cover purchases as well.
 
 Landing it is `/finalize`, on their word.
