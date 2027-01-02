@@ -260,6 +260,7 @@ export {
   onItsFloor,
   opens,
   outOfWalls,
+  type PacedRoom,
   parent,
   pastWall,
   plant,

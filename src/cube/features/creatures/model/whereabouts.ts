@@ -1,8 +1,7 @@
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
-  type InRoomOf,
   nightLasting,
-  type RestroomPace,
+  type PacedRoom,
   restroomTime,
 } from '@/cube/entities/world';
 
@@ -17,7 +16,7 @@ import { type Stay, stayAt, staysAsTold, type Strolled } from './stays';
  */
 export function strayedTo(
   creature: Creature,
-  { room: hangsIn, pace }: InRoomOf & { pace: RestroomPace },
+  { room: hangsIn, pace }: PacedRoom,
   at: AtEpoch,
   strolled: Strolled,
 ): Stay | null {

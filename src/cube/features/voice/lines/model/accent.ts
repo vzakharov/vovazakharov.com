@@ -73,8 +73,10 @@ const LEANT = 1.3;
 const BEFORE_COMMA = 1.5;
 const AT_THE_END = 1.9;
 
+const endsPhrase = (mark: string): boolean => /[!.?]/.test(mark);
+
 const drawnOut = (word: Word, mark: string): number => {
-  if (/[!.?]/.test(mark)) return AT_THE_END;
+  if (endsPhrase(mark)) return AT_THE_END;
   if (mark !== '') return BEFORE_COMMA;
   return LEANT_ON.has(word.spelling.toLowerCase()) ? LEANT : 1;
 };
@@ -89,7 +91,7 @@ const drawnOut = (word: Word, mark: string): number => {
 export const valley: Accent = (word, { mark, isOpening, isClosing }) => {
   const long = drawnOut(word, mark);
   const creaks = !isOpening && long === 1;
-  const rises = !isClosing && /[!.?]/.test(mark);
+  const rises = !isClosing && endsPhrase(mark);
   const last = word.sounds.findLastIndex(({ phone }) => isVowel(phone));
   return {
     ...word,

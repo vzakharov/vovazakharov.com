@@ -103,6 +103,7 @@ export { type View, viewOf } from './model/view';
 export { upToView, type Viewing } from './model/viewing';
 export {
   plantedMaze,
+  plantedPace,
   plantedSetting,
   plantedTraits,
   plantedWalls,

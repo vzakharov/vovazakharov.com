@@ -1,3 +1,4 @@
+import { keptIn } from '@/kernel/shared/cache';
 import type { Stamped } from '@/kernel/shared/typings';
 
 import { clamp } from '@/scene/shared/lib/ease';
@@ -38,15 +39,11 @@ export function talker<Said>(
 ) {
   const known = new Map<string, Spoken>();
 
-  const spokenBy = (said: Said): Spoken => {
-    const key = keyOf(said);
-    const found = known.get(key);
-    if (found !== undefined) return found;
-    const { line, voice } = voiced(said);
-    const made = { line, voice, lips: lipsOf(line, voice) };
-    known.set(key, made);
-    return made;
-  };
+  const spokenBy = (said: Said): Spoken =>
+    keptIn(known, keyOf(said), () => {
+      const { line, voice } = voiced(said);
+      return { line, voice, lips: lipsOf(line, voice) };
+    });
 
   return {
     /** How a thing said sounds, and the mouth that goes with it. */

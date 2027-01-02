@@ -1,3 +1,4 @@
+import { keptIn } from '@/kernel/shared/cache';
 import type { Ranged, Stamped } from '@/kernel/shared/typings';
 
 import { lerp } from '@/scene/shared/lib/ease';
@@ -217,8 +218,5 @@ function saidIn(round: Round): Saying[] {
 const known = new WeakMap<Round, readonly Saying[]>();
 
 /** All she says in a room, in order, found once. */
-export function sayingsIn(round: Round): readonly Saying[] {
-  const found = known.get(round) ?? saidIn(round);
-  known.set(round, found);
-  return found;
-}
+export const sayingsIn = (round: Round): readonly Saying[] =>
+  keptIn(known, round, saidIn);

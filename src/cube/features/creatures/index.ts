@@ -15,6 +15,7 @@ export {
   FISH_IN_SHOES,
   type OfCreature,
 } from './model/made';
+export { nextNightOf, visitsOf } from './model/night';
 export {
   type Climbed,
   type Climbing,

@@ -3,26 +3,15 @@ import { describe, it } from 'node:test';
 
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import { type Pinned, UNALTERED } from '@/cube/entities/ledger';
-import {
-  NIGHT,
-  nightLasting,
-  planted,
-  restroomPace,
-  restroomTime,
-  type Room,
-  roomBeyond,
-  roomKey,
-  whenItSays,
-} from '@/cube/entities/world';
+import { type Room, roomBeyond, roomKey } from '@/cube/entities/world';
 import {
   type Creature,
   CREATURES,
   homeOf,
+  nextNightOf,
   stayAt,
-  staysOf,
-  strollIn,
-  strollOf,
 } from '@/cube/features/creatures';
+import { plantedPace } from '@/cube/features/player';
 
 import { inside, rolled, seconds } from '../../creatures/index.test-only';
 import {
@@ -37,13 +26,12 @@ import {
 /** One night of `creature` out of its own restroom, its stroll found, and what a page is shown of it `since` seconds after dusk. */
 async function nightOut(creature: Creature) {
   const hangsIn = homeOf(rolled, creature, () => false);
-  const pace = restroomPace(hangsIn, inside(hangsIn).grain);
-  const falls = pace.isBackwards ? 24 - NIGHT.falls : NIGHT.falls;
-  const fallsAt = whenItSays(pace, falls, { epochMs: Date.UTC(2026, 11, 29) });
-  const { night } = restroomTime(pace, { epochMs: fallsAt + 1 });
-  const out = { night, hangsIn, nightLasts: nightLasting(pace) };
-  const asked = strollOf(creature, out);
-  const visits = asked === null ? [] : await strollIn(planted, rolled, asked);
+  const { nightLasts, fallsAt, visits, stays } = await nextNightOf(
+    rolled,
+    creature,
+    { room: hangsIn, pace: plantedPace(hangsIn) },
+    { epochMs: Date.UTC(2026, 11, 29) },
+  );
   const { name, pinnedAt } = creature;
   const hung = { pinnedAt, creature: name };
   const nowWith = (pinned: Partial<Pinned> | null) => {
@@ -56,12 +44,7 @@ async function nightOut(creature: Creature) {
       strolled: () => visits,
     });
   };
-  return {
-    lasts: out.nightLasts,
-    stays: staysOf(creature, out, visits),
-    nowWith,
-    now: nowWith({}),
-  };
+  return { lasts: nightLasts, stays, nowWith, now: nowWith({}) };
 }
 
 /** How many times `cue` sounds in `room` among what is `heard`. */

@@ -1,3 +1,5 @@
+import { keptIn } from '@/kernel/shared/cache';
+
 import { clamp, clamp01, lerp, smooth } from '@/scene/shared/lib/ease';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
@@ -71,15 +73,11 @@ function course(
   ];
   const ways = new Map<string, InRoom[]>();
   /** Past the first of its two places, which the way before it came to. */
-  const wayFrom = (a: number, b: number): InRoom[] => {
-    const key = `${String(a)} ${String(b)}`;
-    const known = ways.get(key);
-    if (known !== undefined) return known;
-    const [one, other] = [places[a] ?? from, places[b] ?? from];
-    const way = wayOver(floor, one, other, elbows).slice(1);
-    ways.set(key, way);
-    return way;
-  };
+  const wayFrom = (a: number, b: number): InRoom[] =>
+    keptIn(ways, `${String(a)} ${String(b)}`, () => {
+      const [one, other] = [places[a] ?? from, places[b] ?? from];
+      return wayOver(floor, one, other, elbows).slice(1);
+    });
   const corners: InRoom[] = [from];
   let [at, gone] = [0, 0];
   // A way through places that are all one place would never be long.

@@ -2,12 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { claimIn } from '@/cube/shared/backend-protocol';
 import { isTakenIn } from '@/cube/entities/ledger';
-import { restroomPace } from '@/cube/entities/world';
 import { playerNow } from '@/cube/features/account';
 import { creatureInFragment, hungIn } from '@/cube/features/creatures';
 import { restroomOf } from '@/cube/features/cubons';
 import { drawingsNow } from '@/cube/features/link';
-import { plantedMaze, plantedTraits } from '@/cube/features/player';
+import { plantedMaze, plantedPace } from '@/cube/features/player';
 import { world } from '@/cube/widgets/session';
 import { strolled, strollsFound } from '@/cube/widgets/strolls';
 
@@ -54,8 +53,7 @@ async function besideCreature(name: string): Promise<Start | null> {
   const own = hungIn(drawings).find(([creature]) => creature.name === name);
   if (own === undefined) return null;
   const [creature, room] = own;
-  const { grain } = plantedTraits.room.at(room);
-  const seeks = { creature, room, pace: restroomPace(room, grain) };
+  const seeks = { creature, room, pace: plantedPace(room) };
   const standsAt = seeing(seeks, strolled);
   // The first look only asks for the stroll.
   standsAt(Date.now());

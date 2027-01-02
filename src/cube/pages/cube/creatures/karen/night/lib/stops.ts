@@ -1,3 +1,4 @@
+import { keptIn } from '@/kernel/shared/cache';
 import type { Timed } from '@/kernel/shared/typings';
 
 import { lerp } from '@/scene/shared/lib/ease';
@@ -76,23 +77,20 @@ export type Walks = (from: Stance, to: Stance) => readonly Step[];
 /** How she walks a room's `floor`. */
 export function walkedOver({ night, visit }: OfRoom, floor: Floor): Walks {
   const { step } = rolls.at({ night, nth: visit });
-  const known = new Map<Stance, Map<Stance, readonly Step[]>>();
+  const known = new Map<Stance, Map<Stance, Step[]>>();
   let legs = 0;
   return (from, to) => {
     if (from === to) return [];
-    const others = known.get(from) ?? new Map<Stance, readonly Step[]>();
-    known.set(from, others);
-    const found = others.get(to);
-    if (found !== undefined) return found;
-    const leg = legs;
-    legs += 1;
-    const way = walkable(wayOver(floor, from, to, GIRTH));
-    const steps = stepsOver(way, [from, to], {
-      floor,
-      looksBack: (each) => step.at({ step: 100 * leg + each }) < LOOKS_BACK,
+    const others = keptIn(known, from, () => new Map<Stance, Step[]>());
+    return keptIn(others, to, () => {
+      const leg = legs;
+      legs += 1;
+      const way = walkable(wayOver(floor, from, to, GIRTH));
+      return stepsOver(way, [from, to], {
+        floor,
+        looksBack: (each) => step.at({ step: 100 * leg + each }) < LOOKS_BACK,
+      });
     });
-    others.set(to, steps);
-    return steps;
   };
 }
 

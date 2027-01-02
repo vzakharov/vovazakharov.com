@@ -1,3 +1,5 @@
+import { keptIn } from '@/kernel/shared/cache';
+
 import { clamp01, lerp, smooth } from '@/scene/shared/lib/ease';
 
 import {
@@ -92,11 +94,7 @@ const cornersOff = (line: readonly Vec3[]): Vec3[] =>
 
 const madeOnce = <T>(make: (shape: ShoeShape) => T) => {
   const made = new WeakMap<ShoeShape, T>();
-  return (shape: ShoeShape): T => {
-    const known = made.get(shape) ?? make(shape);
-    made.set(shape, known);
-    return known;
-  };
+  return (shape: ShoeShape): T => keptIn(made, shape, make);
 };
 const bowOf = madeOnce((shape) => cornersOff(bowed(shape)));
 const loosenedOf = madeOnce((shape) => cornersOff(loosened(shape)));

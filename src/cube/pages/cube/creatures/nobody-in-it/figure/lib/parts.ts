@@ -1,3 +1,4 @@
+import { keptIn } from '@/kernel/shared/cache';
 import type { Ranged, WithTall } from '@/kernel/shared/typings';
 
 import type { Point } from '@/scene/shared/lib/plane';
@@ -173,11 +174,8 @@ export type Parts = {
 const known = new WeakMap<Creature['lines'], Parts>();
 
 /** The parts of the figure whose `lines` those are. */
-export function partsOf(lines: Creature['lines']): Parts {
-  const made = known.get(lines) ?? madeOf(lines);
-  known.set(lines, made);
-  return made;
-}
+export const partsOf = (lines: Creature['lines']): Parts =>
+  keptIn(known, lines, madeOf);
 
 export const isHair = (name: string): boolean => name.includes('hair');
 

@@ -1,3 +1,4 @@
+import { keptIn } from '@/kernel/shared/cache';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import type { InWorld, WorldAt } from '@/cube/entities/ledger';
@@ -6,7 +7,6 @@ import {
   type InRoomOf,
   nightLasting,
   type Quad,
-  restroomPace,
   type Room,
   roomBeyond,
   roomKey,
@@ -24,7 +24,7 @@ import {
   type Strolled,
 } from '@/cube/features/creatures';
 import type { RoomSound } from '@/cube/features/happenings';
-import { plantedTraits } from '@/cube/features/player';
+import { plantedPace } from '@/cube/features/player';
 import { LAWS } from '@/cube/features/sound';
 import { cryOf, type ShutIn } from '@/cube/features/voice';
 import type { Song, Tuned } from '@/cube/widgets/jukebox';
@@ -99,13 +99,8 @@ type Now = WorldAt & { strolled: Strolled };
 /** The restrooms creatures climb out of in a world, by the drawings it was told with. */
 const homes = new WeakMap<object, ReturnType<typeof hungIn>>();
 
-function homesIn({ world: { drawings } }: InWorld) {
-  const known = homes.get(drawings);
-  if (known !== undefined) return known;
-  const found = hungIn(drawings);
-  homes.set(drawings, found);
-  return found;
-}
+const homesIn = ({ world: { drawings } }: InWorld) =>
+  keptIn(homes, drawings, hungIn);
 
 /** The night each creature is last known to have been out in, and its stays. */
 const nights = new Map<string, { night: number; stays: readonly Stay[] }>();
@@ -128,8 +123,7 @@ function staysIn(
 /** Every creature that is out of its paper, or on its way, by as much as is known of its night. */
 function abroad({ world, epochMs, strolled }: Now) {
   return homesIn({ world }).flatMap(([, hangsIn]) => {
-    const { grain } = plantedTraits.room.at(hangsIn);
-    const pace = restroomPace(hangsIn, grain);
+    const pace = plantedPace(hangsIn);
     const outing = outingOf(world.drawings.get(roomKey(hangsIn)), pace, {
       epochMs,
     });

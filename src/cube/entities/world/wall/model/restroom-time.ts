@@ -3,7 +3,7 @@ import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 import { type AtEpoch, HOUR_MS } from '@/cube/shared/lib/clock';
 
 import { depthOf } from '../../maze';
-import type { Room } from '../../room';
+import type { InRoomOf, Room } from '../../room';
 
 const Rolls = roll.struct({
   'restroom-time': roll.struct({
@@ -39,6 +39,9 @@ export type RestroomPace = {
   stoodAt: number;
   isBackwards: boolean;
 };
+
+/** A restroom, and how its clock runs. */
+export type PacedRoom = InRoomOf & { pace: RestroomPace };
 
 /** Which of a restroom's nights it is, or by day the next one: they count up from the epoch. */
 export type OfNight = { night: number };

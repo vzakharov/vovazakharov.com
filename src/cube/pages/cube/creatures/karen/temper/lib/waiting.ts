@@ -1,3 +1,4 @@
+import { keptIn } from '@/kernel/shared/cache';
 import type { Ramped, Ranged } from '@/kernel/shared/typings';
 
 import { clamp01, lerp, ramp, smoothstep } from '@/scene/shared/lib/ease';
@@ -74,17 +75,12 @@ function tapsIn(lasts: number): number[] {
   });
 }
 
-const fidgets = new WeakMap<Wait, readonly Done[]>();
-
-/** What she does besides, all through a wait. */
-export function besides(wait: Wait): readonly Done[] {
-  const known = fidgets.get(wait);
-  if (known !== undefined) return known;
+function fidgetsIn(wait: Wait): Done[] {
   const free = tapsFor(wait.to - wait.from) - 0.8;
   const count = Math.max(0, Math.floor(free / FIDGETS_EVERY));
   const each = free / Math.max(1, count);
   const { night, waitNth: nth } = wait;
-  const found = Array.from({ length: count }, (_, turn): Done => {
+  return Array.from({ length: count }, (_, turn): Done => {
     const { does, towards, late } = rolls.at({ night, nth, turn });
     return {
       does: FIDGETS[does] ?? 'sigh',
@@ -97,8 +93,13 @@ export function besides(wait: Wait): readonly Done[] {
         late * Math.max(0, each - FIDGET_TAKES - 0.2),
     };
   });
-  fidgets.set(wait, found);
-  return found;
+}
+
+const fidgets = new WeakMap<Wait, readonly Done[]>();
+
+/** What she does besides, all through a wait. */
+export function besides(wait: Wait): readonly Done[] {
+  return keptIn(fidgets, wait, fidgetsIn);
 }
 
 /** What `does` adds to her, `share` of the way through it, as far gone into as it is `deep`. */

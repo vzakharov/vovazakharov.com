@@ -28,8 +28,7 @@ import {
   CREATURES,
   type Stay,
   staysOf,
-  strollIn,
-  strollOf,
+  visitsOf,
 } from '@/cube/features/creatures';
 import { equipped } from '@/cube/features/decor';
 
@@ -88,9 +87,7 @@ export async function nightsOut(
       if (home === null) throw new Error('No restroom there');
       const nightLasts = 900 + ((nth * 631) % 1740);
       const night = { night: nth, hangsIn: home.room, nightLasts };
-      const asked = strollOf(creature, night);
-      const visits =
-        asked === null ? [] : await strollIn(planted, rolled, asked);
+      const visits = await visitsOf(rolled, creature, night);
       const stays = staysOf(creature, night, visits);
       return {
         creature,

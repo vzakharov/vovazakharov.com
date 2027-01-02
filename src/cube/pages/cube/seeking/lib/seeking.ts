@@ -1,14 +1,15 @@
-import { type Pose, type Room, roomKey } from '@/cube/entities/world';
+import {
+  type PacedRoom,
+  type Pose,
+  type Room,
+  roomKey,
+} from '@/cube/entities/world';
 import {
   type OfCreature,
   strayedTo,
   type Strolled,
 } from '@/cube/features/creatures';
-import {
-  arrivedInStall,
-  type PacedRoom,
-  pinSpotIn,
-} from '@/cube/features/decor';
+import { arrivedInStall, pinSpotIn } from '@/cube/features/decor';
 import { EYE_HEIGHT, plantedSetting } from '@/cube/features/player';
 
 import { standAside } from './stand-aside';

@@ -1,29 +1,27 @@
+import { keptIn } from '@/kernel/shared/cache';
+
 import { type Altered, UNALTERED } from '@/cube/entities/ledger';
 import {
-  NIGHT,
-  nightLasting,
-  planted,
-  restroomPace,
   restroomsFrom,
-  restroomTime,
   type Room,
   roomAt,
   roomKey,
   type Setting,
   type Vec3,
-  whenItSays,
   type WithQuads,
 } from '@/cube/entities/world';
 import {
   asDrawing,
   type Creature,
   homeOf,
+  nextNightOf,
   stayAt,
-  staysOf,
-  strollIn,
-  strollOf,
 } from '@/cube/features/creatures';
-import { plantedMaze, plantedSetting } from '@/cube/features/player';
+import {
+  plantedMaze,
+  plantedPace,
+  plantedSetting,
+} from '@/cube/features/player';
 import {
   creaturesOut,
   PLAY_INSTANT,
@@ -53,10 +51,12 @@ export async function firstNight(
   const [restroom] = restroomsFrom(plantedMaze, home, 1);
   if (restroom === undefined || roomKey(restroom.room) !== roomKey(home))
     throw new Error(`${roomKey(home)} is no restroom`);
-  const pace = restroomPace(home, plantedSetting(home).grain);
-  const falls = pace.isBackwards ? 24 - NIGHT.falls : NIGHT.falls;
-  const fallsAt = whenItSays(pace, falls, { epochMs: PLAY_INSTANT });
-  const nightLasts = nightLasting(pace);
+  const { nightLasts, fallsAt, visits, stays } = await nextNightOf(
+    plantedMaze,
+    creature,
+    { room: home, pace: plantedPace(home) },
+    { epochMs: PLAY_INSTANT },
+  );
   const { name, pinnedAt, lines } = creature;
   const pinned = {
     restroom: roomKey(home),
@@ -66,20 +66,9 @@ export async function firstNight(
     ...(asHidden ? { fate: 'hidden' as const } : {}),
   };
   const world: Altered = worldWith(UNALTERED, pinned);
-  // A millisecond in, whichever way the instant it falls at was rounded.
-  const { night } = restroomTime(pace, { epochMs: fallsAt + 1 });
-  const out = { hangsIn: home, nightLasts, night };
-  const asked = strollOf(creature, out);
-  const visits =
-    asked === null ? [] : await strollIn(planted, plantedMaze, asked);
-  const stays = staysOf(creature, out, visits);
   const settings = new Map<string, Setting>();
-  const known = (room: Room): Setting => {
-    const key = roomKey(room);
-    const setting = settings.get(key) ?? plantedSetting(room);
-    settings.set(key, setting);
-    return setting;
-  };
+  const known = (room: Room): Setting =>
+    keptIn(settings, roomKey(room), () => plantedSetting(room));
   return {
     restroom,
     pinned,

@@ -28,7 +28,6 @@ export {
   type Fitted,
   fittedIn,
   isInStall,
-  type PacedRoom,
   pinnedFacets,
   type PinSpot,
   pinSpotIn,

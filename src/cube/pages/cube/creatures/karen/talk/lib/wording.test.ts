@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { drawsFrom } from '@/cube/entities/world/index.test-only';
 import { LEXICON } from '@/cube/features/voice/index.test-only';
 
 import type { Awaited } from '../../night';
@@ -30,15 +31,6 @@ const wordsIn = (text: string): string[] =>
     .split(/\s+/)
     .filter(Boolean);
 
-/** Numbers of `[0, 1)` one after another, the same ones from the same `seed`. */
-function drawing(seed: number): () => number {
-  let now = seed;
-  return () => {
-    now = (now * 48_271) % 2_147_483_647;
-    return now / 2_147_483_647;
-  };
-}
-
 describe('what Karen says', () => {
   it('is made of words written down with how they sound', () => {
     const all = [
@@ -60,7 +52,7 @@ describe('what Karen says', () => {
       ...(['looks_back', 'is_stood_up', 'wants_morning', 'passes'] as const),
     ].flatMap((on) =>
       WAITS_FOR[on].flatMap((awaits) => {
-        const [says, draw] = [wording(), drawing(7)];
+        const [says, draw] = [wording(), drawsFrom(7)];
         return Array.from({ length: 40 }, () => says(on, awaits, draw));
       }),
     );
@@ -72,7 +64,7 @@ describe('what Karen says', () => {
 
   it('is the same for the same draws, and another thing for others', () => {
     const said = (seed: number): string[] => {
-      const [says, draw] = [wording(), drawing(seed)];
+      const [says, draw] = [wording(), drawsFrom(seed)];
       return Array.from({ length: 12 }, () => says('nags', 'wall', draw));
     };
     assert.deepEqual(said(3), said(3));
@@ -81,7 +73,7 @@ describe('what Karen says', () => {
   });
 
   it('does not say a thing again right after', () => {
-    const [says, draw] = [wording(), drawing(11)];
+    const [says, draw] = [wording(), drawsFrom(11)];
     let before = '';
     for (let nth = 0; nth < 200; nth += 1) {
       const text = says('warns', 'sinks', draw);
@@ -95,7 +87,7 @@ describe('what Karen says', () => {
     assert.ok(!isAddressed('somebody') && !isAddressed('dawn'));
     assert.throws(() => {
       const says = wording();
-      for (let nth = 0; nth < 20; nth += 1) says('nags', 'dawn', drawing(5));
+      for (let nth = 0; nth < 20; nth += 1) says('nags', 'dawn', drawsFrom(5));
     }, /No talking to dawn/);
   });
 });

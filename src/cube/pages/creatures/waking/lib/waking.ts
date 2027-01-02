@@ -1,9 +1,9 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import type { AtEpoch } from '@/cube/shared/lib/clock';
-import { type Room, roomKey } from '@/cube/entities/world';
+import { type PacedRoom, type Room, roomKey } from '@/cube/entities/world';
 import type { Creature } from '@/cube/features/creatures';
-import { type PacedRoom, restroomClockIn } from '@/cube/features/decor';
+import { restroomClockIn } from '@/cube/features/decor';
 import { plantedSetting } from '@/cube/features/player';
 
 /** A creature as the page shows it: the `restroom` its drawing hangs in, and how the clock there runs. */

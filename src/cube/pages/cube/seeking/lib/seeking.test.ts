@@ -2,24 +2,18 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { BODY_RADIUS, EYE_HEIGHT } from '@/cube/shared/lib/body';
-import {
-  arrivedOn,
-  restroomPace,
-  roomAt,
-  roomKey,
-} from '@/cube/entities/world';
+import { arrivedOn, roomAt, roomKey } from '@/cube/entities/world';
 import { CREATURES, stayAt } from '@/cube/features/creatures';
 import { nightOut } from '@/cube/features/creatures/index.test-only';
 import { groundIn } from '@/cube/features/decor';
-import { plantedSetting, plantedTraits } from '@/cube/features/player';
+import { plantedPace, plantedSetting } from '@/cube/features/player';
 
 import { beforeDrawing, keepingUp, seeing } from './seeking';
 
 const nights = await Promise.all(
   CREATURES.map(async (creature) => {
     const room = roomAt(creature.restroom);
-    const { grain } = plantedTraits.room.at(room);
-    const night = await nightOut(creature, restroomPace(room, grain));
+    const night = await nightOut(creature, plantedPace(room));
     return { ...night, sought: { creature, ...night.home } };
   }),
 );
