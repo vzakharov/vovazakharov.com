@@ -18,6 +18,7 @@ export {
   type Meddled,
   type OfRestroom,
   type Pinned,
+  type PinnedBy,
   type PinnedThere,
   type Purse,
   purseOf,

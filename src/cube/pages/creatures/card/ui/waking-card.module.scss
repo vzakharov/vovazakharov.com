@@ -47,6 +47,10 @@
   }
 
   header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 14px;
+    align-items: baseline;
     grid-area: name;
   }
 
@@ -94,7 +98,12 @@
   }
 }
 
+.by {
+  color: var(--faint);
+}
+
 .byline {
+  flex-basis: 100%;
   color: var(--faint);
   font-size: 1.1em;
 }
