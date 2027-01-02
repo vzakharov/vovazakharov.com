@@ -212,7 +212,7 @@ await rehearsed(async (rig) => {
   await absent.standAt(left);
   const opened = worldNow();
   await goOn();
-  // It stands unseen for the first 0.9 s, and is over its prey within 0.5 s more.
+  // The death begins 0.9 s in (`UNAWARES`), and the bite is within 0.5 s of that.
   await inTurn([0, 1100, 1300, 1600, 2400, 3200, 6000], async (after) => {
     await until(opened + after);
     await shoot(absent, `the-death-that-waited-${String(after)}`);

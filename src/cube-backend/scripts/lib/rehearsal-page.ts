@@ -73,8 +73,8 @@ const satSchema = z.array(seatingSchema);
 /**
  * Page source that has whatever watches an element's size told of it again once
  * the page has more or fewer pixels to it: a canvas is drawn anew for a shot,
- * though its box is as it was. DevTools, which changes how many there are,
- * tells the page nothing, where a player's own zoom does.
+ * though its box is as it was. Unlike a player's zoom, DevTools changes how many
+ * there are without telling the page.
  */
 const TOLD_OF_PIXELS = `(() => {
   const frame = requestAnimationFrame.bind(globalThis);

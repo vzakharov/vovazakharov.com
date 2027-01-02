@@ -211,7 +211,6 @@ await rehearsed(async (rig) => {
       await taxedFor(page, pose, 1, paid);
       await once(async () => isSo(page, TAGGED), 'The tag was never shown');
     };
-    // Looked for before it can come up: it goes by the machine's own clock.
     await Promise.all([keptUp(page, TAGGED), taken()]);
     // The hand words its tag anew on the next frame.
     await once(

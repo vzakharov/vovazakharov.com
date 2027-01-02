@@ -61,7 +61,9 @@ export const isSo = async (
 
 /**
  * Stops whatever comes and goes by itself on `page` once `isUp`, page source,
- * holds: a slow machine takes its picture long after.
+ * holds: that goes by the machine's own clock, and a slow machine takes its
+ * picture long after. Ask before it can have gone: what has is waited for
+ * forever.
  */
 export const keptUp = async (
   page: PlayerPage,
