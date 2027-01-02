@@ -1,20 +1,20 @@
 {
   "total": {
-    "inputTokens": 10855,
-    "cacheWrite5mTokens": 4797,
-    "cacheWrite1hTokens": 178439,
-    "cacheReadTokens": 9357759,
-    "outputTokens": 37285,
-    "thinkingTokens": 8595,
-    "responses": 57,
-    "costUsd": 3.97744784
+    "inputTokens": 14047,
+    "cacheWrite5mTokens": 4941,
+    "cacheWrite1hTokens": 211609,
+    "cacheReadTokens": 11667813,
+    "outputTokens": 50883,
+    "thinkingTokens": 10026,
+    "responses": 68,
+    "costUsd": 4.9698171800000015
   },
   "estimate": {
-    "at": "2027-01-02T11:57:33.363Z",
+    "at": "2027-01-02T13:21:04.765Z",
     "subjectLine": "chore: dispatch the merge queue across the open cube sessions",
     "parts": [
       {
-        "hours": 2.0,
+        "hours": 1.0,
         "grade": "senior",
         "role": "producer",
         "comment": "Ordering several open PRs by conflicts, stage and rehearsal cost, and keeping their owners in step, takes someone who runs the team's merges"
@@ -39,25 +39,25 @@
     }
   },
   "sessionId": "5702ac30-f02b-5948-bc6a-b4cddf30c7e7",
-  "branch": "claude/affectionate-lovelace-1sl67j",
+  "branch": "claude/merge-queue-dispatcher-1sl67j",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "I want you to be the merge queue dispatcher here for a while. I have a few sessions here, and the fact that when they're closer to merge they need to race for w…",
   "prs": [],
   "url": "https://claude.ai/code/session_01DaohkDw1SV2PNSnq6nGoBw",
   "operator": "vzakharov",
   "firstResponseAt": "2027-01-02T11:54:35.396Z",
-  "lastResponseAt": "2027-01-02T12:25:05.140Z",
+  "lastResponseAt": "2027-01-02T13:21:26.031Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 69,
+    "inputTokens": 82,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 178439,
-    "cacheReadTokens": 7278069,
-    "outputTokens": 30651,
-    "thinkingTokens": 8595,
-    "responses": 37,
-    "costUsd": 3.496421799999999
+    "cacheWrite1hTokens": 211609,
+    "cacheReadTokens": 9090418,
+    "outputTokens": 39079,
+    "thinkingTokens": 10026,
+    "responses": 44,
+    "costUsd": 4.2928636
   },
   "subagents": {
     "inputTokens": 0,
@@ -71,56 +71,66 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 4920,
-      "cacheWrite5mTokens": 4797,
-      "cacheWrite1hTokens": 178439,
-      "cacheReadTokens": 9281425,
-      "outputTokens": 31569,
-      "thinkingTokens": 8595,
-      "responses": 46,
-      "costUsd": 3.9732329999999996
+      "inputTokens": 7218,
+      "cacheWrite5mTokens": 4941,
+      "cacheWrite1hTokens": 211609,
+      "cacheReadTokens": 11578235,
+      "outputTokens": 44404,
+      "thinkingTokens": 10026,
+      "responses": 55,
+      "costUsd": 4.964999
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 5935,
+      "inputTokens": 6829,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 76334,
-      "outputTokens": 5716,
+      "cacheReadTokens": 89578,
+      "outputTokens": 6479,
       "thinkingTokens": 0,
-      "responses": 11,
-      "costUsd": 0.00421484
+      "responses": 13,
+      "costUsd": 0.00481818
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": {
-    "events": 57,
-    "matched": 37,
-    "matchedTableUsd": 3.496421799999999,
-    "matchedEventUsd": 3.496421799999999,
+    "events": 68,
+    "matched": 44,
+    "matchedTableUsd": 4.2928636,
+    "matchedEventUsd": 4.2928636,
     "unseen": {
       "agent_classifier": {
-        "inputTokens": 5935,
+        "inputTokens": 6829,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 76334,
-        "outputTokens": 5716,
+        "cacheReadTokens": 89578,
+        "outputTokens": 6479,
         "thinkingTokens": 0,
-        "responses": 11,
-        "costUsd": 0.00421484
+        "responses": 13,
+        "costUsd": 0.00481818
       },
       "prompt_suggestion": {
-        "inputTokens": 4851,
-        "cacheWrite5mTokens": 4797,
+        "inputTokens": 5390,
+        "cacheWrite5mTokens": 4941,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 2003356,
-        "outputTokens": 918,
+        "cacheReadTokens": 2245593,
+        "outputTokens": 935,
         "thinkingTokens": 0,
-        "responses": 9,
-        "costUsd": 0.4768112
+        "responses": 10,
+        "costUsd": 0.5289066
+      },
+      "compact": {
+        "inputTokens": 1746,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 242224,
+        "outputTokens": 4390,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.1432288
       }
     },
-    "lastAt": "2027-01-02T12:25:07.844Z"
+    "lastAt": "2027-01-02T13:21:29.075Z"
   },
   "operatorWords": {
     "chat": 177,
@@ -129,5 +139,7 @@
   },
   "reviewPosts": {},
   "threadPosts": {},
-  "branchLines": {}
+  "branchLines": {
+    ".md": 95
+  }
 }
