@@ -79,6 +79,9 @@ struct Surf {
   /// their light it leaves them, 1 where none hangs.
   haunted: bool,
   power: f32,
+  /// How far an arcade machine standing here has come on, 0 for one still off
+  /// to 1.
+  live: f32,
 };
 
 /// The point in the frame of the room that lights it.

@@ -1,6 +1,6 @@
 import type { Seeded, WithText } from '@/kernel/shared/typings';
 
-import { PAD } from '../../engine';
+import { PAD } from '@/arcade/shared/pad';
 
 /** One past every bit of `PAD` together. */
 export const PANEL = 2 * PAD.button;

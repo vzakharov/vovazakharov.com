@@ -4,12 +4,8 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { answer, committed, openKept } from '@/scene/shared/lib/indexed-db';
 
-import {
-  FAULTS,
-  type Found,
-  LANGUAGE_VERSION,
-  type Verdict,
-} from '@/arcade/entities/game';
+import { LANGUAGE_VERSION } from '@/arcade/shared/language-version';
+import { FAULTS, type Found, type Verdict } from '@/arcade/entities/game';
 
 const DATABASE = 'arcade-found';
 const FOUND = 'found';

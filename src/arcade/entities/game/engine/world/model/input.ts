@@ -1,7 +1,6 @@
-import { AT, whole, type World } from './world';
+import { PAD } from '@/arcade/shared/pad';
 
-/** What is held on a machine's panel, as bits of one number, so a play is a string of bytes. */
-export const PAD = { left: 1, right: 2, up: 4, down: 8, button: 16 } as const;
+import { AT, whole, type World } from './world';
 
 /** Every way a stick can be held, still first. */
 export const STICKS = [

@@ -1,5 +1,6 @@
 import type { Glass } from '@/arcade/shared/glass';
-import { type CanEnd, PAD } from '@/arcade/entities/game';
+import { PAD } from '@/arcade/shared/pad';
+import type { CanEnd } from '@/arcade/entities/game';
 import type { Listing, Picture } from '@/arcade/features/picture';
 
 import type { Handled } from '../../play';

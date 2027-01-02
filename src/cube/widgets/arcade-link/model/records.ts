@@ -1,8 +1,8 @@
 import { pick } from '@/kernel/shared/lib/collections';
 import type { WithText } from '@/kernel/shared/typings';
 
+import { LANGUAGE_VERSION } from '@/arcade/shared/language-version';
 import { isListed, type Row } from '@/arcade/shared/scores';
-import { LANGUAGE_VERSION } from '@/arcade/entities/game';
 
 import {
   type Denial,

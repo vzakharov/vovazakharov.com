@@ -68,6 +68,8 @@ type ParsedModule = {
   directives: string[];
   /** What it loads when it runs, as written: a type-only import is erased. */
   specifiers: string[];
+  /** Those of `specifiers` that an `import()` alone names, loaded once it is called. */
+  later: string[];
   /** Whether some `import()` names its module by an expression. */
   computedImport: boolean;
 };
@@ -107,6 +109,8 @@ export function parseModule(file: string): ParsedModule {
       specifiers.push(specifier.text);
     }
   }
+  const atOnce = new Set(specifiers);
+  const later = new Set<string>();
   let computedImport = false;
   const findDynamic = (node: ts.Node): void => {
     if (
@@ -116,6 +120,7 @@ export function parseModule(file: string): ParsedModule {
       const [argument] = node.arguments;
       if (argument !== undefined && ts.isStringLiteralLike(argument)) {
         specifiers.push(argument.text);
+        if (!atOnce.has(argument.text)) later.add(argument.text);
       } else {
         computedImport = true;
       }
@@ -124,7 +129,7 @@ export function parseModule(file: string): ParsedModule {
   };
   findDynamic(source);
 
-  const result = { directives, specifiers, computedImport };
+  const result = { directives, specifiers, later: [...later], computedImport };
   parsed.set(file, result);
   return result;
 }

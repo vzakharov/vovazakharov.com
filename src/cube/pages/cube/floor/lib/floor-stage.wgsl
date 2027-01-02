@@ -7,6 +7,7 @@
 
 import package::cube::pages::cube::mesh::lib::lens_stage::uniforms;
 import package::cube::pages::cube::mesh::lib::vertex::Varying;
+import package::cube::features::decor::cabinet::lib::coming_on::COMING_ON_FRONT;
 import package::cube::entities::theme::kit::lib::core::{HELD, Material, OWNED, ROOM, SLANT_LONG, Surf, alongSlant, cutCorner, givenThrough, inRestroom, isCutAt, isGiven, isSlanted, matte, mirroring, wallOf, wayOut, wayToward};
 import package::cube::entities::theme::kit::lib::restroom::{restroomLight, restroomMaterial};
 import package::cube::entities::theme::kit::lib::stuff::ownedMark;
@@ -85,6 +86,7 @@ fn surfOf(in: Varying) -> Surf {
   s.hour = u32(uniforms.clock.y);
   s.haunted = all(vec2f(s.cell) == uniforms.lamps.xy);
   s.power = select(1.0, uniforms.lamps.z, s.haunted);
+  s.live = clamp((uniforms.state.z - s.far) / COMING_ON_FRONT, 0.0, 1.0);
   return s;
 }
 

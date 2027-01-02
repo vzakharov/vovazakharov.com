@@ -44,7 +44,7 @@ export {
   TELL_NOBODY,
   type WithGame,
 } from './model/game';
-export { isPressed, PAD, stickOf, STICKS } from './model/input';
+export { isPressed, stickOf, STICKS } from './model/input';
 export { firstTurn, heightIn, levelsOf } from './model/levels';
 export { alongRoad, type OnRoad, roadCells, startOfRoad } from './model/loop';
 export { isGroundOf, splitOf, standIn } from './model/sides';

@@ -27,6 +27,9 @@ export type WithHeight = { height: number };
 /** Releases whatever the holder bound or allocated; the holder is spent after. */
 export type CanDispose = { readonly dispose: () => void };
 
+/** Resolves once what the holder has under way is done, or has failed to be. */
+export type CanSettle = { settled: () => Promise<void> };
+
 /** The item selected, by id; `undefined` while none is. */
 export type WithSelected = { selected: string | undefined };
 

@@ -5,6 +5,12 @@
  */
 
 export {
+  COMING_ON_NUMBERS,
+  COMING_ON_SPEED,
+  EVERYWHERE,
+  onAt,
+} from './cabinet';
+export {
   beforeSlants,
   cellMiddle,
   cellOf,

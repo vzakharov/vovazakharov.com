@@ -1,6 +1,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { PAD, pressing, type WithLuck } from '@/arcade/entities/game';
+import { PAD } from '@/arcade/shared/pad';
+import { pressing, type WithLuck } from '@/arcade/entities/game';
 import type { Voice } from '@/arcade/features/sound';
 
 import type { Cast, Held } from '../../holding';

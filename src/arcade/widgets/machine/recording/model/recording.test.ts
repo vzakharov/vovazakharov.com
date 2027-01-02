@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { setImmediate } from 'node:timers/promises';
 
 import { blankGlass } from '@/arcade/shared/glass';
-import { PAD } from '@/arcade/entities/game';
+import { PAD } from '@/arcade/shared/pad';
 
 import { type Offer, recordingOf } from './recording';
 import { pictureSeen } from './recording.test-kit';

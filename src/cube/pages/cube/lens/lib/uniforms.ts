@@ -23,8 +23,11 @@ type FlameLit = Firelit & HandLit;
 /** The lamps of a restroom in view with a drawing up, and the share of their light it has `left` them; null where there is none. */
 export type Lamplit = { lamps: (InRoomOf & { left: number }) | null };
 
-/** What a frame is seen by: the light of its flames and its lamps, and how much of it the viewer notices. */
-export type SeenBy = FlameLit & Lamplit & Absorbed;
+/** How many metres off the eye arcade machines are on: each past that is still dark. */
+export type Switched = { liveWithin: number };
+
+/** What a frame is seen by: the light of its flames, its lamps and its arcade machines, and how much of it the viewer notices. */
+export type SeenBy = FlameLit & Lamplit & Switched & Absorbed;
 
 /**
  * What one pass's `Uniforms` hold, as `lens-stage.wgsl` lays them out; the
@@ -48,6 +51,7 @@ export function uniformsOf({
   outside,
   vignette,
   absorbed,
+  liveWithin,
   fire,
   handLight,
   lamps,
@@ -59,7 +63,7 @@ export function uniformsOf({
   if (outside !== null) {
     data.set([outside.exposure, outside.eyelids, outside.indoors ?? 0], 24);
   }
-  data.set([vignette, absorbed], 28);
+  data.set([vignette, absorbed, liveWithin], 28);
   data.set(fire, 32);
   if (handLight !== null) data.set([...handLight.off, handLight.bright], 36);
   data.set(

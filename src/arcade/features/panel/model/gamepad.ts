@@ -1,4 +1,4 @@
-import { PAD } from '@/arcade/entities/game';
+import { PAD } from '@/arcade/shared/pad';
 
 /** The share of its way a stick goes before it counts as pushed. */
 const LEANT = 0.45;

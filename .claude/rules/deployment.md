@@ -81,6 +81,11 @@ nothing in the repository carries it, the PDFs being build artifacts
 (`.claude/rules/content.md` carries the contract). A failed print fails its
 lane, which leaves the previous deploy served rather than a link that 404s.
 
+**vova's production lane goes on serving the `_next/static/` files of its
+earlier builds for a while**, since a page left open asks for some of its
+scripts late. `scripts/keep-scripts.ts` carries them from one deploy to the next
+in the Actions cache; losing the cache loses only those.
+
 **vova's production lane builds /cube from the repository's copy of its world's
 ledger**, the branch `ledger`, which `.github/actions/bake-cube-ledger` fetches
 before the build. A copy that is gone or does not read fails the lane rather

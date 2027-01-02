@@ -4,6 +4,7 @@
 import { wgsl } from '@/gpu/shared/shader';
 
 import { CORE, RESTROOM, STUFF } from '@/cube/entities/theme';
+import { COMING_ON_NUMBERS } from '@/cube/features/decor';
 
 import { LENS_STAGE, VERTEX } from '../../mesh';
 
@@ -84,6 +85,7 @@ fn surfOf(in: Varying) -> Surf {
   s.hour = u32(uniforms.clock.y);
   s.haunted = all(vec2f(s.cell) == uniforms.lamps.xy);
   s.power = select(1.0, uniforms.lamps.z, s.haunted);
+  s.live = clamp((uniforms.state.z - s.far) / COMING_ON_FRONT, 0.0, 1.0);
   return s;
 }
 
@@ -206,6 +208,7 @@ fn boardFragment(in: Varying) -> Scene {
 `,
   LENS_STAGE,
   VERTEX,
+  COMING_ON_NUMBERS,
   CORE,
   RESTROOM,
   STUFF,

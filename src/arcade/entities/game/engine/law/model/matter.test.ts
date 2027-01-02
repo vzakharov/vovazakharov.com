@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { PAD } from '@/arcade/shared/pad';
+
 import {
   bodyOf,
   type Design,
@@ -20,7 +22,6 @@ import {
   type Game,
   gameOf,
   lay,
-  PAD,
   PLAYER,
   setReal,
   TELL_NOBODY,

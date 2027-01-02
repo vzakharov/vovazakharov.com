@@ -1,5 +1,5 @@
+import { LANGUAGE_VERSION } from '@/arcade/shared/language-version';
 import { isListed, ranked } from '@/arcade/shared/scores';
-import { LANGUAGE_VERSION } from '@/arcade/entities/game';
 
 import {
   ARCADE_KEY,

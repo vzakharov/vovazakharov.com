@@ -23,10 +23,12 @@ catches a breach of any of them:
 - **The same thing looks and sounds identical to two players at one point at one
   moment, on any machine.** The world's state is a pure function of place, the
   shared clock — a wave arrives for everyone at once — and the ledger, what
-  players have paid to change; nothing depends on when the page opened. How one
-  player's eye presents it may carry that player's own earlier frames, as the
-  drowsy eye's history does, and who they are: a phone that says a name says
-  that of whoever holds the receiver.
+  players have paid to change; nothing depends on when the page opened, except
+  that what a page has yet to load is missing from that page alone, and an
+  arcade cabinet comes on for each page by itself. How one player's eye presents
+  it may carry that player's own earlier frames, as the drowsy eye's history
+  does, and who they are: a phone that says a name says that of whoever holds
+  the receiver.
 - **Every random number is rolled** — `roll` / `rollWith` from
   `@/dice/shared/roll`, under a named path. A shader keeps only per-pixel noise,
   through `@/gpu/shared/shader/hash.wgsl` salted by a rolled value.

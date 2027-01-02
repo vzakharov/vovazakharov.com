@@ -14,7 +14,8 @@ struct Uniforms {
   /// are open, 0 shut to 1, and how far indoors the eye is, 0 to 1.
   lens: vec4f,
   /// The state the eye is in: how far a drowsy one darkens the frame's
-  /// corners, 0 not at all, and how absorbed it is, as a `Lens` has it.
+  /// corners, 0 not at all, and how absorbed it is, as a `Lens` has it; then how
+  /// many metres off it the arcade machines are on, all past that still dark.
   state: vec4f,
   /// A burning body's fire: where it is in the eye's frame, and in `w` how
   /// strong, 0 where nothing burns.

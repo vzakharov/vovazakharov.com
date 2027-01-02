@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { setImmediate } from 'node:timers/promises';
 
+import { LANGUAGE_VERSION } from '@/arcade/shared/language-version';
 import { LISTED, ranked } from '@/arcade/shared/scores';
-import { LANGUAGE_VERSION } from '@/arcade/entities/game';
 
 import {
   ARCADE_KEY,

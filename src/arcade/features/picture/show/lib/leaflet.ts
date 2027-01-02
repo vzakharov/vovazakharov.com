@@ -1,5 +1,5 @@
 import type { Glass } from '@/arcade/shared/glass';
-import { PAD } from '@/arcade/entities/game';
+import { PAD } from '@/arcade/shared/pad';
 
 import { PAGE_STANDS } from '../../screens';
 import type { Picture } from './picture';

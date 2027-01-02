@@ -1,10 +1,12 @@
 import type { CanDispose, WithId } from '@/kernel/shared/typings';
 
 import type { Glass } from '@/arcade/shared/glass';
-import { type Fed, fedTo, type Held } from '@/arcade/widgets/machine';
+import type { Fed, Held } from '@/arcade/widgets/machine';
 
 import type { Coin, Pressed, Seated } from '@/cube/shared/backend-protocol';
 import type { Seats } from '@/cube/features/link';
+
+import { machineCode } from '../../../machines';
 
 /** What other players do at the machines in sight, and their plays run here. */
 export type Watching<At extends WithId> = CanDispose & {
@@ -91,9 +93,10 @@ export function watchingOf<At extends WithId>(
   /** The play of `theirs`, begun once the machine's game is found: null where that is another game than theirs. */
   const begun = ({ coin, early }: Theirs, standing: At): Fed | null => {
     if (coin === null) return null;
+    const code = machineCode.now();
     const held = heldAt(standing);
-    if (held?.text !== coin.text) return null;
-    const fed = fedTo(held, coin.seed);
+    if (code === null || held?.text !== coin.text) return null;
+    const fed = code.fedTo(held, coin.seed);
     fed.feed(early.presses, early.until);
     return fed;
   };

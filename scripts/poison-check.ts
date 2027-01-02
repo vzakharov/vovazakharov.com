@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 /**
- * The barrels' runtime axes, held across a whole import chain rather than one
- * import at a time, run from the repository root:
+ * The barrels' runtime axes, and what a page loads later, held across a whole
+ * import chain rather than one import at a time, run from the repository root:
  *
  *   pnpm check:poison
  *
@@ -13,7 +13,10 @@
  *   file no other script imports, or a test) — may reach no `server-only`
  *   module, which throws outside a React server bundle. An entry `package.json`
  *   runs under `--conditions=react-server` is exempt, that condition resolving
- *   `server-only` to its empty module.
+ *   `server-only` to its empty module;
+ * - **page** roots — the keys of `LATER` — may reach what it lists for them
+ *   through an `import()` alone, which a single plain import anywhere down the
+ *   chain would undo with nothing to show for it but a slower page.
  *
  * The walk is breadth-first, so each chain reported is a shortest one, and
  * chains are grouped by their last hop before the poison, the import to fix.
@@ -22,7 +25,7 @@
  * .claude/rules/masd.md.
  */
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 
@@ -36,33 +39,48 @@ import {
   walk,
 } from './lib/import-graph.ts';
 
-const ROOT_KINDS = ['client', 'script'] as const;
+const ROOT_KINDS = ['client', 'script', 'page'] as const;
 type RootKind = (typeof ROOT_KINDS)[number];
+
+/** What a page may load only once it is asked for, by the page's entry: directories, each ending in a slash. */
+const LATER: Record<string, readonly string[]> = {
+  'src/cube/pages/cube/index.ts': [
+    'src/arcade/entities/game/',
+    'src/arcade/features/picture/',
+    'src/arcade/features/sound/',
+    'src/arcade/widgets/machine/',
+  ],
+};
 
 const imports = new Map<string, string[]>();
 
-/** The source files `file`'s value imports load. */
-function importsOf(file: string): string[] {
-  const cached = imports.get(file);
+/** The source files `file`'s value imports load, `import()`s left out where `atOnce`. */
+function importsOf(file: string, atOnce = false): string[] {
+  const key = `${String(atOnce)} ${file}`;
+  const cached = imports.get(key);
   if (cached !== undefined) return cached;
   const loaded = new Set<string>();
-  for (const specifier of parseModule(file).specifiers) {
+  const { specifiers, later } = parseModule(file);
+  for (const specifier of specifiers) {
+    if (atOnce && later.includes(specifier)) continue;
     const resolved = resolveImport(file, specifier);
     const imported = resolved === undefined ? undefined : sourceFile(resolved);
     if (imported !== undefined && imported !== file) loaded.add(imported);
   }
   const result = [...loaded];
-  imports.set(file, result);
+  imports.set(key, result);
   return result;
 }
 
 const serverOnly = (file: string): boolean =>
   parseModule(file).specifiers.includes('server-only');
 
-const POISONED: Record<RootKind, (file: string) => boolean> = {
+const POISONED: Record<RootKind, (file: string, root: string) => boolean> = {
   client: (file) =>
     serverOnly(file) || path.basename(file) === 'index.no-browser.ts',
   script: serverOnly,
+  page: (file, root) =>
+    LATER[root]?.some((directory) => file.startsWith(directory)) ?? false,
 };
 
 /** Root → … → the first poisoned file it reaches, by a shortest chain. */
@@ -71,7 +89,7 @@ function poisonChain(root: string, kind: RootKind): string[] | undefined {
   // Appending while iterating is what makes this breadth-first.
   const queue = [root];
   for (const current of queue) {
-    if (current !== root && POISONED[kind](current)) {
+    if (current !== root && POISONED[kind](current, root)) {
       const chain = [current];
       for (let at = current; at !== root; ) {
         at = parent.get(at) ?? root;
@@ -79,7 +97,7 @@ function poisonChain(root: string, kind: RootKind): string[] | undefined {
       }
       return chain;
     }
-    for (const imported of importsOf(current)) {
+    for (const imported of importsOf(current, kind === 'page')) {
       if (parent.has(imported)) continue;
       parent.set(imported, current);
       queue.push(imported);
@@ -133,11 +151,19 @@ function clientRoots(): string[] {
   );
 }
 
+/** The entries and directories `LATER` names that are not there: renamed, they would be held to nothing. */
+const gone = (): string[] =>
+  Object.entries(LATER)
+    .flatMap(([entry, directories]) => [entry, ...directories])
+    .filter((named) => !existsSync(named))
+    .map((named) => `poison: LATER names ${named}, which is not there`);
+
 function check(): string[] {
   // Sorted, so the chain a group reports among equals is the same every run.
   const roots: Record<RootKind, string[]> = {
     client: clientRoots().toSorted(),
     script: scriptRoots().toSorted(),
+    page: Object.keys(LATER).filter((entry) => existsSync(entry)),
   };
   // Per kind and last hop: the shortest chain through it, and how many roots
   // reach poison through it.
@@ -156,11 +182,12 @@ function check(): string[] {
       if (chain.length < seen.chain.length) seen.chain = chain;
     }
   }
-  return [...byCulprit].map(([key, { chain, count }]) => {
+  const reached = [...byCulprit].map(([key, { chain, count }]) => {
     const kind = key.slice(0, key.indexOf(' '));
     const more = count > 1 ? ` (+${count - 1} more ${kind} roots)` : '';
     return `poison: ${kind} root ${chain.join(' → ')}${more}`;
   });
+  return [...gone(), ...reached];
 }
 
 const problems = check();

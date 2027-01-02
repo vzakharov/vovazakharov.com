@@ -4,11 +4,10 @@ import type { CanDispose, Hushing } from '@/kernel/shared/typings';
 import type { Fed, Machine } from '@/arcade/widgets/machine';
 
 import type { Pose } from '@/cube/entities/world';
-import { plantedWalls } from '@/cube/features/player';
-import { type Ears, type Outlet, placedFrom } from '@/cube/features/sound';
+import { type Ears, placedFrom, type WithOutlet } from '@/cube/features/sound';
 
-import { centreOf, type StandingMachine } from '../../../machines';
-import { reachOf } from '../../../others';
+import type { StandingMachine } from '../../../../machines';
+import { machineReach } from '../../reach';
 import { callingOf } from '../lib/calling';
 
 export type Callers = CanDispose & {
@@ -29,12 +28,12 @@ export type Callers = CanDispose & {
 const DIES = 0.25;
 
 /** What comes out of `outlet`, a play where it is `of` one and the machine's own call where not, and what ends it. */
-type Call = Hushing & { outlet: Outlet; of: Fed | null };
+type Call = Hushing & WithOutlet & { of: Fed | null };
 
-/** `playAt` tells what somebody else plays at a machine, null for nothing. */
+/** `machineAt` tells the machine standing there, null while there is none to run; `playAt` what somebody else plays at one, null for nothing. */
 export function callersOf(
   { outlet }: Ears,
-  machineAt: (standing: StandingMachine) => Machine,
+  machineAt: (standing: StandingMachine) => Machine | null,
   playAt: (id: string) => Fed | null,
 ): Callers {
   const calls = new Map<string, Call>();
@@ -46,7 +45,7 @@ export function callersOf(
   };
   const begun = (standing: StandingMachine, epochMs: number): Call | null => {
     const machine = machineAt(standing);
-    if (machine.held() === null) return null;
+    if (!machine?.held()) return null;
     const from = outlet();
     if (from === null) return null;
     const heard = pick(from, 'context', 'out');
@@ -60,9 +59,9 @@ export function callersOf(
   return {
     hear: (machines, ear, epochMs, played) => {
       const calling = callingOf(
-        machines.map(({ id, built: { room, glass } }) => ({
-          id,
-          reach: reachOf(plantedWalls, ear, { room, at: centreOf(glass) }),
+        machines.map((machine) => ({
+          ...pick(machine, 'id'),
+          reach: machineReach(machine, ear),
         })),
         new Set(calls.keys()),
         played,

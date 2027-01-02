@@ -88,6 +88,7 @@ await rehearsed(async ({ hurry, paced, player, worldNow }) => {
     });
 
   await goOn();
+  await reads(plays, 'to play');
   await plays.press('KeyE');
   await once(
     async () => (await machinesTo(watches)).some(({ seat }) => seat === 'coin'),

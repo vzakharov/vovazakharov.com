@@ -1,11 +1,11 @@
 import type { Slot } from '@/arcade/entities/game';
-import { createMachines, type Machines } from '@/arcade/widgets/machine';
+import type { Machines } from '@/arcade/widgets/machine';
 
 import { machineIn, roomOfMachine } from '@/cube/shared/backend-protocol';
 import type { GameAt } from '@/cube/entities/ledger';
 import { holesOf, planted, roomAt } from '@/cube/entities/world';
 
-import { slotOf } from '../../machines';
+import { machineCode, slotOf } from '../../machines';
 import { equippedIn, layAhead } from '../../maze';
 
 /** The slot of `machine` in the room of key `key`; null where the maze has none standing there. */
@@ -53,7 +53,7 @@ export function isHeld({ machine, text }: GameAt): boolean | undefined {
   }
   const slot = slots.get(machine);
   if (slot === undefined) return undefined;
-  if (slot !== null) machines ??= createMachines();
+  if (slot !== null) machines ??= machineCode.now()?.createMachines() ?? null;
   const held = slot && machines?.at(slot).held();
   if (slot !== null && !held) return undefined;
   const answer = held?.text === text;

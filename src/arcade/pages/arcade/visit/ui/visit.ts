@@ -1,4 +1,5 @@
-import { PAD, type Trouble } from '@/arcade/entities/game';
+import { PAD } from '@/arcade/shared/pad';
+import type { Trouble } from '@/arcade/entities/game';
 import { bestIn, shelf } from '@/arcade/features/shelf';
 import { createMachines, type Keeper } from '@/arcade/widgets/machine';
 

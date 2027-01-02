@@ -2,7 +2,7 @@ import { clamp, lerp } from '@/scene/shared/lib/ease';
 
 import { scaled, unit3 } from '@/gpu/shared/view';
 
-import { PAD } from '@/arcade/entities/game';
+import { PAD } from '@/arcade/shared/pad';
 
 import { METRE } from '@/cube/shared/lib/room-shape';
 import {

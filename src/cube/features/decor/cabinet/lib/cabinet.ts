@@ -136,8 +136,8 @@ export function cabinet(
   const doorAt = foot[1] + lower * 0.3;
 
   return [
-    made(setIn(sill, brow, glassWide(inner), INSET.glass), 'screen', art),
-    made(setIn(visor, crown, marqueeWide(inner), INSET.marquee), 'screen', art),
+    made(setIn(sill, brow, glassWide(inner), INSET.glass), 'tube', art),
+    made(setIn(visor, crown, marqueeWide(inner), INSET.marquee), 'tube', art),
     made(setIn(lip, sill, inner - 0.05, 0.015), 'plastic', panel),
     made(band(1), 'plastic', art),
     made(band(-1), 'plastic', art),
@@ -194,7 +194,7 @@ export function cabinet(
           [door / 6, door * 0.25],
           2 * SEEN_FROM,
         ),
-        'screen',
+        'tube',
         COIN,
       ),
     ),

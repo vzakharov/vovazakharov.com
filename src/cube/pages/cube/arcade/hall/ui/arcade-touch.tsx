@@ -4,7 +4,7 @@ import { cx } from '@/kernel/shared/lib/class-names';
 
 import type { Point } from '@/scene/shared/lib/plane';
 
-import { PAD } from '@/arcade/entities/game';
+import { PAD } from '@/arcade/shared/pad';
 import { pushedTo } from '@/arcade/features/panel';
 
 import type { COPY } from '../../../copy';

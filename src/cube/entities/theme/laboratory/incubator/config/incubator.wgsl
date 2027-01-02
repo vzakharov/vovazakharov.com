@@ -1,5 +1,5 @@
 import package::gpu::shared::shader::hash::{mix32, hashOf, unitOf, fbm};
-import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, PLATE, METAL, GLASS, SCREEN, SKIN, ROOM, Surf, Material, matte, glowing, spaced, uncut, Lens};
+import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, PLATE, METAL, GLASS, SCREEN, SKIN, TUBE, ROOM, Surf, Material, matte, glowing, spaced, uncut, Lens};
 import package::cube::entities::theme::kit::lib::stuff::stuff;
 import package::cube::entities::theme::kit::lib::light::{Lamps, lampReach, cornerShade, lampGlow};
 import package::cube::entities::theme::kit::lib::grade::{haze, grain, vignette};
@@ -112,6 +112,9 @@ fn themeMaterial(s: Surf) -> Material {
     }
     case SCREEN, SKIN: {
       return warm(0.85);
+    }
+    case TUBE: {
+      return warm(mix(0.12, 0.85, s.live));
     }
     default: {
       let m = stuff(s);

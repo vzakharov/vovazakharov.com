@@ -50,6 +50,7 @@ export const LAWS = {
   stinger: { close: 0.75, halfAt: 1.6, carries: 5, through: 0.5 },
   water: { close: 0.4, halfAt: 1, carries: 5, through: 0.6 },
   machine: { close: 0.4, halfAt: 0.45, carries: 2.6, through: 0.35 },
+  tube: { close: 0.7, halfAt: 1, carries: 3.5, through: 0.4 },
   music: { close: 1, halfAt: 1.8, carries: 6, through: 0.75 },
   cry: { close: 0.9, halfAt: 0.9, carries: 5, through: 0.5 },
   voice: { close: 0.9, halfAt: 1.2, carries: 3.5, through: 0.4 },

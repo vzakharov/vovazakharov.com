@@ -81,14 +81,14 @@ export const CABINETS = {
           [-glass / 2, tall + SEEN_FROM, 0.2 + (glass * 3) / 4],
           [glass, 0, 0],
           [0, 0, (glass * -3) / 4],
-          'screen',
+          'tube',
           art,
         ),
         panel(
           [-0.22, tall - 0.14, front + SEEN_FROM],
           [0.44, 0, 0],
           [0, 0.11, 0],
-          'screen',
+          'tube',
           art,
         ),
         panel(

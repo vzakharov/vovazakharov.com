@@ -1,5 +1,7 @@
 import type { Cornered } from '@/scene/shared/lib/plane';
 
+import { PAD } from '@/arcade/shared/pad';
+
 import {
   isToPoint,
   type KindId,
@@ -29,7 +31,6 @@ import {
   NOBODY,
   OFF,
   paceOf,
-  PAD,
   pick,
   placeOf,
   PLAYER,

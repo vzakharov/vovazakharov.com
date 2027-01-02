@@ -22,7 +22,7 @@ export {
   placedFrom,
   type Reach,
 } from './bodies';
-export { bearingOf, samplesOf, type SoundCue, voicedOf } from './cues';
+export { bearingOf, samplesOf, type SoundCue, tubeOn, voicedOf } from './cues';
 export { isWhole, piecework, whole } from './dsp';
 export {
   BEACH,
@@ -43,11 +43,14 @@ export { type Running, tapLasts, tapRunning, waterMoved } from './repertoire';
 export {
   air,
   bufferOf,
+  type Clocked,
   createSoundscape,
   type Ears,
-  type Emitter,
   hum,
   impulse,
+  type Mouthpieces,
   type Outlet,
   ROOM_LEVELS,
+  type Sounding,
+  type WithOutlet,
 } from './scape';
