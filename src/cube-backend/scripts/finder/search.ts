@@ -159,10 +159,13 @@ function stretchOf(senses: Senses, stood: Stood, now: number): Stretch | null {
  */
 const walledRound = ({ looks }: Senses, room: Room): Setting => ({
   room,
+  dress: room.n,
   ...squareWalls([true, true, true, true]),
   doors: [false, false, false, false],
   hole: null,
   isRestroom: false,
+  isByTrack: false,
+  plenty: 1,
   ...pick(looks.room.at(room), 'grain'),
 });
 
@@ -176,7 +179,7 @@ function standingIn(setting: Setting, now: number): Stood['plan'] | null {
 }
 
 const lyingIn = (setting: Setting): Find | null =>
-  findIn(setting, themeOf(setting.room.n).decor);
+  findIn(setting, themeOf(setting.dress).decor);
 
 /** `room` as one that will do at `now`, by where to stand in it, counted into `looked`; null where it is not one. */
 function fitted(
@@ -196,7 +199,10 @@ function fitted(
   if (plan === null || find === null) return null;
   looked.finds += 1;
   const [u, , v] = mannequinFeet(setting, plan.chance);
-  const stance = standBefore(setting, themeOf(room.n).decor, find, { u, v });
+  const stance = standBefore(setting, themeOf(setting.dress).decor, find, {
+    u,
+    v,
+  });
   if (stance === null) return null;
   const stretch = stretchOf(senses, { setting, plan }, now);
   if (stretch === null) return null;

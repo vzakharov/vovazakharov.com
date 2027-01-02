@@ -3,8 +3,9 @@
  * machine, in three scenes:
  *
  * - `passed`: the operator grants a player two, who hears of them, looks at
- *   what they carry and at one of them, and copies a link to it; opens that link
- *   themselves, to no effect; and then somebody not signed in does, turns up in
+ *   what they carry and at one of them, copies a link to it, and marks it as
+ *   shared, so that the key brings out the other; opens that link themselves, to
+ *   no effect; and then somebody not signed in does, turns up in
  *   a restroom, signs in there, and has the cubon in their hands, the first
  *   player hearing that it is taken. They redeem it, are taken nowhere, being
  *   there, and the first player hears of that too, and follows it there, for the
@@ -41,7 +42,6 @@ import {
 import { type PlayerPage, SECRET, SITE } from './lib/rehearsal-page';
 import { eyeOut } from './lib/rehearsal-places';
 import { rehearsed, type Rig } from './lib/rehearsal-rig';
-import { SLOWLY } from './lib/rehearsal-stage';
 import {
   answersPinning,
   BODY,
@@ -49,7 +49,6 @@ import {
   sheetIsUp,
 } from './lib/rehearsal-strokes';
 
-import { phoned } from '@/cube/scripts/lib/cube-page';
 import { flag } from '@/kernel/scripts/lib/argv';
 import { say } from '@/kernel/scripts/lib/say';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
@@ -88,6 +87,15 @@ const COPIED = `(() => {
 
 const shoot = shootingInto(framesIn('cubon'), 2);
 
+/** Shoots the two cubons of `by`'s player among what they carry. */
+const shootCarried = async (what: string, by: PlayerPage): Promise<void> => {
+  await by.press('KeyI');
+  await by.click('Cubons 2');
+  await shoot(what, by);
+  await by.press('KeyI');
+  await by.drawn(2);
+};
+
 const NOBODYS = (): boolean => false;
 
 /** Resolves once `page` has so many cubons, and so many haunted sheets. */
@@ -124,17 +132,13 @@ const grant = async (
 };
 
 async function passed(rig: Rig): Promise<void> {
-  const { hurry, paced, player, worldNow } = rig;
+  const { hurry, player, worldNow } = rig;
   const [giver, taker] = [await player(), await player()];
   await giver.standAt(eyeOut(HOME));
   const cubons = await grant(giver, '1', 2);
   await passes(giver, 'Somebody has sent you 2 cubons');
   await shoot('sent', giver);
-  await giver.press('KeyI');
-  await giver.click('Cubons 2');
-  await shoot('carried', giver);
-  await giver.press('KeyI');
-  await giver.drawn(2);
+  await shootCarried('carried', giver);
 
   await giver.press('KeyC');
   await isOut(giver);
@@ -148,9 +152,31 @@ async function passed(rig: Rig): Promise<void> {
   assert.ok(link.startsWith(`${SITE}/cube#cubon=`), link);
   const claiming = link.slice(SITE.length);
   const shared = cubons.at(-1) ?? '';
+
+  say('and marks it as shared');
+  await giver.evaluate(
+    `document.querySelector('dialog[open] input[type="checkbox"]').click()`,
+    z.unknown(),
+  );
+  await reads(giver, 'Kept for whoever you sent it to');
+  await entered(
+    giver,
+    (entry) =>
+      entry.about === 'player' &&
+      entry.cubons?.at(-1)?.isShared === true &&
+      entry.cubons.at(0)?.isShared === undefined,
+    'The cubon was never marked',
+  );
+  assert.ok(await isSo(giver, `${REDEEM_BUTTON}.disabled`));
+  await shoot('marked', giver);
+  await giver.press('KeyC');
+  await shootCarried('one-marked', giver);
+  await giver.press('KeyC');
+  await isOut(giver);
+  assert.ok(await isSo(giver, `!${REDEEM_BUTTON}.disabled`));
   await giver.press('KeyC');
 
-  say('the giver opens it themselves');
+  say('the giver opens the link themselves');
   await giver.open(claiming);
   await passes(giver, 'already yours');
   await giver.shown();
@@ -199,7 +225,7 @@ async function passed(rig: Rig): Promise<void> {
   assert.equal(await addressOf(giver), roomKey(stall));
   await reads(giver, 'Go back');
   await shoot('followed', giver);
-  await hurry(worldNow(), paced(SLOWLY));
+  await hurry(worldNow(), 1);
   await giver.leave();
 
   await reads(taker, 'A drawing, on your cubon');
@@ -227,14 +253,14 @@ async function passed(rig: Rig): Promise<void> {
 
   say('the link is used up');
   await taker.open(claiming, true);
+  // No room to wait for: they lie asleep on the shore, their eyes all but shut.
   await passes(taker, 'has taken this cubon already');
-  await taker.shown();
   await shoot('used-up', taker);
   await taker.leave();
 }
 
 async function redeemed(rig: Rig): Promise<void> {
-  const { hurry, paced, player, worldNow } = rig;
+  const { hurry, player, worldNow } = rig;
   const page = await player();
   await page.standAt(eyeOut(HOME));
   const [cubon] = await grant(page, '2', 1);
@@ -248,7 +274,7 @@ async function redeemed(rig: Rig): Promise<void> {
   // As it is stamped, in capitals.
   await reads(page, 'WAIVED');
   await shoot('waived', page);
-  await hurry(worldNow(), paced(SLOWLY));
+  await hurry(worldNow(), 1);
   await page.press('KeyJ');
   await sheetIsUp(page);
   await shoot('its-sheet', page);
@@ -268,7 +294,7 @@ async function redeemed(rig: Rig): Promise<void> {
 
 async function tapped({ player }: Rig): Promise<void> {
   const page = await player();
-  await phoned(page.send);
+  await page.phoned(true);
   await page.standAt(eyeOut(HOME));
   await grant(page, '3', 1);
   await passes(page, 'Somebody has sent you a cubon');
@@ -287,10 +313,7 @@ const scene = z
   .parse(flag('scene'));
 
 await rehearsed(async (rig) => {
-  // A page gives a silent connection up by this clock. Were a frame to outlast
-  // that, no connection would live to hear where the player stands, and whatever
-  // they pinned would be too far from them.
-  await rig.hurry(FROM, rig.paced(SLOWLY));
+  await rig.hurry(FROM, 1);
   await inTurn(
     scene === undefined ? Object.values(SCENES) : [SCENES[scene]],
     async (play) => play(rig),

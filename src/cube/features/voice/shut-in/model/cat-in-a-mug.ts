@@ -13,6 +13,7 @@ import {
   wander,
 } from '../../straining';
 import { heaveOn, heavesOf, rollsOf, strainOf } from '../../undecided';
+import { untilOver } from './ending';
 import { type Knock, type Rung, struck } from './struck';
 
 const LOUDEST = 0.55;
@@ -116,7 +117,7 @@ export function catInAMug(
         : smoothstep(0, 0.09, x) *
           (0.35 + 0.65 * strained ** 0.6) *
           (1 - smoothstep(0.75, 1, after)) *
-          (1 - smoothstep(seconds - 0.05, seconds - 0.01, t));
+          untilOver(t, seconds);
   };
 
   return steered(seconds, rate, steer, (i) => {

@@ -4,5 +4,6 @@
  * cue's.
  */
 
+export { waterMoved } from './model/moved';
 export { type Cries, repertoire } from './model/repertoire';
 export { type Running, tapLasts, tapRunning } from './model/tap';

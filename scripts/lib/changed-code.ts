@@ -10,12 +10,26 @@ import { z } from 'zod';
 
 import { CODE, MAX_BUFFER, tree } from './test-reach.ts';
 
-const printer = ts.createPrinter({ removeComments: true });
+const DECLARATIONS = /\.d\.(?:[^./]+\.)?[cm]?ts$/;
 
-const bare = (file: string, text: string): string =>
-  printer.printFile(
-    ts.createSourceFile(file, text, ts.ScriptTarget.Latest, false),
-  );
+/**
+ * What of `text` runs: `file` compiled, its types and comments gone. An import
+ * stays exactly when `parseModule` in `import-graph.ts` counts it as loading.
+ */
+const runnable = (file: string, text: string): string =>
+  // The compiler throws on a declaration file, of which nothing runs.
+  DECLARATIONS.test(file)
+    ? ''
+    : ts.transpileModule(text, {
+        fileName: file,
+        compilerOptions: {
+          target: ts.ScriptTarget.ESNext,
+          module: ts.ModuleKind.ESNext,
+          jsx: ts.JsxEmit.Preserve,
+          removeComments: true,
+          verbatimModuleSyntax: true,
+        },
+      }).outputText;
 
 const manifestSchema = z.looseObject({ scripts: z.unknown() });
 
@@ -35,13 +49,17 @@ export function changedSince(base: string) {
     return status === 0 ? stdout : undefined;
   }
   return {
-    /** Whether `file`'s code is the same, its comments and layout set aside. */
+    /**
+     * Whether `file`'s code is the same, its types, comments and layout set
+     * aside. Never so for a file added or deleted, even one of types alone,
+     * since that can change which file an import lands on.
+     */
     sameCode: (file: string): boolean => {
       if (!CODE.test(file) || !tree.has(file)) return false;
       const old = before(file);
       return (
         old !== undefined &&
-        bare(file, old) === bare(file, readFileSync(file, 'utf8'))
+        runnable(file, old) === runnable(file, readFileSync(file, 'utf8'))
       );
     },
     /** Whether `package.json`, a changed file, differs in more than its `scripts`. */

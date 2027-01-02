@@ -20,7 +20,14 @@ import {
 import { type RestroomThing, restroomThings } from '../../restroom';
 import { RECIPES } from '../../things';
 import { type Recipe, toolsFor } from '../../tools';
-import { type Berth, type Berthed, filling, type Made, settled } from './berth';
+import {
+  type Berth,
+  type Berthed,
+  filling,
+  type Fronted,
+  type Made,
+  settled,
+} from './berth';
 import { partsOf } from './parts';
 
 /** The most quads one thing is made of, and the things of one room together. */
@@ -77,6 +84,7 @@ function make(setting: Setting, recipe: Recipe, draw: Draw): Made {
   return {
     quads: as(unhidden(built, flush)),
     round: as(unhidden(built, false)),
+    looksTo: turn([0, 0, 1]),
     off: OFF_WALL + (least + draw.gap * (most - least)) / ROOM_METRES,
   };
 }
@@ -85,7 +93,8 @@ function make(setting: Setting, recipe: Recipe, draw: Draw): Made {
  * What stands in `setting`'s room, in the room's frame: `perRoom` of each of
  * `decor` on average, against its closed walls and in its corners, clear of
  * each other and of `clearZones`, nothing hung where something stands; of a
- * restroom, `restroomThings` instead. The same setting gives the same room.
+ * restroom, `restroomThings` instead, and by a track nothing. The same setting
+ * gives the same room.
  */
 export const furnish = (
   setting: Setting,
@@ -124,11 +133,21 @@ export function stoodIn(
   setting: Setting,
   decor: readonly Furnishing[],
 ): Stood[] {
-  if (setting.isRestroom) return restroomThings(setting);
+  return setting.isRestroom
+    ? restroomThings(setting)
+    : frontedIn(setting, decor);
+}
+
+/** The same of a room that is no restroom, and where the front of each thing is: nothing by a track. */
+export function frontedIn(
+  setting: Setting,
+  decor: readonly Furnishing[],
+): Array<Stood & Fronted> {
+  if (setting.isByTrack) return [];
   const rolled = rollWith(Decor, pathHash(String(setting.grain)));
   const taken: Bounds[] = [];
   const filled = filling(setting, taken);
-  const room: Stood[] = [];
+  const room: Array<Stood & Fronted> = [];
   let quads = 0;
   for (const { thing, perRoom } of decor) {
     const recipe = RECIPES[thing];
@@ -147,9 +166,9 @@ export function stoodIn(
       );
       if (placed === null) continue;
       last = placed;
-      const { quads: own } = placed;
+      const { quads: own, front } = placed;
       taken.push(boundsOf(own, filled.isAslant));
-      room.push({ thing, quads: own });
+      room.push({ thing, front, quads: own });
       quads += own.length;
     }
   }

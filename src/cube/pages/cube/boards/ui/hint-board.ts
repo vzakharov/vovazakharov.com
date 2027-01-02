@@ -23,7 +23,7 @@ const SHEET_TALL = 362;
  */
 function drawHint(n: number): OffscreenCanvas {
   const { board: light, price: dark } = signOf(n, false);
-  const { canvas, write } = letteredBoard(n, dark, light, SHEET_TALL);
+  const { canvas, write } = letteredBoard(n, 'hint', dark, light, SHEET_TALL);
   for (const [row, line] of SAYS.entries()) {
     write(line, 33, light, 0.26 + 0.24 * row);
   }

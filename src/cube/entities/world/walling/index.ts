@@ -4,4 +4,5 @@
  * are the doorways and doors in them.
  */
 
-export { pillars, walls } from './model/walling';
+export { pillars } from './model/pillar';
+export { walls } from './model/walling';

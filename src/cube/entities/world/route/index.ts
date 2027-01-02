@@ -4,11 +4,5 @@
  * how fast, is told by whoever asks.
  */
 
-export {
-  firstOf,
-  likelyRooms,
-  type Passing,
-  roomBefore,
-  roomsTo,
-  route,
-} from './model/route';
+export { type Passing, roomBefore } from './model/passing';
+export { firstOf, likelyRooms, roomsTo, route } from './model/route';

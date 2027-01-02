@@ -10,6 +10,13 @@
     text-align: left;
   }
 
+  small {
+    display: block;
+    color: var(--dim);
+    font-size: 15px;
+    font-weight: 400;
+  }
+
   th,
   td {
     padding: 7px 8px 7px 0;

@@ -1,6 +1,6 @@
 /**
- * How a page and a web worker of its own talk: questions asked by key, answers
- * in the order asked, a failure told as text. What is asked is each worker's.
+ * How a page and a web worker of its own talk: questions asked by key, urgent
+ * ones answered first, a failure told as text. What is asked is each worker's.
  * The Worker behind the cube's backend is `cube-backend`'s.
  */
 

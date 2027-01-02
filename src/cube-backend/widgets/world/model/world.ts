@@ -13,7 +13,7 @@ import {
 import { sealsUnder } from '@/cube-backend/shared/cubon-seals';
 import { opened, sealed } from '@/cube-backend/shared/session';
 import { type Commits, commitsIn } from '@/cube-backend/shared/sql';
-import type { Tending } from '@/cube-backend/shared/tending';
+import type { Tending, TendRefusal } from '@/cube-backend/shared/tending';
 import {
   ledgerIn,
   type Place,
@@ -167,8 +167,8 @@ export class World {
     return drawnThere(this.#ledger, this.#parts.creatures, room);
   }
 
-  /** `tends` one of the drawings, and answers whether it did. */
-  tend(tending: Tending): boolean {
+  /** `tends` one of the drawings, or says why not. */
+  tend(tending: Tending): TendRefusal | null {
     const now = this.#parts.clock();
     return this.#commit(() => tends(this.#floor, tending, now));
   }

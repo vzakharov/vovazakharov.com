@@ -8,7 +8,7 @@ import {
   type Cut,
   isPast,
   maze,
-  mazeDoored,
+  mazeBuilt,
   type Pose,
   type Room,
   roomKey,
@@ -17,7 +17,7 @@ import {
 
 import { closedWalls, walk } from './body';
 
-const walls = mazeDoored(maze({ seed: '8675309', maze: 0 }));
+const walls = mazeBuilt(maze({ seed: '8675309', maze: 0 }));
 const { cutsOf } = walls.slants;
 const FLOOR = 5;
 const NEAR = 1e-9;

@@ -1,10 +1,12 @@
 import {
   descend,
+  groundAt,
   parent,
   type Pose,
   type Room,
   roomKey,
 } from '@/cube/entities/world';
+import { plantedWalls } from '@/cube/features/player';
 
 import { FAR } from './camera';
 
@@ -27,10 +29,11 @@ export const FIRST_ROOM: Pose = poseIn({ n: 1, x: 0n, y: 0n });
 
 /**
  * `pose` on the floor whose room holds its eye: the floor below once a
- * falling eye has passed under its slab, so the mesh is that room's.
+ * falling eye has passed under its slab, so the mesh is that room's. A small
+ * one on a track's bed is under the slab's level too, and not through it.
  */
 export const inEyeRoom = (pose: Pose): Pose =>
-  pose.eyeAbove < 0 ? descend(pose) : pose;
+  pose.eyeAbove < groundAt(plantedWalls, pose) ? descend(pose) : pose;
 
 /**
  * Whether a mesh built in the frame of `built` can stand in for `eye`'s own

@@ -1,5 +1,7 @@
-import type { Ticked } from '@/kernel/shared/typings';
+import type { Ranged, Ticked } from '@/kernel/shared/typings';
 
+import { creaking, type Key } from './creak';
+import { ENDINGS } from './endings';
 import type { Line, Uttered } from './line';
 import { type Band, type Formants, type PhoneSpec, SPECS } from './phone';
 import { lasting, type Piece, PIECES, quiet, voices } from './pieces';
@@ -28,8 +30,6 @@ export const FRAME_SECONDS = 0.001;
 /** A line laid out in time: every curve's value at every frame. */
 export type Track = Ticked & { curves: Record<Curve, Float32Array> };
 
-type Key = readonly [at: number, value: number];
-
 /** Seconds a beat of a sung vowel lasts at an unhurried pace. */
 const BEAT = 0.45;
 
@@ -50,13 +50,14 @@ function secondsOf(
   last: boolean,
   after?: PhoneSpec,
 ): number {
-  if (sound.beats !== undefined) return sound.beats * BEAT;
+  const { beats, long = 1, stress } = sound;
+  if (beats !== undefined) return beats * BEAT;
   if (spec.manner !== 'vowel') {
     const coda = spec.manner === 'approximant' && !voices(after);
-    return (spec.millis / 1000) * (last ? 1.15 : 1) * (coda ? CODA : 1);
+    return (spec.millis / 1000) * long * (last ? 1.15 : 1) * (coda ? CODA : 1);
   }
-  const leant = sound.stress === true ? 1.2 : 0.85;
-  return (spec.millis / 1000) * leant * (last ? 1.35 : 1);
+  const leant = stress === true ? 1.2 : 0.85;
+  return (spec.millis / 1000) * long * leant * (last ? 1.35 : 1);
 }
 
 /** Silence before the first phone and after the last, where the throat rings out. */
@@ -78,8 +79,24 @@ function namesIn(phones: readonly Uttered[]): number[][] {
   return names;
 }
 
+/** What a sound is made by: its phone, moved as far off as an accent has it. */
+function specOf({ phone, shift }: Uttered): PhoneSpec {
+  const spec = SPECS[phone];
+  if (shift === undefined) return spec;
+  const moved = ([f1, f2, f3]: Formants): Formants => [
+    f1 * shift[0],
+    f2 * shift[1],
+    f3,
+  ];
+  return {
+    ...spec,
+    formants: moved(spec.formants),
+    ...(spec.glide && { glide: moved(spec.glide) }),
+  };
+}
+
 function placed(line: Line, pace: number): Placed[] {
-  const specs = line.phones.map(({ phone }) => SPECS[phone]);
+  const specs = line.phones.map((sound) => specOf(sound));
   const lastVowel = specs.findLastIndex(({ manner }) => manner === 'vowel');
   const lengths = line.phones.map((sound, n) => {
     const last = lastVowel !== -1 && n >= lastVowel;
@@ -213,11 +230,15 @@ const ACCENT = 2.5;
 function pitchKeys(
   phones: readonly Placed[],
   line: Line,
-  lilt: number,
+  { lilt, hertz }: Voice,
   whole: number,
 ): Key[] {
   const sway = line.tune === 'flat' ? 0 : lilt;
-  const last = phones.findLastIndex(({ spec }) => spec.manner === 'vowel');
+  const isVowel = ({ spec }: Placed) => spec.manner === 'vowel';
+  const last = phones.findLastIndex((phone) => isVowel(phone));
+  const isAfresh = (n: number) =>
+    phones.slice(0, n).findLast((phone) => isVowel(phone))?.sound.ends !==
+    undefined;
   return phones.flatMap(({ sound, spec, starts: from, pieces }, n): Key[] => {
     const seconds = lasting(pieces);
     if (sound.note !== undefined) {
@@ -226,20 +247,33 @@ function pitchKeys(
         [from + seconds, sound.slide ?? sound.note],
       ];
     }
-    if (spec.manner !== 'vowel') return [];
     const drift = TOP + (BOTTOM - TOP) * (from / whole);
+    if (spec.manner === 'pause' && isAfresh(n)) {
+      return [[from + seconds, sway * drift]];
+    }
+    if (spec.manner !== 'vowel') return [];
     const level = sway * (drift + (sound.stress === true ? ACCENT : 0));
-    if (n !== last) return [[from + seconds / 2, level]];
-    return line.tune === 'rise'
-      ? [
-          [from + 0.2 * seconds, level - sway],
-          [from + seconds, level + 7 * Math.max(sway, 0.5)],
-        ]
-      : [
-          [from + 0.3 * seconds, level],
-          [from + seconds, level - 4 * sway],
-        ];
+    const tune = sound.ends ?? (n === last ? line.tune : null);
+    return tune === null
+      ? [[from + seconds / 2, level]]
+      : ENDINGS[tune]({ from, to: from + seconds }, level, {
+          lilt: sway,
+          hertz,
+        });
   });
+}
+
+/** When the throat is to creak: over each run of sounds that do. */
+function creaksIn(phones: readonly Placed[]): Ranged[] {
+  const spans: Ranged[] = [];
+  for (const { sound, starts: from, pieces } of phones) {
+    if (sound.creaks !== true) continue;
+    const to = from + lasting(pieces);
+    const last = spans.at(-1);
+    if (last?.to === from) last.to = to;
+    else spans.push({ from, to });
+  }
+  return spans;
 }
 
 /** Keys that cross from each piece's level to the next over the shorter ramp. */
@@ -321,6 +355,11 @@ export function trackOf(line: Line, voice: Voice): Track {
       frames,
       fallback * voice.tract,
     );
+  const pitch = creaking(
+    pitchKeys(phones, line, voice, whole),
+    creaksIn(phones),
+    voice.hertz,
+  );
   const level = (pick: (piece: Piece) => number, fallback: number) =>
     sampled(levelKeys(pieces, pick), frames, fallback);
   return {
@@ -344,7 +383,7 @@ export function trackOf(line: Line, voice: Voice): Track {
         frames,
         2000,
       ),
-      semitones: sampled(pitchKeys(phones, line, voice.lilt, whole), frames, 0),
+      semitones: sampled(pitch, frames, 0),
     },
   };
 }

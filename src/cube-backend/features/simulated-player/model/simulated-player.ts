@@ -2,7 +2,7 @@ import type { Location } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import {
   maze,
-  mazeDoored,
+  mazeBuilt,
   opens,
   planted,
   type Room,
@@ -14,7 +14,7 @@ import {
 /** Milliseconds between two words of a page on the move. */
 export const TOLD_MS = 100;
 
-const walls = mazeDoored(maze(planted));
+const walls = mazeBuilt(maze(planted));
 
 export const standsIn = (room: Room): Location => ({
   room: roomKey(room),

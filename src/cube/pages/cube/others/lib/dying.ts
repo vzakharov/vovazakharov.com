@@ -9,6 +9,7 @@ import type { AtEpoch } from '@/cube/shared/lib/clock';
 import { shortTurn, yawBetween } from '@/cube/shared/lib/turn';
 import type { Altered } from '@/cube/entities/ledger';
 import {
+  groundAt,
   type InRoom,
   isPast,
   offTo,
@@ -122,7 +123,9 @@ export const eyeOf = ({ room, ...at }: Location): Pose => ({
 export function dyingEye(death: Death, eye: Pose): Pose {
   const died = eyeOf(death.pose);
   const isThere =
-    eye.n === died.n && Math.hypot(...offTo(died, eye)) < 1 && eye.eyeAbove > 0;
+    eye.n === died.n &&
+    Math.hypot(...offTo(died, eye)) < 1 &&
+    eye.eyeAbove > groundAt(plantedWalls, eye);
   return isThere ? eye : died;
 }
 
@@ -241,7 +244,7 @@ function killerAt(
   const steps = (by?.going.footfalls ?? 0) + BEAT * t;
   return {
     room,
-    feet: [u, 0, v],
+    feet: [u, groundAt(plantedWalls, { ...room, u, v }), v],
     yaw: by === null ? facing : yawBetween(by.yaw, facing, share),
     scale,
     going: still || t < 0 ? IDLING : { footfalls: steps, swiftness: RUN_SPEED },
@@ -282,19 +285,21 @@ export function dyingAt(
   const into = still ? 0 : SWALLOWED * ramp(t, contact, contact + DYING.dark);
   const slid = 1 - (1 - ramp(t, 0, contact)) ** 2;
   const shivers = still ? 0 : 0.006 * share * (1 - taken);
-  const raised = Math.atan2(FACE * scale - eyeAbove, near) * (1 - taken);
+  // Off the eye before it goes into the mouth, which the being does not back away from.
+  const stood = { ...eye, u: u + slid * slides[0], v: v + slid * slides[1] };
+  const killer = killerAt(scene, stood, near, share, t);
+  const face = killer.feet[1] + FACE * scale;
+  const raised = Math.atan2(face - eyeAbove, near) * (1 - taken);
   const pose = {
     ...eye,
-    u: u + slid * slides[0] + into * Math.cos(comesFrom),
-    v: v + slid * slides[1] + into * Math.sin(comesFrom),
+    u: stood.u + into * Math.cos(comesFrom),
+    v: stood.v + into * Math.sin(comesFrom),
     yaw: yawBetween(yaw, comesFrom, share) + shivers * Math.sin(43 * t),
     elevation: lerp(elevation, raised, share) + shivers * Math.sin(31 * t),
   };
-  // Off the eye before it goes into the mouth, which the being does not back away from.
-  const stood = { ...pose, u: u + slid * slides[0], v: v + slid * slides[1] };
   return {
     pose,
-    killer: killerAt(scene, stood, near, share, t),
+    killer,
     epochMs: epochMs + 1000 * t,
   };
 }

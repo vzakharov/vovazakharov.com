@@ -2,26 +2,27 @@ import type { Counted, Seeded } from '@/kernel/shared/typings';
 
 import { SURFACES } from '@/cube/shared/lib/surface';
 import type { WallWords } from '@/cube/entities/theme';
-import type { Floored, Placed, Quad, Room } from '@/cube/entities/world';
+import type { Dressed, Placed, Quad, Room, Worn } from '@/cube/entities/world';
 
 import { offsetOf, VERTEX_WORDS } from './vertex';
 
 /**
  * What a face takes from the room it faces into: where that room stands in
- * the eye's frame, and the room's own word, flags, walls, and place on its
- * floor and in its suite as the shader reads them.
+ * the eye's frame, what it is dressed as, and the room's own word, flags,
+ * walls, and place on its floor and in its suite as the shader reads them.
  */
 export type RoomLook = Placed &
   Seeded &
+  Dressed &
   WallWords & {
     flags: number;
     cell: number;
   };
 
-/** One floor's run of vertices in a buffer: `count` of them from `firstVertex`. */
-export type FloorRange = Floored & Counted & { firstVertex: number };
+/** The run of vertices in a buffer that is one floor's rooms of one dress: `count` of them from `firstVertex`. */
+export type FloorRange = Worn & Counted & { firstVertex: number };
 
-/** A vertex buffer, and which run of it belongs to which floor. */
+/** A vertex buffer, and which run of it belongs to which floor and dress. */
 export type Scenery = { data: ArrayBuffer; ranges: readonly FloorRange[] };
 
 /** The floors any of `sceneries` has a face on. */
@@ -60,20 +61,25 @@ const AT = {
 
 /**
  * The vertex buffer for `quads`, two triangles each, floor by floor from the
- * top: a floor is drawn by its own shader, so its quads are one run, in the
- * order they were given. The one place the world's doubles narrow to float32.
+ * top and dress by dress: each dress is drawn by its own shader, so its quads
+ * are one run, in the order they were given. The one place the world's doubles
+ * narrow to float32.
  */
 export function pack(
   quads: readonly Quad[],
   lookOf: (room: Room) => RoomLook,
 ): Scenery {
-  const sorted = quads.toSorted((a, b) => a.room.n - b.room.n);
+  const sorted = quads
+    .map((quad) => ({ quad, look: lookOf(quad.room) }))
+    .toSorted(
+      (a, b) => a.quad.room.n - b.quad.room.n || a.look.dress - b.look.dress,
+    );
   const data = new ArrayBuffer(sorted.length * FAN.length * VERTEX_WORDS * 4);
   const floats = new Float32Array(data);
   const words = new Uint32Array(data);
   const ranges: FloorRange[] = [];
   let at = 0;
-  for (const quad of sorted) {
+  for (const { quad, look } of sorted) {
     const { corners, normal, normals, printed, room, surface, paint } = quad;
     const {
       origin,
@@ -83,12 +89,16 @@ export function pack(
       wallBits,
       slantBits,
       cell,
-    } = lookOf(room);
+      dress,
+    } = look;
     const kind = SURFACES.indexOf(surface);
     const range = ranges.at(-1);
     const { n } = room;
-    if (range?.n === n) range.count += FAN.length;
-    else ranges.push({ n, firstVertex: at / VERTEX_WORDS, count: FAN.length });
+    if (range?.n === n && range.dress === dress) range.count += FAN.length;
+    else {
+      const firstVertex = at / VERTEX_WORDS;
+      ranges.push({ n, dress, firstVertex, count: FAN.length });
+    }
     for (const corner of FAN) {
       const [x, y, z] = corners[corner];
       const [nx, ny, nz] = normals?.[corner] ?? normal;

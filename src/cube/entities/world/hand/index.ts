@@ -5,6 +5,7 @@
  */
 
 export { armsHand } from './model/arms-hand';
+export { bentHand } from './model/bent-hand';
 export { grippingHand, handAxes, type WhichHand } from './model/grip';
 export { type Axes, CM, hand, inAxes, padOf, turnedAbout } from './model/hand';
 export {

@@ -1,4 +1,5 @@
 import {
+  type CarriedCubon,
   type CarriedSheet,
   type Claim,
   type Claimable,
@@ -48,6 +49,30 @@ export async function sharing(
       ? { claim: claimText({ ...claim, seal }) }
       : 'no-cubon';
 }
+
+const marked = (
+  { id, passed }: Cubon,
+  { isShared }: About<'mark'>,
+): CarriedCubon => ({ id, passed, ...(isShared && { isShared }) });
+
+/**
+ * Keeps whether a player says that a cubon of theirs is shared. It stays where
+ * it is among the others, and its links are as good as before.
+ */
+export const marking =
+  (order: About<'mark'>, { ledger, write }: Floor): Ready =>
+  ({ account }) => {
+    const pocket = ledger.pocketOf(account);
+    const { cubons = [] } = pocket;
+    const own = cubons.find(({ id }) => id === order.cubon);
+    if (own === undefined) return 'no-cubon';
+    if ((own.isShared === true) === order.isShared) return null;
+    write({
+      ...pocket,
+      cubons: cubons.map((each) => (each === own ? marked(own, order) : each)),
+    });
+    return null;
+  };
 
 /** The claim `text` is of, null where it is none this server sealed. */
 async function sealedIn(text: string, seals: Seals): Promise<Claim | null> {
@@ -159,14 +184,15 @@ export async function redeeming(
   return (orderer) => {
     const { account, epochMs } = orderer;
     const { cubons = [], hauntedSheets = [] } = ledger.pocketOf(account);
-    const others = cubons.filter((own) => own.id !== id);
-    if (others.length === cubons.length) return 'no-cubon';
+    const own = cubons.find((each) => each.id === id);
+    if (own === undefined) return 'no-cubon';
+    if (own.isShared === true) return 'shared-cubon';
     if (hasCubonSheet(hauntedSheets)) return 'one-sheet';
     if (isTakenIn(altered())(key)) return 'hung';
     settled(floor, account, epochMs);
     write({
       ...ledger.pocketOf(account),
-      cubons: others,
+      cubons: cubons.filter((each) => each !== own),
       hauntedSheets: [
         ...hauntedSheets,
         { room: key, beat: NO_BEAT, cubon: id },

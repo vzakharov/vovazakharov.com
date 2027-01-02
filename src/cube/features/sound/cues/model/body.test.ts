@@ -5,7 +5,7 @@ import { FOOTINGS } from '@/cube/shared/lib/acoustics';
 
 import { assertAudible, loudness, TEST_RATE } from '../../dsp/index.test-only';
 import { footstep } from '../../steps';
-import { breath, grunt, jump, landing, swallow } from './body';
+import { breath, grunt, jump, landing, slip, swallow } from './body';
 
 describe('the body', () => {
   it('breathes, grunts, jumps and lands finite and inside ±1', () => {
@@ -53,6 +53,18 @@ describe('the body', () => {
         footing,
       );
     }
+  });
+
+  it('slides off a sleeper, worse the louder, and catches itself on the floor', () => {
+    const [crooked, worst] = [0.3, 1].map((strength) =>
+      slip(strength, 'sleepers', 5, TEST_RATE),
+    );
+    assert.ok(crooked && worst);
+    assertAudible(worst);
+    assert.ok(loudness(worst) > 1.3 * loudness(crooked));
+    const stamp = footstep('sleepers', 1, 5, TEST_RATE);
+    assert.ok(worst.length > stamp.length + 0.2 * TEST_RATE);
+    assert.notDeepEqual(worst, slip(1, 'sleepers', 6, TEST_RATE));
   });
 
   it('lands differently on each footing', () => {

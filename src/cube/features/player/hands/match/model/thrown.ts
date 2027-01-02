@@ -65,6 +65,7 @@ function pathOf({
   from,
   was,
   landing,
+  groundThere,
   plunging,
 }: Thrown): (at: Flight) => OnWay {
   const { scale } = from;
@@ -73,7 +74,7 @@ function pathOf({
     match.tail,
     times(match.pointing, (MATCH.long / 2) * scale),
   );
-  const lies = (MATCH.head / 2) * GROWS.match * scale;
+  const lies = groundThere + (MATCH.head / 2) * GROWS.match * scale;
   const ends: Vec3 = [landing.u, lies, landing.v];
   const forth = unit([ends[0] - begins[0], 0, ends[2] - begins[2]]);
   const across = cross(forth, UP);

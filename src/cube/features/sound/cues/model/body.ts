@@ -11,7 +11,7 @@ import {
   sampled,
   swell,
 } from '../../dsp';
-import { footstep, stepSeconds } from '../../steps';
+import { footstep, shifting, stepSeconds } from '../../steps';
 
 /**
  * One breath, in and then out, as noise through the mouth's band. `effort`
@@ -100,6 +100,37 @@ export function jump(seed: number, rate: number): Float32Array<ArrayBuffer> {
     const puff = mouth(noise(), 1700 - 800 * x, 1.4) * swell(x / 0.6);
     const swish = cloth(noise(), 500 + 900 * x, 0.8) * swell(x);
     return 1.2 * puff + 0.8 * swish;
+  });
+}
+
+/** Seconds a sliding foot skids for. */
+const SKIDS = 0.32;
+/** Seconds into that the other foot comes down and holds the body up. */
+const CAUGHT_AT = 0.27;
+/** How many stones a second it sends off. */
+const SENT_OFF = 90;
+
+/**
+ * A foot sliding off `footing`, stones going with it, and the other one stamped
+ * down to catch the body; `strength` is from 0 to 1, as bad as it gets.
+ */
+export function slip(
+  strength: number,
+  footing: Underfoot,
+  seed: number,
+  rate: number,
+): Float32Array<ArrayBuffer> {
+  const hard = clamp01(strength);
+  const catching = footstep(footing, 0.4 + 0.6 * hard, seed, rate);
+  const caughtAt = Math.round(CAUGHT_AT * rate);
+  const noise = noiseOf(seed + 1);
+  const sole = filterOf('band', rate);
+  const shifted = shifting(SENT_OFF, noise, rate);
+  return sampled(CAUGHT_AT + stepSeconds(footing), rate, (t, i) => {
+    const x = t / SKIDS;
+    const loose = shifted();
+    const skid = sole(noise(), 2700 - 1300 * x, 0.9) * loose * swell(x) ** 0.6;
+    return (0.5 + 1.3 * hard) * skid + (catching[i - caughtAt] ?? 0);
   });
 }
 

@@ -9,7 +9,7 @@ import {
   lookingOut,
   lotSign,
   maze,
-  mazeDoored,
+  mazeBuilt,
   opens,
   parent,
   planted,
@@ -29,7 +29,7 @@ import {
 } from '@/cube/entities/world';
 import { findIn } from '@/cube/features/decor';
 
-const walls = mazeDoored(maze(planted));
+const walls = mazeBuilt(maze(planted));
 const roomTraits = traits(planted.seed);
 
 /** A pose in the middle of `room`, looking out of it. */
@@ -174,7 +174,7 @@ export function eyeByBox(
   const { room, found } = nthIn(
     settings,
     (setting) => {
-      const find = findIn(setting, themeOf(setting.room.n).decor);
+      const find = findIn(setting, themeOf(setting.dress).decor);
       return find?.as === 'matchbox' && find.matches >= matches ? find : null;
     },
     turn,

@@ -32,6 +32,8 @@ export const SHEET = { room: THERE_KEY, beat: 0 };
 export const strokesOf = (cubon: string): Drawing =>
   pensOf(cubon).map((pen, nth) => ({ ...pen, points: [nth, nth] }));
 
+export const redeem = { do: 'redeem', cubon: ID } as const;
+
 /** The order to pin that sheet in `room`. */
 export const pinIn = (room: Room, strokes = strokesOf(ID)) =>
   ({

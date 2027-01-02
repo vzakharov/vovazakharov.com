@@ -10,13 +10,13 @@ import { METRE } from '@/cube/shared/lib/room-shape';
 import type { RolledMaze } from '../../maze';
 import { portalAt } from '../../portal';
 import { face, minus, plus, type Quad, solid, UP, wallFrame } from '../../room';
+import type { View } from '../../sight';
 import {
   DOORWAY_HEAD,
   type Facing,
   fromOtherSide,
   LEAF_HALF,
   plantedWord,
-  type View,
   wallsAround,
 } from '../../wall';
 import { walledRooms } from './geometry';

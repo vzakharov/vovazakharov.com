@@ -26,7 +26,7 @@ import {
 } from '@/cube/entities/world';
 import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
 
-import { framesIn, FROM, isSo, once } from './lib/rehearsal-cues';
+import { framesIn, FROM, isSo, keptUp, once } from './lib/rehearsal-cues';
 import { entriesOf, sold } from './lib/rehearsal-heard';
 import type { PlayerPage } from './lib/rehearsal-page';
 import {
@@ -38,6 +38,7 @@ import {
 } from './lib/rehearsal-places';
 import { rehearsed } from './lib/rehearsal-rig';
 
+import { PHONE } from '@/cube/scripts/lib/cube-page';
 import { say } from '@/kernel/scripts/lib/say';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 
@@ -180,6 +181,10 @@ async function pressed(page: PlayerPage, n: number): Promise<void> {
   );
 }
 
+/** Page source for whether a line that comes and goes by itself has `what` in it. */
+const passing = (what: string): string =>
+  `[...document.querySelectorAll('output')].some(({ textContent }) => textContent.includes('${what}'))`;
+
 /** Two rooms for sale on floor `n` one after the other, the second beside the first. */
 async function pairOn(n: number, across: number): Promise<[Signed, Signed]> {
   const settings = await settingsOf(n, across);
@@ -204,19 +209,21 @@ const LISTS = lots.length + 1;
 await rehearsed(async ({ hurry, player }) => {
   await hurry(FROM, 1);
   const page = await player();
-  /** Room for a list of three to be seen whole, on a phone where told so, `density` pixels to a pixel. */
-  const sized = async (density: number, onPhone = false): Promise<void> => {
-    await page.send('Emulation.setDeviceMetricsOverride', {
-      ...(onPhone ? { width: 390, height: 780 } : { width: 1100, height: 520 }),
-      deviceScaleFactor: density,
-      mobile: false,
+  /** Room for a list of three to be seen whole, on a phone where told so, `pixelRatio` pixels to a pixel. */
+  const sized = async (pixelRatio: number, onPhone = false): Promise<void> => {
+    await page.sized({
+      ...(onPhone ? PHONE : { width: 1100, height: 520 }),
+      pixelRatio,
     });
   };
   await sized(1);
   const shoot = async (what: string): Promise<void> =>
     page.shoot(path.join(FRAMES, `${what}.jpg`));
+  /** Resolves once the world has given them, and fails where it refuses. */
   const given = async (count: number): Promise<void> => {
-    await page.evaluate(`void cube.giveCubles(${String(count)})`, z.unknown());
+    await page.evaluate(`cube.giveCubles(${String(count)})`, z.number(), {
+      awaitPromise: true,
+    });
   };
   const standsOn = async (n: number): Promise<void> => {
     await gone(page);
@@ -300,10 +307,13 @@ await rehearsed(async ({ hurry, player }) => {
   await listed(page, LISTS);
   const had = await balanceOf(page);
   await pressed(page, dear.room.n);
-  await once(
-    async () => (await balanceOf(page)) === had - TAX,
-    'The tax was never taken',
-  );
+  await Promise.all([
+    keptUp(page, `${passing('your own room')} && ${passing('−')}`),
+    once(
+      async () => (await balanceOf(page)) === had - TAX,
+      'The tax was never taken',
+    ),
+  ]);
   say(`went to ${roomKey(dear.room)} for ${String(TAX)}`);
   await standsOn(dear.room.n);
   await shoot('arrived');
@@ -346,5 +356,6 @@ await rehearsed(async ({ hurry, player }) => {
       ),
     'A browser with no WebGPU is promised pictures',
   );
-  await shoot('no-webgpu');
+  // Nothing draws there, so there is nothing to wait for.
+  await page.caught(path.join(FRAMES, 'no-webgpu.jpg'));
 });

@@ -1,16 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { mazeBuilt } from '../../footing';
 import { maze } from '../../maze';
 import { face, type Room, stepped, STEPS } from '../../room';
-import {
-  CORNERS,
-  doorSides,
-  mazeDoored,
-  opens,
-  STRAIGHT,
-  turnedCorner,
-} from '../../wall';
+import { CORNERS, doorSides, opens, STRAIGHT, turnedCorner } from '../../wall';
 import {
   closedSides,
   inPlace,
@@ -21,7 +15,7 @@ import {
 import { traits } from './traits';
 
 const SEED = '8675309';
-const walls = mazeDoored(maze({ seed: SEED, maze: 0 }));
+const walls = mazeBuilt(maze({ seed: SEED, maze: 0 }));
 const rolled = traits(SEED);
 const room: Room = { n: 5, x: 3n, y: 9n };
 
@@ -109,6 +103,9 @@ describe('settingOf', () => {
       hole,
       grain,
       isRestroom: false,
+      isByTrack: false,
+      dress: room.n,
+      plenty: 1,
     });
   });
 

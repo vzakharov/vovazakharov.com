@@ -19,12 +19,7 @@ import path from 'node:path';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
-import {
-  type Outcome,
-  outcomeOf,
-  type Replay,
-  TICKS,
-} from '@/arcade/entities/game';
+import { type Outcome, outcomeOf, type Replay } from '@/arcade/entities/game';
 
 import {
   ARCADE_KEY,
@@ -59,9 +54,6 @@ const DONE_WITHIN_S = 120;
 
 /** Plays of which one surely comes to a score. */
 const PLAYS = 10;
-
-/** The world's milliseconds in which a game surely has a tick that sees what a key does. */
-const SEEN_MS = (3 * 1000) / TICKS;
 
 type Scores = Extract<Entry, { about: 'scores' }>;
 
@@ -110,11 +102,9 @@ await rehearsed(async ({ hurry, paced, player, worldNow }) => {
 
   /** How fast the world goes for the page that is open. */
   let pace = paced(SLOWED);
-  const passed = async (ms: number): Promise<void> =>
-    playedFor(page, worldNow, ms);
-  /** Resolves once the game has seen what was just done to a key: frames alone may go by between two of its ticks. */
-  const seen = async (): Promise<unknown> =>
-    Promise.all([page.drawn(5), passed(SEEN_MS)]);
+  const passed = async (ms: number): Promise<void> => playedFor(page, ms);
+  /** Resolves once the game has surely had a tick that sees what was just done to a key. */
+  const seen = async (): Promise<void> => page.drawn(5);
   /** Resolves once the glass heeds the button, which it does not at first when it asks or tells something new. */
   const heeded = async (): Promise<void> => passed(1000);
   const tap = async (key: string): Promise<void> => {

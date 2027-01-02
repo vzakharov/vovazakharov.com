@@ -3,23 +3,15 @@ import { describe, it } from 'node:test';
 
 import { MATCHBOX_HOLDS } from '@/cube/shared/backend-protocol';
 import type { Furnishing } from '@/cube/shared/lib/thing';
-import { type Find, type Setting, squareWalls } from '@/cube/entities/world';
+import type { Find, Setting } from '@/cube/entities/world';
 
 import { boundsOf, INSIDE, overlap, within } from '../../place';
 import { findIn, ONE_ROOM_IN } from './find';
 import { furnished } from './furnish';
 import { boxOf } from './planted.test-kit';
+import { shut } from './shut.test-kit';
 
 const GRAINS = 40_000;
-
-const shut = (grain: number): Setting => ({
-  room: { n: 4, x: 3n, y: 5n },
-  ...squareWalls([true, true, true, true]),
-  doors: [false, false, false, false],
-  hole: null,
-  grain,
-  isRestroom: false,
-});
 
 /** Everything a matchbox is left on, one of each to a crowded room. */
 const STORES: readonly Furnishing[] = [
@@ -36,13 +28,14 @@ const OFFICE: readonly Furnishing[] = [
 
 type Found = { setting: Setting; decor: readonly Furnishing[]; lying: Find };
 
-const search = (decor: readonly Furnishing[]): Found[] =>
-  Array.from({ length: GRAINS }, (_, grain) => shut(grain)).flatMap(
-    (setting) => {
-      const lying = findIn(setting, decor);
-      return lying === null ? [] : [{ setting, decor, lying }];
-    },
-  );
+const search = (decor: readonly Furnishing[], plenty = 1): Found[] =>
+  Array.from({ length: GRAINS }, (_, grain) => ({
+    ...shut(grain),
+    plenty,
+  })).flatMap((setting) => {
+    const lying = findIn(setting, decor);
+    return lying === null ? [] : [{ setting, decor, lying }];
+  });
 
 const stores = search(STORES);
 const bare = search([{ thing: 'locker', perRoom: 2 }]);
@@ -60,6 +53,17 @@ describe('findIn', () => {
       const share = (lying.length / GRAINS) * ONE_ROOM_IN;
       assert.ok(share > 0.85 && share < 1.15, String(share));
     }
+  });
+
+  it('lies in twice as many rooms with twice the plenty, all the others’ among them', () => {
+    const lucky = search(STORES, 2);
+    const share = lucky.length / stores.length;
+    assert.ok(share > 1.85 && share < 2.15, String(share));
+    const at = new Map(
+      lucky.map(({ setting, lying }) => [setting.grain, lying]),
+    );
+    for (const { setting, lying } of stores)
+      assert.deepEqual(at.get(setting.grain), lying);
   });
 
   it('lies on the floor where nothing has a place for it, off the hole', () => {

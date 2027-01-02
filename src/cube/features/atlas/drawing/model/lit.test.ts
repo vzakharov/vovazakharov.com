@@ -4,7 +4,8 @@ import { describe, it } from 'node:test';
 import { STRAIGHT } from '@/cube/entities/world';
 
 import { DOORWAY_DRAWN, litIn } from './lit';
-import type { Trod } from './shown';
+import type { Box } from './lit-shape';
+import { TROD, type Trod } from './shown';
 import {
   type Mapped,
   right,
@@ -25,6 +26,15 @@ const lit = (mapped: Mapped, trod: Trod, standing?: Standing, size = SIZE) =>
 const ROOM = [false, false];
 const EAST = [true, false];
 const SOUTH = [false, true];
+
+/** Whether any of `boxes` lights a point so many rooms east and south of the middle one's middle. */
+const isLitAt = (boxes: readonly Box[], east: number, south: number) => {
+  const [x, y] = [200 + east * SIDE, 200 + south * SIDE];
+  return boxes.some(
+    (box) =>
+      box.left < x && x < right(box) && box.top < y && y < box.top + box.height,
+  );
+};
 
 describe('what the map lights of a room', () => {
   it('is its middle, clear of its walls', () => {
@@ -89,17 +99,7 @@ describe('what the map lights of a room', () => {
     const boxes = [...litIn(rooms, 'walked')];
     /** Whether it is lit so far along the wall, a pixel either side of it. */
     const isLitBy = (along: number): boolean =>
-      [-1, 1].every((off) => {
-        const x = 200 + (along - 1 / 2) * SIDE;
-        const y = 200 + SIDE / 2 + off;
-        return boxes.some(
-          (box) =>
-            box.left < x &&
-            x < right(box) &&
-            box.top < y &&
-            y < box.top + box.height,
-        );
-      });
+      [-1, 1].every((off) => isLitAt(boxes, along - 1 / 2, 1 / 2 + off / SIDE));
     const past = [0.25, 0.55, 0.8, 1].filter((along) => isLitBy(along));
     assert.deepEqual(past, [0.8, 1]);
   });
@@ -143,5 +143,73 @@ describe('what the map lights of a room', () => {
       sides: [[-1, 0, 'east']],
     } as const;
     assert.deepEqual(lit(drawn, 'seen', [], narrow), [ROOM, EAST]);
+  });
+});
+
+/** Four rooms round a corner, and the sides between them. */
+const FOUR = [
+  [0, 0],
+  [1, 0],
+  [0, 1],
+  [1, 1],
+] as const;
+const BETWEEN = [
+  [0, 0, 'east'],
+  [0, 0, 'south'],
+  [1, 0, 'south'],
+  [0, 1, 'east'],
+] as const satisfies readonly Side[];
+
+/** Whether the corner the four meet at is lit. */
+const isGroundLit = (mapped: Mapped, trod: Trod, standing?: Standing) =>
+  isLitAt([...litIn(shown(mapped, standing), trod)], 1 / 2, 1 / 2);
+/** How well that corner shows as known, where nothing is at the sides between the four. */
+const groundOf = (mapped: Mapped): Trod[] =>
+  TROD.filter((trod) => isGroundLit({ ...mapped, sides: BETWEEN }, trod));
+
+/** Every tenth of a room along `count` of them in a row, short of the walls at either end. */
+const along = (count: number): number[] =>
+  Array.from({ length: 10 * count - 3 }, (_, i) => (i - 3) / 10);
+
+describe('the ground between four rooms round a corner', () => {
+  it('is lit with their paths, leaving no hole in a hall of three by two', () => {
+    const hall = shown({
+      walked: [...FOUR, [2, 0], [2, 1]],
+      sides: [...BETWEEN, [1, 0, 'east'], [1, 1, 'east'], [2, 0, 'south']],
+    });
+    const boxes = [...litIn(hall, 'walked')];
+    const holes = along(3).flatMap((east) =>
+      along(2)
+        .filter((south) => !isLitAt(boxes, east, south))
+        .map((south) => [east, south]),
+    );
+    assert.deepEqual(holes, []);
+    const byWalls = [
+      [1, -0.4],
+      [1, 1.4],
+      [-0.4, 0.5],
+      [2.4, 0.5],
+    ] as const;
+    assert.ok(!byWalls.some(([east, south]) => isLitAt(boxes, east, south)));
+  });
+
+  it('stays dark while any side between them is shut, has a door, or is not looked at or laid', () => {
+    const all: Mapped = { walked: FOUR, sides: BETWEEN };
+    for (const side of BETWEEN) {
+      const sides = BETWEEN.filter((other) => other !== side);
+      const opened: Mapped = { walked: FOUR, sides, opened: [side] };
+      assert.ok(!isGroundLit(all, 'walked', [[side, 'wall']]));
+      assert.ok(!isGroundLit(opened, 'walked', [[side, 'door']]));
+      assert.ok(!isGroundLit({ walked: FOUR, sides }, 'walked'));
+      assert.ok(!isGroundLit(all, 'walked', [[side, null]]));
+    }
+  });
+
+  it('is known as the worst known of them is', () => {
+    assert.deepEqual(groundOf({ walked: FOUR }), ['walked']);
+    for (const room of FOUR) {
+      const walked = FOUR.filter((other) => other !== room);
+      assert.deepEqual(groundOf({ walked, seen: [room] }), ['seen']);
+    }
   });
 });

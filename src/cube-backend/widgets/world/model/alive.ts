@@ -24,8 +24,13 @@ import { rolled } from '@/cube-backend/features/orders';
  * Has the drawing of every one of `creatures` hang, each in one restroom: where
  * its player pinned it in this world, with nothing `reserved` for it from then
  * on, or else at the creature's own home, as nobody's. A drawing whose creature
+<<<<<<< HEAD
  * is no more is its player's again, and nobody's comes down. The player of one
  * that comes alive at `now` is to be told. Runs inside one transaction, as the
+=======
+ * is no more is its player's again, and comes down where their strokes are not
+ * kept in this world, as nobody's never are. Runs inside one transaction, as the
+>>>>>>> origin/main
  * world wakes: creatures come and go with its code.
  */
 export function comesAlive(
@@ -41,9 +46,9 @@ export function comesAlive(
     if (creature === undefined || names.has(creature)) continue;
     ledger.dropWoken(creature);
     write(
-      entry.receipt.by === NOBODYS_ID
-        ? { about: 'undone', thing: thingOf(entry) }
-        : entry,
+      ledger.hasDrawn(entry.room)
+        ? entry
+        : { about: 'undone', thing: thingOf(entry) },
     );
   }
   for (const creature of creatures) {

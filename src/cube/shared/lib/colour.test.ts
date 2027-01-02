@@ -8,13 +8,18 @@ import {
   hsl,
   hueOf,
   linear,
+  oklab,
   toHex,
 } from './colour';
 
-const close = (actual: readonly number[], expected: readonly number[]) => {
+const close = (
+  actual: readonly number[],
+  expected: readonly number[],
+  within = 1e-9,
+) => {
   for (const [i, value] of expected.entries()) {
     assert.ok(
-      Math.abs((actual[i] ?? Number.NaN) - value) < 1e-9,
+      Math.abs((actual[i] ?? Number.NaN) - value) < within,
       actual.join(', '),
     );
   }
@@ -47,5 +52,12 @@ describe('colour', () => {
   it('takes sRGB to linear light at both ends and the knee', () => {
     close(linear([0, 1, 0.040_45]), [0, 1, 0.040_45 / 12.92]);
     assert.ok(Math.abs(linear([0.5, 0, 0])[0] - 0.214_041_1) < 1e-6);
+  });
+
+  it('tells how a colour looks as OKLab does', () => {
+    close(oklab(hex(0x00_00_00)), [0, 0, 0]);
+    close(oklab(hex(0xff_ff_ff)), [1, 0, 0], 1e-4);
+    close(oklab(hex(0xff_00_00)), [0.627_96, 0.224_86, 0.125_85], 1e-4);
+    close(oklab(hex(0x00_00_ff)), [0.452_01, -0.032_46, -0.311_53], 1e-4);
   });
 });

@@ -39,7 +39,7 @@ export const WITH_MOUSE =
   '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4';
 
 /** Makes the page that `send` reaches a phone's from here on: a small upright touch screen. */
-export async function phoned(send: Tab['send']): Promise<void> {
+async function phoned(send: Tab['send']): Promise<void> {
   await send('Emulation.setTouchEmulationEnabled', { enabled: true });
   await send('Emulation.setDeviceMetricsOverride', {
     ...PHONE,

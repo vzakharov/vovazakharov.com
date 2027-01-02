@@ -2,17 +2,14 @@ import type { AtEpoch } from '@/cube/shared/lib/clock';
 import type { Altered, Pinned } from '@/cube/entities/ledger';
 import {
   type InRoomOf,
+  type PacedRoom,
   restroomTime,
   type Room,
   roomKey,
   type Setting,
 } from '@/cube/entities/world';
 import { type Creature, madeOf } from '@/cube/features/creatures';
-import {
-  type PacedRoom,
-  pinSpotIn,
-  restroomClockIn,
-} from '@/cube/features/decor';
+import { pinSpotIn, restroomClockIn } from '@/cube/features/decor';
 import type { Lasting, Resounding } from '@/cube/features/happenings';
 import { LAWS } from '@/cube/features/sound';
 import type { ShutIn } from '@/cube/features/voice';

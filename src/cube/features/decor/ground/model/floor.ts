@@ -41,6 +41,8 @@ export type Floor = Measured & {
   clear: Float32Array;
 };
 
+export type WithFloor = { floor: Floor };
+
 /** What a floor is told from. */
 type Cleared = WithTall & {
   /** The corners of whatever stands on it: over it, up from it and down it. */

@@ -25,6 +25,7 @@ const lookOf = ({ n }: Room): RoomLook => ({
   roomSide: 2,
   seed: 0xde_ad_be_ef,
   flags: n,
+  dress: n,
   wallBits: 0x0f_00_00_0f,
   slantBits: 0xf0_00_00_f0,
   cell: 0x01_03,
@@ -57,12 +58,25 @@ describe('pack', () => {
 
   it('runs the floors from the top, each floor’s quads in the order given', () => {
     assert.deepEqual(ranges, [
-      { n: 2, firstVertex: 0, count: 6 },
-      { n: 3, firstVertex: 6, count: 12 },
+      { n: 2, dress: 2, firstVertex: 0, count: 6 },
+      { n: 3, dress: 3, firstVertex: 6, count: 12 },
     ]);
     assert.equal(word(0, 'kind'), SURFACES.indexOf('wall'));
     assert.equal(word(6, 'kind'), SURFACES.indexOf('floor'));
     assert.equal(word(12, 'kind'), SURFACES.indexOf('ceiling'));
+  });
+
+  it('runs a floor’s rooms of one dress together', () => {
+    const dressed = pack(
+      [quad(3, 'floor', 1), quad(3, 'floor', 2), quad(3, 'floor', 3)].map(
+        (one, nth) => ({ ...one, room: { ...one.room, x: BigInt(nth % 2) } }),
+      ),
+      (room) => ({ ...lookOf(room), dress: room.x === 1n ? 2 : room.n }),
+    );
+    assert.deepEqual(dressed.ranges, [
+      { n: 3, dress: 2, firstVertex: 0, count: 6 },
+      { n: 3, dress: 3, firstVertex: 6, count: 12 },
+    ]);
   });
 
   it('places a vertex in its room’s own sides', () => {

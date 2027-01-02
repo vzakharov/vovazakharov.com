@@ -2,7 +2,7 @@ import { keptIn } from '@/kernel/shared/cache';
 
 import type { InRoom, OfNight } from '@/cube/entities/world';
 import type { IntoNight, Lasting } from '@/cube/features/creatures';
-import type { Floor } from '@/cube/features/decor';
+import type { Floor, WithFloor } from '@/cube/features/decor';
 import type { WithBeats } from '@/cube/widgets/jukebox';
 
 import { movedBy } from '../../../roam';
@@ -18,10 +18,10 @@ export type OnBeat = IntoNight & WithBeats;
 /** A way of theirs at an instant of a night, over the `floor` the big one finds. */
 export type Afoot = Thrown &
   OfNight &
-  Lasting & {
+  Lasting &
+  WithFloor & {
     walk: Walk;
     now: OnBeat;
-    floor: Floor;
   };
 
 /** How many beats after them the big one does what it saw them do. */

@@ -1,0 +1,140 @@
+items:
+  - id: z-metro-walked
+    type: zone
+    updated: [2027-01-02T11:30:00.000Z, agent:cube]
+    box: [21636, -680, 2486, 1790, blue]
+    icon: 🚇
+    text: 'The metro, once Vova had walked it'
+  - id: metro-img-arch
+    type: image
+    updated: [2027-01-02T10:00:01.000Z, agent:cube]
+    box: [21664, -570, 790]
+    src: images/metro-game-arch.webp
+    text: 'The way in from the maze. Every station shapes and paints its own arch'
+    fresh: true
+  - id: metro-img-ways
+    type: image
+    updated: [2027-01-02T10:00:02.000Z, agent:cube]
+    box: [22484, -570, 790]
+    src: images/metro-game-ways.webp
+    text: 'Where to go from here. A line’s colour is the one it has on the map'
+    fresh: true
+  - id: metro-img-sheet
+    type: image
+    updated: [2027-01-02T10:00:03.000Z, agent:cube]
+    box: [23304, -570, 790]
+    src: images/metro-game-sheet.webp
+    text: 'What you meet if you run faster than the rooms ahead can be worked out'
+    fresh: true
+  - id: metro-arch
+    type: sticky
+    updated: [2027-01-02T10:00:10.000Z, agent:cube]
+    box: [21664, 50, 380, green]
+    icon: 🌈
+    text: 'A station begins with an arch as wide as the room, with its name on both sides. Vova had found a plain door “kind of anticlimactic”. Set CUBE_STATION_ARCHES to off on GitHub and deploy, and the doors are back'
+    fresh: true
+  - id: metro-ways
+    type: sticky
+    updated: [2027-01-02T10:00:11.000Z, agent:cube]
+    box: [22074, 50, 380, blue]
+    icon: 👉
+    text: 'On a platform, signs say where the line ends, left and right. In a hall between two lines, they point to each platform, and call its line by its two ends. The long lines end at a Central'
+    fresh: true
+  - id: metro-count
+    type: sticky
+    updated: [2027-01-02T09:54:25.000Z, agent:cube]
+    box: [22484, 50, 380, yellow]
+    icon: 🔢
+    text: 'No two stations share a name, in this world or any other. Nobody keeps a list: every spot has a number, and the number is what gets spelled. New lines or a new word for Park leave everyone else’s name alone, Fotfuk Green’s included. And an End is one: no line goes on from there'
+    fresh: true
+  - id: metro-lots
+    type: sticky
+    updated: [2027-01-02T10:00:13.000Z, agent:cube]
+    box: [22894, 50, 380, orange]
+    icon: 🏷️
+    text: 'A platform’s dead end is a room like any other, and it’s for sale. Your neighbours are mostly a wind'
+    fresh: true
+  - id: metro-service
+    type: sticky
+    updated: [2027-01-02T10:00:14.000Z, agent:cube]
+    box: [23304, 50, 380, gray]
+    icon: 🚪
+    text: 'Behind a door in a tunnel is a service passage, and it ends where the maze first forks. The door there says staff only, but on the maze’s side alone. Vova: “a non-personnel is not expected to be in the tunnels in the first place”'
+    fresh: true
+  - id: metro-footing
+    type: sticky
+    updated: [2027-01-02T10:00:15.000Z, agent:cube]
+    box: [23714, 50, 380, purple]
+    icon: 🦶
+    text: 'On the tracks you lose your footing now and then, and the view tips over with you. Walk, and it happens less. Vova: “the footing-losing feels awesome”'
+    fresh: true
+  - id: metro-fail
+    type: sticky
+    updated: [2027-01-02T10:00:16.000Z, agent:cube]
+    box: [21664, 290, 380, orange]
+    icon: 💡
+    text: 'You can’t see further than 120 metres, and a tunnel shouldn’t just stop there. So its far lamps fail first. They dip, then only try to start, then they’re dark. Walk up to one, and it catches'
+    fresh: true
+  - id: metro-sheet
+    type: sticky
+    updated: [2027-01-02T10:00:17.000Z, agent:cube]
+    box: [22074, 290, 380, blue]
+    icon: 🚧
+    text: 'Rooms far ahead are worked out in the background, so they can’t slow you down. Outrun them, and a sheet hangs across the way: “Loading your experience. Pardon the inconvenience”. It’s signed by Cubeworks'
+    fresh: true
+  - id: metro-slants-off
+    type: sticky
+    updated: [2027-01-02T10:00:18.000Z, agent:cube]
+    box: [22484, 290, 380, gray]
+    icon: 🎚️
+    text: 'Tunnels have a switch of their own for slanted walls. Set CUBE_TUNNEL_SLANTS to off on GitHub and deploy, and they go in steps again'
+    fresh: true
+  - id: metro-page
+    type: sticky
+    updated: [2027-01-02T10:00:19.000Z, agent:cube]
+    box: [22894, 290, 380, green]
+    icon: 🎫
+    text: 'The page cube/metro takes you to a station at random and shows it live, through its own cameras. Or look one up by the made-up half of its name. “Hill” finds nothing, since there’s no end of Hills'
+    fresh: true
+  - id: metro-edge
+    type: sticky
+    updated: [2027-01-02T10:00:20.000Z, agent:cube]
+    box: [23304, 290, 380, pink]
+    icon: 🧗
+    text: 'For later: mannequins take the edge as you do. Going down, they don’t slow or bend a knee. Coming up, one stops and looks at you as if that had beaten it. Then it puts its hands on the edge. Look away, and it’s already up'
+    fresh: true
+  - id: metro-letters
+    type: sticky
+    updated: [2027-01-02T12:14:00.000Z, agent:cube]
+    box: [23714, 290, 380, green]
+    icon: 🔡
+    text: 'A metro gives you a lot to read, and on floor 20 two letters in five were written the floor’s own way. Now each one rolls for itself, so it’s one in seven, and “PERSONNEL” can have one N plain and the next odd. Vova’s idea, for every sign from floor 9 to 39'
+    fresh: true
+  - id: metro-circle
+    type: sticky
+    updated: [2027-01-02T11:30:00.000Z, agent:cube]
+    box: [21664, 530, 380, green]
+    icon: ⭕
+    text: 'Some lines go round in a circle, 70 to 106 minutes all the way. Four towns have to agree on it without asking anybody else, and about one foursome in sixteen does. There’s no last station, so the signs name the next one. That was Vova’s idea'
+    fresh: true
+  - id: metro-img-ring
+    type: image
+    updated: [2027-01-02T11:38:00.000Z, agent:cube]
+    box: [22074, 530, 790]
+    src: images/metro-game-ring.webp
+    text: 'A circle line’s map. The yellow goes all the way round'
+    fresh: true
+  - id: metro-img-ring-ways
+    type: image
+    updated: [2027-01-02T11:38:00.000Z, agent:cube]
+    box: [22894, 530, 790]
+    src: images/metro-game-ring-ways.webp
+    text: 'The same line’s signs: the next station either way'
+    fresh: true
+  - id: metro-img-letters
+    type: image
+    updated: [2027-01-02T12:14:00.000Z, agent:cube]
+    box: [23714, 530, 380]
+    src: images/metro-letters.webp
+    text: 'The same signs before, and now on two different boards. In the game the odd letters aren’t orange'
+    fresh: true

@@ -1,7 +1,11 @@
+<<<<<<< HEAD
 import { type AtEpoch, HOUR_MS } from '@/cube/shared/lib/clock';
 import { nightsFrom } from '@/cube/entities/world';
+=======
+import { HOUR_MS } from '@/cube/shared/lib/clock';
+>>>>>>> origin/main
 
-import type { WithWakings } from '../../waking';
+import type { WakingsAt } from '../../waking';
 import { COPY, Place } from '../../words';
 import { hourOf } from '../lib/times';
 import classes from './nights-ahead.module.scss';
@@ -11,10 +15,8 @@ export const HOURS_AHEAD = 12;
 /** More nights than the fastest clock has in those hours. */
 const MOST_NIGHTS = 18;
 
-type NightsAheadProps = AtEpoch & WithWakings;
-
 /** A strip for each creature with its nights in the hours from an instant on, and those hours under them all. */
-export function NightsAhead({ wakings, epochMs }: NightsAheadProps) {
+export function NightsAhead({ wakings, epochMs }: WakingsAt) {
   const share = (at: number): number =>
     (100 * (at - epochMs)) / (HOURS_AHEAD * HOUR_MS);
   const span = (from: number, to: number) => ({
@@ -37,10 +39,13 @@ export function NightsAhead({ wakings, epochMs }: NightsAheadProps) {
         {COPY.stirringKey} <i className={classes['out']} />
         {COPY.outKey}
       </p>
-      {wakings.map(({ name, pace, room }) => (
+      {wakings.map(({ name, title, pace, room }) => (
         <div key={name} className={classes['row']}>
           <span>
-            <Place {...{ room }} />
+            {title}
+            <small>
+              <Place {...{ room }} />
+            </small>
           </span>
           <div className={classes['track']}>
             {nightsFrom(pace, { epochMs }, MOST_NIGHTS)

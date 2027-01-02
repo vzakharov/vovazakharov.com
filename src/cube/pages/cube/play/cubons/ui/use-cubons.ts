@@ -14,6 +14,7 @@ import {
   useClaim,
 } from '../../ticket';
 import { cubonsUntold } from '../lib/kept-cubons';
+import { unshared } from '../lib/unshared';
 import { keptCubons, useKeptCubons } from './use-kept-cubons';
 import { useTaken } from './use-taken';
 
@@ -46,7 +47,8 @@ function tellAll(): void {
 /**
  * The player's cubons: the one in their hands, `held`, the `line` there is to
  * say of them, and the one a link has brought. `CUBON_KEY` brings one out
- * wherever they stand, the newest first, unless something else holds the body.
+ * wherever they stand, the newest of those they have not shared, unless
+ * something else holds the body.
  */
 export function useCubons({
   hold,
@@ -61,9 +63,10 @@ export function useCubons({
   /** The first of those somebody has taken that there is to tell of. */
   const [gone = null] = told.taken;
   const cubons = purse?.cubons ?? NONE;
+  const own = unshared(cubons);
   const kept = useKeptCubons();
   /** None till the world has said what they have, or with nobody signed in. */
-  const sent = isCaughtUp ? cubonsUntold(cubons, kept) : NONE;
+  const sent = isCaughtUp ? cubonsUntold(own, kept) : NONE;
   /** The ID of the one that is out, and of one to be out once the player is free to hold it. */
   const [shown, setShown] = useState<string | null>(null);
   const [due, setDue] = useState<string | null>(null);
@@ -101,7 +104,7 @@ export function useCubons({
   const close = useCallback((): void => {
     setShown(null);
   }, []);
-  const newest = sent.at(-1) ?? cubons.at(-1);
+  const newest = sent.at(-1) ?? own.at(-1);
   const press = useCallback((): void => {
     if (isOut) close();
     else if (isFree && newest !== undefined) open(newest);

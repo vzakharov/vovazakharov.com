@@ -47,7 +47,7 @@ export type Fineness = {
 };
 
 /** As the eyes it belongs to see it. */
-const FINE: Fineness = { digitSides: 8, palmSides: 12 };
+export const FINE_HAND: Fineness = { digitSides: 8, palmSides: 12 };
 
 /** Those of `all` at the places in `kept`, or all of them. */
 const only = <T>(all: readonly T[], kept?: readonly number[]): readonly T[] =>
@@ -217,7 +217,7 @@ export function hand(
   scale: number,
   room: Room,
   pose: HandPose,
-  { digitSides, palmSides, kept }: Fineness = FINE,
+  { digitSides, palmSides, kept }: Fineness = FINE_HAND,
   sleeve = sleeveOf(pose.sleeve),
 ): Quad[] {
   const placed = (at: Vec3): Vec3 =>

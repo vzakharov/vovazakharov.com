@@ -2,15 +2,30 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { z } from 'zod';
 
-import { MOST_JOTTED } from '@/cube/shared/backend-protocol';
+import {
+  MOST_JOTTED,
+  NOBODYS_ID,
+  PIN_LICENCE,
+} from '@/cube/shared/backend-protocol';
 
 import { signed } from '@/cube-backend/shared/crypto';
 
-import { signedTending, type Tending, tendingIn } from './tending';
+import {
+  type Brought,
+  signedTending,
+  type Tending,
+  tendingIn,
+} from './tending';
 
 const SECRET = 'a-secret-of-at-least-thirty-two-characters';
 const NOW = new Date('2026-12-28T12:00:00Z');
 const HIDE: Tending = { room: '20/3/3', seq: 41, fate: 'hidden' };
+const BROUGHT: Brought = {
+  by: 'm'.repeat(43),
+  at: 5000,
+  licence: PIN_LICENCE,
+  strokes: [{ kind: 'marker', ink: 0, points: [7, 7] }],
+};
 
 const minutesOn = (minutes: number): Date =>
   new Date(NOW.getTime() + minutes * 60_000);
@@ -20,6 +35,12 @@ describe('a signed tending', () => {
     const token = await signedTending(SECRET, HIDE, NOW);
     assert.deepEqual(await tendingIn(SECRET, token, minutesOn(4.9)), HIDE);
     assert.equal(await tendingIn(SECRET, token, minutesOn(5)), null);
+  });
+
+  it('says what of another world’s to hang, and whose it is', async () => {
+    const said: Tending = { room: '20/3/3', brought: BROUGHT };
+    const token = await signedTending(SECRET, said, NOW);
+    assert.deepEqual(await tendingIn(SECRET, token, NOW), said);
   });
 
   it('says nothing under another secret, or with no signature', async () => {
@@ -52,6 +73,8 @@ describe('a signed tending', () => {
       { room: '20/3/3', seq: 41, strokes },
       { ...HIDE, fate: 'burnt' },
       { ...HIDE, strokes: null },
+      { room: '20/3/3', brought: { ...BROUGHT, by: NOBODYS_ID } },
+      { room: '20/3/3', brought: { ...BROUGHT, licence: undefined } },
     ];
     await Promise.all(
       wrong.map(async (claims) => {

@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
   type InRoom,
   maze,
-  mazeDoored,
+  mazeBuilt,
   planted,
   type Quad,
   restroomsFrom,
@@ -21,7 +21,7 @@ import { type Fitted, fittedIn } from './fitted';
 import { pinSpotIn, restroomThings } from './restroom';
 
 const rolled = maze(planted);
-const walls = mazeDoored(rolled);
+const walls = mazeBuilt(rolled);
 const found = traits(planted.seed);
 
 /** What a test looks at in a restroom: what is told of it, and what is drawn there. */

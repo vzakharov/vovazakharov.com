@@ -49,13 +49,13 @@ export function createStage(
   ink: InkDrawn,
 ): Stage {
   const drawn = (scenery: Scenery, kind: 'faces' | 'walkers'): Drawn | null =>
-    drawnOf(device, scenery, (n) => programOf(n)[kind]);
+    drawnOf(device, scenery, (worn) => programOf(worn)[kind]);
 
   let rooms: Drawn | null = null;
   let moving: Drawn | null = null;
   let walkers: Drawn | null = null;
   const hung = (kind: 'boards' | 'badges'): BoardsDrawn =>
-    createBoardsDrawn(device, texturing(), (n) => programOf(n)[kind]);
+    createBoardsDrawn(device, texturing(), (worn) => programOf(worn)[kind]);
   const boards = hung('boards');
   const held = hung('boards');
   const badges = hung('badges');

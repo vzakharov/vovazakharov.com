@@ -11,13 +11,7 @@ import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
 import { endOf, type Life } from '@/cube-backend/features/beings';
 
 import { framesIn, isSo, once } from './rehearsal-cues';
-import {
-  beingSeenBy,
-  entered,
-  entriesOf,
-  isOfBeing,
-  newsOf,
-} from './rehearsal-heard';
+import { beingSeenBy, entered, entriesOf, isOfBeing } from './rehearsal-heard';
 import type { PlayerPage } from './rehearsal-page';
 import { eyeBy, eyeByBox, nthIn, settingsOf } from './rehearsal-places';
 import type { Clocked, Rig } from './rehearsal-rig';
@@ -33,7 +27,7 @@ export const FLOOR = Number(flag('floor') ?? '20');
  * How fast the clock goes, against the machine's, in a scene no card draws, and
  * in what is played `closely` whatever draws it.
  */
-export const SLOWLY = 0.1;
+const SLOWLY = 0.1;
 
 const settings = await settingsOf(FLOOR, 40);
 
@@ -192,30 +186,25 @@ export const onToAll = async (rig: Clocked): Promise<Life[]> => {
   return onToAll(rig);
 };
 
-/**
- * A minute on, once all of `pages` have heard of the being again: a page takes
- * a leap that long for a dead connection, and opens another.
- */
+/** How often `page` has heard where a being is. */
+const timesHeardOf = async (page: PlayerPage): Promise<number> =>
+  (await page.heard()).filter((said) => isOfBeing(said)).length;
+
+/** A minute on, once all of `pages` have heard where the being is by then. */
 export async function minuteOn(
   { goOn, hurry, worldNow }: Stage,
   pages: readonly PlayerPage[],
 ): Promise<void> {
-  const welcomes = await Promise.all(
-    pages.map(async (page) => (await newsOf(page, 'welcome')).length),
+  const before = await Promise.all(
+    pages.map(async (page) => timesHeardOf(page)),
   );
   await hurry(worldNow() + 60_000, 1);
   await Promise.all(
     pages.map(async (page, index) =>
-      once(async () => {
-        const heard = await page.heard();
-        const last = heard.findLastIndex(
-          (said) => 'news' in said && said.news === 'welcome',
-        );
-        return (
-          (await newsOf(page, 'welcome')).length > (welcomes[index] ?? 0) &&
-          heard.slice(last).some((said) => isOfBeing(said))
-        );
-      }, 'A page never heard of it again'),
+      once(
+        async () => (await timesHeardOf(page)) > (before[index] ?? 0),
+        'A page never heard of it again',
+      ),
     ),
   );
   await goOn();

@@ -10,9 +10,9 @@ import {
   HOP_TIME,
   hopAt,
   intoShaft,
-  LAND_AT,
-  LAND_SPEED,
+  landAt,
   LANDING_TIME,
+  landSpeed,
   onHole,
   SHAFT_STRAY,
 } from './fall';
@@ -22,15 +22,19 @@ const quarter = { qx: 1, qy: 0 } as const;
 const middle = { u: 0.75, v: 0.25 };
 
 describe('the hop', () => {
-  it('leaves the slab, is back level at HOP_TIME, and reaches the slab below at LAND_AT', () => {
-    assert.equal(feetAt(0), 0);
-    assert.ok(feetAt(HOP_TIME / 2) > 0.01);
-    assert.ok(Math.abs(feetAt(HOP_TIME)) < 1e-12);
-    assert.ok(feetAt(LAND_AT - 0.01) > -DROP);
-    assert.ok(Math.abs(feetAt(LAND_AT) + DROP) < 1e-12);
-    assert.equal(feetAt(LAND_AT + 1), -DROP);
-    const slope = (feetAt(LAND_AT) - feetAt(LAND_AT - 1e-6)) / 1e-6;
-    assert.ok(Math.abs(slope + LAND_SPEED) < 1e-4);
+  it('leaves the slab, is back level at HOP_TIME, and reaches the slab below at landAt', () => {
+    for (const over of [0, -0.2]) {
+      const lands = landAt(over);
+      const feet = (t: number): number => feetAt(t, over);
+      assert.equal(feet(0), over);
+      assert.ok(feet(HOP_TIME / 2) > over + 0.01);
+      assert.ok(Math.abs(feet(HOP_TIME) - over) < 1e-12);
+      assert.ok(feet(lands - 0.01) > -DROP);
+      assert.ok(Math.abs(feet(lands) + DROP) < 1e-12);
+      assert.equal(feet(lands + 1), -DROP);
+      const slope = (feet(lands) - feet(lands - 1e-6)) / 1e-6;
+      assert.ok(Math.abs(slope + landSpeed(over)) < 1e-4);
+    }
   });
 
   it('takes a small body, not a whole one, and only at the hole', () => {
@@ -52,7 +56,7 @@ describe('the hop', () => {
     assert.equal(to.v, from.v);
     assert.deepEqual(hopAt(from, to, 0), from);
     assert.deepEqual(hopAt(from, to, HOP_TIME), to);
-    assert.deepEqual(hopAt(from, to, LAND_AT), to);
+    assert.deepEqual(hopAt(from, to, landAt(0)), to);
     assert.deepEqual(intoShaft(middle, quarter), middle);
   });
 });

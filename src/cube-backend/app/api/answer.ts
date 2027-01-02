@@ -38,7 +38,11 @@ import {
   verifiedGoogleId,
 } from '@/cube-backend/shared/google';
 import { sealed } from '@/cube-backend/shared/session';
-import { type Tending, tendingIn } from '@/cube-backend/shared/tending';
+import {
+  type Tending,
+  tendingIn,
+  type TendRefusal,
+} from '@/cube-backend/shared/tending';
 import {
   admitted,
   retired,
@@ -58,8 +62,8 @@ export type Answering = WithAccounts & {
   ledger: () => Promise<string>;
   /** What is drawn in the restroom of a room key, as the JSON of a `Drawing`, `null` where there is nothing to show. */
   drawn: (room: string) => Promise<string>;
-  /** Has the world do something to a drawing; false where it is not as it was then. */
-  tend: (tending: Tending) => Promise<boolean>;
+  /** Has the world do something to a drawing, or says why it would not. */
+  tend: (tending: Tending) => Promise<TendRefusal | null>;
   /** Whether a claim on a cubon still gets anybody it, by the claim's text, as the JSON `claimableSchema` reads. */
   claimable: (claim: string) => Promise<string>;
   /** Has the world give a player cubons, or says why it would not. */
@@ -192,6 +196,15 @@ async function signedIn<Said>(
   return said;
 }
 
+/** A 204 where it was done, or a 409 with why not, in the words `errors` has for the `refusal`. */
+const answered = <Refused extends string>(
+  refusal: Refused | null,
+  errors: Readonly<Record<Refused, string>>,
+): Response =>
+  refusal === null
+    ? new Response(null, { status: 204 })
+    : Response.json({ error: errors[refusal] }, { status: 409 });
+
 const GRANT_ERRORS: Readonly<Record<GrantRefusal, string>> = {
   stranger: 'Nobody of this public ID has signed in',
   twice: 'A cubon of these has been granted before',
@@ -202,36 +215,40 @@ async function grant(request: Request, context: Answering): Promise<Response> {
   const granting = await signedIn(grantIn, request, context);
   const refusal = await context.grant(granting);
   context.log.info('granted', { count: granting.cubons.length, refusal });
-  return refusal === null
-    ? new Response(null, { status: 204 })
-    : Response.json({ error: GRANT_ERRORS[refusal] }, { status: 409 });
+  return answered(refusal, GRANT_ERRORS);
 }
 
 /** What the log says of `tending`, which is none of the strokes. */
 function toldOf(tending: Tending) {
   if ('fate' in tending) return pick(tending, 'room', 'fate');
+  if ('by' in tending) return pick(tending, 'room', 'by');
+  if ('brought' in tending) {
+    const { room, brought } = tending;
+    return { room, brought: pick(brought, 'by', 'at') };
+  }
   const { room, strokes } = tending;
   return { room, isRedrawn: strokes !== null };
 }
 
+const TEND_ERRORS: Readonly<Record<TendRefusal, string>> = {
+  changed: 'The drawing is gone, or was changed since this was signed',
+  living: 'A creature climbs out of it, so its strokes are in the code',
+  unmade: 'No creature climbs out of it, so it stays its player’s',
+  signed: 'It is another player’s',
+  taken: 'The room is sold, or a drawing hangs in it',
+  'no-restroom': 'The room is no restroom',
+  twice: 'The drawing hangs in this world already',
+};
+
 /**
- * `POST /drawing`: does to a drawing what `token`, a `signedTending`, says. A
- * 409 where it was changed since that was signed, or has been done already, and
- * where the code has its strokes.
+ * `POST /drawing`: does to a drawing what `token`, a `signedTending`, says, or
+ * answers with a 409 and why not.
  */
 async function tend(request: Request, context: Answering): Promise<Response> {
   const tending = await signedIn(tendingIn, request, context);
-  const isDone = await context.tend(tending);
-  context.log.info('tended', { ...toldOf(tending), isDone });
-  return isDone
-    ? new Response(null, { status: 204 })
-    : Response.json(
-        {
-          error:
-            'The drawing is not as it was when this was signed, or its strokes are in the code',
-        },
-        { status: 409 },
-      );
+  const refusal = await context.tend(tending);
+  context.log.info('tended', { ...toldOf(tending), refusal });
+  return answered(refusal, TEND_ERRORS);
 }
 
 /**

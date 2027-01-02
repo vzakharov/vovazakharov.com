@@ -1,6 +1,6 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { SignKind } from '@/cube/entities/world';
+import { isSold, type SignKind } from '@/cube/entities/world';
 import type { AtlasCopy } from '@/cube/features/atlas';
 
 import type { COPY } from '../../../copy';
@@ -100,8 +100,7 @@ export function pressHint(
   { inReach, atDoor, way }: Pressing,
 ): string {
   if (inReach === 'yours') return offer.hintYours;
-  if (inReach === 'theirs') return offer.hintTheirs;
-  if (inReach !== null) return offer.hint;
+  if (inReach !== null) return isSold(inReach) ? offer.hintTheirs : offer.hint;
   if (atDoor) return door.open;
   return way === null ? '' : ways[way];
 }

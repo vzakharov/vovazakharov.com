@@ -27,7 +27,10 @@ const SETTING: Setting = {
   doors: [false, false, false, false],
   hole: null,
   grain: 1,
+  plenty: 1,
   isRestroom: false,
+  isByTrack: false,
+  dress: ROOM.n,
 };
 const WOOD = { stuff: 'wood' } as const;
 

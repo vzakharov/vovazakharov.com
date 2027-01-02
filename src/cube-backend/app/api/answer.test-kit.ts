@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util';
+
 import { logger } from '@/backend/shared/log';
 import { recorder } from '@/backend/shared/log/index.test-only';
 
@@ -10,7 +12,7 @@ import {
 
 import type { Granting, GrantRefusal } from '@/cube-backend/shared/cubon-seals';
 import { GOOD_TOKEN as token } from '@/cube-backend/shared/google/index.test-only';
-import type { Tending } from '@/cube-backend/shared/tending';
+import type { Tending, TendRefusal } from '@/cube-backend/shared/tending';
 import { accountsInMemory } from '@/cube-backend/entities/account/index.test-only';
 
 import type { Forgotten } from '../live/asked';
@@ -45,11 +47,12 @@ export function worker({ isPreview = false } = {}) {
   const log = logger(sink, { ray: 'r1' });
   const forgotten: Forgotten[] = [];
   const tended: Tending[] = [];
-  /** Does what it is told once, as the world does by the `seq` it moves on. */
-  const tend = async (tending: Tending): Promise<boolean> => {
-    const isNews = tended.every(({ seq }) => seq !== tending.seq);
-    if (isNews) await Promise.resolve(tended.push(tending));
-    return isNews;
+  /** Does each thing it is told once, as the world does. */
+  const tend = async (tending: Tending): Promise<TendRefusal | null> => {
+    if (tended.some((done) => isDeepStrictEqual(done, tending)))
+      return 'changed';
+    await Promise.resolve(tended.push(tending));
+    return null;
   };
   const granted: Granting[] = [];
   /** Grants a cubon once, as the world does by its ID. */

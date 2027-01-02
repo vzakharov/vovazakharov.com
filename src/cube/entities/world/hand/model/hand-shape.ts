@@ -202,15 +202,24 @@ export const PALM: readonly Slice[] = [
   [10.5, 0, 3.6, 0.03],
 ];
 
-/** The sleeve from `long` up the arm to its cuff, which closes on the wrist. */
-export const sleeveOf = (long: number): readonly Slice[] => [
-  [-long, 0, 4.4, 3.6],
-  [-12, 0, 3.9, 3],
-  [-3.4, 0, 3.6, 2.5],
+/** The sleeve's end, which closes on the wrist, and the slice of it farthest up the arm. */
+export const WRISTBAND_FROM: Slice = [-3.4, 0, 3.6, 2.5];
+export const WRISTBAND: readonly Slice[] = [
+  WRISTBAND_FROM,
   [-3.2, 0, 3.85, 2.75],
   [-1.2, 0, 3.85, 2.75],
   [-0.9, 0, 3.4, 2.3],
   [-0.8, 0, 2.8, 1.5],
+];
+
+/** A sleeve's half-sizes, wide and thick, where it comes into sight. */
+export const ARM_GIRTH = [4.4, 3.6] as const;
+
+/** The sleeve from `long` up the arm to its cuff. */
+export const sleeveOf = (long: number): readonly Slice[] => [
+  [-long, 0, ...ARM_GIRTH],
+  [-12, 0, 3.9, 3],
+  ...WRISTBAND,
 ];
 
 /** A short sleeve's cuff alone, from inside the arm it ends to the wrist. */

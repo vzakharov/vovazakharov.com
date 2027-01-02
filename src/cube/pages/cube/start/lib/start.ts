@@ -4,14 +4,17 @@ import {
   decodeAddress,
   encodeAddress,
   floorsOf,
+  groundAt,
   type Hatched,
   outOfWalls,
   planted,
   type Pose,
   type Posed,
+  type Standing,
 } from '@/cube/entities/world';
 import { EYE_HEIGHT, plantedWalls } from '@/cube/features/player';
 
+import type { Sought } from '../../seeking';
 import { type Follow, followAddress } from './fragment';
 import { PLAY_QUERY } from './play';
 import { WOKEN } from './woken-link';
@@ -48,7 +51,8 @@ export type WithHome = {
  * that hatch was earned, so that the walk's address may be written back. One
  * that starts `ashore` first stands at `pose` once it has climbed in.
  * `isArrival` says that an address led there, no walk or trip before it, which
- * the world may tax.
+ * the world may tax. One that `seeks` a creature goes on from wherever that is by
+ * the time there is anything to see.
  */
 export type Start = Posed &
   Hatched &
@@ -56,11 +60,18 @@ export type Start = Posed &
   Partial<WithHome> & {
     resumable: boolean;
     isArrival?: true;
+    seeks?: Sought;
   };
 
 /** `pose`, out of the corner a slanted wall has closed since somebody last stood there. */
 export const walkable = (pose: Pose): Pose =>
   outOfWalls(plantedWalls.slants, pose, BODY_RADIUS);
+
+/** Somebody whole on their feet where `pose` is, or as near it as they can be. */
+export function onFeet(pose: Standing): Pose {
+  const at = walkable({ ...pose, eyeAbove: EYE_HEIGHT, scale: 1 });
+  return { ...at, eyeAbove: EYE_HEIGHT + groundAt(plantedWalls, at) };
+}
 
 /** Whether a script opened the page, by the URL. */
 export const isScripted = (): boolean =>
@@ -115,7 +126,7 @@ export async function startOf(
   if (address === null) return null;
   const { at, ...fallen } = address;
   return {
-    pose: walkable({ ...at, eyeAbove: EYE_HEIGHT, scale: 1 }),
+    pose: onFeet(at),
     ...fallen,
     resumable: true,
     ashore: null,

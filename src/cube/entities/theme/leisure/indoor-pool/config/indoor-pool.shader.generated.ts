@@ -3,8 +3,9 @@
 
 import { HASH, wgsl } from '@/gpu/shared/shader';
 
+import { CAUSTICS } from '@/nature/shared/water';
+
 import { CORE, FINISH, GRADE, LIGHT, STUFF } from '../../../kit';
-import { SHAPE } from '../../shape';
 
 export const INDOOR_POOL_SHADER = wgsl(
   'cube/entities/theme/leisure/indoor-pool/config/indoor-pool',
@@ -121,5 +122,5 @@ fn themeLens(l: Lens) -> vec3f {
   STUFF,
   LIGHT,
   GRADE,
-  SHAPE,
+  CAUSTICS,
 );

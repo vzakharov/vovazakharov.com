@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import type { Seen } from '@/gpu/shared/view';
 
 import type { AtEpoch } from '@/cube/shared/lib/clock';
@@ -90,15 +92,10 @@ export function createPortalView({
   let building: string | null = null;
   let pending = Promise.resolve();
 
-  const show = async (
-    key: string,
-    way: Facing,
-    far: Facing,
-    epochMs: number,
-  ): Promise<void> => {
+  const show = async (key: string, way: Facing, far: Facing): Promise<void> => {
     const beyond = roomBeyond(far);
     const frame = poseIn(beyond);
-    await readyAhead(beyond, epochMs);
+    await readyAhead(beyond);
     if (building !== key) return;
     const mesh = await build(frame, copy, lots(), null, far);
     const rooms = mesh.faces(null, emptied());
@@ -123,7 +120,7 @@ export function createPortalView({
       const key = `${wayKey(way)}>${wayKey(far)}`;
       if (shown?.key !== key && building !== key) {
         building = key;
-        pending = show(key, way, far, epochMs).catch(onError);
+        pending = show(key, way, far).catch(onError);
       }
       if (shown === null || wayKey(shown.way) !== wayKey(way)) return null;
       const placing = beyondOf(frame, way, shown.far);
@@ -144,6 +141,7 @@ export function createPortalView({
           fire: litFrom(roomBeyond(shown.far), people?.fires ?? []),
           // No drawing hangs in the rooms beyond a portal.
           lamps: null,
+          ...pick(view, 'bulbs'),
         },
         opening: doorwayOpening(placing.to, way),
         door: mesh.stood([...doorFrame(door), ...leaf]),

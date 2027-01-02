@@ -4,6 +4,7 @@
  * messages are `backend-protocol`'s; who is signed in is `account`'s.
  */
 
+export { drawingsNow } from './lib/drawings-now';
 export { NOBODY_SIGNED_IN } from './lib/nobody';
 export { type Run, runAt, type Spent } from './lib/spent';
 export { dueIn, type Owing, type Owned, type Told, toldFrom } from './lib/told';

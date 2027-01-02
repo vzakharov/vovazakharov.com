@@ -52,8 +52,9 @@ export const LEFT_ON = new Set<Stood['thing']>([
 ]);
 
 /**
- * How many rooms there are to one with a find in it, on every floor. A find is
- * small enough to be missed more often than seen, so few of them are taken.
+ * How many rooms of a `plenty` of 1 there are to one with a find in it, on
+ * every floor. A find is small enough to be missed more often than seen, so few
+ * of them are taken.
  */
 export const ONE_ROOM_IN = 16;
 
@@ -80,6 +81,13 @@ const LIFT = 0.0005 / ROOM_METRES;
 const OFF_WALLS = 0.001 / ROOM_METRES;
 
 const unitRoll = roll.uniform(0, 1);
+
+/** Whether what one in `oneIn` rooms has is in this one, by its roll `here`. */
+export const isThere = (
+  here: number,
+  oneIn: number,
+  { plenty }: Setting,
+): boolean => here * oneIn < plenty;
 
 /** A room's spots for a thing, in the order they are tried: which of its tops, where on it, and which way. */
 export const SPOTS = roll.over(
@@ -127,8 +135,12 @@ export function floorUnder({ room }: Setting, over: readonly Quad[]): Top {
 /** How far from the hole and from a slanted wall a thing on the floor lies: a step. */
 const STEP_OFF = 0.06;
 
-/** Whether `[x, z]` is a step from `setting`'s hole, and on this side of its slanted walls. */
-export const isBareFloor = ({ hole, cuts }: Setting, [u, , v]: Vec3): boolean =>
+/** Whether `[x, z]` is a step from `setting`'s hole, and on this side of its slanted walls; nowhere by a track. */
+export const isBareFloor = (
+  { hole, cuts, isByTrack }: Setting,
+  [u, , v]: Vec3,
+): boolean =>
+  !isByTrack &&
   (hole === null || fromHole({ u, v }, hole) > HOLE_SIDE / 2 + STEP_OFF) &&
   !CORNERS.some((corner) => cuts[corner] && isPast({ u, v }, corner, STEP_OFF));
 
@@ -228,7 +240,7 @@ export function findIn(
   decor: readonly Furnishing[],
 ): Find | null {
   const { matchbox } = rollWith(Rolls, pathHash(String(setting.grain)));
-  if (matchbox.here * ONE_ROOM_IN >= 1) return null;
+  if (!isThere(matchbox.here, ONE_ROOM_IN, setting)) return null;
   const things = stoodIn(setting, decor);
   const tops = topsOf(things);
   const floor = floorUnder(

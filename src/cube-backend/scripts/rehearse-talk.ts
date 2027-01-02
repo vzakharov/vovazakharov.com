@@ -19,7 +19,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import type { Talked } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
-import type { Pose, Vec3 } from '@/cube/entities/world';
+import type { Vec3 } from '@/cube/entities/world';
 import { lineFor, utter, voiceOf, wavOf } from '@/cube/features/voice';
 
 import { framesIn, FROM, once } from './lib/rehearsal-cues';
@@ -34,12 +34,6 @@ import { inTurn } from '@/scene/scripts/lib/in-turn';
 const FRAMES = framesIn('talk');
 const TALK_FLOOR = Number(flag('floor') ?? '10');
 const RATE = 48_000;
-/**
- * How finely the pages are drawn while anybody talks, and for a frame: speech
- * goes as fast as it is said, whatever a page takes to draw.
- */
-const TALKING = 0.1;
-const SHOT = 0.6;
 /** How long the key is held to mute everybody, by the machine's own clock, in milliseconds. */
 const HELD_MS = 900;
 /** How long after the key is let go a frame shows the bubble gone and the signs still in the air, in milliseconds. */
@@ -91,13 +85,6 @@ const met = async (page: PlayerPage): Promise<void> =>
     return (bodies.at(-1)?.pose ?? null) !== null;
   }, 'The two never met');
 
-/** Has `page` opened with its player at `pose`, where it is shot from. */
-const stands = async (page: PlayerPage, pose: Pose): Promise<void> => {
-  await page.drawAt(SHOT);
-  await page.standAt(pose);
-  await page.drawAt(TALKING);
-};
-
 const kept = fs.mkdtempSync(path.join(os.tmpdir(), 'cube-talk-'));
 const microphone = path.join(kept, 'said.wav');
 fs.writeFileSync(
@@ -121,8 +108,8 @@ await rehearsed(
       await send('Emulation.setFocusEmulationEnabled', { enabled: true });
     });
     const before = eyeOn(room, LOOKS.u, LOOKS.v, headAt(TALKS));
-    await stands(talks, eyeOn(room, TALKS.u, TALKS.v, headAt(LOOKS)));
-    await stands(looks, before);
+    await talks.standAt(eyeOn(room, TALKS.u, TALKS.v, headAt(LOOKS)));
+    await looks.standAt(before);
     await inTurn([talks, looks], met);
 
     /**
@@ -136,10 +123,8 @@ await rehearsed(
         { page: looks, name: 'seen' },
       ];
       await inTurn(whose, async ({ page, name }) => {
-        await page.drawAt(SHOT);
         await page.drawn(6);
         await page.shoot(path.join(FRAMES, `talk-${what}-${name}.jpg`));
-        await page.drawAt(TALKING);
       });
       await hurry(worldNow(), 1);
     };
@@ -197,7 +182,7 @@ await rehearsed(
     await letGo();
     await shoot('hushed', POPPED_MS);
 
-    await stands(looks, eyeOn(room, BEHIND.u, BEHIND.v, headAt(TALKS)));
+    await looks.standAt(eyeOn(room, BEHIND.u, BEHIND.v, headAt(TALKS)));
     await sounds(looks);
     await inTurn([talks, looks], met);
     await talkFor(25);

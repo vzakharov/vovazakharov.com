@@ -6,6 +6,7 @@ import type { WithChildren, WithOnClose } from '@/kernel/shared/typings';
 
 import { Question } from '@/cube/shared/ui';
 
+import { PaperTick } from '../../held-paper';
 import type { WithJotterCopy } from '../../pens';
 import classes from './pin-consent.module.scss';
 
@@ -50,6 +51,7 @@ export function PinConsent({ price, copy, onAgree, onClose }: PinConsentProps) {
         })}
       </p>
       <p>{consent.own}</p>
+<<<<<<< HEAD
       <label className={classes['remember']} htmlFor="pin-consent-remember">
         <input
           id="pin-consent-remember"
@@ -63,5 +65,27 @@ export function PinConsent({ price, copy, onAgree, onClose }: PinConsentProps) {
         <span>{consent.remember}</span>
       </label>
     </Question>
+=======
+      <PaperTick
+        label={consent.remember}
+        isTicked={isForGood}
+        onTick={setIsForGood}
+      />
+      <div className={classes['answers']}>
+        <button ref={declineRef} type="button" onClick={onClose}>
+          {consent.decline}
+        </button>
+        <button
+          type="button"
+          className={classes['agree']}
+          onClick={() => {
+            onAgree(isForGood);
+          }}
+        >
+          {fillSlots(consent.agree, { price })}
+        </button>
+      </div>
+    </dialog>
+>>>>>>> origin/main
   );
 }

@@ -6,6 +6,13 @@
 
 export { ARM_REACH, bearing, canTouch, footAt } from './model/arm';
 export { radiusAt } from './model/body';
+export {
+  CLIMB_TIME,
+  climbAhead,
+  climbing,
+  handsUpAt,
+  LEAN_TIME,
+} from './model/climb';
 export { type Cue, type Cued, NO_CUES } from './model/cue';
 export {
   ajarOf,
@@ -52,6 +59,8 @@ export { pinning, pinTo } from './model/pinning';
 export {
   type Acting,
   askedOf,
+  type Climbing,
+  type Dropping,
   type Holed,
   isStanding,
   noWalk,
@@ -64,6 +73,14 @@ export {
 } from './model/player';
 export { canPress } from './model/press';
 export { outOf } from './model/putting';
+export {
+  heldBack,
+  isSliding,
+  raised,
+  slipAt,
+  slipsAfter,
+  sunk,
+} from './model/slip';
 export {
   type Answered,
   type Holding,
@@ -99,10 +116,12 @@ export {
   thrownAfter,
   type WithThrown,
 } from './model/thrown';
+export { headTipOf } from './model/tipped';
 export { type View, viewOf } from './model/view';
 export { upToView, type Viewing } from './model/viewing';
 export {
   plantedMaze,
+  plantedPace,
   plantedSetting,
   plantedTraits,
   plantedWalls,

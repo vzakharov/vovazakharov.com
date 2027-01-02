@@ -1,6 +1,6 @@
-import { clamp01 } from '@/scene/shared/lib/ease';
+import { amid, clamp01 } from '@/scene/shared/lib/ease';
 
-import { amid, type Gesture, gestured, HOLDING_ON } from '../../figure';
+import { type Gesture, gestured, HOLDING_ON } from '../../figure';
 import { LAPPED_UP, POURS } from '../../night';
 import { type Act, blip, CROSS, shaken, SHAKES } from './idle';
 

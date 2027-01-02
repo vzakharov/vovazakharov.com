@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { DEEPEST_FLOOR } from '../../maze';
+import { DEEPEST_FLOOR } from '../../floor';
 import { numbered } from '../../maze/index.test-only';
-import { parent } from '../../wall';
+import { parent } from './room';
 import { roomNumber } from './room-number';
 
 describe('roomNumber', () => {

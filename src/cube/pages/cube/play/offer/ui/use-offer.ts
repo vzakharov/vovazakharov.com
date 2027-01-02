@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 
 import {
+  isSold,
   isViewers,
   type Lots,
   roomKey,
@@ -13,7 +14,7 @@ import { usePurchase } from './use-purchase';
 /** `offer` as it now stands: its room may have been sold while it is open. */
 function standing(offer: Signed, lots: Lots): Signed {
   const key = roomKey(offer.room);
-  if (!lots.sold.has(key)) return offer;
+  if (!lots.sold.has(key) || isSold(offer.sign.kind)) return offer;
   const kind = isViewers(lots, key) ? 'yours' : 'theirs';
   return { ...offer, sign: { ...offer.sign, kind } };
 }

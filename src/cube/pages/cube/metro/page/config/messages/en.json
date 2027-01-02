@@ -1,0 +1,13 @@
+{
+  "title": "The metro",
+  "description": "A station of the metro on floor 20 of the cube, a different one each time: its platform as the camera there has it now, the map on its wall, and the way in.",
+  "intro": "Floor 20 of {cube} is a metro with {stations} stations. This is one of them.",
+  "cube": "the cube",
+  "stations": "about 14 million",
+  "footage": "The platform of {station}, live",
+  "rec": "REC",
+  "unsupported": "This browser has no WebGPU, so the camera shows nothing.",
+  "map": "The map on the wall of {station}",
+  "another": "Another station",
+  "go": "Stand on this platform"
+}

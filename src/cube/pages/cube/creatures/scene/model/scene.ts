@@ -7,7 +7,7 @@ import {
   type PinSpot,
   pinSpotIn,
 } from '@/cube/features/decor';
-import type { Happening, Lasting } from '@/cube/features/happenings';
+import type { Flooding, Happening, Lasting } from '@/cube/features/happenings';
 import type { ShutIn } from '@/cube/features/voice';
 
 /** Told of the spot a creature's sheet hangs at. */
@@ -36,10 +36,13 @@ export type NightScene = OutAllNight & Settings;
  */
 export type CreatureAct = (scene: NightScene) => Happening;
 
+/** The water of a creature's that stands in a room at an instant, null where none does, or that room is too far off to be drawn. */
+export type FloodAct = (scene: NightScene) => Flooding | null;
+
 /** What a creature is long at, or about to be, that is heard: told of some seconds ahead, seen or not. */
 export type LastingAct = (
   scene: NightScene,
-) => ReadonlyArray<Lasting<'water'> & InRoomOf>;
+) => ReadonlyArray<Lasting<'water' | 'voice'> & InRoomOf>;
 
 /** What a creature cries with in its paper on the evening of a night, where that is another every night. */
 export type CryOfNight = {

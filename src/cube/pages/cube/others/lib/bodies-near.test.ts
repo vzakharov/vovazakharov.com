@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
   maze,
-  mazeDoored,
+  mazeBuilt,
   planted,
   type Pose,
   type Room,
@@ -15,7 +15,7 @@ import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 import { beingsHeard, showersNear } from './bodies-near';
 import type { Body } from './visitors';
 
-const walls = mazeDoored(maze(planted));
+const walls = mazeBuilt(maze(planted));
 const rolled = traits(planted.seed);
 const settingAt = (room: Room) => settingOf(walls, rolled, room, null);
 

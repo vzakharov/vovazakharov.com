@@ -6,7 +6,7 @@ import { idOf, type Page, type standing, within } from './world.test-kit';
 export const ANNA = idOf(1);
 
 export const LEFT: Room = { n: 20, x: 300n, y: 300n };
-export const FAR: Room = { n: 20, x: 340n, y: 300n };
+export const FAR: Room = { n: 20, x: 343n, y: 300n };
 /** The room of floor 1, which the island is about. */
 export const FIRST: Room = { n: 1, x: 0n, y: 0n };
 /** What the first one of an hour costs, and every trip to a room of one's own. */

@@ -241,15 +241,7 @@ await rehearsed(async (rig) => {
   await page.press('KeyI');
 
   // The same on a phone, whose button stands in for the key.
-  const sized = async (isPhone: boolean): Promise<void> => {
-    await page.send('Emulation.setTouchEmulationEnabled', { enabled: isPhone });
-    await page.send('Emulation.setDeviceMetricsOverride', {
-      ...(isPhone ? { width: 390, height: 780 } : { width: 800, height: 500 }),
-      deviceScaleFactor: 1,
-      mobile: isPhone,
-    });
-  };
-  await sized(true);
+  await page.phoned(true);
   await page.standAt(eyeAtSpot(0.45));
   await page.drawn(2);
   await shoot('phone');
@@ -260,7 +252,7 @@ await rehearsed(async (rig) => {
   await sheetIsUp(page);
   await page.drawn(2);
   await shoot('phone-sheet');
-  await sized(false);
+  await page.phoned(false);
 
   // In the stall, by the place for it, a press brings out the sheet with the
   // price under it, and no word of the tax for turning up there from the lab,
