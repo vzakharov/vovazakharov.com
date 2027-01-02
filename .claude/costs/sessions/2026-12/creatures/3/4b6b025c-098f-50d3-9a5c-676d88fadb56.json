@@ -1,0 +1,131 @@
+{
+  "total": {
+    "inputTokens": 371,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 188800,
+    "cacheReadTokens": 3850216,
+    "outputTokens": 17959,
+    "thinkingTokens": 4901,
+    "responses": 23,
+    "costUsd": 2.63538314
+  },
+  "estimate": {
+    "at": "2027-01-02T04:19:12.280Z",
+    "subjectLine": "chore: find why Karen's card led to an empty room",
+    "parts": [
+      {
+        "hours": 0.5,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "Telling a missing creature from one still walking takes working out her night room by room and comparing it with what the live slot draws."
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2027-01-02T04:12:43.979Z",
+    "contextTokens": 129364,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 63159,
+      "cacheReadTokens": 405555,
+      "outputTokens": 1493,
+      "thinkingTokens": 62,
+      "responses": 4,
+      "costUsd": 0.6162749999999999
+    }
+  },
+  "sessionId": "4b6b025c-098f-50d3-9a5c-676d88fadb56",
+  "branch": "creatures",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/relay take creatures — the three creatures are on slot 3, and the draft pull request into main is open",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkBkV85aemE7qr1yj66",
+  "operator": "vzakharov",
+  "firstResponseAt": "2027-01-02T04:12:17.478Z",
+  "lastResponseAt": "2027-01-02T04:19:20.694Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 42,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 188800,
+    "cacheReadTokens": 3843982,
+    "outputTokens": 17792,
+    "thinkingTokens": 4901,
+    "responses": 22,
+    "costUsd": 2.6352044
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 42,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 188800,
+      "cacheReadTokens": 3843982,
+      "outputTokens": 17792,
+      "thinkingTokens": 4901,
+      "responses": 22,
+      "costUsd": 2.6352044
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 329,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 6234,
+      "outputTokens": 167,
+      "thinkingTokens": 0,
+      "responses": 1,
+      "costUsd": 0.00017873999999999999
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 23,
+    "matched": 22,
+    "matchedTableUsd": 2.6352044,
+    "matchedEventUsd": 2.6352044,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 329,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 6234,
+        "outputTokens": 167,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.00017873999999999999
+      }
+    },
+    "lastAt": "2027-01-02T04:19:20.703Z"
+  },
+  "operatorWords": {
+    "chat": 46,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 235,
+    ".json": 7,
+    ".ts": 17070,
+    ".yaml": 26,
+    ".wgsl": 264,
+    ".scss": 95,
+    ".tsx": 70
+  }
+}
