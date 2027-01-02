@@ -133,19 +133,10 @@ fn mural(s: Surf) -> Material {
   return coated(s, polished(colour, 0.14), brush, bare(s));
 }
 
-/// The ceilings whose sky slides the wrong way: one room in this many.
-const WRONG_WAY_ONE_IN = 1u;
-
 /// The point of a sky \`depth\` metres above the ceiling that the eye sees
-/// through it, metres east and south. A sky that slides the wrong way looks
-/// right until the eye moves, and a step forward then moves its clouds as a
-/// step back should.
+/// through it, metres east and south.
 fn above(s: Surf, depth: f32) -> vec2f {
-  let out = s.view.xz * s.far;
-  let eye = s.uv - out;
-  let isWrong = hashOf(s.seed, 0x94u) % WRONG_WAY_ONE_IN == 0u;
-  return
-    select(eye, -eye, isWrong) + out + s.view.xz / max(s.view.y, 0.05) * depth;
+  return s.uv + s.view.xz / max(s.view.y, 0.05) * depth;
 }
 
 /// More sky overhead, its clouds standing above the ceiling, and nailed flat
