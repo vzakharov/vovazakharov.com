@@ -10,11 +10,13 @@
  * A test is picked when
  *
  * - **it, or anything it imports, changed**, through any number of imports. A
- *   source file whose code is the same with its comments and layout set aside
- *   has not changed;
+ *   source file whose code is the same with its types, comments and layout set
+ *   aside has not changed, types being the type check's to hold; one added or
+ *   deleted always has;
  * - **something it declares it reads changed** (`scripts/lib/test-reads.ts`),
- *   comments included, since it may read the text. A declared path is followed
- *   through its own imports, as a script the test spawns; a glob is not;
+ *   types and comments included, since it may read the text. A declared path is
+ *   followed through its own imports, as a script the test spawns; a glob is
+ *   not;
  * - **it can read files and does not say which**. It then always runs, so a
  *   forgotten declaration costs time rather than a missed break;
  * - **what every test stands on changed** (`isGround` in
