@@ -1,3 +1,4 @@
+import { pick } from '@/kernel/shared/lib/collections';
 import type { Ramped, Ranged } from '@/kernel/shared/typings';
 
 import type { Passing } from '@/cube/entities/world';
@@ -36,11 +37,11 @@ export function strollOf(
 ): StrollAsked | null {
   const { name, strolls } = creature;
   if (strolls === null) return null;
-  const { speed, stays } = strolls;
+  const going = pick(strolls, 'speed', 'stays', 'withinRooms');
   const { from, to } = awayIn(creature, strolls, nightLasts);
   const outFor = to - from;
-  if (outFor < stays.from) return null;
-  return { name, night, hangsIn, outFor, speed, stays };
+  if (outFor < strolls.stays.from) return null;
+  return { name, night, hangsIn, outFor, ...going };
 }
 
 /** Where `creature` is through all of a night: at home, in the rooms of the stroll `strolledBy` found for it, and home again, one stay after another without a gap. */

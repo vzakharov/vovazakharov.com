@@ -37,6 +37,7 @@ export {
   plantedHoled,
   plantedHoledOf,
   plantedMaze,
+  plantedPace,
   plantedSetting,
   plantedTraits,
   plantedWalls,

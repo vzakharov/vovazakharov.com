@@ -7,9 +7,9 @@
  *   pnpm rehearsals:affected --base <commit>  # against that commit
  *   pnpm rehearsals:affected --json           # their names alone, for a workflow
  *
- * A change to a file some rehearsal runs, its comments and layout set aside,
- * affects every rehearsal unless `SUBJECTS` in `scripts/lib/rehearsals.ts` says
- * whose the file is.
+ * A change to a file some rehearsal runs, its types, comments and layout set
+ * aside, affects every rehearsal unless `SUBJECTS` in
+ * `scripts/lib/rehearsals.ts` says whose the file is.
  */
 
 import { execFileSync } from 'node:child_process';

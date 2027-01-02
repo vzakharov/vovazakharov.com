@@ -124,6 +124,13 @@ const CASES: Record<string, { branch: Tree; picks: string[] }> = {
     branch: { 'src/arcade/game.ts': '// Fun.\nexport const game = 1;\n' },
     picks: [],
   },
+  'none, by a type': {
+    branch: {
+      'src/arcade/game.ts':
+        'export type Game = number;\nexport const game: Game = 1;\n',
+    },
+    picks: [],
+  },
   'none, by another app, another page or a doc': {
     branch: {
       'src/island/sea.wgsl': 'fn sea() { }\n',

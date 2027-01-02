@@ -16,6 +16,7 @@ export {
   isPinnedThere,
   isTakenIn,
   type Meddled,
+  type OfRestroom,
   type Pinned,
   type PinnedThere,
   type Purse,

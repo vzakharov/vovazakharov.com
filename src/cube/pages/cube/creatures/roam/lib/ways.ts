@@ -173,6 +173,22 @@ const bowed = (corners: readonly InRoom[]): InRoom[] =>
     });
   });
 
+/** Which two of the points a way is told by one is between, `gone` into it, and how much of the way from the one to the other; `gones` is how far along each is. */
+export function reachedIn(
+  gones: readonly number[],
+  gone: number,
+): { low: number; high: number; share: number } {
+  const held = clamp(gone, 0, gones.at(-1) ?? 0);
+  let [low, high] = [0, gones.length - 1];
+  while (high - low > 1) {
+    const middle = Math.floor((low + high) / 2);
+    if ((gones[middle] ?? 0) <= held) low = middle;
+    else high = middle;
+  }
+  const [from, to] = [gones[low] ?? 0, gones[high] ?? 0];
+  return { low, high, share: to > from ? (held - from) / (to - from) : 0 };
+}
+
 /** The way through `corners`, rounded at each. Of one point, or none that differ, there is no way to walk. */
 export function walkable(corners: readonly InRoom[]): Way {
   const points = bowed(corners);
@@ -186,16 +202,8 @@ export function walkable(corners: readonly InRoom[]): Way {
   }
   const measures = gones.at(-1) ?? 0;
   const placeAt = (gone: number): InRoom => {
-    const held = clamp(gone, 0, measures);
-    let [low, high] = [0, points.length - 1];
-    while (high - low > 1) {
-      const middle = Math.floor((low + high) / 2);
-      if ((gones[middle] ?? 0) <= held) low = middle;
-      else high = middle;
-    }
-    const [a, b] = [points[low] ?? first, points[high] ?? first];
-    const [from, to] = [gones[low] ?? 0, gones[high] ?? 0];
-    return to > from ? between(a, b, (held - from) / (to - from)) : a;
+    const { low, high, share } = reachedIn(gones, gone);
+    return between(points[low] ?? first, points[high] ?? first, share);
   };
   return {
     measures,

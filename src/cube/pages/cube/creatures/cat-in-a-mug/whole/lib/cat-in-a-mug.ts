@@ -10,6 +10,7 @@ import {
   type NightScene,
   soundingAt,
 } from '../../../scene';
+import { DRIES } from '../../../wet';
 import { bodyOf, hung } from '../../figure';
 import {
   catsNight,
@@ -22,7 +23,7 @@ import { aboutIn, wetAt } from './about';
 import type { Being } from './being';
 import { climbing } from './climb';
 import { climbHeard, doingHeard } from './heard';
-import { DRIES, dripped, splashed } from './water';
+import { dripped, splashed } from './water';
 
 /** How far the water stands off level where the mug leans so much. */
 const tiltedAt = (lean: number, more: number): number =>

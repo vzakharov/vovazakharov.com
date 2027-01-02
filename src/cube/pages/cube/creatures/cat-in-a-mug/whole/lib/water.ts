@@ -13,17 +13,16 @@ import {
   type WallMounted,
 } from '@/cube/entities/world';
 import type { Basin, Fitted } from '@/cube/features/decor';
-import { bar, block, heading, panel } from '@/cube/features/happenings';
+import { bar } from '@/cube/features/happenings';
 
 import { movedBy } from '../../../roam';
 import { offSheet } from '../../../scene';
+import { DRIES, film, flung, WATER_FALLS } from '../../../wet';
 import { BLOWS, SHAKES } from '../../acts';
 import { MUG_WATER } from '../../figure';
 import { FILLING, POURS, type Round, stoodAt, type Stretch } from '../../night';
 
 const WET = { stuff: 'plastic', tint: MUG_WATER } as const;
-/** What falls speeds up by, in room sides a second a second. */
-const FALLS = 1.96;
 
 /** How high the mug's rim is, in room sides, where water comes into it. */
 const RIM_UP = 0.137;
@@ -53,26 +52,6 @@ const beforeOf =
 /** The way along the wall something is mounted on. */
 const asideOf = ({ facing }: WallMounted): Vec3 => [facing.v, 0, -facing.u];
 
-/** A flat eight-sided film of water, `placeAt` telling where a point of it so far across and so far down is, `halves` of that being as far as it goes. */
-function film(
-  room: Room,
-  placeAt: (across: number, down: number) => Vec3,
-  [across, down]: readonly [number, number],
-): Quad[] {
-  if (Math.min(across, down) < 1e-5) return [];
-  const corner = (nth: number): Vec3 => {
-    const angle = ((nth + 0.5) / 8) * 2 * Math.PI;
-    return placeAt(across * Math.cos(angle), down * Math.sin(angle));
-  };
-  return [0, 1, 2].map((strip) =>
-    panel(
-      room,
-      [corner(strip), corner(7 - strip), corner(6 - strip), corner(strip + 1)],
-      WET,
-    ),
-  );
-}
-
 /** Water running through `points`, `wide` across towards `side`, and thinner the lower it is. */
 const running = (
   room: Room,
@@ -100,7 +79,7 @@ function filling(room: Room, basin: Basin, t: number): Quad[] {
   const spills = ramp(t, over - 1, over) * (1 - ramp(t, shuts, still));
   const arc = Array.from({ length: 6 }, (_, step): Vec3 => {
     const down = (step / 5) * Math.max(0, lip.highUp - RIM_UP);
-    const out = 0.13 * Math.sqrt((2 * down) / FALLS);
+    const out = 0.13 * Math.sqrt((2 * down) / WATER_FALLS);
     return before(0, lip.highUp - down, lip.offWall + out);
   });
   return [
@@ -108,6 +87,7 @@ function filling(room: Room, basin: Basin, t: number): Quad[] {
       room,
       (across, down) => before(across, level, pool.offWall + down),
       [pool.wide * spread, pool.deep * spread],
+      WET,
     ),
     ...(runs
       ? bar(
@@ -143,12 +123,12 @@ function filling(room: Room, basin: Basin, t: number): Quad[] {
 function pouring(room: Room, rim: Vec3, drain: WallMounted, t: number): Quad[] {
   const { from, to } = POURS;
   const flow = ramp(t, from - 0.6, from + 2) * (1 - ramp(t, to - 5, to + 0.6));
-  const takes = Math.sqrt((2 * Math.max(rim[1], 0.001)) / FALLS);
+  const takes = Math.sqrt((2 * Math.max(rim[1], 0.001)) / WATER_FALLS);
   const { u, v } = drain.facing;
   const points = Array.from({ length: 6 }, (_, step): Vec3 => {
     const s = (step / 5) * takes;
     const out = -0.16 * s;
-    return plus(rim, [out * u, -(FALLS / 2) * s * s, out * v]);
+    return plus(rim, [out * u, -(WATER_FALLS / 2) * s * s, out * v]);
   });
   const lies = ramp(t, from, from + 7) * (1 - ramp(t, to - 1, to + 18));
   const before = beforeOf(drain);
@@ -159,6 +139,7 @@ function pouring(room: Room, rim: Vec3, drain: WallMounted, t: number): Quad[] {
       room,
       (across, down) => before(across, 0.0016, 0.012 * lies + down),
       [0.062 * spread, 0.048 * spread],
+      WET,
     ),
   ];
 }
@@ -169,21 +150,11 @@ const SHAKEN = Array.from({ length: 34 }, (_, drop) => shapes.at({ drop }));
 function shaking(room: Room, at: Vec3, t: number): Quad[] {
   return SHAKEN.flatMap(({ way, out, up, after, size }) => {
     const s = t - after * (SHAKES.lasts - 0.4) - 0.2;
-    const high = at[1] + up * s - (FALLS / 2) * s * s;
-    if (s <= 0 || high <= 0.002) return [];
-    const side = 0.0034 * size;
-    return block(
-      room,
-      [at[0] + out * s * Math.cos(way), high, at[2] + out * s * Math.sin(way)],
-      [side, side * 1.5, side],
-      heading(way),
-      WET,
-    );
+    return flung(room, at, { way, out, up, size: 0.0034 * size }, s, WET);
   });
 }
 
-/** Seconds a drop spilt on the floor takes to dry. */
-export const DRIES = 75;
+/** Seconds from one drop it spills to the next. */
 const DRIPS_EVERY = 0.9;
 
 /** A drop on the floor: when it fell, where it lies, how far it spreads from there, and in how many seconds it is gone. */
@@ -215,10 +186,12 @@ const trail = (room: Room, walk: Stretch, t: number): Quad[] =>
     const gone = (t - fell) / dries;
     if (gone <= 0 || gone >= 1) return [];
     const wide = spans * Math.sqrt(1 - gone);
-    return film(room, (across, down) => plus(lies, [across, 0, down]), [
-      wide,
-      wide * 0.8,
-    ]);
+    return film(
+      room,
+      (across, down) => plus(lies, [across, 0, down]),
+      [wide, wide * 0.8],
+      WET,
+    );
   });
 
 /** The dryer's warm air, drawn as air is: three lines that waver. */

@@ -1,6 +1,6 @@
 /// <reference types="@webgpu/types" />
 
-import type { CanDispose, Sized } from '@/kernel/shared/typings';
+import type { CanDispose, Sized, Timed } from '@/kernel/shared/typings';
 
 import {
   cover,
@@ -15,6 +15,7 @@ import { inverse, type Seen } from '@/gpu/shared/view';
 
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 
+import type { WithFlood } from '../../../lens';
 import {
   BLUR_LEVELS,
   REFLECTION_SHADER,
@@ -30,6 +31,12 @@ export const MIRROR_FORMATS = [
   'rgba16float',
 ] as const satisfies readonly GPUTextureFormat[];
 
+/**
+ * What a frame's mirrors are filled by besides its scene: whether anybody walks
+ * in that, and the water standing in it, null for none, at its clock's `seconds`.
+ */
+type Mirrored = WithFlood & Timed & { walkers: boolean };
+
 export type Reflection = CanDispose & {
   /**
    * The scene pass's colour attachments for a frame `width` by `height`,
@@ -42,15 +49,15 @@ export type Reflection = CanDispose & {
   ) => GPURenderPassColorAttachment[];
   /**
    * Records the passes that fill the mirrors of the scene last drawn into
-   * `attachments`, seen as `seen`, and gives back the view of the frame they
-   * end in: the scene's light, mirrors filled, and its depth as the scene had.
-   * `stamp` is written by the last of them; `repeat` is which of the stage's
-   * encodings they are.
+   * `attachments`, seen as `seen` and through whatever water, and gives back
+   * the view of the frame they end in: the scene's light, mirrors filled, and
+   * its depth as the scene had. `stamp` is written by the last of them;
+   * `repeat` is which of the stage's encodings they are.
    */
   run: (
     encoder: GPUCommandEncoder,
     seen: Seen,
-    walkers: boolean,
+    mirrored: Mirrored,
     stamp?: GPURenderPassTimestampWrites,
     repeat?: Repeat,
   ) => GPUTextureView;
@@ -166,7 +173,7 @@ export function createReflection(device: GPUDevice): Reflection {
     run: (
       encoder,
       { viewProjection, eye },
-      walkers,
+      { walkers, flood, seconds },
       stamp,
       repeat = UNREPEATED,
     ) => {
@@ -186,6 +193,11 @@ export function createReflection(device: GPUDevice): Reflection {
         [width, height, walkers ? focal : 0, chain.levels.length - 1],
         36,
       );
+      if (flood !== null) {
+        data.set([...flood.northWest, flood.floorSide], 40);
+        data.set([...flood.dyeLight, flood.waterline], 44);
+        data.set([seconds, flood.cuts, ROOM_METRES], 48);
+      }
       device.queue.writeBuffer(view, 0, data);
       chain.fill(encoder, repeat);
       cover(encoder, reflect, [reflecting], lit, {

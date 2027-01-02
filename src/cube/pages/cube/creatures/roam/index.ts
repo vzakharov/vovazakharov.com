@@ -14,14 +14,17 @@ export {
   type Wanting,
 } from './lib/goings';
 export {
+  type AtSpot,
   facingYaw,
   gapBetween,
   movedBy,
   outFromWall,
+  outsideStall,
   type Spot,
   spotBy,
   type Standing,
 } from './lib/spots';
+export { steppingBy } from './lib/steps';
 export {
   type Crossed,
   mountedAs,
@@ -31,4 +34,11 @@ export {
   thresholdOf,
   waysOut,
 } from './lib/thresholds';
-export { CELLS_ABOUT, costOf, straightened, walkable } from './lib/ways';
+export {
+  CELLS_ABOUT,
+  costOf,
+  reachedIn,
+  straightened,
+  walkable,
+  wayOver,
+} from './lib/ways';

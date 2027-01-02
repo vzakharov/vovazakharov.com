@@ -18,3 +18,20 @@ export const mixing =
     }
     return { ...to, ...mixed };
   };
+
+/** Some of a whole to be laid over the rest of it, and by how much: 0 not at all, 1 wholly. */
+export type Layer<Whole> = readonly [share: number, layer: Partial<Whole>];
+
+/** `whole` with each of `layers` laid over it in turn, by its share, `between` blending the two. */
+export function layered<Whole extends object>(
+  whole: Whole,
+  layers: ReadonlyArray<Layer<Whole>>,
+  between: Between<Whole>,
+): Whole {
+  let now = whole;
+  for (const [share, layer] of layers) {
+    if (share <= 0) continue;
+    now = between(now, { ...now, ...layer }, share);
+  }
+  return now;
+}
