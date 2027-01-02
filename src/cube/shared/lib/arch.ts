@@ -12,7 +12,7 @@ export const ARCH_BOARD = {
   width: 2 * METRE,
   height: 0.3 * METRE,
   hungAt: 2.13 * METRE,
-  out: WALL_HALF + 0.13 * METRE,
+  proud: WALL_HALF + 0.13 * METRE,
 };
 
 /** A point on half of an arch, from where it springs at (0, 0) to its crown at (1, 1). */
@@ -22,7 +22,7 @@ export type OnArch = readonly [along: number, up: number];
 export type ArchShape = {
   /** How high over the floor it springs from its piers, and how high its crown is, in room sides. */
   spring: number;
-  crown: number;
+  apex: number;
   /** One half of it; the other is its mirror. */
   half: readonly OnArch[];
 };
@@ -32,7 +32,7 @@ export type ArchBlocks = {
   /** Its blocks' by turns, from the floor up. */
   blocks: readonly [number, number];
   /** That of the one at its crown. */
-  key: number;
+  keystone: number;
 };
 
 /** An arch, as its station's look has it. */

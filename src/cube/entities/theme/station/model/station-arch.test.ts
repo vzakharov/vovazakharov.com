@@ -17,7 +17,7 @@ describe('a station’s arch', () => {
       const arch = stationArch(seed);
       assert.deepEqual(arch, arches[seed]);
       const dyes: readonly number[] = stationDyes(stationLook(seed));
-      for (const paint of [...arch.blocks, arch.key])
+      for (const paint of [...arch.blocks, arch.keystone])
         assert.ok(dyes.includes(paint));
     }
   });
@@ -28,9 +28,11 @@ describe('a station’s arch', () => {
     for (const seeds of shapes.values()) {
       const turns = new Set(
         seeds.map((seed) => {
-          const { blocks, key } = stationArch(seed);
+          const { blocks, keystone } = stationArch(seed);
           const dyes: readonly number[] = stationDyes(stationLook(seed));
-          return [...blocks, key].map((one) => dyes.indexOf(one)).join('/');
+          return [...blocks, keystone]
+            .map((one) => dyes.indexOf(one))
+            .join('/');
         }),
       );
       assert.equal(turns.size, 4);
@@ -38,9 +40,9 @@ describe('a station’s arch', () => {
   });
 
   it('rises from its pier to a crown its board is over, and never falls', () => {
-    for (const { spring, crown, half } of arches) {
-      assert.ok(spring < crown && crown < CEILING_HEIGHT);
-      assert.ok(crown > ARCH_BOARD.hungAt - ARCH_BOARD.height / 2);
+    for (const { spring, apex, half } of arches) {
+      assert.ok(spring < apex && apex < CEILING_HEIGHT);
+      assert.ok(apex > ARCH_BOARD.hungAt - ARCH_BOARD.height / 2);
       assert.deepEqual(half[0], [0, 0]);
       for (const end of half.at(-1) ?? []) assert.ok(Math.abs(end - 1) < 1e-9);
       for (const [nth, [along, up]] of half.entries()) {
@@ -52,10 +54,10 @@ describe('a station’s arch', () => {
 
   it('is over the eyes of a body as near a pier as one gets', () => {
     const nearest = BODY_RADIUS / (0.5 - PIER_WIDE);
-    for (const { spring, crown, half } of arches) {
+    for (const { spring, apex, half } of arches) {
       const over = half.filter(([along]) => along >= nearest);
       for (const [, up] of over)
-        assert.ok(spring + up * (crown - spring) > EYE_HEIGHT);
+        assert.ok(spring + up * (apex - spring) > EYE_HEIGHT);
     }
   });
 });

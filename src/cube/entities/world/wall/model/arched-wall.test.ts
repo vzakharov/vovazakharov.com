@@ -7,20 +7,20 @@ import { type Arch, ARCH_BOARD, PIER_WIDE } from '@/cube/shared/lib/arch';
 import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
 
 import { type DoorWall, minus, type Quad } from '../../room';
-import { archedWall } from './arch';
+import { archedWall } from './arched-wall';
 
 const WALL: DoorWall = { n: 20, x: 4n, y: 6n, isEast: true };
 const [DARK, PALE, KEY] = [1, 2, 3];
 const ARCH: Arch = {
   spring: 0.3,
-  crown: 0.42,
+  apex: 0.42,
   half: [
     [0, 0],
     [0.3, 0.8],
     [1, 1],
   ],
   blocks: [DARK, PALE],
-  key: KEY,
+  keystone: KEY,
 };
 
 const level = (): number => 0;

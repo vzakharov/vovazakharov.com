@@ -48,9 +48,9 @@ export type HungFlat = { hungAt: number };
 
 /**
  * A board's size and height, in room sides: a post under it is as tall as it
- * hangs high. It hangs on its wall's face, or `out` of the wall's line.
+ * hangs high. It hangs on its wall's face, or `proud` of the wall's line.
  */
-export type BoardShape = Sized & HungFlat & { out?: number };
+export type BoardShape = Sized & HungFlat & { proud?: number };
 
 /**
  * One side of a room: a wall, a wall with a door, an opening onto a bought
@@ -244,8 +244,8 @@ export function boardFacets(
   place: Placed,
 ): Facet[] {
   if (!onPost) {
-    const { out = WALL_HALF } = shape;
-    return [board(at, facing, out + BOARD_OFF, shape, room, place)];
+    const { proud = WALL_HALF } = shape;
+    return [board(at, facing, proud + BOARD_OFF, shape, room, place)];
   }
   const off = POST_HALF + BOARD_OFF;
   return [

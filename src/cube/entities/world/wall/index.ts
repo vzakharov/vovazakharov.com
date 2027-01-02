@@ -12,6 +12,7 @@ export {
   type Hatched,
 } from './model/address';
 export { isArch, type WithArches } from './model/arch';
+export { archedWall } from './model/arched-wall';
 export {
   type Area,
   areaKey,

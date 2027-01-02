@@ -33,12 +33,12 @@ const POINTED_BEND = 0.5;
 const SHAPES = [
   {
     spring: 1.33 * METRE,
-    crown: 2.09 * METRE,
+    apex: 2.09 * METRE,
     half: ellipseAt((turn) => [1 - Math.cos(turn), Math.sin(turn)]),
   },
   {
     spring: 1.7 * METRE,
-    crown: 2.09 * METRE,
+    apex: 2.09 * METRE,
     half: ellipseAt((turn) => {
       const along = turn / (Math.PI / 2);
       return [along, 1 - (1 - along) ** 2];
@@ -46,7 +46,7 @@ const SHAPES = [
   },
   {
     spring: 1.5 * METRE,
-    crown: 2.1 * METRE,
+    apex: 2.1 * METRE,
     half: ellipseAt((turn) => {
       const along = 1 - Math.cos(turn);
       return [
@@ -57,7 +57,7 @@ const SHAPES = [
   },
   {
     spring: 1.58 * METRE,
-    crown: 2.09 * METRE,
+    apex: 2.09 * METRE,
     half: [
       ...ellipseAt((turn) => [ROUNDED * (1 - Math.cos(turn)), Math.sin(turn)]),
       [1, 1],
@@ -65,7 +65,7 @@ const SHAPES = [
   },
   {
     spring: 1.62 * METRE,
-    crown: 2.08 * METRE,
+    apex: 2.08 * METRE,
     half: [
       [0, 0],
       [0.09, 0],
@@ -85,10 +85,10 @@ const SHAPES = [
  * under a dark crown.
  */
 const COLOURINGS = [
-  ([, dark, bright]) => ({ blocks: [dark, dark], key: bright }),
-  ([wall, dark, bright]) => ({ blocks: [dark, wall], key: bright }),
-  ([, dark, bright]) => ({ blocks: [dark, bright], key: dark }),
-  ([, dark, bright]) => ({ blocks: [bright, bright], key: dark }),
+  ([, dark, bright]) => ({ blocks: [dark, dark], keystone: bright }),
+  ([wall, dark, bright]) => ({ blocks: [dark, wall], keystone: bright }),
+  ([, dark, bright]) => ({ blocks: [dark, bright], keystone: dark }),
+  ([, dark, bright]) => ({ blocks: [bright, bright], keystone: dark }),
 ] as const satisfies ReadonlyArray<
   (dyes: ReturnType<typeof stationDyes>) => ArchBlocks
 >;

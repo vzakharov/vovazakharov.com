@@ -21,6 +21,7 @@ import {
 } from '../../room';
 import { footprint, inPlace, placed, slabHeight } from '../../setting';
 import {
+  archedWall,
   type Corner,
   type DoorFaces,
   doorLeaf,
@@ -32,7 +33,6 @@ import {
   roomBeyond,
   type Slants,
 } from '../../wall';
-import { archedWall } from './arch';
 import { halvesOn, slantsIn } from './partition';
 
 /**

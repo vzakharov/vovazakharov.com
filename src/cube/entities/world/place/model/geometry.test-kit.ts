@@ -5,12 +5,12 @@ export const plainOrder = (halfWide: number): Order => ({
   pillarOf: () => ({ halfWide, quarterFaces: 0, flares: 0 }),
   archOf: () => ({
     spring: 0.3,
-    crown: 0.4,
+    apex: 0.4,
     half: [
       [0, 0],
       [1, 1],
     ],
     blocks: [0, 0],
-    key: 0,
+    keystone: 0,
   }),
 });

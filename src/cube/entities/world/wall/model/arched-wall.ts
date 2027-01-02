@@ -2,7 +2,6 @@ import { cross3, dot3, scaled, unit3, type Vec3 } from '@/gpu/shared/view';
 
 import { type Arch, ARCH_BOARD, PIER_WIDE } from '@/cube/shared/lib/arch';
 import { CEILING_HEIGHT, METRE, WALL_HALF } from '@/cube/shared/lib/room-shape';
-import type { Surface } from '@/cube/shared/lib/surface';
 
 import {
   type DoorWall,
@@ -10,9 +9,10 @@ import {
   minus,
   type Quad,
   type Room,
+  type Stuff,
   wallFrame,
 } from '../../room';
-import { roomBeyond } from '../../wall';
+import { roomBeyond } from './portal';
 
 /** How far an arch stands out of either face of its wall. */
 const PROUD = 0.1 * METRE;
@@ -47,13 +47,13 @@ const rimBetween = ({ from, to }: Stretch, share: number): Rim => ({
  * Half of `arch`'s opening from the floor to its crown, by the wall's north or
  * west end: its pier, and the curve over that.
  */
-function rimOf({ spring, crown, half }: Arch): Stretch[] {
+function rimOf({ spring, apex, half }: Arch): Stretch[] {
   const points: Flat[] = [
     [PIER_WIDE, 0],
     ...half.map(
       ([along, up]): Flat => [
         PIER_WIDE + along * (0.5 - PIER_WIDE),
-        spring + up * (crown - spring),
+        spring + up * (apex - spring),
       ],
     ),
   ];
@@ -97,7 +97,7 @@ function rimOf({ spring, crown, half }: Arch): Stretch[] {
 /** `rim` cut where its blocks end, each piece with the block's colour. */
 function laidOf(
   rim: readonly Stretch[],
-  { blocks, key }: Arch,
+  { blocks, keystone }: Arch,
 ): Array<Stretch & { paint: number }> {
   const longs = rim.map(({ from, to }) =>
     Math.hypot(to.at[0] - from.at[0], to.at[1] - from.at[1]),
@@ -121,13 +121,11 @@ function laidOf(
       return {
         from: rimBetween(stretch, from),
         to: rimBetween(stretch, to),
-        paint: block >= count ? key : blocks[block % 2 === 0 ? 0 : 1],
+        paint: block >= count ? keystone : blocks[block % 2 === 0 ? 0 : 1],
       };
     });
   });
 }
-
-type PaneStuff = { surface: Surface; paint?: number };
 
 /**
  * `arch` in `wall`, each quad in the frame of the room it faces into: two piers
@@ -155,7 +153,7 @@ export function archedWall(
     const pane = (
       [a, b, c, d]: Quad['corners'],
       toward: Vec3,
-      stuff: PaneStuff,
+      stuff: Stuff,
       bent?: readonly [Vec3, Vec3],
     ): Quad[] => {
       const over = cross3(minus(c, a), minus(d, b));
@@ -178,17 +176,17 @@ export function archedWall(
     const facing = run(0, side, 0);
     /** Half of the block the board over the crown is on: its face, its underside and its end. */
     const boarded = (): Quad[] => {
-      const { width, height, hungAt, out } = ARCH_BOARD;
+      const { width, height, hungAt, proud } = ARCH_BOARD;
       const end = 0.5 - width / 2;
       const [foot, top] = [hungAt - height / 2, hungAt + height / 2];
-      const stuff = { surface: 'plastic', paint: arch.key } as const;
+      const stuff = { surface: 'plastic', paint: arch.keystone } as const;
       return [
         ...pane(
           [
-            point([end, foot], out),
-            point([0.5, foot], out),
-            point([0.5, top], out),
-            point([end, top], out),
+            point([end, foot], proud),
+            point([0.5, foot], proud),
+            point([0.5, top], proud),
+            point([end, top], proud),
           ],
           facing,
           stuff,
@@ -197,8 +195,8 @@ export function archedWall(
           [
             point([end, foot], 0),
             point([0.5, foot], 0),
-            point([0.5, foot], out),
-            point([end, foot], out),
+            point([0.5, foot], proud),
+            point([end, foot], proud),
           ],
           way([0, -1]),
           stuff,
@@ -207,8 +205,8 @@ export function archedWall(
           [
             point([end, foot], 0),
             point([end, top], 0),
-            point([end, top], out),
-            point([end, foot], out),
+            point([end, top], proud),
+            point([end, foot], proud),
           ],
           way([-1, 0]),
           stuff,
