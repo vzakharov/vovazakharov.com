@@ -1,4 +1,4 @@
-import { CELL_SIDE, type Lenses } from '../../floor';
+import { CELL_SIDE, type GridSquare, type Lenses } from '../../floor';
 import {
   type Crossroads,
   legBy,
@@ -8,23 +8,23 @@ import {
   wholeLine,
   type WithSideDice,
 } from '../../line';
-import type { Room } from '../../room';
+import type { Cell } from '../../room';
 import { type Lines, type Service, servicing, sidingDice } from '../../train';
-import { asCell, METRO_FLOOR, metroRoomAt, placeOfMetroRoom } from './rooms';
+import { METRO_FLOOR } from './rooms';
 
-export type WithServices = WithSideDice & {
-  /** The numbers of the lines that run by a room, the nearest first: none on any floor but the metro's. */
-  linesBy: (room: Room) => readonly number[];
+export type WithLines = WithSideDice & {
+  /** The numbers of the lines that run by a square of rooms, the nearest first: none on any floor but the metro's. */
+  linesBy: (square: GridSquare) => readonly number[];
   /** Lays the line of a number and all that says where its trains are, a stretch at a time; null for a number no line has. */
   layingLine: (number: number) => Generator<undefined, Service | null>;
 };
 
 /**
- * How near a border of the floor's regions a place is for the line there to run
- * by it, in rooms before the floor is bent: more than can be heard over, with
- * what a track strays from its border and the bends stretch.
+ * How near a border of the floor's regions a square is for the line there to
+ * run by it, in rooms before the floor is bent: more than can be seen or heard
+ * over, with what a track strays from its border and the bends press together.
  */
-const BY_BORDER = 48;
+const BY_BORDER = REGION;
 
 /** How far a place is from the border that goes east of a crossroads, or south. */
 function awayFrom(
@@ -39,24 +39,22 @@ function awayFrom(
   return lengthBetween([past, off], [0, 0]);
 }
 
-export function metroServices(lines: Lines, lens: Lenses): WithServices {
+export function metroLines(lines: Lines, lens: Lenses): WithLines {
   const { towns } = lines;
 
-  /** Where a room is before its floor is bent. */
-  function unbent(room: Room): Spot {
-    const [x, y] = placeOfMetroRoom(metroRoomAt(room));
-    const square: Spot = [Math.floor(x / CELL_SIDE), Math.floor(y / CELL_SIDE)];
-    const [west, north] = [square[0] * CELL_SIDE, square[1] * CELL_SIDE];
-    const [u, v] = lens.lensed(lens.lensAt(METRO_FLOOR, asCell(square)), [
-      x + 0.5 - west,
-      y + 0.5 - north,
+  /** Where the middle of a square is before its floor is bent. */
+  function unbent(cell: Cell): Spot {
+    const middle = CELL_SIDE / 2;
+    const [u, v] = lens.lensed(lens.lensAt(METRO_FLOOR, cell), [
+      middle,
+      middle,
     ]);
-    return [west + u, north + v];
+    return [Number(cell.x) * CELL_SIDE + u, Number(cell.y) * CELL_SIDE + v];
   }
 
-  function linesBy(room: Room): readonly number[] {
-    if (room.n !== METRO_FLOOR) return [];
-    const at = unbent(room);
+  function linesBy({ n, at: cell }: GridSquare): readonly number[] {
+    if (n !== METRO_FLOOR) return [];
+    const at = unbent(cell);
     const [i, j] = [Math.floor(at[0] / REGION), Math.floor(at[1] / REGION)];
     const about = [-1, 0, 1];
     const borders = about

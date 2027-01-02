@@ -2,6 +2,7 @@ import type { Slot } from '@/arcade/entities/game';
 import { createMachines, type Machines } from '@/arcade/widgets/machine';
 
 import { machineIn, roomOfMachine } from '@/cube/shared/backend-protocol';
+import { worldNow } from '@/cube/shared/lib/world-clock';
 import type { GameAt } from '@/cube/entities/ledger';
 import { holesOf, planted, roomAt } from '@/cube/entities/world';
 
@@ -13,7 +14,7 @@ async function slotIn(key: string, machine: string): Promise<Slot | null> {
   const room = roomAt(key);
   const [holeOf] = await Promise.all([
     holesOf(planted, [room]),
-    layAhead([room], Date.now()),
+    layAhead([room], worldNow()),
   ]);
   const { setting, stood } = equippedIn(room, holeOf);
   const found = stood.cabinets.find(

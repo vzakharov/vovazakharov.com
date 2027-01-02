@@ -40,6 +40,7 @@ import {
 import { type Cell, cellsFrom, type GroundPose, isSameCell } from '../../room';
 import { platformCameras, type Watched } from './camera';
 import { metroDoors } from './doors';
+import { metroLines, type WithLines } from './lines';
 import {
   type Ground,
   type Grounds,
@@ -49,7 +50,6 @@ import {
   metroRooms,
   middleOfWall,
 } from './rooms';
-import { metroServices, type WithServices } from './services';
 
 /**
  * Raised by one whenever a wall of the metro's floor comes to stand elsewhere,
@@ -86,7 +86,7 @@ export function metro({
   lens,
   regions,
   cut,
-}: Land): Cutter & Grounds & WithNamed & WithWatched & WithServices {
+}: Land): Cutter & Grounds & WithNamed & WithWatched & WithLines {
   const laidTowns = memo<Town>(2 ** 6);
   const piers = memo<Wall | null>();
   const cameras = memo<GroundPose | null>();
@@ -225,7 +225,7 @@ export function metro({
     stationsNamed,
     cameraIn,
     isBackroom,
-    ...metroServices({ towns, laid, bent }, lens),
+    ...metroLines({ towns, laid, bent }, lens),
     spansBy: (room) =>
       room.n === METRO_FLOOR ? rooms.spansBy(metroRoomAt(room)) : [],
     cutKind: (n, wall) => {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 
+import { worldNow } from '@/cube/shared/lib/world-clock';
 import { useEachSecond } from '@/cube/shared/ui';
 import { useTold, world } from '@/cube/widgets/session';
 
@@ -44,7 +45,7 @@ export function useWaking(onGone: (start: Start) => void, isAwaited: boolean) {
   const { woken, altered, player, isCaughtUp, death } = useTold();
   const due = useEachSecond<Due | null>(
     useCallback(
-      () => wakingDue(woken, { world: altered, epochMs: Date.now() }),
+      () => wakingDue(woken, { world: altered, epochMs: worldNow() }),
       [woken, altered],
     ),
     null,

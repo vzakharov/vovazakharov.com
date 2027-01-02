@@ -3,6 +3,7 @@ import type { CanDispose, WithCanvas } from '@/kernel/shared/typings';
 
 import { fitCanvas, pixelsOf } from '@/cube/shared/fit-canvas';
 import { clockAt } from '@/cube/shared/lib/clock';
+import { worldNow } from '@/cube/shared/lib/world-clock';
 import { eyeInFrame, planted } from '@/cube/entities/world';
 import { POINTS_WITHIN } from '@/cube/features/happenings';
 import type { World } from '@/cube/features/link';
@@ -141,7 +142,7 @@ export async function openRoomPictures(
     const { pose } = take;
     const context = canvas.getContext('2d');
     if (context === null) return;
-    const epochMs = Date.now();
+    const epochMs = worldNow();
     const clock = clockAt(epochMs);
     const { mesh, lenses, stage, perform } = staged;
     const known = { epochMs, portalNear: search.near };
@@ -204,7 +205,7 @@ export async function openRoomPictures(
     if (canvas.width !== pixelsOf(canvas).width) return true;
     if (isLive) {
       const every = still.matches ? STILL_EVERY : FOOTAGE_EVERY;
-      return Date.now() - shotAt >= every;
+      return worldNow() - shotAt >= every;
     }
     return drawn === 'early' && search.near(take.pose) !== undefined;
   };

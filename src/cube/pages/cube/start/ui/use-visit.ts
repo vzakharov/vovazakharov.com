@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { claimIn } from '@/cube/shared/backend-protocol';
+import { worldNow } from '@/cube/shared/lib/world-clock';
 import { isTakenIn } from '@/cube/entities/ledger';
 import { playerNow } from '@/cube/features/account';
 import { creatureInFragment, hungIn } from '@/cube/features/creatures';
@@ -58,9 +59,9 @@ async function besideCreature(name: string): Promise<Start | null> {
   const seeks = { creature, room, pace: plantedPace(room) };
   const standsAt = seeing(seeks, strolled);
   // The first look only asks for the stroll.
-  standsAt(Date.now());
+  standsAt(worldNow());
   await strollsFound();
-  const pose = standsAt(Date.now());
+  const pose = standsAt(worldNow());
   return { ...carriedTo(pose), pose, seeks, isArrival: true };
 }
 

@@ -61,8 +61,12 @@ export const stranger = (line: Line): Guest => ({
   closed: false,
 });
 
-/** Tells `guest` how what it asked for as `ask` came out. */
-export function answers({ send }: Guest, ask: number, answer: Answered): void {
+/** Tells `guest` how what it asked for as `ask` came out, or `now`, by the world's clock, for a hello. */
+export function answers(
+  { send }: Guest,
+  ask: number,
+  answer: Answered | { now: number },
+): void {
   const said = typeof answer === 'string' ? { denied: answer } : answer;
   send({ news: 'answer', ask, ...said });
 }

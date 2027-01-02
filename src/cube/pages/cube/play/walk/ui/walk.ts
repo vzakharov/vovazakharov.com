@@ -2,6 +2,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { shownId } from '@/cube/shared/backend-protocol';
 import { keeping } from '@/cube/shared/keeping';
+import { worldNow } from '@/cube/shared/lib/world-clock';
 import { type Facing, farSideOf } from '@/cube/entities/world';
 import { NOBODY_SIGNED_IN, type World } from '@/cube/features/link';
 import {
@@ -149,7 +150,7 @@ export function walk(
   );
   const script = scripted({ reach, unreach, offer });
   /** The instant a frame is drawn at: a script's stopped clock, or the time. */
-  const now = (): number => (input === null ? script.now() : Date.now());
+  const now = (): number => (input === null ? script.now() : worldNow());
   /**
    * The walls at the frame's instant: an open portal leads where it does, and
    * a shut one, a door all the same, into the room behind it.

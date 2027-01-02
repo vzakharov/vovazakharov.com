@@ -20,6 +20,7 @@ import {
   type Talking,
   unsounded,
 } from '@/cube/shared/backend-protocol';
+import { hearWorldClock } from '@/cube/shared/lib/world-clock';
 import type { Identity } from '@/cube/entities/player';
 
 import {
@@ -207,11 +208,13 @@ export function openWorld(account: Account, baked: Ledger): World {
     greeted = identity?.id ?? null;
     const before = deaths;
     if (told.player !== greeted) tell(signedOut(told));
-    const denied = await ask({
+    const askedMs = Date.now();
+    const { denied, now } = await answerTo({
       do: 'hello',
       since: lastSeq(told.ledger),
       ...(identity !== null && pick(identity, 'session')),
     });
+    if (now !== undefined) hearWorldClock(now, askedMs);
     if (denied === 'signed-out' && identity !== null) {
       account.expire(identity.session);
     }

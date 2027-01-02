@@ -10,6 +10,7 @@ import {
 } from '@/cube/shared/backend-protocol';
 import { keeping } from '@/cube/shared/keeping';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
+import { worldNow } from '@/cube/shared/lib/world-clock';
 import {
   type Ajar,
   offTo,
@@ -118,7 +119,7 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
 
   /** Keeps the doors of the being `id`, told of with `pushed`. */
   const swing = (id: string, pushed: readonly Pushed[]): void => {
-    const kept = doorsKept(doors.get(id) ?? [], pushed, Date.now());
+    const kept = doorsKept(doors.get(id) ?? [], pushed, worldNow());
     if (kept.length === 0) doors.delete(id);
     else doors.set(id, kept);
   };

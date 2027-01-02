@@ -5,6 +5,7 @@
 
 export type { Crossroads } from '../line';
 export { type Watched } from './model/camera';
+export type { WithLines } from './model/lines';
 export {
   CROSSROADS_ACROSS,
   metro,
@@ -25,5 +26,4 @@ export {
   type WithDresses,
   type WithStations,
 } from './model/rooms';
-export type { WithServices } from './model/services';
 export { STAIRS_AT, STEPS_DOWN, STEPS_RUN } from './model/steps';
