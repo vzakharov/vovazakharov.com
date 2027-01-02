@@ -2,9 +2,9 @@
  * Plays a player going between their rooms in the browser, against the cube's
  * Worker on this machine: they buy one on floor 2, one on 7 and two that
  * adjoin on 20, open the list of them over the walk, watch the picture beside
- * it, go to one for the tax on it, are too poor for the next, and find
- * themselves there again after a reload; then the list from the menu before a
- * walk, in stillness and with no WebGPU.
+ * it, go to one for the tax on it and, with nothing left, to the next for
+ * free, and find themselves there again after a reload; then the list from the
+ * menu before a walk, in stillness and with no WebGPU.
  *
  *   pnpm rehearse:rooms                 # frames to tmp/cube/rooms/
  *   pnpm rehearse:rooms --out <dir>     # frames there instead
@@ -158,8 +158,12 @@ async function listed(page: PlayerPage, count: number): Promise<void> {
   );
 }
 
-/** Picks out the room of floor `n`, and goes there. */
-async function pressed(page: PlayerPage, n: number): Promise<void> {
+/** Picks out the room of floor `n`, whose way there then reads `way`. */
+async function pickedOut(
+  page: PlayerPage,
+  n: number,
+  way: RegExp,
+): Promise<void> {
   await page.evaluate(
     String.raw`[...document.querySelectorAll('dialog[open] li button')]
       .find(({ textContent }) => /Floor ${String(n)}(?!\d)/.test(textContent))
@@ -174,11 +178,21 @@ async function pressed(page: PlayerPage, n: number): Promise<void> {
       ),
     `The room of floor ${String(n)} was never picked out`,
   );
-  await page.evaluate(
+  assert.match(
+    await page.evaluate(
+      `document.querySelector('section button').textContent`,
+      z.string(),
+    ),
+    way,
+  );
+}
+
+/** Goes to the room picked out. */
+const pressed = async (page: PlayerPage): Promise<unknown> =>
+  page.evaluate(
     `document.querySelector('section button').click()`,
     z.unknown(),
   );
-}
 
 /** Two rooms for sale on floor `n` one after the other, the second beside the first. */
 async function pairOn(n: number, across: number): Promise<[Signed, Signed]> {
@@ -302,10 +316,11 @@ await rehearsed(async ({ hurry, player }) => {
     'The list left its device open',
   );
 
-  // A trip, and one too many.
+  // A trip for all they have, and one for free.
   await listed(page, LISTS);
   const had = await balanceOf(page);
-  await pressed(page, dear.room.n);
+  await pickedOut(page, dear.room.n, /^Go there for .*\d/);
+  await pressed(page);
   await once(
     async () => (await balanceOf(page)) === had - TAX,
     'The tax was never taken',
@@ -315,16 +330,15 @@ await rehearsed(async ({ hurry, player }) => {
   await shoot('arrived');
   await page.press('Escape');
   await listed(page, LISTS);
-  await pressed(page, middling.room.n);
-  await once(
-    async () => isSo(page, `document.querySelector('[role=alert]') !== null`),
-    'Nothing was refused',
-  );
-  await shoot('here-and-short');
+  await pickedOut(page, middling.room.n, /^Go there for free$/);
+  await shoot('here-and-broke');
+  await pressed(page);
+  await standsOn(middling.room.n);
+  assert.equal(await balanceOf(page), had - TAX, 'the next was free');
 
   await page.evaluate('location.reload()', z.unknown());
   await sleep(1000);
-  await standsOn(dear.room.n);
+  await standsOn(middling.room.n);
   await shoot('reloaded');
 
   // From the menu before a walk, for a player who asks for stillness.

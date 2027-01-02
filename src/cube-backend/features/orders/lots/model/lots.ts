@@ -51,8 +51,8 @@ export const going =
     const key = roomKey(room);
     const lots = floor.altered();
     if (lots.sold.get(key)?.owner !== account) return 'not-yours';
-    const denied = charged(floor, account, { on: 'teleportation' });
-    if (denied !== null) return denied;
+    // Whoever is short of the tax is taken there for free.
+    charged(floor, account, { on: 'teleportation' });
     const { u, v, yaw, eyeAbove, scale } = arrivedHome(
       room,
       lotMount(doored, lots, room),

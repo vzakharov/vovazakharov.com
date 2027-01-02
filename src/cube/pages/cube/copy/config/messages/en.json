@@ -250,6 +250,7 @@
     "floor": "Floor {floor}",
     "suite": "{rooms} rooms",
     "go": "Go there for {tax}",
+    "goFree": "Go there for free",
     "picture": "The room now",
     "still": "The room",
     "rec": "REC",
