@@ -4,18 +4,21 @@
  */
 
 export {
+  type About,
   type Answered,
   doored,
   type Due,
   type Floor,
   isBy,
   type Orderer,
+  paceIn,
   type Placing,
   type Ready,
   type Redeemable,
   rolled,
   type Rules,
   settingAt,
+  type Somebody,
   type Stirring,
   type Tax,
   WIRE_S,

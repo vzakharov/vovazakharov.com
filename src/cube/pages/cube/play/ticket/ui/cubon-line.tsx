@@ -1,12 +1,8 @@
 import type { ReactNode } from 'react';
 
-import { cx } from '@/kernel/shared/lib/class-names';
-import type { Clickable } from '@/kernel/shared/typings';
-
 import type { COPY } from '../../../copy';
 import type { WithDenials } from '../../../sale';
-import { Capped, keyed, type WithOnShown } from '../../prompts';
-import classes from './cubon-line.module.scss';
+import { Capped, CardLine, keyed, type Pressable } from '../../prompts';
 import type { Unclaimed } from './use-claim';
 
 /**
@@ -25,13 +21,9 @@ export type CubonSaid =
 export type CubonWorded = WithDenials & { copy: (typeof COPY)['cubon'] };
 
 /** What there is to say, and what its being pressed or read does. */
-export type CubonTelling = Clickable & WithOnShown & { said: CubonSaid };
+export type CubonTelling = Pressable & { said: CubonSaid };
 
-/**
- * A line about cubons over the walk, on a card of its own, which goes by itself.
- * One that leads somewhere is a button as a whole, and an offer, which only
- * whoever signs in can take, is up for long enough to think about.
- */
+/** A line about cubons over the walk, an offer, which only whoever signs in can take, up for the longest. */
 export function CubonLine({
   said,
   copy,
@@ -39,10 +31,6 @@ export function CubonLine({
   onClick,
   onShown,
 }: CubonWorded & CubonTelling) {
-  const line = cx(
-    classes['line'],
-    classes[said.says === 'offered' ? 'staying' : 'passing'],
-  );
   // One line after another is a line of its own, up for as long.
   const key = ((): string => {
     if (said.says === 'refused') return said.why;
@@ -63,12 +51,17 @@ export function CubonLine({
     return count > 1 ? keyed(copy.sentMany, { count }) : keyed(copy.sent);
   })();
   return (
-    <output key={key} className={line} onAnimationEnd={onShown}>
+    <CardLine
+      key={key}
+      {...{ onShown }}
+      stock="cubon"
+      isStaying={said.says === 'offered'}
+    >
       {plain ?? (
         <button type="button" {...{ onClick }}>
           {pressed}
         </button>
       )}
-    </output>
+    </CardLine>
   );
 }

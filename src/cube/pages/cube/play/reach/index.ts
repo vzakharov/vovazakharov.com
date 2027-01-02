@@ -25,6 +25,7 @@ export type {
   Way,
   WithFree,
   WithHold,
+  WithHolding,
   WithSignIn,
   WithWalk,
 } from './ui/walk-contract';

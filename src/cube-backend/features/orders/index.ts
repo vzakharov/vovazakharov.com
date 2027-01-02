@@ -12,9 +12,11 @@ export {
   type Redeemable,
   rolled,
   type Rules,
+  type Somebody,
   type Stirring,
   type WithPast,
 } from './floor';
-export { type Order, readied } from './order';
+export { fallsDue, type Order, readied } from './order';
 export { type Followed, followingOf, recordingOn } from './scores';
-export { arrived, isKept, owedBy, settledBy } from './taxes';
+export { arrived, isKept, owedBy } from './taxes';
+export { lost, retold, shownIn, untold } from './waking';

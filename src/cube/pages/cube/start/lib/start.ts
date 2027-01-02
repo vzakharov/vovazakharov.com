@@ -17,6 +17,7 @@ import { EYE_HEIGHT, plantedWalls } from '@/cube/features/player';
 import type { Sought } from '../../seeking';
 import { type Follow, followAddress } from './fragment';
 import { PLAY_QUERY } from './play';
+import { WOKEN } from './woken-link';
 
 /**
  * The query naming a floor the walk went to by its number rather than through
@@ -40,6 +41,11 @@ export type Ashore = {
   isUntold?: boolean;
 };
 
+export type WithHome = {
+  /** Whether a walk starts in its player's own room, a death or a trip having brought them there, which they are told. */
+  isHome: boolean;
+};
+
 /**
  * Where a walk starts, the hatch it landed on its floor through, and whether
  * that hatch was earned, so that the walk's address may be written back. One
@@ -50,7 +56,8 @@ export type Ashore = {
  */
 export type Start = Posed &
   Hatched &
-  Ashore & {
+  Ashore &
+  Partial<WithHome> & {
     resumable: boolean;
     isArrival?: true;
     seeks?: Sought;
@@ -72,13 +79,16 @@ export const isScripted = (): boolean =>
 
 /**
  * Whether the URL already says where the walk starts — a script's `?play`, a
- * cheat, or any fragment — so the start menu is passed by.
+ * cheat, or any fragment but a push's, which waits for the world's word — so
+ * the start menu is passed by.
  */
 export const startsItself = (
   query: URLSearchParams,
   fragment: string,
 ): boolean =>
-  query.has(PLAY_QUERY) || query.has(CHEAT_QUERY) || fragment !== '';
+  query.has(PLAY_QUERY) ||
+  query.has(CHEAT_QUERY) ||
+  (fragment !== '' && fragment !== WOKEN);
 
 /**
  * Where the page starts. `?cheated_to=` wins over the fragment and starts on
@@ -86,8 +96,8 @@ export const startsItself = (
  * planted world lacks throws, so the route's error boundary names it.
  * Otherwise `#awake` starts the walk awake on the shore, and any other
  * fragment resumes the address it spells, standing at a person's height, or
- * yields null when it leads nowhere; with neither, the walk starts asleep
- * outside the cube, floor 1 ahead of it.
+ * yields null when it leads nowhere; with neither, or a push's, the walk starts
+ * asleep outside the cube, floor 1 ahead of it.
  */
 export async function startOf(
   query: URLSearchParams,
@@ -104,7 +114,7 @@ export async function startOf(
     }
     return { pose: arrivedOn(n), hatch: null, resumable: false, ashore: null };
   }
-  if (fragment === '' || fragment === AWAKE) {
+  if (['', AWAKE, WOKEN].includes(fragment)) {
     return {
       pose: arrivedOn(1),
       hatch: null,

@@ -6,7 +6,7 @@ import { roomAt } from '@/cube/entities/world';
 import { useTold, world } from '@/cube/widgets/session';
 
 import { inStall, type Start } from '../../../start';
-import type { WithFree, WithSignIn } from '../../reach';
+import type { WithFree, WithHolding, WithSignIn } from '../../reach';
 import {
   type CubonHeld,
   type CubonSaid,
@@ -32,9 +32,8 @@ export type OverWalk = WithFree & {
 };
 
 type Around = OverWalk &
+  WithHolding &
   WithSignIn & {
-    /** Holds the body still while a cubon is out, or lets it go. */
-    hold: (still: boolean) => void;
     /** Hears that whoever was asked to sign in has, and has what they did it for. */
     signedIn: () => void;
   };

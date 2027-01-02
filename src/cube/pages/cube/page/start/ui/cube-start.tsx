@@ -1,29 +1,20 @@
 'use client';
 
-import { useCallback, useState, useSyncExternalStore } from 'react';
+import { useCallback, useState } from 'react';
 
 import type { AccountWorded } from '@/cube/widgets/account-window';
 
 import type { COPY } from '../../../copy';
-import { CubeCanvas, Veil } from '../../../play';
-import { type Start, startsItself, writeNowhere } from '../../../start';
+import { CubeCanvas, useWaking, Veil } from '../../../play';
+import { type Start, startsItself, useUrl, writeNowhere } from '../../../start';
 import { StartMenu, type WithCopyrightYears } from './start-menu';
 import { useWelcome } from './use-welcome';
-
-const onHashChange = (onChange: () => void): (() => void) => {
-  globalThis.addEventListener('hashchange', onChange);
-  return () => {
-    globalThis.removeEventListener('hashchange', onChange);
-  };
-};
 
 const urlStarts = (): boolean =>
   startsItself(
     new URLSearchParams(globalThis.location.search),
     globalThis.location.hash.slice(1),
   );
-
-const menuFirst = (): boolean => false;
 
 /**
  * The start menu, then the walk, which Escape pauses under the menu again.
@@ -33,7 +24,7 @@ const menuFirst = (): boolean => false;
 export function CubeStart(
   copy: typeof COPY & AccountWorded & WithCopyrightYears,
 ) {
-  const passedBy = useSyncExternalStore(onHashChange, urlStarts, menuFirst);
+  const passedBy = useUrl(urlStarts);
   /** Whether the menu's first button was pressed, the walk waiting till it is known where it goes on from. */
   const [pressed, setPressed] = useState(false);
   const [chosen, setChosen] = useState(false);
@@ -57,13 +48,16 @@ export function CubeStart(
     setChosen(true);
     setPaused(false);
   };
-  if (awaitsDeath || isDue) return <Veil veiled="loading" copy={copy.veil} />;
+  const { line: woken, isBringing } = useWaking(onGone, awaitsPlace);
+  const isBrought = isBringing && !isWalking;
+  if (awaitsDeath || isDue || isBrought)
+    return <Veil veiled="loading" copy={copy.veil} />;
   if (!isWalking) return <StartMenu {...copy} {...{ onWalk, onGone }} />;
   return (
     <>
       <CubeCanvas
         {...copy}
-        {...{ paused, gone }}
+        {...{ paused, gone, woken }}
         onMenu={() => {
           setPaused(true);
         }}

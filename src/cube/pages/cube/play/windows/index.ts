@@ -9,5 +9,6 @@ export {
   useHold,
   type WithMenu,
   type WithOnMenu,
+  type WithPaused,
 } from './ui/use-hold';
 export { useWindows } from './ui/use-windows';

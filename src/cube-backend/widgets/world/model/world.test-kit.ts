@@ -48,6 +48,7 @@ import {
 } from '@/cube-backend/features/beings/index.no-browser';
 import { settingAt } from '@/cube-backend/features/orders/index.test-only';
 
+import { pushServices } from './push-services.test-kit';
 import { World } from './world';
 
 const nothing = (): void => undefined;
@@ -265,6 +266,7 @@ export function standing({
   const { sink, lines } = recorder();
   let deed: ((reach: Reach) => void) | null = null;
   const alarm: { at: number | null } = { at: null };
+  const services = pushServices();
   const beings = (reach: Reach): Beings => ({
     ...IDLE,
     ignite: (lit) => {
@@ -296,6 +298,7 @@ export function standing({
       ...made,
       log: logger(sink, {}),
       clock: () => clock.now,
+      ...pick(services, 'push', 'pushKey'),
       wake: (at) => {
         alarm.at = at;
       },
@@ -309,6 +312,7 @@ export function standing({
     made,
     ignited,
     lines,
+    services,
     page,
     sessionOf,
     /** A page that said hello as the player of public ID `id`. */
@@ -332,6 +336,10 @@ export function standing({
     claimable: async (claim: string) => world.cubons.claimable(claim),
     /** Every row its SQL holds in `table`. */
     kept: (table: string) => db.all(sql.raw(`SELECT * FROM ${table}`)),
+    /** Has the browser at `endpoint` say that it has shown what it was pushed. */
+    shown: (endpoint: string) => {
+      world.shown(endpoint);
+    },
     /** Ends the sessions of whoever `ids` are, as deleting their keys does. */
     retire: (...ids: string[]) => {
       world.forget(

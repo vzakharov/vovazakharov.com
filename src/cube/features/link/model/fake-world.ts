@@ -24,6 +24,8 @@ export const WELCOME_NEWS = {
   session: 'renewed',
   sins: 0,
   taken: [],
+  woken: [],
+  pushKey: 'k'.repeat(87),
 };
 
 const mayAskSchema = z.looseObject({ ask: z.number().optional() });

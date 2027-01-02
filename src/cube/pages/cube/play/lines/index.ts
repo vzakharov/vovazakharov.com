@@ -1,1 +1,1 @@
-export { HungLines } from './ui/hung-lines';
+export { type Hung, HungLines } from './ui/hung-lines';

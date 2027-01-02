@@ -7,4 +7,5 @@
 export { CubeCanvas } from './canvas';
 export { Sins } from './inventory';
 export { Veil } from './veil';
+export { useWaking } from './waking';
 export { onEscape } from './windows';

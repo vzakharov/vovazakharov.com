@@ -91,6 +91,13 @@ export {
 } from './model/hole';
 export { type Joined, joinedTo } from './model/joined';
 export { alongOf, OPENINGS, wayAcross, wayWithin } from './model/maze-ways';
+export {
+  type Night,
+  nightAt,
+  nightsFrom,
+  showingAt,
+  wakingAt,
+} from './model/nights';
 export { plant } from './model/plant';
 export { planted, plantedWord } from './model/planted';
 export {

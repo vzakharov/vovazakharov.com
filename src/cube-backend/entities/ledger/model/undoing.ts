@@ -6,10 +6,13 @@ import type { OpenLedger } from './ledger';
 
 /**
  * Has `hung`, which a creature climbs out of, be nobody's, and its strokes the
- * code's alone. Runs inside one transaction.
+ * code's alone; there is nobody left to tell that it woke. Runs inside one
+ * transaction.
  */
 export function disowns({ ledger, write }: OpenLedger, hung: Hung): void {
-  ledger.dropDrawn(hung.room);
+  const { room, creature } = hung;
+  ledger.dropDrawn(room);
+  if (creature !== undefined) ledger.dropWoken(creature);
   const receipt = { ...hung.receipt, by: NOBODYS_ID };
   write({ ...hung, receipt, cubon: undefined });
 }

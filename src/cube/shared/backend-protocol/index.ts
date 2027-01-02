@@ -132,6 +132,13 @@ export {
   type Written,
 } from './talk';
 export {
+  type Browser,
+  browserSchema,
+  creatureNameSchema,
+  pushKeySchema,
+  SHOWN_PATH,
+} from './waking';
+export {
   bytes32Schema,
   type Erasure,
   erasureSchema,

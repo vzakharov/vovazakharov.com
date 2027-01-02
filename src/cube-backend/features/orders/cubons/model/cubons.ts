@@ -5,7 +5,6 @@ import {
   type Claimable,
   claimIn,
   claimText,
-  type Command,
   type Cubon,
   type Denial,
   type Taken,
@@ -21,10 +20,8 @@ import type {
 import type { Commits } from '@/cube-backend/shared/sql';
 import type { Pocket } from '@/cube-backend/entities/ledger';
 
-import { type Floor, type Ready, settingAt } from '../../floor';
-import { settled, waived } from '../../taxes';
-
-type About<Do extends Command['do']> = Extract<Command, { do: Do }>;
+import { type About, type Floor, type Ready, settingAt } from '../../floor';
+import { brought, settled, waived } from '../../taxes';
 
 /** The beat a cubon's sheet has: long before any sheet blew into a room. */
 const NO_BEAT = 0;
@@ -180,11 +177,12 @@ export async function redeeming(
   { cubon: id }: About<'redeem'>,
   floor: Floor,
 ): Promise<Ready> {
-  const { ledger, altered, write, carry, restroomOf, stallIn } = floor;
+  const { ledger, altered, write, restroomOf, stallIn } = floor;
   const room = restroomOf(id, isTakenIn(altered()));
   const key = roomKey(room);
   const pose = stallIn(await settingAt(room));
-  return ({ account, at, epochMs }) => {
+  return (orderer) => {
+    const { account, epochMs } = orderer;
     const { cubons = [], hauntedSheets = [] } = ledger.pocketOf(account);
     const own = cubons.find((each) => each.id === id);
     if (own === undefined) return 'no-cubon';
@@ -205,10 +203,7 @@ export async function redeeming(
       ledger.keepRedeemed(id);
       tellsTaken(floor, taken.account);
     }
-    const left = at ?? ledger.placeOf(account);
-    if (left?.pose.room === key) return null;
-    carry(account, pose);
-    if (left !== null) waived(floor, account, left, epochMs);
+    brought(floor, orderer, pose);
     return null;
   };
 }

@@ -42,6 +42,9 @@ import { cover } from '../../../screen';
 import { backIn, type Start } from '../../../start';
 import classes from './your-rooms.module.scss';
 
+/** What a trip to a room of one’s own costs whoever can pay it. */
+const TRIP = taxOf({ on: 'teleportation' });
+
 type WithOffer = { offer: (typeof COPY)['offer'] };
 
 /** What a menu's way to one's rooms is worded by, and where a trip to one of them leads. */
@@ -247,18 +250,12 @@ export function YourRooms({
                       go(shown);
                     }}
                   >
-                    {fillSlots(copy.go, {
-                      tax: (
-                        <Cubles
-                          sum={taxOf({ on: 'teleportation' })}
-                          label={offer.cubles}
-                        />
-                      ),
-                    })}
-                    <TaxToo
-                      price={taxOf({ on: 'teleportation' })}
-                      {...pick(offer, 'cubles', 'andTax')}
-                    />
+                    {purse !== null && purse.balance < TRIP
+                      ? copy.goFree
+                      : fillSlots(copy.go, {
+                          tax: <Cubles sum={TRIP} label={offer.cubles} />,
+                        })}
+                    <TaxToo price={TRIP} {...pick(offer, 'cubles', 'andTax')} />
                   </button>
                 )}
                 {refusal !== null && (

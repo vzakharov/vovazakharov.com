@@ -16,4 +16,5 @@ export {
   type WithPlace,
   type WithWrite,
 } from './model/ledger';
+export { pushKeyIn } from './model/push-key';
 export { disowns, undoes } from './model/undoing';

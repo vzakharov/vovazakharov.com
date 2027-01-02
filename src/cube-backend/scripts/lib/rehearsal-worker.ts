@@ -4,15 +4,18 @@
  * it.
  */
 import type { DurableObjectState } from '@cloudflare/workers-types/index.ts';
+import { drizzle } from 'drizzle-orm/durable-sqlite';
 import { z } from 'zod';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
 import { Account as Saved } from '@/cube-backend/entities/account';
+import { ledgerIn } from '@/cube-backend/entities/ledger';
 import { worker } from '@/cube-backend/app/api';
 import { LiveCube as Live } from '@/cube-backend/app/live';
 
 import { REHEARSAL_PATH, rehearsalClockSchema } from './rehearsal-clock';
+import { rehearsedWokenSchema, WOKEN_PATH } from './rehearsal-woken';
 import { toldClock } from './told-clock';
 
 const clock = toldClock();
@@ -39,21 +42,34 @@ const rowsSchema = z.array(z.object({ life: z.string() }));
 
 export class LiveCube extends Live {
   readonly #sql: DurableObjectState['storage']['sql'];
+  readonly #ledger: ReturnType<typeof ledgerIn>;
 
   constructor(state: DurableObjectState, env: unknown) {
     super(onClock(state), env);
     this.#sql = state.storage.sql;
+    this.#ledger = ledgerIn(drizzle(state.storage));
   }
 
   override async fetch(request: Request): Promise<Response> {
-    if (new URL(request.url).pathname !== REHEARSAL_PATH) {
-      return super.fetch(request);
-    }
+    const { pathname } = new URL(request.url);
+    if (pathname === WOKEN_PATH) return this.#wake(await request.json());
+    if (pathname !== REHEARSAL_PATH) return super.fetch(request);
     clock.tell(rehearsalClockSchema.parse(await request.json()));
     await this.alarm();
     const rows = this.#sql.exec('SELECT life FROM being').toArray();
     const lives = rowsSchema.parse(rows).map(({ life }) => life);
     return new Response(`[${lives.join(',')}]`);
+  }
+
+  /** Has a player's creature come alive, which their next page to open hears of. */
+  #wake(said: unknown): Response {
+    const { creature, account, isPushed } = rehearsedWokenSchema.parse(said);
+    this.#ledger.keepWoken(creature, account, Date.now());
+    if (isPushed) {
+      this.#ledger.keepPushed(creature, Date.now());
+      this.#ledger.keepShown(creature);
+    }
+    return new Response();
   }
 }
 
@@ -64,7 +80,7 @@ export class Account extends Saved {}
 
 const rehearsed = {
   fetch: async (request: Request, env: Env) =>
-    new URL(request.url).pathname === REHEARSAL_PATH
+    [REHEARSAL_PATH, WOKEN_PATH].includes(new URL(request.url).pathname)
       ? env.LIVE.getByName('cube').fetch(request.url, {
           method: 'POST',
           body: await request.text(),

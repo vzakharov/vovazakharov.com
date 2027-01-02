@@ -1,13 +1,22 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
-import type { WithOnClose } from '@/kernel/shared/typings';
+import { pick } from '@/kernel/shared/lib/collections';
+import type { WithChildren, WithOnClose } from '@/kernel/shared/typings';
+
+import { Question } from '@/cube/shared/ui';
 
 import { PaperTick } from '../../held-paper';
 import type { WithJotterCopy } from '../../pens';
-import classes from './pin-consent.module.scss';
 
 const LICENCE_URL = 'https://creativecommons.org/publicdomain/zero/1.0/';
+
+/** The name of what a drawing is given away under, its `children`, leading to its full text. */
+export const Licence = ({ children }: WithChildren) => (
+  <a href={LICENCE_URL} target="_blank" rel="noreferrer">
+    {children}
+  </a>
+);
 
 type PinConsentProps = WithOnClose &
   WithJotterCopy & {
@@ -23,47 +32,21 @@ type PinConsentProps = WithOnClose &
  * no way to it but this, or having answered this for good.
  */
 export function PinConsent({ price, copy, onAgree, onClose }: PinConsentProps) {
-  const screenRef = useRef<HTMLDialogElement>(null);
-  const declineRef = useRef<HTMLButtonElement>(null);
   const [isForGood, setIsForGood] = useState(false);
   const { consent } = copy;
-
-  useEffect(() => {
-    screenRef.current?.showModal();
-    // A stray Enter then gives nothing away.
-    declineRef.current?.focus();
-  }, []);
-
-  // The keys of the walk and of the sheet under this wait for the answer.
-  useEffect(() => {
-    const screen = screenRef.current;
-    const keep = (event: KeyboardEvent): void => {
-      event.stopPropagation();
-    };
-    screen?.addEventListener('keydown', keep);
-    return () => {
-      screen?.removeEventListener('keydown', keep);
-    };
-  }, []);
-
   return (
-    <dialog
-      ref={screenRef}
-      className={classes['consent']}
-      aria-labelledby="pin-consent"
+    <Question
       {...{ onClose }}
+      {...pick(consent, 'title', 'decline')}
+      agree={fillSlots(consent.agree, { price })}
+      onAgree={() => {
+        onAgree(isForGood);
+      }}
     >
-      <h2 id="pin-consent" className={classes['title']}>
-        {consent.title}
-      </h2>
       <p>{consent.hangs}</p>
       <p>
         {fillSlots(consent.gives, {
-          licence: (
-            <a href={LICENCE_URL} target="_blank" rel="noreferrer">
-              {consent.licence}
-            </a>
-          ),
+          licence: <Licence>{consent.licence}</Licence>,
         })}
       </p>
       <p>{consent.own}</p>
@@ -72,20 +55,6 @@ export function PinConsent({ price, copy, onAgree, onClose }: PinConsentProps) {
         isTicked={isForGood}
         onTick={setIsForGood}
       />
-      <div className={classes['answers']}>
-        <button ref={declineRef} type="button" onClick={onClose}>
-          {consent.decline}
-        </button>
-        <button
-          type="button"
-          className={classes['agree']}
-          onClick={() => {
-            onAgree(isForGood);
-          }}
-        >
-          {fillSlots(consent.agree, { price })}
-        </button>
-      </div>
-    </dialog>
+    </Question>
   );
 }
