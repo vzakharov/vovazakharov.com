@@ -9,7 +9,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { z } from 'zod';
 
-import { needingCard, rehearsals, SUBJECTS } from './lib/rehearsals.ts';
+import { rehearsals, SUBJECTS } from './lib/rehearsals.ts';
 import { tree } from './lib/test-reach.ts';
 import { git, innerEnv, repo, type Tree } from './test-selection.test-kit.ts';
 
@@ -28,7 +28,6 @@ const MANIFEST = {
   ),
   dependencies: { a: '1' },
 };
-const WORKFLOW = '.github/workflows/rehearsals.yml';
 const RIG = 'src/cube-backend/scripts/lib/rehearsal-rig.ts';
 
 const BASE: Tree = {
@@ -40,7 +39,6 @@ const BASE: Tree = {
     'cube-backend': ['cube'],
     island: [],
   }),
-  [WORKFLOW]: 'env:\n  SLOW: attack score\n',
   'sites/vova/app/(game)/layout.tsx': 'export {};\n',
   'sites/vova/app/(game)/cube/page.tsx':
     "import '@/cube/pages/cube/page';\nimport '@/arcade/game';\n",
@@ -64,11 +62,6 @@ const BASE: Tree = {
 
 const ALL = ['arcade', 'attack', 'score'];
 
-const answerSchema = z.object({
-  affected: z.array(z.string()),
-  onCard: z.array(z.string()),
-});
-
 /** What the script picks once `branch` has changed `BASE`. */
 function picked(branch: Tree, args: string[] = []): string[] {
   const out = execFileSync('node', [SCRIPT, '--json', ...args], {
@@ -76,9 +69,7 @@ function picked(branch: Tree, args: string[] = []): string[] {
     encoding: 'utf8',
     env: innerEnv(),
   });
-  const { affected, onCard } = answerSchema.parse(JSON.parse(out));
-  assert.deepEqual(onCard, ['attack', 'score']);
-  return affected.toSorted();
+  return z.array(z.string()).parse(JSON.parse(out)).toSorted();
 }
 
 const CASES: Record<string, { branch: Tree; picks: string[] }> = {
@@ -171,12 +162,12 @@ describe('the rehearsals picked', () => {
   });
 });
 
-// test-reads: src/** package.json .github/workflows/rehearsals.yml -- the real ones
+// test-reads: src/** package.json -- the real ones
 describe('the real rehearsals', () => {
   const names = new Set(rehearsals().keys());
 
-  it('are the only ones a subject or the workflow names', () => {
-    const named = [...Object.values(SUBJECTS).flat(), ...needingCard()];
+  it('are the only ones a subject names', () => {
+    const named = Object.values(SUBJECTS).flat();
     assert.deepEqual(
       named.filter((name) => !names.has(name)),
       [],

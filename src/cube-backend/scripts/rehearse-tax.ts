@@ -26,7 +26,14 @@ import {
   taxOf,
 } from '@/cube/entities/world';
 
-import { framesIn, FROM, isSo, once, steppedTo } from './lib/rehearsal-cues';
+import {
+  framesIn,
+  FROM,
+  isSo,
+  keptUp,
+  once,
+  steppedTo,
+} from './lib/rehearsal-cues';
 import { newsOf } from './lib/rehearsal-heard';
 import type { PlayerPage } from './lib/rehearsal-page';
 import {
@@ -37,7 +44,6 @@ import {
 } from './lib/rehearsal-places';
 import { rehearsed } from './lib/rehearsal-rig';
 
-import { phoned } from '@/cube/scripts/lib/cube-page';
 import { say } from '@/kernel/scripts/lib/say';
 
 const FRAMES = framesIn('tax');
@@ -109,27 +115,6 @@ const BALANCE = `[...document.querySelectorAll('output')].find(({ textContent })
 
 /** Where the button that goes to a room is, in the list of them. */
 const GO_THERE = 'dialog section button';
-
-/**
- * Stops whatever comes and goes by itself on `page` once `isUp`, page source,
- * holds: a slow machine takes its picture long after.
- */
-const held = async (page: PlayerPage, isUp: string): Promise<unknown> =>
-  page.evaluate(
-    `new Promise((done) => {
-      const look = () => {
-        if (!(${isUp})) return requestAnimationFrame(look);
-        for (const each of document.getAnimations()) {
-          each.pause();
-          each.currentTime = 700;
-        }
-        done();
-      };
-      look();
-    })`,
-    z.unknown(),
-    { awaitPromise: true },
-  );
 
 /**
  * Resolves once `page` has been told of `count` taxes, the last for coming to
@@ -226,8 +211,7 @@ await rehearsed(async (rig) => {
       await taxedFor(page, pose, 1, paid);
       await once(async () => isSo(page, TAGGED), 'The tag was never shown');
     };
-    // Looked for before it can come up: it goes by the machine's own clock.
-    await Promise.all([held(page, TAGGED), taken()]);
+    await Promise.all([keptUp(page, TAGGED), taken()]);
     // The hand words its tag anew on the next frame.
     await once(
       async () => isSo(page, `${TAGGED} && ${priced(false)}`),
@@ -272,6 +256,8 @@ await rehearsed(async (rig) => {
       ),
     'The page never loaded again',
   );
+  // It came back on the clock it was opened with, which stood still.
+  await hurry(worldNow(), 1);
   await page.shown();
   await settled();
   assert.deepEqual(await taxes(page), [], 'loading the page again is free');
@@ -315,11 +301,11 @@ await rehearsed(async (rig) => {
   await turnedUp(SHOP);
   await stepped(async () => isSo(page, priced(true)), 'No price in the shop');
   await page.press('KeyE');
-  await held(page, `${TAGGED} && ${BALANCE} !== undefined`);
+  await keptUp(page, `${TAGGED} && ${BALANCE} !== undefined`);
   await taxedFor(page, SHOP, 1, 2);
   await page.press('Digit1');
   const isRowUp = `(${ROW} !== undefined)`;
-  await held(page, isRowUp);
+  await keptUp(page, isRowUp);
   assert.ok(await isSo(page, `${BALANCE}.bottom <= ${ROW}.top`));
   await shoot('taken-with-the-tax');
 
@@ -352,7 +338,7 @@ await rehearsed(async (rig) => {
   await sleep(500);
   await shoot('owed-in-an-offer');
   await page.click('Buy');
-  await held(page, `${BALANCE} !== undefined`);
+  await keptUp(page, `${BALANCE} !== undefined`);
   await shoot('bought-with-the-tax');
   await taxedFor(page, LOT, 1, 3);
 
@@ -367,7 +353,7 @@ await rehearsed(async (rig) => {
   );
   await taxedFor(page, HOME, 1, 4);
 
-  await phoned(page.send);
+  await page.phoned(true);
   await turnedUp(FAR);
   await shootOwed('owed-on-a-phone');
   await tappedBack(page);
