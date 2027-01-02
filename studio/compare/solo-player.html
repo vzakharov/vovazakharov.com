@@ -1,0 +1,261 @@
+<script>
+  'use strict';
+  const el = (id) => document.getElementById(id);
+  const data = JSON.parse(el('data').textContent);
+  el('data').remove();
+  const parts = [...new Set(data.map((c) => c.key))];
+  const ctx = new AudioContext({ sampleRate: 44100 });
+  const cv = el('wave'),
+    c = cv.getContext('2d');
+  const takes = ['', 'Alt', 'Tight'];
+  let take = 0;
+  const source = () => takes[take] + mode;
+  let selected,
+    mode = 'Solo',
+    pos = 0,
+    base = 0,
+    looping = true,
+    playing = false,
+    token = 0,
+    ready = false;
+  let nodes = {},
+    buffers = {},
+    cache = [],
+    drag = false;
+  function button(parent, label, fn, pressed = false) {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.onclick = fn;
+    b.setAttribute('aria-pressed', String(pressed));
+    el(parent).appendChild(b);
+    return b;
+  }
+  const fmt = (t) =>
+    Math.floor(t / 60) + ':' + (t % 60).toFixed(2).padStart(5, '0');
+  const length = () => selected.b - selected.a;
+  function clock() {
+    if (!playing) return pos;
+    const elapsed = Math.max(0, ctx.currentTime - base);
+    return looping ? elapsed % length() : Math.min(elapsed, length());
+  }
+  function stop() {
+    pos = clock();
+    playing = false;
+    for (const { n } of Object.values(nodes)) n.stop();
+    nodes = {};
+    el('play').textContent = 'Play';
+  }
+  function start() {
+    if (!ready || playing) return;
+    ctx.resume();
+    if (pos >= length() - 0.001) pos = 0;
+    const t = ctx.currentTime + 0.02;
+    base = t - pos;
+    for (const [key, buffer] of Object.entries(buffers)) {
+      const n = ctx.createBufferSource(),
+        g = ctx.createGain();
+      n.buffer = buffer;
+      n.loop = looping;
+      n.loopEnd = length();
+      g.gain.value = Number(key === source());
+      n.connect(g).connect(ctx.destination);
+      n.start(t, pos);
+      nodes[key] = { n, g };
+    }
+    playing = true;
+    el('play').textContent = 'Pause';
+  }
+  function seek(t) {
+    const go = playing;
+    stop();
+    pos = Math.min(Math.max(0, t), length());
+    if (go) start();
+    draw();
+  }
+  function choose(key) {
+    if (!(key in selected.audio)) return;
+    mode = key;
+    for (const [k, { g }] of Object.entries(nodes)) {
+      const p = g.gain,
+        t = ctx.currentTime;
+      p.cancelScheduledValues(t);
+      p.setValueAtTime(p.value, t);
+      p.linearRampToValueAtTime(Number(k === source()), t + 0.009);
+    }
+    for (const b of el('modes').children)
+      b.setAttribute('aria-pressed', String(b.textContent === mode));
+    el('layer').textContent = {
+      Dry: 'Raw pickup',
+      Solo: 'Solo · print',
+      Band: 'Band · instrumental',
+    }[key];
+    [...el('versions').children].forEach((b, i) =>
+      b.setAttribute('aria-pressed', String(i === take)),
+    );
+    prepare();
+  }
+  function version(index) {
+    take = index;
+    choose(mode);
+  }
+  function prepare() {
+    const ratio = window.devicePixelRatio || 1;
+    cv.width = Math.round(cv.clientWidth * ratio);
+    cv.height = Math.round(cv.clientHeight * ratio);
+    cache = [];
+    if (!ready) return;
+    const x = buffers[source()],
+      step = x.length / cv.width;
+    for (let i = 0; i < cv.width; i++) {
+      let peak = 0;
+      for (let k = 0; k < x.numberOfChannels; k++) {
+        const samples = x.getChannelData(k);
+        for (let j = Math.floor(i * step); j < Math.floor((i + 1) * step); j++)
+          peak = Math.max(peak, Math.abs(samples[j]));
+      }
+      cache.push(peak);
+    }
+    draw();
+  }
+  function draw() {
+    const t = clock(),
+      pt = (cv.width * t) / length(),
+      h = cv.height;
+    el('now').textContent = fmt(selected.a + t);
+    cv.setAttribute('aria-valuenow', (selected.a + t).toFixed(2));
+    c.clearRect(0, 0, cv.width, h);
+    for (let i = 0; i < cache.length; i++) {
+      const y = Math.max(1, h * 0.49 * Math.sqrt(cache[i]));
+      c.fillStyle = i < pt ? '#95e5c4' : '#56737d';
+      c.fillRect(i, h / 2 - y, 1, 2 * y);
+    }
+    c.fillStyle = '#ffca87';
+    c.fillRect(pt, 0, 2, h);
+  }
+  function tick() {
+    if (playing) {
+      if (!looping && clock() >= length()) stop();
+      draw();
+    }
+    requestAnimationFrame(tick);
+  }
+  async function load(cue) {
+    const serial = ++token,
+      go = playing;
+    stop();
+    pos = 0;
+    selected = cue;
+    ready = false;
+    buffers = {};
+    el('play').disabled = true;
+    el('title').textContent = cue.key;
+    el('from').textContent = fmt(cue.a);
+    el('to').textContent = fmt(cue.b);
+    el('index').textContent =
+      'Part ' +
+      String(parts.indexOf(cue.key) + 1).padStart(2, '0') +
+      ' / ' +
+      parts.length;
+    el('length').textContent = length().toFixed(2) + ' s';
+    cv.setAttribute('aria-valuemin', cue.a);
+    cv.setAttribute('aria-valuemax', cue.b);
+    el('status').textContent = 'Loading audio…';
+    [...el('parts').children].forEach((b, i) =>
+      b.setAttribute('aria-pressed', String(parts[i] === cue.key)),
+    );
+    el('cues').replaceChildren();
+    el('modes').replaceChildren();
+    el('versions').replaceChildren();
+    take = 0;
+    el('versions').hidden = !('AltSolo' in cue.audio);
+    if (!el('versions').hidden) {
+      button('versions', 'Main take', () => version(0), true);
+      button(
+        'versions',
+        cue.key === 'Lead' ? 'Pull-offs' : 'Pedal & hats',
+        () => version(1),
+      );
+      if ('TightSolo' in cue.audio)
+        button('versions', 'Tight kit', () => version(2));
+    }
+    for (const x of data.filter((x) => x.key === cue.key))
+      button('cues', x.name, () => load(x), x === cue);
+    for (const k of ['Dry', 'Solo', 'Band'])
+      if (k in cue.audio) button('modes', k, () => choose(k));
+    choose(mode in cue.audio ? mode : 'Solo');
+    draw();
+    try {
+      const fresh = {};
+      for (const [key, audio] of Object.entries(cue.audio)) {
+        const bytes = Uint8Array.from(atob(audio), (s) => s.charCodeAt(0));
+        fresh[key] = await ctx.decodeAudioData(bytes.buffer);
+        if (serial !== token) return;
+        if (Math.abs(fresh[key].duration - length()) > 0.025)
+          throw Error('Incorrect duration');
+      }
+      buffers = fresh;
+      ready = true;
+      el('play').disabled = false;
+      el('status').textContent =
+        'AltSolo' in cue.audio
+          ? 'Press A to switch takes while the passage plays.'
+          : 'Dry' in cue.audio
+            ? 'Ready · switch between three aligned takes.'
+            : 'This part has a stereo print and an instrumental mix.';
+      prepare();
+      if (go) start();
+    } catch (e) {
+      if (serial === token)
+        el('status').textContent =
+          'Cannot decode this take. Open the saved file in a recent browser.';
+    }
+  }
+  for (const [i, key] of parts.entries()) {
+    const cues = data.filter((x) => x.key === key);
+    const b = button('parts', key, () => load(cues[0]));
+    const n = document.createElement('span');
+    n.textContent = String(i + 1).padStart(2, '0');
+    b.prepend(n);
+    const count = document.createElement('i');
+    count.textContent = cues.length > 1 ? cues.length + ' cues' : '';
+    b.append(count);
+  }
+  el('play').onclick = () => (playing ? stop() : start());
+  el('loop').onclick = () => {
+    const go = playing;
+    stop();
+    looping = !looping;
+    el('loop').setAttribute('aria-pressed', String(looping));
+    if (go) start();
+  };
+  cv.onpointerdown = (e) => {
+    drag = true;
+    cv.setPointerCapture(e.pointerId);
+    seek((e.offsetX / cv.clientWidth) * length());
+  };
+  cv.onpointermove = (e) => {
+    if (drag) seek((e.offsetX / cv.clientWidth) * length());
+  };
+  cv.onpointerup = cv.onpointercancel = () => {
+    drag = false;
+  };
+  window.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'a' && !el('versions').hidden)
+      version((take + 1) % el('versions').childElementCount);
+    if (k === ' ') {
+      e.preventDefault();
+      el('play').click();
+    }
+    if (k === 'arrowleft' || k === 'arrowright') {
+      e.preventDefault();
+      seek(clock() + (k === 'arrowleft' ? -0.25 : 0.25));
+    }
+    if (['d', 's', 'b'].includes(k))
+      choose({ d: 'Dry', s: 'Solo', b: 'Band' }[k]);
+  });
+  window.addEventListener('resize', prepare);
+  load(data[0]);
+  tick();
+</script>

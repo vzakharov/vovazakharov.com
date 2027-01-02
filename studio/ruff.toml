@@ -1,0 +1,2 @@
+# Keep local imports in the same group when running Ruff from the site root.
+src = ["."]

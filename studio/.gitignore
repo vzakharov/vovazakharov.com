@@ -1,0 +1,11 @@
+/build/
+.venv/
+.ruff_cache/
+*.vst3/
+*.wav
+*.flac
+*.mp3
+*.zip
+*.pdf
+*.RPP-bak
+*.reapeaks

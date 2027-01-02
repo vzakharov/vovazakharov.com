@@ -1,0 +1,189 @@
+<script>
+  'use strict';
+  const palette = [
+    '#0a101d',
+    '#181f3f',
+    '#43296b',
+    '#823c7d',
+    '#c55768',
+    '#f08c57',
+    '#faca7b',
+    '#fff8c7',
+  ];
+  const ramp = document.createElement('canvas').getContext('2d');
+  const gradient = ramp.createLinearGradient(0, 0, 256, 0);
+  palette.forEach((color, i) =>
+    gradient.addColorStop(i / (palette.length - 1), color),
+  );
+  ramp.fillStyle = gradient;
+  ramp.fillRect(0, 0, 256, 1);
+  const rgb = new Uint32Array(ramp.getImageData(0, 0, 256, 1).data.buffer);
+  document.querySelector('.scale i').style.background =
+    'linear-gradient(90deg, ' + palette.join(',') + ')';
+  const fraction = (s) => (s - from) / (to - from);
+  const bandAt = (hz) => Math.log(hz / low) / Math.log(high / low);
+  const amount = (track, s) =>
+    clamp(Math.floor(s / 0.0125), 0, track.spectra.length / rows - 1);
+  const instant = (track, s) =>
+    clamp(Math.round((s - 0.2) * 10), 0, track.levels.length - 1);
+  const when = (index) => index * 0.1 + 0.2;
+  const ticks = () => {
+    const step =
+      [
+        0.1, 0.2, 0.25, 0.5, 1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180,
+        300, 600,
+      ].find((v) => (to - from) / v < el('ticks').clientWidth / 64) || 900;
+    const times = [];
+    for (let i = Math.ceil(from / step); i * step <= to + 0.00001; i++) {
+      const x = fraction(i * step);
+      if (x > 0.97) continue;
+      times.push([x, clock(i * step, step < 1 ? 2 : 0)]);
+    }
+    return times;
+  };
+  function setup(canvas) {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    const c = canvas.getContext('2d');
+    c.scale(scale, scale);
+    return [c, width, height];
+  }
+  function drawWave(canvas, track, color) {
+    const [c, w, h] = setup(canvas);
+    const x = track.wave;
+    const bins = x.length / 2 / duration;
+    const step = ((to - from) * bins) / w;
+    c.fillStyle = color;
+    for (let px = 0; px < w; px++) {
+      const a = from * bins + step * px;
+      const end = Math.min(x.length / 2, Math.ceil(a + step));
+      let min = 0,
+        max = 0;
+      for (let i = Math.floor(a); i < end; i++) {
+        min = Math.min(min, x[i * 2]);
+        max = Math.max(max, x[i * 2 + 1]);
+      }
+      const scale = (h * magnify) / 65536;
+      c.fillRect(px, h / 2 - max * scale, 1, Math.max(1, (max - min) * scale));
+    }
+    grid(c, w, h);
+  }
+  function grid(c, w, h) {
+    c.fillStyle = '#fff2';
+    for (const [x] of ticks()) c.fillRect(x * w, 0, 1, h);
+  }
+  function drawHeat(canvas, track) {
+    const [c, w, h] = setup(canvas);
+    const strip = document.createElement('canvas');
+    strip.width = canvas.width;
+    strip.height = rows;
+    const painter = strip.getContext('2d');
+    const img = painter.createImageData(strip.width, rows);
+    const output = new Uint32Array(img.data.buffer);
+    const source = track.spectra;
+    const scale = (to - from) / strip.width;
+    for (let x = 0; x < strip.width; x++) {
+      const left = amount(track, from + x * scale);
+      const right = amount(track, from + (x + 1) * scale - 1e-8);
+      for (let y = 0; y < rows; y++) {
+        let total = 0;
+        for (let j = left; j <= right; j++) total += source[j * rows + y];
+        // The overview averages the log power of the displayed bins.
+        const level = total / (right - left + 1);
+        const ix = clamp(Math.round((255 * (level - 20)) / 150), 0, 255);
+        output[(rows - y - 1) * strip.width + x] = rgb[ix];
+      }
+    }
+    painter.putImageData(img, 0, 0);
+    c.drawImage(strip, 0, 0, w, h);
+    c.fillStyle = '#fff2';
+    for (const hz of [60, 250, 1000, 4000, 16000])
+      c.fillRect(0, h * (1 - bandAt(hz)), w, 0.5);
+    grid(c, w, h);
+  }
+  function trend(canvas, key, min, max, step) {
+    const [c, w, h] = setup(canvas);
+    const width = w - 36;
+    const height = h - 36;
+    c.translate(25, 12);
+    const y = (value) => (height * (max - value)) / (max - min);
+    c.font = '10px monospace';
+    c.textAlign = 'right';
+    for (let v = min; v <= max; v += step) {
+      c.fillStyle = '#344151';
+      c.fillRect(0, y(v), width, 0.7);
+      c.fillStyle = '#b9c9d3';
+      c.fillText(v, -5, y(v) + 3);
+    }
+    c.textAlign = 'center';
+    let last = -100;
+    for (const [x, t] of ticks()) {
+      if (x * width < last + 55 || x * width > width - 12) continue;
+      c.fillText(t, x * width, height + 18);
+      last = x * width;
+    }
+    c.save();
+    c.beginPath();
+    c.rect(0, -1, width, height + 2);
+    c.clip();
+    tracks.forEach((track, i) => {
+      c.beginPath();
+      c.strokeStyle = colors[i];
+      c.lineWidth = 1.5;
+      let gap = true;
+      track[key].forEach((v, j) => {
+        if (v === null) {
+          gap = true;
+          return;
+        }
+        const x = fraction(when(j)) * width;
+        if (gap) c.moveTo(x, y(v));
+        else c.lineTo(x, y(v));
+        gap = false;
+      });
+      c.stroke();
+    });
+    c.restore();
+  }
+  // Use one vertical scale for all three waveforms, even in quiet passages.
+  let magnify = 1;
+  function scaleWaveforms() {
+    let peak = 0;
+    for (const { wave } of tracks) {
+      const bins = wave.length / 2 / duration;
+      for (
+        let i = 2 * Math.floor(from * bins);
+        i < Math.min(wave.length, 2 * Math.ceil(to * bins));
+        i++
+      ) {
+        peak = Math.max(peak, Math.abs(wave[i]));
+      }
+    }
+    magnify = [8, 4, 2, 1].find((v) => v * peak <= 32768);
+    el('magnify').textContent = 'Wave ×' + magnify;
+  }
+  function draw() {
+    scaleWaveforms();
+    el('span').textContent = clock(from) + ' – ' + clock(to);
+    el('less').disabled = to - from >= duration - 0.0001;
+    el('more').disabled = to - from <= 0.501;
+    el('ticks').replaceChildren();
+    for (const [x, t] of ticks()) {
+      const s = document.createElement('span');
+      s.textContent = t;
+      s.style.left = 100 * x + '%';
+      el('ticks').append(s);
+    }
+    [...el('lanes').children].forEach((lane, i) => {
+      const heat = lane.querySelector('.heat');
+      drawWave(lane.querySelector('.wave'), tracks[i], colors[i]);
+      drawHeat(heat, tracks[i]);
+      lane.querySelector('.labels').style.height = heat.clientHeight + 'px';
+    });
+    trend(el('loudness'), 'levels', -60, 0, 15);
+    trend(el('width'), 'width', -36, 12, 12);
+  }
+</script>
