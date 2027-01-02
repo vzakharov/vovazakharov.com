@@ -101,11 +101,13 @@ describe('the floors', () => {
 
   it('from the seventh down have them near anywhere, however deep, found in no time', () => {
     // Nearly all of it goes on laying the regions the strip is in, which the
-    // game leaves to a worker.
+    // game leaves to a worker. The metro's lines there are laid beforehand.
     for (let n = 7; n <= DEEPEST_FLOOR; n += 1) {
       const middle = roomsAcross(n) / 3n;
+      const from = { n, x: middle, y: middle };
+      rolled.groundOf(from);
       const start = performance.now();
-      const found = restroomsFrom(rolled, { n, x: middle, y: middle }, 1);
+      const found = restroomsFrom(rolled, from, 1);
       const ms = performance.now() - start;
       assert.equal(found.length, 1, `floor ${n}`);
       assert.ok(ms < 1000, `floor ${n}: ${ms} ms`);

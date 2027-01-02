@@ -2,15 +2,19 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  isLevel,
   maze,
   mazeBuilt,
+  METRO_FLOOR,
   opens,
   planted,
+  restroomIn,
   restroomSomewhere,
   type Room,
   roomBefore,
   roomBeyond,
   roomKey,
+  roomsTo,
   stepped,
   STEPS,
 } from '@/cube/entities/world';
@@ -122,6 +126,20 @@ describe('a stroll', () => {
     // Home has one way out, so with that barred there is nowhere to go.
     const shut = new Set([roomKey(first.room)]);
     assert.deepEqual(strolledBy(rolled, night, shut), []);
+  });
+
+  it('keeps off the tracks, and still goes out near them', () => {
+    const hangsIn = { n: METRO_FLOOR, x: 276_786n, y: 197_204n };
+    assert.ok(restroomIn(rolled, hangsIn));
+    const tunnel = { ...hangsIn, x: 276_787n, y: 197_202n };
+    assert.ok(roomsTo(rolled, hangsIn, tunnel, 3) <= 3);
+    assert.ok(!isLevel(walls.footingOf(tunnel)));
+    for (const night of Array.from({ length: 4 }).keys()) {
+      const near = { ...asked(METRO_FLOOR, 0.2, night), hangsIn };
+      const visits = strolledBy(rolled, near, NONE);
+      assert.ok(visits.length > 1, 'it never left');
+      assert.ok(visits.every(({ room }) => isLevel(walls.footingOf(room))));
+    }
   });
 
   it('goes through no more rooms to the next errand than it says', () => {

@@ -161,7 +161,7 @@ function wornOn(
 /** The fronts of whatever a room is furnished with that it would go on. */
 function thingsIn(setting: Setting): Front[] {
   if (setting.isRestroom) return [];
-  const { decor } = themeOf(setting.room.n);
+  const { decor } = themeOf(setting.dress);
   return frontedIn(setting, decor).flatMap(({ thing, front, quads }) =>
     isWearable(thing)
       ? [{ as: thing, on: front, sizes: WEARABLE[thing], quads }]
@@ -226,7 +226,7 @@ const wallsIn = (
 /** Everything in a room `creature` could be, whatever stands or hangs there before the bare walls, each where it fits. */
 export function headsIn(setting: Setting, creature: Creature): Head[] {
   const walls = { quads: wallQuads(setting) };
-  const { quads: stands } = equipped(setting, themeOf(setting.room.n));
+  const { quads: stands } = equipped(setting, themeOf(setting.dress));
   const around = {
     quads: [...stands, ...walls.quads],
     floor: groundIn(setting, FIGURE_SIZE),
