@@ -3,6 +3,7 @@
  * run through, and the doors onto them. Where its lines go is `line`'s.
  */
 
+export type { Crossroads } from '../line';
 export { type Watched } from './model/camera';
 export {
   CROSSROADS_ACROSS,

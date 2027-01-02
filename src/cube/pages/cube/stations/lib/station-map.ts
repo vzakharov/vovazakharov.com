@@ -1,6 +1,12 @@
 import type { Named } from '@/kernel/shared/typings';
 
-import type { Chart, OfLine, Stop, WithInk } from '@/cube/entities/world';
+import type {
+  Chart,
+  OfLine,
+  Stop,
+  WithInk,
+  WithMinutes,
+} from '@/cube/entities/world';
 
 /** A point of a map, in its squares from its north-west corner, east and south. */
 export type OnMap = readonly [east: number, south: number];
@@ -8,11 +14,17 @@ export type OnMap = readonly [east: number, south: number];
 /** The crossroads a way goes past. */
 type Past = { via: OnMap };
 
+/** A way past one: halfway from the last one, round the corner at `via` or straight on, and halfway to the next. */
+export type Way = Past & { from: OnMap; to: OnMap };
+
 /** A stretch of a line on a map, in its colour. */
 type Drawn = WithInk & OfLine;
 
-/** A line's way past one crossroads: halfway from the last one, round the corner at `via` or straight on, and halfway to the next. */
-type Bend = Drawn & Past & { from: OnMap; to: OnMap };
+/** A line's way past one crossroads. */
+type Bend = Drawn & Way;
+
+/** How long a ride is, told halfway along it: on a way past a crossroads, or between two, where the way is no longer than its `via`. */
+type Timed = Way & WithMinutes;
 
 /** What a mark tells of a station: whether the map hangs there, and whether lines of two colours meet. */
 export type Marked = OfLine & { isHere: boolean; isChange: boolean };
@@ -24,6 +36,7 @@ type Mark = Named & Marked & { on: OnMap };
 type StationMap = {
   squares: { wide: number; tall: number };
   bends: readonly Bend[];
+  rides: readonly Timed[];
   stations: readonly Mark[];
 };
 
@@ -42,7 +55,7 @@ const ownLast = (one: OfLine, other: OfLine): number =>
  */
 export function stationMap(
   { at }: Stop,
-  { from: [west, north], to: [right, bottom], legs, stops }: Chart,
+  { from: [west, north], to: [right, bottom], legs, rides, stops }: Chart,
 ): StationMap {
   const onMap = ([x, y]: readonly [number, number]): OnMap => [
     x - west,
@@ -67,22 +80,32 @@ export function stationMap(
       });
     }
   }
+  const bends = [...passing.values()]
+    .flatMap(({ via, halves }) =>
+      [...halves.values()].flatMap(({ inkNumber, isOfLine, ends }) => {
+        const [from, to = via, ...more] = ends;
+        const way = { inkNumber, isOfLine, via };
+        return from === undefined
+          ? []
+          : [
+              { ...way, from, to },
+              ...more.map((half) => ({ ...way, from: half, to: via })),
+            ];
+      }),
+    )
+    .toSorted(ownLast);
   return {
     squares,
-    bends: [...passing.values()]
-      .flatMap(({ via, halves }) =>
-        [...halves.values()].flatMap(({ inkNumber, isOfLine, ends }) => {
-          const [from, to = via, ...more] = ends;
-          const way = { inkNumber, isOfLine, via };
-          return from === undefined
-            ? []
-            : [
-                { ...way, from, to },
-                ...more.map((half) => ({ ...way, from: half, to: via })),
-              ];
-        }),
-      )
-      .toSorted(ownLast),
+    bends,
+    rides: rides.map(({ minutes, halfway }) => {
+      const via = onMap(halfway);
+      const { from = via, to = via } =
+        bends.find(
+          (bend) =>
+            bend.isOfLine && bend.via.every((by, axis) => by === via[axis]),
+        ) ?? {};
+      return { minutes, from, via, to };
+    }),
     stations: stops
       .map(({ name, isOfLine, at: stands }) => {
         const on = onMap(stands);

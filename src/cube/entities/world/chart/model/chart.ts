@@ -53,8 +53,15 @@ export type Way = Named & WithInk & WithTrack;
 /** Whether it is of the line a map is for, or only about it. */
 export type OfLine = { isOfLine: boolean };
 
-/** What the map at a platform shows, from its one corner to the other: its own line from end to end, and what there is of others about that. */
+/** How long a ride by train is. */
+export type WithMinutes = { minutes: number };
+
+/** A ride on a line from one station to the next, and the place halfway, which is a crossroads or the middle of a border. */
+type Ride = WithMinutes & { halfway: Spot };
+
+/** What the map at a platform shows, from its one corner to the other: its own line from end to end, its rides in turn, and what there is of others about that. */
 export type Chart = Between & {
+  rides: readonly Ride[];
   legs: ReadonlyArray<Stretch & OfLine>;
   stops: ReadonlyArray<Charted & OfLine>;
 };
@@ -99,6 +106,13 @@ function kindOf({ town, on, passing }: Halt): StopKind {
   if (!isInTown(on)) return 'gate';
   return passing.every((pass) => isEndOf(pass)) ? 'end' : 'plain';
 }
+
+/**
+ * How many minutes a train takes from one crossroads to the next, its stop at
+ * the station it comes to among them: by the crossroads and not by the track,
+ * which takes far longer to lay than a map.
+ */
+const BORDER_MINUTES = 1;
 
 /** How many sides of a town lines cross, each at one gate. */
 const TOWN_SIDES = 4;
@@ -228,7 +242,25 @@ export function charts(
     };
   }
 
-  /** The map of the line that goes by `along`, one crossroads after another. */
+  /** The rides of the line that goes by `along`, one crossroads after another. */
+  function ridesOf(along: readonly Crossroads[]): Ride[] {
+    const stopping = along.flatMap((at, nth) =>
+      haltBy(towns, at) === null ? [] : [nth],
+    );
+    return stopping.slice(1).flatMap((to, nth) => {
+      const from = stopping[nth] ?? to;
+      const middle = (from + to) / 2;
+      const [one, other] = [
+        along[Math.floor(middle)],
+        along[Math.ceil(middle)],
+      ];
+      if (one === undefined || other === undefined) return [];
+      const halfway: Spot = [(one[0] + other[0]) / 2, (one[1] + other[1]) / 2];
+      return [{ minutes: (to - from) * BORDER_MINUTES, halfway }];
+    });
+  }
+
+  /** The map of that line. */
   function chartOf(along: readonly Crossroads[]): Chart {
     const own = new Set(along.map((at) => at.join('/')));
     const ownLegs = new Set(
@@ -241,6 +273,7 @@ export function charts(
     const about = crossroadsOf(frame, across);
     return {
       ...frame,
+      rides: ridesOf(along),
       legs: about.flatMap((from) =>
         [false, true].flatMap((isUpright) => {
           const leg = stretchBy(from, isUpright);

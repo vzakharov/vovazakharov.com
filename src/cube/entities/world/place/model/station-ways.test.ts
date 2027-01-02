@@ -20,7 +20,7 @@ const way = (
 /** A platform those go on from, its map being nobody's business here. */
 const platform = (...onward: readonly Way[]): Platform => ({
   onward,
-  chart: { from: [0, 0], to: [7, 5], legs: [], stops: [] },
+  chart: { from: [0, 0], to: [7, 5], rides: [], legs: [], stops: [] },
 });
 
 /** One line going east and west through (20, 20), and another that ends at (20, 40) from the south. */

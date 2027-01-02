@@ -104,7 +104,8 @@ export type Course = Bound & { by: Crossroads; past: readonly Crossroads[] };
 /**
  * The crossroads a line goes by from a corner of its town, by `step` along its
  * corners, as far as the station it ends at. Those that go on from town to town
- * would end at the floor's edge alone, so each is taken to end at the next hub,
+ * mostly come back round to where they began, be it thousands of towns later,
+ * and the rest end at the floor's edge: so each is taken to end at the next hub,
  * where its colour does.
  */
 function pastBy(

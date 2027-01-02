@@ -192,6 +192,24 @@ Also in force:
 98. **Vova:** (to "At a Central: the line changes colour there") "why, and how exactly do you mean?", and (to clean letters on maps and signs) "nono, don't spoil the weirdness"
     Agent: a long line never ends, so it is told by its stretches from Central to Central, each a colour; the track runs on unbroken. The worn lettering stays everywhere.
 
+99. **Vova:** (a picture of Kakfof Wharf's map) "can look a bit crowded though. make fonts for non-this-line stations smaller?", (Mahmut Gate's) "this one an even better example to play with", "can show eg just some of them"
+    Agent: other lines are named at their interchanges only, in letters 0.7 as high.
+
+100. **Vova:** "do lines get more crowded closer to the center btw?"
+     Agent: no, 24% of borders carry one everywhere. Offered "downtowns", lines denser about each Central, thinner toward a town's edge; first as pictures of a few towns before and after. No answer yet.
+
+101. **Vova:** "why is "4 min on foot" showing as a square, not a line stretch, now?"
+     Agent: a map is stretched to its board, so a length across is not one down.
+
+102. **Vova:** (to "The other way is to stop stretching the map") "nono, that's the whole point. how about, for two adjacent stations, we indicate the time to travel (not by foot -- by to-be train)?"
+     Agent: built: a minute to a border, in the line between two stations.
+
+103. **Vova:** "for the centrals changing colors, do their lines actually end too, so there's no train that can run through it all? would it be possible if you didn't break it?", then "here's the specific example: this line ends, another one starts across that long passage (current view: #lAHDlcTGn-KnoEaWYi-yHiA)"
+     Agent: nothing is broken at a Central. Their example, Gunfez Rest, is two of a town's own lines that end at one station with no other there, as at 292 stations in 400 towns. Joining them is proposed, and waits for a yes.
+
+104. **Vova:** "wow, will we have circular lines then?"
+     Agent: there are some, hidden by the change of colour at each Central: of the places on long lines two in three are on a circle, one in eight on one of four towns. Offered to make those four-town ones a Circle Line in a colour of its own.
+
 ## 3. Intent
 
 An actual metro on floor 20 that players walk about in: dark, poorly lit tunnels, stations each unlike the other, backrooms one risks something for. Vova walks it on the preview and sends what strikes them, several messages at a time; each gets fixed, pushed and republished to slot 1 unasked. This run is the place without trains. Trains that kill, better finds in the backrooms, mannequins at the edge, a toy train on floor 21 and another word for "sin" come later, and the layout is meant to carry them.
@@ -204,6 +222,7 @@ Ruled out: lines sharing a border or crossing; square-looking track; a bent map 
 - **A station's name is its spot's** (`chart/model/names.ts`): a pinned test fails on any change that would rename the floor. Words may be added at the end of a list, or put in another's place, and rename only the stations that get them or had them. End and its like are for a station every line stops at; where a line ends and another goes on, the station has an ordinary word.
 - **The agent's own** are in the plan under "Settled without Vova".
 - **Open to Vova, both on the board as cards:** should each platform at an interchange have its own line's look (`metro-two-looks`); build the mannequins at the edge now or later (`metro-edge`). Only on a yes, too: "WAY OUT" on an arch's station side; the next station in small letters under the terminus on the signs. Two older cards stay "Not settled": `metro-crimes`, `metro-across`.
+- **Open to Vova, in the chat alone** (items 100, 103, 104): downtowns; joining the lines that end at each other, in `townBy` after all are laid, which closes no circle, wants `METRO_LAYOUT` 4 and gives such a station an ordinary second word; a Circle Line through four towns. All three are cheaper before anybody plays on the floor.
 - **Terms.** _Town_: 16 × 16 regions, what lines are laid by. _Hub_: the one station of a town its two through lines pass, "… Central"; a line's colour changes there, and signs count it as the line's end. _Dress_: the floor whose theme a room wears (`dressOf`). _Lost_: a bought room the world has made something else of (`isLost`). _Backroom_: a room only the tracks lead to. _Pier_: a wall left standing alone so that a square of rooms has one for a portal. _Sheet_: what hangs where rooms are not laid yet.
 
 ## 5. Errors and dead ends

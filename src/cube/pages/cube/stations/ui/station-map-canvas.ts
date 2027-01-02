@@ -7,18 +7,17 @@ import {
   type Script,
   strokes,
 } from '@/cube/shared/lettering';
-import { WALK_SPEED } from '@/cube/shared/lib/body';
 import { colourBetween, cssHex, hex, toHex } from '@/cube/shared/lib/colour';
 import { stationDyes, stationLook } from '@/cube/entities/theme';
-import {
-  type Chart,
-  LINE_INKS,
-  REGION,
-  type Stop,
-} from '@/cube/entities/world';
+import { type Chart, LINE_INKS, type Stop } from '@/cube/entities/world';
 
 import { mapNames } from '../lib/map-names';
-import { type Marked, type OnMap, stationMap } from '../lib/station-map';
+import {
+  type Marked,
+  type OnMap,
+  stationMap,
+  type Way,
+} from '../lib/station-map';
 
 /** The texture, in pixels, and its parts: the frame, the head with the name, the foot with the key. */
 const WIDE = 1024;
@@ -54,13 +53,10 @@ const TURN = 22;
 const MARK = { plain: 8, change: 12, rim: 5 } as const;
 const ROOMY = 64;
 const SMALLEST = 0.6;
-/** The height of letters: the name over the map, and the key's. */
-const CAPS = { head: 50, key: 22 };
+/** The height of letters: the name over the map, the key's, and a ride's minutes, the least of them too. */
+const CAPS = { head: 50, key: 22, ride: 19, leastRide: 13 };
 /** How far about a letter on the map the paper is clean, as a share of its height. */
 const HALO = 0.5;
-
-/** How many minutes a walk from one crossroads to the next takes. */
-const MINUTES = Math.round(REGION / WALK_SPEED / 60);
 
 /** `from` or, where that is farther, the point `by` pixels from `corner` toward it. */
 function shortOf(corner: Point, from: Point, by: number): Point {
@@ -72,6 +68,15 @@ function shortOf(corner: Point, from: Point, by: number): Point {
   };
 }
 
+/** A way past a crossroads as it is drawn, in pixels: straight as far as `turn`, and straight again from `after`, the corner between them rounded. */
+type Turned = Record<'start' | 'turn' | 'corner' | 'after' | 'end', Point>;
+
+/** The middle of that corner. */
+const middleOf = ({ turn, corner, after }: Turned): Point => ({
+  x: (turn.x + 2 * corner.x + after.x) / 4,
+  y: (turn.y + 2 * corner.y + after.y) / 4,
+});
+
 /** The map `chart` of a platform of `station` lettered in `script`, as a canvas to upload. */
 export function drawStationMap(
   script: Script,
@@ -82,7 +87,7 @@ export function drawStationMap(
   const context = canvas.getContext('2d');
   if (context === null) throw new Error('No 2D canvas to draw a map on');
   const [, dark, bright] = stationDyes(stationLook(station.seed));
-  const { squares, bends, stations } = stationMap(station, chart);
+  const { squares, bends, rides, stations } = stationMap(station, chart);
   const square = {
     wide: (SHEET.right - SHEET.left) / squares.wide,
     tall: (SHEET.bottom - SHEET.top) / squares.tall,
@@ -95,6 +100,16 @@ export function drawStationMap(
     1,
     Math.max(SMALLEST, Math.min(square.wide, square.tall) / ROOMY),
   );
+  const turned = ({ from, via, to }: Way): Turned => {
+    const [start, corner, end] = [pixelOf(from), pixelOf(via), pixelOf(to)];
+    return {
+      start,
+      turn: shortOf(corner, start, scale * TURN),
+      corner,
+      after: shortOf(corner, end, scale * TURN),
+      end,
+    };
+  };
   const shade = (colour: number, isOfLine: boolean): number =>
     isOfLine ? colour : toHex(colourBetween(hex(colour), hex(PAPER), PALE));
 
@@ -112,6 +127,16 @@ export function drawStationMap(
       nibPixels: cap * nib,
       inkColour: cssHex(colour),
     });
+  };
+  /** A ride's minutes, the paper about them breaking the line they are on. */
+  const writeRide = (minutes: number, cap: number, at: Point): void => {
+    const text = String(minutes);
+    const start = {
+      x: at.x - (measure(text, script) * cap) / 2,
+      y: at.y + cap / 2,
+    };
+    write(text, cap, PAPER, start, BOARD_NIB + HALO);
+    write(text, cap, INK, start);
   };
   const line = (
     points: readonly Point[],
@@ -192,34 +217,56 @@ export function drawStationMap(
       RULED,
     );
   }
-  for (const { inkNumber, isOfLine, from, via, to } of bends) {
-    const corner = pixelOf(via);
-    const [start, end] = [pixelOf(from), pixelOf(to)];
-    const turn = shortOf(corner, start, scale * TURN);
+  for (const bend of bends) {
+    const { inkNumber, isOfLine } = bend;
+    const { start, turn, corner, after, end } = turned(bend);
     context.lineWidth = scale * LINE;
     context.lineCap = 'round';
     context.strokeStyle = cssHex(shade(LINE_DYES[inkNumber] ?? INK, isOfLine));
     context.beginPath();
     context.moveTo(start.x, start.y);
     context.lineTo(turn.x, turn.y);
-    const after = shortOf(corner, end, scale * TURN);
     context.quadraticCurveTo(corner.x, corner.y, after.x, after.y);
     context.lineTo(end.x, end.y);
     context.stroke();
   }
+  const rideCap = Math.max(CAPS.leastRide, scale * CAPS.ride);
+  const timed = rides.map(({ minutes, ...way }) => {
+    const { x, y } = middleOf(turned(way));
+    // Two stations one above the other may leave no room between their marks.
+    const isTight = stations.some(({ on, isChange }) => {
+      const at = pixelOf(on);
+      const gap = Math.hypot(at.x - x, at.y - y) - radiusOf(isChange);
+      return gap < 0.8 * rideCap;
+    });
+    const aside = isTight ? (scale * LINE) / 2 + 0.8 * rideCap : 0;
+    return { minutes, x: x - aside, y };
+  });
+  for (const { minutes, ...at } of timed) writeRide(minutes, rideCap, at);
   for (const one of stations) mark(pixelOf(one.on), one);
   const names = mapNames({
     sheet: [SHEET.left, SHEET.top, SHEET.right, SHEET.bottom],
-    dots: stations
-      .toSorted((a, b) => Number(b.isHere) - Number(a.isHere))
-      .map(({ name, isOfLine, isHere, isChange, on }) => ({
-        name,
-        isOfLine,
-        // Of the other lines, the stations one changes at.
-        isNamed: isOfLine || isChange,
-        ...pixelOf(on),
-        radius: radiusOf(isChange) + scale * (isHere ? 11 : MARK.rim / 2),
+    dots: [
+      ...stations
+        .toSorted((a, b) => Number(b.isHere) - Number(a.isHere))
+        .map(({ name, isOfLine, isHere, isChange, on }) => ({
+          name,
+          isOfLine,
+          // Of the other lines, the stations one changes at.
+          isNamed: isOfLine || isChange,
+          ...pixelOf(on),
+          radius: radiusOf(isChange) + scale * (isHere ? 11 : MARK.rim / 2),
+        })),
+      // Names keep off the minutes as off a mark, but may stand right by them.
+      ...timed.map(({ minutes, x, y }) => ({
+        name: String(minutes),
+        isOfLine: false,
+        isNamed: false,
+        x,
+        y,
+        radius: 0.7 * rideCap,
       })),
+    ],
     lines: bends.flatMap(({ isOfLine, from, via, to }) =>
       [from, to].map((end) => ({
         isOfLine,
@@ -241,14 +288,17 @@ export function drawStationMap(
   const baseline = key + CAPS.key / 2;
   mark({ x: 60, y: key }, { isHere: true, isChange: false, isOfLine: true });
   write('YOU ARE HERE', CAPS.key, INK, { x: 92, y: baseline });
-  // A square of the map, as it is ruled.
-  const ruled = { x: WIDE / 2 + 20, side: 30 };
-  context.lineWidth = 3;
-  context.strokeStyle = cssHex(INK);
-  context.strokeRect(ruled.x, key - ruled.side / 2, ruled.side, ruled.side);
-  write(`${String(MINUTES)} MIN ON FOOT`, CAPS.key, INK, {
-    x: ruled.x + ruled.side + 18,
-    y: baseline,
+  // A ride as the map has it, between two stations.
+  const [from, to] = [WIDE / 2 - 20, WIDE / 2 + 90].map((x) => ({ x, y: key }));
+  const ownInk = bends.find(({ isOfLine }) => isOfLine)?.inkNumber ?? 0;
+  if (from === undefined || to === undefined) return canvas;
+  line([from, to], LINE, LINE_DYES[ownInk] ?? INK);
+  writeRide(rides[0]?.minutes ?? 1, CAPS.key, {
+    x: (from.x + to.x) / 2,
+    y: key,
   });
+  for (const at of [from, to])
+    mark(at, { isHere: false, isChange: false, isOfLine: true });
+  write('MIN BY TRAIN', CAPS.key, INK, { x: to.x + 28, y: baseline });
   return canvas;
 }

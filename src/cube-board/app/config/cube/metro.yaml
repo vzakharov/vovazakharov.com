@@ -38,10 +38,10 @@ items:
     text: 'Changing lines, under a mannequin’s direction'
   - id: metro-img-game-map
     type: image
-    updated: [2027-01-02T10:33:00.000Z, agent:cube]
+    updated: [2027-01-02T10:57:00.000Z, agent:cube]
     box: [19034, 50, 790]
     src: images/metro-game-map.webp
-    text: 'Every platform has a map of its line, end to end. Other lines are paler'
+    text: 'Every platform has a map of its line, end to end, with the minutes by train between stations. Other lines are paler'
   - id: metro-img-game-office
     type: image
     updated: [2027-01-02T03:00:07.000Z, agent:cube]
@@ -226,10 +226,10 @@ items:
     text: 'A line may end in the middle of nowhere, at a red stop. On the map above, one end in five does. Vova hasn’t had a say in it yet'
   - id: metro-minutes
     type: sticky
-    updated: [2027-01-01T18:40:00.000Z, agent:cube]
+    updated: [2027-01-02T10:57:00.000Z, agent:cube]
     box: [19444, 2560, 380, blue]
     icon: 🕰️
-    text: 'No metres or kilometres on a map, only minutes and hours on foot, as the map in the game already has it. Vova: “using "our" distances breaks the idea that it’s all in a 5x5x5m cube”'
+    text: 'No metres or kilometres on a map, only time. In the game it’s the minutes by train from each station to the next, for the day there are trains. Vova: “using "our" distances breaks the idea that it’s all in a 5x5x5m cube”'
   - id: metro-backrooms
     type: sticky
     updated: [2027-01-01T18:20:21.000Z, agent:cube]

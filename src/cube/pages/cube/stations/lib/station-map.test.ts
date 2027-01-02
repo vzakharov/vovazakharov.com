@@ -9,6 +9,10 @@ import { stationMap } from './station-map';
 const CHART: Chart = {
   from: [97, 198],
   to: [104, 203],
+  rides: [
+    { minutes: 2, halfway: [100, 200] },
+    { minutes: 1, halfway: [100, 200.5] },
+  ],
   legs: [
     { from: [99, 200], to: [100, 200], inkNumber: 1, isOfLine: true },
     { from: [100, 200], to: [100, 201], inkNumber: 1, isOfLine: true },
@@ -29,7 +33,7 @@ const STATION: Stop = {
 };
 
 describe('a station’s map', () => {
-  const { squares, bends, stations } = stationMap(STATION, CHART);
+  const { squares, bends, rides, stations } = stationMap(STATION, CHART);
 
   it('is as many squares as its chart has', () => {
     assert.deepEqual(squares, { wide: 7, tall: 5 });
@@ -65,6 +69,13 @@ describe('a station’s map', () => {
         via: [4, 2],
         to: [4, 2],
       },
+    ]);
+  });
+
+  it('tells a ride halfway along it, round the corner where that is at one', () => {
+    assert.deepEqual(rides, [
+      { minutes: 2, from: [2.5, 2], via: [3, 2], to: [3, 2.5] },
+      { minutes: 1, from: [3, 2.5], via: [3, 2.5], to: [3, 2.5] },
     ]);
   });
 

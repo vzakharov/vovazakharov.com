@@ -120,7 +120,10 @@ about it.
   them"). At a Central, where the colour changes, that is the line either way.
   It is as large as the line needs (`chart/model/frame.ts`), from 7 squares by 5
   to some 25 by 25, its lettering smaller where the names crowd
-  (`stations/lib/map-names.ts`), and a square of it is so many minutes on foot.
+  (`stations/lib/map-names.ts`). Between two stations of its line stand the
+  minutes a train would take (Vova: "not by foot -- by to-be train"), one to a
+  border with the stop in it, which the trains to come are to keep to. A map is
+  stretched to fill its board, so no one length on it could stand for a time.
 
 **The backrooms.** The rooms one can only come to over the tracks are the
 offices of floor 2: its carpet, its desks and finds, its sounds. Some one room

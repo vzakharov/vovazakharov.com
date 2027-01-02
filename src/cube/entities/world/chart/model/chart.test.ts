@@ -100,6 +100,29 @@ describe('the map at a station', () => {
     }
   });
 
+  it('has a ride from each station of its line to the next, as long as its way', () => {
+    for (const { rides, legs, stops } of CHARTS) {
+      const own = stops.filter(({ isOfLine }) => isOfLine);
+      assert.equal(rides.length, own.length - 1);
+      const long = rides.reduce((sum, { minutes }) => sum + minutes, 0);
+      assert.equal(long, legs.filter(({ isOfLine }) => isOfLine).length);
+      const middles = new Set(
+        legs
+          .filter(({ isOfLine }) => isOfLine)
+          .flatMap(({ from, to }) => [
+            keyOf(from),
+            keyOf(to),
+            keyOf([(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]),
+          ]),
+      );
+      const stations = new Set(own.map(({ at }) => keyOf(at)));
+      for (const { minutes, halfway } of rides) {
+        assert.ok(minutes >= 1 && middles.has(keyOf(halfway)));
+        assert.ok(!stations.has(keyOf(halfway)));
+      }
+    }
+  });
+
   it('shows one line as its own, or the two that meet at a central station', () => {
     for (const { name, platforms } of STOPS) {
       for (const { onward, chart } of platforms) {

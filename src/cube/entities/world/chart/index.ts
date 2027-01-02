@@ -13,6 +13,7 @@ export {
   type Stop,
   type Way,
   type WithInk,
+  type WithMinutes,
   type WithNamed,
   type WithStation,
 } from './model/chart';

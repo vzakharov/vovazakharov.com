@@ -13,6 +13,7 @@ export {
   type Platform,
   type Stop,
   type WithInk,
+  type WithMinutes,
   type WithStation,
 } from './chart';
 export {
@@ -61,7 +62,6 @@ export {
   turnedAbout,
   type WhichHand,
 } from './hand';
-export { type Crossroads, REGION } from './line';
 export {
   distinctSquares,
   maze,
@@ -72,6 +72,7 @@ export {
   squareToTell,
 } from './maze';
 export {
+  type Crossroads,
   CROSSROADS_ACROSS,
   dressesOn,
   METRO_FLOOR,
