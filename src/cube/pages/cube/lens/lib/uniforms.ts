@@ -8,12 +8,9 @@ import type { Glow } from '@/cube/features/player';
 
 import { columnAndRow } from '../../mesh';
 import type { Absorbed } from './absorption';
-import type { Bulblit } from './bulblight';
+import { type Bulblit, BULBS_MOST, bulbsAlight } from './bulblight';
 import type { Firelit } from './firelight';
 import type { OutsideLens } from './outside-lens';
-
-/** How many bulbs light a frame at the most, as `lens-stage.wgsl` has it. */
-export const BULBS_MOST = 16;
 
 /** Where the bulbs begin among the floats: past a matrix and seven vectors. */
 const BULBS_AT = 16 + 7 * 4;
@@ -74,7 +71,8 @@ export function uniformsOf({
     lamps === null ? [-1, -1, 1] : [...columnAndRow(lamps.room), lamps.left],
     40,
   );
-  for (const [nth, bulb] of bulbs.slice(0, BULBS_MOST).entries()) {
+  const seen = { viewProjection, eye, seconds, hour };
+  for (const [nth, bulb] of bulbsAlight(bulbs, seen).entries()) {
     data.set(bulb, BULBS_AT + nth * 4);
   }
   return data;

@@ -5,6 +5,7 @@
  */
 
 export { CORE } from './lib/core';
+export { faltering } from './lib/faltering';
 export { FALTERING } from './lib/faltering.shader.generated';
 export { FINISH } from './lib/finish.shader.generated';
 export { GRADE } from './lib/grade.shader.generated';

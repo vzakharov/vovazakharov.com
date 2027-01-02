@@ -1,42 +1,38 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { type Room, roomAt } from '@/cube/entities/world';
+import { bulbQuads, type Room, roomAt } from '@/cube/entities/world';
 import { cellsFrom, METRO_FLOOR } from '@/cube/entities/world/index.test-only';
 import { plantedTraits, plantedWalls } from '@/cube/features/player';
 
-import { BULBS_MOST } from '../../lens';
 import { bulbsNear } from './bulbs-near';
 
 const ACROSS = 40;
-const roomsFrom = (x: bigint, y: bigint): Room[] =>
-  cellsFrom({ x, y }, ACROSS).map((cell) => ({ n: METRO_FLOOR, ...cell }));
 
 describe('the bulbs about an eye in a tunnel', () => {
   const eye = roomAt(`${String(METRO_FLOOR)}/264347/261274`);
   const half = BigInt(ACROSS / 2);
-  const rooms = roomsFrom(eye.x - half, eye.y - half);
-  const { bulbs, quads } = bulbsNear(eye, rooms, plantedWalls, plantedTraits);
+  const corner = { x: eye.x - half, y: eye.y - half };
+  const rooms = cellsFrom(corner, ACROSS).map(
+    (cell): Room => ({ n: METRO_FLOOR, ...cell }),
+  );
+  const near = bulbsNear(eye, rooms, plantedWalls, plantedTraits);
 
-  it('light it, the nearest first and no more than there is place for', () => {
-    assert.ok(quads.length > 0);
-    assert.ok(bulbs.length > 4 && bulbs.length <= BULBS_MOST);
-    const offs = bulbs.map(([x, , z]) => Math.hypot(x - 0.5, z - 0.5));
-    assert.deepEqual(
-      offs,
-      offs.toSorted((a, b) => a - b),
-    );
+  const burning = near.bulbs.filter(({ light }) => light[3] > 0);
+
+  it('light it and are drawn, those that have gone out for good among them', () => {
+    const glass = near.quads.filter(({ surface }) => surface === 'glass');
+    const paints = new Set(glass.map(({ paint }) => paint));
+    assert.equal(paints.size, 2);
+    const eachOf = bulbQuads({ room: eye, side: 0, along: 0.5 }, true).filter(
+      ({ surface }) => surface === 'glass',
+    ).length;
+    assert.ok(burning.length > 4 && burning.length * eachOf < glass.length);
   });
 
-  it('go out as they get far, rather than all at once', () => {
-    const many = roomsFrom(264_288n, 261_216n);
-    for (const room of many.filter((_, nth) => nth % 97 === 0)) {
-      const near = bulbsNear(room, many, plantedWalls, plantedTraits).bulbs;
-      if (near.length < BULBS_MOST) continue;
-      const last = near.at(-1);
-      assert.ok(last);
-      assert.ok(Math.abs(last[3]) < 8, 'the farthest is at half its light');
-    }
+  it('falter each by a word of its own', () => {
+    const words = new Set(burning.map(({ word }) => word));
+    assert.equal(words.size, burning.length);
   });
 
   it('are none where no track is', () => {

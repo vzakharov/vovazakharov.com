@@ -30,8 +30,8 @@ struct Uniforms {
   /// their light its lamps have left.
   lamps: vec4f,
   /// The bulbs of the tunnels near by, nearest first: where each is in the
-  /// eye's frame, and in `w` how strong it is, a lamp of a station's below 0
-  /// and 0 after the last.
+  /// eye's frame, and in `w` the share of its full light it gives, a lamp of a
+  /// station's below 0 and 0 after the last.
   bulbs: array<vec4f, BULBS>,
 }
 

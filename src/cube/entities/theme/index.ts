@@ -9,6 +9,7 @@ export {
   CORE,
   type Counter,
   type Exposed,
+  faltering,
   floorSource,
   type Furnished,
   GRADE,

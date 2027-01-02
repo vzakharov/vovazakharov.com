@@ -6,6 +6,7 @@ import { scalarWgsl } from '@/gpu/shared/shader/index.test-only';
 
 import { FLASHES } from '@/cube/shared/lib/flashes';
 
+import { faltering } from './faltering';
 import { FALTERING } from './faltering.shader.generated';
 
 const shader = scalarWgsl(`${FLASHES.listing}\n${FALTERING.listing}`, {
@@ -43,4 +44,16 @@ await test('two lights keep no time with each other', () => {
   const [one = [], other = []] = [4, 5].map((word) => flashesOf(word, 0.8));
   const together = one.filter((at) => other.includes(at));
   assert.ok(together.length < one.length / 10, String(together.length));
+});
+
+await test('a light whose strength is reckoned off the GPU fails when the same one on it does', () => {
+  for (const word of [1, 77, 0xff_ff_ff_ff]) {
+    for (const tick of TICKS.filter((nth) => nth >= 0 && nth % 7 === 0)) {
+      const seconds = tick / 100;
+      assert.equal(
+        faltering(seconds, HOUR, word, 0.6),
+        shader('faltering', seconds, HOUR, word, 0.6) === 1,
+      );
+    }
+  }
 });

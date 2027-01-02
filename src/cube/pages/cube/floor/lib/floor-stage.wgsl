@@ -7,7 +7,7 @@
 
 import package::cube::pages::cube::mesh::lib::lens_stage::{BULBS, uniforms};
 import package::cube::pages::cube::mesh::lib::vertex::Varying;
-import package::cube::entities::theme::kit::lib::core::{HELD, Material, OWNED, ROOM, SLANT_LONG, Surf, alongSlant, cutCorner, givenThrough, inRestroom, isByTrack, isCutAt, isGiven, isSlanted, matte, mirroring, wallOf, wayOut, wayToward};
+import package::cube::entities::theme::kit::lib::core::{GLASS, HELD, Material, OWNED, ROOM, SLANT_LONG, Surf, alongSlant, cutCorner, givenThrough, inRestroom, isByTrack, isCutAt, isGiven, isSlanted, matte, mirroring, wallOf, wayOut, wayToward};
 import package::cube::entities::theme::kit::lib::restroom::{restroomLight, restroomMaterial};
 import package::cube::entities::theme::kit::lib::stuff::ownedMark;
 
@@ -133,6 +133,36 @@ fn matchlit(s: Surf, m: Material) -> vec3f {
   return m.albedo * MATCHLIGHT * (uniforms.glow.w * facing / (0.35 + d2));
 }
 
+/// How strong a tunnel's bulb is that gives its full light, and a station's
+/// lamps at the mouth of it.
+const BULB_LIGHT = 16.0;
+const MOUTH_LIGHT = 14.0;
+
+/// How far the glass of a bulb reaches from its middle, in metres, with some
+/// to spare.
+const BULB_REACH = 0.3;
+
+/// `m` as it is at `s`: the glass of a bulb in a tunnel shines as the bulb
+/// lights what is about it, and one that gives no light is dark.
+fn bulbGlass(in: Varying, s: Surf, m: Material) -> Material {
+  if (s.kind != GLASS || !isByTrack(s) || all(m.emission == vec3f(0.0))) {
+    return m;
+  }
+  var share = 0.0;
+  for (var nth = 0; nth < BULBS; nth++) {
+    let bulb = uniforms.bulbs[nth];
+    if (bulb.w == 0.0) {
+      break;
+    }
+    if (distance(bulb.xyz, in.position) * ROOM.x < BULB_REACH) {
+      share = max(bulb.w, 0.0);
+    }
+  }
+  var glass = m;
+  glass.emission *= share;
+  return glass;
+}
+
 /// What the bulbs along a tunnel and the lamps at its mouths add to `m` at `s`,
 /// down by the track alone. Nothing shades them either.
 fn bulblit(in: Varying, s: Surf, m: Material) -> vec3f {
@@ -150,9 +180,13 @@ fn bulblit(in: Varying, s: Surf, m: Material) -> vec3f {
     let d2 = dot(to, to);
     let facing = max(dot(normal, to) / sqrt(d2 + 1e-6), 0.0);
     let falls = facing / (0.5 + d2);
-    let colour =
-      select(vec3f(0.88, 1.0, 0.81), vec3f(1.0, 0.56, 0.22), bulb.w > 0.0);
-    sum += colour * (abs(bulb.w) * falls);
+    let light =
+      select(
+        MOUTH_LIGHT * vec3f(0.88, 1.0, 0.81),
+        BULB_LIGHT * vec3f(1.0, 0.56, 0.22),
+        bulb.w > 0.0,
+      );
+    sum += light * (abs(bulb.w) * falls);
   }
   return m.albedo * sum;
 }
@@ -188,6 +222,7 @@ fn fragmentMain(in: Varying) -> Scene {
   if (s.kind == OWNED) {
     m = ownedMark(s, in.cell >> 16u, m);
   }
+  m = bulbGlass(in, s, m);
   return sceneOf(s, lightOf(s, m) + flamelit(in, s, m));
 }
 
