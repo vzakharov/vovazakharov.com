@@ -27,8 +27,10 @@
     - **Agent**: passed on that it covers conflicts and fixes; asked again about conflicts for #381 and #389.
 12. _(The metro answered that it takes a go-ahead to merge only from the operator in its own session.)_
     - **Agent**: asked the operator to say "merge" there, and offered one line to paste into #381 and #389: "merge once the dispatcher gives you the slot, resolved conflicts included".
-13. _(#383 landed, the operator having given the word in its session. The slot went to #381.)_ Agent's reply: the metro is on `main` and deploying; #381 has the slot and will probably want the operator's "merge" in its own session. (verbatim in Last agent turn)
-14. _(Last keepalive wake: #381's waking rehearsal found red and reported to its session; this park.)_
+13. _(#383 landed, the operator having given the word in its session. The slot went to #381.)_ Agent's reply: the metro is on `main` and deploying; #381 has the slot and will probably want the operator's "merge" in its own session.
+14. _(Last keepalive wake: #381's waking rehearsal found red and reported to its session; second park, reported to the operator with the queue and the word #389 still needs.)_
+15. _(#381's session: the rehearsal script was at fault, not the feature.)_ Agent's reply: that, and that it needs nothing from the operator. (verbatim in Last agent turn)
+16. _(#381 landed. The slot went to #389.)_
 
 ## 3. Intent
 
@@ -37,9 +39,8 @@ Sessions near their merge stop racing: one at a time merges main in and pays for
 ## 4. Decisions
 
 - **The slot** — the right to merge main in, play the pre-merge rehearsals and land. One PR holds it at a time. Everything that survives main moving (quality passes, vet on one's own head) is done while waiting.
-- **Order by size and value, not arrival** — the operator's rule (message 6). Lines added at 14:48 UTC: #381 4,846; #392 2,724; #399 1,535; #398 990; #389 683. #389 is ahead of #398 as a feature over a fix.
+- **Order by size and value, not arrival** — the operator's rule (message 6). Lines added at 14:48 UTC: #392 2,724; #399 1,535; #398 990; #389 683. #389 is ahead of #398 as a feature over a fix.
 - **Merge words given**:
-  - #381 — in its own session, 14:22 UTC: "If all passes you can merge without asking me again".
   - #389 — "ok let's merge in the order above" (message 3), which its session read and took as `and merge`. Conflicts not covered: its summary expects to come back to the operator for a last yes.
   - #398 — in its own session, "let's finalize yes", then "your call" to a question that named the map-size proposal, the file split and the merge. Anything new, a conflict or a red rehearsal needing a change, goes back to the operator.
   - #392, #399 — none.
@@ -54,13 +55,12 @@ Sessions near their merge stop racing: one at a time merges main in and pays for
 
 ## 6. State
 
-Checked 2027-01-02 14:48–14:50 UTC.
+Checked 2027-01-02 15:27–15:30 UTC.
 
 - Branch `claude/merge-queue-dispatcher-1sl67j`, no PR, holding this file and the session's cost row alone. No source change was asked for.
-- `main` at dca0c84f2 (#383, the metro): deployed, its suite green; of its after-merge rehearsals (run 53306570451) `pack`, `rooms`, `talk` and `tax` were not finished, the rest green.
-- **#381 creature notifications holds the slot**: head 6a24e64e7, draft, clean against `main`, vet green on that head (run 53310664519). Rehearsals run 53310662608: **`waking` failed** ("Error: No tax was waived", `rehearse-waking.ts:86`), eight jobs green, `cubon`, `drawing`, `cube` and `attack` still playing. Its session was told at 14:49; the cause is not known here.
-- **#389 floor 9**: head fb9c5f827 (its parked summary), vet green on d6d205cd1, conflicts with `main`, by its own account in `src/cube-backend/scripts/rehearse-rooms.ts` alone. Holding. Its session has since built flat joints on another branch, `claude/cube-paint-across-rooms-0gzvbu`, and asks the operator whether to push it and open a draft PR; that one is not in the queue.
-- **#398 corner map**: head c7678e8b1 (its parked summary), vet green on 8aceebca0, no conflicts. Holding.
+- `main` at bbff900c9 (#381, landed 15:27): deploy 53317463688, suite 53317463643 and after-merge rehearsals 53317463808 all running. #381's session watches the deploy and writes only if it fails.
+- **#389 floor 9 holds the slot** since 15:30: head fb9c5f827 (its parked summary), vet green on d6d205cd1, one conflict with `main`, in `src/cube-backend/scripts/rehearse-rooms.ts`. Told to look for the operator's word on the conflict in its own session and otherwise to stop just before the merge and ask there. Its session has also built flat joints on another branch, `claude/cube-paint-across-rooms-0gzvbu`, and asks the operator whether to push it and open a draft PR; that one is not in the queue.
+- **#398 corner map**: head c7678e8b1 (its parked summary), vet green on 8aceebca0. Holding. Since #381 it has one conflict with `main`, in `src/cube-backend/scripts/rehearse-cubon.ts`, which its session has not been told of.
 - **#392 arcade**: conflicts with `main`; its session waits for the operator on whether cabinets come on floor by floor.
 - **#399 lit match**: conflicts with `main`; its session waits for the operator on whether a second light goes into this PR.
 - The other sessions address this one as session_01DaohkDw1SV2PNSnq6nGoBw, and a message from any of them wakes it even while parked.
@@ -73,11 +73,11 @@ None.
 ## 7. Pointers
 
 - Sessions, as `https://claude.ai/code/<id>`:
-  - #381 session_01DaohkEVHu1oka3iu774qYb
   - #389 session_01DaohkBbuBp79qXYfeuEahf
   - #398 session_01DaohkEdZyV5uQzAR3oAmR3
   - #392 session_01DaohkFQ8NcWssRqGy1Bpib
   - #399 session_01DaohkEZjJ3PbAfj2ijZPf3
+  - #381, landed: session_01DaohkEVHu1oka3iu774qYb
   - #383, landed: session_01DaohkEYsTZWjqmxZE9uaHA
   - #382, landed: session_01DaohkCLwZ1KMHBsWUdoViv
 - `.claude/skills/finalize/merge.md` § "Step 8 — the gate" — what stands a merge down, conflicts and authored fixes included.
@@ -89,8 +89,8 @@ None.
 
 Go on dispatching, by the operator's "I want you to be the merge queue dispatcher here for a while": read where each PR in § 6 stands on GitHub, then
 
-1. once #381 has landed or stood down, give the slot to #389 by a message to its session, quoting the operator's words for it; then to #398 the same way;
-2. place any PR newly approved by its size: #392 right after #381, #399 after #392;
+1. once #389 has landed, stood down or is only waiting for the operator's word, give the slot to #398 by a message to its session, naming its conflict and quoting the operator's words for it;
+2. place any PR newly approved by its size: #392 ahead of #398, #399 after #392;
 3. keep asking the operator what is still open: whether #389 may merge over its conflict without another yes, which they would say in its own session; whether they want the `/merge` hook taught about the queue.
 
 A session taking this over from another one first tells every session in § 7 with an open PR its own id, since they report to this one's.
@@ -102,7 +102,5 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-**The metro is on `main`.** [#383](https://github.com/vzakharov/vovazakharov.com/pull/383) landed at 13:52 UTC and is [deploying now](https://github.com/vzakharov/vovazakharov.com/actions/runs/53306570354).
-
-[#381 creature notifications](https://claude.ai/code/session_01DaohkEVHu1oka3iu774qYb) has the slot and is cleared to start on its conflicts. It will probably want your "merge" in its own session, as the metro did, and the line I gave you above covers that.
+The red rehearsal on [#381 creature notifications](https://github.com/vzakharov/vovazakharov.com/pull/381) is a fault in the rehearsal script, not in the feature, [its session](https://claude.ai/code/session_01DaohkEVHu1oka3iu774qYb) says. A tag that lasts ten seconds had expired before the script got round to looking for it. The session is trying out a fix now. Once the rehearsal and vet pass on the new code it will land, and it doesn't need anything from you.
 ```
