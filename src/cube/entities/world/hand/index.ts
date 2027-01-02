@@ -4,7 +4,7 @@
  * finished hand is in room sides. The things it holds are `thing`'s.
  */
 
-export { armsHand } from './model/arms-hand';
+export { armsHand, armsPinch } from './model/arms-hand';
 export { grippingHand, handAxes, type WhichHand } from './model/grip';
 export { type Axes, CM, hand, inAxes, padOf, turnedAbout } from './model/hand';
 export {

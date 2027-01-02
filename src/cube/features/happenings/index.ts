@@ -6,10 +6,6 @@
 
 export { happening, phoneIn, sheetIn } from './act';
 export {
-  type Badge,
-  BADGE_SHAPE,
-  badgeOf,
-  type Firelight,
   firelightOf,
   type Individual,
   type Someone,
@@ -23,6 +19,12 @@ export {
   type StoodIn,
   type Swift,
 } from './figure';
+export {
+  type Badge,
+  BADGE_SHAPE,
+  badgeOf,
+  type Firelight,
+} from './other-player';
 export {
   about,
   bar,

@@ -1,15 +1,13 @@
 /**
- * Somebody else's body as it looks at one instant: another player with their
- * badge, or a mannequin set alight and what it turns into, with the light of
- * its fire. How any body is jointed and walks is `figure`'s.
+ * Any body but the viewer's own as it looks at one instant, and the light of
+ * its fire: a mannequin set alight and what it turns into, or a player, whose
+ * looks are `other-player`'s. How a body is jointed and walks is `figure`'s.
  */
 
 export {
-  type Firelight,
   firelightOf,
   type Individual,
   type Someone,
   someoneAt,
   type WithBeing,
 } from './model/being';
-export { type Badge, BADGE_SHAPE, badgeOf } from './model/player';

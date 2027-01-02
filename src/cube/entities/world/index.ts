@@ -7,6 +7,7 @@
 export {
   acrossPinch,
   armsHand,
+  armsPinch,
   type Axes,
   BALL_AT,
   CM,

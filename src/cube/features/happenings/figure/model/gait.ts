@@ -1,6 +1,7 @@
 import { clamp01, lerp, ramp, smoothstep } from '@/scene/shared/lib/ease';
 
-import { type Arm, ARM_DOWN, type Leg, type Stance } from './body';
+import { type Arm, ARM_DOWN } from './arm';
+import type { Leg, Stance } from './body';
 
 /** How fast a body goes, in its own room sides a second. */
 export type Swift = { swiftness: number };

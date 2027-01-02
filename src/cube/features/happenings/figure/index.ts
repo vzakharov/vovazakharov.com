@@ -4,9 +4,8 @@
  * in radians.
  */
 
+export { type Arm, ARM_DOWN, mixed } from './model/arm';
 export {
-  type Arm,
-  ARM_DOWN,
   bodyOf,
   type Dress,
   DUMMY,

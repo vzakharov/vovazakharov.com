@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
 import {
   cross,
   dot,
@@ -10,7 +11,7 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 
-import { badgeOf, playerAt, type SomePlayer } from './player';
+import { badgeOf, matchlightOf, playerAt, type SomePlayer } from './player';
 
 const player: SomePlayer = {
   room: { n: 7, x: 5n, y: 5n },
@@ -34,6 +35,17 @@ const middle = ([a, , c]: Quad['corners']): Vec3 => [
   (a[2] + c[2]) / 2,
 ];
 
+const flameOf = (quads: readonly Quad[]) =>
+  quads.filter(({ surface }) => surface === 'flame');
+
+/** How high the higher of a body's hands goes. */
+const handsUp = (quads: readonly Quad[]) =>
+  Math.max(
+    ...quads
+      .filter(({ surface }) => surface === 'skin')
+      .map(({ corners }) => middle(corners)[1]),
+  );
+
 const skinOf = (fromAfar: boolean) =>
   playerAt(player, 0, fromAfar).filter(({ surface }) => surface === 'skin');
 
@@ -53,6 +65,54 @@ describe('a player’s hands', () => {
       .map(({ corners }) => middle(corners)[1] / 0.35);
     assert.ok(Math.min(...heights) > 0.33);
     assert.ok(Math.max(...heights) < 0.5);
+  });
+});
+
+describe('a match another player holds', () => {
+  const STRUCK = 1_800_000_000;
+  const holder = { ...player, struck: 1000 * STRUCK };
+  const at = (since: number, fromAfar = false) =>
+    playerAt(holder, STRUCK + since, fromAfar);
+
+  it('burns for as long as it does in their own hand, and lights the room as long', () => {
+    for (const since of [0.1, 5, MATCH_BURNS_FOR - 0.1]) {
+      assert.ok(flameOf(at(since)).length > 0, `${since}`);
+      assert.ok(matchlightOf(holder, STRUCK + since), `${since}`);
+    }
+    for (const since of [-1, MATCH_BURNS_FOR, 60]) {
+      assert.equal(flameOf(at(since)).length, 0, `${since}`);
+      assert.equal(matchlightOf(holder, STRUCK + since), null);
+    }
+    assert.equal(matchlightOf(player, STRUCK), null);
+  });
+
+  it('is brought up before the eyes, and the hand goes down once it is out', () => {
+    const hanging = handsUp(playerAt(player, STRUCK));
+    assert.ok(handsUp(at(1)) > hanging + 0.1);
+    assert.ok(handsUp(at(MATCH_BURNS_FOR + 0.2)) > hanging + 0.1);
+    for (const since of [-1, 60])
+      assert.deepEqual(at(since), playerAt(player, STRUCK + since));
+    const [x, up, z] = matchlightOf(holder, STRUCK + 5)?.hangs ?? [0, 0, 0];
+    assert.ok(x > 0.55, 'ahead of who faces east');
+    assert.ok(up > 0.27 && up < 0.37, `${up} up`);
+    assert.ok(Math.abs(z - 0.5) < 0.08, 'and before them');
+  });
+
+  it('shows its flame on every side, by the light it gives', () => {
+    const flame = flameOf(at(5));
+    for (const from of [0, 1, 2, 3, 4, 5, 6, 7]) {
+      const yaw = (from * Math.PI) / 4;
+      const eye: Vec3 = [Math.cos(yaw), 0, Math.sin(yaw)];
+      assert.ok(flame.some(({ normal }) => dot(normal, eye) > 0.7));
+    }
+    const hangs = matchlightOf(holder, STRUCK + 5)?.hangs;
+    assert.ok(hangs);
+    for (const { corners } of flame)
+      assert.ok(Math.hypot(...minus(middle(corners), hangs)) < 0.01);
+  });
+
+  it('is in the same hand from afar', () => {
+    assert.deepEqual(at(5, true), at(5));
   });
 });
 
