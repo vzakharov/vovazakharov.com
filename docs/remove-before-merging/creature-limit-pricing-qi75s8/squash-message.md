@@ -10,11 +10,12 @@ comes into sight.
 Until its games are there every cabinet is switched off: black glass, no
 offer to play, no sound. Once they are, and the player is near enough to
 see it, the nearest comes on as an old tube does, a dot, a line, then
-its self-test, and the others follow. A download that fails leaves them
-off and is asked for again every five seconds while one is in sight. PAD
-and LANGUAGE_VERSION move to arcade/shared, because through them the
-cube took in the games' whole vocabulary. check:poison now fails a page
-whose plain imports reach code that is meant to come later.
+its self-test, and the others follow, each in a way rolled from its own
+number. A download that fails leaves them off and is asked for again
+every five seconds while one is in sight. PAD and LANGUAGE_VERSION move
+to arcade/shared, because through them the cube took in the games' whole
+vocabulary. check:poison now fails a page whose plain imports reach code
+that is meant to come later.
 
 A deploy used to take a page's scripts from under every open tab, which
 code that comes later would meet far more often. The scripts of earlier

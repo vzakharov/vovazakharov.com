@@ -7,7 +7,7 @@ import type { Grouped } from '@/gpu/shared/shader';
 
 import { GLASS, type Glass } from '@/arcade/shared/glass';
 
-import { type Glazing, meanLight } from '../../../machines';
+import { type Glazing, meanLight, type WithWaking } from '../../../machines';
 import {
   type Drawable,
   type Drawn,
@@ -28,8 +28,8 @@ export type Glasses = Drawable & {
   upload: (machines: readonly Glazed[]) => void;
   /** Puts `picture` on the glass of machine `id`, one of those uploaded. */
   paint: (id: string, picture: Glass) => void;
-  /** Has machine `id`, one of those uploaded, `on` so far, 0 to 1: dark at 0, and brightening `plainly` where nothing may jump or flash. */
-  turn: (id: string, on: number, plainly: boolean) => void;
+  /** Has `machine`, one of those uploaded, `on` so far, 0 to 1: dark at 0, and brightening `plainly` where nothing may jump or flash. */
+  turn: (machine: WithId & WithWaking, on: number, plainly: boolean) => void;
   /** Puts `name` on its marquee and its bands. */
   title: (id: string, name: Glass) => void;
   /** Whether pictures can be put up yet: not before the glasses' shader is compiled. */
@@ -51,7 +51,7 @@ type Held = Grouped & {
 };
 
 /** The bytes of `glass-stage.wgsl`'s `Shining`, and of what is before its `on`. */
-const SHINING_BYTES = 32;
+const SHINING_BYTES = 48;
 const BEFORE_ON = 12;
 
 /** How large a marquee is, in dots, as every machine is asked for one. */
@@ -187,14 +187,25 @@ export function createGlasses(
       );
       machine.isPainted = true;
     },
-    turn: (id, on, plainly) => {
+    turn: ({ id, waking }, on, plainly) => {
       if (program === null) return;
       const machine = heldFor(id, program);
       if (machine.on === on) return;
+      const { dotSize, lineTilt, dawdle, struckAt, warmth, isUpright } =
+        waking();
       device.queue.writeBuffer(
         machine.light,
         BEFORE_ON,
-        Float32Array.of(on, Number(plainly)),
+        Float32Array.of(
+          on,
+          Number(plainly),
+          dotSize,
+          lineTilt,
+          dawdle,
+          ...struckAt,
+          warmth,
+          Number(isUpright),
+        ),
       );
       machine.on = on;
     },

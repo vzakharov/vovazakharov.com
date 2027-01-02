@@ -127,8 +127,13 @@ they stand. From there on cabinets are as today for the rest of the visit.
   number in the lens's uniforms says how many metres off machines are on, and a
   `tube` beyond it is dark glass, up to it the static of the kit's `screen`.
 - **Coming on is the glass shader's**, `painter/glasses/lib/glass-stage.wgsl`,
-  for those 16: `Glasses` gains `turn(id, on, plainly)`, and the light thrown on
-  the floor follows. What is printed on a cabinet's sides shows while it is off.
+  for those 16: `Glasses` gains `turn(machine, on, plainly)`, and the light
+  thrown on the floor follows. What is printed on a cabinet's sides shows while
+  it is off.
+- **Each tube wakes in a way of its own**, his ask: `machines/lib/waking.ts`
+  rolls from the cabinet's number where the dot strikes, its size and its white,
+  how far the line leans, whether it stands up (one in six), and how long the
+  beam dawdles. The same each time and for everybody.
 - **A cabinet begins once it has a picture to open on**, so never onto black.
 - **The sound comes from its glass**, a thump and a rising note rolled from the
   cabinet's number, so each has its own. It is the cabinet's, as its stick and
@@ -190,7 +195,7 @@ Preview sites keep one build, as now.
   reaches late code plainly and one that does so by `import()`.
 - **On screen**: `pnpm arcade:cube` waits for `here()` and takes its pictures of
   cabinets already on. It gains an `off` shot, of one cabinet and of an arcade's
-  hall, and a strip of one coming on. In the built site: a cabinet from off
+  hall, and a strip of four coming on. In the built site: a cabinet from off
   through the self-test to a game, heard as well as seen; the script refused,
   then let through, with the cabinet coming on unprompted.
 - **The saving**: the live page's script sizes before and after, from a real

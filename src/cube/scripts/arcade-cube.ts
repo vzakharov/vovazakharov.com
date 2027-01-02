@@ -3,8 +3,9 @@
  * from a doorway, one of its cabinets from where a body stands and from its
  * seat, on a desk's screen and a phone's, the seat again as the player is
  * absorbed, and a stray cabinet on another floor; then the floor and the
- * cabinet still dark, and a sheet of the cabinet coming on. Chromium runs
- * WebGPU on SwiftShader, so the frames say what the scene draws, not how fast.
+ * cabinet still dark, and a sheet of it and the next three coming on. Chromium
+ * runs WebGPU on SwiftShader, so the frames say what the scene draws, not how
+ * fast.
  *
  *   pnpm arcade:cube                      # every frame, to tmp/cube/arcade/
  *   pnpm arcade:cube --only seat,stand    # those
@@ -44,8 +45,11 @@ const SHOTS = {
   lone: standing(lone, 0.6, 0.4),
 } satisfies Record<string, Pose>;
 
-/** How many metres off the machines are on in each frame of the one before the eye coming on. */
-const COMING_ON = [2, 2.6, 3.2, 3.9, 4.6, 5.3, 6, 6.7, 7.4, 8.1, 9, 10.5];
+/** How many metres off the machines are on in each frame of one before the eye coming on: as a dot, a line, and the picture it opens onto. */
+const COMING_ON = [2.2, 4, 5.4, 6.8];
+
+/** How many cabinets on from the first are shot coming on, each in a way of its own. */
+const WAKERS = [0, 1, 2, 3];
 
 /** Seconds of play the fading lens is shot after. */
 const FADING = [0, 1, 2.5, 5];
@@ -68,14 +72,21 @@ await withCubePage(async ({ shoot, sheet, asPhone }) => {
     await shoot(file('off-stand'), SHOTS.stand, dark);
   }
   if (isAsked('coming-on')) {
-    await settled(file('on'), SHOTS.stand);
+    const wakers = WAKERS.map((on) =>
+      standing(cabinetOf(FLOOR, NTH + on), BEFORE_GLASS),
+    );
+    // The others find their games while they are still a dot and a line.
+    await settled(file('on'), upright);
     await sheet(
       path.join(FRAMES, 'cube-coming-on.webp'),
-      COMING_ON.map((liveWithin) => ({
-        staged: [SHOTS.stand, { liveWithin }],
-        prompt: null,
-      })),
-      4,
+      wakers.flatMap((pose) =>
+        COMING_ON.map((liveWithin) => ({
+          staged: [pose, { liveWithin }] as const,
+          prompt: null,
+        })),
+      ),
+      COMING_ON.length,
+      [Math.round(VIEW.width / 2), Math.round(VIEW.height * 0.6)],
     );
   }
   if (isAsked('fading')) {

@@ -1,7 +1,7 @@
 /**
  * Arcade machines as they stand in the rooms, reckoned and never run: which
- * game each holds, which are near enough to live, where a player sits. Running
- * them is the sibling `arcade`'s, the cabinet `decor`'s.
+ * game each holds, how its tube comes on, which are near enough to live, where
+ * one sits. Running them is the sibling `arcade`'s, the cabinet `decor`'s.
  */
 
 export {
@@ -23,3 +23,4 @@ export {
   type StandingMachine,
   type WithMachines,
 } from './lib/standing-machines';
+export type { WithWaking } from './lib/waking';

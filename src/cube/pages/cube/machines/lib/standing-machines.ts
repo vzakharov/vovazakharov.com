@@ -24,6 +24,7 @@ import type { Placing } from './awake';
 import { GLASS_PARTS } from './glass-parts';
 import { centreOf, liesFlat } from './seat';
 import { slotOf } from './slot';
+import { wakingOf, type WithWaking } from './waking';
 
 /** One machine's faces that its own pictures are on, in the eye's frame. */
 export type Glazing = {
@@ -36,11 +37,12 @@ export type Glazing = {
 };
 
 /** A machine where it stands in the rooms drawn: which game it holds, and its glass in the eye's frame. */
-export type StandingMachine = Placing & {
-  slot: Slot;
-  built: Cabinet;
-  glazing: () => Glazing;
-};
+export type StandingMachine = Placing &
+  WithWaking & {
+    slot: Slot;
+    built: Cabinet;
+    glazing: () => Glazing;
+  };
 
 /** How far a live face is drawn before the cabinet's own, and the light before what it falls on. */
 const LIVE_BEFORE = 0.003 * METRE;
@@ -103,9 +105,11 @@ export function standingIn(
   return cabinets.map((cabinet) => {
     const { ordinal, glass, marquee, panel, bands } = cabinet;
     const { origin, roomSide } = place;
+    const slot = slotOf(setting, ordinal);
     return {
       id: machineIn(roomKey(setting.room), ordinal),
-      slot: slotOf(setting, ordinal),
+      slot,
+      waking: () => wakingOf(slot),
       built: cabinet,
       centredAt: plus(origin, scaled(centreOf(glass), roomSide)),
       faces: glass.normal,

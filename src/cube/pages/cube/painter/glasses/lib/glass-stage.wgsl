@@ -21,6 +21,13 @@ struct Shining {
   /// 1 for an eye spared whatever jumps and flashes, to which a machine coming
   /// on only grows brighter.
   plainly: f32,
+  /// The rest is the way its tube comes on, as `Waking` has it.
+  dotSize: f32,
+  lineTilt: f32,
+  dawdle: f32,
+  struckAt: vec2f,
+  warmth: f32,
+  isUpright: f32,
 }
 
 /// A full turn, in radians.
@@ -79,34 +86,46 @@ fn farOf(in: Varying) -> f32 {
   return length(in.position - uniforms.eye.xyz) * ROOM.x;
 }
 
-/// How far the beam of a tube coming on has opened, across and up: a dot in the
-/// middle of the glass, drawn out to a line, which then opens onto the picture.
-fn openedTo() -> vec2f {
-  let across = smoothstep(0.2, 0.42, shining.on);
-  let up = smoothstep(0.48, 0.82, shining.on);
-  return mix(vec2f(0.012, 0.014), vec2f(1.0), vec2f(across * across, up * up));
+/// How far on the machine is, 0 to 1, at the pace of its own beam.
+fn beamOn() -> f32 {
+  return pow(shining.on, shining.dawdle);
+}
+
+/// How far the beam of a tube coming on has opened, across and up, 0 to 1: a
+/// dot, drawn out to a line, which then opens onto the picture.
+fn opened() -> vec2f {
+  let drawn = smoothstep(0.2, 0.42, beamOn());
+  let parted = smoothstep(0.48, 0.82, beamOn());
+  let across = vec2f(drawn * drawn, parted * parted);
+  return select(across, across.yx, shining.isUpright == 1.0);
 }
 
 /// How bright a tube coming on is beside one that is on: its beam spends on a
 /// little of the glass what it will on all of it, and settles once it has.
 fn flaring() -> f32 {
-  let struck = smoothstep(0.0, 0.05, shining.on);
-  return struck * (1.0 + 2.4 * (1.0 - smoothstep(0.5, 1.0, shining.on)));
+  let struck = smoothstep(0.0, 0.05, beamOn());
+  return struck * (1.0 + 2.4 * (1.0 - smoothstep(0.5, 1.0, beamOn())));
 }
 
 /// The light of a tube coming on at `bent`, -1 to 1 each way: the picture
 /// pressed into as much of the glass as the beam has opened to, white while
 /// that is hardly any, with what the glass spreads of it all round.
 fn beamLight(bent: vec2f, footprint: vec2f) -> vec3f {
-  let open = openedTo();
-  let past = max(abs(bent) - open, vec2f(0.0));
+  let far = opened();
+  let open = mix(vec2f(0.012, 0.014) * shining.dotSize, vec2f(1.0), far);
+  // Where it struck and how it leans are made up for as it takes the glass.
+  let off = bent - shining.struckAt * (1.0 - far);
+  let lean = shining.lineTilt * (1.0 - min(far.x, far.y));
+  let level = off + lean * vec2f(off.y, -off.x);
+  let past = max(abs(level) - open, vec2f(0.0));
   let soft = max(footprint * 2.0, vec2f(0.006));
   let edge = 1.0 - smoothstep(vec2f(0.0), soft, past);
-  let pressed = clamp(bent / open, vec2f(-1.0), vec2f(1.0)) * 0.5 + 0.5;
+  let pressed = clamp(level / open, vec2f(-1.0), vec2f(1.0)) * 0.5 + 0.5;
   let size = vec2f(textureDimensions(picture));
   let across = max(footprint * size / open, vec2f(1e-4));
-  let white = vec3f(0.82, 0.95, 1.0);
-  let bare = 1.0 - smoothstep(0.55, 0.9, shining.on);
+  let white =
+    mix(vec3f(0.66, 0.88, 1.0), vec3f(1.0, 0.84, 0.62), shining.warmth);
+  let bare = 1.0 - smoothstep(0.55, 0.9, beamOn());
   let drawn = mix(seenOn(picture, pressed, across), white, bare);
   let spread = exp(-length(past * vec2f(1.0, 0.75)) * 16.0) * bare * 0.3;
   return (drawn * edge.x * edge.y + white * spread) * flaring();
@@ -146,16 +165,13 @@ fn catching() -> f32 {
   if (shining.plainly == 1.0) {
     return shining.on;
   }
-  let first = step(0.14, shining.on) - step(0.2, shining.on);
-  let second = step(0.38, shining.on) - step(0.5, shining.on);
+  let on = beamOn();
+  let first = step(0.14, on) - step(0.2, on);
+  let second = step(0.38, on) - step(0.5, on);
   return
     0.35 * first
       + 0.6 * second
-      + step(0.64, shining.on) * mix(
-        0.7,
-        1.0,
-        smoothstep(0.64, 1.0, shining.on),
-      );
+      + step(0.64, on) * mix(0.7, 1.0, smoothstep(0.64, 1.0, on));
 }
 
 /// The panel at `tex`, two lamps lying behind it.
@@ -200,7 +216,7 @@ fn thrownFragment(in: Varying) -> @location(0) vec4f {
   // Eyes used to the dark find a dim glass's light sooner than a bright one's.
   let light = shining.thrown;
   let found = 0.5 / (0.12 + max(light.r, max(light.g, light.b)));
-  let reached = smoothstep(0.45, 0.85, shining.on);
+  let reached = smoothstep(0.45, 0.85, beamOn());
   let level = select(reached * flaring(), shining.on, shining.plainly == 1.0);
   return vec4f(light * share * found * level, 0.0);
 }

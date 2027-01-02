@@ -298,7 +298,7 @@ export function openArcade(ears: Ears | null, world: World | null): Arcade {
       if (standing.length === 0 && uploaded === null) return [];
       upload(awake, machines, sight, looking);
       for (const machine of machines) {
-        glasses.turn(machine.id, power.onOf(machine), still.matches);
+        glasses.turn(machine, power.onOf(machine), still.matches);
       }
       if (glasses.isReady()) {
         paint(
