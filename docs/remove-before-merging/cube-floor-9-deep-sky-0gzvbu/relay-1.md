@@ -29,6 +29,8 @@ Operator: Vova Zakharov (`vzakharov`), on preview and GitHub from elsewhere.
    - **Agent**: ran it; it passed. Repeated the two open questions, purchases and the ceiling patches (verbatim in Last agent turn).
 8. **Operator**: "1 no of course not, this is just about teleportation 2- let's fix that after merging, I think this happens in a lot of rooms, and for floors too (textures not matching on joints); ideally I'd want full procedural painting not per-block but per-world (if that terminology makes sense), but we'll need to see the costs"
    - **Agent**: read the shaders and answered with the cause and the costs, below under Decisions.
+9. **Operator**: "ready"
+   - **Agent**: started `/finalize`, no merge asked for. Quality passes and vet done, then held for the merge queue (State, Next step).
 
 ## Intent
 
@@ -63,13 +65,13 @@ The ride-along: being low on cubles must never stop anybody from teleporting.
 
 ## State
 
-- Branch `claude/cube-floor-9-deep-sky-0gzvbu`, clean and pushed. The ride-along is 76601e935. `origin/main` is a few commits ahead (#386, #388, #391), not merged in: that is `/finalize`'s.
-- PR https://github.com/vzakharov/vovazakharov.com/pull/389: draft, open, mergeable, body current. Squash proposal comment current, tracked as `squash-message.md` beside this file.
+- Branch `claude/cube-floor-9-deep-sky-0gzvbu`, clean and pushed. The ride-along is 76601e935. `origin/main` is four commits ahead (#386, #388, #391, #390), not merged in yet. It conflicts in `src/cube-backend/scripts/rehearse-rooms.ts` alone, with #391: keep this branch's `pickedOut`, `pressed` and the free second trip, and take its `page.sized`, `keptUp` round the tax line that fades, and `page.caught` for the last shot.
+- PR https://github.com/vzakharov/vovazakharov.com/pull/389: draft, open, conflicting with main, body current. Squash proposal comment current, tracked as `squash-message.md` beside this file.
 - **Two `/five-percent` proposals open, unanswered on GitHub**:
   - critical, https://github.com/vzakharov/vovazakharov.com/pull/389#discussion_r5121395358: the ceiling's peeled patches are cut in a straight line where two rooms meet, since `bare` salts by the room. Proposed: one salt for the whole floor on the ceiling, walls as they are. Not built.
   - optional, https://github.com/vzakharov/vovazakharov.com/pull/389#discussion_r5121395362: the odds by the hour. Moot, the constant being gone.
 - Preview slot 2 holds vova built from 76601e935, the latest visible change: https://preview2.vovazakharov.com/cube?cheated_to=9. This branch republishes there after each visible change it pushes, unasked.
-- No plan file. `./scripts/vet.sh` has not run on this branch. `/polish` ran up to 76a8dcfc6; 1a10e817c and 76601e935 came after it. For the ride-along: type-check, lint of the touched files and 62 of the world's tests passed; a short throwaway browser run in software bought a room with every cuble, read "Go there for free" on the button and got home with 0 left; `rehearse:rooms`, changed to go home broke, passed on a card at c1c0a0ad9 (run 53290301847).
+- No plan file. `/polish` ran again at d6d205cd1, and `./scripts/vet.sh` is green on that head (run 53293734327); both the merge of main and its rehearsals are still to come. For the ride-along: type-check, lint of the touched files and 62 of the world's tests passed; a short throwaway browser run in software bought a room with every cuble, read "Go there for free" on the button and got home with 0 left; `rehearse:rooms`, changed to go home broke, passed on a card at c1c0a0ad9 (run 53290301847).
 - Nothing running: dev server stopped, no PR subscription, no scheduled check-in.
 - Estimate, whole job, left as it stands since what remains is minor: 4 h senior technical-artist (layered parallax in a procedural shader, tuned by eye against renders) + 1 h senior game-designer (what makes a painted outdoors uncanny rather than a window) + 0.5 h senior gameplay-programmer (the free trip home).
 
@@ -84,7 +86,9 @@ The ride-along: being low on cubles must never stop anybody from teleporting.
 
 ## Next step
 
-Wait for the operator's `/finalize`. Nothing is left to build on this branch.
+`/finalize` is under way, without a merge: resume it at its step 2, the merge of `origin/main`, then vet and the affected rehearsals on the merged head (all on free runners since #391), and the rest.
+
+It waits for its turn first. The operator made https://claude.ai/code/session_01DaohkDw1SV2PNSnq6nGoBw the merge queue's dispatcher, and that session put #389 third, behind #382 and #398: it asks that main not be merged in nor rehearsals played until it says the slot is ours, and to be told (`send_message`) when this PR has landed, stood down, or is finalized and waiting for the operator's word. Once the operator says "merge", that means asking it where this PR stands.
 
 After the merge: the seams between rooms, on every floor that has them (see Decisions), a `/task` of its own. The critical thread on GitHub is the same point and stays open until then.
 
