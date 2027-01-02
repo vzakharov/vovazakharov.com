@@ -38,7 +38,10 @@ rehearsal where the two rooms ever come to have a door between them.
    the face, where the holder sees their own hand, the match pinched and its
    flame on it. The arm comes up as it catches and goes down once it is out.
    `firelightOf` gives the match's light, as strong on a wall as the holder sees
-   it.
+   it. The flame's papers are turned four ways, so it is one from every side.
+   Hands are left off a body seen from afar, but not off one that holds a match.
+   Another player's looks become a sub-slice, `other-player`, which `being`
+   builds on: with the match in it, `masd:clusters` counts it a module.
 
 A match thrown away while it still burns goes on being feared for the rest of
 its ten seconds, because the server is never told of the throw. Others go on
@@ -56,14 +59,16 @@ goes to `entities/world`, beside the match and the hand already there:
   down a match is so many seconds after it caught.
 - The axes of a gaze, `Gaze`, out of `View`, which the papers of a flame face.
 - The pinch, out of `hands/hold/model/pinch.ts`: how the hand closes, where its
-  pads meet, and `MATCH_GRIP`.
+  pads meet, which way a pinched thing runs, and `MATCH_GRIP`. How the viewer's
+  own arm comes to a thing stays in `hold`, as `coming.ts`.
 
-**Reused as it is.** `matchQuads`, `burningAt`, `armsHand` (given a pose),
-`Firelight` and the path a badge takes from server to body.
+**Reused as it is.** `matchQuads`, `burningAt`, `Firelight` and the path a badge
+takes from server to body.
 
 **Extended rather than repeated.** `mixed`, which eases a being's arm from one
 hold to another, moves from `being.ts` to `figure` and takes the elbow along, so
-a player's arm is raised by it too.
+a player's arm is raised by it too. `armsHand` gets a second hold, pinching, and
+`armsPinch` says where a hand so held has its thing.
 
 **Left apart.**
 
