@@ -336,7 +336,7 @@ export function mountCube(
     await rebuild(target).done;
     resize();
     render();
-    // All are asked for by the frame that first shows what they are of.
+    // The frame above is what asks for them all.
     await Promise.all([portals.settled(), sheetsPainted(), strollsFound()]);
     await arcade.settled();
     render();

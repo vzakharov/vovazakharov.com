@@ -24,8 +24,10 @@ const SWITCH: readonly Struck[] = [
 /** Sparks a second while the glass takes up its charge, before they thin out. */
 const SPARKS = 260;
 
-/** When the picture opens, in seconds, and the whistle of the lines it is drawn in, in hertz. */
+/** Seconds to the picture opening. */
 const OPENS_AT = 0.34;
+
+/** The hertz of the lines a picture is drawn in. */
 const WHISTLE = 7800;
 
 /**

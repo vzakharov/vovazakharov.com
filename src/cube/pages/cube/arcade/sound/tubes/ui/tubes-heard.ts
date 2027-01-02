@@ -27,7 +27,7 @@ type Tube = Sounding & { standing: StandingMachine };
 /** Samples a second: a tube has nothing higher than its whistle. */
 const RATE = 22_050;
 
-/** How many tubes are made for all there are to play, each at a pace of its own: making one takes most of a frame, and a hall comes on by the dozen. */
+/** How many sounds all the tubes share, each playing one at its own pace: making one takes most of a frame, and a hall comes on by the dozen. */
 const MADE = 4;
 
 /** The level under which one is too faint to be missed. */

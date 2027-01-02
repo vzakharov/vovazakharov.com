@@ -45,7 +45,7 @@ const SHOTS = {
   lone: standing(lone, 0.6, 0.4),
 } satisfies Record<string, Pose>;
 
-/** How many metres off the machines are on in each frame of one before the eye coming on: as a dot, a line, and the picture it opens onto. */
+/** How many metres off the machines are on in each frame of the one before the eye: a dot, a line, and the picture it opens onto. */
 const COMING_ON = [2.2, 4, 5.4, 6.8];
 
 /** How many cabinets on from the first are shot coming on, each in a way of its own. */

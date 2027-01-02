@@ -280,9 +280,9 @@ jobs:
         with:
           site: vova
 
-      # A page left open asks for some of its scripts late, by names the next
-      # build may no longer make. The newest entry is found by its prefix, as
-      # the Worker's hash is; with none left, only this build's are served.
+      # For pages left open, as scripts/lib/keep-scripts.ts says. The newest entry
+      # is found by its prefix, as the Worker's hash is; with none left, only
+      # this build's are served.
       - name: Fetch the files of earlier builds
         uses: actions/cache/restore@v4
         with:

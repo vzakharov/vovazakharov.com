@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 /**
- * Has a site's export serve the files of its earlier builds too, for three days
- * after a build stops making them:
+ * Has a site's export serve the files of its earlier builds too, each for
+ * `KEPT_MS` after a build stops making it:
  *
  *   pnpm exec tsx scripts/keep-scripts.ts <out> <kept>
  *

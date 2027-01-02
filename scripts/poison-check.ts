@@ -54,7 +54,7 @@ const LATER: Record<string, readonly string[]> = {
 
 const imports = new Map<string, string[]>();
 
-/** The source files `file`'s value imports load: with it alone where `atOnce`, or ever. */
+/** The source files `file`'s value imports load, `import()`s left out where `atOnce`. */
 function importsOf(file: string, atOnce = false): string[] {
   const key = `${String(atOnce)} ${file}`;
   const cached = imports.get(key);

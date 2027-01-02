@@ -2,7 +2,7 @@
 export type Later<T> = {
   /**
    * It, or null while it has yet to come. The first look sends for it; a
-   * failure is reported, and looked over again only after a while.
+   * failure is reported, and it is sent for again only after a while.
    */
   now: () => T | null;
   /** It once it has come, sent for now if nobody has; rejects where that fails. */

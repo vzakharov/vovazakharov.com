@@ -101,7 +101,7 @@ export type Arcade = Sitter &
     take: (pose: Pose) => boolean;
     /** How absorbed the player is by what they play, and how far off the machines are on. */
     seen: () => Absorbed & Switched;
-    /** Takes the player for `absorbed` whatever they do, where that is given, and the machines for on `liveWithin` so many metres or everywhere, for good. */
+    /** From now on has the player `absorbed` whatever they do, if that is given, and the machines on within `liveWithin` metres, or everywhere. */
     stage: (as: { absorbed?: number | null; liveWithin?: number }) => void;
     /** Ends whatever is being played, the eye let go where it is. */
     quit: () => void;
@@ -119,9 +119,8 @@ const eager = (awake: readonly Awake[], glasses: Glasses): readonly Awake[] =>
 /**
  * The arcade machines in the rooms drawn, and the player's place before the one
  * they play, heard through `ears`, null for a page in silence, and shared with
- * other players by `world`, null for a page that knows of none. Nothing is made,
- * and what runs them is not sent for, until the first of them is in sight; they
- * stand there dark until then.
+ * other players by `world`, null for a page that knows of none. What runs them
+ * is sent for once the first is in sight, and until it has come they stand dark.
  */
 export function openArcade(ears: Ears | null, world: World | null): Arcade {
   let made: Machines | null = null;

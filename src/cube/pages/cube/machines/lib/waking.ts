@@ -9,7 +9,7 @@ export type Waking = {
   dotSize: number;
   /** How far the line the dot is drawn out to leans, in radians. */
   lineTilt: number;
-  /** The power of how far on the machine is that its beam goes by: one over 1 dawdles and then hurries, one under 1 the other way round. */
+  /** The power its beam's progress is raised to: over 1 it dawdles and then hurries, under 1 the other way round. */
   dawdle: number;
   /** How warm the bare beam's white is, from 0, a cold blue, to 1, a lamp's. */
   warmth: number;

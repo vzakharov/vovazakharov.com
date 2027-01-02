@@ -38,8 +38,8 @@ re-exports a Worker's handler and its Durable Object classes beside a
 - **`pnpm check:poison`** (`scripts/poison-check.ts`) — across whole import
   chains, which `boundaries` judges one import at a time: no `'use client'` file
   reaches `server-only` or an `index.no-browser.ts`, and no script entry run
-  without the `react-server` condition reaches `server-only`; and no page
-  reaches, but by an `import()`, what its `LATER` table says comes later. Its
+  without the `react-server` condition reaches `server-only`; and a page reaches
+  what the script's `LATER` table lists for it through an `import()` alone. Its
   header says which files are roots.
 
 `eslint/masd-graph.ts` is the only loader of `masd.json`; every checker reading
