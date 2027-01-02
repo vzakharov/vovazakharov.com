@@ -1,5 +1,4 @@
-import { restroomWhere } from '@/cube/entities/ledger';
-import { roomAt, showingAt } from '@/cube/entities/world';
+import { showingAt } from '@/cube/entities/world';
 
 import { isPushService } from '@/cube-backend/shared/web-push';
 
@@ -10,6 +9,7 @@ import {
   type Ready,
   WIRE_S,
 } from '../../floor';
+import { restroomWhere } from './home';
 import { PUSHED_FOR, retold } from './telling';
 
 /** How long after a creature comes alive the first push about it waits, in milliseconds: the page that shows it is deployed after the server that tells of it. */
@@ -71,7 +71,7 @@ export function pushedBy(floor: Floor, now: number): number | null {
     const endpoints = ledger.browsersOf(account);
     const room = restroomWhere(altered(), creature);
     if (endpoints.length === 0 || room === null) continue;
-    const pace = paceIn(roomAt(room));
+    const pace = paceIn(room);
     /** When this one is next due, with nothing of its player's out. */
     const due = () => {
       const out = ledger.lastPushed(account)?.pushedUntil ?? -Infinity;

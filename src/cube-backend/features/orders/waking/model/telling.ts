@@ -1,7 +1,7 @@
 import { HOUR_MS } from '@/cube/shared/lib/clock';
-import { restroomWhere } from '@/cube/entities/ledger';
 
 import type { Floor, Somebody } from '../../floor';
+import { restroomWhere } from './home';
 
 /** For how long after a creature comes alive its player is told by a push alone, where they have a browser for it, in milliseconds. */
 export const PUSHED_FOR = 14 * 24 * HOUR_MS;

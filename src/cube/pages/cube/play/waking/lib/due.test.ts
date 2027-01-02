@@ -19,13 +19,14 @@ const { stirsAt, outAt, backAt } = nightAt(pace, {
 });
 const { endsAt } = showingAt(pace, { epochMs: stirsAt });
 
-/** What is due at `epochMs` of those `woken`, with the creature's drawing hung as `pinned` says. */
+type Hanging = Partial<Pinned> & { woken?: string[]; key?: string };
+
+/** What is due at `epochMs` of those `woken`, with the creature's drawing hung in the room of `key` as `pinned` says. */
 const dueAt = (
   epochMs: number,
-  { woken = [name], ...pinned }: Partial<Pinned> & { woken?: string[] } = {},
+  { woken = [name], key = roomKey(room), ...pinned }: Hanging = {},
 ) => {
-  const hung = { pinnedAt, creature: name, ...pinned };
-  const drawings = new Map([[roomKey(room), hung]]);
+  const drawings = new Map([[key, { pinnedAt, creature: name, ...pinned }]]);
   return wakingDue(woken, { world: { ...UNALTERED, drawings }, epochMs });
 };
 
@@ -58,4 +59,10 @@ it('is never of one whose drawing is gone from its wall', () => {
   const epochMs = outAt + 1000;
   assert.equal(dueAt(epochMs, { creature: undefined }), null);
   assert.equal(dueAt(epochMs, { fate: 'hidden' }), null);
+});
+
+it('is never of one whose restroom the world has made something else of', () => {
+  const key = '20/264346/261280';
+  for (let later = 0; later < 48 * 3_600_000; later += 600_000)
+    assert.equal(dueAt(outAt + later, { key }), null);
 });

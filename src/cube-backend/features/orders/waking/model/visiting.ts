@@ -1,8 +1,8 @@
-import { restroomWhere } from '@/cube/entities/ledger';
-import { roomAt } from '@/cube/entities/world';
+import { roomKey } from '@/cube/entities/world';
 
 import { type About, type Floor, type Ready, settingAt } from '../../floor';
 import { brought, settled } from '../../taxes';
+import { restroomWhere } from './home';
 import { retold } from './telling';
 
 /** Whether `creature` came alive out of a drawing of `account`'s and is not done with. */
@@ -27,7 +27,7 @@ export async function visiting(
   if (creature === undefined) return () => 'gone';
   const room = restroomWhere(altered(), creature);
   if (room === null) return () => 'gone';
-  const pose = stallIn(await settingAt(roomAt(room)));
+  const pose = stallIn(await settingAt(room));
   return (orderer) => {
     const { account, epochMs } = orderer;
     if (!isTheirs(floor, account, creature)) return 'gone';
@@ -36,7 +36,7 @@ export async function visiting(
       ledger.dropWoken(creature);
     });
     brought(floor, orderer, pose);
-    return { creature, room };
+    return { creature, room: roomKey(room) };
   };
 }
 
