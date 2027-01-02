@@ -158,6 +158,9 @@ async function listed(page: PlayerPage, count: number): Promise<void> {
   );
 }
 
+/** The button that goes to the room picked out, page source. */
+const GO_THERE = `document.querySelector('section button')`;
+
 /** Picks out the room of floor `n`, whose way there then reads `way`. */
 async function pickedOut(
   page: PlayerPage,
@@ -178,21 +181,12 @@ async function pickedOut(
       ),
     `The room of floor ${String(n)} was never picked out`,
   );
-  assert.match(
-    await page.evaluate(
-      `document.querySelector('section button').textContent`,
-      z.string(),
-    ),
-    way,
-  );
+  assert.match(await page.evaluate(`${GO_THERE}.textContent`, z.string()), way);
 }
 
 /** Goes to the room picked out. */
 const pressed = async (page: PlayerPage): Promise<unknown> =>
-  page.evaluate(
-    `document.querySelector('section button').click()`,
-    z.unknown(),
-  );
+  page.evaluate(`${GO_THERE}.click()`, z.unknown());
 
 /** Two rooms for sale on floor `n` one after the other, the second beside the first. */
 async function pairOn(n: number, across: number): Promise<[Signed, Signed]> {
