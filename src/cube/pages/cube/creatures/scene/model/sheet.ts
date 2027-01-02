@@ -14,8 +14,9 @@ export const SHEET_MIDDLE = {
   down: JOTTED_ON.tall / 2,
 } as const;
 
-/** What a pixel of a picture of it is there, for a figure measured off one: there are 1600 to the height of its sheet. */
+/** What a pixel of a picture of it is there, for a figure measured off one, there being 1600 to the height of its sheet, and the middle of the sheet in them. */
 export const PAPER_PIXEL = SHEET_SIZE.long / 1600;
+export const PICTURE_MIDDLE = { right: 560, down: 800 } as const;
 
 /** How far off the wall a line that has just left its paper is, in room sides. */
 export const JUST_OFF = 0.002;

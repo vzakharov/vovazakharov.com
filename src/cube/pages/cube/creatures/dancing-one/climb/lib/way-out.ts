@@ -10,19 +10,14 @@ import type { Vec3 } from '@/cube/entities/world';
 import type { Outing } from '@/cube/features/creatures';
 import type { WithBeats } from '@/cube/widgets/jukebox';
 
-import { fromSheet, type OverPan, PAPER_PIXEL } from '../../../scene';
 import {
-  type BodyPart,
-  type FeetPart,
-  type Grown,
-  type Held,
-  type Mark,
-  SHEET_FOOT,
-} from '../../figure';
+  fromSheet,
+  type OverPan,
+  PAPER_PIXEL,
+  PICTURE_MIDDLE,
+} from '../../../scene';
+import type { BodyPart, FeetPart, Grown, Held, Mark } from '../../figure';
 import type { Both } from '../../round';
-
-/** The sheet's middle, in its pixels. */
-const SHEET_MIDDLE = { across: 560, down: SHEET_FOOT / 2 };
 
 /** How far off its wall what has just left the paper is, in room sides. */
 export const PEELED = 0.004;
@@ -131,8 +126,8 @@ export const onSheet = (
   out: number,
 ): Vec3 => [
   out,
-  hungAt + (SHEET_MIDDLE.down - down) * PAPER_PIXEL,
-  (SHEET_MIDDLE.across - across) * PAPER_PIXEL,
+  hungAt + (PICTURE_MIDDLE.down - down) * PAPER_PIXEL,
+  (PICTURE_MIDDLE.right - across) * PAPER_PIXEL,
 ];
 
 /** Where either stands on the pan, as `offSheet` has it. */

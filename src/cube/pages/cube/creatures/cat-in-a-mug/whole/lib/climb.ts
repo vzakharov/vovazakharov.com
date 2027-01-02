@@ -36,7 +36,7 @@ import {
 import { type Being, stepping, waddled } from './being';
 
 /** The sheet's middle, from the soles and from the mug's own middle, as it was drawn on it. */
-const SHEET_MIDDLE = { up: 745, right: -80 };
+const MIDDLE_FROM_MUG = { up: 745, right: -80 };
 
 /** How much of its depth what has just left the paper has: enough for one line to be before another. */
 const FLAT = 0.05;
@@ -158,13 +158,13 @@ export function climbing(
   const straight = heading(yaw);
 
   // It swells about its middle, where it hangs, and only then drops.
-  const seat = lerp(hungAt - SHEET_MIDDLE.up * big, pan.highUp, drops);
+  const seat = lerp(hungAt - MIDDLE_FROM_MUG.up * big, pan.highUp, drops);
   const soles = offSheet(spot, [
     lerp(lerp(JUST_OFF, panOut, swells), down, leaps) +
       walked * (endsOut - down),
     lerp(seat, 0, leaps) + 0.17 * leaps * (1 - leaps),
     lerp(
-      -SHEET_MIDDLE.right * PAPER_PIXEL,
+      -MIDDLE_FROM_MUG.right * PAPER_PIXEL,
       panRight,
       smoothstep(SWELLS.from + 1, SWELLS.to, t),
     ) *
@@ -197,8 +197,8 @@ export function climbing(
       about: root,
       sits: offSheet(spot, [
         JUST_OFF + off,
-        hungAt + (y - SHEET_MIDDLE.up) * PAPER_PIXEL,
-        (z - SHEET_MIDDLE.right) * PAPER_PIXEL,
+        hungAt + (y - MIDDLE_FROM_MUG.up) * PAPER_PIXEL,
+        (z - MIDDLE_FROM_MUG.right) * PAPER_PIXEL,
       ]),
       big: PAPER_PIXEL * grown,
       swelled: thickOf(part),

@@ -6,12 +6,7 @@ import { blended, type Vec3 } from '@/cube/entities/world';
 import type { PinSpot } from '@/cube/features/decor';
 
 import { facingYaw } from '../../../roam';
-import {
-  JUST_OFF,
-  offSheet,
-  PAPER_UNIT,
-  SHEET_MIDDLE,
-} from '../../../scene';
+import { JUST_OFF, offSheet, PAPER_UNIT, SHEET_MIDDLE } from '../../../scene';
 import type { Being } from '../../acts';
 import {
   bodyPlacing,

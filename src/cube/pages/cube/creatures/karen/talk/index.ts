@@ -4,4 +4,4 @@
  * her own.
  */
 
-export { type Saying, sayingsIn } from './lib/sayings';
+export { sayingsIn } from './lib/sayings';

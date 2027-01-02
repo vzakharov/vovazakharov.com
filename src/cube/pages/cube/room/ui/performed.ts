@@ -72,9 +72,11 @@ export function performedOn(
       bearing,
     );
     const isShown = ({ room }: InRoomOf): boolean => lenses.has(room.n);
-    const shown = [...among, ...quads, ...cords].filter(isShown);
+    const shown = [...among, ...quads, ...cords].filter((quad) =>
+      isShown(quad),
+    );
     // With the walkers, a floor goes on mirroring the room behind a creature.
-    const bodies = [...walkers, ...creatures.filter(isShown)];
+    const bodies = [...walkers, ...creatures.filter((quad) => isShown(quad))];
     const moves = shown.length + bodies.length > 0;
     if (moves || isMoving) {
       stage.uploadMoving(

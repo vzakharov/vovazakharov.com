@@ -3,7 +3,13 @@ import { clamp01, lerp, smoothstep } from '@/scene/shared/lib/ease';
 import { blended, minus, plus, type Vec3 } from '@/cube/entities/world';
 import type { PinSpot } from '@/cube/features/decor';
 
-import { JUST_OFF, offSheet, type OnSheet, PAPER_PIXEL } from '../../../scene';
+import {
+  JUST_OFF,
+  offSheet,
+  type OnSheet,
+  PAPER_PIXEL,
+  PICTURE_MIDDLE,
+} from '../../../scene';
 import {
   ANKLES,
   HER_PIXEL,
@@ -22,17 +28,14 @@ export type Between = OnSheet & OnMark;
 /** How much of its depth what has just left the paper has. */
 const FLAT = 0.07;
 
-/** The middle of the sheet, in its own pixels. */
-const SHEET_MIDDLE = [560, 800] as const;
-
 /** Where a point of hers is while it is on the paper. */
 const onPaper =
   (spot: PinSpot): Putting =>
   ([x, y, out]) =>
     offSheet(spot, [
       JUST_OFF + out * FLAT * PAPER_PIXEL,
-      spot.hungAt + (SHEET_MIDDLE[1] - y) * PAPER_PIXEL,
-      (SHEET_MIDDLE[0] - x) * PAPER_PIXEL,
+      spot.hungAt + (PICTURE_MIDDLE.down - y) * PAPER_PIXEL,
+      (PICTURE_MIDDLE.right - x) * PAPER_PIXEL,
     ]);
 
 /** How high a foot goes over whatever is under the sheet, on its way from that to the floor. */
