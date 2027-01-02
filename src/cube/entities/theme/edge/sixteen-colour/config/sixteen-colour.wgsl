@@ -46,11 +46,11 @@ fn themeMaterial(s: Surf) -> Material {
       let stone =
         vec3f(0.1, 0.22, 0.75) * (0.6 + 0.6 * block.x) * (0.7 + 0.6 * rough);
       let moss =
-        smoothstep(0.55, 0.75, fbm(s.uv * 1.6, s.seed, 3)) * (1.0 - smoothstep(
-          0.2,
-          1.3,
-          s.p.y,
-        ));
+        smoothstep(
+          0.55,
+          0.75,
+          fbm(s.uv * 1.6, s.expanse, 3),
+        ) * (1.0 - smoothstep(0.2, 1.3, s.p.y));
       let face = mix(stone, vec3f(0.03, 0.2, 0.05), moss);
       return
         embossed(

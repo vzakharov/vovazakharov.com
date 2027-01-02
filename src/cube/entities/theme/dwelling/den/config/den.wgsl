@@ -35,7 +35,7 @@ fn panelling(s: Surf) -> Material {
     ) * (0.5 + 0.8 * grain);
   let rail = max(within(y - 0.12, 0.003), within(ROOM.y - 0.09 - y, 0.003));
   let handled =
-    1.0 - 0.25 * band(y, 1.1, 0.5) * fbm(s.uv * 3.0, s.seed ^ 0xd3u, 3);
+    1.0 - 0.25 * band(y, 1.1, 0.5) * fbm(s.uv * 3.0, s.expanse ^ 0xd3u, 3);
   var albedo =
     mix(walnut, vec3f(0.02, 0.008, 0.004), max(groove, eye) * (1.0 - rail));
   albedo = mix(albedo, vec3f(0.06, 0.026, 0.011) * (0.6 + 0.6 * grain), rail);
@@ -74,7 +74,7 @@ fn beamed(s: Surf) -> Material {
     vec3f(0.4, 0.3, 0.16)
       * (0.82 + 0.18 * stipple)
       * (1.0 - 0.5 * damp(s))
-      * (0.75 + 0.25 * fbm(s.uv * 0.9, s.seed ^ 0xd9u, 3));
+      * (0.75 + 0.25 * fbm(s.uv * 0.9, s.expanse ^ 0xd9u, 3));
   let off = fromLamp(s, 1);
   let r = length(off);
   let globe = within(r - 0.14, 0.006);

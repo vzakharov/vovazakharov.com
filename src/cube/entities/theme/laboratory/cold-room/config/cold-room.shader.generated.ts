@@ -33,7 +33,7 @@ fn treadPlate(s: Surf) -> Material {
       abs(bar.y),
     ));
   let near = 1.0 / (1.0 + s.far * s.far / 50.0);
-  let ice = smoothstep(0.42, 0.6, fbm(s.uv * 0.8, s.seed ^ 0x81u, 4));
+  let ice = smoothstep(0.42, 0.6, fbm(s.uv * 0.8, s.expanse ^ 0x81u, 4));
   let rime = frost(s.uv, 0.25 + 0.6 * ice, 381u);
   let steel =
     vec3f(0.3, 0.33, 0.36) * (0.8 + 0.3 * valueNoise(s.uv * 120.0, 382u));
@@ -57,14 +57,14 @@ fn coldPanel(s: Surf) -> Material {
   let creep =
     1.0
       - h / ROOM.y
-      + 0.5 * fbm(vec2f(s.uv.x * 0.7, 0.0), s.seed ^ 0x82u, 3)
+      + 0.5 * fbm(vec2f(s.uv.x * 0.7, 0.0), s.expanse ^ 0x82u, 3)
       - 0.35;
   let rime = frost(s.uv, clamp(creep + 0.5 * joint, 0.0, 1.0), 383u);
   let icicle =
     smoothstep(
       0.5,
       0.9,
-      fbm(vec2f(s.uv.x * 14.0, s.uv.y * 0.6), s.seed ^ 0x83u, 3),
+      fbm(vec2f(s.uv.x * 14.0, s.uv.y * 0.6), s.expanse ^ 0x83u, 3),
     ) * smoothstep(1.2, ROOM.y, h);
   let enamel =
     vec3f(0.5, 0.55, 0.58) * (0.9 + 0.1 * ribbed) * (1.0 - 0.8 * joint);
@@ -83,7 +83,8 @@ fn coldPanel(s: Surf) -> Material {
 
 fn rimedCeiling(s: Surf) -> Material {
   let tile = tiling(s.uv, 1.25, 0.012, 385u);
-  let rime = frost(s.uv, 0.3 + 0.5 * fbm(s.uv * 0.6, s.seed ^ 0x84u, 3), 386u);
+  let rime =
+    frost(s.uv, 0.3 + 0.5 * fbm(s.uv * 0.6, s.expanse ^ 0x84u, 3), 386u);
   let albedo =
     mix(vec3f(0.44, 0.49, 0.52) * tile.x, vec3f(0.7, 0.77, 0.82), rime);
   return

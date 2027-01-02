@@ -58,7 +58,7 @@ fn rosePaper(s: Surf) -> Material {
   let kept = within(hung, 0.006) * step(unitOf(mix32(wall ^ 0x1fu)), 0.7);
   let smoke =
     0.62
-      + 0.14 * fbm(s.uv * 1.3, s.seed ^ 0xa1u, 3)
+      + 0.14 * fbm(s.uv * 1.3, s.expanse ^ 0xa1u, 3)
       - 0.16 * smoothstep(0.4, ROOM.y, y);
   let outline = band(hung, 0.012, 0.02) * (1.0 - kept);
   paper *=
@@ -139,7 +139,7 @@ fn combed(s: Surf) -> Material {
       * (2.6 * shade * cloth * burning(s, lamps()));
   let white =
     vec3f(0.47, 0.41, 0.29)
-      * (0.9 + 0.1 * fbm(s.uv * 2.0, s.seed ^ 0xa6u, 3))
+      * (0.9 + 0.1 * fbm(s.uv * 2.0, s.expanse ^ 0xa6u, 3))
       * (1.0 - 0.5 * damp(s));
   let albedo =
     mix(

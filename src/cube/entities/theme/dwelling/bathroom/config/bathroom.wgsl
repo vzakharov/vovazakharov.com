@@ -29,7 +29,7 @@ fn glazed(s: Surf) -> Material {
   let comb = 0.5 + 0.5 * cos(at.x * 700.0);
   let bed = vec3f(0.22, 0.2, 0.17) * (0.7 + 0.4 * comb);
   let rising = 1.0 - smoothstep(0.0, 0.5, y) + smoothstep(1.9, ROOM.y, y);
-  let mould = rising * fbm(at * 5.0, s.seed ^ 0xc2u, 3);
+  let mould = rising * fbm(at * 5.0, s.expanse ^ 0xc2u, 3);
   let grout =
     mix(
       vec3f(0.3, 0.3, 0.27),
@@ -42,7 +42,7 @@ fn glazed(s: Surf) -> Material {
     smoothstep(
       0.6,
       0.75,
-      fbm(vec2f(at.x * 11.0, y * 0.6), s.seed ^ 0xc3u, 3),
+      fbm(vec2f(at.x * 11.0, y * 0.6), s.expanse ^ 0xc3u, 3),
     ) * (1.0 - smoothstep(0.2, 1.6, y));
   var albedo = mix(grout, mix(face, bed, gone), seam);
   albedo = mix(albedo, vec3f(0.42, 0.33, 0.2), 0.5 * scale);
@@ -100,12 +100,13 @@ fn mouldy(s: Surf) -> Material {
   let spot = worley(s.uv * 38.0, 0xc8u);
   let wet =
     clamp(
-      damp(s) + smoothstep(0.6, 0.8, fbm(s.uv * 0.5, s.seed ^ 0xc9u, 4)),
+      damp(s) + smoothstep(0.6, 0.8, fbm(s.uv * 0.5, s.expanse ^ 0xc9u, 4)),
       0.0,
       1.0,
     );
   let colony = within(spot.x - 0.3 * spot.y, 0.12) * wet;
-  let blister = smoothstep(0.55, 0.7, fbm(s.uv * 6.0, s.seed ^ 0xcau, 3)) * wet;
+  let blister =
+    smoothstep(0.55, 0.7, fbm(s.uv * 6.0, s.expanse ^ 0xcau, 3)) * wet;
   let paint = vec3f(0.5, 0.52, 0.5) * (0.92 + 0.08 * fbm(s.uv * 3.0, 0xcbu, 2));
   var albedo = mix(paint, vec3f(0.03, 0.04, 0.03), 0.85 * colony);
 

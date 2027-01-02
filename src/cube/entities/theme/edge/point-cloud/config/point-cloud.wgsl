@@ -7,8 +7,8 @@ import package::cube::entities::theme::kit::lib::stuff::stuff;
 import package::cube::entities::theme::kit::lib::grade::{through, grain, vignette};
 
 /// How much of a returned point shows at `s`: points `dense` to the metre,
-/// thinning in the room's own patches where the beam was lost. Farther off
-/// than a pixel can part them they merge into a mist of the same weight.
+/// thinning in patches where the beam was lost. Farther off than a pixel can
+/// part them they merge into a mist of the same weight.
 fn returned(s: Surf, dense: f32) -> f32 {
   let at = s.uv * dense;
   let pixel = fwidth(at.x) + fwidth(at.y);
@@ -17,7 +17,7 @@ fn returned(s: Surf, dense: f32) -> f32 {
   let point =
     (1.0 - smoothstep(size * 0.5, size, nearest.x)) * (0.45 + 0.75 * nearest.y);
   let mist = smoothstep(0.35, 1.6, pixel);
-  let lost = smoothstep(0.34, 0.5, fbm(s.uv * 0.7, s.seed ^ 0x59u, 3));
+  let lost = smoothstep(0.34, 0.5, fbm(s.uv * 0.7, s.expanse ^ 0x59u, 3));
   return mix(point, 0.22, mist) * lost;
 }
 

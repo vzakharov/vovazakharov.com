@@ -20,7 +20,7 @@ fn quilted(s: Surf) -> Material {
       atan2(0.5 - abs(b), 0.5 - abs(a)) * 16.0 + a * 9.0,
     )) * within(stud - 0.09, 0.07);
   let weave = valueNoise(vec2f(s.uv.x * 40.0, y * 900.0), 0x101u);
-  let faded = 0.8 + 0.25 * fbm(s.uv * 0.9, s.seed ^ 0x102u, 3);
+  let faded = 0.8 + 0.25 * fbm(s.uv * 0.9, s.expanse ^ 0x102u, 3);
   let satin =
     vec3f(0.4, 0.15, 0.17)
       * (0.9 + 0.1 * weave)

@@ -58,8 +58,8 @@ fn toTrees(at: vec2f, ground: f32) -> vec2f {
 /// 1 where the paint has come off and 0 where it holds: specks at the foot of
 /// a wall, and patches anywhere.
 fn bare(s: Surf) -> f32 {
-  let grain = fbm(s.uv * 6.0, s.seed ^ 0x93u, 3);
-  let patches = fbm(s.uv * 1.1, s.seed ^ 0x95u, 2) + 0.1 * grain;
+  let grain = fbm(s.uv * 6.0, s.expanse ^ 0x93u, 3);
+  let patches = fbm(s.uv * 1.1, s.expanse ^ 0x95u, 2) + 0.1 * grain;
   return max(step(0.86, patches), step(0.9, grain + 0.22 * exp(-s.p.y / 0.35)));
 }
 

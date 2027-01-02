@@ -1,7 +1,7 @@
 // What walls, floors and ceilings are finished in. Each takes the point and a
 // colour and gives the colour back as that finish wears it; lengths are
-// metres. A finish over `s.uv` under a fixed salt runs on through doorways;
-// one salted with `s.seed` is the room's own.
+// metres. A finish over `s.uv` runs on through doorways if its salt is fixed
+// or made of `s.expanse`; `s.seed` breaks it where two rooms join.
 
 import super::core::{Surf, ROOM};
 import package::gpu::shared::shader::hash::{fbm, valueNoise, cellHash, unitOf};
@@ -11,9 +11,9 @@ fn band(x: f32, at: f32, width: f32) -> f32 {
   return 1.0 - smoothstep(width * 0.5, width * 0.5 + 0.004, abs(x - at));
 }
 
-/// Painted plaster: the room's own mottling under a fine roller texture.
+/// Painted plaster: mottled, under a fine roller texture.
 fn plaster(s: Surf, colour: vec3f) -> vec3f {
-  let mottle = fbm(s.uv * 0.8, s.seed, 4);
+  let mottle = fbm(s.uv * 0.8, s.expanse, 4);
   let roller = valueNoise(s.uv * 55.0, 3u);
   return colour * (0.88 + 0.16 * mottle + 0.04 * roller);
 }
@@ -38,13 +38,13 @@ fn carpet(s: Surf, colour: vec3f) -> vec3f {
   return colour * (0.76 + 0.3 * pile) * (0.82 + 0.3 * wear);
 }
 
-/// Damp, 0 to 1: on a wall it runs down from the ceiling in the room's own
-/// streaks; on a ceiling it pools in blots.
+/// Damp, 0 to 1: on a wall it runs down from the ceiling in streaks; on a
+/// ceiling it pools in blots.
 fn damp(s: Surf) -> f32 {
   if (abs(s.normal.y) > 0.5) {
-    return smoothstep(0.62, 0.8, fbm(s.uv * 0.9, s.seed ^ 0x51u, 4));
+    return smoothstep(0.62, 0.8, fbm(s.uv * 0.9, s.expanse ^ 0x51u, 4));
   }
-  let streak = fbm(vec2f(s.uv.x * 3.0, s.uv.y * 0.25), s.seed ^ 0x52u, 3);
+  let streak = fbm(vec2f(s.uv.x * 3.0, s.uv.y * 0.25), s.expanse ^ 0x52u, 3);
   let fall = smoothstep(ROOM.y - 1.6, ROOM.y, s.p.y);
   return smoothstep(0.55, 0.75, streak) * fall;
 }

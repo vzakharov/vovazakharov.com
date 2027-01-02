@@ -58,13 +58,13 @@ fn beads(uv: vec2f, much: f32, salt: u32) -> f32 {
 fn dishWall(s: Surf) -> Material {
   let h = s.p.y;
   let fogged =
-    smoothstep(0.3, ROOM.y, h + 0.6 * fbm(s.uv * 0.8, s.seed ^ 0x40u, 3));
+    smoothstep(0.3, ROOM.y, h + 0.6 * fbm(s.uv * 0.8, s.expanse ^ 0x40u, 3));
   let bead = beads(s.uv, 0.25 + 0.6 * fogged, 406u);
   let run =
     smoothstep(
       0.62,
       0.7,
-      fbm(vec2f(s.uv.x * 16.0, s.uv.y * 0.4), s.seed ^ 0x41u, 2),
+      fbm(vec2f(s.uv.x * 16.0, s.uv.y * 0.4), s.expanse ^ 0x41u, 2),
     ) * fogged;
   // Growth climbs the wall from the gel in a fuzz.
   let climb =
@@ -86,7 +86,7 @@ fn dishWall(s: Surf) -> Material {
 
 fn lid(s: Surf) -> Material {
   let bead = beads(s.uv * 0.6, 0.55, 409u);
-  let film = fbm(s.uv * 1.2, s.seed ^ 0x42u, 3);
+  let film = fbm(s.uv * 1.2, s.expanse ^ 0x42u, 3);
   let plastic = vec3f(0.34, 0.32, 0.27) * (0.7 + 0.5 * film);
   let m =
     Material(

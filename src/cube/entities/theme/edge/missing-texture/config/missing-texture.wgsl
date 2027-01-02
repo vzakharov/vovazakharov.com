@@ -18,7 +18,7 @@ fn missing(s: Surf, size: f32, glow: f32) -> Material {
 
 /// 1 on the panels of this wall that found their texture.
 fn loaded(s: Surf) -> f32 {
-  let panel = tiling(s.uv, 1.25, 0.0, s.seed ^ 0x55u);
+  let panel = tiling(s.uv, 1.25, 0.0, s.expanse ^ 0x55u);
   return step(0.86, panel.y);
 }
 

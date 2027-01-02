@@ -83,7 +83,7 @@ fn boards(s: Surf) -> Material {
       0.012 + 0.03 * smoothstep(
         0.5,
         0.8,
-        fbm(vec2f(s.uv.x, h) * 2.0, s.seed ^ 0x31u, 4),
+        fbm(vec2f(s.uv.x, h) * 2.0, s.expanse ^ 0x31u, 4),
       );
     let pane =
       Material(vec3f(haze), seats(behind(s, 3.0)) * 2.0, 0.94, vec3f(0.0));

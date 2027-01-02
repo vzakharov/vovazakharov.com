@@ -53,7 +53,9 @@ fn doored(s: Surf) -> Material {
   let ground = plaster(s, vec3f(0.03, 0.085, 0.055));
   let gold = vec3f(0.42, 0.29, 0.09);
   let yellowed =
-    1.0 - 0.3 * smoothstep(1.2, ROOM.y, y) * fbm(s.uv * 1.7, s.seed ^ 0x91u, 3);
+    1.0 - 0.3
+      * smoothstep(1.2, ROOM.y, y)
+      * fbm(s.uv * 1.7, s.expanse ^ 0x91u, 3);
   let paper = mix(ground, gold, 0.8 * stripe) * yellowed;
   let skirting = within(y - 0.16, 0.004);
   let board = vec3f(0.42, 0.39, 0.31);

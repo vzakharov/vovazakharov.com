@@ -1,7 +1,7 @@
 // Generated from floor-stage.wgsl by `pnpm shaders:codegen`. Edit the
 // source, not here — the vet run regenerates this file and fails when it had to.
 
-import { wgsl } from '@/gpu/shared/shader';
+import { HASH, wgsl } from '@/gpu/shared/shader';
 
 import { CORE, RESTROOM, STUFF } from '@/cube/entities/theme';
 
@@ -48,6 +48,40 @@ fn squareOf(s: Surf, at: vec2f) -> vec2i {
   return vec2i(0);
 }
 
+/// The word of the expanse the point is on, \`wide\` being where on its floor it
+/// is, in metres. \`FLOOR_SALT\`, the floor's own rolled word, keeps two floors of
+/// one finish from wearing the same stains. Parallel walls share their \`uv\`, so
+/// each line of them has a word of its own, and another on its far face: under
+/// one word they would all show the same stain.
+fn expanseOf(s: Surf, wide: vec2f) -> u32 {
+  switch s.kind {
+    // 8 and 9 are past the eight numbers \`wallOf\` gives.
+    case FLOOR, OWNED: {
+      return hashOf(FLOOR_SALT, 8u);
+    }
+    case CEILING: {
+      return hashOf(FLOOR_SALT, 9u);
+    }
+    case WALL: {
+      let wall = wallOf(s);
+      let isEven = (wall & 1u) == 0u;
+      let side = hashOf(FLOOR_SALT, wall);
+      if (wall < 4u) {
+        return hashOf(side, select(s.cell.y, s.cell.x, isEven));
+      }
+      // A slanted wall joins the middles of two sides, so along a line of them
+      // east plus south, or east less south, is a whole number of rooms and a
+      // half.
+      let across = select(wide.x - wide.y, wide.x + wide.y, isEven);
+      let line = i32(round(across / ROOM.x - 0.5));
+      return hashOf(side, bitcast<u32>(line));
+    }
+    default: {
+      return s.seed;
+    }
+  }
+}
+
 fn surfOf(in: Varying) -> Surf {
   var s: Surf;
   s.kind = in.kind;
@@ -69,6 +103,7 @@ fn surfOf(in: Varying) -> Surf {
     s.uv = vec2f(wide.x, s.p.y);
   }
   s.seed = in.seed;
+  s.expanse = expanseOf(s, wide);
   s.flags = in.flags;
   let paint =
     vec3f(
@@ -268,4 +303,5 @@ fn boardFragment(in: Varying) -> Scene {
   CORE,
   RESTROOM,
   STUFF,
+  HASH,
 );

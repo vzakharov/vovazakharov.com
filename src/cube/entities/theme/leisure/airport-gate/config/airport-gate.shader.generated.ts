@@ -77,7 +77,7 @@ fn glazed(s: Surf) -> Material {
       vec3f(0.035, 0.04, 0.045),
       max(sill, head),
     );
-  let smear = fbm(vec2f(s.uv.x, h) * 2.3, s.seed ^ 0x63u, 4);
+  let smear = fbm(vec2f(s.uv.x, h) * 2.3, s.expanse ^ 0x63u, 4);
   let film = vec3f(0.012, 0.014, 0.016) + 0.02 * smoothstep(0.55, 0.8, smear);
   let world = vec2f(s.cell) * ROOM.xz + s.p.xz;
   let outside = apron(s.view, world, s.time);

@@ -18,7 +18,7 @@ fn sealedVinyl(s: Surf) -> Material {
     );
   // Welded seams every two metres, and water standing wherever the floor dips.
   let seam = band(fract(s.uv.x / 2.0) * 2.0, 1.0, 0.012);
-  let dip = fbm(s.uv * 0.55, s.seed ^ 0x71u, 4);
+  let dip = fbm(s.uv * 0.55, s.expanse ^ 0x71u, 4);
   let pool = smoothstep(0.52, 0.6, dip);
   let albedo =
     mix(flecked, vec3f(0.03, 0.09, 0.08), seam) * (1.0 - 0.55 * pool);
@@ -55,7 +55,7 @@ fn glazedWall(s: Surf) -> Material {
   let grout = vec3f(0.13, 0.14, 0.12);
   let above = plaster(s, vec3f(0.4, 0.43, 0.36));
   // What ran down the wall and dried: iodine, permanganate, something green.
-  let run = fbm(vec2f(s.uv.x * 2.2, s.uv.y * 0.18), s.seed ^ 0x72u, 3);
+  let run = fbm(vec2f(s.uv.x * 2.2, s.uv.y * 0.18), s.expanse ^ 0x72u, 3);
   let drip =
     smoothstep(0.6, 0.72, run) * smoothstep(
       0.1,
@@ -63,7 +63,7 @@ fn glazedWall(s: Surf) -> Material {
       h / ROOM.y + 0.3 * valueNoise(vec2f(s.uv.x * 7.0, 0.0), 376u),
     );
   let dye =
-    unitOf(hashOf(bitcast<u32>(i32(floor(s.uv.x * 0.7))), s.seed ^ 0x73u));
+    unitOf(hashOf(bitcast<u32>(i32(floor(s.uv.x * 0.7))), s.expanse ^ 0x73u));
   let stain =
     mix(
       mix(vec3f(0.6, 0.38, 0.08), vec3f(0.4, 0.1, 0.4), step(0.4, dye)),

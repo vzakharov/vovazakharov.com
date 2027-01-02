@@ -98,7 +98,7 @@ fn windowed(s: Surf) -> Material {
     0.006 + 0.02 * smoothstep(
       0.6,
       0.85,
-      fbm(vec2f(s.uv.x, h) * 3.0, s.seed ^ 0x55u, 4),
+      fbm(vec2f(s.uv.x, h) * 3.0, s.expanse ^ 0x55u, 4),
     );
   return
     Material(
