@@ -2,6 +2,7 @@ import type { Point } from '@/scene/shared/lib/plane';
 
 import {
   BOARD_NIB,
+  lineOf,
   measure,
   paintStrokes,
   type Script,
@@ -120,14 +121,17 @@ export function drawStationMap(
   const shade = (colour: number, isOfLine: boolean): number =>
     isOfLine ? colour : toHex(colourBetween(hex(colour), hex(PAPER), PALE));
 
+  const wideOf = (text: string, line = text): number =>
+    measure(text, lineOf(script, line));
   const write = (
     text: string,
     cap: number,
     colour: number,
     at: Point,
     nib = BOARD_NIB,
+    line = text,
   ): void => {
-    paintStrokes(context, strokes(text, script), {
+    paintStrokes(context, strokes(text, lineOf(script, line)), {
       leftPixel: at.x,
       baseline: at.y,
       pixelsPerUnit: cap,
@@ -135,15 +139,21 @@ export function drawStationMap(
       inkColour: cssHex(colour),
     });
   };
-  /** A ride's minutes, the paper about them breaking the line they are on. */
-  const writeRide = (minutes: number, cap: number, at: Point): void => {
+  /** A ride's minutes, the paper about them breaking the line they are on; `nth` of them all. */
+  const writeRide = (
+    minutes: number,
+    cap: number,
+    at: Point,
+    nth: number,
+  ): void => {
     const text = String(minutes);
+    const one = `ride/${String(nth)}`;
     const start = {
-      x: at.x - (measure(text, script) * cap) / 2,
+      x: at.x - (wideOf(text, one) * cap) / 2,
       y: at.y + cap / 2,
     };
-    write(text, cap, PAPER, start, BOARD_NIB + HALO);
-    write(text, cap, MAP_INK, start);
+    write(text, cap, PAPER, start, BOARD_NIB + HALO, one);
+    write(text, cap, MAP_INK, start, BOARD_NIB, one);
   };
   const line = (
     points: readonly Point[],
@@ -186,7 +196,7 @@ export function drawStationMap(
   context.fillStyle = cssHex(dark);
   context.fillRect(FRAME, FRAME, WIDE - 2 * FRAME, HEAD - FRAME);
 
-  const wide = measure(station.name, script);
+  const wide = wideOf(station.name);
   const cap = Math.min(CAPS.head, (WIDE - 6 * FRAME) / wide);
   write(station.name, cap, bright, {
     x: (WIDE - wide * cap) / 2,
@@ -255,7 +265,8 @@ export function drawStationMap(
     const aside = isTight ? (scale * LINE) / 2 + 0.8 * rideCap : 0;
     return { minutes, x: x - aside, y };
   });
-  for (const { minutes, ...at } of timed) writeRide(minutes, rideCap, at);
+  for (const [nth, { minutes, ...at }] of timed.entries())
+    writeRide(minutes, rideCap, at, nth);
   for (const one of stations) mark(pixelOf(one.on), one);
   const names = mapNames({
     sheet: [SHEET.left, SHEET.top, SHEET.right, SHEET.bottom],
@@ -287,7 +298,7 @@ export function drawStationMap(
       })),
     ),
     lineThick: scale * LINE,
-    measure: (text) => measure(text, script),
+    measure: (text) => wideOf(text),
   });
   for (const { isOfLine, capital, written } of names) {
     for (const row of written) {
@@ -307,10 +318,12 @@ export function drawStationMap(
   if (from === undefined || to === undefined) return canvas;
   if (isCircleInk(ownInk)) line([from, to], LINE + EDGED, MAP_INK);
   line([from, to], LINE, LINE_DYES[ownInk] ?? MAP_INK);
-  writeRide(rides[0]?.minutes ?? 1, CAPS.key, {
-    x: (from.x + to.x) / 2,
-    y: key,
-  });
+  writeRide(
+    rides[0]?.minutes ?? 1,
+    CAPS.key,
+    { x: (from.x + to.x) / 2, y: key },
+    timed.length,
+  );
   for (const at of [from, to])
     mark(at, { isHere: false, isChange: false, isOfLine: true });
   write('MIN BY TRAIN', CAPS.key, MAP_INK, { x: to.x + 28, y: baseline });

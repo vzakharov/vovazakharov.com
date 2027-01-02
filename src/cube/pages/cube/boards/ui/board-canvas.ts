@@ -1,6 +1,7 @@
 import {
   BOARD_NIB,
   type Glyph,
+  lineOf,
   measure,
   paintStrokes,
   placedAt,
@@ -60,11 +61,12 @@ type Lettered = {
 
 /**
  * A blank board on floor `n` as a canvas to upload, `tall` pixels high:
- * `board` inside a border of `edge`, lettered in the floor's script. WebGPU
- * draws no text, so a canvas does it once per board.
+ * `board` inside a border of `edge`, lettered in the floor's script as it is on
+ * `sign`. WebGPU draws no text, so a canvas does it once per board.
  */
 export function letteredBoard(
   n: number,
+  sign: string,
   board: Rgb,
   edge: Rgb,
   tall = HEIGHT,
@@ -78,7 +80,7 @@ export function letteredBoard(
   };
   block(edge, 0, 0, BOARD_WIDE, tall);
   block(board, BORDER, BORDER, BOARD_WIDE - 2 * BORDER, tall - 2 * BORDER);
-  const script = scriptOf(n);
+  const script = scriptOf(n, sign);
   const ink: Lettered['ink'] = (
     lines,
     wide,
@@ -105,11 +107,12 @@ export function letteredBoard(
     ink,
     write: (text, cap, colour, height, { lead, hand, span } = {}) => {
       const shift = lead?.advance ?? 0;
-      const lines = placedAt(strokes(text, script), 1, shift);
+      const written = lineOf(script, String(height));
+      const lines = placedAt(strokes(text, written), 1, shift);
       const drawn = hand === undefined ? lines : scrawled(lines, hand);
       ink(
         [...(lead?.lines ?? []), ...drawn],
-        shift + measure(text, script),
+        shift + measure(text, written),
         cap,
         colour,
         height,

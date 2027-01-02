@@ -62,7 +62,12 @@ function drawBoard(
   { lead, until }: DrawBoardParams,
 ): OffscreenCanvas {
   const { board, ink, price } = signOf(room.n, sold);
-  const { canvas, write } = letteredBoard(room.n, board, ink);
+  const { canvas, write } = letteredBoard(
+    room.n,
+    `sign/${roomKey(room)}`,
+    board,
+    ink,
+  );
   const names = rowsOf(called);
   const rows = names.length + (until === undefined ? 2 : 3);
   const leading = Math.min(ROW_LEADING, LETTERED / rows);

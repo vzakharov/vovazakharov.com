@@ -4,6 +4,7 @@
  */
 import {
   BOARD_NIB,
+  lineOf,
   measure,
   placedAt,
   type Point,
@@ -11,6 +12,7 @@ import {
   strokes,
 } from '@/cube/shared/lettering';
 
+import type { DoorWall } from '../../room';
 import { RESTROOM_SIGN } from './restroom-sign';
 
 /** Four corners, counterclockwise. */
@@ -60,10 +62,12 @@ function stroked([ax, ay]: Point, [bx, by]: Point, nib: number): Shape {
   ];
 }
 
-/** The print on a door of floor `n` that is for the staff alone, in the floor's script. */
-export function staffPrint(n: number): Print {
-  const script = scriptOf(n);
+/** The print on the door in a wall that is for the staff alone, in the floor's script as it is on that door. */
+export function staffPrint(wall: DoorWall): Print {
+  const at = [wall.x, wall.y, wall.isEast].join('/');
+  const door = scriptOf(wall.n, `staff/${at}`);
   return STAFF_SAYS.flatMap(([word, up]) => {
+    const script = lineOf(door, word);
     const from = (-measure(word, script) * STAFF_CAP) / 2;
     return placedAt(strokes(word, script), STAFF_CAP, from).flatMap((line) =>
       line.slice(1).flatMap(([x, y], nth) => {

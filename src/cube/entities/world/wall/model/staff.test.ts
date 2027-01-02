@@ -56,7 +56,7 @@ describe('the words on the door of a backroom', () => {
         continue;
       }
       assert.equal(behind, isNear ? -1 : 1);
-      assert.equal(ink.length, staffPrint(n).length);
+      assert.equal(ink.length, staffPrint(wall).length);
       for (const { room } of ink) assert.deepEqual(room, reader);
     }
     assert.deepEqual([...outside].toSorted(), ['maze', 'tunnel']);
@@ -75,7 +75,7 @@ describe('the words on the door of a backroom', () => {
           assert.ok(up > 1.55 * METRE && up < 1.62 * METRE);
       }
     }
-    for (const shape of staffPrint(METRO_FLOOR))
+    for (const shape of doors.flatMap((one) => staffPrint(one)))
       for (const [across] of shape) assert.ok(Math.abs(across) < 0.1);
   });
 });

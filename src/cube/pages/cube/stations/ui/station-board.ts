@@ -28,10 +28,11 @@ const SHEET: BoardShape = { width: 0.32, height: 0.24, hungAt: 0.3 };
 /** What draws a station's name on floor `n` on a canvas of `shape` to upload, in the colours the station is done in. */
 const plateOf =
   ({ width, height }: BoardShape) =>
-  (n: number, { name, seed }: Stop): OffscreenCanvas => {
+  (n: number, { name, seed }: Stop, sign: string): OffscreenCanvas => {
     const [, dark, bright] = stationDyes(stationLook(seed));
     const { canvas, write } = letteredBoard(
       n,
+      sign,
       hex(dark),
       hex(bright),
       Math.round((BOARD_WIDE * height) / width),
@@ -40,10 +41,10 @@ const plateOf =
     return canvas;
   };
 
-/** What a board is, and what paints it on floor `n`. */
+/** What a board is, and what paints it on floor `n`, its letters rolled as they are on `sign`. */
 type Said = {
   shape: BoardShape;
-  draw: (n: number, station: Stop) => OffscreenCanvas;
+  draw: (n: number, station: Stop, sign: string) => OffscreenCanvas;
 };
 
 /** How wide the board is, no more than the wall keeps clear for one, and where its top hangs, level with a name's plate, and how tall a row of it is, all in room sides. */
@@ -80,10 +81,11 @@ function waysBoard(ways: readonly WayOn[]): Said {
     height,
     hungAt: WAYS.top - height / 2,
   };
-  const draw: Said['draw'] = (n, { seed }) => {
+  const draw: Said['draw'] = (n, { seed }, sign) => {
     const [, dark, bright] = stationDyes(stationLook(seed));
     const { canvas, block, write } = letteredBoard(
       n,
+      sign,
       hex(bright),
       hex(dark),
       tall,
@@ -127,7 +129,7 @@ const SAID = {
 /** The map of a platform's line. */
 const mapBoard = ({ chart }: Platform): Said => ({
   shape: SHEET,
-  draw: (n, station) => drawStationMap(scriptOf(n), station, chart),
+  draw: (n, station, sign) => drawStationMap(scriptOf(n, sign), station, chart),
 });
 
 function saidBy(board: StationBoard): Said {
@@ -135,12 +137,19 @@ function saidBy(board: StationBoard): Said {
   return board.says === 'map' ? mapBoard(board.platform) : SAID[board.says];
 }
 
+/** How many plates with a station's name hang by turns, the same but for which letters are botched. */
+const PLATES = 3n;
+
 /** A texture of its own for every board that is not another over again. */
 const boardId = (board: StationBoard): string =>
   [
     'station',
     board.says,
     ...board.station.at,
+    // A name hangs in every other room.
+    ...(board.says === 'name'
+      ? [String(((board.room.x + board.room.y) / 2n) % PLATES)]
+      : []),
     ...(board.says === 'ways'
       ? board.ways.map((way) => `${way.pointed} ${called(way)}`)
       : []),
@@ -165,7 +174,7 @@ export const stationBoards = (
     return [
       {
         id,
-        image: () => draw(stands.n, station),
+        image: () => draw(stands.n, station, id),
         scenery: paper(
           boards.flatMap(({ room, mount }) =>
             boardFacets(mount, shape, room, placed(pose, room)),

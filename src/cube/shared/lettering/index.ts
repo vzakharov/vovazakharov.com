@@ -16,5 +16,5 @@ export {
   smooth,
 } from './polyline';
 export { scrawled } from './scrawl';
-export { glyphIn, LATIN, type Script, scriptOf } from './script';
+export { glyphIn, LATIN, lineOf, type Script, scriptOf } from './script';
 export { measure, strokes } from './strokes';

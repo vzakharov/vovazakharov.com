@@ -196,7 +196,7 @@ function signOn(wall: DoorWall): { behind: 1 | -1; print: Print } | null {
   const restroom = restroomBehind(rolled, wall);
   if (restroom !== null) return { behind: restroom, print: RESTROOM_PRINT };
   const behind = staffBehind(rolled, wall);
-  return behind === null ? null : { behind, print: staffPrint(wall.n) };
+  return behind === null ? null : { behind, print: staffPrint(wall) };
 }
 
 /**
