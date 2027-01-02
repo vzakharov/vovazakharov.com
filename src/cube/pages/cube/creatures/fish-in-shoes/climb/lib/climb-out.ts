@@ -6,7 +6,7 @@ import type { PinSpot } from '@/cube/features/decor';
 import { heading } from '@/cube/features/happenings';
 
 import { facingYaw } from '../../../roam';
-import { lineLeaves, PAPER_PIXEL } from '../../../scene';
+import { lineLeaves, PAPER_UNIT } from '../../../scene';
 import { fishAs, type Gone, trudging } from '../../acts';
 import {
   bodyPlacing,
@@ -134,8 +134,8 @@ function hangs(spot: PinSpot, t: number, body: number): Hangs {
       smoothstep(FREE - 0.1, FREE + 3.4, t),
     ),
     perUnit:
-      PAPER_PIXEL *
-      (FISH_PER_UNIT / PAPER_PIXEL) ** swells *
+      PAPER_UNIT *
+      (FISH_PER_UNIT / PAPER_UNIT) ** swells *
       (1 + 0.05 * wobbles),
     thickness: lerp(paper.thickness, 1, smoothstep(body, body + 2.2, t)),
   };

@@ -6,7 +6,12 @@ import { blended, type Vec3 } from '@/cube/entities/world';
 import type { PinSpot } from '@/cube/features/decor';
 
 import { facingYaw } from '../../../roam';
-import { JUST_OFF, offSheet, PAPER_PIXEL } from '../../../scene';
+import {
+  JUST_OFF,
+  offSheet,
+  PAPER_UNIT,
+  SHEET_MIDDLE,
+} from '../../../scene';
 import type { Being } from '../../acts';
 import {
   bodyPlacing,
@@ -26,17 +31,14 @@ import {
   type WithPerUnit,
 } from '../../figure';
 
-/** The middle of the sheet, in its own units. */
-const MIDDLE = { right: 560, down: 800 };
-
 /** How far off its wall what has just left the paper is, and how much of its depth it has. */
 export const OFF_PAPER = { out: JUST_OFF, thickness: 0.08 };
 
 /** Where of the sheet something drawn so far right and so far down is, before the wall: how high, and how far to the right of whoever comes out. */
 const onPaper = ({ hungAt }: PinSpot, right: number, down: number) =>
   [
-    hungAt + (MIDDLE.down - down) * PAPER_PIXEL,
-    (MIDDLE.right - right) * PAPER_PIXEL,
+    hungAt + (SHEET_MIDDLE.down - down) * PAPER_UNIT,
+    (SHEET_MIDDLE.right - right) * PAPER_UNIT,
   ] as const;
 
 /** `place` with only so much of the depth of what is placed. */
@@ -60,7 +62,7 @@ export function asOnSheet(spot: PinSpot): Hangs {
     high,
     aside,
     turned: Math.PI / 2,
-    perUnit: PAPER_PIXEL,
+    perUnit: PAPER_UNIT,
   };
 }
 
@@ -98,7 +100,7 @@ export function shodOnSheet(spot: PinSpot, leg: Leg): Shod {
       tips: tipped,
       hangs: 0,
     },
-    perUnit: PAPER_PIXEL,
+    perUnit: PAPER_UNIT,
     ...pick(OFF_PAPER, 'thickness'),
   };
 }

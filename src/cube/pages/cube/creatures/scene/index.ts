@@ -34,5 +34,7 @@ export {
   lineLeaves,
   offSheet,
   PAPER_PIXEL,
+  PAPER_UNIT,
+  SHEET_MIDDLE,
 } from './model/sheet';
 export { type Cried, secondOf, soundingAt } from './model/sounding';

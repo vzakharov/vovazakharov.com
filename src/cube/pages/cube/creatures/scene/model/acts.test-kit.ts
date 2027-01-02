@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
 import { type Quad, roomKey, type Vec3 } from '@/cube/entities/world';
 import { stayAt } from '@/cube/features/creatures';
+import { pinSpotIn } from '@/cube/features/decor';
 
 import { type RolledNight, touching } from './nights.test-kit';
 import type { CreatureAct } from './scene';
+import { fromSheet, PAPER_UNIT, SHEET_MIDDLE } from './sheet';
 
 /** Seconds from `from` to `to`, `every` so many. */
 export const seconds = (from: number, to: number, every: number): number[] =>
@@ -131,7 +133,74 @@ export function movesSmoothly(
   }
 }
 
-/** Holds a creature to having nothing of itself out before a line of its drawing has left the paper, and more of it with each that does. */
+/** How far off its wall what is still on the paper may be, in room sides, and how far short of a line of it, in the drawing's units. */
+const ON_PAPER = 0.012;
+const OFF_LINE = 30;
+
+/** A point of the sheet, in the drawing's units. */
+type Dot = readonly [right: number, down: number];
+
+/** What of a body is on its paper `since` seconds after dusk, by where on that. */
+function onPaperAt(acted: Acted, since: number): Dot[] {
+  const { inside, stays } = acted.night;
+  const spot = pinSpotIn(inside(stayAt(stays, since).room));
+  if (spot === null) throw new Error('No sheet where it is');
+  return bodyAt(acted, since)
+    .flatMap(({ corners }) => corners)
+    .flatMap(([u, up, v]): Dot[] => {
+      const [out, right] = fromSheet(spot, { u, v });
+      if (out > ON_PAPER) return [];
+      return [
+        [
+          SHEET_MIDDLE.right - right / PAPER_UNIT,
+          SHEET_MIDDLE.down - (up - spot.hungAt) / PAPER_UNIT,
+        ],
+      ];
+    });
+}
+
+/** The points of the lines of its drawing that a creature has off the paper from second `at` of its climb on. */
+const drawnBy = ({ leaves, lines }: RolledNight['creature'], at: number) =>
+  Object.entries(lines)
+    .filter(([name]) => leaves[name] === at)
+    .flatMap(([, { points }]) =>
+      points.flatMap((right, nth): Dot[] => {
+        const down = points[nth + 1];
+        return nth % 2 === 1 || down === undefined ? [] : [[right, down]];
+      }),
+    );
+
+/**
+ * Holds a creature to being where its lines are drawn as they leave the paper,
+ * and as they are back on it. What is torn off it has nothing on it by then,
+ * and the first line never is.
+ */
+function liesWhereDrawn(acted: Acted, lines: readonly number[]): void {
+  const { creature, nightLasts } = acted.night;
+  for (const [nth, at] of lines.entries()) {
+    const drawn = drawnBy(creature, at);
+    for (const since of [at + 0.01, nightLasts - at - 0.01]) {
+      const lies = onPaperAt(acted, since);
+      if (lies.length === 0 && nth > 0) continue;
+      for (const axis of [0, 1] as const) {
+        const [along, over] = [drawn, lies].map((dots) =>
+          dots.map((dot) => dot[axis]),
+        );
+        assert.ok(along && over);
+        const [short, past] = [
+          Math.min(...over) - Math.min(...along),
+          Math.max(...along) - Math.max(...over),
+        ];
+        assert.ok(
+          Math.max(short, past) < OFF_LINE,
+          `${creature.name} is ${String([short, past])} short of its lines at ${String(since)}`,
+        );
+      }
+    }
+  }
+}
+
+/** Holds a creature to having nothing of itself out before a line of its drawing has left the paper, and more of it with each that does, there where that was drawn. */
 export function climbsLineByLine(acted: Acted): void {
   const { leaves } = acted.night.creature;
   const lines = [...new Set(Object.values(leaves))].toSorted((a, b) => a - b);
@@ -146,6 +215,7 @@ export function climbsLineByLine(acted: Acted): void {
     assert.ok(now > faces, `nothing more is out at ${String(at)}`);
     faces = now;
   }
+  liesWhereDrawn(acted, lines);
 }
 
 /** Holds a creature to naming the same second on every frame a sound is heard in, and answers with how many it makes. */

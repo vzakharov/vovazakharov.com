@@ -11,7 +11,13 @@ import { blended, plus, type Vec3 } from '@/cube/entities/world';
 import type { Creature } from '@/cube/features/creatures';
 
 import { facingYaw } from '../../../roam';
-import { JUST_OFF, lineLeaves, offSheet, PAPER_PIXEL } from '../../../scene';
+import {
+  JUST_OFF,
+  lineLeaves,
+  offSheet,
+  PAPER_UNIT,
+  SHEET_MIDDLE,
+} from '../../../scene';
 import { heldOn, UNLEANING } from '../../acts';
 import {
   hairPlaced,
@@ -33,9 +39,11 @@ import {
 } from '../../outing';
 import { type Being, facesOf } from './being';
 
-/** One of the sheet's units on the paper, in room sides, and the middle of the sheet in the figure's own frame. */
-const ON_PAPER = 1.6 * PAPER_PIXEL;
-const [, MIDDLE_UP, MIDDLE_RIGHT] = offPaper({ x: 350, y: 500 }, 0);
+/** The middle of the sheet in the figure's own frame. */
+const [, MIDDLE_UP, MIDDLE_RIGHT] = offPaper(
+  { x: SHEET_MIDDLE.right, y: SHEET_MIDDLE.down },
+  0,
+);
 
 /** How much of its depth what has just left the paper has: enough for one line to be before another. */
 const FLAT = 0.08;
@@ -113,9 +121,9 @@ export function climbing(
   const stands = placedAs(posture.held);
   const paper: Placing = ([out, up, right]) =>
     offSheet(spot, [
-      JUST_OFF + out * ON_PAPER * FLAT,
-      spot.hungAt + (up - MIDDLE_UP) * ON_PAPER,
-      (right - MIDDLE_RIGHT) * ON_PAPER,
+      JUST_OFF + out * PAPER_UNIT * FLAT,
+      spot.hungAt + (up - MIDDLE_UP) * PAPER_UNIT,
+      (right - MIDDLE_RIGHT) * PAPER_UNIT,
     ]);
   const leavesAt = (part: string): number =>
     lineLeaves(creature, LINE_OF.get(part) ?? part);
@@ -166,7 +174,7 @@ export function climbing(
         hip: blended(paper(offPaper(top, 0), 0), hip, freed),
         sole: blended(paper(offPaper(toe, 0), 0), foot, down),
         forwards: freed < 1 ? sheetFaces : facesOf(posture),
-        scale: lerp(ON_PAPER / PER_UNIT, 1, down),
+        scale: lerp(PAPER_UNIT / PER_UNIT, 1, down),
       },
     ];
   };

@@ -7,7 +7,7 @@ import type { PinSpot } from '@/cube/features/decor';
 import { heading } from '@/cube/features/happenings';
 
 import { facingYaw } from '../../../roam';
-import { PAPER_PIXEL } from '../../../scene';
+import { PAPER_UNIT } from '../../../scene';
 import { fishAs, type Gone, trudging } from '../../acts';
 import {
   bodyPlacing,
@@ -84,7 +84,7 @@ function hangs(spot: PinSpot, out: number, left: number): Hangs {
     turned: lerp(Math.PI, paper.turned, turns),
     perUnit:
       FISH_PER_UNIT *
-      (PAPER_PIXEL / FISH_PER_UNIT) ** lerp(0.82 * shrinks, 1, lies),
+      (PAPER_UNIT / FISH_PER_UNIT) ** lerp(0.82 * shrinks, 1, lies),
     thickness: lerp(1, paper.thickness, passing(left, { from: 21, to: 18.1 })),
   };
 }

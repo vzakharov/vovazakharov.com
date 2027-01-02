@@ -1,3 +1,4 @@
+import { JOTTED_ON } from '@/cube/shared/backend-protocol';
 import {
   type InRoom,
   SHEET_SIZE,
@@ -6,7 +7,14 @@ import {
 } from '@/cube/entities/world';
 import type { Creature } from '@/cube/features/creatures';
 
-/** A pixel of a drawing on its paper, in room sides: every one of them is told in 1600 to the height of its sheet. */
+/** What a unit the points of a drawing are counted in is on its paper, in room sides, and the middle of the sheet in them. */
+export const PAPER_UNIT = SHEET_SIZE.long / JOTTED_ON.tall;
+export const SHEET_MIDDLE = {
+  right: JOTTED_ON.wide / 2,
+  down: JOTTED_ON.tall / 2,
+} as const;
+
+/** What a pixel of a picture of it is there, for a figure measured off one: there are 1600 to the height of its sheet. */
 export const PAPER_PIXEL = SHEET_SIZE.long / 1600;
 
 /** How far off the wall a line that has just left its paper is, in room sides. */
