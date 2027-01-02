@@ -9,7 +9,7 @@ import {
   type Acted,
   bodyAt,
   climbsLineByLine,
-  jumped,
+  movesSmoothly,
   nightsOut,
   runsInto,
   seconds,
@@ -78,22 +78,15 @@ await describe('the dancing one', async () => {
   await it('moves without a jump, over a threshold too', () => {
     const step = 0.02;
     for (const acted of nights.slice(0, 3)) {
-      const { night, nightLasts, stays } = acted.night;
+      const { nightLasts, stays } = acted.night;
       const { lags } = dancedIn(acted);
-      const thresholds = stays
-        .slice(1)
-        .flatMap(({ from }) => [from - step / 2, from + lags - step / 2]);
-      for (const since of [
+      const lagging = stays.slice(1).map(({ from }) => from + lags - step / 2);
+      const instants = [
         ...seconds(3.1, 48, 0.37),
         ...seconds(48, nightLasts - 1, 7.37),
-        ...thresholds,
-      ]) {
-        const farthest = jumped(acted, since, step);
-        assert.ok(
-          farthest === null || farthest < 0.03,
-          `${String(farthest)} at ${String(since)} of ${String(night)}`,
-        );
-      }
+        ...lagging,
+      ];
+      movesSmoothly(acted, instants, { step, most: 0.03 });
     }
   });
 

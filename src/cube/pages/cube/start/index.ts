@@ -1,7 +1,7 @@
 /**
- * Where a walk begins and goes on from: its URL, the place its player left, a
- * death, a trip to a room of theirs. What a script may have the page do is here
- * too. The menu shown first is `page/start`; the walk is `play`'s.
+ * Where a walk begins and goes on from: its URL, a creature sought, the place
+ * its player left, a death, a trip to a room of theirs; and what a script may
+ * have the page do. The menu shown first is `page/start`; the walk `play`'s.
  */
 
 export { claimInFragment, cubonLink, isClaimable } from './lib/cubon-link';

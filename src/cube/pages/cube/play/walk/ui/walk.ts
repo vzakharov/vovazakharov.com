@@ -2,7 +2,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { shownId } from '@/cube/shared/backend-protocol';
 import { keeping } from '@/cube/shared/keeping';
-import { type Facing, farSideOf } from '@/cube/entities/world';
+import { type Facing, farSideOf, type Room } from '@/cube/entities/world';
 import { NOBODY_SIGNED_IN, type World } from '@/cube/features/link';
 import {
   bindInput,
@@ -13,6 +13,7 @@ import {
   isStanding,
   onSill,
   plantedHoled,
+  plantedSetting,
   plantedWalls,
   play as playFrame,
   type Player,
@@ -22,11 +23,14 @@ import {
   takenOf,
   targetOf,
 } from '@/cube/features/player';
+import { strolled } from '@/cube/widgets/strolls';
 
 import { openArcade } from '../../../arcade';
+import { waterIn } from '../../../cast';
 import { halfAcrossOf } from '../../../lens';
 import type { Selling } from '../../../room';
 import { mountCube, visitors } from '../../../scene';
+import { keepingUp } from '../../../seeking';
 import {
   type Follow,
   followPlanted,
@@ -62,7 +66,7 @@ import { walkOutside } from './walk-outside';
  */
 export function walk(
   canvas: HTMLCanvasElement,
-  { pose: start, resumable, isArrival, ashore, isUntold, ...fallen }: Start,
+  { pose: start, resumable, isArrival, seeks, ...begun }: Start,
   play: boolean,
   { copy, lots }: Selling,
   world: World,
@@ -95,6 +99,7 @@ export function walk(
     ...deathly
   }: Hooks,
 ): Walk {
+  const { ashore, isUntold, ...fallen } = begun;
   const input = play ? null : bindInput(canvas, setFailure, offering);
   const nameOf = (): string | null => {
     const { player } = world.told();
@@ -107,6 +112,7 @@ export function walk(
   const voices = hearing && voicesHeard(world, hearing.ears, keeping.hears);
   const line = voiceLine(keeping, setVoice);
   if (isArrival === true) others?.arrive(start);
+  const trail = keepingUp(seeks, strolled);
   const holedHere = plantedHoled(setFailure);
   /** Frees the pointer, so the mouse can reach a dialog's buttons. */
   const freePointer = (): void => {
@@ -151,6 +157,12 @@ export function walk(
     ...plantedWalls,
     beyond: (door: Facing) => farSideOf(door, now()),
   };
+  const deepAt = (room: Room): number =>
+    waterIn(room, (asked) => plantedSetting(asked), {
+      world: link.altered(),
+      epochMs: now(),
+      strolled,
+    });
   const abroad = walkOutside(input === null ? null : ashore, {
     now,
     woken: () => asleep?.woken() ?? false,
@@ -222,7 +234,8 @@ export function walk(
     onFrame:
       input === null
         ? script.onFrame
-        : (pose, seconds, known) => {
+        : (left, seconds, known) => {
+            const pose = trail.from(left, now());
             const dying = death.frame(pose, seconds, known);
             if (dying !== null) {
               arcade.quit();
@@ -285,7 +298,7 @@ export function walk(
                 ...sheet.heard(was, known),
               },
               seconds,
-              { ...ways, ...pick(known, 'pushed') },
+              { ...ways, ...pick(known, 'pushed'), wading: deepAt(pose) },
               here,
               around,
             );
@@ -358,6 +371,10 @@ export function walk(
   }
   return {
     ...scene,
+    ready: async () => {
+      await scene.ready();
+      trail.seen();
+    },
     answer: (said) => {
       input?.say(said);
     },

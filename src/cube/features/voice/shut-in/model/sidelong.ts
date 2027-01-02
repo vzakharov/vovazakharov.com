@@ -18,6 +18,7 @@ import {
   rollsOf,
   strainOf,
 } from '../../undecided';
+import { untilOver } from './ending';
 import { type Knock, type Rung, struck } from './struck';
 
 const LOUDEST = 0.6;
@@ -159,7 +160,7 @@ export function sidelong(
         : smoothstep(0, 0.15, x) *
           (0.2 + 0.8 * strained) *
           (1 - smoothstep(0.7, 1, after)) *
-          (1 - smoothstep(seconds - 0.05, seconds - 0.01, t));
+          untilOver(t, seconds);
   };
 
   return steered(seconds, rate, steer, (i) => {

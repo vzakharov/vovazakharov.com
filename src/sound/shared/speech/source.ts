@@ -77,7 +77,7 @@ function cycle(sampling: number, turned: () => number) {
 }
 
 function throat({ voice, sampling, random, hush }: Making): Exciter {
-  const { rough = 0, unsteady, airy } = voice;
+  const { rough = 0, unsteady, airy, creaky = false } = voice;
   let loud = 1;
   let dulled = 0;
   let failing = false;
@@ -91,7 +91,8 @@ function throat({ voice, sampling, random, hush }: Making): Exciter {
   const dull =
     1 - Math.exp((-2 * Math.PI * BRIGHT * (1 - 0.7 * airy)) / sampling);
   return (hertz, voicing, breath) => {
-    const phase = turn(hertz);
+    const quick = creaky ? Math.max(1, voice.hertz / hertz) : 1;
+    const phase = Math.min(1, turn(hertz) * quick);
     torn += (2 * Math.PI * TEARS_AT) / sampling;
     const held = 1 - TEARS * rough * (1 + Math.sin(torn));
     const before = dulled;

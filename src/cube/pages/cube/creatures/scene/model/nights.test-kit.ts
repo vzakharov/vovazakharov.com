@@ -1,3 +1,7 @@
+import assert from 'node:assert/strict';
+
+import type { Ranged } from '@/kernel/shared/typings';
+
 import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
 import { themeOf } from '@/cube/entities/theme';
 import {
@@ -24,11 +28,11 @@ import {
   CREATURES,
   type Stay,
   staysOf,
-  strollIn,
-  strollOf,
+  visitsOf,
 } from '@/cube/features/creatures';
 import { equipped } from '@/cube/features/decor';
 
+import type { eachNight, RoundOf } from './nights';
 import type { NightScene } from './scene';
 
 export const rolled = maze(planted);
@@ -83,9 +87,7 @@ export async function nightsOut(
       if (home === null) throw new Error('No restroom there');
       const nightLasts = 900 + ((nth * 631) % 1740);
       const night = { night: nth, hangsIn: home.room, nightLasts };
-      const asked = strollOf(creature, night);
-      const visits =
-        asked === null ? [] : await strollIn(planted, rolled, asked);
+      const visits = await visitsOf(rolled, creature, night);
       const stays = staysOf(creature, night, visits);
       return {
         creature,
@@ -116,6 +118,25 @@ export async function nightsOut(
       };
     }),
   );
+}
+
+/** Holds a creature to going about a night from its paper back to it, one stretch right after another and a room at a time. */
+export function goesWithoutGap(
+  night: RolledNight,
+  nightOf: ReturnType<typeof eachNight<object, RoundOf<Ranged>>>,
+): void {
+  const { creature, nightLasts, stays } = night;
+  const { roundOf } = nightOf(creature, night.night, stays);
+  let now = creature.climbTakes;
+  for (const stay of stays) {
+    for (const { from, to } of roundOf(stay, night.inside(stay.room)).course) {
+      assert.ok(Math.abs(from - now) < 1e-6);
+      assert.ok(to >= from);
+      now = to;
+    }
+    if (stay.leaves !== null) assert.ok(Math.abs(stay.to - now) < 1e-6);
+  }
+  assert.ok(Math.abs(now - (nightLasts - creature.climbTakes)) < 1e-6);
 }
 
 type Triangle = readonly [Vec3, Vec3, Vec3];

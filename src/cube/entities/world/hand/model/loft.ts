@@ -27,14 +27,15 @@ export type Lofted = Stuff & {
 
 const lengthOf = (a: Vec3): number => Math.hypot(...a);
 
-/** `ring`'s point `turns` of the way round. */
-const onRing = ({ centre, wide, thick }: Ring, turns: number): Vec3 => {
-  const angle = 2 * Math.PI * turns;
-  return plus(
-    centre,
-    plus(times(wide, Math.cos(angle)), times(thick, Math.sin(angle))),
-  );
-};
+/** `ring`'s point a turn of cosine `along` and sine `across` round it. */
+const onRing = (
+  { centre, wide, thick }: Ring,
+  [along, across]: readonly [number, number],
+): Vec3 => [
+  centre[0] + (wide[0] * along + thick[0] * across),
+  centre[1] + (wide[1] * along + thick[1] * across),
+  centre[2] + (wide[2] * along + thick[2] * across),
+];
 
 /**
  * The surface through `rings` in turn, facing out of them: a tube, or with a
@@ -49,11 +50,11 @@ export function loft(
 ): Quad[] {
   const [from, to] = arc ?? [0, 1];
   const closed = arc === undefined;
-  const points = rings.map((ring) =>
-    Array.from({ length: sides + 1 }, (_, side) =>
-      onRing(ring, from + ((to - from) * side) / sides),
-    ),
-  );
+  const turns = Array.from({ length: sides + 1 }, (_, side) => {
+    const angle = 2 * Math.PI * (from + ((to - from) * side) / sides);
+    return [Math.cos(angle), Math.sin(angle)] as const;
+  });
+  const points = rings.map((ring) => turns.map((turn) => onRing(ring, turn)));
   /** `ring` held to the first and last, where a normal looks past either end. */
   const inRange = (ring: number): number =>
     Math.min(Math.max(ring, 0), rings.length - 1);
@@ -86,17 +87,19 @@ export function loft(
     const normal = unit(square);
     return dot(normal, out) < 0 ? times(normal, -1) : normal;
   };
+  const normals = rings.map((_, ring) =>
+    Array.from({ length: sides + 1 }, (__, side) => normalAt(ring, side)),
+  );
   return rings.slice(1).flatMap((_, ring) =>
     Array.from({ length: sides }, (__, side): Quad => {
-      const grid = [
-        [ring, side],
-        [ring, side + 1],
-        [ring + 1, side + 1],
-        [ring + 1, side],
-      ] as const;
-      const [a, b, c, d] = grid.map(([i, j]) => at(i, j));
-      const [na, nb, nc, nd] = grid.map(([i, j]) => normalAt(i, j));
-      if (!a || !b || !c || !d || !na || !nb || !nc || !nd) {
+      const [a, b] = [at(ring, side), at(ring, side + 1)];
+      const [d, c] = [at(ring + 1, side), at(ring + 1, side + 1)];
+      const [na, nb] = [normals[ring]?.[side], normals[ring]?.[side + 1]];
+      const [nd, nc] = [
+        normals[ring + 1]?.[side],
+        normals[ring + 1]?.[side + 1],
+      ];
+      if (!na || !nb || !nc || !nd) {
         throw new RangeError('A loft quad has four corners');
       }
       const normal = unit(plus(plus(na, nb), plus(nc, nd)));

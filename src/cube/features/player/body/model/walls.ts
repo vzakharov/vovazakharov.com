@@ -2,6 +2,8 @@ import {
   maze,
   mazeDoored,
   planted,
+  type RestroomPace,
+  restroomPace,
   type Room,
   type Setting,
   settingOf,
@@ -16,6 +18,10 @@ export const plantedWalls = mazeDoored(plantedMaze);
 
 /** What the planted world's rooms are like. */
 export const plantedTraits = traits(planted.seed);
+
+/** How the clock of the planted world's restroom `room` runs. */
+export const plantedPace = (room: Room): RestroomPace =>
+  restroomPace(room, plantedTraits.room.at(room).grain);
 
 /** The planted world's `room`, with `hole` in its floor: left out, the room is told as having none, though it may. */
 export const plantedSetting = (

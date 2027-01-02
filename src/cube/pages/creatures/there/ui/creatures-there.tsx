@@ -2,10 +2,10 @@
 
 import { fillSlots } from '@/kernel/shared/i18n';
 
-import { WakingCard } from '../../card';
 import { HOURS_AHEAD, NightsAhead, NightsTable, zoneHere } from '../../nights';
 import { COPY } from '../../words';
 import classes from './creatures-there.module.scss';
+import { ShownCards } from './shown-cards';
 import { useNow } from './use-now';
 import { useWakings } from './use-wakings';
 
@@ -29,13 +29,7 @@ export function CreaturesThere() {
   const minute = { epochMs: Math.floor(epochMs / MINUTE_MS) * MINUTE_MS };
   return (
     <>
-      <section>
-        <div className={classes['sheets']}>
-          {wakings.map((waking) => (
-            <WakingCard key={waking.name} {...{ waking, epochMs }} />
-          ))}
-        </div>
-      </section>
+      <ShownCards {...{ wakings, epochMs }} />
       <section className={classes['ahead']}>
         <h2 className={classes['heading']}>
           {fillSlots(COPY.ahead, { hours: HOURS_AHEAD })}

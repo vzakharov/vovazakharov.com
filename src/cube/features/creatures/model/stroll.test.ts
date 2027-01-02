@@ -50,6 +50,18 @@ const errandsIn = (night: StrollAsked): string =>
     .map(({ room }) => roomKey(room))
     .join(' ');
 
+/** The most rooms `night` goes through to get to an errand, that one counted. */
+function mostThrough(night: StrollAsked): number {
+  let [most, through] = [0, 0];
+  for (const { isErrand } of strolledBy(rolled, night, NONE)) {
+    through += 1;
+    if (!isErrand) continue;
+    most = Math.max(most, through);
+    through = 0;
+  }
+  return most;
+}
+
 describe('a stroll', () => {
   const nights = [12, 40].flatMap((n) =>
     SPEEDS.flatMap((speed) => [0, 1, 2].map((night) => asked(n, speed, night))),
@@ -110,6 +122,13 @@ describe('a stroll', () => {
     // Home has one way out, so with that barred there is nowhere to go.
     const shut = new Set([roomKey(first.room)]);
     assert.deepEqual(strolledBy(rolled, night, shut), []);
+  });
+
+  it('goes through no more rooms to the next errand than it says', () => {
+    const far = { ...asked(20, 0.2, 3), outFor: 2400 };
+    assert.ok(mostThrough(far) > 3);
+    const near = mostThrough({ ...far, withinRooms: 3 });
+    assert.ok(near > 0 && near <= 3);
   });
 
   it('is home all night where there is no time to go anywhere', () => {
