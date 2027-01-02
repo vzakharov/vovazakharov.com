@@ -4,10 +4,10 @@ import { describe, it } from 'node:test';
 import type { Spot } from '../../line';
 import { maze } from '../../maze';
 import { METRO_FLOOR, STEPS_DOWN } from '../../metro';
-import { cellsFrom, type Room } from '../../room';
-import { planted } from '../../wall';
+import { cellsFrom, type Room, stepped, STEPS } from '../../room';
+import { planted, turnedCorner } from '../../wall';
 import { offSide } from './flight';
-import { mazeBuilt } from './footing';
+import { heightAt, mazeBuilt } from './footing';
 
 const rolled = maze(planted);
 const { footingOf } = mazeBuilt(rolled);
@@ -17,6 +17,8 @@ const PATCHES = [
   { x: 321_350n, y: 518_439n },
   { x: 202_923n, y: 252_734n },
   { x: 264_335n, y: 261_280n },
+  // Its pit leaves a wedge of the platform at the end, too thin to step onto.
+  { x: 351_609n, y: 264_516n },
 ];
 const ACROSS = 34;
 /** The shortest end of a platform that steps are due at, in room sides. */
@@ -102,5 +104,19 @@ describe('the steps up to a platform', () => {
         const at = end.map(({ room }) => `${room.x}/${room.y}`).join(' ');
         assert.equal(up.length, 1, at);
       }
+      for (const room of rooms)
+        for (const { side, at, landing } of footingOf(room).flights) {
+          if (landing > 0) continue;
+          const over = footingOf(stepped(room, STEPS[side]));
+          for (const along of [0.1, 0.5, 0.9])
+            for (const out of [0.1, 0.5, 0.9]) {
+              const on = offSide(
+                turnedCorner(side, 2),
+                at + along * STEPS_DOWN.wide,
+                out * STEPS_DOWN.landing,
+              );
+              assert.equal(heightAt(over, on), 0, 'no platform past the top');
+            }
+        }
     });
 });
