@@ -29,14 +29,14 @@ describe('the stations a query may mean', () => {
     for (const name of names) assert.match(name, /^Rab/);
   });
 
-  it('are those with a word after their own, asked for alone or with a start', () => {
-    for (const query of ['court', 'cour'])
-      assert.match(firstCalled(query)?.name ?? '', / Court$/);
-    assert.match(firstCalled('b court')?.name ?? '', /^B.* Court$/);
+  it('are told by their own word alone, whatever comes after it', () => {
+    assert.deepEqual(namesOf('rabbit burrow'), namesOf('rabbit'));
+    for (const query of ['court', 'fields', 'street'])
+      assert.equal(firstCalled(query), null);
   });
 
   it('are none where nothing is asked, or no station could be called so', () => {
-    for (const query of ['', ' 12 ', 'banana', 'rabbits', 'rabbit burrow'])
+    for (const query of ['', ' 12 ', 'banana', 'rabbits'])
       assert.equal(firstCalled(query), null);
   });
 });

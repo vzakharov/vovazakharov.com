@@ -13,4 +13,3 @@ export {
   type WithNamed,
   type WithStation,
 } from './model/chart';
-export { STATION_WORDS } from './model/names';

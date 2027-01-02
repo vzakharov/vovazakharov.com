@@ -1,4 +1,4 @@
-import { type Charted, STATION_WORDS } from '@/cube/entities/world';
+import type { Charted } from '@/cube/entities/world';
 import { plantedMaze } from '@/cube/features/player';
 
 /** How many letters a station's own word has. */
@@ -10,57 +10,27 @@ const MOST_TOLD = 6;
 /** How many crossroads are looked at for one that would do. */
 const MOST_LOOKED = 1500;
 
-/** How each of the two words of a station's name starts, in lower case. */
-type Asked = { own: string; after: string };
-
-const startsSo = (word: string, start: string): boolean =>
-  word.toLowerCase().startsWith(start);
-
-/** Every station whose own word is asked for whole, else one of each word that would do. */
-function* toldOf({ own, after }: Asked): Generator<Charted | null, void> {
-  if (!STATION_WORDS.some((word) => startsSo(word, after))) return;
-  const isWhole = own.length === OWN_LETTERS;
-  let [told, looked] = [0, 0];
-  for (const named of plantedMaze.stationsNamed(own)) {
-    for (const station of named) {
-      const isTold =
-        station !== null &&
-        startsSo(station.name.slice(OWN_LETTERS + 1), after);
-      yield isTold ? station : null;
-      looked += 1;
-      if (isTold) told += 1;
-      if (isTold && !isWhole) break;
-    }
-    if (told >= MOST_TOLD || looked >= MOST_LOOKED) return;
-  }
-}
-
-/** What `query` may mean, the likelier first: how a name starts, or a word after one alone. */
-function askedBy(query: string): Asked[] {
-  const [first, after = ''] = query.toLowerCase().match(/[a-z]+/g) ?? [];
-  if (first === undefined) return [];
-  const byOwn: Asked = { own: first, after };
-  if (after !== '') return [byOwn];
-  const byAfter: Asked = { own: '', after: first };
-  return STATION_WORDS.some((word) => word.toLowerCase() === first)
-    ? [byAfter]
-    : [byOwn, byAfter];
-}
-
 /**
- * The stations `query` may mean, as they are found, and null for each
- * crossroads looked at without finding one, for whoever asks to draw breath at.
+ * The stations whose own word starts as the first of `query` does, as they are
+ * found: every one where that is the whole of it, else one of each word. Null
+ * stands for each crossroads looked at without finding one, for whoever asks to
+ * draw breath at.
  */
 export function* stationsCalled(
   query: string,
 ): Generator<Charted | null, void> {
-  let isAnyTold = false;
-  for (const asked of askedBy(query)) {
-    for (const station of toldOf(asked)) {
-      isAnyTold ||= station !== null;
+  const own = /[a-z]+/.exec(query.toLowerCase())?.[0];
+  if (own === undefined) return;
+  let [told, looked] = [0, 0];
+  for (const named of plantedMaze.stationsNamed(own)) {
+    for (const station of named) {
       yield station;
+      looked += 1;
+      if (station === null) continue;
+      told += 1;
+      if (own.length < OWN_LETTERS) break;
     }
-    if (isAnyTold) return;
+    if (told >= MOST_TOLD || looked >= MOST_LOOKED) return;
   }
 }
 

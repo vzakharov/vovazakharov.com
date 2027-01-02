@@ -26,12 +26,6 @@ const PLAIN = [
   'Wood',
 ] as const;
 
-/** Every word there is after a station's own. */
-export const STATION_WORDS: readonly string[] = [
-  ...Object.values(TELLING),
-  ...PLAIN,
-];
-
 /** How many whole syllables Dahnencode has, a consonant either side of a vowel, and how many words of two. */
 const SYLLABLES = 2000;
 const WORDS = SYLLABLES * SYLLABLES;
