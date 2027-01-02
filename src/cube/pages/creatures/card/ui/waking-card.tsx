@@ -3,7 +3,6 @@ import { useEffect, useRef } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
 
-import { shownId } from '@/cube/shared/backend-protocol';
 import { creatureLink } from '@/cube/features/creatures';
 
 import { hourOf, left, nightsFrom, stateOf } from '../../nights';
@@ -16,7 +15,7 @@ import classes from './waking-card.module.scss';
 
 /** A creature's card: who it is, its drawing, how things stand with it at an instant, and the way to it. */
 export function WakingCard({ waking, epochMs }: WakingAt) {
-  const { name, title, byline, lede, room, pace, by } = waking;
+  const { name, title, byline, lede, room, pace } = waking;
   const cardRef = useRef<HTMLElement>(null);
   // The browser looks for what the URL names before there is any card.
   useEffect(() => {
@@ -57,11 +56,6 @@ export function WakingCard({ waking, epochMs }: WakingAt) {
     >
       <header>
         <h2>{title}</h2>
-        {by !== undefined && (
-          <p className={classes['by']}>
-            {fillSlots(COPY.by, { name: shownId(by) })}
-          </p>
-        )}
         <p className={classes['byline']}>{byline}</p>
       </header>
       <PinnedSheet {...{ waking }} />
