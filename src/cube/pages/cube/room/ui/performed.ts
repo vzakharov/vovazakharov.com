@@ -1,4 +1,4 @@
-import type { Pose, Quad } from '@/cube/entities/world';
+import type { InRoomOf, Pose, Quad } from '@/cube/entities/world';
 import type { Badge } from '@/cube/features/happenings';
 import type { DrawingOf, WithHung } from '@/cube/features/paper';
 import type { Inked } from '@/cube/features/talk';
@@ -66,19 +66,20 @@ export function performedOn(
       stage.uploadBoards([...mesh.boards, ...plaques.boards, ...pinned.boards]);
       hung = { mesh, key };
     }
-    const { quads, heard, flooded } = goingOn(
+    const { quads, creatures, heard, flooded } = goingOn(
       mesh,
       { clock, epochMs },
       bearing,
     );
-    const shown = [...among, ...quads, ...cords].filter(({ room }) =>
-      lenses.has(room.n),
-    );
-    const moves = shown.length + walkers.length > 0;
+    const isShown = ({ room }: InRoomOf): boolean => lenses.has(room.n);
+    const shown = [...among, ...quads, ...cords].filter(isShown);
+    // With the walkers, a floor goes on mirroring the room behind a creature.
+    const bodies = [...walkers, ...creatures.filter(isShown)];
+    const moves = shown.length + bodies.length > 0;
     if (moves || isMoving) {
       stage.uploadMoving(
         mesh.stood(shown),
-        mesh.stood(walkers),
+        mesh.stood(bodies),
         mesh.badges(badges),
         mesh.inked(ink),
       );

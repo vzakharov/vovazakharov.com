@@ -33,15 +33,15 @@ export const turningIn = (
 ];
 
 /**
- * What goes on by itself in `mesh`'s rooms at a moment, the creatures abroad in
- * them included: the quads of that moment, each in its room's frame, the
- * sounds, and the water.
+ * What goes on by itself in `mesh`'s rooms at a moment: its quads, and apart
+ * from those the quads of the `creatures` abroad there, each in its room's
+ * frame, the sounds, and the water.
  */
 export function goingOn(
   mesh: Mesh,
   { clock, epochMs }: Moment,
   { portalNear, world, offHook }: Bearing,
-): Flooded & { quads: Quad[]; heard: Heard[] } {
+): Flooded & { quads: Quad[]; creatures: Quad[]; heard: Heard[] } {
   const held = offHook === null ? null : roomKey(offHook);
   const quads: Quad[] = [];
   const heard: Heard[] = [];
@@ -59,7 +59,7 @@ export function goingOn(
     for (const sound of now.sounds) heard.push({ ...sound, room });
   }
   const abroad = creaturesOut(mesh, { world, epochMs, strolled });
-  quads.push(...abroad.quads, ...turningIn(mesh, { epochMs }));
+  quads.push(...turningIn(mesh, { epochMs }));
   heard.push(...abroad.heard);
-  return { quads, heard, ...pick(abroad, 'flooded') };
+  return { quads, creatures: abroad.quads, heard, ...pick(abroad, 'flooded') };
 }

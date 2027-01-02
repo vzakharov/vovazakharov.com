@@ -238,6 +238,15 @@ fn walkerLight(uv: vec2f, soft: f32, room: vec3f) -> vec3f {
   return sum / f32(neighbours + 1);
 }
 
+/// What the walk `struck`, a walker or the room, blurred `soft` metres.
+fn struckLight(struck: vec4f, soft: f32) -> vec3f {
+  let room = blurred(struck.xy, soft);
+  if (struck.z < 0.0) {
+    return walkerLight(struck.xy, soft, room);
+  }
+  return room;
+}
+
 /// The scene at `texel`, its mirror filled in.
 fn mirrored(texel: vec2i) -> vec4f {
   let lit = textureLoad(scene, texel, 0);
@@ -256,11 +265,7 @@ fn mirrored(texel: vec2i) -> vec4f {
   var shown = left.rgb;
   if (struck.w > 0.0) {
     let soft = facing.w * abs(struck.z) * view.eye.w;
-    var reflected = blurred(struck.xy, soft);
-    if (struck.z < 0.0) {
-      reflected = walkerLight(struck.xy, soft, reflected);
-    }
-    shown = mix(left.rgb, reflected, struck.w);
+    shown = mix(left.rgb, struckLight(struck, soft), struck.w);
   }
   return vec4f(lit.rgb + left.a * shown, lit.a);
 }
@@ -341,7 +346,14 @@ fn flooded(texel: vec2i) -> vec4f {
     // As far off as through water at rest, and that between the texels: a lens
     // that draws a line where depth breaks would draw one round each ripple.
     let still = aside(uv, on, refract(sight, calm, slowed), far);
-    let rests = textureSampleLevel(scene, blurSampler, still, 0.0).a;
+    let walker =
+      -textureLoad(mirror, onFrame(vec2i(still * view.size.xy)), 0).a;
+    let rests =
+      select(
+        textureSampleLevel(scene, blurSampler, still, 0.0).a,
+        walker,
+        walker > 0.0,
+      );
     metres = select(metres, rests, rests > crosses * unit);
     if (isUnder) {
       let over = mirrored(seen);
@@ -355,7 +367,7 @@ fn flooded(texel: vec2i) -> vec4f {
   var back = body;
   if (struck.w > 0.0) {
     let ran = abs(struck.z) * unit;
-    var there = blurred(struck.xy, 0.035 * ran);
+    var there = struckLight(struck, 0.035 * ran);
     if (isUnder) {
       there = through(view.flood, there, ran, body);
     }
