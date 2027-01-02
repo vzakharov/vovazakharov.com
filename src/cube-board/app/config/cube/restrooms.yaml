@@ -224,10 +224,10 @@ items:
     fresh: true
   - id: restroom-img-jarren
     type: image
-    updated: [2027-01-02T06:11:00.000Z, agent:cube]
+    updated: [2027-01-02T06:40:00.000Z, agent:cube]
     box: [11134, 11640, 626]
     src: images/restroom-jarren.webp
-    text: 'Her legs start at the neck, so that’s how she walks. She’s been kept waiting, and once her patience runs out she kicks whatever is there and leaves the tick off her trainers on it. She was Karen, until Vova had her go by the rules of his dahnencode, where a slur borrows a J for its first letter. “Also cf. ‘jarred,’” he said'
+    text: 'Her legs start at the neck, so that’s how she walks. She’s been kept waiting, and once her patience runs out she kicks whatever is there and leaves the tick off her trainers on it. She was Karen, until Vova had her go by the rules of his dahnencode, which says numbers in syllables and has those that would be slurs borrow a J for their first letter. “Also cf. ‘jarred,’” he said'
     fresh: true
   - id: restroom-img-fish-in-shoes
     type: image
