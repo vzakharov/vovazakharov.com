@@ -22,8 +22,8 @@ fn lamps() -> Lamps {
 const SHADOW_REACH = 0.16;
 
 /// `front`, a board of scenery cut out along `d`, the signed distance in
-/// metres to its outline, stood before `back`: its bare edge shows pale, and
-/// it throws a shadow on what is behind it.
+/// metres to its outline, stood before `back`: its cut edge shows pale, and
+/// its shadow falls on `back`.
 fn cutOut(back: vec3f, front: vec3f, d: f32) -> vec3f {
   let shaded = back * (0.62 + 0.38 * smoothstep(0.0, SHADOW_REACH, d));
   let edged = mix(front, vec3f(0.6, 0.55, 0.45), 0.6 * stroke(d + 0.01, 0.02));
@@ -38,8 +38,9 @@ fn toCloud(at: vec2f, salt: u32, clear: f32) -> f32 {
 
 /// Lollipop trees in a row along a board whose ground is `ground` metres
 /// high, some of them missing: the signed distance to the nearest one's crown
-/// and to its trunk. It stops growing at SHADOW_REACH, so that two trees'
-/// distances agree where one's stretch of the row meets the next.
+/// and to its trunk. It stops growing at SHADOW_REACH, which is as near as a
+/// crown comes to the end of its stretch of the row, so that neighbouring
+/// stretches agree where they meet.
 fn toTrees(at: vec2f, ground: f32) -> vec2f {
   let stretch = 1.7;
   let word = cellHash(vec2i(i32(floor(at.x / stretch)), 0), 293u);
@@ -52,7 +53,7 @@ fn toTrees(at: vec2f, ground: f32) -> vec2f {
 }
 
 /// 1 where the paint has come off and 0 where it holds: specks at the foot of
-/// a wall, and patches anywhere, the middle of the sky included.
+/// a wall, and patches anywhere.
 fn bare(s: Surf) -> f32 {
   let grain = fbm(s.uv * 6.0, s.seed ^ 0x93u, 3);
   let patches = fbm(s.uv * 1.1, s.seed ^ 0x95u, 2) + 0.1 * grain;
@@ -70,11 +71,10 @@ fn coated(s: Surf, paint: Material, brush: f32, gone: f32) -> Material {
   return embossed(s, coat, 0.5 * brush - gone, 0.002);
 }
 
-/// A painted landscape as deep as a real one: sky and cumulus, far hills,
-/// near ones with trees, bushes in front, each a flat board standing its own
-/// way behind the wall. The wall is a wall all the same: it takes the lamps'
-/// light where it stands, and where its paint has come off there is plaster,
-/// nearer than all of it. Two walls that meet do not agree about the hills.
+/// The painted outdoors: sky and cumulus, far hills, near ones with trees,
+/// bushes in front, each a flat board standing its own way behind the wall.
+/// It is a wall all the same: plaster shows where its paint has come off,
+/// nearer than any board, and the hills break at its corners.
 fn mural(s: Surf) -> Material {
   let h = s.p.y;
   let back = behind(s, 7.0);
@@ -134,9 +134,9 @@ fn mural(s: Surf) -> Material {
 const WRONG_WAY_ONE_IN = 1u;
 
 /// The point of a sky `depth` metres above the ceiling that the eye sees
-/// through it, metres east and south. In a room where it slides the wrong way
-/// nothing shows while the eye stands still, and a step forward moves the
-/// clouds as a step back should.
+/// through it, metres east and south. A sky that slides the wrong way looks
+/// right until the eye moves, and a step forward then moves its clouds as a
+/// step back should.
 fn above(s: Surf, depth: f32) -> vec2f {
   let out = s.view.xz * s.far;
   let eye = s.uv - out;
@@ -145,8 +145,8 @@ fn above(s: Surf, depth: f32) -> vec2f {
     select(eye, -eye, isWrong) + out + s.view.xz / max(s.view.y, 0.05) * depth;
 }
 
-/// More sky overhead, as deep as the walls', and nailed flat to the ceiling
-/// before it a sun round every lamp, with its rays painted on.
+/// More sky overhead, its clouds standing above the ceiling, and nailed flat
+/// to the ceiling before them a sun round every lamp, with its rays painted on.
 fn sunned(s: Surf) -> Material {
   let p = s.p.xz - ROOM.xz * 0.5;
   let r = length(p);

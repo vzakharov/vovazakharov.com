@@ -9,8 +9,8 @@ const AIR = linear(hex(0x1c_24_30));
  * A playground somebody moved indoors and painted the outdoors round: hills
  * and clouds on every wall, a sun round every lamp, rubber underfoot — and
  * the whole of it drawn, as the page of the picture book it was copied from.
- * The outdoors has depth, and is a wall: it peels, it goes dark with the
- * room's lamps, and its sky moves only when the eye does.
+ * The outdoors has depth and is a wall all the same: it peels, and goes dark
+ * with the room's lamps.
  */
 export const PAINTED_SKY: FloorTheme = {
   name: 'Playground under a painted sky',
