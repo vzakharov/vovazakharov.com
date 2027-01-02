@@ -17,10 +17,12 @@ import {
   cornerPoint,
   CORNERS,
   doorSides,
+  DOORWAY_CLEAR,
   mazeDoored,
   opens,
   roomAround,
 } from '../../wall';
+import { stripAlong, TRACK } from './brink';
 import {
   betweenSpots,
   type Convex,
@@ -28,7 +30,7 @@ import {
   type Segment,
   shared,
 } from './convex';
-import { BED, fromSide, offSide, shapeOf } from './flight';
+import { BED, offSide, shapeOf } from './flight';
 import { footings, heightAt, isLevel, LEVEL_FLOOR } from './footing';
 
 const WORLD = { seed: '20261114', maze: 7 };
@@ -146,15 +148,14 @@ describe('the footing of a room', () => {
         doors += 1;
         const flight = flights.find((one) => one.side === side);
         assert.ok(flight !== undefined && flight.landing > 0);
-        const [along] = fromSide(
-          flight.side,
-          offSide(flight.side, flight.at, 0),
-        );
-        assert.ok(along < 0.1);
-        assert.equal(
-          heightAt(footingOf(room), offSide(flight.side, 0.15, 0.01)),
-          0,
-        );
+        const { from, to } = DOORWAY_CLEAR;
+        // A hand's breadth from either jamb, nearer than a body's middle comes.
+        for (const along of [from + 0.02, (from + to) / 2, to - 0.02])
+          assert.equal(
+            heightAt(footingOf(room), offSide(flight.side, along, 0.01)),
+            0,
+            `${roomKey(room)} ${side} ${along}`,
+          );
       }
       for (const [nth, one] of flights.entries())
         for (const other of flights.slice(nth + 1))
@@ -162,6 +163,23 @@ describe('the footing of a room', () => {
             assert.equal(shared(shapeOf(one), shapeOf(other)), null);
     }
     assert.ok(doors > 0);
+  });
+
+  it('keeps the steps behind a door off the tracks', () => {
+    for (const room of rooms) {
+      const sleepers = rolled
+        .spansBy(room)
+        .map((span) =>
+          stripAlong(span, room, [
+            -TRACK.off - TRACK.half,
+            TRACK.off + TRACK.half,
+          ]),
+        );
+      for (const flight of footingOf(room).flights)
+        if (flight.landing > 0)
+          for (const strip of sleepers)
+            assert.equal(shared(shapeOf(flight), strip), null, roomKey(room));
+    }
   });
 
   it('has steps up to a platform by every tunnel out of it', () => {

@@ -2,13 +2,17 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  doorwayMiddle,
   type Footing,
+  fromOtherSide,
   groundAt,
   type InRoom,
   LEVEL_FLOOR,
   type Room,
+  roomBeyond,
   roomKey,
   type Segment,
+  wallsAround,
 } from '@/cube/entities/world';
 import { cellsFrom, METRO_FLOOR } from '@/cube/entities/world/index.test-only';
 
@@ -158,6 +162,55 @@ describe('play, a platform’s edge', () => {
 
 describe('play, the steps of a track', () => {
   const corner = { x: 264_288n, y: 261_216n };
+
+  it('takes a body through every door onto the tracks and back, on its feet', () => {
+    const { isDoor, footingOf } = plantedWalls;
+    const isDown = (one: Room): boolean =>
+      footingOf(one).flights.some(({ landing }) => landing > 0);
+    let doors = 0;
+    for (const cell of cellsFrom(corner, 160)) {
+      const tunnel: Room = { n: METRO_FLOOR, ...cell };
+      if (!isDown(tunnel)) continue;
+      for (const inner of wallsAround(tunnel).filter((wall) => isDoor(wall))) {
+        doors += 1;
+        const facings = [inner, fromOtherSide(inner)] as const;
+        for (const [facing, feet] of [
+          [facings[1], BED],
+          [facings[0], 0],
+        ] as const) {
+          const from = roomBeyond(fromOtherSide(facing));
+          const way = facing.toward;
+          const middle = doorwayMiddle(from, facing);
+          const back = feet === 0 ? 0.36 : 0.3;
+          const [u, v] = facing.isEast
+            ? [middle[0] - way * back, middle[2]]
+            : [middle[0], middle[2] - way * back];
+          const yaw = Math.atan2(middle[2] - v, middle[0] - u);
+          const gaze = { yaw, elevation: 0, scale: 1 };
+          const ground = groundAt(plantedWalls, { ...from, u, v });
+          let player = standingAt({
+            ...from,
+            u,
+            v,
+            ...gaze,
+            eyeAbove: EYE_HEIGHT + ground,
+          });
+          for (let nth = 0; nth < 150; nth += 1) {
+            const input = { ...ahead, use: player.door === null };
+            player = play(player, input, FRAME, plantedWalls, null);
+            assert.ok(isStanding(player), `falls at ${roomKey(tunnel)}`);
+            if (nth > 30 && Math.abs(feetOf(player) - feet) < 1e-3) break;
+          }
+          assert.ok(
+            Math.abs(feetOf(player) - feet) < 1e-3,
+            `${roomKey(tunnel)}, to ${feet}: ${feetOf(player)}`,
+          );
+          assert.equal(roomKey(player.pose), roomKey(roomBeyond(facing)));
+        }
+      }
+    }
+    assert.ok(doors > 10, `${doors} doors`);
+  });
   /** The top and the foot of every flight of steps in a stretch of the planted metro. */
   const flights = cellsFrom(corner, 160).flatMap((cell) => {
     const one: Room = { n: METRO_FLOOR, ...cell };

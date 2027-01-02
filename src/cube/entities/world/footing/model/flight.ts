@@ -18,9 +18,12 @@ export const STEPS_DOWN = {
   wide: 0.815 * METRE,
   /** How deep the landing behind a door is. */
   landing: 0.6 * METRE,
-  /** How far from a corner of the room the nearer rail is. */
+  /** How far from a corner of the room steps up to a platform keep. */
   clear: 0.21 * METRE,
 } as const;
+
+/** How far along its wall steps behind a door start, their middle being the doorway's. */
+const BEHIND_DOOR = DOORWAY_CUT.middle - STEPS_DOWN.wide / 2;
 
 /** How far steps go out into a room, from their landing on. */
 export const STEPS_RUN = STEPS_DOWN.treads * STEPS_DOWN.tread;
@@ -94,6 +97,17 @@ export const flightReach = ({
   out: [0, landing + STEPS_RUN],
 });
 
+/**
+ * How far along its side a flight's landing goes: one that two flights share
+ * goes on into the corner they are both by.
+ */
+export const landingAlong = (
+  flight: Flight,
+): readonly [from: number, to: number] => {
+  const { along } = flightReach(flight);
+  return flight.isShared ? [along[0], 1] : along;
+};
+
 /** What a flight takes of its room, and so much about it. */
 export function shapeOf(flight: Flight, about = 0): Convex {
   const { along, out } = flightReach(flight);
@@ -106,16 +120,15 @@ export function shapeOf(flight: Flight, about = 0): Convex {
 
 /** The flights behind the doors on the sides `hasDoor` says. */
 export function flightsBehind(hasDoor: readonly boolean[]): Flight[] {
-  const { clear, wide, landing } = STEPS_DOWN;
-  // Doors being by the north and west ends of their walls, those of the west
-  // and the north wall come out at one corner.
-  const isShared = hasDoor[2] === true && hasDoor[3] === true;
+  // Doors being by the south and east ends of their walls, those of the east
+  // and the south wall come out at one corner.
+  const isShared = hasDoor[0] === true && hasDoor[1] === true;
   return CORNERS.filter((side) => hasDoor[side] === true).map((side) => {
-    const isBoth = isShared && side > 1;
+    const isBoth = isShared && side < 2;
     return {
       side,
-      at: clear,
-      landing: isBoth ? clear + wide : landing,
+      at: BEHIND_DOOR,
+      landing: isBoth ? 1 - BEHIND_DOOR : STEPS_DOWN.landing,
       isShared: isBoth,
     };
   });
@@ -125,9 +138,11 @@ export function flightsBehind(hasDoor: readonly boolean[]): Flight[] {
 export function heightOn(flight: Flight, at: InRoom): number | null {
   const [along, out] = fromSide(flight.side, at);
   const reach = flightReach(flight);
-  if (along < reach.along[0] || along > reach.along[1]) return null;
+  const isLanding = out <= flight.landing;
+  const [from, to] = isLanding ? landingAlong(flight) : reach.along;
+  if (along < from || along > to) return null;
   if (out < reach.out[0] || out > reach.out[1]) return null;
-  return out <= flight.landing ? 0 : (BED * (out - flight.landing)) / STEPS_RUN;
+  return isLanding ? 0 : (BED * (out - flight.landing)) / STEPS_RUN;
 }
 
 /** The lines a flight's two rails are over. */
@@ -140,6 +155,6 @@ export function railsOf(flight: Flight): Segment[] {
   }));
 }
 
-if (STEPS_DOWN.clear + STEPS_DOWN.wide > DOORWAY_CUT.to) {
+if (STEPS_DOWN.wide > DOORWAY_CUT.to - DOORWAY_CUT.from) {
   throw new RangeError('A landing wider than its door');
 }

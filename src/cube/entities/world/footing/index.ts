@@ -3,7 +3,7 @@
  * under it, its edges and steps. How any of it looks is `place`'s.
  */
 
-export { type Mark, PIT_HALF, stripAlong } from './model/brink';
+export { type Mark, PIT_HALF, stripAlong, TRACK } from './model/brink';
 export {
   betweenSpots,
   type Convex,
@@ -17,6 +17,7 @@ export {
   type BySide,
   type Flight,
   flightReach,
+  landingAlong,
   offSide,
   patchBy,
   railsOf,

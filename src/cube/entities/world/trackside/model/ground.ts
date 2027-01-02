@@ -9,6 +9,7 @@ import {
   type Flight,
   flightReach,
   type Footing,
+  landingAlong,
   patchBy,
   railsOf,
   type Segment,
@@ -32,14 +33,16 @@ const MARK_PAINT = { coping: 0xa4_a0_96, strip: 0xc8_9a_14 } as const;
 
 /** The steps of a flight, and the landing they go down from, each a block on the bed. */
 function steps(flight: Flight, room: Room): Quad[] {
-  const { side, landing, isShared } = flight;
+  const { side, landing } = flight;
   const { along } = flightReach(flight);
   const made: Made = { room, surface: 'trim', paint: CONCRETE };
-  // A landing two flights share goes on into the corner they are both by.
-  const wide = isShared ? ([0, along[1]] as const) : along;
   return [
     ...(landing > 0
-      ? blockOver(patchBy(side, wide, [0, landing]), [BED, 0], made)
+      ? blockOver(
+          patchBy(side, landingAlong(flight), [0, landing]),
+          [BED, 0],
+          made,
+        )
       : []),
     ...Array.from({ length: STEPS_DOWN.treads }, (_, nth) => {
       const near = landing + nth * STEPS_DOWN.tread;

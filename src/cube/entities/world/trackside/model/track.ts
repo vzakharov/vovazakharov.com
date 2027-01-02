@@ -4,13 +4,16 @@ import type { Placed, Wide } from '@/scene/shared/lib/plane';
 
 import { METRE } from '@/cube/shared/lib/room-shape';
 
-import { BED, betweenSpots, type Convex, stripAlong } from '../../footing';
+import {
+  BED,
+  betweenSpots,
+  type Convex,
+  stripAlong,
+  TRACK,
+} from '../../footing';
 import type { Span } from '../../line';
 import type { Quad, Room } from '../../room';
 import { blockOver, type Made } from './solid';
-
-/** How far either track's middle is from the middle of their tunnel. */
-const TRACK_OFF = 1.9 * METRE;
 
 /** A bar laid all along a track: at how far off the track's middle it is, how wide, and between what heights over the bed. */
 type Bar = Placed<number> & Wide & { rises: readonly [number, number] };
@@ -31,7 +34,7 @@ const BARS: ReadonlyArray<Bar & { paint: number }> = [
 const SLEEPER = {
   apart: 0.65 * METRE,
   wide: 0.25 * METRE,
-  long: 2.4 * METRE,
+  long: 2 * TRACK.half,
   high: 0.06 * METRE,
   paint: 0x58_53_4b,
 } as const;
@@ -70,7 +73,7 @@ export function tracks(span: Span, room: Room, isNear: boolean): Quad[] {
   const count = Math.max(1, Math.round(long / SLEEPER.apart));
   const half = SLEEPER.wide / long / 2;
   return [-1, 1].flatMap((side) => {
-    const middle = side * TRACK_OFF;
+    const middle = side * TRACK.off;
     const strip = (off: number, wide: number): Strip =>
       stripAlong(span, room, [
         middle + off - wide / 2,
