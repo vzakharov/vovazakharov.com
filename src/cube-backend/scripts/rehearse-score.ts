@@ -110,8 +110,7 @@ await rehearsed(async ({ hurry, paced, player, worldNow }) => {
 
   /** How fast the world goes for the page that is open. */
   let pace = paced(SLOWED);
-  const passed = async (ms: number): Promise<void> =>
-    playedFor(page, worldNow, ms);
+  const passed = async (ms: number): Promise<void> => playedFor(page, ms);
   /** Resolves once the game has seen what was just done to a key: frames alone may go by between two of its ticks. */
   const seen = async (): Promise<unknown> =>
     Promise.all([page.drawn(5), passed(SEEN_MS)]);

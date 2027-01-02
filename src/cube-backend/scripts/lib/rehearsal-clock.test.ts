@@ -6,7 +6,12 @@ import { pacedLoop } from '@/gpu/shared/frame';
 
 import { PRESENCE_SOCKET } from '@/cube/shared/backend-protocol';
 
-import { pageOnClock, readAt, type RehearsalClock } from './rehearsal-clock';
+import {
+  pageOnClock,
+  readAt,
+  type RehearsalClock,
+  SLOW_FRAME_MS,
+} from './rehearsal-clock';
 
 /** The machine's instant at which every page here opens. */
 const OPENED = 1_000_000;
@@ -28,14 +33,13 @@ function pageAt(rate: number, everyMs: number) {
   let asked: Array<() => void> = [];
   const page = {
     drawn: 0,
+    moved: 0,
     hurry: (next: RehearsalClock): unknown => next,
     drawOnly: (refreshes: number): unknown => refreshes,
     Date: { now: () => Math.floor(real) },
     performance: {},
     WebSocket: Line,
     MessageEvent,
-    setInterval: (): number => 0,
-    clearInterval: (): void => undefined,
     told: [] as unknown[],
     requestAnimationFrame: (call: () => void): number => asked.push(call),
     cancelAnimationFrame: (id: number): number => id,
@@ -123,8 +127,28 @@ describe('pageOnClock', () => {
       assert.equal(over(20), 20);
     });
 
-  it('has the world answer at every clock it is given, and no other socket', () => {
-    const { page, goAt } = pageAt(1, 1000 / 60);
+  it('tells how far its frames moved the cube on, a slow one no farther than it can', () => {
+    const { page, refresh, goAt } = pageAt(0.1, 50);
+    looped(page);
+    for (let at = 0; at < 10; at += 1) refresh();
+    const before = page.moved;
+    // Twenty seconds, of which the clock counts two.
+    for (let at = 0; at < 400; at += 1) refresh();
+    assert.ok(Math.abs(page.moved - before - 2000) < 20, String(page.moved));
+    goAt(1);
+    const quick = page.moved;
+    refresh(5000);
+    assert.equal(page.moved - quick, SLOW_FRAME_MS);
+    goAt(0);
+    refresh();
+    const still = page.moved;
+    refresh();
+    assert.equal(page.moved, still);
+  });
+
+  it('has the world answer before every frame, and no other socket', () => {
+    const { page, refresh } = pageAt(1, 1000 / 60);
+    looped(page);
     const answered = [PRESENCE_SOCKET.path, '/elsewhere'].map((path) => {
       const line = new page.WebSocket(`ws://localhost${path}`);
       const heard: unknown[] = [];
@@ -134,10 +158,10 @@ describe('pageOnClock', () => {
       });
       return { line, heard };
     });
-    goAt(0);
-    goAt(1);
+    refresh(60_000);
+    refresh();
     answered[0]?.line.dispatchEvent(new Event('close'));
-    goAt(0);
+    refresh();
     assert.deepEqual(
       answered.map(({ heard }) => heard),
       [[PRESENCE_SOCKET.pong, PRESENCE_SOCKET.pong], []],

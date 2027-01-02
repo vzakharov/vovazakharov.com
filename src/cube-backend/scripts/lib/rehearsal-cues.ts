@@ -2,6 +2,7 @@
 import path from 'node:path';
 import { z } from 'zod';
 
+import { SLOW_FRAME_MS } from './rehearsal-clock';
 import type { PlayerPage } from './rehearsal-page';
 import type { Clocked } from './rehearsal-rig';
 
@@ -30,22 +31,9 @@ export const once = async (
   await poll(isSo, { timeoutMs: SCENE_MS, everyMs: 50, missing });
 };
 
-/** The most a slow frame moves a game by, in the world's milliseconds. */
-const FRAME_MS = 100;
-
 /** Resolves once a game on `page` has gone on by `ms` of the world's. */
-export const playedFor = async (
-  page: PlayerPage,
-  worldNow: () => number,
-  ms: number,
-): Promise<void> => {
-  const from = worldNow();
-  await page.drawn(Math.ceil(ms / FRAME_MS));
-  await once(async () => {
-    await page.drawn(1);
-    return worldNow() >= from + ms;
-  }, 'The clock stands');
-};
+export const playedFor = async (page: PlayerPage, ms: number): Promise<void> =>
+  page.drawn(Math.ceil(ms / SLOW_FRAME_MS));
 
 /**
  * Moves the world's clock, otherwise stopped, a step for each frame `page`
@@ -60,7 +48,7 @@ export const steppedTo = async (
 ): Promise<void> =>
   once(async () => {
     if (await isSo()) return true;
-    await hurry(worldNow() + FRAME_MS, 0);
+    await hurry(worldNow() + SLOW_FRAME_MS, 0);
     await page.drawn(1);
     return false;
   }, missing);

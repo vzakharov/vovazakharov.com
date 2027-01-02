@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { PACED_RATE } from '@/gpu/shared/frame';
 
-import { PRESENCE_SOCKET, SOCKET_LIMITS } from '@/cube/shared/backend-protocol';
+import { PRESENCE_SOCKET } from '@/cube/shared/backend-protocol';
 
 /**
  * A clock that can be hurried, slowed and stopped: at the machine's instant
@@ -32,8 +32,8 @@ export const readAt = (
  */
 const REFRESH_MS = 750 / PACED_RATE;
 
-/** How often a page says it is there, by the machine's time, in milliseconds. */
-const THERE_MS = SOCKET_LIMITS.silence / 6;
+/** The most a slow frame moves the cube or a game on by, in the world's milliseconds. */
+export const SLOW_FRAME_MS = 100;
 
 /**
  * Page source that has a page's dates and what it times its frames by read
@@ -41,26 +41,22 @@ const THERE_MS = SOCKET_LIMITS.silence / 6;
  * have read, they wait for it. Its display refreshes by `clock` too, or by the
  * machine's while that stands still, so the cube draws at every refresh.
  * `window.drawn` counts the frames handed out, one for each loop that asked:
- * the scene's and the map's alike. Given a number, `window.drawOnly` has it
- * hand out frames at that many refreshes more and then none. The page keeps what it hears from the world
- * in `window.told` and what it says of arcade machines in `window.sat`. It
- * tells the world it is there by the machine's time, as the world waits for
- * that: by its own, it would say nothing while its clock stands still, and be
- * taken for gone. Nor does the page take the world for gone when its clock
- * leaps: it has a pong at every clock it is given. A microphone does not stand
- * still with it, and what comes of one meanwhile is not told: to the world it
- * would be a flood in no time.
+ * the scene's and the map's alike. `window.moved` is how far those have moved
+ * the cube on, in milliseconds, a slow one no farther than `SLOW_FRAME_MS`.
+ * Given a number, `window.drawOnly` has it hand out frames at that many
+ * refreshes more and then none. The page keeps what it hears from the world in
+ * `window.told` and what it says of arcade machines in `window.sat`. It never
+ * takes the world for gone, however long a frame took it or far its clock
+ * leapt: it has a pong before each. A microphone does not stand still with the
+ * clock, and what comes of one meanwhile is not told: to the world it would be
+ * a flood in no time.
  */
 export const pageOnClock = (clock: RehearsalClock): string => `(() => {
   const now = Date.now.bind(Date);
   const frame = requestAnimationFrame.bind(globalThis);
   let clock = ${JSON.stringify(clock)};
   const worlds = new Set();
-  window.hurry = (next) => {
-    clock = next;
-    for (const world of worlds)
-      world.dispatchEvent(new MessageEvent('message', { data: '${PRESENCE_SOCKET.pong}' }));
-  };
+  window.hurry = (next) => { clock = next; };
   let latest = 0;
   const read = () => {
     latest = Math.max(latest, clock.world + (now() - clock.real) * clock.rate);
@@ -70,6 +66,7 @@ export const pageOnClock = (clock: RehearsalClock): string => `(() => {
   const began = read();
   performance.now = () => read() - began;
   window.drawn = 0;
+  window.moved = 0;
   const asked = new Map();
   let asks = 0;
   let left = Infinity;
@@ -83,8 +80,11 @@ export const pageOnClock = (clock: RehearsalClock): string => `(() => {
     const isStill = time === seen;
     seen = time;
     if (!isStill && time < refreshed + ${String(REFRESH_MS)}) return;
+    window.moved += Math.min(time - refreshed, ${String(SLOW_FRAME_MS)});
     refreshed = time;
     left -= 1;
+    for (const world of worlds)
+      world.dispatchEvent(new MessageEvent('message', { data: '${PRESENCE_SOCKET.pong}' }));
     for (const [id, call] of [...asked]) {
       if (!asked.delete(id)) continue;
       window.drawn += 1;
@@ -110,13 +110,7 @@ export const pageOnClock = (clock: RehearsalClock): string => `(() => {
       this.addEventListener('message', ({ data }) => {
         if (data !== '${PRESENCE_SOCKET.pong}') window.told.push(JSON.parse(data));
       });
-      const there = setInterval(() => {
-        if (this.readyState === Socket.OPEN) this.send('${PRESENCE_SOCKET.ping}');
-      }, ${String(THERE_MS)});
-      this.addEventListener('close', () => {
-        clearInterval(there);
-        worlds.delete(this);
-      });
+      this.addEventListener('close', () => { worlds.delete(this); });
     }
     send(data) {
       const isSaid = isWorlds(this) && data !== '${PRESENCE_SOCKET.ping}';

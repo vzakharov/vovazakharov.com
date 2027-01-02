@@ -71,8 +71,7 @@ await rehearsed(async ({ hurry, paced, player, worldNow }) => {
   await watches.standAt(beside);
   await reads(watches, 'to play');
 
-  const passes = async (ms: number): Promise<void> =>
-    playedFor(plays, worldNow, ms);
+  const passes = async (ms: number): Promise<void> => playedFor(plays, ms);
   /** Shoots both pages at one instant. */
   const shoot = async (what: string): Promise<void> => {
     await hurry(worldNow(), 0);

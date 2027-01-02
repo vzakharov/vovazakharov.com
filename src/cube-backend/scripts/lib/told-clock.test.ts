@@ -37,17 +37,14 @@ describe('toldClock', () => {
     assert.equal(clock.now(), BEGINS + 500);
   });
 
-  it('has what falls due in a leap go off at once, and nobody be taken for silent', (t) => {
+  it('has what falls due in a leap go off at once, and nobody ever be taken for silent', (t) => {
     const { tell, gone } = clockAt(t, 1, [5000, silence]);
     t.mock.timers.tick(1000);
     tell(BEGINS + 600_000);
     t.mock.timers.tick(1);
     assert.deepEqual(gone, [5000]);
-    // What was left of the silence is left still.
-    t.mock.timers.tick(silence - 1002);
+    t.mock.timers.tick(2 * silence);
     assert.deepEqual(gone, [5000]);
-    t.mock.timers.tick(1);
-    assert.deepEqual(gone, [5000, silence]);
   });
 
   it('has nothing go off while it stands, nor what was cleared', (t) => {

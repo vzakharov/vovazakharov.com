@@ -348,5 +348,6 @@ await rehearsed(async ({ hurry, player }) => {
       ),
     'A browser with no WebGPU is promised pictures',
   );
-  await shoot('no-webgpu');
+  // Nothing draws there, so there is nothing to wait for.
+  await page.caught(path.join(FRAMES, 'no-webgpu.jpg'));
 });

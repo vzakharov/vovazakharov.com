@@ -2,15 +2,17 @@ import { SOCKET_LIMITS } from '@/cube/shared/backend-protocol';
 
 import { readAt, type RehearsalClock } from './rehearsal-clock';
 
-/** What a timer calls, when by the clock, and whether it is how long somebody may be silent. */
-type Due = { call: () => void; due: number; isPatience: boolean };
+/** What a timer calls, and when by the clock. */
+type Due = { call: () => void; due: number };
 /** One that waits, and the machine's timer that stands in for it. */
 type Timer = Due & { armed: ReturnType<typeof setTimeout> };
 
 /**
- * A clock that goes as it is told, and the timers that wait by it: a socket is
- * given as long to speak as its page takes. It stands in for the machine's, so
- * it is made before anything is put in their place.
+ * A clock that goes as it is told, and the timers that wait by it. One as long
+ * as a socket may be silent never goes off: a page busy with a frame, or whose
+ * clock leapt, has said nothing for as long and is there all the same. It
+ * stands in for the machine's, so it is made before anything is put in their
+ * place.
  */
 export function toldClock() {
   const realNow = Date.now.bind(Date);
@@ -50,8 +52,7 @@ export function toldClock() {
     worldAt: (real: number): number => readAt(clock, real),
     setTimeout: (call: () => void, ms = 0): number => {
       timed += 1;
-      const isPatience = ms >= SOCKET_LIMITS.silence;
-      wait(timed, { call, due: now() + ms, isPatience });
+      if (ms < SOCKET_LIMITS.silence) wait(timed, { call, due: now() + ms });
       return timed;
     },
     clearTimeout: (id?: number): void => {
@@ -60,17 +61,12 @@ export function toldClock() {
       disarm(timer.armed);
       timers.delete(id);
     },
-    /**
-     * Has the clock go by `next`, and every timer with it. A leap to there uses
-     * up nobody's patience: no page could have spoken in the time leapt over.
-     */
+    /** Has the clock go by `next`, and every timer with it. */
     tell: (next: RehearsalClock): void => {
-      const leapt = next.world - readAt(clock, next.real);
       clock = next;
       for (const [id, { armed, ...timer }] of timers) {
         disarm(armed);
-        const { due, isPatience } = timer;
-        wait(id, { ...timer, due: isPatience ? due + leapt : due });
+        wait(id, timer);
       }
     },
   };

@@ -184,12 +184,12 @@ export async function openRoomPictures(
     const { canvas, take, isLive, isInView, drawn, shotAt } = picture;
     if (!isInView) return false;
     if (drawn === 'not') return true;
+    // The page has been zoomed since.
+    if (canvas.width !== pixelsOf(canvas).width) return true;
     if (isLive) {
       const every = still.matches ? STILL_EVERY : FOOTAGE_EVERY;
       return Date.now() - shotAt >= every;
     }
-    // The page has been zoomed since.
-    if (canvas.width !== pixelsOf(canvas).width) return true;
     return drawn === 'early' && search.near(take.pose) !== undefined;
   };
 

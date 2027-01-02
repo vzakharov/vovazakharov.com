@@ -17,7 +17,12 @@ import { encodeAddress, planted, type Pose } from '@/cube/entities/world';
 
 import { sealed } from '@/cube-backend/shared/session';
 
-import { pageOnClock, readAt, type RehearsalClock } from './rehearsal-clock';
+import {
+  pageOnClock,
+  readAt,
+  type RehearsalClock,
+  SLOW_FRAME_MS,
+} from './rehearsal-clock';
 
 import { PHONE } from '@/cube/scripts/lib/cube-page';
 import { poll } from '@/kernel/scripts/lib/poll';
@@ -63,6 +68,32 @@ const DRAWN_BYTES = 1600;
 const IDENTITY_KEY = 'cube.player';
 
 const satSchema = z.array(seatingSchema);
+
+/**
+ * Page source that has whatever is told of an element's size told of its pixels
+ * too: a canvas is drawn anew for a shot, though its box is as it was.
+ */
+const TOLD_OF_PIXELS = `(() => {
+  const Sizes = ResizeObserver;
+  globalThis.ResizeObserver = class extends Sizes {
+    constructor(call) {
+      super(call);
+      this.pixels = new Sizes(call);
+    }
+    observe(element, options) {
+      super.observe(element, options);
+      this.pixels.observe(element, { box: 'device-pixel-content-box' });
+    }
+    unobserve(element) {
+      super.unobserve(element);
+      this.pixels.unobserve(element);
+    }
+    disconnect() {
+      super.disconnect();
+      this.pixels.disconnect();
+    }
+  };
+})()`;
 
 /** A page's width and height, and how many pixels it has to each of theirs: one, unless told. */
 type Size = {
@@ -135,6 +166,22 @@ export function playerPage(
       },
     );
   };
+  /**
+   * Resolves once the page has drawn `frames` more and, while its clock goes,
+   * what moves there has come as far as so many slow frames take it: quick ones
+   * move it by next to nothing.
+   */
+  const movedOn = async (frames: number): Promise<void> => {
+    const from = await tab.evaluate('window.moved', z.number());
+    await drawn(frames);
+    const to = String(from + frames * SLOW_FRAME_MS);
+    await poll(
+      async () =>
+        clockNow().rate === 0 ||
+        tab.evaluate(`window.moved >= ${to}`, z.boolean()),
+      { timeoutMs: STARTS_IN_MS, everyMs: 50, missing: 'Nothing moves on' },
+    );
+  };
   /** Resolves once the canvas shows the rooms, which it does when their shaders are compiled. */
   const shown = async (): Promise<void> =>
     finely(async () => {
@@ -170,6 +217,7 @@ export function playerPage(
     const { identifier } = z.object({ identifier: z.string() }).parse(
       await tab.send('Page.addScriptToEvaluateOnNewDocument', {
         source: `${pageOnClock(clock)};
+          ${TOLD_OF_PIXELS};
           if (location.origin === '${SITE}') ${account};`,
       }),
     );
@@ -225,7 +273,7 @@ export function playerPage(
   return {
     id,
     open,
-    drawn: async (frames: number): Promise<void> => drawn(frames),
+    drawn: movedOn,
     shown,
     ...pick(tab, 'evaluate', 'send'),
     sized,
