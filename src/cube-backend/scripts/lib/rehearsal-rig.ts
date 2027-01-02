@@ -20,6 +20,7 @@ import {
 } from './rehearsal-page';
 
 import { WITH_MOUSE } from '@/cube/scripts/lib/cube-page';
+import { given } from '@/kernel/scripts/lib/argv';
 import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import {
@@ -36,7 +37,8 @@ const ON_A_CARD = 1;
 
 /**
  * The share of its pixels a side a page is drawn at where no card draws it, but
- * for its shots: some thirty times as many frames a second as at all of them.
+ * for its shots: some thirty times as many frames a second as at all of them,
+ * which `--full` has it drawn at throughout.
  */
 const SKETCHED = 0.1;
 
@@ -183,6 +185,7 @@ export async function rehearsed(
     const chromium = await launch([...WEBGPU_FLAGS, WITH_MOUSE, ...flags]);
     browser = chromium;
     const isSlow = isSoftware(await rendererOf(chromium));
+    const detail = isSlow && !given('full') ? SKETCHED : 1;
     let clock: RehearsalClock = { real: 0, world: 0, rate: 1 };
     const tabs: Tab[] = [];
     const hurry: Rig['hurry'] = async (at, rate = 0) => {
@@ -213,7 +216,7 @@ export async function rehearsed(
           const id = anyId();
           const page = playerPage(tab, id, () => clock);
           pages.push(page);
-          await page.drawAt(isSlow ? SKETCHED : 1);
+          await page.drawAt(detail);
           return page;
         },
       }),
