@@ -7,6 +7,7 @@ import type {
   Posed,
   Quad,
   Room,
+  Tipped,
   Whereabouts,
 } from '@/cube/entities/world';
 import type { Charting } from '@/cube/features/atlas';
@@ -42,10 +43,11 @@ export type Clocked = {
  * eye getting used to the doorway's light. The ladder stands at the doorway
  * until `ladderGone` is true. `door` is the one the body holds open, which the
  * eye sees through until it has swung shut, and `handLight` the flame in its
- * hand.
+ * hand. An eye inside is level where no `roll` is given.
  */
 type Frame = Posed &
   Partial<OutsideEye> &
+  Partial<Tipped> &
   Laddered &
   AtHand &
   Moving & {

@@ -139,7 +139,7 @@ async function sketch(): Promise<void> {
   const svgs = INSTANTS.map((told) => {
     const caught = caughtAt(instantOf(told));
     const { within, quads: moving } = caught;
-    const { quads: still } = equipped(within, themeOf(within.room.n));
+    const { quads: still } = equipped(within, themeOf(within.dress));
     return sketched(eyeOn(caught), { still, moving }, size);
   });
   const browser = await launch([]);

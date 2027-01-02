@@ -191,7 +191,6 @@ items:
     box: [10478, 11120, 626]
     src: images/restroom-cubon.webp
     text: 'A cubon: a gift good for one drawing, pinned for free. Vova picked the cloakroom ticket out of five designs, and said, “I don’t think we need to put colors on it.” The pens beside it come with it, one of each kind, in colours no other cubon brings, and work on its own sheet of paper only'
-    fresh: true
   - id: restroom-img-cubon-offer
     type: image
     updated: [2026-12-30T17:25:03.000Z, agent:cube]
@@ -222,7 +221,6 @@ items:
     box: [13266, 11120, 380, green]
     icon: ☑️
     text: 'Copying a cubon’s link doesn’t mean you’ve sent it: “we don’t know if the person is actually going to share it,” said Vova. So there’s a box to tick once you have. The cubon then waits for whoever gets the link, and you can’t redeem it yourself unless you untick the box'
-    fresh: true
   - id: restroom-img-nobody-in-it
     type: image
     updated: [2027-01-01T21:15:01.000Z, agent:cube]

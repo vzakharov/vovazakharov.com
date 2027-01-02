@@ -7,7 +7,9 @@ import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 import {
   type AnyRoom,
   holesOf,
+  isLevel,
   isRoom,
+  mazeBuilt,
   type OfNight,
   type Passing,
   restroomIn,
@@ -92,14 +94,16 @@ function errandsOf(
     withinRooms,
     Math.max(LEAST_REACH, outFor / perRoom / OF_ALL_ROOMS),
   );
-  /** The way from `from` to `to`, null where it is longer than `most` rooms or leads through one that is barred. */
+  const { footingOf } = mazeBuilt(rolled);
+  /** Whether it goes into `room`: whatever a creature does is done on a level floor, which none by a track has. */
+  const isOpen = (room: Room): boolean =>
+    !barred.has(roomKey(room)) && isLevel(footingOf(room));
+  /** The way from `from` to `to`, null where it is longer than `most` rooms or leads through one that is not open. */
   const wayTo = (from: Room, to: Room, most: number): Passing[] | null => {
     if (most < 1 || roomsTo(rolled, from, to, most) === Infinity) return null;
     const steps = [...route(rolled, home.n, from, to)];
-    const isOpen = steps.every(
-      (step) => !barred.has(roomKey(roomBeyond(step))),
-    );
-    return isOpen && steps.length > 0 ? steps : null;
+    const isClear = steps.every((step) => isOpen(roomBeyond(step)));
+    return isClear && steps.length > 0 ? steps : null;
   };
   const errands: Errand[] = [];
   let at = home;
@@ -136,9 +140,9 @@ function errandsOf(
 
 /**
  * The rooms of one night's stroll, in turn, the last being the one it steps
- * home from as the stroll ends; none of them `barred`. Empty where there is
- * time or a way for no errand at all. The same for whoever asks, whatever of
- * the maze has been laid by then, though laying it may take a second.
+ * home from as the stroll ends; none of them `barred` or by a track. Empty
+ * where there is time or a way for no errand at all. The same for whoever asks,
+ * whatever of the maze has been laid by then, though laying it may take a second.
  */
 export function strolledBy(
   rolled: RolledMaze,

@@ -1,5 +1,6 @@
 import type { Named } from '@/kernel/shared/typings';
 
+import type { Costed } from '@/cube/shared/cheapest-first';
 import { bounds, type Point, type Polyline } from '@/cube/shared/lettering';
 
 import {
@@ -279,7 +280,7 @@ const FLOORS = 66;
  */
 const REPEATING = 0.6;
 
-type Walk = { cost: number; path: readonly number[] };
+type Walk = Costed & { path: readonly number[] };
 
 function cheapest(walks: readonly Walk[]): Walk {
   let best: Walk = { cost: Infinity, path: [] };

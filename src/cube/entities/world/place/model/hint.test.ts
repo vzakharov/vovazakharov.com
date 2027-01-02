@@ -5,10 +5,19 @@ import type { Sold } from '@/cube/shared/backend-protocol';
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import { WALL_HALF } from '@/cube/shared/lib/room-shape';
 
-import { hasPortals, maze, portalCount, PORTALS } from '../../maze';
+import { hasPortals, portalCount, PORTALS } from '../../floor';
+import { maze } from '../../maze';
 import { portalAt, portalsOf } from '../../portal';
-import { type DoorWall, type Room, roomKey, stepped, STEPS } from '../../room';
-import { holesOf, mazeDoored, parent, planted, type View } from '../../wall';
+import {
+  type DoorWall,
+  parent,
+  type Room,
+  roomKey,
+  stepped,
+  STEPS,
+} from '../../room';
+import type { View } from '../../sight';
+import { holesOf, mazeDoored, planted } from '../../wall';
 import { firstPortal, hintFacets, hintsBeside, hintsSeen } from './hint';
 import { isLanding } from './landing';
 import type { Hung } from './mount';

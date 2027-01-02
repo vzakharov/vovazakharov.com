@@ -50,7 +50,9 @@ async function broughtBy(claim: string): Promise<Start | null> {
 /** Where whoever opens a link to the creature called `name` starts: by it, wherever it is now; null where the drawing of none such hangs. */
 async function besideCreature(name: string): Promise<Start | null> {
   const drawings = (await drawingsNow()) ?? world.told().altered.drawings;
-  const own = hungIn(drawings).find(([creature]) => creature.name === name);
+  const own = hungIn(plantedMaze, drawings).find(
+    ([creature]) => creature.name === name,
+  );
   if (own === undefined) return null;
   const [creature, room] = own;
   const seeks = { creature, room, pace: plantedPace(room) };

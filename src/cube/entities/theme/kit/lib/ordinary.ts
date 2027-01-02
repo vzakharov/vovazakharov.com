@@ -20,9 +20,15 @@ type Ordinary = Graded & {
 /**
  * The light and the lens of a floor that is a lit room and nothing stranger:
  * `lamps()`, `themeLight` and `themeLens`, leaving its theme `themeMaterial`
- * to write. A floor that breaks the picture writes its own in their place.
+ * to write. A floor that breaks the picture writes its own in their place; one
+ * with places its lamps do not light has `light`, a WGSL expression, in place of
+ * theirs.
  */
-export const ordinary = (id: string, look: Ordinary): Wgsl =>
+export const ordinary = (
+  id: string,
+  look: Ordinary,
+  light = 'roomLight(s, m, lamps())',
+): Wgsl =>
   wgsl(
     `${id}/ordinary`,
     /* wgsl */ `
@@ -37,7 +43,7 @@ fn lamps() -> Lamps {
 }
 
 fn themeLight(s: Surf, m: Material) -> vec3f {
-  return ${hazed('roomLight(s, m, lamps())', look)};
+  return ${hazed(light, look)};
 }
 ${lensListing(look)}
 `,

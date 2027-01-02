@@ -11,7 +11,6 @@ import type { Holdings } from '@/cube/entities/ledger';
 import {
   calledAs,
   type InRoomOf,
-  type Lots,
   roomAt,
   roomKey,
   type Suite,
@@ -23,6 +22,14 @@ import { plantedWalls } from '@/cube/features/player';
 import { useTold, world } from '@/cube/widgets/session';
 
 import type { COPY } from '../../../copy';
+import {
+  FootageMarks,
+  lots,
+  RoomPicture,
+  type Taken,
+  takeOf,
+  usePictures,
+} from '../../../footage';
 import { MAPPED } from '../../../map';
 import {
   SpentLine,
@@ -33,9 +40,6 @@ import {
 } from '../../../sale';
 import { cover } from '../../../screen';
 import { backIn, type Start } from '../../../start';
-import { type Taken, takeOf } from '../../pictures';
-import footage from './footage.module.scss';
-import { RoomPicture, usePictures } from './room-picture';
 import classes from './your-rooms.module.scss';
 
 type WithOffer = { offer: (typeof COPY)['offer'] };
@@ -63,12 +67,6 @@ type Homely = Started & WithKey & InRoomOf & Taken & { suite: Suite };
 /** By floor, then by where they are on it. */
 const inOrder = ({ room: a }: Homely, { room: b }: Homely): number =>
   a.n - b.n || Number(a.y - b.y) || Number(a.x - b.x);
-
-/** Who has bought which room, as the world has told this page. */
-const lots = (): Lots => ({
-  ...pick(world.altered(), 'sold'),
-  viewer: world.told().player,
-});
 
 /** Whether `suite` has the room of `key`. */
 const holds = ({ suite }: Homely, key: string | null): boolean =>
@@ -136,7 +134,7 @@ export function YourRooms({
 }: YourRoomsProps) {
   const { purse } = useTold();
   const homes = useHomes();
-  const pictures = usePictures(offer, lots);
+  const pictures = usePictures(offer);
   const { asking, refusal, ask, forget } = useAsked(denials);
   const [picked, setPicked] = useState<string | null>(null);
   /** The room the player's body is in: nothing moves it while this is open. */
@@ -223,9 +221,7 @@ export function YourRooms({
                     {...{ pictures }}
                     {...pick(shown, 'take')}
                   />
-                  <p className={footage['marks']} aria-hidden>
-                    {copy.rec}
-                  </p>
+                  <FootageMarks {...pick(copy, 'rec')} />
                   <div className={classes['map']}>
                     <RoomMap
                       label={copy.map}

@@ -13,7 +13,7 @@ import {
   type Levy,
   type LyingPen,
   maze,
-  mazeDoored,
+  mazeBuilt,
   planted,
   type Room,
   roomAt,
@@ -133,7 +133,7 @@ export type Answered = Denial | { claim: string } | { room: string } | null;
 export type Ready = (orderer: Orderer) => Answered;
 
 export const rolled = maze(planted);
-export const doored = mazeDoored(rolled);
+export const doored = mazeBuilt(rolled);
 const rolledTraits = traits(planted.seed);
 
 export const settingAt = async (room: Room): Promise<Setting> =>

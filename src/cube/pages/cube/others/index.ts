@@ -24,7 +24,7 @@ export {
   killerOf,
   stagedDeath,
 } from './lib/dying';
-export { reachOf } from './lib/earshot';
+export { reachOf, underfootAt } from './lib/earshot';
 export {
   doorsKept,
   nearestAjar,

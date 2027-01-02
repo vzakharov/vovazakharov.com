@@ -24,7 +24,7 @@ import {
   type Strolled,
 } from '@/cube/features/creatures';
 import type { RoomSound } from '@/cube/features/happenings';
-import { plantedPace } from '@/cube/features/player';
+import { plantedMaze, plantedPace } from '@/cube/features/player';
 import { LAWS } from '@/cube/features/sound';
 import { cryOf, type ShutIn } from '@/cube/features/voice';
 import type { Song, Tuned } from '@/cube/widgets/jukebox';
@@ -100,7 +100,7 @@ type Now = WorldAt & { strolled: Strolled };
 const homes = new WeakMap<object, ReturnType<typeof hungIn>>();
 
 const homesIn = ({ world: { drawings } }: InWorld) =>
-  keptIn(homes, drawings, hungIn);
+  keptIn(homes, drawings, (told) => hungIn(plantedMaze, told));
 
 /** The night each creature is last known to have been out in, and its stays. */
 const nights = new Map<string, { night: number; stays: readonly Stay[] }>();

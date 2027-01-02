@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { maze, PORTALS } from '../../maze';
-import { numberOf, tileNumbered, tileOf, wallOfTile } from './portal-tiles';
+import { PORTALS, tileOf } from '../../floor';
+import { maze } from '../../maze';
+import { numberOf, tileNumbered, wallOfTile } from './portal-tiles';
 
 const { first, last } = PORTALS;
 const SEEDS = ['1', '8675309', '42'];

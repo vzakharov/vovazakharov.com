@@ -45,6 +45,7 @@ function drawPhoto(block: ReturnType<typeof letteredBoard>['block']) {
 function drawBadge(says: string, n: number): OffscreenCanvas {
   const { canvas, fill, block, write } = letteredBoard(
     n,
+    `badge/${says}`,
     LAMINATE,
     RIM,
     Math.round(BOARD_WIDE / BADGE_SHAPE),

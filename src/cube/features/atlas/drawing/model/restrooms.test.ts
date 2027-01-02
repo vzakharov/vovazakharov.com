@@ -4,7 +4,7 @@ import test from 'node:test';
 import {
   type DoorWall,
   maze,
-  mazeDoored,
+  mazeBuilt,
   restroomsFrom,
 } from '@/cube/entities/world';
 
@@ -13,7 +13,7 @@ import type { StandsAt } from './shown';
 import { map } from './shown.test-kit';
 
 const rolled = maze({ seed: '8675309', maze: 0 });
-const { isRestroom } = mazeDoored(rolled);
+const { isRestroom } = mazeBuilt(rolled);
 const RESTROOMS = restroomsFrom(rolled, { n: 9, x: 0n, y: 0n }, 4);
 const DOORS = new Map(
   RESTROOMS.map(({ door }, nth) => [String(nth), door] as const),

@@ -1,28 +1,35 @@
+import { pick } from '@/kernel/shared/lib/collections';
 import type { WithNumber } from '@/kernel/shared/typings';
 
 import { memo } from '@/dice/shared/lib/memo';
 
-import { type Doorways, doorways } from './doorways';
-import { type Arms, arms } from './maze-arms';
+import type { WithNamed } from '../../chart';
 import {
+  type Arms,
+  arms,
   type Dice,
   diceOf,
+  type Doorways,
+  doorways,
   type FixedDice,
   fixedDiceOf,
+  lenses,
   mazeNumber,
+  owners,
+  type Regions,
+  regions,
   type Sown,
-} from './maze-dice';
-import { lenses } from './maze-lens';
-import { owners } from './maze-owners';
-import { type Regions, regions } from './maze-regions';
+} from '../../floor';
+import { metro, METRO_FLOOR, type WithWatched } from '../../metro';
 import { type Names, names } from './room-names';
 import { type Told, toldFirst } from './told-walls';
 
 /**
  * A world's floors as they are laid: regions, the arms they meet on, the
- * doorways cut into their walls, and what their rooms are called, each answered
- * for one place at a time from that place alone, whatever the floor's width. No
- * other maze has its number, so what is kept of a maze is kept under that.
+ * doorways cut into their walls, the rooms the metro takes, and what rooms are
+ * called, each answered for one place at a time from that place alone, whatever
+ * the floor's width. No other maze has its number, so what is kept of a maze is
+ * kept under that.
  */
 export type RolledMaze = Dice &
   FixedDice &
@@ -31,7 +38,12 @@ export type RolledMaze = Dice &
   Doorways &
   Told &
   Names &
-  WithNumber;
+  WithNamed &
+  WithWatched &
+  WithNumber & {
+    /** `cutKind` as if the maze had every floor to itself: the walls that regions, arms and doorways tell of. */
+    mazeKind: Doorways['cutKind'];
+  };
 
 /** A maze laid by `dice`, with `fixed` for what no pick of a maze changes. */
 export function laidBy(
@@ -39,10 +51,14 @@ export function laidBy(
   fixed: FixedDice,
   number: string,
 ): RolledMaze {
-  const owned = owners(lenses(dice.push));
+  const lens = lenses(dice.push);
+  const owned = owners(lens);
   const land = regions(dice.bent, owned);
   const crosses = arms(dice.bent, land);
   const cut = doorways(dice.bent, land, crosses);
+  const { bent } = dice;
+  const taken = metro({ bent, lens, regions: land, cut });
+  const told = toldFirst(taken);
   return {
     number,
     ...dice,
@@ -50,7 +66,9 @@ export function laidBy(
     ...land,
     ...crosses,
     ...cut,
-    ...toldFirst(cut),
+    ...told,
+    ...pick(taken, 'stationsNamed', 'watchedAt'),
+    mazeKind: (n, wall) => (n === METRO_FLOOR ? cut : told).cutKind(n, wall),
     ...names(owned),
   };
 }

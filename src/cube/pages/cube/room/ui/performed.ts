@@ -14,9 +14,10 @@ import { type Bearing, goingOn, type Moment } from './going-on';
 /** A mesh uploaded to a stage, and the floors whose shaders are prepared for it. */
 export type Played = Meshed & { lenses: ReadonlySet<number> };
 
-/** One instant of the rooms, and what is in them for it besides their own goings-on. */
+/** One instant of the rooms, the one its viewer is in, and what is in them for it besides their own goings-on. */
 type Instant = Bearing &
-  Moment & {
+  Moment &
+  Partial<InRoomOf> & {
     among: readonly Quad[];
     walkers: readonly Quad[];
     badges: readonly Badge[];
@@ -45,14 +46,23 @@ export function performedOn(
   drawingOf: DrawingOf,
   awaited?: WithHung['hung'],
 ) {
-  /** The plaques and drawings hung there, by their key, and the mesh they are of. */
+  /** What hangs there that is not the mesh's for good, by its key, and the mesh it is of. */
   let hung: { mesh: Mesh; key: string } | null = null;
   /** Whether it holds moving quads, to drop once an instant has none. */
   let isMoving = false;
   const sheets = openSheets();
   return (
     { mesh, lenses }: Played,
-    { clock, epochMs, among, walkers, badges, ink, ...bearing }: Instant,
+    {
+      clock,
+      epochMs,
+      room: eyeRoom,
+      among,
+      walkers,
+      badges,
+      ink,
+      ...bearing
+    }: Instant,
   ): Lamplit & Flooded & { heard: Heard[] } => {
     const { cords, ...plaques } = mesh.plaques(epochMs);
     const { world } = bearing;
@@ -61,9 +71,15 @@ export function performedOn(
       sheets,
     );
     for (const room of shownIn) awaited?.delete(room);
-    const key = `${plaques.key}#${pinned.key}`;
+    const unlaid = eyeRoom && mesh.unlaid(eyeRoom, epochMs);
+    const key = [plaques, pinned, unlaid].map((one) => one?.key).join('#');
     if (hung?.mesh !== mesh || hung.key !== key) {
-      stage.uploadBoards([...mesh.boards, ...plaques.boards, ...pinned.boards]);
+      stage.uploadBoards([
+        ...mesh.boards,
+        ...plaques.boards,
+        ...pinned.boards,
+        ...(unlaid?.boards ?? []),
+      ]);
       hung = { mesh, key };
     }
     const { quads, creatures, heard, flooded } = goingOn(

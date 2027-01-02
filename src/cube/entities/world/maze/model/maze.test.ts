@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import type { Sown } from '../../floor';
 import { eastKind, planted, southKind } from '../../wall';
-import { adjacency, nativeWallsOf, sideOf } from './doorways.test-kit';
 import { maze, mazeAfresh, type RolledMaze } from './maze';
-import type { Sown } from './maze-dice';
+import { adjacency, digest, nativeWallsOf, sideOf } from './maze.test-kit';
 
 const WORLDS: readonly Sown[] = [
   planted,
@@ -99,15 +99,6 @@ describe('a wall', () => {
     assert.throws(() => eastKind(rolled, 67, 0n, 0n), RangeError);
   });
 });
-
-/** A short digest of a long text, by FNV-1a. */
-function digest(text: string): string {
-  let hash = 0x81_1c_9d_c5;
-  for (const letter of text) {
-    hash = Math.imul(hash ^ (letter.codePointAt(0) ?? 0), 0x01_00_01_93);
-  }
-  return (hash >>> 0).toString(16);
-}
 
 /** The digests of patches of floors small and deep, asked of `kinds`. */
 function digests(kinds: typeof doored): string[] {

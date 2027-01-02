@@ -7,6 +7,7 @@ import {
   WALL_HALF,
 } from '@/cube/shared/lib/room-shape';
 
+import { type Footing, LEVEL_FLOOR } from '../../footing';
 import { maze } from '../../maze';
 import {
   type InRoomOf,
@@ -16,9 +17,11 @@ import {
   roomKey,
 } from '../../room';
 import { descend, eyeInFrame } from '../../setting';
-import { type HoleOf, sight, STRAIGHT, withBelow } from '../../wall';
+import { sight, withBelow } from '../../sight';
+import { type HoleOf, STRAIGHT } from '../../wall';
 import { isPassableEast, mazeWalls } from '../../wall/index.test-only';
 import { faces } from './geometry';
+import { plainOrder } from './geometry.test-kit';
 import { HOLE_SIDE } from './slab';
 
 const rolled = maze({ seed: '8675309', maze: 0 });
@@ -46,7 +49,8 @@ const holedTo =
     n < last ? { qx: 0, qy: 0 } : null;
 
 const nobody = (): boolean => false;
-const noPillars = (): number => 0;
+const noPillars = plainOrder(0);
+const level = (): Footing => LEVEL_FLOOR;
 const bought = (room: Room): boolean => roomKey(room) === '2/1/0';
 
 /** The faces of what an eye at `pose` sees, holes by `holeOf`. */
@@ -66,6 +70,7 @@ const facesAt = (
     isBought,
     noPillars,
     null,
+    level,
   );
 
 /** The hole in the east-north quarter of floor 1's room, and nowhere else. */
@@ -155,6 +160,7 @@ describe('faces', () => {
       nobody,
       noPillars,
       null,
+      level,
     );
     const eastward = new Set(
       quads

@@ -7,6 +7,7 @@ import {
   type Polyline,
   type Script,
   scriptOf,
+  scriptOfLine,
   strokes,
 } from '@/cube/shared/lettering';
 import { hsl, hueOf, type Rgb } from '@/cube/shared/lib/colour';
@@ -204,7 +205,7 @@ function ruler(n: number): Polyline[] {
  */
 export function posterOf(n: number): PosterPart[] {
   const subject = subjectOf(n);
-  const script = scriptOf(n);
+  const script = scriptOf(n, 'poster');
   const [name = '', detail = ''] = captionOf(subject, n);
   const rule: Polyline = [
     [MARGIN, TITLE_BASE - RULE_UNDER],
@@ -243,8 +244,13 @@ export function posterOf(n: number): PosterPart[] {
     {
       part: 'caption',
       strokes: [
-        ...written(name, script, CAPTION_CAP, MARGIN + CAPTION_CAP * LEADING),
-        ...written(detail, script, CAPTION_CAP, MARGIN),
+        ...written(
+          name,
+          scriptOfLine(script, 'name'),
+          CAPTION_CAP,
+          MARGIN + CAPTION_CAP * LEADING,
+        ),
+        ...written(detail, scriptOfLine(script, 'detail'), CAPTION_CAP, MARGIN),
       ],
       nibWide: CAPTION_CAP * NIB,
       tint: inkOf(n),

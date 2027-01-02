@@ -205,6 +205,7 @@ export async function createRenderer(
       handLight,
       absorbed,
       lamps,
+      bulbs,
       flood,
       stage: rooms = own,
     }) => {
@@ -226,6 +227,7 @@ export async function createRenderer(
         handLight,
         absorbed,
         lamps,
+        bulbs,
         outside: lensOutside,
       };
       const framing = { ...clock, ...state };
@@ -338,7 +340,9 @@ export async function createRenderer(
       encodeRepeats(repeats, (repeat) => {
         cover(
           encoder,
-          throughFloor ? programOf(lens).lens : outside.made().lens,
+          throughFloor
+            ? programOf({ n: lens, dress: lens }).lens
+            : outside.made().lens,
           [wholeUniforms.group, lensGroup],
           screen,
           {

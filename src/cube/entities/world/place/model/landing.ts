@@ -1,5 +1,6 @@
-import { type Room, roomKey } from '../../room';
-import { type HoleOf, type Laid, parent, under, type View } from '../../wall';
+import { parent, type Room, roomKey } from '../../room';
+import type { View } from '../../sight';
+import { type HoleOf, type Laid, under } from '../../wall';
 import { walledRooms } from './geometry';
 import { type Hung, wallMount } from './mount';
 

@@ -5,6 +5,7 @@
  */
 
 export { CORE } from './lib/core';
+export { faltering } from './lib/faltering';
 export { FALTERING } from './lib/faltering.shader.generated';
 export { FINISH } from './lib/finish.shader.generated';
 export { GRADE } from './lib/grade.shader.generated';
@@ -21,7 +22,7 @@ export { STUFF } from './lib/stuff.shader.generated';
 export { type Shrub, sunlit } from './lib/sun';
 export { WALLS } from './lib/walls.shader.generated';
 export { type WallsAround, type WallWords, wallWords } from './model/around';
-export { roomFlags } from './model/flags';
+export { MOST_LOOKS, roomFlags } from './model/flags';
 export {
   type Counter,
   type RestroomScheme,

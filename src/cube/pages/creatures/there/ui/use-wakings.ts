@@ -1,6 +1,7 @@
 import { roomKey } from '@/cube/entities/world';
 import { CREATURES, hungIn } from '@/cube/features/creatures';
 import { drawingsNow } from '@/cube/features/link';
+import { plantedMaze } from '@/cube/features/player';
 
 import { usePolled } from '../../polling';
 import { type Waking, wakingOf } from '../../waking';
@@ -12,7 +13,7 @@ const ASKS_EVERY = 60_000;
 async function wakingNow(): Promise<Waking[] | null> {
   const drawings = await drawingsNow();
   if (drawings === null) return null;
-  const homes = new Map(hungIn(drawings));
+  const homes = new Map(hungIn(plantedMaze, drawings));
   return CREATURES.flatMap((creature) => {
     const room = homes.get(creature);
     if (room === undefined) return [];

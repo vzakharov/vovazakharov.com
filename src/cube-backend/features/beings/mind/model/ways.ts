@@ -7,6 +7,7 @@ import {
   type Room,
   roomAt,
   roomKey,
+  roomsTo,
   route,
 } from '@/cube/entities/world';
 
@@ -118,6 +119,7 @@ export function roamOn(
   going: Going,
   heading: number,
 ): { course: Course; heading: number } {
+  const { rolled } = going.senses;
   const here = roomAt(going.at.room);
   for (const far of ROAMS.far) {
     for (const veer of VEERS) {
@@ -125,11 +127,10 @@ export function roamOn(
       const room = offFrom(here, way, far);
       if (!isRoom(room.n, room.x, room.y)) continue;
       if (going.isOwn(roomKey(room))) continue;
-      const { steps, whole } = firstOf(
-        route(going.senses.rolled, here.n, here, room),
-        ROAMS.most,
-      );
-      if (!whole || entryOn(going, steps) !== -1) continue;
+      // Counted first, as nothing past `most` is searched for the count.
+      if (roomsTo(rolled, here, room, ROAMS.most) === Infinity) continue;
+      const steps = [...route(rolled, here.n, here, room)];
+      if (entryOn(going, steps) !== -1) continue;
       const { course } = along(going, steps, ROOM_MIDDLE);
       return { course, heading: way };
     }

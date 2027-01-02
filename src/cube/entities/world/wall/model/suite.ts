@@ -9,12 +9,27 @@ import type { Doored } from './doorway';
  */
 export type Suite = readonly [Room, ...Room[]];
 
-/** The suite `room` is in, of the rooms whose keys `has`. */
+/**
+ * Whether `room` is no room any more, the world having made something else of
+ * it: a tunnel of the metro's, where a station's room is still one, to buy and
+ * to have. Nobody buys one that is lost. Of one bought before, the purchase
+ * stands in the ledger and the sign on its wall; whatever else a bought room
+ * gives its owner is over.
+ */
+export const isLost = ({ groundOf }: Doored, room: Room): boolean =>
+  groundOf?.(room) === 'tunnel';
+
+/**
+ * The suite `room` is in, of the rooms whose keys `has`: a room that `isLost`
+ * is in none with one that is not.
+ */
 export function suiteOf(
-  { slants = STRAIGHT }: Doored,
+  walls: Doored,
   room: Room,
   has: (key: string) => boolean,
 ): Suite {
+  const { slants = STRAIGHT } = walls;
+  const wasLost = isLost(walls, room);
   const found = new Map([[roomKey(room), room]]);
   // A map's walk goes on to what is added on the way.
   for (const from of found.values()) {
@@ -24,7 +39,7 @@ export function suiteOf(
     ];
     for (const beside of adjoining) {
       const key = roomKey(beside);
-      if (has(key)) found.set(key, beside);
+      if (has(key) && isLost(walls, beside) === wasLost) found.set(key, beside);
     }
   }
   const [first = room, ...rest] = [...found.values()].toSorted(

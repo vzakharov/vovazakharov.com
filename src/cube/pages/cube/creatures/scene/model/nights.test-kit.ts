@@ -10,7 +10,7 @@ import {
   dot,
   face,
   maze,
-  mazeDoored,
+  mazeBuilt,
   minus,
   planted,
   type Quad,
@@ -36,7 +36,7 @@ import type { eachNight, RoundOf } from './nights';
 import type { NightScene } from './scene';
 
 export const rolled = maze(planted);
-const walls = mazeDoored(rolled);
+const walls = mazeBuilt(rolled);
 const rolledTraits = traits(planted.seed);
 
 const settings = new Map<string, Setting>();
@@ -97,7 +97,7 @@ export async function nightsOut(
         inside,
         solidsIn: (room) => {
           const setting = inside(room);
-          const { quads } = equipped(setting, themeOf(room.n));
+          const { quads } = equipped(setting, themeOf(setting.dress));
           return [...quads, ...slantIn(setting)].filter(({ corners }) =>
             corners.some(([, up]) => up > 0.01),
           );

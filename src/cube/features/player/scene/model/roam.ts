@@ -162,7 +162,7 @@ function clear(
 }
 
 /** What a foot lands on where the water is `depth` over the sand, or under it. */
-const groundAt = (depth: number): Ground =>
+const shoreGround = (depth: number): Ground =>
   depth > 0 ? 'shallows' : -depth < WET_REACH ? 'wet-sand' : 'sand';
 
 /** What a foot lands on at `x`, `z` of `land`, `seconds` into the hour. */
@@ -171,7 +171,7 @@ export const footingAt = (
   x: number,
   z: number,
   seconds: number,
-): Ground => groundAt(land.level(x, z, seconds) - land.height(x, z));
+): Ground => shoreGround(land.level(x, z, seconds) - land.height(x, z));
 
 /**
  * `roamer` after `dt` seconds of `input` on `land`, `seconds` into the hour.
@@ -227,7 +227,7 @@ export function roam(
     ? { cue: 'splash', strength: 0.25 + 0.5 * strength }
     : depth > ANKLE * scale
       ? { cue: 'splash', strength: lerp(0.2, 0.7, strength) }
-      : { cue: 'step', strength, ground: groundAt(depth) };
+      : { cue: 'step', strength, ground: shoreGround(depth) };
   return {
     ...gaze,
     roll: 0,

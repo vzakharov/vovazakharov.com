@@ -2,18 +2,18 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { shownId } from '@/cube/shared/backend-protocol';
 import { keeping } from '@/cube/shared/keeping';
-import { type Facing, farSideOf, type Room } from '@/cube/entities/world';
+import { type Facing, farSideOf } from '@/cube/entities/world';
 import { NOBODY_SIGNED_IN, type World } from '@/cube/features/link';
 import {
   bindInput,
   boxOut,
   glowOf,
   handsOf,
+  headTipOf,
   isCarried,
   isStanding,
   onSill,
   plantedHoled,
-  plantedSetting,
   plantedWalls,
   play as playFrame,
   type Player,
@@ -26,10 +26,10 @@ import {
 import { strolled } from '@/cube/widgets/strolls';
 
 import { openArcade } from '../../../arcade';
-import { waterIn } from '../../../cast';
 import { halfAcrossOf } from '../../../lens';
 import type { Selling } from '../../../room';
 import { mountCube, visitors } from '../../../scene';
+import { stillAsked } from '../../../screen';
 import { keepingUp } from '../../../seeking';
 import {
   type Follow,
@@ -57,6 +57,7 @@ import { atHand } from './at-hand';
 import { runTold } from './run-told';
 import { scripted } from './scripted';
 import { sleeper } from './sleeper';
+import { wadingIn } from './wading-in';
 import { walkOutside } from './walk-outside';
 
 /**
@@ -157,12 +158,7 @@ export function walk(
     ...plantedWalls,
     beyond: (door: Facing) => farSideOf(door, now()),
   };
-  const deepAt = (room: Room): number =>
-    waterIn(room, (asked) => plantedSetting(asked), {
-      world: link.altered(),
-      epochMs: now(),
-      strolled,
-    });
+  const deepAt = wadingIn(link, now);
   const abroad = walkOutside(input === null ? null : ashore, {
     now,
     woken: () => asleep?.woken() ?? false,
@@ -210,11 +206,13 @@ export function walk(
     };
     return pose.n === 1 ? { ...shown, lens } : shown;
   };
-  /** The same with its hands, and what is in them. */
+  const still = stillAsked();
+  /** The same with its hands, what is in them, and how its feet have its head. */
   const indoorsAt = (inside: Player, dt: number) => {
     const across = halfAcrossOf(aspect());
     return {
       ...bodyAt(inside, dt),
+      roll: still.matches ? 0 : headTipOf(inside),
       moving: handsOf(inside, across),
       sheet: sheet.inHands(inside, across),
     };

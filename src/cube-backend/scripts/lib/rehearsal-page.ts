@@ -14,7 +14,7 @@ import {
   type Seating,
   seatingSchema,
 } from '@/cube/shared/backend-protocol';
-import { encodeAddress, planted, type Pose } from '@/cube/entities/world';
+import { carriedAddress, planted, type Pose } from '@/cube/entities/world';
 
 import { sealed } from '@/cube-backend/shared/session';
 
@@ -304,12 +304,7 @@ export function playerPage(
     },
     /** Opens the cube anew with the player at `pose`. */
     standAt: async (pose: Pose): Promise<void> => {
-      const at = await encodeAddress(planted, {
-        hatch: null,
-        fell: 1,
-        at: pose,
-      });
-      await open(`/cube#${at}`);
+      await open(`/cube#${await carriedAddress(planted, pose)}`);
       await shown();
     },
     /** Leaves the cube, as one who closes the page. */

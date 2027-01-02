@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { type Address, decodeAddress, encodeAddress } from './address';
+import {
+  type Address,
+  carriedAddress,
+  decodeAddress,
+  encodeAddress,
+} from './address';
 import { plant } from './plant';
 import { counterRandom } from './plant.test-kit';
 
@@ -52,6 +57,23 @@ describe('an address', () => {
       assert.ok(Math.abs(at.elevation - address.at.elevation) < 0.02);
       assert.ok(Math.abs(at.elevation) <= Math.abs(address.at.elevation));
     }
+  });
+
+  it('needs no hatch of a walk a portal carried there from floor 1', async () => {
+    const places = [2, FLOORS].map((n) => on(n).at);
+    const decoded = await Promise.all(
+      places.map(async (at) =>
+        decodeAddress(world, await carriedAddress(world, at)),
+      ),
+    );
+    assert.deepEqual(
+      decoded.map((address) => {
+        assert.ok(address);
+        const { hatch, fell, at } = address;
+        return [hatch, fell, at.n, at.x, at.y];
+      }),
+      places.map(({ n, x, y }) => [null, 1, n, x, y]),
+    );
   });
 
   it('is base64url, its hatch growing a bit per axis a floor', async () => {

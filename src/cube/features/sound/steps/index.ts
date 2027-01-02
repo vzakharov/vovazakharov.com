@@ -4,4 +4,5 @@
  */
 
 export { footstep, stepSeconds } from './model/footstep';
+export { shifting } from './model/stones';
 export { plasticStep, stride } from './model/stride';

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { DEEPEST_FLOOR } from '../../maze';
+import { DEEPEST_FLOOR } from '../../floor';
 import {
   DAY_HOURS,
   NIGHT,

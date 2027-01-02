@@ -1,20 +1,18 @@
 /**
- * Works out what the page is about to show off the page's own thread, in the
- * order asked: the kinds of a square of rooms' walls, or what the rooms seen
- * from one hold.
+ * Works out what the page is about to show off the page's own thread: the kinds
+ * of a square of rooms' walls, or which rooms are seen from one and what they
+ * hold.
  */
 import { answerWith } from '@/cube/shared/web-worker';
 import {
   furnishedRooms,
   maze,
   roomKey,
-  sight,
-  wallsToTell,
+  squareToTell,
 } from '@/cube/entities/world';
-import { plantedWalls } from '@/cube/features/player';
 
-import { FAR, poseIn } from '../../lens';
-import { heldIn } from '../lib/room-held';
+import { roomHeldIn } from '../lib/room-held';
+import { viewFrom } from '../lib/room-seen';
 import { throughHoles } from '../lib/rooms-about';
 import { plantedWelcome } from '../lib/welcome';
 import type {
@@ -26,23 +24,21 @@ import type {
 
 function squareLaid({ n, at, ...world }: SquareAsked): LaidAhead {
   const rolled = maze(world);
-  const kinds = wallsToTell(rolled, { n, at });
+  const told = squareToTell(rolled, { n, at });
   // `viewHeld` reads this thread's maze, and `kinds` leaves with the answer.
-  rolled.tell({ n, at }, new Uint8Array(kinds));
-  return { n, at, kinds };
+  rolled.tell({ n, at }, { ...told, kinds: new Uint8Array(told.kinds) });
+  return { n, at, ...told };
 }
 
 async function viewHeld({ seat, known }: ViewAsked): Promise<LaidAhead> {
-  const { view, holeOf } = await throughHoles(
-    sight(poseIn(seat), FAR, plantedWalls),
-    seat.n,
-  );
+  const seen = viewFrom(seat);
+  const { view, holeOf } = await throughHoles(seen, seat.n);
   const welcome = await plantedWelcome();
   const has = new Set(known);
   const held = furnishedRooms(view)
     .filter((room) => !has.has(roomKey(room)))
-    .map((room) => heldIn(room, holeOf, welcome));
-  return { seat, held };
+    .map((room) => roomHeldIn(room, holeOf, welcome));
+  return { seat, seen, held };
 }
 
 answerWith<MazeAhead>(async (asked) => {

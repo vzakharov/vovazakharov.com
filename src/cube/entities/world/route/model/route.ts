@@ -1,35 +1,20 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import { memo } from '@/dice/shared/lib/memo';
 
-import {
-  type Arm,
-  CELL_SIDE,
-  cellsAt,
-  type Edge,
-  type RolledMaze,
-} from '../../maze';
-import { type Cell, type Room, roomKey } from '../../room';
+import { type Arm, CELL_SIDE, cellsAt, type Edge } from '../../floor';
+import type { RolledMaze } from '../../maze';
+import { METRO_FLOOR } from '../../metro';
+import type { Cell, Room } from '../../room';
 import {
   alongOf,
-  type Facing,
-  fromOtherSide,
   OPENINGS,
   roomBeyond,
-  type Way,
   wayAcross,
   wayWithin,
 } from '../../wall';
-
-/** A step through a wall into the room beyond it, `hasLeaf` where a leaf opens on the way. */
-export type Passing = Facing & { hasLeaf: boolean };
-
-const passingBy = ({ n, x, y, isEast, toward, kind }: Way): Passing => ({
-  n,
-  x,
-  y,
-  isEast,
-  toward,
-  hasLeaf: kind === 'door',
-});
+import { type Passing, passingBy, roomBefore, sidesBetween } from './passing';
+import { NEAR_WALK, roundMetro, shortest, walkKey } from './round-metro';
 
 /**
  * The quadrants of a block of cells in ring order, each by its half east and
@@ -64,14 +49,6 @@ function levelHolding(a: Cell, b: Cell): number {
   }
   return level;
 }
-
-/** Room sides between two rooms, east and south added up. */
-export const sidesBetween = (a: Cell, b: Cell): number =>
-  Math.abs(Number(a.x - b.x)) + Math.abs(Number(a.y - b.y));
-
-/** The room `passing` is gone through from. */
-export const roomBefore = (passing: Facing): Room =>
-  roomBeyond(fromOtherSide(passing));
 
 /**
  * A room a walk comes to, by the cell whose region it is in. One far off is
@@ -248,13 +225,22 @@ const placeIn = (rolled: RolledMaze, n: number, { x, y }: Cell): Place =>
  * 66 begins as fast as one across floor 12. Drawn lazily, so a reader that stops
  * early pays for what it read. It is a good way, not always the shortest.
  */
-export const route = (
+export function* route(
   rolled: RolledMaze,
   n: number,
   from: Cell,
   to: Cell,
-): Generator<Passing, void> =>
-  walk(rolled, n, placeIn(rolled, n, from), placeIn(rolled, n, to));
+): Generator<Passing, void> {
+  const all = walk(rolled, n, placeIn(rolled, n, from), placeIn(rolled, n, to));
+  if (n !== METRO_FLOOR) {
+    yield* all;
+    return;
+  }
+  // The blocks know nothing of the tunnels, by which two rooms may be near.
+  const here = { n, ...pick(from, 'x', 'y') };
+  const near = shortest(rolled, here, to, NEAR_WALK);
+  yield* near ?? roundMetro(rolled, here, all);
+}
 
 /** Rooms walked for each room of distance, on average: a floor's walls make a walk wind. */
 const WINDS = 1.9;
@@ -302,15 +288,18 @@ export const roomsTo = (
   to: Cell,
   most: number,
 ): number =>
-  walksCounted([rolled.number, roomKey(from), to.x, to.y, most].join('/'), () =>
-    walkedTo(
-      rolled,
-      from.n,
-      placeIn(rolled, from.n, from),
-      placeIn(rolled, from.n, to),
-      most,
-    ),
-  );
+  walksCounted(walkKey(rolled, from, to, most), () => {
+    const { n } = from;
+    if (n !== METRO_FLOOR) {
+      const [here, there] = [placeIn(rolled, n, from), placeIn(rolled, n, to)];
+      return walkedTo(rolled, n, here, there, most);
+    }
+    if (most <= NEAR_WALK)
+      return shortest(rolled, from, to, most)?.length ?? Infinity;
+    if (sidesBetween(from, to) > most) return Infinity;
+    const { steps, whole } = firstOf(route(rolled, n, from, to), most);
+    return whole ? steps.length : Infinity;
+  });
 
 function walkedTo(
   rolled: RolledMaze,

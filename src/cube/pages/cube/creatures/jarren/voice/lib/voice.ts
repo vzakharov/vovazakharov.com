@@ -21,7 +21,7 @@ const SEED = 7;
 export const { spokenBy, mouthAt, talkHeard } = talker<Tuned>(
   ({ text, tune }) => `${tune}/${text}`,
   ({ text, tune }) => ({
-    line: spoken(text, 1, { tune, accent: valley }),
+    uttered: spoken(text, 1, { tune, accent: valley }),
     voice: { ...HER_VOICE, seed: SEED },
   }),
 );

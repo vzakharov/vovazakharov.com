@@ -3,8 +3,10 @@ import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
   nightLasting,
   type OfNight,
+  restroomIn,
   type RestroomPace,
   restroomTime,
+  type RolledMaze,
   type Room,
   roomAt,
 } from '@/cube/entities/world';
@@ -39,13 +41,21 @@ export function madeOf(
   return creatures.find(({ name }) => name === pinned.creature) ?? null;
 }
 
-/** Every creature that climbs out of one of `drawings`, which are told by restroom, and the room its own hangs in. */
+/**
+ * Who climbs out of which of `drawings`, each under the key of the room it
+ * hangs in, and that room. Nobody does where the world has since made something
+ * else of the restroom: the ledger keeps the drawing, and the creature its paper.
+ */
 export const hungIn = (
+  rolled: RolledMaze,
   drawings: ReadonlyMap<string, Tended>,
-): Array<readonly [Creature, Room]> =>
+): Array<readonly [creature: Creature, home: Room]> =>
   [...drawings].flatMap(([key, pinned]) => {
     const creature = madeOf(pinned);
-    return creature === null ? [] : [[creature, roomAt(key)] as const];
+    const room = roomAt(key);
+    return creature === null || restroomIn(rolled, room) === null
+      ? []
+      : [[creature, room] as const];
   });
 
 /**

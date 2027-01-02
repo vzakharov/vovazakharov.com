@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { sownSchema } from '../../maze';
+import { sownSchema } from '../../floor';
 
 const worldSchema = sownSchema.extend({
   holes: z.array(z.string().regex(/^[\da-f]{64}$/)).readonly(),

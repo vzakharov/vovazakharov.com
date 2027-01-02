@@ -7,13 +7,8 @@ import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 
 import { maze } from '../../maze';
 import { type Room, roomKey } from '../../room';
-import {
-  DOORWAY_HEAD,
-  type Facing,
-  LEAF_HALF,
-  roomBeyond,
-  type View,
-} from '../../wall';
+import type { View } from '../../sight';
+import { DOORWAY_HEAD, type Facing, LEAF_HALF, roomBeyond } from '../../wall';
 import { firstPortal } from './hint';
 import { plaqueOf, plaqueQuads, plaquesSeen } from './plaque';
 

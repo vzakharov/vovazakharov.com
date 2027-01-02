@@ -2,6 +2,8 @@
 
 import type { PassDrawer } from '@/gpu/shared/frame';
 
+import type { Worn } from '@/cube/entities/world';
+
 import type { Boards, BoardTextures } from '../../../mesh';
 import { type Drawn, drawnOf, drawRuns } from './drawn';
 
@@ -12,13 +14,13 @@ export type BoardsDrawn = PassDrawer & {
 };
 
 /**
- * No boards on `device` yet, each to be drawn by `pipelineOf` its floor. It
- * disposes of `textures` with itself.
+ * No boards on `device` yet, each to be drawn by `pipelineOf` its floor and
+ * dress. It disposes of `textures` with itself.
  */
 export function createBoardsDrawn(
   device: GPUDevice,
   textures: BoardTextures,
-  pipelineOf: (n: number) => GPURenderPipeline,
+  pipelineOf: (worn: Worn) => GPURenderPipeline,
 ): BoardsDrawn {
   let hung: Array<Drawn & { scenery: Boards['scenery']; group: GPUBindGroup }> =
     [];
